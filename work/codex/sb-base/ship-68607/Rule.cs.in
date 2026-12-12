@@ -1,0 +1,58 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    private bool shipsurveyEnabled;
+    public void AttachShipSurvey(bool enabled=false)=>shipsurveyEnabled=enabled;
+    private bool ShipSurveyManaged(int id)=>shipsurveyEnabled && id is 68607 or 68609 or 68679;
+    public sealed record ShipSurveyRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
+    private static readonly ShipSurveyRow[] ShipSurveyRows=[
+__ROWS__
+    ];
+    public sealed record ShipSurveyVisit(RouteKey Key,string Event,ShipSurveyRow Row,int Area,int Count,bool? Prior,
+        bool? Confirmed,bool? Cancelled,int? Movie=null,bool? Present=null,bool? Warp=null,int? Menu=null,
+        bool? Dispatched=null,int? Choice=null);
+    public QuestOutcome VisitShipSurvey(Operation op,ShipSurveyVisit e,Func<RouteKey,ShipSurveyVisit?>? current,bool enabled=false)
+    {
+        var k=e.Key;var x=e.Row;
+        QuestOutcome No()=>Refuse("shipsurvey",k.Quest,"missing-proof");
+        bool claim=x.Stage==255;
+        bool clues=x.Id==68607 && x.Stage==1 || x.Id==68609 && x.Stage==2;
+        bool dispatch=x.Id==68607 && x.Stage is 3 or 4 or 255 || x.Id==68609 && x.Stage==1;
+        int? movie=(x.Id,x.Stage) switch{(68607,255)=>1694,(68679,1)=>1807,_=>null};
+        if(!enabled || !ShipSurveyManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
+           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
+           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
+           e.Area!=x.Territory || x.Id!=k.Quest || !ShipSurveyRows.Contains(x) ||
+           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
+           (x.Level==0?e.Present!=true:e.Present!=null) ||
+           (dispatch?e.Dispatched!=true:e.Dispatched!=null) || e.Movie!=movie ||
+           (x.Id!=68607 && x.Stage==1?e.Menu is not (1 or 2):e.Menu!=null) ||
+           (x.Id!=68607 && claim?e.Warp!=true:e.Warp!=null))return No();
+        return store.Mutate(op,new{kind="shipsurvey",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
+               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
+               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
+            var seen=p.Credited??[];
+            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
+            if(claim){
+                if(e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
+                return PayShipSurvey(c,k.Quest,x.Actor,e.Choice!.Value,true);
+            }
+            if(e.Count!=seen.Count(i=>i>0) || p.Counters.GetValueOrDefault("UI8AL")!=e.Count)return No();
+            if(!(x.Actor>=2000000?step.TargetEobjs:step.TargetNpcs).Contains(x.Actor))return No();
+            if(!seen.Add(x.Actor))return No();
+            seen.Add(-k.Attempt);
+            if(clues && e.Count==0){
+                p.Credited=seen;
+                p.Counters["UI8AL"]=1;
+            }else{
+                QuestRules.Advance(q,p);
+                p.Credited=[-k.Attempt];
+            }
+            return new QuestOutcome("shipsurvey",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+        });
+    }
+}
