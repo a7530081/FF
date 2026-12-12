@@ -2,7 +2,7 @@
 
 依據 handbook 5ddf4a1。[本輪 R10 來源、14 份修補的重播與實機優先順序](reference/r10-task25-replay/STATUS.md)・[5,239 筆相容重播](expansion-handoff/stable-books/STATUS.md)・[前次 R10 索引](reference/task25.md)。
 
-**下一項**　接續 49 場交件與可核對的末項目標。[73 場服務](expansion-handoff/duty-service/STATUS.md)已驗獨立勝利及返區。[26 場末項對照](expansion-handoff/duty-objective-roles/STATUS.md)及[類型 70](expansion-handoff/duty-type70/STATUS.md)已核對。[共用群組](expansion-handoff/duty-shared-groups/STATUS.md)已查四層。[73 場過濾鍵](expansion-handoff/duty-layout-filters/STATUS.md)已驗。[副本身分與缺口](expansion-handoff/duty-identity/STATUS.md)已核對。所有提案預設關閉，原版實機另驗。
+**下一項**　接續 49 場交件與可核對的末項目標。[73 場服務](expansion-handoff/duty-service/STATUS.md)和[階段表](expansion-handoff/duty-stage-links/STATUS.md)已逐列比對。[26 場末項對照](expansion-handoff/duty-objective-roles/STATUS.md)及[類型 70](expansion-handoff/duty-type70/STATUS.md)已核對。[共用群組](expansion-handoff/duty-shared-groups/STATUS.md)已查四層。[73 場過濾鍵](expansion-handoff/duty-layout-filters/STATUS.md)已驗。[副本身分與缺口](expansion-handoff/duty-identity/STATUS.md)已核對。所有提案預設關閉，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
@@ -88,4 +88,4 @@
 |五版主線副本與返區|已交觀察規則，實機 OPEN|[逐版核對](expansion-handoff/duty-return/STATUS.md)、[73 筆清單](expansion-handoff/duty-return/matrix.md)、[兩個交件](expansion-handoff/duty-finish/STATUS.md)、[R10 與入口圖層](reference/r10-duty-settings/STATUS.md)、[身分候選](expansion-handoff/duty-identity/STATUS.md)、[圖層過濾鍵](expansion-handoff/duty-layout-filters/STATUS.md)、[共用群組](expansion-handoff/duty-shared-groups/STATUS.md)、[類型 70](expansion-handoff/duty-type70/STATUS.md)|
 |黃金風脈與同區返場|已交離線條件，實機 OPEN|[70430](dt-base/70430-current/STATUS.md)、[70907 與 70481](dt-base/70907-return/STATUS.md)|
 |蒼天兩場主線|六個擺位已交，第 2 段派送 OPEN|[67205](hw-base/67205-route/STATUS.md)|
-|副本末項及服務|26 個同區候選，勝利事件 OPEN|[原生目標與對話](expansion-handoff/duty-objective-roles/STATUS.md)、[共用服務](expansion-handoff/duty-service/STATUS.md)|
+|副本末項及服務|26 個同區候選，勝利事件 OPEN|[原生目標與對話](expansion-handoff/duty-objective-roles/STATUS.md)、[共用服務](expansion-handoff/duty-service/STATUS.md)、[附帶互動](expansion-handoff/duty-stage-links/STATUS.md)|
