@@ -1537,3 +1537,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [曉月兩站等待與交談](expansion-handoff/two-entry-gates/STATUS.md)　104 項檢查，條件式轉段 3 次，拒絕 73 組錯誤觀察，維持末段分類。
 
 [蒼天三職起始交談](hw-base/job-start-contacts/STATUS.md)　13 條合成路線完成前導與起始任務，1,058 項檢查，職業切換與實機 OPEN。
+
+[職業鏈 19 站交談](expansion-handoff/job-interviews/STATUS.md)　19 站含蒼天三職，101 種單站順序，3,832 項檢查，原 240 站尚有 221 站缺規則。

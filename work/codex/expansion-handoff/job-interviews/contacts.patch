@@ -1,0 +1,99 @@
+diff --git a/src/Reimagined.Runs/JobInterview.cs b/src/Reimagined.Runs/JobInterview.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/JobInterview.cs
+@@ -0,0 +1,94 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record JobInterview(string Owner,string Character,int Attempt,string Token,
++        int Quest,int Stage,int Slot,int Npc,int Zone,int Placement,int Bit,int Before,int After,
++        bool Active,bool Accepted,bool Dispatched,bool Success,bool Cancelled);
++    private static readonly (int Quest,int Stage,int Slot,int Npc,int Zone,int Placement,int Bit,string Field,int Limit)[] Contacts=[
++        (67232,3,5,1014733,180,5919694,1,"UI8AL",3),
++        (67232,3,6,1014734,180,5919695,2,"UI8AL",3),
++        (67232,3,7,1014735,180,5919696,3,"UI8AL",3),
++        (67242,3,17,1014799,418,5918685,1,"UI8AL",3),
++        (67242,3,18,1014800,418,5918691,2,"UI8AL",3),
++        (67242,3,19,1014801,418,5918692,3,"UI8AL",3),
++        (67548,2,1,1012221,419,5841368,1,"UI8AL",3),
++        (67548,2,2,1012223,419,5841371,2,"UI8AL",3),
++        (67548,2,3,1012224,419,5841372,3,"UI8AL",3),
++        (67556,1,2,1006377,155,4260915,1,"UI8AL",2),
++        (67556,1,3,1006376,155,4260913,2,"UI8AL",2),
++        (67589,1,0,1014876,418,5922557,1,"UI8AL",1),
++        (67947,2,2,1021256,628,6841670,1,"UI8AL",3),
++        (67947,2,3,1021259,628,6841701,2,"UI8AL",3),
++        (67947,2,4,1021260,628,6841702,3,"UI8AL",3),
++        (68098,1,1,1001217,129,2093197,1,"UI8BL",1),
++        (68098,1,2,1003272,129,4069594,2,"UI8AL",1),
++        (68098,1,3,1001208,129,2073887,3,"UI8BH",1),
++        (68100,1,1,1021882,418,6879160,1,"UI8BL",1),
++        (68100,1,2,1021883,418,6879161,2,"UI8AL",1),
++        (68100,1,3,1021884,418,6879165,3,"UI8BH",1),
++        (68115,2,1,1021463,138,6865750,1,"UI8AL",3),
++        (68115,2,2,1021464,138,6865754,2,"UI8AL",3),
++        (68115,2,3,1021465,138,6865757,3,"UI8AL",3),
++        (68441,2,2,1017656,478,6562757,1,"UI8AL",3),
++        (68441,2,3,1013721,478,5911985,2,"UI8AL",3),
++        (68441,2,4,1012133,478,5864096,3,"UI8AL",3),
++        (68455,1,0,1022915,635,6949526,1,"UI8BL",1),
++        (68455,1,1,1019486,635,6866736,2,"UI8AL",1),
++        (68455,1,2,1022916,635,6949527,3,"UI8BH",1),
++        (68787,4,11,1028747,141,7883869,1,"UI8AL",2),
++        (68787,4,12,1028748,141,7883870,2,"UI8AL",2),
++        (68798,3,6,1003063,133,7151383,1,"UI8BL",1),
++        (68798,3,7,1000286,133,1354953,2,"UI8AL",1),
++        (68798,3,8,1000288,133,1354961,3,"UI8BH",1),
++        (68800,2,4,1003604,129,4069046,1,"UI8BL",1),
++        (68800,2,5,1003355,129,4146187,2,"UI8AL",1),
++        (68800,2,6,1001023,129,4037971,3,"UI8BH",1),
++        (69272,1,0,1001675,131,3689362,1,"UI8BL",1),
++        (69272,1,1,1031979,131,8145554,2,"UI8AL",1),
++        (69272,1,2,1031980,131,8145555,3,"UI8BH",1),
++        (69526,2,2,1019038,628,6782532,1,"UI8BL",1),
++        (69526,2,3,1019069,628,6792199,2,"UI8AL",1),
++        (69526,2,4,1035099,628,8504992,3,"UI8BH",1),
++        (69528,4,4,1019257,614,6829252,1,"UI8BL",1),
++        (69528,4,5,1035112,614,8505350,2,"UI8AL",1),
++        (69528,4,6,1035113,614,8505352,3,"UI8BH",1),
++        (70309,1,0,1045578,131,9919746,1,"UI8BL",1),
++        (70309,1,1,1045579,131,9919747,2,"UI8AL",1),
++        (70309,1,2,1045580,131,9919748,3,"UI8BH",1),
++        (70312,2,3,1045607,419,9925742,1,"UI8BL",1),
++        (70312,2,4,1045608,419,9925743,2,"UI8AL",1),
++        (70312,2,5,1045609,419,9925744,3,"UI8BH",1),
++    ];
++
++    public int ObserveJobInterview(Operation op,JobInterview e,
++        Func<string,string,int,JobInterview?>? current,bool enabled=false)
++    {
++        if(!enabled || current is null || e.Owner!=op.OwnerId || e.Character!=op.CharacterId ||
++           e.Attempt<1 || e.Token!=op.Id || !e.Active || !e.Accepted || !e.Dispatched ||
++           !e.Success || e.Cancelled || !Contacts.Any(x=>(x.Quest,x.Stage,x.Slot,x.Npc,x.Zone,x.Placement,x.Bit)==(e.Quest,e.Stage,e.Slot,e.Npc,e.Zone,e.Placement,e.Bit)))return -1;
++        return store.Mutate(op,new{kind="job-interview",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(e.Quest) || !log.Active.TryGetValue(e.Quest,out var p) ||
++               p.Seq!=e.Stage || QRules().Catalog.Find(e.Quest) is not {} q ||
++               q.Step(e.Stage)?.Type!="unresolved" || current(op.OwnerId,op.CharacterId,e.Quest)!=e)return -1;
++            var targets=Contacts.Where(x=>x.Quest==e.Quest && x.Stage==e.Stage).ToArray();
++            var seen=p.Credited ?? new SortedSet<long>();
++            long Receipt(int npc)=>((long)e.Attempt<<32) | (uint)npc;
++            var mask=targets.Where(x=>seen.Contains(Receipt(x.Npc))).Sum(x=>1<<(x.Bit-1));
++            if(seen.Count!=System.Numerics.BitOperations.PopCount((uint)mask) || seen.Contains(Receipt(e.Npc)) ||
++               mask!=e.Before || e.After!=(mask | (1<<(e.Bit-1))) ||
++               targets.Any(x=>p.Counters.GetValueOrDefault(x.Field)!=(x.Limit==1?(seen.Contains(Receipt(x.Npc))?1:0):seen.Count)))return -1;
++            if(seen.Count+1==targets.Length){
++                QuestRules.Advance(q,p);
++            }else{
++                seen.Add(Receipt(e.Npc));
++                p.Credited=seen;
++                var target=targets.Single(x=>x.Npc==e.Npc);
++                p.Counters[target.Field]=target.Limit==1?1:seen.Count;
++            }
++            return p.Seq;
++        });
++    }
++}
