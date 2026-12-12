@@ -1427,3 +1427,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [曉月巡查與搜尋](ew-base/patrol-proof/STATUS.md)　60,785 項檢查含 49,985 次預期拒絕，265 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
 
 [曉月同型敵人與裝備箱](ew-base/outpost-proof/STATUS.md)　1,720 項檢查含 1,402 次預期拒絕，10 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
+
+[曉月範圍與選單](ew-base/trail-proof/STATUS.md)　5,760 項檢查含 4,635 次預期拒絕，45 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
