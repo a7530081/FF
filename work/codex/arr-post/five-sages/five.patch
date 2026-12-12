@@ -1,0 +1,65 @@
+diff --git a/src/Reimagined.Runs/FiveSages.cs b/src/Reimagined.Runs/FiveSages.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/FiveSages.cs
+@@ -0,0 +1,60 @@
++namespace Reimagined.Runs;
++
++// Offline proposal only. Inputs are trusted observations, not values from the client.
++public static class FiveSages
++{
++    public sealed record Conversation(int Quest, int Territory, int Instance, int Npc, int Scene,
++        bool HostConfirmed, bool InMainArea);
++    private static readonly (int Npc, int Instance, int Scene, string Variable)[] Targets =
++    [
++        (1007533, 4497361, 2, "UI8AL"),
++        (1007534, 4497356, 3, "UI8BH"),
++        (1007531, 4497357, 4, "UI8BL"),
++        (1007530, 4309304, 5, "UI8CH"),
++        (1007478, 4330030, 6, "UI8CL"),
++    ];
++
++    public static string? Apply(QuestDef q, QuestProgress p, Conversation c, bool enabled=false)
++    {
++        if (!enabled) return "off";
++        if (q.Id!=66711 || c.Quest!=q.Id || p.Seq!=1 || q.NextSeq(1)!=255 ||
++            q.Step(1) is not { Type:"talk" } step || step.TargetNpcs.Count!=5 ||
++            !step.TargetNpcs.ToHashSet().SetEquals(Targets.Select(t=>t.Npc))) return "wrong-step";
++        if (!c.HostConfirmed || !c.InMainArea || c.Territory!=212) return "unconfirmed";
++        var index=Array.FindIndex(Targets,t=>t.Instance==c.Instance && t.Npc==c.Npc && t.Scene==c.Scene);
++        if(index<0) return "wrong-target";
++        var prior=p.Credited ?? [];
++        if (prior.Any(n=>!Targets.Any(t=>t.Npc==n))
++            || p.Counters.Any(v=>v.Value!=0 && !Targets.Any(t=>t.Variable==v.Key))
++            || Targets.Any(t=>p.Counters.GetValueOrDefault(t.Variable)!=(prior.Contains(t.Npc)?1:0)))
++            return "unknown-prior";
++        if(prior.Contains(c.Npc)) return "already-credited";
++        p.Credited=prior;
++        prior.Add(c.Npc);
++        p.Counters[Targets[index].Variable]=1;
++        if(prior.Count==Targets.Length)
++        {
++            p.Seq=255;
++            p.Credited=null;
++            p.Counters.Clear();
++        }
++        return null;
++    }
++}
++
++public sealed partial class RunService
++{
++    // For a host opting in, route every 66711/1 talk here instead of calling the one-target path.
++    public QuestOutcome FiveSagesTalk(Operation op, FiveSages.Conversation input, bool enabled=false) =>
++        store.Mutate(op,new {kind="five-sages",op.CharacterId,input,enabled},state=>{
++            var career=Own(state,op);
++            RequireOutsideRunOrField(state,career);
++            if (!enabled) return Refuse("talk",66711,"off");
++            if (QRules().Catalog.Find(66711) is not { } q) return Refuse("talk",66711,"unknown-quest");
++            if (career.ClientQuests is not { } log || log.Completed.Contains(q.Id)
++                || !log.Active.TryGetValue(q.Id,out var p)) return Refuse("talk",66711,"not-active");
++            var why=FiveSages.Apply(q,p,input,enabled);
++            return why!=null ? Refuse("talk",q.Id,why) :
++                new QuestOutcome("talk",q.Id,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++}
