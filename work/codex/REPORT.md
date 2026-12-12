@@ -1135,3 +1135,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [open-glamour](takeover2/open-glamour/STATUS.md)　兩份資料替代，去除固定路徑。
 
 [cities](takeover2/cities/STATUS.md)　三城各十站，16 件主表、5 件試驗檔、9 件未列。
+
+[cities](takeover2/cities/STATUS.md)　補 65856 prompt 拒絕、兩端交付與 S1、S2 探測條件。
