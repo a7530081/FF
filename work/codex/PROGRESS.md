@@ -195,3 +195,4 @@
 |漆黑 68856 與 68857|已交靜態核對，實機 OPEN|[美餐一頓](shb-base/68856-intro/STATUS.md)|
 |漆黑 68836 至 68837|已交離線重播，實機 OPEN|[靈光衛重播](shb-base/68836-service/STATUS.md)|
 |漆黑 69157 至 69158|已交離線重播，實機 OPEN|[我在這裡沉睡重播](shb-base/69157-service/STATUS.md)|
+|漆黑 69314 與 69315|已交靜態核對，實機 OPEN|[起始與終結之光](shb-base/69314-intro/STATUS.md)|
