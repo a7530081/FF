@@ -1211,3 +1211,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [六路合驗](expansion-handoff/snow-coverage/STATUS.md)　共用組件重播 1900 項檢查、1452 次拒絕，更新全部 737 筆狀態表。
 
 [side-north](takeover2/side-north/STATUS.md)　21 筆候選，14 筆缺前置，純資料版不自動登記。
+
+[fate-1](takeover2/fate-1/STATUS.md)　207 筆事件有 139 個核到可歸屬點位，未提供可玩判定。
