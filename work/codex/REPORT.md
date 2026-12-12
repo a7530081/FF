@@ -1501,3 +1501,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [黃金雙跨區與兩類擊倒](dt-base/memory-gates/STATUS.md)　9,162 項檢查含 7,430 次預期拒絕，49 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
 
 [黃金換裝與燭臺解答](dt-base/candle-check/STATUS.md)　33,780 項檢查含 27,570 次預期拒絕，180 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
+
+[黃金同行交件與零數量擋發](dt-base/escort-gifts/STATUS.md)　33,312 項檢查含 26,904 次預期拒絕，120 次領獎含 0 次 HQ，0 次檔案操作重試。70493 固定獎勵數量為零，結算 OPEN。實機 OPEN。

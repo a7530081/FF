@@ -1,0 +1,89 @@
+diff --git a/src/Reimagined.Runs/EventEscortGiftsProof.cs b/src/Reimagined.Runs/EventEscortGiftsProof.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventEscortGiftsProof.cs
+@@ -0,0 +1,84 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool escortgiftsproofEnabled;
++    public void AttachEscortGiftsProof(bool enabled=false)=>escortgiftsproofEnabled=enabled;
++    private bool EscortGiftsProofManaged(int id)=>escortgiftsproofEnabled && id is 70493 or 70784 or 70837;
++    public sealed record EscortGiftsProofRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
++    private static readonly EscortGiftsProofRow[] EscortGiftsProofRows=[
++        new(70493,1,4,1,1047991,10400736,10400736,0,0,1192),
++        new(70493,1,5,1,1047992,10400738,10400738,0,0,1192),
++        new(70493,1,6,1,1047993,10400741,10400741,0,0,1192),
++        new(70493,1,7,1,2013788,10401197,10401197,4,0,1192),
++        new(70493,1,8,1,2013789,10401199,10401199,5,0,1192),
++        new(70493,2,10,1,1047994,10401188,10401188,0,0,1192),
++        new(70493,3,16,1,2013790,10401201,10401201,0,0,1192),
++        new(70493,255,19,1,1047999,10401207,10401207,0,27,1192),
++        new(70784,1,4,1,1051495,10811781,10811781,0,0,1190),
++        new(70784,2,12,1,1046988,10441271,10441271,0,0,1190),
++        new(70784,3,19,1,1051013,10652575,10652575,0,0,1190),
++        new(70784,4,22,1,1052243,11041687,11041687,0,0,1190),
++        new(70784,4,23,1,1052239,11041690,11041690,0,0,1190),
++        new(70784,4,24,1,1052245,11041693,11041693,0,0,1190),
++        new(70784,4,25,1,1052247,11041699,11041699,0,0,1190),
++        new(70784,255,31,1,1051013,10652575,10652575,0,39,1190),
++        new(70837,1,4,1,1053835,11546394,11546394,0,0,1186),
++        new(70837,2,9,2,1053838,11546399,11546399,0,0,1186),
++        new(70837,3,13,1,1053839,11546425,11546425,0,0,1186),
++        new(70837,4,15,1,1053841,11546436,11546436,1,0,1186),
++        new(70837,4,16,1,1053842,11546439,11546439,2,0,1186),
++        new(70837,4,17,1,1053843,11546441,11546441,3,0,1186),
++        new(70837,255,24,1,1053844,11546457,11546457,0,31,1186),
++    ];
++    public sealed record EscortGiftsProofReceipt(RouteKey Key,string Event,EscortGiftsProofRow Row,int Area,int Count,bool? Prior,
++        bool? Confirmed,bool? Cancelled,bool? StageComplete=null,int? Source=null,int? Emote=null,int? Lead=null,int? Partner=null,int? Item=null,int? Qty=null,int? Answers=null,string? Film=null,int? Choice=null);
++    public QuestOutcome VisitEscortGiftsProof(Operation op,EscortGiftsProofReceipt e,Func<RouteKey,EscortGiftsProofReceipt?>? current,bool enabled=false)
++    {
++        var k=e.Key;var x=e.Row;
++        QuestOutcome No()=>Refuse("escortgiftsproof",k.Quest,"missing-proof");
++        bool claim=x.Stage==255;
++        string? film=null;
++        bool escort=x.Id==70837 && x.Stage is 4 or 255;
++        int? item=x.Actor switch {1052239=>2003711,1052245=>2003710,_=>escort?2003739:null};
++        int choices=x.Id switch {70493=>9,70784=>24,_=>6};
++        if((x.Id==70784 && x.Stage==1?e.Source!=1207:e.Source!=null) ||
++           (x.Kind==2?e.Emote!=34:e.Emote!=null) ||
++           (escort?e.Lead!=1053839 || e.Partner!=1053840:e.Lead!=null || e.Partner!=null) ||
++           e.Item!=item || (item!=null?e.Qty!=1:e.Qty!=null) ||
++           (claim?e.Answers==null || e.Answers<0 || e.Answers>=choices:e.Answers!=null))return No();
++        if(!enabled || !EscortGiftsProofManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
++           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
++           e.Area!=x.Territory || x.Id!=k.Quest || !EscortGiftsProofRows.Contains(x) ||
++           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
++           e.Film!=film || e.StageComplete==null)return No();
++        return store.Mutate(op,new{kind="escortgiftsproof",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
++            if(claim){
++                if(e.StageComplete!=true || e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
++                if(x.Id==70493)return Refuse("complete",x.Id,"missing-fixed-reward-count");
++                return PayEscortGiftsProof(c,k.Quest,x.Actor,e.Choice!.Value,true);
++            }
++            var group=EscortGiftsProofRows.Where(v=>v.Id==x.Id && v.Stage==x.Stage).ToArray();
++            if(e.Count!=seen.Count(i=>i>0) || seen.Contains(x.Slot+1))return No();
++            bool done=e.Count+1==group.Length;
++            if(done!=e.StageComplete)return No();
++            if(!done){
++                seen.Add(-k.Attempt);seen.Add(x.Slot+1);p.Credited=seen;
++                if(x.Bit>0)p.Counters[x.Bit switch {1=>"UI8BL",2=>"UI8AL",3=>"UI8BH",4=>"UI8CH",_=>"UI8CL"}]=1;
++                return new QuestOutcome("escortgiftsproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++            }
++            QuestRules.Advance(q,p);
++            p.Credited=[-k.Attempt];
++
++            return new QuestOutcome("escortgiftsproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}
