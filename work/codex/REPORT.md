@@ -1151,3 +1151,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [67124 證據](hw-base/67124-field/STATUS.md)　核對 9 個回呼、QB111、槽 6 與回報。
 
 [67131 張望](hw-base/67131-look/STATUS.md)　204 項檢查、200 次拒絕。逐點動作仍須獨立宿主證明。
+
+[67137 返程證據](hw-base/67137-return/STATUS.md)　串核 7 段、37 場景、5 個 HQ 選項。
