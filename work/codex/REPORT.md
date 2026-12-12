@@ -953,3 +953,5 @@ CFC 656、676 依本機文字定位候選。47 場缺唯一對應，實機勝利
 [紅蓮交件](sb-base/trade-routes/STATUS.md)　61,221 項檢查、34,253 次拒絕，128 組合成路徑各結算一次。
 
 [漆黑交件](shb-base/trade-routes/STATUS.md)　20,009 項檢查、12,165 次拒絕，56 組合成路徑各結算一次。
+
+[曉月交件](ew-base/trade-routes/STATUS.md)　216 項檢查、131 次拒絕，一條合成路徑結算一次。
