@@ -2,7 +2,7 @@
 
 依據 handbook 5ddf4a1。[本輪 R10 來源、14 份修補的重播與實機優先順序](reference/r10-task25-replay/STATUS.md)・[5,239 筆相容重播](expansion-handoff/stable-books/STATUS.md)・[前次 R10 索引](reference/task25.md)。
 
-**下一項**　續做 28 件合併重播與漆黑 68836、68856、68876、69157。五版 62 件副本主線有 28 件條件式離線整段，23 件只驗末段、11 件缺證。其餘 675 站另計。所有提案預設關閉，原版實機另驗。
+**下一項**　續做漆黑 68836、68856、68876、69157、69305。五版 62 件副本主線有 28 件條件式離線整段，23 件只驗末段、11 件缺證。其餘 675 站另計。所有提案預設關閉，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
@@ -190,3 +190,4 @@
 |2.0 實機 30 站|已交實機清單，30 站待驗|[三城入門後各十站](live-support/cities/STATUS.md)|
 |2.0 第一場三項問題|成因 OPEN|[給 Claude Code 的一頁核對](live-support/evidence.md)|
 |2.0 合併驗收|已驗 6f32a13|[修補順序與十件隱含交付](live-support/handoff/STATUS.md)|
+|五版副本任務 28 件合併驗收|已交離線重播，實機 OPEN|[五版副本 28 件合併](expansion-handoff/twenty-eight-journeys/STATUS.md)|
