@@ -2,7 +2,15 @@
 
 **範圍 A。** Claude Code 是主程式、測試與實機的寫入者。Codex 只交 work/codex 提案，這批整合數為零。任務 25 接續點見 [PROGRESS](PROGRESS.md)。
 
-## MEASURED　蒼天十二站合驗
+## MEASURED　範圍 A 續記
+
+Claude Code 已提交 7105b612 [第三場紀錄](../e28/live3.md)。66069 第三次擊殺升到 4 級，後續完成計數有輔助生成。66079 提示卡住，雖見 CT 9003，應答仍 OPEN。下次先核對 [現場清單](../e27/lanes/live-checklist/next-session.md) 與 [三城清單](takeover2/cities/STATUS.md)，舊版升級估算只供追溯。
+
+2dfbadf0 的 [整合清單](../e27/lanes/INTEGRATION-MANIFEST.md) 記載 42 ready、128 僅資料、1 部分資料，171 線共 183 步已由 Claude 在副本試套。11 個候選均未證明自然銜接。第一波未見單獨摘要，Codex 未整合。雖文件提示忽略 JSON，git ls-tree 已核對同提交含 integration-manifest.json。生產與採集規則、八人改編仍待決策。
+
+Codex 以 c8bd0532 [合驗蒼天末六包](expansion-handoff/summit-coverage/STATUS.md)，247 份合編、23 站 18,469 項檢查通過，只有測試副本補八筆物品。後續 [現場量測](expansion-handoff/summit-coverage/live-batch.md)，紅蓮進度以 PROGRESS 為準。
+
+## MEASURED　蒼天十二站合驗（歷史）
 
 範圍 A 不變，第一波摘要尚未見到。以 3d7296c5 [合驗七包](expansion-handoff/foothill-coverage/STATUS.md)，229 份合編、10,305 項離線檢查，十一件有條件式領獎紀錄，67151 缺 2006423 交件位置。未整合。接下來是 67155、67157、67158。待決策和三城實機優先順序不變。[蒼天現場清單](expansion-handoff/foothill-coverage/live-batch.md) 供後續使用。
 
