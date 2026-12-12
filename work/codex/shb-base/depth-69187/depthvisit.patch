@@ -1,0 +1,79 @@
+diff --git a/src/Reimagined.Runs/EventDepthVisit.cs b/src/Reimagined.Runs/EventDepthVisit.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventDepthVisit.cs
+@@ -0,0 +1,74 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool depthvisitEnabled;
++    public void AttachDepthVisit(bool enabled=false)=>depthvisitEnabled=enabled;
++    private bool DepthVisitManaged(int id)=>depthvisitEnabled && id is 69187 or 69188;
++    public sealed record DepthVisitRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
++    private static readonly DepthVisitRow[] DepthVisitRows=[
++        new(69187,1,0,1,1027757,7823472,7823472,0,0,818),
++        new(69187,2,1,1,1031279,8049429,8049429,1,0,818),
++        new(69187,3,3,1,1030570,7952456,7952456,1,0,818),
++        new(69187,4,11,1,1030532,7952471,7952471,1,0,818),
++        new(69187,5,16,1,1030527,7952470,7952470,1,0,818),
++        new(69187,6,22,1,1030528,7952475,7952475,1,0,818),
++        new(69187,7,29,1,1030534,7952477,7952477,1,0,818),
++        new(69187,8,36,10,5000000,7952485,7952488,1,0,818),
++        new(69187,255,44,1,1030344,7935546,7935546,0,48,818),
++        new(69188,1,5,1,2010144,7952507,7954611,0,0,818),
++        new(69188,2,6,1,1030546,7952514,7952514,1,0,818),
++        new(69188,3,13,1,1030551,7952519,7952522,1,0,818),
++        new(69188,3,14,1,1030552,7952520,7952524,2,0,818),
++        new(69188,3,15,1,1030553,7952521,7952526,3,0,818),
++        new(69188,255,17,1,1030554,7952527,7952527,0,20,818),
++    ];
++    public sealed record DepthReceipt(RouteKey Key,string Event,DepthVisitRow Row,int Area,int Count,bool? Prior,
++        bool? Confirmed,bool? Cancelled,int? Menu=null,int? Second=null,bool? Dispatch=null,bool? Arrived=null,
++        int? Action=null,int? Film=null,int? Item=null,int? Qty=null,int? Choice=null);
++    public QuestOutcome VisitDepthVisit(Operation op,DepthReceipt e,Func<RouteKey,DepthReceipt?>? current,bool enabled=false)
++    {
++        var k=e.Key;var x=e.Row;
++        QuestOutcome No()=>Refuse("depthvisit",k.Quest,"missing-proof");
++        bool claim=x.Stage==255;
++        bool talks=x.Id==69188 && x.Stage==3,trade=x.Id==69187 && x.Stage==1;
++        bool branch=x.Id==69188 && x.Stage==2;
++        if(!enabled || !DepthVisitManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
++           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
++           e.Area!=x.Territory || x.Id!=k.Quest || !DepthVisitRows.Contains(x) ||
++           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
++           (x.Stage==1?e.Dispatch!=true:e.Dispatch!=null) ||
++           (trade?e.Item!=2002675 || e.Qty!=1:e.Item!=null || e.Qty!=null) ||
++           (x.Kind==10?e.Arrived!=true:e.Arrived!=null) ||
++           (x.Actor==2010144?e.Action!=54:e.Action!=null) ||
++           (branch?e.Menu is not (1 or 2) || e.Second is not (1 or 2):e.Menu!=null || e.Second!=null) ||
++           (x.Actor==1031279?e.Film!=2061:x.Kind==10?e.Film!=2062:e.Film!=null))return No();
++        return store.Mutate(op,new{kind="depthvisit",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
++
++            if(claim){
++                if(e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
++                return PayDepthVisit(c,k.Quest,x.Actor,e.Choice!.Value,true);
++            }
++            if(!talks && x.Kind!=10 && !(x.Actor>=2000000?step.TargetEobjs:step.TargetNpcs).Contains(x.Actor))return No();
++            if(talks){
++                if(e.Count!=seen.Count(i=>i>0) || e.Count!=p.Counters.GetValueOrDefault("UI8AL") || !seen.Add(x.Actor))return No();
++                p.Counters["UI8AL"]=e.Count+1;
++                if(e.Count<2){
++                    p.Credited=seen;
++                    return new QuestOutcome("depthvisit",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++                }
++            }else if(e.Count!=0)return No();
++            QuestRules.Advance(q,p);
++            p.Credited=[-k.Attempt];
++            return new QuestOutcome("depthvisit",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}
