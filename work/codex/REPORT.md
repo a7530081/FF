@@ -1183,3 +1183,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [67124 一次結算](hw-base/67124-receipts/STATUS.md)　232 項檢查，197 次拒絕，發獎一次後接 67125。前一筆完整回執過期時拒付。
 
 [67137 HQ 結算](hw-base/67137-payment/STATUS.md)　五個 HQ 選項，290 項檢查，160 次拒絕，逐選項測試滿包和操作衝突。
+
+[67193 點位](hw-base/67193-field/STATUS.md)　原生 Level 與 LGB 對上 5860084。相近物件 5860158 不能替代 NPC。

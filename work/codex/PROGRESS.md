@@ -405,3 +405,4 @@
 |67131 兩處張望串戰鬥及返程|合成通過，實機 OPEN|[67131 戰前與返程](hw-base/67131-bridge/STATUS.md)|
 |67124 接取至交件及後續|合成通過，實機 OPEN|[67124 一次結算](hw-base/67124-receipts/STATUS.md)|
 |67137 從段 1 重播到單次發獎|合成通過，實機 OPEN|[67137 HQ 結算](hw-base/67137-payment/STATUS.md)|
+|67193 同位置兩個互動目標|已交靜態核對，實機 OPEN|[67193 點位](hw-base/67193-field/STATUS.md)|
