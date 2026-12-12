@@ -372,3 +372,4 @@
 |五版 74 份副本修補|隔離試套通過，實機 OPEN|[副本攜帶版](expansion-handoff/portable-duties/STATUS.md)|
 |26 第二波 sys-housing|靜態核對，實機 OPEN|[sys-housing](takeover2/sys-housing/STATUS.md)|
 |26 第二波 sys-teleport|靜態核對，實機 OPEN|[sys-teleport](takeover2/sys-teleport/STATUS.md)|
+|26 第二波 sys-shops|HOLD，待 runner 定稿|[sys-shops](takeover2/sys-shops/STATUS.md)|

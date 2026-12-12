@@ -1,0 +1,25 @@
+diff --git a/work/e14/run-suites.sh b/work/e14/run-suites.sh
+--- a/work/e14/run-suites.sh
++++ b/work/e14/run-suites.sh
+@@ -11,2 +11,3 @@
+ # E26-intro: the suites assert the default (switch off) state; a switch left set in the calling shell must not reach them (the intro checks set it themselves)
++unset OF_SHOP_BUYBACK_VALIDATE
+ unset OF_QUEST_INTRO OF_QUEST_INTRO_FADE_FLAGS OF_QUEST_INTRO_TRADE_AID
+@@ -50,3 +51,3 @@
+   $D build src/Reimagined.OriginalFront/Reimagined.OriginalFront.csproj -c Release --artifacts-path $OUT -m:1 -p:BuildInParallel=false > $OUT/logs/build-OriginalFront.log 2>&1 || echo "BUILD FAIL OriginalFront" >> $S
+-  for p in Items Quests Travel Duty Store IntroTour QuestTrial QuestRange RoomWarp StationTrial TradeMulti; do
++  for p in Items Quests Travel Duty ShopGuard Store IntroTour QuestTrial QuestRange RoomWarp StationTrial TradeMulti; do
+     [ -f tests/Reimagined.$p.Checks/Reimagined.$p.Checks.csproj ] || continue
+@@ -68,2 +69,3 @@
+ [ -f $OUT/bin/Reimagined.Travel.Checks/release/Reimagined.Travel.Checks.dll ] && { REIMAGINED_TRAVEL_TMP=$ROOT/work/e14/tmp/lane-travel/ timeout 1200 $D $OUT/bin/Reimagined.Travel.Checks/release/Reimagined.Travel.Checks.dll > $OUT/logs/run-Travel.log 2>&1; echo "Travel exit $?" >> $S; }
++[ -f "$OUT/bin/Reimagined.ShopGuard.Checks/release/Reimagined.ShopGuard.Checks.dll" ] && { REIMAGINED_SHOPGUARD_TMP="$OUT/tmp/shopguard" timeout 1200 "$D" "$OUT/bin/Reimagined.ShopGuard.Checks/release/Reimagined.ShopGuard.Checks.dll" > "$OUT/logs/run-ShopGuard.log" 2>&1; echo "ShopGuard exit $?" >> "$S"; }
+ [ -f $OUT/bin/Reimagined.Duty.Checks/release/Reimagined.Duty.Checks.dll ] && { REIMAGINED_DUTY_TMP=$ROOT/work/e16/tmp/duty timeout 1200 $D $OUT/bin/Reimagined.Duty.Checks/release/Reimagined.Duty.Checks.dll > $OUT/logs/run-Duty.log 2>&1; echo "Duty exit $?" >> $S; }
+@@ -123,3 +125,3 @@
+ # E13: lane check projects (items, quests). Their saves go to a scratch dir under work/e13 (path keeps the lane name the guard asks for)
+-for p in Items Quests Travel Duty Store IntroTour QuestTrial QuestRange RoomWarp StationTrial TradeMulti; do   # E16: + Duty (lane-duty merge); E21: + Store (lane-store-impl merge); E26-intro: + IntroTour; E26-testplay: + QuestTrial; E26-ranges: + QuestRange, RoomWarp; E26-stations: + StationTrial; E27-handover: + TradeMulti
++for p in Items Quests Travel Duty ShopGuard Store IntroTour QuestTrial QuestRange RoomWarp StationTrial TradeMulti; do   # E16: + Duty (lane-duty merge); E21: + Store (lane-store-impl merge); E26-intro: + IntroTour; E26-testplay: + QuestTrial; E26-ranges: + QuestRange, RoomWarp; E26-stations: + StationTrial; E27-handover: + TradeMulti
+   [ -f tests/Reimagined.$p.Checks/Reimagined.$p.Checks.csproj ] || continue
+@@ -131,2 +133,3 @@
+ [ -f $OUT/bin/Reimagined.Travel.Checks/release/Reimagined.Travel.Checks.dll ] && { REIMAGINED_TRAVEL_TMP=$ROOT/work/e14/tmp/lane-travel/ timeout 1200 $D $OUT/bin/Reimagined.Travel.Checks/release/Reimagined.Travel.Checks.dll > $OUT/logs/run-Travel.log 2>&1; echo "Travel exit $?" >> $S; }
++[ -f "$OUT/bin/Reimagined.ShopGuard.Checks/release/Reimagined.ShopGuard.Checks.dll" ] && { REIMAGINED_SHOPGUARD_TMP="$OUT/tmp/shopguard" timeout 1200 "$D" "$OUT/bin/Reimagined.ShopGuard.Checks/release/Reimagined.ShopGuard.Checks.dll" > "$OUT/logs/run-ShopGuard.log" 2>&1; echo "ShopGuard exit $?" >> "$S"; }
+ mkdir -p $ROOT/work/e16/tmp/duty
