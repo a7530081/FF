@@ -1,0 +1,10 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    public long StarterFixture(Operation op,int xp=-1)=>store.Mutate(op,new {kind="synthetic",op.CharacterId,xp},state=>{
+        var c=Own(state,op);
+        var key=catalog.ProgressionTrack(c.SelectedJobId);
+        if(xp>=0)c.Progress[key]=new JobProgress{Level=3,Experience=xp};
+        return c.Progress[key].Experience;
+    });
+}
