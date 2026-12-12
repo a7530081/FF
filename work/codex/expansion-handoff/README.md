@@ -29,3 +29,4 @@
 **重跑**在專案根執行 `py -3 -B -X utf8 work/codex/expansion-handoff/replay.py <提交>`。所有編譯與測試位於本目錄內的暫存副本，套用結果不回寫主程式。重跑將更新 verification.json。
 
 **狀態表更正**見 [named-status.json](named-status.json) 與 [named-status.patch](named-status.patch)。依本機原生 Quest 的名稱與版本逐列比對，漆黑 749 列含 22 列空名，具名 727；曉月 673 列含 1 列空名，具名 672；紅蓮 742 與黃金 496 皆為具名。所有狀態表內任務 ID 均唯一。更正補丁一併修正生成器與兩份已交付的表，已用 git apply --check 驗證。重算命令為 `py -3 -B -X utf8 work/codex/expansion-handoff/check-status.py`。
+紅蓮至黃金另逐任務對照 62 份專屬結算條件與通用 instance-duty 觀察。只有兩個成功條件需由專屬包提供：魔導神門巴別塔 CFC 785、任務 69931 第 4 段；神聖禁地深空天坑 CFC 829、任務 70445 第 5 段。兩者均已納入合併重播。專屬包保留各階段原始 Level、區域與任務文字，宿主應沿用已驗的通關條件。詳見 [差額明細](duty-layer-diff.json) 與 [重算程式](check-duty-layers.py)。
