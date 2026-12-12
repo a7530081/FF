@@ -975,3 +975,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [蒼天三組遭遇](hw-base/encounter-routes/STATUS.md)　15,234 項檢查，9,282 次拒絕，48 次合成結算。三件各跑六種排列，涵蓋所有選獎。
 
 [紅蓮四件遭遇](sb-base/encounter-routes/STATUS.md)　11,999 項檢查，7,099 次拒絕，55 次合成結算。含 18 種選獎，未啟用。
+
+[漆黑兩處採集與遭遇](shb-base/encounter-routes/STATUS.md)　2,252 項檢查，1,468 次拒絕，8 次合成結算。
