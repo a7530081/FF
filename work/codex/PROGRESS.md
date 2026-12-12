@@ -203,3 +203,4 @@
 |漆黑 69305 至 69306|已交離線重播，實機 OPEN|[潛入更深處重播](shb-base/69305-service/STATUS.md)|
 |漆黑 69179 第 5 段|已交靜態核對，實機 OPEN|[第二場末項缺證](shb-base/69179-boundary/STATUS.md)|
 |五版 34 件副本主線|已交離線重播，實機 OPEN|[34 件共用副本](expansion-handoff/thirty-four-journeys/STATUS.md)|
+|漆黑 69210 與 69211|已交靜態核對，實機 OPEN|[住在宮殿的隱者](shb-base/69210-contact/STATUS.md)|

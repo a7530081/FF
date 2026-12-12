@@ -773,3 +773,5 @@ CFC 656、676 依本機文字定位候選。47 場缺唯一對應，實機勝利
 [第二場末項缺證](shb-base/69179-boundary/STATUS.md)　第二場 CFC 666 缺 ContentTodo，四個同名個體無法唯一配對。保留既有拒絕，不退回只看勝利訊號。
 
 [34 件共用副本](expansion-handoff/thirty-four-journeys/STATUS.md)　同一份 102f934 副本套用 61 份提案。40 組共 38,896 項檢查通過，前 34 組與上次摘要一致。
+
+[住在宮殿的隱者](shb-base/69210-contact/STATUS.md)　台服確認同人同地接續。場景 16 發獎成功後有獨立提示，仍缺 255 受理，維持 OPEN。
