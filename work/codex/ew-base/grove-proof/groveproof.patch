@@ -1,0 +1,87 @@
+diff --git a/src/Reimagined.Runs/EventGroveProof.cs b/src/Reimagined.Runs/EventGroveProof.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventGroveProof.cs
+@@ -0,0 +1,82 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool groveproofEnabled;
++    public void AttachGroveProof(bool enabled=false)=>groveproofEnabled=enabled;
++    private bool GroveProofManaged(int id)=>groveproofEnabled && id is 69962 or 69963 or 69964;
++    public sealed record GroveProofRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
++    private static readonly GroveProofRow[] GroveProofRows=[
++        new(69962,1,3,1,1040073,8961366,8996295,0,0,961),
++        new(69962,2,10,1,1040080,8961381,8961381,0,0,961),
++        new(69962,3,16,1,1040081,8961397,8961399,0,0,961),
++        new(69962,255,26,1,1040084,8961412,8961412,0,31,961),
++        new(69963,1,1,1,1040084,8961412,8961412,0,0,961),
++        new(69963,2,2,1,2012135,8961419,8961419,0,0,961),
++        new(69963,2,3,1,2012136,8961421,8961421,0,0,961),
++        new(69963,3,7,1,2012137,8961425,8961425,0,0,961),
++        new(69963,4,11,1,2012138,8961439,8961439,0,0,961),
++        new(69963,5,15,1,2012139,8961441,8961441,0,0,961),
++        new(69963,6,19,1,2012140,8961442,8961442,0,0,961),
++        new(69963,7,23,1,2012141,8961444,8961444,0,0,961),
++        new(69963,8,28,1,2012142,8961445,8961445,0,0,961),
++        new(69963,255,32,1,1040087,8961459,8961459,0,43,961),
++        new(69964,1,3,1,1040092,8961469,8961469,0,0,961),
++        new(69964,2,8,1,1040097,8954882,8954882,0,0,961),
++        new(69964,3,16,10,5000000,8954867,8954867,0,0,961),
++        new(69964,3,17,5,14075,8954871,8954871,0,0,961),
++        new(69964,3,18,5,14074,8954873,8954873,0,0,961),
++        new(69964,3,19,5,14074,8954874,8954874,0,0,961),
++        new(69964,4,29,1,2012145,8961487,8961487,0,0,961),
++        new(69964,255,38,1,1040100,8961493,8961493,0,40,961),
++    ];
++    public sealed record GroveProofReceipt(RouteKey Key,string Event,GroveProofRow Row,int Area,int Count,bool? Prior,
++        bool? Confirmed,bool? Cancelled,bool? StageComplete=null,int? Menu=null,int? Second=null,int? Escort=null,bool? Facing=null,bool? Defeated=null,int? Film=null,int? Choice=null);
++    public QuestOutcome VisitGroveProof(Operation op,GroveProofReceipt e,Func<RouteKey,GroveProofReceipt?>? current,bool enabled=false)
++    {
++        var k=e.Key;var x=e.Row;
++        QuestOutcome No()=>Refuse("groveproof",k.Quest,"missing-proof");
++        bool claim=x.Stage==255;
++        int? film=claim?x.Id switch {69963=>2673,69964=>2674,_=>null}:null;
++
++        if(!enabled || !GroveProofManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
++           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
++           e.Area!=x.Territory || x.Id!=k.Quest || !GroveProofRows.Contains(x) ||
++           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
++
++           (claim && x.Id==69962?e.Menu is not (>=1 and <=3):claim && x.Id==69963?e.Menu is not (1 or 2):e.Menu!=null) ||
++           (claim && x.Id==69963?e.Second is not (>=1 and <=4):e.Second!=null) ||
++           (x.Id==69962 && x.Stage==3?e.Escort!=74:x.Id==69963 && x.Stage is >=2 and <=8?e.Escort!=75:e.Escort!=null) ||
++           (x.Id==69964 && x.Stage is 3 or 4?e.Facing!=true:e.Facing!=null) ||
++           (x.Kind==5?e.Defeated!=true:e.Defeated!=null) ||
++           e.Film!=film || e.StageComplete==null)return No();
++        return store.Mutate(op,new{kind="groveproof",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
++            if(claim){
++                if(e.StageComplete!=true || e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
++                return PayGroveProof(c,k.Quest,x.Actor,e.Choice!.Value,true);
++            }
++            var group=GroveProofRows.Where(v=>v.Id==x.Id && v.Stage==x.Stage).ToArray();
++            if(e.Count!=seen.Count(i=>i>0) || seen.Contains(x.Slot+1))return No();
++            if(x.Kind==5 && !seen.Contains(group[0].Slot+1))return No();
++            bool done=e.Count+1==group.Length;
++            if(done!=e.StageComplete)return No();
++            if(!done){
++                seen.Add(-k.Attempt);seen.Add(x.Slot+1);p.Credited=seen;
++                p.Counters["UI8AL"]=group.Count(v=>seen.Contains(v.Slot+1) && v.Kind!=10);
++                return new QuestOutcome("groveproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++            }
++            QuestRules.Advance(q,p);
++            p.Credited=[-k.Attempt];
++
++            return new QuestOutcome("groveproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}
