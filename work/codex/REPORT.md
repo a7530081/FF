@@ -1205,3 +1205,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [x-hw-4](takeover2/x-hw-4/STATUS.md)　組別待確認，不代處理追蹤檔。
 
 [x-shb-1](takeover2/x-shb-1/STATUS.md)　更新重疊證據，四組引用均非定義。
+
+[x-shb-4](takeover2/x-shb-4/STATUS.md)　依原表重算兩個分類，未放行前置。
