@@ -1,0 +1,41 @@
+    using(var svc=OpenWalk())
+    {
+        var e=Visit(k,x.Steps[0]);
+        No(svc.RideGale(Op(),k,e,true));
+        gate=new(k,1,null,null,null);
+        No(svc.RideGale(Op(),k,e));
+        foreach(var bad in Bad(e))No(svc.RideGale(Op(),k,bad,true));
+        foreach(int i in new[]{12,13})
+            No(svc.RideGale(Op(),k,e with {Visit=e.Visit with {Cast=new(i,[],[],[])}},true));
+        var op=Op();
+        var ack=svc.RideGale(op,k,e,true);
+        Check(ack.Accepted && ack.Entry?.Seq==2,"confirm "+ack.Reason);
+        Check(svc.RideGale(op,k,e,true).Accepted,"retry");
+        No(svc.RideGale(Op(),k,e,true));
+        visited.Add(2);
+    }
+    using(var svc=OpenWalk())
+    {
+        var e=Visit(k,x.Steps[1]);
+        var good=new R.GaleArrival(k,2,8,1,5020000,1092,1,false,true,true,0);
+        var open=e.Visit with {Cast=new(11,[],[],[])};
+        No(svc.EnterGale(Op(),k,e,good,open,true));
+        gate=new(k,2,null,null,null);
+        No(svc.EnterGale(Op(),k,e,good,open));
+        No(svc.EnterGale(Op(),k,e,good,null,true));
+        No(svc.EnterGale(Op(),k,e,null,open,true));
+        foreach(var bad in Bad(e))No(svc.EnterGale(Op(),k,bad,good,open,true));
+        foreach(var wrong in new[]{good with {Key=follow},good with {Stage=3},good with {Kind=8},
+            good with {Slot=12},good with {Source=2013053},good with {Area=1077},good with {Bit=2},
+            good with {PriorFlag=true},good with {PlayerArrived=false},good with {Dispatched=null},good with {SeqZero=null}})
+            No(svc.EnterGale(Op(),k,e,wrong,open,true));
+        foreach(var other in new[]{e.Visit,open with {Key=follow},open with {Target=new(2013053,9331459,1077,9)},
+            open with {Cancelled=true},open with {Finished=null},open with {SeqZero=null}})
+            No(svc.EnterGale(Op(),k,e,good,other,true));
+        var op=Op();
+        var step=svc.EnterGale(op,k,e,good,open,true);
+        Check(step.Accepted && step.Entry?.Seq==3,"gale arrival "+step.Reason);
+        Check(svc.EnterGale(op,k,e,good,open,true).Accepted,"retry");
+        No(svc.EnterGale(Op(),k,e,good,open,true));
+        visited.Add(3);
+    }
