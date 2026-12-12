@@ -406,3 +406,5 @@ R10 的 303 個風脈條件與台服表逐筆相符；五版 30 區使用 302 �
 20 個性別分支與 6 個候選索引任務對回本機 42 個物品；64 個 R10 情境逐筆吻合。空槽與未核實選擇分列，候選的取得機率仍 OPEN。[條件顯示](expansion-handoff/conditional-item-preview/STATUS.md)。
 
 室內 189 個特殊傢俱已按撤除／從倉庫取回分辨 378 個警示，台服提示涵蓋魚缸內容、畫框、餐點、外貌與契約等。378 正例及 2,268 反例通過；實際背包與物品狀態仍 OPEN。[住宅撤除核對](systems/housing/removal-warnings/STATUS.md)。
+
+全六版 4,382 個任務有三組獨立 EXP 樣本，13,146 筆與正式表及分支重播相符。857 個零因子任務沒有樣本，動態狀態僅開放已驗組合，經驗未入帳。[全冊經驗](expansion-handoff/full-named-experience/STATUS.md)。
