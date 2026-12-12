@@ -1,0 +1,92 @@
+diff --git a/src/Reimagined.Runs/EventCliff.cs b/src/Reimagined.Runs/EventCliff.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventCliff.cs
+@@ -0,0 +1,87 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool cliffEnabled;
++    public void AttachCliff(bool enabled=false)=>cliffEnabled=enabled;
++    private bool CliffManaged(int id)=>cliffEnabled && id is 68024 or 68027 or 68029;
++    public sealed record CliffRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Area);
++    private static readonly CliffRow[] CliffRows=[
++        new(68024,1,1,1,1019981,6836812,6836812,1,0,613),
++        new(68024,2,4,10,5000000,6836822,6842948,0,0,613),
++        new(68024,2,5,5,7557,6913091,6842948,0,0,613),
++        new(68024,2,6,5,7558,6836836,6842948,0,0,613),
++        new(68024,3,8,10,5000000,6836824,6842946,0,0,613),
++        new(68024,3,9,5,8041,6836839,6842946,0,0,613),
++        new(68024,3,10,5,7559,6836841,6842946,0,0,613),
++        new(68024,3,11,5,7559,6913092,6842946,0,0,613),
++        new(68024,3,12,5,8042,6913377,6842946,0,0,613),
++        new(68024,4,14,1,1020624,7007406,7007406,1,0,613),
++        new(68024,5,17,1,1019983,6836814,6836814,1,0,613),
++        new(68024,255,21,1,1019985,6836816,6836816,0,24,613),
++        new(68027,1,2,15,5020000,0,6919817,0,0,614),
++        new(68027,2,3,1,1019994,6790167,6790167,1,0,614),
++        new(68027,255,6,1,1019997,6790170,6790170,0,8,614),
++        new(68029,1,2,1,1020012,6782228,6782228,1,0,614),
++        new(68029,2,4,1,1020015,6782231,6826610,0,0,614),
++        new(68029,2,5,1,1019263,6829276,6826608,0,0,614),
++        new(68029,2,6,1,1022719,7021035,6826610,0,0,614),
++        new(68029,2,7,1,1019259,6829259,6826610,0,0,614),
++        new(68029,255,8,1,1020012,6782228,6782228,0,14,614),
++    ];
++    public sealed record CliffVisit(RouteKey Key,string Event,CliffRow Row,int Area,int Count,bool? Prior,
++        bool? Confirmed,bool? Cancelled,int? Range=null,int? Zero=null,int? Menu=null,
++        int? MovieA=null,int? MovieB=null,int? Choice=null,bool? Defeated=null);
++    public QuestOutcome VisitCliff(Operation op,CliffVisit e,Func<RouteKey,CliffVisit?>? current,bool enabled=false)
++    {
++        var k=e.Key;var x=e.Row;
++        QuestOutcome No()=>Refuse("cliff",k.Quest,"missing-proof");
++        if(!enabled || !CliffManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
++           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
++           e.Area!=x.Area || x.Id!=k.Quest || !CliffRows.Contains(x) ||
++           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (x.Kind==5?e.Defeated!=true:e.Defeated!=null))return No();
++        bool claim=x.Stage==255;
++        if((claim?e.Choice==null:e.Choice!=null) ||
++           (claim && x.Id!=68027?e.Menu is not (1 or 2):e.Menu!=null))return No();
++        if(x.Kind==15){
++            var d=new TerritoryDispatch.Witness(k.Owner,k.Quest,x.Stage,k.Attempt,x.Slot,e.Zero,true,x.Actor,1,e.Area,null,null);
++            if(e.MovieA!=1422 || e.MovieB!=1423 || TerritoryDispatch.Query(k.Owner,k.Quest,x.Stage,k.Attempt,d,true)!=true)return No();
++        }else if(e.Zero!=null || e.MovieB!=null || (claim && k.Quest==68024?e.MovieA!=1417:e.MovieA!=null))return No();
++        return store.Mutate(op,new{kind="cliff",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if((p.Seq!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
++            var group=CliffRows.Where(a=>a.Id==x.Id && a.Stage==x.Stage).ToArray();
++            var range=group.SingleOrDefault(a=>a.Kind==10);
++            if(e.Range!=range?.Level || e.Count!=seen.Count(i=>i>0))return No();
++            bool mixed=x.Id==68029 && x.Stage==2;
++            string counter=mixed?"UI8AH":"UI8AL";
++            if(p.Counters.GetValueOrDefault(counter)!=e.Count)return No();
++            if(claim){
++                if(!seen.SetEquals([-k.Attempt]))return No();
++                return PayCliff(c,k.Quest,x.Actor,e.Choice!.Value,true);
++            }else if(x.Kind==10){
++                if(seen.Count>0 && !seen.SetEquals([-k.Attempt]))return No();
++                seen.Add(-k.Attempt);seen.Add(0);
++            }else{
++                if(range!=null && !seen.Contains(0))return No();
++                if(x.Kind==1 && !step.TargetNpcs.Contains(x.Actor))return No();
++                if(!seen.Add(x.Kind==15?x.Marker:x.Level))return No();
++                seen.Add(-k.Attempt);
++                p.Counters[counter]=e.Count+1;
++                if(e.Count+1==group.Count(a=>a.Kind!=10)){
++                    QuestRules.Advance(q,p);
++                    seen=[-k.Attempt];
++
++                }
++            }
++            p.Credited=seen;
++            return new QuestOutcome("cliff",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}
