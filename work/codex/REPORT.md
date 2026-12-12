@@ -1657,3 +1657,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [位置與用物](expansion-handoff/job-site-reports/STATUS.md)　新增 12 件，1030 項含回歸。
 
 [物品鏈回報](expansion-handoff/job-count-reports/STATUS.md)　新增三件，797 項含回歸。
+
+[多人交談與救援](expansion-handoff/job-interview-reports/STATUS.md)　新增五件，934 項含 12 種排列。

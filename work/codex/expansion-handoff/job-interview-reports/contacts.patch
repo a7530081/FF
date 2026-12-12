@@ -1,0 +1,26 @@
+--- a/src/Reimagined.Runs/RunService.Quests.cs
++++ b/src/Reimagined.Runs/RunService.Quests.cs
+@@ -122,2 +122,18 @@
+
++    public bool RequireThreeJobContacts { get; init; }
++    private (bool Ok, string? Reason, QuestEntry? Entry) ReviewedTalk(QuestRules rules, ClientQuestLog log, QuestDef q, int npc)
++    {
++        if (!RequireThreeJobContacts || !log.Active.TryGetValue(q.Id, out var p) ||
++            (q.Id, p.Seq) is not ((68097, 1) or (70387, 2)) || QuestVars.Rule8(q, p.Seq) is not null)
++            return rules.Talk(log, q, npc);
++        int[] targets = q.Id == 68097 ? [1021843,1021844,1021845] : [1046374,1046375,1046376];
++        if (q.Step(p.Seq) is not { Type: "talk" } step || !step.TargetNpcs.Order().SequenceEqual(targets))
++            return (false, "unreviewed-contacts", null);
++        if (!targets.Contains(npc)) return (false, "wrong-npc", null);
++        p.Credited ??= [];
++        if (!p.Credited.Add(npc)) return (false, "already-credited", null);
++        QuestVars.MarkTarget(q, p, npc);
++        if (targets.All(id => p.Credited.Contains(id))) QuestRules.Advance(q, p);
++        return (true, null, QuestRules.View(q.Id, p));
++    }
+     public QuestOutcome QuestTalk(Operation operation, int questId, int npc) => store.Mutate(operation, new { kind = "quest-talk", operation.CharacterId, questId, npc }, state =>
+@@ -128,3 +144,3 @@
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("talk", questId, "unknown-quest");
+-        var (ok, reason, entry) = rules.Talk(LogOf(career), q, npc);
++        var (ok, reason, entry) = ReviewedTalk(rules, LogOf(career), q, npc);
+         return ok ? new QuestOutcome("talk", questId, true, null, entry, false, false, null, [], entry!.Slot) : Refuse("talk", questId, reason ?? "refused");
