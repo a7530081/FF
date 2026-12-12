@@ -423,3 +423,4 @@
 |26 第四波 leve|靜態通過，實機 OPEN|[leve](takeover2/leve/STATUS.md)|
 |26 第四波 duty2x-a|靜態通過，實機 OPEN|[duty2x-a](takeover2/duty2x-a/STATUS.md)|
 |26 第四波 wire-gathering|靜態通過，實機 OPEN|[wire-gathering](takeover2/wire-gathering/STATUS.md)|
+|26 第五波 c5-hw-optional|靜態通過，實機 OPEN|[c5-hw-optional](takeover2/c5-hw-optional/STATUS.md)|

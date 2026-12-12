@@ -1219,3 +1219,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [duty2x-a](takeover2/duty2x-a/STATUS.md)　移除固定路徑，CFC 20、24 保留候選標記，21、23、25 待查。
 
 [wire-gathering](takeover2/wire-gathering/STATUS.md)　訂正漁師註解及匿名說明。七個入口待驗。
+
+[c5-hw-optional](takeover2/c5-hw-optional/STATUS.md)　排除三件重複定義，保留 141 筆，未登記。
