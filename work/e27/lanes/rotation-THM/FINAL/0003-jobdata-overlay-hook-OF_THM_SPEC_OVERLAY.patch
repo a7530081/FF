@@ -1,0 +1,12 @@
+diff --git a/src/Reimagined.Runs/JobData.cs b/src/Reimagined.Runs/JobData.cs
+index 75c7aef..4c57d0e 100644
+--- a/src/Reimagined.Runs/JobData.cs
++++ b/src/Reimagined.Runs/JobData.cs
+@@ -54,6 +54,7 @@ public static class JobData
+             if (File.Exists(specPath))
+             {
+                 kit.Spec = StrategyConditions.ReadSpec(specPath);
++                if (Environment.GetEnvironmentVariable("OF_THM_SPEC_OVERLAY") == "1") jobErrors.AddRange(SpecOverlay.Apply(kit.Spec, jobsDirectory, abbr));   // E27 rotation-THM: THM/BLM overlay (spec-rotations/overlays), inert unless OF_THM_SPEC_OVERLAY=1
+                 jobErrors.AddRange(StrategyConditions.ValidateSpec(catalog, job, kit.Spec));
+             }
+             errors.AddRange(jobErrors.Select(e => job.Id + ": " + e));

@@ -77,7 +77,7 @@ Single player + recruited companions, one FATE session per placed EventRange.
 | Shared FATE window | ClientTrigger 1009 / opcode 647 | listed as ignore; not needed for single player |
 
 ## What I ran
-- Scratch only (`C:/Users/a7530081/AppData/Local/Temp/claude/s/190163945200/scratchpad/{fate1,apply}`): `git init` + `git add` + `git diff --cached` to make the patch; second scratch repo: `git apply fate-1-0001.patch` then the checker.
+- Scratch only (a session scratch directory outside the repo): `git init` + `git add` + `git diff --cached` to make the patch; second scratch repo: `git apply fate-1-0001.patch` then the checker.
 - `work/original-client-study/venv/Scripts/python.exe -I -B -X utf8 work/e27/lanes/fate-1/build_fate_1.py` -> entries 207, problems [], observedNotCatalogued 0 (output goes to `work/e27/lanes/fate-1/stage/...` inside the lane folder).
 - Checker (in the patch) `FATE1_ROOT=<repo> python -I -B -X utf8 data/original-client/e27-fate-1/check_fate_1.py` (from the repo root after applying; `FATE1_ROOT` only needed outside the repo) -> `fates 207 raw exd checked markers checked 207 mutations 8 errors 0`. It re-reads Fate and BNpcName sheets and the opcode file, compares every location block (layer, layerId, position, scale) to the cached client marker when `state/` exists, and proves the mutations are rejected (8 counted in the output, plus marker position; rename, opened, invented EXP, wrong Location, duplicate, wrong BNpc name, wrong territory, register enabled, marker position).
 - `git apply --check work/e27/lanes/fate-1/fate-1-0001.patch` from the repo root -> OK, writes nothing.

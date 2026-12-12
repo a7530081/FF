@@ -335,6 +335,7 @@ def build():
             if len(cand) == 1:
                 nid = cand.pop()
                 k["bnpcNameId"], k["bnpcName"] = nid, bname[nid]["Column0"]
+                k["name"] = bname[nid]["Column0"]  # FINAL fix (REVIEW must-fix 1): the e25d alias field carried null; TC BNpcName text verbatim
                 k["layoutLevelRows"] = [x["levelRow"] for x in ents]
                 k["nameEvidence"] = "INFERRED (e27 gap-data-3: %s; see e27.resolved)" % ("Sapphire 3.3 legacy layout twin of the same instance id" if tw_names else "community observation within the Level row radius")
             else:

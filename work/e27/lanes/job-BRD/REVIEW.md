@@ -1,0 +1,8 @@
+# Review job-BRD (read-only review, 2026-12-12, HEAD e8c0de7e)
+Verdict: integrate (data only).
+- `git apply --check` from the repo root: OK. 14 NEW files only: 11 quest json + register.json under data/original-client/quests/e27-job-BRD/, tools/e27-job-brd/{build_job_brd.py,check_job_brd.py}. No existing file touched.
+- Inert: ClientQuests.cs reads playable.json (+ quest-exp.json next to it) only; nothing in src/ or work/original-client-run/ globs data/original-client/quests/e27-*; register.json `enabled:false`, `register: []`.
+- Names (independent script against the installed TC sheets, not against the lane's own sources): 11 Quest names + levels, 66241 傳說中的武器工匠, 5 issuer/receiver ENpcResident names (呂西安娜 1000200, 讓泰爾 1006750 / 1007891, 蓋羅爾特 1003075, 桑松 1014208), 6 reward Action names (113 風蝕箭, 114 賢者的敘事謠, 3561 光陰神的禮讚凱歌, 116 軍神的讚美歌, 117 死亡箭雨, 118 戰鬥之聲), BNpcName 2051 徘徊之魂 and 4074 古橡樹妖, Item 4546 吟遊詩人之證: 0 mismatches. The kill pairings stay T3 INFERRED as the lane says.
+- Builder regenerates byte-identical files at HEAD. Checker asserts (definition equality with definitions-e25d, names vs class file and index, served set, held/register partition, reward actions vs quest-gates-applied). Own mutation (66622 name changed): checker FAILED with 2 messages, as intended.
+- Non-blocking notes: the quest json use CRLF (builder uses Path.write_text on Windows; 560 of 580 tracked files in data/original-client/quests are CRLF too), so `git apply --whitespace=error` would reject the patch; plain `git apply` is fine. Builder and checker read `evidence/jobs/quest-gates-applied.json`, which is gitignored (local file present).
+- STATUS.md is honest: nothing was run in client or server; job grant and capabilities OPEN.

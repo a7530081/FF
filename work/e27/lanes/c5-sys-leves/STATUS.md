@@ -4,7 +4,7 @@ Codex row: work/codex/systems/task25-coverage.md:22 (`4|理符`), files work/cod
 checks.py, sample.json} and solo-round1/catalog.py. Treated as clue data; every value re-read from the installed TC sheets.
 
 ## Delivered
-- `c5-sys-leves-0001.patch`: 7 NEW files. `git apply --check` from the repo root: OK against HEAD f353b0fe.
+- `c5-sys-leves-0001.patch`: 7 NEW files. `git apply --check` from the repo root: OK against HEAD f353b0fe (FINAL re-checked at f61df076).
   - `data/original-client/e27-sys-leves/build_leve_journal.py` builds `leve-journal.json` from the TC EXD. It holds the 191 battle leves (journal fields, levemete, handler), 37 GuildleveAssignment gates, cap and sequence values, ClassJobCategory 34 and 17 client text rows.
   - `check_leve_journal.py` performs 2,822 comparisons against the sheets and checks that the register is inert.
   - `register.json` (`enabled:false`, `capabilities:[]`, switch `OF_E27_LEVES`).
@@ -52,7 +52,7 @@ Counts: 接 6 (3, 6, 7, 8, 12, 17); 要改 5 (1, 4, 5, 10, 11); 先留 6 (2, 9, 
 - INFERRED: the result-code to client-text mapping in LeveJournal (cap→Addon 588, no-allowance→LogMessage 1432, running→1375, abandon→1373/1374, retry→1372, abort→1431); retry cost = AllowanceCost; one leve running at a time; no abandon refund; all-of gate join; refusal below ClassJobLevel; allowance cap 100 and regeneration rows (blank names).
 - OPEN: the meaning of GuildleveAssignment Quest[1] = 65536 (row 0 placeholder?) on 393227, 393234, 393235 and the 軍隊 rows 393239-393247 (treated as no second gate); EXP for ExpReward 0 and the difficulty bonus; reward items and their choice; the window/allowance packet; Journal trigger opcodes; director 0x8001 chain; spawn layout; whether completed leves are offered again; allowance start stock.
 
-## Ran (scratch tree = HEAD f353b0fe subset via git archive + patch; outside the repo)
+## Ran (scratch tree = HEAD f353b0fe (FINAL re-checked at f61df076) subset via git archive + patch; outside the repo)
 - `git apply --check` on the repo: OK. `git apply` in scratch: OK.
 - check_leve_journal.py: 2,822 ok, 0 failed (reads the installed sheets).
 - e27_leves_replay.py: before hooks, 14 passed and 1 skipped (replay). After apply_hooks.py: 22 passed, 0 failed on the HEAD front files, and 22 passed on a copy with the 2026-12-12 working-tree front files (anchors unique in both).

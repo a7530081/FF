@@ -1,0 +1,12 @@
+# READY: x-shb-2
+
+**Verdict: ready-data-only**
+
+- Patch: FINAL/0001-e27-x-shb-2.patch, regenerated from a scratch apply of the reviewed patch (plain git diff, LF); `git apply --check` from the repo root at HEAD 1e7f4146: OK. One fix beyond the review: check.py and test_check.py defaulted to HERE.parents[4] (the folder above the repo), now HERE.parents[3] (repo root), so running without arguments finds the repo; explicit-root runs behave as before.
+- Codex version chosen: none (no takeover2 folder for x-shb-2)
+- Files the patch adds (4 files, new only, nothing modified or deleted): see `git apply --stat`; paths: data/original-client/quests/e27-x-shb-2/{register,inventory}.json, tools/original-client/quests/e27_x_shb_2/{check,test_check}.py
+- Hooks the integrator must add: none. FINAL/register.json is the inert lane record (registered/enabled/live all false); there are no code hooks and no HOOKS.md.
+- Switch name: none exists. The data is inert by default (no loader names the folder). Turning any quest on later means adding it to the registration the integrator uses for quests (playable.json or the quest register path), one quest at a time, after the blockers below are cleared.
+- Quests made playable by this patch alone: **0**. Shadowbringers main story slice 2 of 4 (positions 41-79, 39 quests 68855-69156): 0 drafts, all 39 OPEN. Blockers: 11 unserved territories (817 拉凱提卡大森林 in 15+ quests, 815 安穆・艾蘭, 813, 819, 816 ...), scene dispatch not determined (29) or inferred-order (6), eobj-interact (22+6 with event-enemies); unresolved QB ids 5031/5032 OPEN. Same needs as x-shb-1 plus a live play-through. Patch boundary and slice split are INFERRED (position order).
+- Checks I ran (scratch copy with the FINAL patch applied, repo root D:/Download/remake for the TC sheets and repo data): check.py: 0 problems; test_check.py: 27 checks passed; both re-run after the root fix; names re-derived from the sheets (reviewer 39/39 quest names matched).
+- Conflicts with other lanes on the same ids (scan of every */register.json and */FINAL/register.json, each hit opened): no lane defines any x-shb-2 quest. References only: c5-shb-duties/FINAL (68856 68873 68876 69142 69155 as duty-entry quests / clearSequence), c5-shb-optional/FINAL (68856 68857 68858 68861 68864 68867 68870 68875 68877 69146 69149 69151 69153 in "previous quests not in playable.json" blocker text and previous lists), x-shb-1/FINAL (68855 as nextSliceFirst), x-shb-3/FINAL (69156 as previousSliceLast).

@@ -1,0 +1,12 @@
+diff --git a/src/Reimagined.Runs/JobData.cs b/src/Reimagined.Runs/JobData.cs
+index 75c7aef..8086941 100644
+--- a/src/Reimagined.Runs/JobData.cs
++++ b/src/Reimagined.Runs/JobData.cs
+@@ -54,6 +54,7 @@ public static class JobData
+             if (File.Exists(specPath))
+             {
+                 kit.Spec = StrategyConditions.ReadSpec(specPath);
++                if (Environment.GetEnvironmentVariable("OF_ARC_SPEC_OVERLAY") == "1") kit.Spec = ArcherSpecOverlay.Apply(jobsDirectory, job.Id, kit.Spec);   // E27 rotation-ARC: ARC/BRD overlay (spec-rotations/overlays), inert unless OF_ARC_SPEC_OVERLAY=1
+                 jobErrors.AddRange(StrategyConditions.ValidateSpec(catalog, job, kit.Spec));
+             }
+             errors.AddRange(jobErrors.Select(e => job.Id + ": " + e));

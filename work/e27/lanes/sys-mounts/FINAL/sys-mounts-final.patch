@@ -1,0 +1,175 @@
+diff --git a/tools/systems_pack/mounts/ENTRY-SPEC.md b/tools/systems_pack/mounts/ENTRY-SPEC.md
+new file mode 100644
+index 0000000..a35f82b
+--- /dev/null
++++ b/tools/systems_pack/mounts/ENTRY-SPEC.md
+@@ -0,0 +1,28 @@
++# Mounts: rules-side entry spec (default-off, not queued)
++
++Labels: MEASURED = file:line read this session; INFERRED; OPEN.
++
++## Scope
++Mounting, dismount, water release, mount unlock bits. Minions (CT 102/103, AC 270, ACS 271) already exist as pure functions in work/original-client-run/store_flow.py:50-51,266-273 (MEASURED) and are not duplicated.
++
++## Rules side (exists in main)
++- RunService.Travel.cs: Mount/Dismount/ForceDismount/SeatCompanions (lines 65, 273, 283, 302-313), Water at line 338. MEASURED: main `swim` clears Passengers only (line 344), does not clear CompanionMounts and does not report released passengers.
++- Fix is Codex default-off overload `Water(op, mode, diveAllowed, fromFlight, bool releasePartyMounts)` in work/codex/systems/handoff/default-off/mounts.patch (`git apply --check` OK on HEAD a02f1a7 this session; touches shared Travel.cs + Travel.Checks, so it is NOT in this lane's patch).
++
++## Hooks the host/front need
++1. TravelHost.cs:121 `"water"` branch: pass `releasePartyMounts` = env OF_WATER_RELEASE_PARTY_MOUNTS=="1" (MEASURED current call has 4 args).
++2. TravelHost.cs:50 already returns `released` and `companionMounts` (MEASURED); the front must turn `released` into per-member dismount steps (OPEN: no such front code found; AI party members are recruited only for content, so the list is usually empty, INFERRED from systems-wiring.md:55).
++3. Login: PlayerSetup mount bits by Mount.Order, 41 B at 0x2cc (travel-packets.md:139); later unlock ACS 903 {Order, 1, row} (travel-packets.md:113). mount_rules.mount_bits / unlock_acs903.
++4. Mount: CT/ActionRequest 473 {type 13, row}, 1 s client cast, then Mount 814 16 B from rider (travel-packets.md:41,80,92,172-173). Territory mount gate: TerritoryType +0x3b bit4 (name REFERENCE, travel-packets.md:161).
++5. Dismount: CT 101 {seq}; reply AC 930 then ACS 915 {seq,0}; without 915 the next dismount is blocked (travel-packets.md:42,176-180). mount_rules.dismount_steps.
++6. Water entry: server-side dismount; 915 mode 2 shows LogMessage 850 for flying (travel-packets.md:114). OPEN: which packet the client expects when swimming starts while mounted.
++
++## Switches (all unset = inert)
++OF_MOUNTS (gates tools/systems_pack/mounts/mount_rules.py), OF_WATER_RELEASE_PARTY_MOUNTS (host flag for the Water overload). Names PROPOSED (systems-wiring.md:53,95).
++
++## Tests
++- tools/systems_pack/mounts/test_mount_rules.py (Python, synthetic): gate, bit layout, 814 size, 915 pairing, water opt-in mirror.
++- Travel.Checks `swimming_party_mount_release_is_opt_in` comes with the default-off patch; must be run on main after merge (OPEN, not run).
++
++## Live questions
++Dismount animation when entering water with passenger; whether Order -1 rows hide from the list; minion visibility after zone change/relog (Codex live-checklist.md items 1-3).
+diff --git a/tools/systems_pack/mounts/mount_rules.py b/tools/systems_pack/mounts/mount_rules.py
+new file mode 100644
+index 0000000..be8157b
+--- /dev/null
++++ b/tools/systems_pack/mounts/mount_rules.py
+@@ -0,0 +1,72 @@
++"""Default-off pure helpers for the mounts system (NOT wired; no caller, no I/O).
++
++Every public function raises PermissionError unless OF_MOUNTS=1 (read at call time).
++Layouts come from docs/original-client-travel-packets.md (cited per function).
++"""
++import os
++import struct
++
++MOUNT_ORDER_MAX = 0x147        # IsMountUnlocked 0x9e3060 requires Order <= 0x147 (travel-packets.md:152)
++MOUNT_BITS_BYTES = 41          # PlayerSetup 0x2cc, 41 B, LSB-first, index = Mount.Order (travel-packets.md:139)
++
++
++def _on():
++    if os.environ.get("OF_MOUNTS") != "1":
++        raise PermissionError("mounts rules are default-off; set OF_MOUNTS=1")
++
++
++def water_release_enabled():
++    """Host-side switch for the Water(..., releasePartyMounts) overload (default-off)."""
++    _on()
++    return os.environ.get("OF_WATER_RELEASE_PARTY_MOUNTS") == "1"
++
++
++def mount_bits(owned_orders):
++    """PlayerSetup mount bitmask from Mount.Order values (not row ids). Order -1 / out of range is refused."""
++    _on()
++    buf = bytearray(MOUNT_BITS_BYTES)
++    for o in owned_orders:
++        if not isinstance(o, int) or o < 0 or o > MOUNT_ORDER_MAX:
++            raise ValueError(f"mount order {o!r} cannot be unlocked")
++        buf[o >> 3] |= 1 << (o & 7)
++    return bytes(buf)
++
++
++def mount_payload(row, flag=1):
++    """Mount 814, 16 B: u16 mount @0, u8 @2 (2nd arg), u8 @3, u32 x3 @4/8/0xc (buddy equipment, 0). Source actor = rider (travel-packets.md:92)."""
++    _on()
++    return struct.pack("<HBBIII", int(row), flag, 0, 0, 0, 0)
++
++
++def unlock_acs903(order, row):
++    """ACS 903 {p1 Mount.Order, p2 unlocked=1, p3 Mount row} (travel-packets.md:113)."""
++    _on()
++    if not 0 <= order <= MOUNT_ORDER_MAX:
++        raise ValueError("order out of range")
++    return (903, order, 1, int(row))
++
++
++def dismount_steps(seq):
++    """CT 101 {seq} reply: AC 930 {0,0,0,0} from the rider, then ACS 915 {seq, 0}; without 915 the client keeps its pending flag
++    (travel-packets.md:42,176-180). seq is a u8 and never 0."""
++    _on()
++    if not 1 <= seq <= 255:
++        raise ValueError("dismount sequence must be 1..255")
++    return [("AC", 930, 0, 0, 0, 0), ("ACS", 915, seq, 0)]
++
++
++def water_swim(state, release_party=None):
++    """Mirror of RunService.Water 'swim' for host-side prediction/tests. state: dict mounted, flying, passengers{id:seat}, companion_mounts{id:mount}.
++    Returns (outcome, released_ids). release_party None -> read OF_WATER_RELEASE_PARTY_MOUNTS."""
++    _on()
++    if release_party is None:
++        release_party = water_release_enabled()
++    if state.get("mounted") and state.get("flying"):
++        return ("refused:flying", [])
++    released = list(state["passengers"]) if release_party else []
++    state["mounted"] = 0
++    state["passengers"].clear()
++    if release_party:
++        state["companion_mounts"].clear()
++    state["swimming"] = True
++    return ("ok", released)
+diff --git a/tools/systems_pack/mounts/register.json b/tools/systems_pack/mounts/register.json
+new file mode 100644
+index 0000000..cb4bdea
+--- /dev/null
++++ b/tools/systems_pack/mounts/register.json
+@@ -0,0 +1,14 @@
++{
++  "system": "mounts",
++  "queued_for_integration": false,
++  "default_off": true,
++  "switches": ["OF_MOUNTS", "OF_WATER_RELEASE_PARTY_MOUNTS"],
++  "files": ["tools/systems_pack/mounts/mount_rules.py", "tools/systems_pack/mounts/test_mount_rules.py", "tools/systems_pack/mounts/ENTRY-SPEC.md"],
++  "requires_first": [
++    "work/codex/systems/handoff/default-off/teleport.patch (same RunService.Travel.cs / Travel.Checks files; apply order teleport -> mounts)",
++    "work/codex/systems/handoff/default-off/mounts.patch (Water overload with releasePartyMounts)",
++    "TravelHost.cs:121 passes the flag from OF_WATER_RELEASE_PARTY_MOUNTS",
++    "client check of ACS 915 / AC 930 / Mount 814 on a live session (docs/original-client-travel-packets.md section 5)"
++  ],
++  "tests": ["python -I -B -X utf8 tools/systems_pack/mounts/test_mount_rules.py"]
++}
+diff --git a/tools/systems_pack/mounts/test_mount_rules.py b/tools/systems_pack/mounts/test_mount_rules.py
+new file mode 100644
+index 0000000..c5d43b0
+--- /dev/null
++++ b/tools/systems_pack/mounts/test_mount_rules.py
+@@ -0,0 +1,37 @@
++import os, struct, sys, unittest
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++import mount_rules as m
++
++class T(unittest.TestCase):
++    def setUp(self):
++        os.environ.pop("OF_MOUNTS", None); os.environ.pop("OF_WATER_RELEASE_PARTY_MOUNTS", None)
++    def test_off_by_default(self):
++        with self.assertRaises(PermissionError): m.mount_bits([1])
++        with self.assertRaises(PermissionError): m.dismount_steps(1)
++    def test_bits(self):
++        os.environ["OF_MOUNTS"] = "1"
++        b = m.mount_bits([0, 1, 9, 0x147])
++        self.assertEqual(len(b), 41); self.assertEqual(b[0], 0b11); self.assertEqual(b[1], 0b10); self.assertEqual(b[40], 0x80)
++        for bad in (-1, 0x148):
++            with self.assertRaises(ValueError): m.mount_bits([bad])
++    def test_payload(self):
++        os.environ["OF_MOUNTS"] = "1"
++        p = m.mount_payload(4); self.assertEqual(len(p), 16); self.assertEqual(struct.unpack_from("<HB", p), (4, 1))
++        self.assertEqual(m.unlock_acs903(1, 4), (903, 1, 1, 4))
++    def test_dismount(self):
++        os.environ["OF_MOUNTS"] = "1"
++        self.assertEqual(m.dismount_steps(7)[-1], ("ACS", 915, 7, 0))
++        with self.assertRaises(ValueError): m.dismount_steps(0)
++    def test_water_opt_in(self):
++        os.environ["OF_MOUNTS"] = "1"
++        for on in (False, True):
++            s = {"mounted": 4, "flying": False, "passengers": {"seat": 2}, "companion_mounts": {"other": 4}}
++            out, rel = m.water_swim(s, release_party=on)
++            self.assertEqual(out, "ok"); self.assertEqual(s["passengers"], {})
++            self.assertEqual(rel == ["seat"], on); self.assertEqual(s["companion_mounts"] == {}, on)
++        s = {"mounted": 4, "flying": True, "passengers": {}, "companion_mounts": {}}
++        self.assertEqual(m.water_swim(s, False)[0], "refused:flying")
++        os.environ["OF_WATER_RELEASE_PARTY_MOUNTS"] = "1"
++        self.assertTrue(m.water_release_enabled())
++
++if __name__ == "__main__": unittest.main()

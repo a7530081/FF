@@ -10,6 +10,7 @@ ROOT = HERE.parents[3]
 sys.path.insert(0, str(ROOT / 'tools' / 'store'))
 from exdio import EXD, Exh, load_page, read_col  # noqa: E402
 EXV = 3
+ROUTE_GATE = 70058  # successor of retired 66060 (WAVE3-SUMMARY; c5-hw-currents H1)
 BIT_BASE = 0x2B0000  # AetherCurrent row 2818048 = bit 0 (docs/original-client-play.md flight section; flight_packets PS_AETHER_CURRENTS, MEASURED-STATIC)
 
 def scan(name, cols):
@@ -108,9 +109,16 @@ def build():
     heads = {s: sha(s) for s in ('TerritoryType', 'AetherCurrentCompFlgSet', 'AetherCurrent', 'EObj', 'EObjName', 'Level', 'Quest', 'PlaceName', 'TerritoryIntendedUse', 'MountFlyingCondition')}
     return {'schema': 'e27-shb-currents/1',
             'status': 'DATA ONLY - inert; nothing reads it until the integrator registers it (see STATUS.md)',
-            'rule': 'MEASURED sheets only. Which condition unlocks flight (all quest currents + all field currents attuned in the zone, a milestone quest, or the InitZone flag) is OPEN for the original client; Codex proposes per-zone all-of.',
+            'rule': 'MEASURED sheets only. Which condition unlocks flight (all quest currents + all field currents attuned in the zone, a milestone quest, or the InitZone flag) is OPEN for the original client; proposal (Codex, replayed offline): per-zone all-of, plus the mount gate in mountGate (route quest 70058, not the retired sheet quest 66060).',
             'exVersion': EXV, 'bitBase': BIT_BASE, 'sheetHeaders': heads,
-            'mountFlyingConditionQuestByRow': {str(k): v for k, v in sorted(mfc.items())}, 'zones': zones}
+            'mountFlyingConditionQuestByRow': {str(k): v for k, v in sorted(mfc.items())},
+            'mountGate': {'sheet': 'MountFlyingCondition', 'sheetRow': 2, 'sheetQuest': mfc[2], 'sheetQuestName': quest[mfc[2]],
+                          'sheetQuestInMsqChain': mfc[2] in chain, 'routeQuest': ROUTE_GATE, 'routeQuestName': quest[ROUTE_GATE],
+                          'routeQuestInMsqChain': ROUTE_GATE in chain,
+                          'status': 'PROPOSAL, owner confirmation pending. The sheet value stays verbatim (66060). 66060 is a retired quest version this route never offers '
+                                    '(work/e27/lanes/WAVE3-SUMMARY.md: issuer 1034221 has no name or placement; successor 70058, same displayed name). '
+                                    'The integrator satisfies the mount gate through 70058 (lane c5-hw-currents hook H1), never by offering 66060. INFERRED that the gate applies to ShB zones.'},
+            'zones': zones}
 
 def main():
     ap = argparse.ArgumentParser()
@@ -118,7 +126,7 @@ def main():
     a = ap.parse_args()
     d = build()
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
-    (out / 'shb-currents.json').write_text(json.dumps(d, ensure_ascii=False, indent=1) + '\n', encoding='utf8')
+    (out / 'shb-currents.json').write_text(json.dumps(d, ensure_ascii=False, indent=1) + '\n', encoding='utf8', newline='\n')
     print({z['territory']: (z['name'], z['questCurrents'], z['fieldCurrents']) for z in d['zones']})
 
 if __name__ == '__main__':

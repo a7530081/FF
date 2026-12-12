@@ -53,3 +53,7 @@ Not run: the game, any server/listener, work/e14/run-suites.sh, repo test suites
 4. 65959 seq 7 at 蛇蛻林 (153, ~93, 22, 178): enemies must display 蛻皮蝙蝠 and tick ToDo 6 (needs event-enemies).
 5. 65645 with OF_QUEST_INTRO=1 (ACN start): aetheryte, 八分儀 hand-over to 斯沃茲佈雷特, 繆里; three ToDo ticks and seq 255 (as 65644).
 6. 66751 seq 255: interact with 莊園大門 at (-576.1, 68.2, 69.4) in 148; report scene 4 (needs eobj-interact and a policy decision on dungeon-unlock quests).
+
+## FINAL (2026-12-12)
+
+Integration-ready output is in `FINAL/` (patch regenerated against HEAD 26eea7f6, register.json, HOOKS.md, READY.md). Read FINAL/READY.md first.

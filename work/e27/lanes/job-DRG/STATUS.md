@@ -62,3 +62,6 @@ Did not run: any .NET build or test, `tools/job_audit/check_enemy_names.py`, any
 2. Do the eventually served event enemies show the TC names above on the name plate (all pairings are INFERRED)?
 3. For 66608/65975, how does the YesNoQuestBattle entry appear and what are the QB 72 / 9 / 10 waves and timers?
 4. How are the "as DRG / equipped" conditions of 66658 enforced by the original client, and which event items are granted at 66606 steps 4/6/8?
+
+## FINAL pass
+FINAL pass 2026-12-12: see FINAL/READY.md. build_lane.py now derives the ClientQuests.cs / event_flow.py line labels from the files. The event_flow.py label is now 376 (was 374). The only data change is the 66658 blocker label. Checker 365/365 after a real apply in scratch.

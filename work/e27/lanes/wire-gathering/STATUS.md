@@ -77,7 +77,7 @@ Never-stuck guards: second click while open = start+finish at once; no rules lin
 - sys-gathering: rules/data owner; this lane only calls it. doh-BTN / doh-MIN: quest-side consumers of gathered items (their G4 gate);
   no quest or duty defined here. No other lane defines gather-op / E27 gathering front files (checked work/e27/lanes/*).
 
-## Exactly what I ran (scratch C:/Users/a7530081/AppData/Local/Temp/claude/s/190163945200/scratchpad/wg, outside the repo)
+## Exactly what I ran (scratch `<scratchpad>/wg`, outside the repo)
 1. `git archive HEAD src data/jobs data/original-client/items data/original-client/charamake-tc.json work/original-client-run | tar -x`
    into scratch (twice: a3d6bda8 for authoring, f353b0fe for the final run); `git init` there; `git apply` sys-gathering, wire-gathering,
    hooks-reference.

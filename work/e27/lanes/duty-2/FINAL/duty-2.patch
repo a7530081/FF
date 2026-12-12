@@ -1,0 +1,1229 @@
+diff --git a/data/original-client/duties/e27-2/cfc-16.json b/data/original-client/duties/e27-2/cfc-16.json
+new file mode 100644
+index 0000000..25fe2e6
+--- /dev/null
++++ b/data/original-client/duties/e27-2/cfc-16.json
+@@ -0,0 +1,192 @@
++{
++ "schemaVersion": 1,
++ "lane": "duty-2",
++ "tool": "e27-duty-2/2026-12-12",
++ "status": "DEFAULT-OFF candidate data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets (BNpcName Column0)",
++ "cfc": 16,
++ "tcName": "最終決戰天幕魔導城",
++ "territoryType": 1044,
++ "dutyClass": "dungeon",
++ "party": {
++  "total": 4,
++  "parties": 1,
++  "rolesPerParty": {
++   "tank": 1,
++   "healer": 1,
++   "melee": 1,
++   "ranged": 1
++  },
++  "tier": "MEASURED (ContentFinderCondition sheet, via cfc-16.json); role order INFERRED",
++  "companions": "AI NPC party fills missing slots (private single-player rule); same legal skills and auto-cast rules; recruited on entry, leave after"
++ },
++ "levelRequired": 50,
++ "levelSync": 50,
++ "levelSyncTier": "MEASURED sheet value as carried in cfc-16.json",
++ "allowUndersized": true,
++ "timeLimitMin": 120,
++ "entry": {
++  "unlockQuest": {
++   "id": 70058,
++   "tcName": "超越幻想，究極武器",
++   "param": "INSTANCEDUNGEON0",
++   "order": 218
++  },
++  "cfcUnlockQuest": null,
++  "tier": "MEASURED quest id/name; that the INSTANCEDUNGEON# parameter is the unlock is INFERRED",
++  "entryRule": "enter through the normal duty entrance; quest-driven entry mirrors result-contracts/16.json"
++ },
++ "registration": {
++  "state": "registered-inert",
++  "enabled": false,
++  "registered": false,
++  "note": "inert until a writer registers it; held = no single final body can be bound"
++ },
++ "objective": {
++  "start": {
++   "id": 32900,
++   "text": "我已經為你準備了激動人心的舞台。\n不要讓我失望！"
++  },
++  "end": {
++   "id": 32921,
++   "text": "操作這台魔導終端應該就能繼續前進了。\n你們先走……我調查一下附近再去追你們。"
++  },
++  "contentTodo": [
++   {
++    "id": 32910,
++    "text": "到達軍團長室"
++   },
++   {
++    "id": 32911,
++    "text": "突破軍團長室"
++   },
++   {
++    "id": 32912,
++    "text": "到達斯卡艾瓦研究室"
++   },
++   {
++    "id": 32913,
++    "text": "突破斯卡艾瓦研究室"
++   },
++   {
++    "id": 32914,
++    "text": "到達斜行升降機"
++   },
++   {
++    "id": 32915,
++    "text": "打倒蓋烏斯・范・巴艾薩"
++   }
++  ],
++  "tier": "MEASURED (InstanceContentTextData)"
++ },
++ "boss": {
++  "bnpcNameId": 2136,
++  "displayName": "蓋烏斯・范・巴艾薩",
++  "nameVerdict": "confirmed",
++  "nameBasis": "ContentTodo row 6 text 32915 names it; unique BNpcName text; IC Column38 is null so the sheet link itself is not set",
++  "finalBody": {
++   "bnpcBase": 14453,
++   "modelChara": 3572,
++   "rank": 2,
++   "placement": "observation_cluster, no legacy anchor needed; legacy layer LVD_bnpc_mboss_01 holds 2136 on stale bases 410/1441/2032 at instances 4329501/4305650/4312515 (name repeats across 1044 stages)",
++   "placementTier": "observation/legacy only, never native (0 native BattleNPC instances, Codex native-audit)",
++   "baseTier": "candidate (observed in this territory, non-helper, rank 2)"
++  },
++  "heldBodies": [],
++  "alsoNameRows": [],
++  "rejectedBases": [
++   {
++    "bnpcBase": 9020,
++    "reason": "helper actor, ModelChara 480"
++   },
++   {
++    "bnpcBase": 410,
++    "reason": "stale legacy base, not observed"
++   },
++   {
++    "bnpcBase": 1441,
++    "reason": "stale legacy base"
++   },
++   {
++    "bnpcBase": 2032,
++    "reason": "stale legacy base"
++   },
++   {
++    "bnpcBase": 14454,
++    "reason": "bnpcName 11285 蓋烏斯的幻影, rank 0, same ModelChara 3572"
++   },
++   {
++    "bnpcBase": 14455,
++    "reason": "bnpcName 11285 蓋烏斯的幻影, same ModelChara 3572"
++   }
++  ],
++  "deathCreditRule": "credit only when name AND base match the final body; helper/phantom bases never credit"
++ },
++ "completion": {
++  "enabled": false,
++  "mode": "duty-clear-result",
++  "result": 5010000,
++  "quest": 70058,
++  "questSeq": 2,
++  "territories": [
++   1044
++  ],
++  "clearSequence": [
++   2
++  ],
++  "finalDeathBinding": null,
++  "requires": [
++   {
++    "kind": "final-boss-death",
++    "status": "OPEN",
++    "reason": "no local source links a death to the duty clear"
++   }
++  ],
++  "closedBecause": "native final link empty; name repeats across 1044 stages; 830 separate duty",
++  "tier": "result code and step MEASURED from quest data via result-contracts/16.json; trigger OPEN"
++ },
++ "flow": {
++  "winBgm": 18,
++  "bgm": 149,
++  "cutsceneRow": 279,
++  "cutsceneTier": "INFERRED (schema label only)",
++  "clearExp": {
++   "FinalBossExp": 77666,
++   "BossExp[0]": 34518,
++   "BossExp[1]": 60407,
++   "InstanceClearExp": 135900,
++   "InstanceClearGil": 3000
++  },
++  "exitObjects": [],
++  "coffers": [
++   {
++    "instanceId": 4326416,
++    "treasureRow": 197,
++    "observed": "layout-only"
++   },
++   {
++    "instanceId": 4326446,
++    "treasureRow": 199,
++    "observed": "layout-only"
++   },
++   {
++    "instanceId": 4326447,
++    "treasureRow": 200,
++    "observed": "layout-only"
++   }
++  ],
++  "order": "boss falls -> clear image/sound -> chest -> stay -> exit -> return reward: only the order is specified by presentation requirements; every step OPEN until seen in the client",
++  "tier": "MEASURED sheet values and layout markers; meanings INFERRED; client behaviour OPEN"
++ },
++ "open": [
++  "death of 2136/14453 -> duty clear link not in any local source",
++  "name repeats across 1044 stages (mid-duty 2136 legacy layer LVD_bnpc_mboss_01 vs final): which spawn is terminal is OPEN",
++  "arrival PopRange and wall/door EObj states unknown-to-measure",
++  "chests: 3 layout-only coffers 4326416/4326446/4326447 (treasure rows 197/199/200), none observed; clear-time chest flow OPEN"
++ ],
++ "sources": [
++  "data/original-client/duties/cfc-16.json",
++  "data/original-client/duties/result-contracts/16.json",
++  "work/e26/plan/duty-bosses.md",
++  "D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd (BNpcName,BNpcBase,ModelChara)"
++ ]
++}
+diff --git a/data/original-client/duties/e27-2/cfc-27.json b/data/original-client/duties/e27-2/cfc-27.json
+new file mode 100644
+index 0000000..ca52b3d
+--- /dev/null
++++ b/data/original-client/duties/e27-2/cfc-27.json
+@@ -0,0 +1,183 @@
++{
++ "schemaVersion": 1,
++ "lane": "duty-2",
++ "tool": "e27-duty-2/2026-12-12",
++ "status": "DEFAULT-OFF candidate data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets (BNpcName Column0)",
++ "cfc": 27,
++ "tcName": "凜冽洞天披雪大冰壁",
++ "territoryType": 1062,
++ "dutyClass": "dungeon",
++ "party": {
++  "total": 4,
++  "parties": 1,
++  "rolesPerParty": {
++   "tank": 1,
++   "healer": 1,
++   "melee": 1,
++   "ranged": 1
++  },
++  "tier": "MEASURED (ContentFinderCondition sheet, via cfc-27.json); role order INFERRED",
++  "companions": "AI NPC party fills missing slots (private single-player rule); same legal skills and auto-cast rules; recruited on entry, leave after"
++ },
++ "levelRequired": 50,
++ "levelSync": 50,
++ "levelSyncTier": "MEASURED sheet value as carried in cfc-27.json",
++ "allowUndersized": true,
++ "timeLimitMin": 90,
++ "entry": {
++  "unlockQuest": {
++   "id": 65611,
++   "tcName": "別有洞天",
++   "param": "INSTANCEDUNGEON0",
++   "order": 264
++  },
++  "cfcUnlockQuest": null,
++  "tier": "MEASURED quest id/name; that the INSTANCEDUNGEON# parameter is the unlock is INFERRED",
++  "entryRule": "enter through the normal duty entrance; quest-driven entry mirrors result-contracts/27.json"
++ },
++ "registration": {
++  "state": "registered-inert",
++  "enabled": false,
++  "registered": false,
++  "note": "inert until a writer registers it; held = no single final body can be bound"
++ },
++ "objective": {
++  "start": {
++   "id": 6800,
++   "text": "獲得小鑰匙"
++  },
++  "end": {
++   "id": 6804,
++   "text": "打倒芬里爾"
++  },
++  "contentTodo": [],
++  "tier": "MEASURED (InstanceContentTextData)"
++ },
++ "boss": {
++  "bnpcNameId": 3044,
++  "displayName": "芬里爾",
++  "nameVerdict": "confirmed",
++  "nameBasis": "text 6804 打倒芬里爾 is linked as ObjectiveEnd; unique BNpcName text",
++  "finalBody": {
++   "bnpcBase": 14713,
++   "modelChara": 248,
++   "rank": 2,
++   "placement": "observation_cluster centroid [1.188,40.068,65.073], 11 rows; no legacy or native placement",
++   "placementTier": "observation/legacy only, never native (0 native BattleNPC instances, Codex native-audit)",
++   "baseTier": "candidate (observed in this territory, non-helper, rank 2)"
++  },
++  "heldBodies": [],
++  "alsoNameRows": [],
++  "rejectedBases": [
++   {
++    "bnpcBase": 9020,
++    "reason": "helper actor, ModelChara 480"
++   }
++  ],
++  "deathCreditRule": "credit only when name AND base match the final body; helper/phantom bases never credit"
++ },
++ "completion": {
++  "enabled": false,
++  "mode": "duty-clear-result",
++  "result": 5010000,
++  "quest": 65611,
++  "questSeq": 4,
++  "territories": [
++   1062
++  ],
++  "clearSequence": [
++   4
++  ],
++  "finalDeathBinding": null,
++  "requires": [
++   {
++    "kind": "final-boss-death",
++    "status": "OPEN",
++    "reason": "no local source links a death to the duty clear"
++   }
++  ],
++  "closedBecause": "no territory-specific runtime encounter; observations/layout cannot establish final and active duty actors",
++  "tier": "result code and step MEASURED from quest data via result-contracts/27.json; trigger OPEN"
++ },
++ "flow": {
++  "winBgm": 18,
++  "bgm": 233,
++  "cutsceneRow": 647,
++  "cutsceneTier": "INFERRED (schema label only)",
++  "clearExp": {
++   "FinalBossExp": 36690,
++   "BossExp[0]": 16310,
++   "BossExp[1]": 28540,
++   "InstanceClearExp": 135900,
++   "InstanceClearGil": 3000
++  },
++  "exitObjects": [
++   {
++    "eobjBase": 2000139,
++    "tcName": "退出點",
++    "position": [
++     18.404,
++     40.0,
++     67.026
++    ],
++    "tier": "observation_cluster"
++   }
++  ],
++  "coffers": [
++   {
++    "instanceId": 5032231,
++    "treasureRow": 388,
++    "observed": "layout-only"
++   },
++   {
++    "instanceId": 5032232,
++    "treasureRow": 389,
++    "observed": "layout-only"
++   },
++   {
++    "instanceId": 5032236,
++    "treasureRow": 390,
++    "observed": "layout-only"
++   },
++   {
++    "instanceId": 5032237,
++    "treasureRow": 391,
++    "observed": "layout-only"
++   },
++   {
++    "instanceId": 5032240,
++    "treasureRow": 392,
++    "observed": "matched"
++   },
++   {
++    "instanceId": 5032241,
++    "treasureRow": 393,
++    "observed": "matched"
++   },
++   {
++    "instanceId": 5032242,
++    "treasureRow": 394,
++    "observed": "matched"
++   },
++   {
++    "instanceId": 5032265,
++    "treasureRow": 395,
++    "observed": "matched"
++   }
++  ],
++  "order": "boss falls -> clear image/sound -> chest -> stay -> exit -> return reward: only the order is specified by presentation requirements; every step OPEN until seen in the client",
++  "tier": "MEASURED sheet values and layout markers; meanings INFERRED; client behaviour OPEN"
++ },
++ "open": [
++  "death of 3044/14713 -> duty clear link not in any local source",
++  "IC Column38 is null",
++  "8 layout coffers 5032231..5032265: 4 matched to observation, 4 layout-only; observed item-id table for row 392 is a candidate pool, not drop rates",
++  "arrival PopRange unknown-to-measure"
++ ],
++ "sources": [
++  "data/original-client/duties/cfc-27.json",
++  "data/original-client/duties/result-contracts/27.json",
++  "work/e26/plan/duty-bosses.md",
++  "D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd (BNpcName,BNpcBase,ModelChara)"
++ ]
++}
+diff --git a/data/original-client/duties/e27-2/cfc-32.json b/data/original-client/duties/e27-2/cfc-32.json
+new file mode 100644
+index 0000000..0518893
+--- /dev/null
++++ b/data/original-client/duties/e27-2/cfc-32.json
+@@ -0,0 +1,183 @@
++{
++ "schemaVersion": 1,
++ "lane": "duty-2",
++ "tool": "e27-duty-2/2026-12-12",
++ "status": "DEFAULT-OFF candidate data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets (BNpcName Column0)",
++ "cfc": 32,
++ "tcName": "幻龍殘骸密約之塔",
++ "territoryType": 1063,
++ "dutyClass": "dungeon",
++ "party": {
++  "total": 4,
++  "parties": 1,
++  "rolesPerParty": {
++   "tank": 1,
++   "healer": 1,
++   "melee": 1,
++   "ranged": 1
++  },
++  "tier": "MEASURED (ContentFinderCondition sheet, via cfc-32.json); role order INFERRED",
++  "companions": "AI NPC party fills missing slots (private single-player rule); same legal skills and auto-cast rules; recruited on entry, leave after"
++ },
++ "levelRequired": 50,
++ "levelSync": 50,
++ "levelSyncTier": "MEASURED sheet value as carried in cfc-32.json",
++ "allowUndersized": true,
++ "timeLimitMin": 90,
++ "entry": {
++  "unlockQuest": {
++   "id": 65902,
++   "tcName": "前往密約之塔",
++   "param": "INSTANCEDUNGEON0",
++   "order": 278
++  },
++  "cfcUnlockQuest": null,
++  "tier": "MEASURED quest id/name; that the INSTANCEDUNGEON# parameter is the unlock is INFERRED",
++  "entryRule": "enter through the normal duty entrance; quest-driven entry mirrors result-contracts/32.json"
++ },
++ "registration": {
++  "state": "registered-inert",
++  "enabled": false,
++  "registered": false,
++  "note": "inert until a writer registers it; held = no single final body can be bound"
++ },
++ "objective": {
++  "start": {
++   "id": 7500,
++   "text": "突破旗艦船體"
++  },
++  "end": {
++   "id": 7516,
++   "text": "領教始祖幻龍的吐息吧！"
++  },
++  "contentTodo": [],
++  "tier": "MEASURED (InstanceContentTextData)"
++ },
++ "boss": {
++  "bnpcNameId": 3374,
++  "displayName": "幻龍米德加爾特",
++  "nameVerdict": "candidate",
++  "nameBasis": "BNpcName text matches MSQ 65902 SEQ_04 journal and BossMod NameID 3374; native objective 7516 is a breath line and the objective todo text is hidden (打倒???); same text also on rows 7641 and 11639",
++  "finalBody": {
++   "bnpcBase": 14634,
++   "modelChara": 1020,
++   "rank": 2,
++   "placement": "observation_cluster at [-40.786,640.183,-98.25], 2 rows; no legacy or native placement",
++   "placementTier": "observation/legacy only, never native (0 native BattleNPC instances, Codex native-audit)",
++   "baseTier": "candidate (observed in this territory, non-helper, rank 2)"
++  },
++  "heldBodies": [],
++  "alsoNameRows": [],
++  "rejectedBases": [
++   {
++    "bnpcBase": 9020,
++    "reason": "helper actor, ModelChara 480"
++   }
++  ],
++  "deathCreditRule": "credit only when name AND base match the final body; helper/phantom bases never credit"
++ },
++ "completion": {
++  "enabled": false,
++  "mode": "duty-clear-result",
++  "result": 5010000,
++  "quest": 65902,
++  "questSeq": 3,
++  "territories": [
++   1063
++  ],
++  "clearSequence": [
++   3
++  ],
++  "finalDeathBinding": null,
++  "requires": [
++   {
++    "kind": "final-boss-death",
++    "status": "OPEN",
++    "reason": "no local source links a death to the duty clear"
++   }
++  ],
++  "closedBecause": "no territory-specific runtime encounter; observations/layout cannot establish final and active duty actors",
++  "tier": "result code and step MEASURED from quest data via result-contracts/32.json; trigger OPEN"
++ },
++ "flow": {
++  "winBgm": 18,
++  "bgm": 243,
++  "cutsceneRow": 736,
++  "cutsceneTier": "INFERRED (schema label only)",
++  "clearExp": {
++   "FinalBossExp": 39750,
++   "BossExp[0]": 17670,
++   "BossExp[1]": 30920,
++   "InstanceClearExp": 135900,
++   "InstanceClearGil": 3000
++  },
++  "exitObjects": [
++   {
++    "eobjBase": 2000139,
++    "tcName": "退出點",
++    "position": [
++     -48.339,
++     641.027,
++     -87.713
++    ],
++    "tier": "observation_cluster"
++   }
++  ],
++  "coffers": [
++   {
++    "instanceId": 5687806,
++    "treasureRow": 413,
++    "observed": "matched"
++   },
++   {
++    "instanceId": 5688102,
++    "treasureRow": 414,
++    "observed": "matched"
++   },
++   {
++    "instanceId": 5688106,
++    "treasureRow": 415,
++    "observed": "matched"
++   },
++   {
++    "instanceId": 5688112,
++    "treasureRow": 416,
++    "observed": "matched"
++   },
++   {
++    "instanceId": 5688139,
++    "treasureRow": 417,
++    "observed": "matched"
++   },
++   {
++    "instanceId": 5688166,
++    "treasureRow": 418,
++    "observed": "matched"
++   },
++   {
++    "instanceId": 5688167,
++    "treasureRow": 419,
++    "observed": "layout-only"
++   },
++   {
++    "instanceId": 5688215,
++    "treasureRow": 420,
++    "observed": "matched"
++   }
++  ],
++  "order": "boss falls -> clear image/sound -> chest -> stay -> exit -> return reward: only the order is specified by presentation requirements; every step OPEN until seen in the client",
++  "tier": "MEASURED sheet values and layout markers; meanings INFERRED; client behaviour OPEN"
++ },
++ "open": [
++  "client nameplate may show ??? instead of the sheet name: check live",
++  "death -> clear link OPEN",
++  "3375 龍之幻象 (4 bases) are adds, not terminal",
++  "8 coffers 5687806..5688215: 6 matched to observation"
++ ],
++ "sources": [
++  "data/original-client/duties/cfc-32.json",
++  "data/original-client/duties/result-contracts/32.json",
++  "work/e26/plan/duty-bosses.md",
++  "D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd (BNpcName,BNpcBase,ModelChara)"
++ ]
++}
+diff --git a/data/original-client/duties/e27-2/cfc-72.json b/data/original-client/duties/e27-2/cfc-72.json
+new file mode 100644
+index 0000000..c8564d8
+--- /dev/null
++++ b/data/original-client/duties/e27-2/cfc-72.json
+@@ -0,0 +1,151 @@
++{
++ "schemaVersion": 1,
++ "lane": "duty-2",
++ "tool": "e27-duty-2/2026-12-12",
++ "status": "DEFAULT-OFF candidate data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets (BNpcName Column0)",
++ "cfc": 72,
++ "tcName": "真 利維坦殲滅戰",
++ "territoryType": 281,
++ "dutyClass": "trial",
++ "party": {
++  "total": 8,
++  "parties": 1,
++  "rolesPerParty": {
++   "tank": 2,
++   "healer": 2,
++   "melee": 2,
++   "ranged": 2
++  },
++  "tier": "MEASURED (ContentFinderCondition sheet, via cfc-72.json); role order INFERRED",
++  "companions": "AI NPC party fills missing slots (private single-player rule); same legal skills and auto-cast rules; recruited on entry, leave after"
++ },
++ "levelRequired": 50,
++ "levelSync": 50,
++ "levelSyncTier": "MEASURED sheet value as carried in cfc-72.json",
++ "allowUndersized": true,
++ "timeLimitMin": 60,
++ "entry": {
++  "unlockQuest": {
++   "id": 66897,
++   "tcName": "決戰利姆薩・羅敏薩",
++   "param": "INSTANCEDUNGEON0",
++   "order": 240
++  },
++  "cfcUnlockQuest": null,
++  "tier": "MEASURED quest id/name; that the INSTANCEDUNGEON# parameter is the unlock is INFERRED",
++  "entryRule": "enter through the normal duty entrance; quest-driven entry mirrors result-contracts/72.json"
++ },
++ "registration": {
++  "state": "held",
++  "enabled": false,
++  "registered": false,
++  "note": "inert until a writer registers it; held = no single final body can be bound"
++ },
++ "objective": {
++  "start": {
++   "id": 5200,
++   "text": "被光明所污染的人們，你們竟敢侵入我的領域！"
++  },
++  "end": {
++   "id": 5205,
++   "text": "屬性轉換乙太"
++  },
++  "contentTodo": [],
++  "tier": "MEASURED (InstanceContentTextData)"
++ },
++ "boss": {
++  "bnpcNameId": 2550,
++  "displayName": "利維坦",
++  "nameVerdict": "candidate-conflicting",
++  "nameBasis": "observation and legacy rows carry 2550; community BossMod module says NameID 2505 on base 2663; in observation 2505 appears only on helper base 2765",
++  "finalBody": null,
++  "heldBodies": [
++   {
++    "bnpcBase": 2663,
++    "reason": "MC 305 rank 2, identical to 2695 in the BNpcBase row"
++   },
++   {
++    "bnpcBase": 2695,
++    "reason": "MC 305 rank 2, identical to 2663"
++   }
++  ],
++  "alsoNameRows": [
++   2505
++  ],
++  "rejectedBases": [
++   {
++    "bnpcBase": 2696,
++    "reason": "helper actor, ModelChara 480"
++   },
++   {
++    "bnpcBase": 2765,
++    "reason": "helper actor, ModelChara 480; carries name 2505"
++   }
++  ],
++  "deathCreditRule": "credit only when name AND base match the final body; helper/phantom bases never credit"
++ },
++ "completion": {
++  "enabled": false,
++  "mode": "duty-clear-result",
++  "result": 5010000,
++  "quest": 66897,
++  "questSeq": 1,
++  "territories": [
++   281
++  ],
++  "clearSequence": [
++   1
++  ],
++  "finalDeathBinding": null,
++  "requires": [
++   {
++    "kind": "final-boss-death",
++    "status": "OPEN",
++    "reason": "no local source links a death to the duty clear"
++   }
++  ],
++  "closedBecause": "no territory-specific runtime encounter; observations/layout cannot establish final and active duty actors",
++  "tier": "result code and step MEASURED from quest data via result-contracts/72.json; trigger OPEN"
++ },
++ "flow": {
++  "winBgm": 18,
++  "bgm": 203,
++  "cutsceneRow": 470,
++  "cutsceneTier": "INFERRED (schema label only)",
++  "clearExp": {
++   "FinalBossExp": 1170
++  },
++  "exitObjects": [
++   {
++    "eobjBase": 2000139,
++    "tcName": "退出點",
++    "position": [
++     0.0,
++     0.026,
++     -15.0
++    ],
++    "tier": "observation_cluster"
++   }
++  ],
++  "coffers": [
++   {
++    "instanceId": 4637281,
++    "treasureRow": 309,
++    "observed": "layout-only"
++   }
++  ],
++  "order": "boss falls -> clear image/sound -> chest -> stay -> exit -> return reward: only the order is specified by presentation requirements; every step OPEN until seen in the client",
++  "tier": "MEASURED sheet values and layout markers; meanings INFERRED; client behaviour OPEN"
++ },
++ "open": [
++  "live name 2505 vs 2550 unresolved",
++  "body 2663 vs 2695 unresolved (identical rows)",
++  "clear flow: only coffer 4637281 (layout-only)"
++ ],
++ "sources": [
++  "data/original-client/duties/cfc-72.json",
++  "data/original-client/duties/result-contracts/72.json",
++  "work/e26/plan/duty-bosses.md",
++  "D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd (BNpcName,BNpcBase,ModelChara)"
++ ]
++}
+diff --git a/data/original-client/duties/e27-2/cfc-77.json b/data/original-client/duties/e27-2/cfc-77.json
+new file mode 100644
+index 0000000..a50f1e8
+--- /dev/null
++++ b/data/original-client/duties/e27-2/cfc-77.json
+@@ -0,0 +1,143 @@
++{
++ "schemaVersion": 1,
++ "lane": "duty-2",
++ "tool": "e27-duty-2/2026-12-12",
++ "status": "DEFAULT-OFF candidate data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets (BNpcName Column0)",
++ "cfc": 77,
++ "tcName": "真 拉姆殲滅戰",
++ "territoryType": 374,
++ "dutyClass": "trial",
++ "party": {
++  "total": 8,
++  "parties": 1,
++  "rolesPerParty": {
++   "tank": 2,
++   "healer": 2,
++   "melee": 2,
++   "ranged": 2
++  },
++  "tier": "MEASURED (ContentFinderCondition sheet, via cfc-77.json); role order INFERRED",
++  "companions": "AI NPC party fills missing slots (private single-player rule); same legal skills and auto-cast rules; recruited on entry, leave after"
++ },
++ "levelRequired": 50,
++ "levelSync": 50,
++ "levelSyncTier": "MEASURED sheet value as carried in cfc-77.json",
++ "allowUndersized": true,
++ "timeLimitMin": 60,
++ "entry": {
++  "unlockQuest": {
++   "id": 69421,
++   "tcName": "制裁之雷",
++   "param": "INSTANCEDUNGEON0",
++   "order": 250
++  },
++  "cfcUnlockQuest": null,
++  "tier": "MEASURED quest id/name; that the INSTANCEDUNGEON# parameter is the unlock is INFERRED",
++  "entryRule": "enter through the normal duty entrance; quest-driven entry mirrors result-contracts/77.json"
++ },
++ "registration": {
++  "state": "registered-inert",
++  "enabled": false,
++  "registered": false,
++  "note": "inert until a writer registers it; held = no single final body can be bound"
++ },
++ "objective": {
++  "start": {
++   "id": 6200,
++   "text": "很好，光明的化身，你很有勇氣。\n不過實力究竟如何，就讓我來考驗一下吧！"
++  },
++  "end": {
++   "id": 6205,
++   "text": "天光在上，你們將得到我公正嚴明的制裁！"
++  },
++  "contentTodo": [],
++  "tier": "MEASURED (InstanceContentTextData)"
++ },
++ "boss": {
++  "bnpcNameId": 2832,
++  "displayName": "拉姆",
++  "nameVerdict": "candidate",
++  "nameBasis": "BNpcName text matches MSQ 69421 SEQ_05/06 journal and BossMod T16RamuhH; row 9281 carries the same text; no native objective names it",
++  "finalBody": {
++   "bnpcBase": 2987,
++   "modelChara": 345,
++   "rank": 2,
++   "placement": "observation_cluster centroid [-0.008,75.087,-0.008], 4 rows; legacy instance 4712010 (Sapphire 3.3) is legacy tier only",
++   "placementTier": "observation/legacy only, never native (0 native BattleNPC instances, Codex native-audit)",
++   "baseTier": "candidate (observed in this territory, non-helper, rank 2)"
++  },
++  "heldBodies": [],
++  "alsoNameRows": [],
++  "rejectedBases": [
++   {
++    "bnpcBase": 2988,
++    "reason": "helper actor, ModelChara 480"
++   }
++  ],
++  "deathCreditRule": "credit only when name AND base match the final body; helper/phantom bases never credit"
++ },
++ "completion": {
++  "enabled": false,
++  "mode": "duty-clear-result",
++  "result": 5010000,
++  "quest": 69421,
++  "questSeq": 5,
++  "territories": [
++   374
++  ],
++  "clearSequence": [
++   5
++  ],
++  "finalDeathBinding": null,
++  "requires": [
++   {
++    "kind": "final-boss-death",
++    "status": "OPEN",
++    "reason": "no local source links a death to the duty clear"
++   }
++  ],
++  "closedBecause": "no territory-specific runtime encounter; observations/layout cannot establish final and active duty actors",
++  "tier": "result code and step MEASURED from quest data via result-contracts/77.json; trigger OPEN"
++ },
++ "flow": {
++  "winBgm": 18,
++  "bgm": 221,
++  "cutsceneRow": 561,
++  "cutsceneTier": "INFERRED (schema label only)",
++  "clearExp": {
++   "FinalBossExp": 1170
++  },
++  "exitObjects": [
++   {
++    "eobjBase": 2000139,
++    "tcName": "退出點",
++    "position": [
++     0.0,
++     75.0,
++     -7.672
++    ],
++    "tier": "observation_cluster"
++   }
++  ],
++  "coffers": [
++   {
++    "instanceId": 4769861,
++    "treasureRow": 340,
++    "observed": "layout-only"
++   }
++  ],
++  "order": "boss falls -> clear image/sound -> chest -> stay -> exit -> return reward: only the order is specified by presentation requirements; every step OPEN until seen in the client",
++  "tier": "MEASURED sheet values and layout markers; meanings INFERRED; client behaviour OPEN"
++ },
++ "open": [
++  "death of 2832/2987 -> duty clear link OPEN",
++  "2833 仲裁者之影 is an add",
++  "coffer 4769861 layout-only"
++ ],
++ "sources": [
++  "data/original-client/duties/cfc-77.json",
++  "data/original-client/duties/result-contracts/77.json",
++  "work/e26/plan/duty-bosses.md",
++  "D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd (BNpcName,BNpcBase,ModelChara)"
++ ]
++}
+diff --git a/data/original-client/duties/e27-2/cfc-830.json b/data/original-client/duties/e27-2/cfc-830.json
+new file mode 100644
+index 0000000..1acd2a3
+--- /dev/null
++++ b/data/original-client/duties/e27-2/cfc-830.json
+@@ -0,0 +1,142 @@
++{
++ "schemaVersion": 1,
++ "lane": "duty-2",
++ "tool": "e27-duty-2/2026-12-12",
++ "status": "DEFAULT-OFF candidate data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets (BNpcName Column0)",
++ "cfc": 830,
++ "tcName": "究極武器破壞作戰",
++ "territoryType": 1048,
++ "dutyClass": "trial",
++ "party": {
++  "total": 4,
++  "parties": 1,
++  "rolesPerParty": {
++   "tank": 1,
++   "healer": 1,
++   "melee": 1,
++   "ranged": 1
++  },
++  "tier": "MEASURED (ContentFinderCondition sheet, via cfc-830.json); role order INFERRED",
++  "companions": "AI NPC party fills missing slots (private single-player rule); same legal skills and auto-cast rules; recruited on entry, leave after"
++ },
++ "levelRequired": 50,
++ "levelSync": 50,
++ "levelSyncTier": "MEASURED sheet value as carried in cfc-830.json",
++ "allowUndersized": true,
++ "timeLimitMin": 60,
++ "entry": {
++  "unlockQuest": {
++   "id": 70058,
++   "tcName": "超越幻想，究極武器",
++   "param": "INSTANCEDUNGEON1",
++   "order": 218
++  },
++  "cfcUnlockQuest": null,
++  "tier": "MEASURED quest id/name; that the INSTANCEDUNGEON# parameter is the unlock is INFERRED",
++  "entryRule": "enter through the normal duty entrance; quest-driven entry mirrors result-contracts/830.json"
++ },
++ "registration": {
++  "state": "held",
++  "enabled": false,
++  "registered": false,
++  "note": "inert until a writer registers it; held = no single final body can be bound"
++ },
++ "objective": {
++  "start": {
++   "id": 33200,
++   "text": "蠻神的力量……究極的力量……\n我已經無人能及！"
++  },
++  "end": {
++   "id": 33235,
++   "text": "傾聽……感受……思考……"
++  },
++  "contentTodo": [],
++  "tier": "MEASURED (InstanceContentTextData)"
++ },
++ "boss": {
++  "bnpcNameId": 2137,
++  "displayName": "究極武器",
++  "nameVerdict": "confirmed",
++  "nameBasis": "unique BNpcName text; MSQ 70058 SEQ_04 names 破壞究極武器; observed in territory 1048",
++  "finalBody": null,
++  "heldBodies": [
++   {
++    "bnpcBase": 14587,
++    "reason": "phase 1 body (BossMod Phase1 SortOrder 1), observed at -774,-400,-598"
++   },
++   {
++    "bnpcBase": 14592,
++    "reason": "phase 2 body, observed at -708,-185,479; INFERRED terminal"
++   }
++  ],
++  "alsoNameRows": [],
++  "rejectedBases": [
++   {
++    "bnpcBase": 9020,
++    "reason": "helper actor, ModelChara 480"
++   }
++  ],
++  "deathCreditRule": "credit only when name AND base match the final body; helper/phantom bases never credit"
++ },
++ "completion": {
++  "enabled": false,
++  "mode": "duty-clear-result",
++  "result": 5010000,
++  "quest": 70058,
++  "questSeq": 4,
++  "territories": [
++   1048
++  ],
++  "clearSequence": [
++   4
++  ],
++  "finalDeathBinding": null,
++  "requires": [
++   {
++    "kind": "final-boss-death",
++    "status": "OPEN",
++    "reason": "no local source links a death to the duty clear"
++   }
++  ],
++  "closedBecause": "no territory-specific runtime encounter; observations/layout cannot establish final and active duty actors",
++  "tier": "result code and step MEASURED from quest data via result-contracts/830.json; trigger OPEN"
++ },
++ "flow": {
++  "winBgm": 18,
++  "bgm": 0,
++  "cutsceneRow": 127,
++  "cutsceneTier": "INFERRED (schema label only)",
++  "clearExp": {
++   "FinalBossExp": 172593,
++   "InstanceClearExp": 135900,
++   "InstanceClearGil": 3000
++  },
++  "exitObjects": [
++   {
++    "eobjBase": 2000139,
++    "tcName": "退出點",
++    "position": [
++     -720.251,
++     -185.732,
++     479.959
++    ],
++    "tier": "observation_cluster"
++   }
++  ],
++  "coffers": [],
++  "order": "boss falls -> clear image/sound -> chest -> stay -> exit -> return reward: only the order is specified by presentation requirements; every step OPEN until seen in the client",
++  "tier": "MEASURED sheet values and layout markers; meanings INFERRED; client behaviour OPEN"
++ },
++ "open": [
++  "two non-helper bodies 14587/14592 (same ModelChara 307): terminal body INFERRED 14592 only",
++  "clear may follow the 14592 death or the scripted 究極魔法 ending (texts 33223-33235): OPEN",
++  "no encounter file for 1048: placement is observation only",
++  "coffer markers in the cfc file duplicate the 1044 rows (4326416/4326446/4326447): treated as not this duty; chest flow OPEN"
++ ],
++ "sources": [
++  "data/original-client/duties/cfc-830.json",
++  "data/original-client/duties/result-contracts/830.json",
++  "work/e26/plan/duty-bosses.md",
++  "D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd (BNpcName,BNpcBase,ModelChara)"
++ ]
++}
+diff --git a/tests/E27Duty2/test_e27_2.py b/tests/E27Duty2/test_e27_2.py
+new file mode 100644
+index 0000000..0307d02
+--- /dev/null
++++ b/tests/E27Duty2/test_e27_2.py
+@@ -0,0 +1,63 @@
++import copy
++import json
++import sys
++import unittest
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(ROOT / "tools/job_audit"))
++import check_duty_bosses_e27_2 as chk  # noqa: E402
++
++
++class E27Duty2(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.sheets = chk.load_sheets()
++        cls.docs = {p.stem: json.loads(p.read_text("utf-8")) for p in chk.DATA.glob("cfc-*.json")}
++
++    def test_all_six_clean(self):
++        checked, issues = chk.run()
++        self.assertEqual(checked, [16, 27, 32, 72, 77, 830])
++        self.assertEqual(issues, [])
++
++    def test_states(self):
++        held = {k for k, d in self.docs.items() if d["registration"]["state"] == "held"}
++        self.assertEqual(held, {"cfc-72", "cfc-830"})
++
++    def test_helper_as_final_is_rejected(self):
++        doc = copy.deepcopy(self.docs["cfc-77"])
++        doc["boss"]["finalBody"]["bnpcBase"] = 2988
++        self.assertTrue(any("helper" in i["issue"] for i in chk.check_doc(doc, self.sheets)))
++
++    def test_wrong_display_name_is_rejected(self):
++        doc = copy.deepcopy(self.docs["cfc-16"])
++        doc["boss"]["displayName"] = "蓋烏斯的幻影"
++        self.assertTrue(any("displayName" in i["issue"] for i in chk.check_doc(doc, self.sheets)))
++
++    def test_wrong_duty_or_quest_name_is_rejected(self):
++        doc = copy.deepcopy(self.docs["cfc-27"])
++        doc["tcName"] += "X"
++        doc["entry"]["unlockQuest"]["tcName"] += "X"
++        found = {i["issue"] for i in chk.check_doc(doc, self.sheets)}
++        self.assertIn("tcName differs from ContentFinderCondition", found)
++        self.assertIn("unlock quest name differs from Quest", found)
++
++    def test_enabled_is_rejected(self):
++        doc = copy.deepcopy(self.docs["cfc-27"])
++        doc["completion"]["enabled"] = True
++        self.assertTrue(any("default-off" in i["issue"] for i in chk.check_doc(doc, self.sheets)))
++
++    def test_phantom_gaius_base_not_accepted(self):
++        doc = copy.deepcopy(self.docs["cfc-16"])
++        doc["boss"]["finalBody"]["bnpcBase"] = 14454
++        self.assertTrue(chk.check_doc(doc, self.sheets))
++
++    def test_conflicting_name_cannot_register(self):
++        doc = copy.deepcopy(self.docs["cfc-72"])
++        doc["registration"]["state"] = "registered-inert"
++        doc["boss"]["finalBody"] = dict(doc["boss"]["heldBodies"][0], modelChara=305, rank=2)
++        self.assertTrue(any("conflicting" in i["issue"] for i in chk.check_doc(doc, self.sheets)))
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/tools/job_audit/check_duty_bosses_e27_2.py b/tools/job_audit/check_duty_bosses_e27_2.py
+new file mode 100644
+index 0000000..8975893
+--- /dev/null
++++ b/tools/job_audit/check_duty_bosses_e27_2.py
+@@ -0,0 +1,124 @@
++"""Check the e27-2 duty registration files against the installed TC sheets.
++
++Names are compared verbatim with BNpcName Column0 (same rule as check_enemy_names.py).
++Bases are checked against BNpcBase (ModelChara = Column3, rank = Column10) and ModelChara.
++Read-only; prints a JSON report and exits 1 on any issue.
++"""
++import json
++import os
++import sys
++from pathlib import Path
++
++HERE = Path(__file__).resolve().parent
++sys.path.insert(0, str(HERE))
++from build_job_trials import PROJECT, TABLES  # noqa: E402
++from local_excel import read_sheet  # noqa: E402
++
++# Installed TC sheet folder (read-only): $E27_EXD overrides the repo default taken from build_job_trials.
++TABLES = Path(os.environ.get("E27_EXD") or TABLES)
++
++DATA = PROJECT / "data/original-client/duties/e27-2"
++HELPER_MODEL = 480  # invisible helper actors (docs: work/e26/plan/duty-bosses.md section 2.3)
++STATES = {"registered-inert", "held"}
++
++
++def load_sheets():
++    return (read_sheet(TABLES, "BNpcName", source_columns={0}), read_sheet(TABLES, "BNpcBase"),
++            read_sheet(TABLES, "ModelChara"), read_sheet(TABLES, "ContentFinderCondition"), read_sheet(TABLES, "Quest"))
++
++
++def check_doc(doc, sheets, cfc_doc=None):
++    names, bases, models, cfcs, quests = sheets
++    issues = []
++    cfc = doc.get("cfc")
++
++    def bad(msg, **extra):
++        issues.append(dict(cfc=cfc, issue=msg, **extra))
++
++    # duty and unlock-quest names verbatim from the TC sheets (Column0 = TC display name)
++    if cfcs.rows.get(cfc, {}).get("Column0") != doc["tcName"]:
++        bad("tcName differs from ContentFinderCondition", expected=cfcs.rows.get(cfc, {}).get("Column0"))
++    unlock = doc.get("entry", {}).get("unlockQuest")
++    if unlock and quests.rows.get(unlock["id"], {}).get("Column0") != unlock["tcName"]:
++        bad("unlock quest name differs from Quest", quest=unlock["id"], expected=quests.rows.get(unlock["id"], {}).get("Column0"))
++
++    def base_row(base):
++        row = bases.rows.get(base)
++        if row is None:
++            bad("base missing in BNpcBase", bnpcBase=base)
++        return row
++
++    boss = doc["boss"]
++    native = names.rows.get(boss["bnpcNameId"], {}).get("Column0")
++    if not native or native != boss["displayName"]:
++        bad("displayName differs from BNpcName", expected=native, got=boss["displayName"])
++    for row_id in boss.get("alsoNameRows", []):
++        if names.rows.get(row_id, {}).get("Column0") != native:
++            bad("alsoNameRows text differs", row=row_id)
++    reg, comp = doc["registration"], doc["completion"]
++    if reg["state"] not in STATES:
++        bad("unknown registration state", state=reg["state"])
++    if reg["enabled"] is not False or reg["registered"] is not False or comp["enabled"] is not False:
++        bad("must stay default-off")
++    if comp["finalDeathBinding"] is not None or not any(r["status"] == "OPEN" for r in comp["requires"]):
++        bad("death binding must stay OPEN until a live record exists")
++    final = boss["finalBody"]
++    if reg["state"] == "held":
++        if final is not None or not boss["heldBodies"]:
++            bad("held duty must have no final body and list held bodies")
++    else:
++        if final is None:
++            bad("registered-inert needs a final body")
++        if boss["nameVerdict"].startswith("candidate-conflicting"):
++            bad("conflicting name cannot be registered")
++    seen = set()
++    for kind, entries in (("finalBody", [final] if final else []), ("heldBodies", boss["heldBodies"])):
++        for entry in entries:
++            base = entry["bnpcBase"]
++            row = base_row(base)
++            seen.add(base)
++            if row is None:
++                continue
++            if row["Column3"] == HELPER_MODEL:
++                bad("helper model used as boss body", bnpcBase=base, kind=kind)
++            if kind == "finalBody":
++                if entry["modelChara"] != row["Column3"] or entry["rank"] != row["Column10"]:
++                    bad("modelChara/rank differ from BNpcBase", bnpcBase=base,
++                        expected=[row["Column3"], row["Column10"]])
++                if row["Column10"] != 2:
++                    bad("final body is not rank 2", bnpcBase=base)
++                if row["Column3"] not in models.rows:
++                    bad("ModelChara row missing", modelChara=row["Column3"])
++    for entry in boss["rejectedBases"]:
++        if entry["bnpcBase"] in seen:
++            bad("base is both accepted and rejected", bnpcBase=entry["bnpcBase"])
++        row = bases.rows.get(entry["bnpcBase"])
++        if "helper" in entry["reason"] and row is not None and row["Column3"] != HELPER_MODEL:
++            bad("rejected as helper but ModelChara is not 480", bnpcBase=entry["bnpcBase"])
++    if doc["party"]["total"] != sum(doc["party"]["rolesPerParty"].values()) * doc["party"]["parties"]:
++        bad("party total differs from roles x parties")
++    if cfc_doc is not None:
++        d = cfc_doc["duty"]
++        for mine, theirs in ((doc["territoryType"], d["territoryType"]), (doc["levelSync"], d["levelSync"]),
++                             (doc["party"]["total"], d["totalPlayers"]), (doc["tcName"], d["tcName"])):
++            if mine != theirs:
++                bad("differs from cfc file", mine=mine, theirs=theirs)
++    return issues
++
++
++def run(data_dir=DATA):
++    sheets = load_sheets()
++    issues, checked = [], []
++    for path in sorted(Path(data_dir).glob("cfc-*.json"), key=lambda p: int(p.stem[4:])):
++        doc = json.loads(path.read_text("utf-8"))
++        cfc_path = PROJECT / "data/original-client/duties" / path.name
++        cfc_doc = json.loads(cfc_path.read_text("utf-8")) if cfc_path.exists() else None
++        issues += check_doc(doc, sheets, cfc_doc)
++        checked.append(doc["cfc"])
++    return checked, issues
++
++
++if __name__ == "__main__":
++    done, problems = run()
++    print(json.dumps(dict(checked=done, issues=problems), ensure_ascii=False, indent=1))
++    sys.exit(1 if problems or not done else 0)

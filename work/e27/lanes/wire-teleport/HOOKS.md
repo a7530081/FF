@@ -1,3 +1,5 @@
+> SUPERSEDED: use FINAL/HOOKS.md (base 1e7f4146, guarded F1/F3 imports). This file is kept as the original lane text.
+
 # wire-teleport hooks (integrator only; 7 one-line additions, no existing line changes)
 
 Apply `wire-teleport-0001.patch` first (3 new files). Then add each line below. Line numbers are HEAD 70e562f3; the anchor text is what counts

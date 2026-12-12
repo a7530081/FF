@@ -1,0 +1,38 @@
+diff --git a/src/Reimagined.Runs/RunService.Travel.cs b/src/Reimagined.Runs/RunService.Travel.cs
+index c33a2c3..495af2f 100644
+--- a/src/Reimagined.Runs/RunService.Travel.cs
++++ b/src/Reimagined.Runs/RunService.Travel.cs
+@@ -209,12 +209,16 @@ public sealed partial class RunService
+     });
+ 
+     /// <summary>Aethernet: free (implementation_choice; no fee in any sheet), same AethernetGroup as the shard/aetheryte the player stands at, destination attuned.</summary>
+-    public TravelOutcome Aethernet(Operation operation, int fromId, int toId, TravelCtx ctx) => store.Mutate(operation, new { kind = "travel-aethernet", operation.CharacterId, fromId, toId, ctx }, state =>
++    public TravelOutcome Aethernet(Operation operation, int fromId, int toId, TravelCtx ctx) => Aethernet(operation, fromId, toId, ctx, validateSource: false);
++
++    public TravelOutcome Aethernet(Operation operation, int fromId, int toId, TravelCtx ctx, bool validateSource) => store.Mutate(operation, new { kind = validateSource ? "travel-aethernet-validated" : "travel-aethernet", operation.CharacterId, fromId, toId, ctx }, state =>
+     {
+         var career = Own(state, operation); var cat = TCat(); var st = TravelOf(career);
+         if (RunBlock(state, career) is { } rb) return TravelOutcome.No("aethernet", rb);
+         if (ctx.InCombat) return TravelOutcome.No("aethernet", "in-combat");
+         if (!cat.Aetherytes.TryGetValue(fromId, out var from) || !cat.Aetherytes.TryGetValue(toId, out var to)) return TravelOutcome.No("aethernet", "unknown-aetheryte");
++        if (validateSource && (ctx.Territory != 0 ? ctx.Territory : career.TownLocation?.TerritoryId) != from.Territory)
++            return TravelOutcome.No("aethernet", "wrong-source-territory");
+         if (from.Group == 0 || from.Group != to.Group || fromId == toId) return TravelOutcome.No("aethernet", "not-same-network");
+         if (!AttunedOf(career).Contains(fromId) || !AttunedOf(career).Contains(toId)) return TravelOutcome.No("aethernet", "not-attuned");
+         if (to.Arrival is null) return TravelOutcome.No("aethernet", "arrival-unresolved");
+diff --git a/tests/Reimagined.Travel.Checks/Program.cs b/tests/Reimagined.Travel.Checks/Program.cs
+index 2aa74f7..0356fc6 100644
+--- a/tests/Reimagined.Travel.Checks/Program.cs
++++ b/tests/Reimagined.Travel.Checks/Program.cs
+@@ -183,6 +183,11 @@ Check("aethernet_same_group_attuned_free_and_refusals", () =>
+     Attune(s, Uldah, shards[0].Id);
+     var ok = s.Aethernet(Op(), Uldah, shards[0].Id, Field(t: 130)); True(ok.Accepted, "aethernet " + ok.Reason); Eq(0L, ok.Fee, "free");
+     Eq(shards[0].Arrival![0], ok.X, "arrival x");
++    True(s.Aethernet(Op(), Uldah, shards[0].Id, Field(t: 140)).Accepted, "original caller uses stored network eligibility");
++    var before = s.GetCharacter("owner", "character").Career.TownLocation;
++    Eq("wrong-source-territory", s.Aethernet(Op(), Uldah, shards[0].Id, Field(t: 140), validateSource: true).Reason, "enabled checks supplied territory");
++    Eq(before, s.GetCharacter("owner", "character").Career.TownLocation, "refusal preserves position");
++    True(s.Aethernet(Op(), Uldah, shards[0].Id, Field(t: 130), validateSource: true).Accepted, "enabled accepts valid source");
+     Attune(s, Gridania);
+     Eq("not-same-network", s.Aethernet(Op(), Uldah, Gridania, Field(t: 130)).Reason, "other city network");
+     Eq("not-same-network", s.Aethernet(Op(), Uldah, Uldah, Field(t: 130)).Reason, "same row");

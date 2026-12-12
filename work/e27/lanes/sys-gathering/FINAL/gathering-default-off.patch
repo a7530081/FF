@@ -1,0 +1,359 @@
+diff --git a/data/original-client/systems/gathering/points.json b/data/original-client/systems/gathering/points.json
+new file mode 100644
+index 0000000..7c4cd4c
+--- /dev/null
++++ b/data/original-client/systems/gathering/points.json
+@@ -0,0 +1,164 @@
++{
++  "headers": {
++    "GatheringPoint": "5fd20781baec8bcb8ef0dc3648ff87fb2d97798b88039fd7d1ea8b626a86ac3e",
++    "GatheringPointBase": "d2f18c4bb87055cbd786d31d581adc840b800eca835f05deb584cfe79009a641",
++    "GatheringItem": "ccab8ac12c0184868b2ccd1a43a037d0880dc2abe52da1314f86b395e3e37d6d",
++    "Item": "8e1c5cf4115d7a4762c65463d21ef6ab282d631639cfe89f6e9fc20e891b623b",
++    "GatheringType": "06a73450a27c5ad713f786d06807971c4460dc59d106d9ab385b1710233d7c82"
++  },
++  "rows": [
++    {
++      "id": 30012,
++      "base": 11,
++      "territory": 148,
++      "type": 2,
++      "typeName": "採伐",
++      "level": 5,
++      "place": 68,
++      "countColumn": 4,
++      "pointType": 1,
++      "bonus": [
++        5
++      ],
++      "subcategory": 0,
++      "members": [
++        {
++          "slot": 0,
++          "gatherRow": 137,
++          "item": 5509,
++          "name": "乳膠",
++          "itemLevelRow": 1,
++          "hidden": false
++        },
++        {
++          "slot": 1,
++          "gatherRow": 133,
++          "item": 5380,
++          "name": "楓木原木",
++          "itemLevelRow": 3,
++          "hidden": false
++        },
++        {
++          "slot": 2,
++          "gatherRow": 132,
++          "item": 5396,
++          "name": "楓樹枝",
++          "itemLevelRow": 5,
++          "hidden": false
++        },
++        {
++          "slot": 3,
++          "gatherRow": 105,
++          "item": 5050,
++          "name": "亞拉戈蝸牛",
++          "itemLevelRow": 2,
++          "hidden": false
++        },
++        {
++          "slot": 6,
++          "gatherRow": 2,
++          "item": 3,
++          "name": "冰之碎晶",
++          "itemLevelRow": 1,
++          "hidden": false
++        },
++        {
++          "slot": 7,
++          "gatherRow": 3,
++          "item": 4,
++          "name": "風之碎晶",
++          "itemLevelRow": 1,
++          "hidden": false
++        }
++      ]
++    },
++    {
++      "id": 30013,
++      "base": 11,
++      "territory": 148,
++      "type": 2,
++      "typeName": "採伐",
++      "level": 5,
++      "place": 68,
++      "countColumn": 4,
++      "pointType": 1,
++      "bonus": [],
++      "subcategory": 0,
++      "members": [
++        {
++          "slot": 0,
++          "gatherRow": 137,
++          "item": 5509,
++          "name": "乳膠",
++          "itemLevelRow": 1,
++          "hidden": false
++        },
++        {
++          "slot": 1,
++          "gatherRow": 133,
++          "item": 5380,
++          "name": "楓木原木",
++          "itemLevelRow": 3,
++          "hidden": false
++        },
++        {
++          "slot": 2,
++          "gatherRow": 132,
++          "item": 5396,
++          "name": "楓樹枝",
++          "itemLevelRow": 5,
++          "hidden": false
++        },
++        {
++          "slot": 3,
++          "gatherRow": 105,
++          "item": 5050,
++          "name": "亞拉戈蝸牛",
++          "itemLevelRow": 2,
++          "hidden": false
++        },
++        {
++          "slot": 6,
++          "gatherRow": 2,
++          "item": 3,
++          "name": "冰之碎晶",
++          "itemLevelRow": 1,
++          "hidden": false
++        },
++        {
++          "slot": 7,
++          "gatherRow": 3,
++          "item": 4,
++          "name": "風之碎晶",
++          "itemLevelRow": 1,
++          "hidden": false
++        }
++      ]
++    },
++    {
++      "id": 32843,
++      "base": 654,
++      "territory": 134,
++      "type": 0,
++      "typeName": "採掘",
++      "level": 5,
++      "place": 161,
++      "countColumn": 4,
++      "pointType": 1,
++      "bonus": [
++        108
++      ],
++      "subcategory": 2200,
++      "members": [
++        {
++          "slot": 0,
++          "gatherRow": 10377,
++          "item": 28766,
++          "name": "重建用的鐵礦",
++          "itemLevelRow": 5,
++          "hidden": false
++        }
++      ]
++    }
++  ]
++}
+diff --git a/data/original-client/systems/gathering/register.json b/data/original-client/systems/gathering/register.json
+new file mode 100644
+index 0000000..d49068e
+--- /dev/null
++++ b/data/original-client/systems/gathering/register.json
+@@ -0,0 +1,11 @@
++{
++  "system": "gathering",
++  "enabled": false,
++  "switch": { "env": "OF_GATHER", "enabledValue": "1", "owner": "host", "default": "off" },
++  "dataFile": "data/original-client/systems/gathering/points.json",
++  "source": "work/codex/systems/gathering/out/points.json (SHA256 of the 5 source EXH in verification.json)",
++  "scope": "3 sample points only: 30013 and 30012 (territory 148, base 11), 32843 (territory 134, base 654)",
++  "openOpcodes": true,
++  "hostHooks": ["node instance spawn/binding", "tool+job check", "yield/remaining resolver", "SaveStore slot for GatherVisit and GatheringJournal", "front verbs"],
++  "tests": "tests/Reimagined.Gathering.Checks (17 checks)"
++}
+diff --git a/src/Reimagined.Runs/GatheringGate.cs b/src/Reimagined.Runs/GatheringGate.cs
+new file mode 100644
+index 0000000..bbe71d3
+--- /dev/null
++++ b/src/Reimagined.Runs/GatheringGate.cs
+@@ -0,0 +1,17 @@
++namespace Reimagined.Runs;
++
++// Default-off gate for the gathering rules. Nothing in the main tree calls this yet.
++// The host (never client data) decides: env OF_GATHER=1 enables it. Unset or any other value = off.
++public static class GatheringGate
++{
++    public const string EnvName = "OF_GATHER";
++    public const string Disabled = "gathering-disabled";
++
++    public static bool Enabled(Func<string, string?>? env = null)
++        => (env ?? Environment.GetEnvironmentVariable)(EnvName) == "1";
++
++    // Same arguments as GatheringRules.Open; refuses before touching the visit when the switch is off.
++    public static string? Open(GatheringRules rules, GatherVisit visit, int point, long instance,
++        int territory, int toolType, int remaining, Func<string, string?>? env = null)
++        => Enabled(env) ? rules.Open(visit, point, instance, territory, toolType, remaining) : Disabled;
++}
+diff --git a/src/Reimagined.Runs/GatheringRules.cs b/src/Reimagined.Runs/GatheringRules.cs
+new file mode 100644
+index 0000000..f42410c
+--- /dev/null
++++ b/src/Reimagined.Runs/GatheringRules.cs
+@@ -0,0 +1,76 @@
++namespace Reimagined.Runs;
++
++public sealed record GatherMember(int Slot, int GatherRow, int Item, bool Hidden);
++public sealed record GatherPoint(int Id, int Base, int Territory, int Type, List<int> Bonus,
++    int Subcategory, List<GatherMember> Members);
++
++// Store one visit under the character and commit it atomically with ClientInventory.
++public sealed class GatherVisit
++{
++    public string Phase { get; set; } = "new";
++    public int Point { get; set; }
++    public long Instance { get; set; }
++    public int Remaining { get; set; }
++    public int Attempt { get; set; }
++    public int? PendingSlot { get; set; }
++
++}
++
++public sealed class GatheringJournal
++{
++    public SortedSet<int> DiscoveredGatherRows { get; set; } = [];
++}
++
++public sealed class GatheringRules(IReadOnlyDictionary<int, GatherPoint> points, InventoryRules inventory)
++{
++    // The calling server must already have verified visibility, distance and current uses.
++    public string? Open(GatherVisit visit, int point, long instance, int territory, int toolType, int remaining)
++    {
++        if (visit.Phase != "new") return "visit-used";
++        if (!points.TryGetValue(point, out var node)) return "unknown-point";
++        if (instance <= 0 || node.Territory != territory || node.Type != toolType) return "wrong-node-context";
++        if (node.Bonus.Count != 0 || node.Subcategory != 0) return "special-node-unverified";
++        if (remaining <= 0) return "depleted";
++        visit.Point = point;
++        visit.Instance = instance;
++        visit.Remaining = remaining;
++        visit.Phase = "open";
++        return null;
++    }
++
++    public string? Select(GatherVisit visit, long instance, int slot, int gatherRow)
++    {
++        if (visit.Phase != "open" || visit.Instance != instance) return "inactive-or-wrong-instance";
++        if (visit.PendingSlot != null) return "attempt-pending";
++        var member = points[visit.Point].Members.SingleOrDefault(m => m.Slot == slot);
++        if (member is null || member.GatherRow != gatherRow || member.Hidden) return "unavailable-member";
++        visit.PendingSlot = slot;
++        visit.Attempt++;
++        return null;
++    }
++
++    // Authoritative outcome only: quantity and the post-action node uses come from the verified resolver.
++    public string? Resolve(GatherVisit visit, GatheringJournal journal, ClientInventory bag, long instance, int attempt, int quantity, int remaining)
++    {
++        if (visit.Phase != "open" || visit.Instance != instance || visit.Attempt != attempt ||
++            visit.PendingSlot is not int slot) return "stale-result";
++        if (quantity < 0 || remaining < 0 || remaining > visit.Remaining) return "invalid-result";
++        var member = points[visit.Point].Members.Single(m => m.Slot == slot);
++        if (quantity > 0)
++        {
++            var result = inventory.Add(bag, member.Item, quantity);
++            if (!result.Accepted) return result.Reason ?? "delivery-refused";
++            journal.DiscoveredGatherRows.Add(member.GatherRow);
++        }
++        visit.PendingSlot = null;
++        visit.Remaining = remaining;
++        if (remaining == 0) visit.Phase = "depleted";
++        return null;
++    }
++
++    public static void Close(GatherVisit visit)
++    {
++        visit.PendingSlot = null;
++        visit.Phase = "closed";
++    }
++}
+diff --git a/tests/Reimagined.Gathering.Checks/Program.cs b/tests/Reimagined.Gathering.Checks/Program.cs
+new file mode 100644
+index 0000000..a139395
+--- /dev/null
++++ b/tests/Reimagined.Gathering.Checks/Program.cs
+@@ -0,0 +1,43 @@
++using System.Text.Json;
++using Reimagined.Runs;
++
++var data = args.Length > 0 ? args[0] : "data/original-client/systems/gathering/points.json";
++using var j = JsonDocument.Parse(File.ReadAllBytes(data));
++var nodes = j.RootElement.GetProperty("rows").Deserialize<List<GatherPoint>>(
++    new JsonSerializerOptions { PropertyNameCaseInsensitive=true })!.ToDictionary(n=>n.Id);
++var inventory = new InventoryRules(ItemCatalog.Load("data/original-client/items/items.json"));
++var rules = new GatheringRules(nodes, inventory);
++var bag = new ClientInventory();
++var journal = new GatheringJournal();
++var visit = new GatherVisit();
++int count = 0;
++void Check(bool ok, string name) {
++    if (!ok) throw new InvalidOperationException(name);
++    Console.WriteLine("PASS " + name); count++;
++}
++Check(rules.Open(visit, 1, 100,148,2,2)=="unknown-point","unknown point");
++Check(rules.Open(visit, 30013,100,134,2,2)=="wrong-node-context","territory");
++Check(rules.Open(visit,30013,100,148,0,2)=="wrong-node-context","tool type");
++Check(rules.Open(visit,30012,100,148,2,2)=="special-node-unverified","same base with bonus stays closed");
++Check(rules.Open(visit,30013,100,148,2,2) is null,"ordinary TC point");
++Check(rules.Select(visit,101,0,137)=="inactive-or-wrong-instance","other placement");
++Check(rules.Select(visit,100,1,137)=="unavailable-member" && rules.Select(visit,100,0,5509)=="unavailable-member","slot and gathering row required");
++Check(rules.Select(visit,100,0,137) is null && rules.Select(visit,100,0,137)=="attempt-pending","one attempt");
++Check(rules.Resolve(visit,journal,bag,100,1,1,1) is null && bag.Count(5509)==1 && journal.DiscoveredGatherRows.SetEquals([137]),"latex delivered and recorded");
++Check(rules.Resolve(visit,journal,bag,100,1,1,1)=="stale-result" && bag.Count(5509)==1,"replayed success refused");
++Check(rules.Select(visit,100,1,133) is null && rules.Resolve(visit,journal,bag,100,2,0,0) is null &&
++    !journal.DiscoveredGatherRows.Contains(133) && bag.Count(5380)==0 && visit.Phase=="depleted","verified zero yield and depleted");
++var next = new GatherVisit();
++Check(rules.Open(next,30013,200,148,2,1) is null && rules.Select(next,200,1,133) is null,"another session");
++var full = new ClientInventory();
++foreach (var c in InvContainers.Bags)
++    for (int i=0;i<InvContainers.Capacity(c);i++) full.Set(c,i,new ItemStack {ItemId=5106,Quantity=1});
++Check(rules.Resolve(next,journal,full,200,1,1,0) is not null && next.PendingSlot==1 &&
++    next.Remaining==1 && full.Count(5380)==0 && !journal.DiscoveredGatherRows.Contains(133),"bag full preserves attempt and journal");
++GatheringRules.Close(next);
++Check(rules.Resolve(next,journal,bag,200,1,1,0)=="stale-result" && journal.DiscoveredGatherRows.SetEquals([137]),"closed visit and persistent discovery");
++var off = new GatherVisit();
++Check(GatheringGate.Open(rules, off, 30013, 300, 148, 2, 2, _ => null) == GatheringGate.Disabled && off.Phase == "new", "switch unset: refused, visit untouched");
++Check(GatheringGate.Open(rules, off, 30013, 300, 148, 2, 2, _ => "0") == GatheringGate.Disabled && off.Phase == "new", "switch 0: refused");
++Check(GatheringGate.Open(rules, off, 30013, 300, 148, 2, 2, _ => "1") is null && off.Phase == "open", "switch 1: delegates to Open");
++Console.WriteLine($"GATHERING CHECKS {count}/{count}");
+diff --git a/tests/Reimagined.Gathering.Checks/Reimagined.Gathering.Checks.csproj b/tests/Reimagined.Gathering.Checks/Reimagined.Gathering.Checks.csproj
+new file mode 100644
+index 0000000..f5d2199
+--- /dev/null
++++ b/tests/Reimagined.Gathering.Checks/Reimagined.Gathering.Checks.csproj
+@@ -0,0 +1,12 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <OutputType>Exe</OutputType>
++    <TargetFramework>net8.0</TargetFramework>
++    <ImplicitUsings>enable</ImplicitUsings>
++    <Nullable>enable</Nullable>
++    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
++  </PropertyGroup>
++  <ItemGroup>
++    <ProjectReference Include="../../src/Reimagined.Runs/Reimagined.Runs.csproj" />
++  </ItemGroup>
++</Project>

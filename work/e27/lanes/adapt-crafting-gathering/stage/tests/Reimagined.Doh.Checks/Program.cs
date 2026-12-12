@@ -9,6 +9,8 @@ var pass = 0; var fail = 0;
 void Check(string name, bool ok) { if (ok) pass++; else fail++; Console.WriteLine((ok ? "PASS " : "FAIL ") + name); }
 bool On() => true; bool Off() => false;
 var rolls = new Queue<int>();
+var clock = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
+DateTimeOffset Clock() => clock;
 int Roll(int n) => rolls.Count > 0 ? rolls.Dequeue() : 0;
 var open = new OpenValues();
 var test = new TestValues();
@@ -34,7 +36,7 @@ Check("data: point 30409 = territory 141 無刺盆地 採掘 base 153 Lv5, slot 
 var craftOff = new CraftingStage1(data, test, Roll, Off);
 var bag = new Bag(); bag.Add(5341, 2, false); bag.Add(6, 1, false);
 Check("switch off: start refused doh-disabled, bag untouched", craftOff.Start("WVR", new DohStats(1), 464, bag).Reason == "doh-disabled" && bag.Count(5341, false) == 2);
-Check("switch off: gathering and hand-over refused", new GatheringStage1(data, test, Roll, Off).Open("MIN", new DohStats(1), 30409, 141).Reason == "doh-disabled"
+Check("switch off: gathering and hand-over refused", new GatheringStage1(data, test, Roll, new DohNodeStates(Clock), Off).Open("MIN", new DohStats(1), 30409, 141).Reason == "doh-disabled"
     && DohHandOver.Check(data, 66135, bag, Off) == "doh-disabled");
 
 // --- crafting validation ---
@@ -77,6 +79,13 @@ DohResult last = null!;
 for (var i = 0; i < 4; i++) last = craftLow.Step(s3, 100060, bag2);
 Check("replay: durability 0 before full progress -> Failed; loss from provider (test: 1 莫柯草)", s3.Status == SynthesisStatus.Failed && last.Ok
     && bag2.Count(5341, false) == 1 && bag2.Count(6, false) == 1);
+var bag6 = new VanishBag(); bag6.Add(5341, 2, false); bag6.Add(6, 1, false);
+var s6 = craft.Start("WVR", new DohStats(5, Cp: 20), 464, bag6).State!;
+craft.Step(s6, 100060, bag6);
+bag6.Vanish(6);                          // the crystal leaves the bag between Start and the completing step
+var f6 = craft.Step(s6, 100060, bag6);
+Check("replay: a material missing at completion refuses with nothing removed (no partial take)", f6.Reason == "materials-changed"
+    && bag6.Count(5341, false) == 2 && bag6.Count(5333, false) == 0 && s6.Status == SynthesisStatus.InProgress);
 var s4 = craftOpen.Start("WVR", new DohStats(1), 464, bag2);
 Check("start after a loss: materials short -> refused", s4.Reason == "materials");
 var bag3 = new Bag(); bag3.Add(5341, 2, false); bag3.Add(6, 1, false);
@@ -86,9 +95,10 @@ Check("cancel with OPEN loss: cancelled, nothing taken, note recorded", c5.Ok &&
     && c5.Notes!.Any(n => n.StartsWith("value-open:failure-loss")));
 
 // --- gathering ---
-var gOpen = new GatheringStage1(data, open, Roll, On);
+var gOpen = new GatheringStage1(data, open, Roll, new DohNodeStates(Clock), On);
 Check("gather: OPEN attempts -> refused", gOpen.Open("MIN", new DohStats(1), 30409, 141).Reason == "value-open:attempts");
-var gather = new GatheringStage1(data, test, Roll, On);
+var nodes = new DohNodeStates(Clock);
+var gather = new GatheringStage1(data, test, Roll, nodes, On);
 Check("gather: BTN cannot use a 採掘 point", gather.Open("BTN", new DohStats(1), 30409, 141).Reason == "type");
 Check("gather: wrong territory", gather.Open("MIN", new DohStats(1), 30409, 140).Reason == "territory");
 Check("gather: WVR is not a gatherer", gather.Open("WVR", new DohStats(1), 30409, 141).Reason == "not-a-gatherer");
@@ -102,9 +112,34 @@ rolls.Enqueue(84);   // test chance 80 + 5 = 85 -> roll 84 hits
 var g1 = gather.Attempt(v, 0, gbag);
 rolls.Enqueue(85);   // 85 misses
 var g2 = gather.Attempt(v, 0, gbag);
-Check("gather: hit grants 1 銅礦, miss grants nothing, attempts 2 left", g1 is { Ok: true, Reason: null, Item: 5106, Amount: 1 } && g2.Reason == "missed" && gbag.Count(5106, false) == 1 && v.AttemptsLeft == 2);
+Check("gather: hit grants 1 銅礦, miss grants nothing, attempts 2 left", g1 is { Ok: true, Reason: null, Hit: true, Item: 5106, Amount: 1 } && g2 is { Ok: true, Reason: null, Hit: false, Amount: 0 } && gbag.Count(5106, false) == 1 && v.AttemptsLeft == 2);
 gather.Attempt(v, 0, gbag); gather.Attempt(v, 0, gbag);
 Check("gather: node closes after the last attempt", v.Closed && gather.Attempt(v, 0, gbag).Reason == "node-closed" && gbag.Count(5106, false) == 3);
+Check("gather: re-opening a depleted point is refused (state outlives the visit)", gather.Open("MIN", new DohStats(4, Gp: 60), 30409, 141).Reason == "node-depleted");
+clock = clock.AddSeconds(59);
+Check("gather: still depleted 1 s before the provider's respawn", gather.Open("MIN", new DohStats(4), 30409, 141).Reason == "node-depleted");
+clock = clock.AddSeconds(1);
+Check("gather: after respawn the point opens with full attempts", gather.Open("MIN", new DohStats(4), 30409, 141) is { Ok: true, Visit.AttemptsLeft: 4 });
+var nodesOpen = new DohNodeStates(Clock);
+var gNoRespawn = new GatheringStage1(data, new TestValues { Respawn = null }, Roll, nodesOpen, On);
+var vr = gNoRespawn.Open("MIN", new DohStats(4), 30409, 141).Visit!;
+for (var i = 0; i < 4; i++) gNoRespawn.Attempt(vr, 0, gbag);
+clock = clock.AddDays(365);
+Check("gather: OPEN respawn keeps the point depleted", gNoRespawn.Open("MIN", new DohStats(4), 30409, 141).Reason == "node-depleted");
+var nodesPart = new DohNodeStates(Clock);
+var gPart = new GatheringStage1(data, test, Roll, nodesPart, On);
+var vp = gPart.Open("MIN", new DohStats(4), 30409, 141).Visit!;
+gPart.Attempt(vp, 0, gbag);
+Check("gather: leaving and re-opening resumes the remaining attempts (3), not a fresh node", gPart.Open("MIN", new DohStats(4), 30409, 141) is { Ok: true, Visit.AttemptsLeft: 3 });
+var nodesTwo = new DohNodeStates(Clock);
+var gTwo = new GatheringStage1(data, new TestValues { Respawn = null }, Roll, nodesTwo, On);
+var va = gTwo.Open("MIN", new DohStats(4), 30409, 141).Visit!;
+var vb = gTwo.Open("MIN", new DohStats(4), 30409, 141).Visit!;
+var tbag = new Bag();
+for (var i = 0; i < 4; i++) gTwo.Attempt(va, 0, tbag);
+var afterB = gTwo.Attempt(vb, 0, tbag);
+Check("gather: two visits opened at once share one count (second visit refused after the first exhausts the point)",
+    afterB is { Ok: false, Reason: "node-closed" } && tbag.Count(5106, false) == 4 && gTwo.Open("MIN", new DohStats(4), 30409, 141).Reason == "node-depleted");
 
 // --- hand-over (inventory item) ---
 var hb = new Bag(); hb.Add(5106, 9, false);
@@ -137,9 +172,13 @@ sealed class TestValues : IDohValues
     public int? GatherChance(DohGatherItem i, DohPoint p, DohStats s) => 80;
     public int? GatherYield(DohGatherItem i, DohStats s) => 1;
     public int? GatherExp(DohGatherItem i, DohStats s) => 3;
+    public int? Respawn { get; init; } = 60;
+    public int? NodeRespawnSeconds(DohPoint p) => Respawn;
 }
 
-sealed class Bag : IDohBag
+sealed class VanishBag : Bag { public void Vanish(int item) => Remove(item, Count(item, false), false); }
+
+class Bag : IDohBag
 {
     private readonly Dictionary<(int, bool), int> n = new();
     public int Count(int item, bool hq) => n.GetValueOrDefault((item, hq));

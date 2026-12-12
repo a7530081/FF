@@ -1,5 +1,8 @@
 # c5-sb-currents (紅蓮 Stormblood flight unlock: aether currents) - patch lane, main tree untouched
 
+> 2026-12-12 FINAL pass: see FINAL/READY.md and REVIEW.md. The sentence "24 side quests: no lane defines them" below is stale: all 24 are inventoried in c5-sb-optional (68296 as an inert draft).
+
+
 Labels: MEASURED (file:line / sheet row, re-read from the local TC sheets), INFERRED, OPEN. Engineering data only; nothing was run in the client, no game, no server, no .NET, no git write.
 
 ## Delivered

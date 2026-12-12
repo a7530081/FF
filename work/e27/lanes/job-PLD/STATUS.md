@@ -49,3 +49,6 @@ OPEN: all client behaviour (no live evidence for any of the 11 quests), exp amou
 ## Ran / not ran
 Ran: build_job_pld.py (reads repo, writes stage/), check_job_pld.py PASS, git apply --check of job-PLD.patch. Not run: .NET build/tests, any client or server, run-suites.sh.
 Question for a live session: is the client's GLA 30 -> PLD unlock gated only by 騎士之證 / 66591 completion on 7.3 TC, and does QB 23 (territory 257) start from scene 11 after the second deliver step?
+
+## FINAL pass
+FINAL pass 2026-12-12: see FINAL/READY.md. The patch is unchanged (stage checker working copy normalised to LF). Checker PASS after a real apply in scratch.

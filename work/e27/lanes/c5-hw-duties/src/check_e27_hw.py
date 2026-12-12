@@ -83,6 +83,15 @@ def check(docs, reg, sh):
             bad.append("%s: clearSequence %r != data/story %r" % (tag, got, want))
         if [list(x) for x in got] != listed.get(fn, {}).get("clearSequence"):
             bad.append(tag + ": register clearSequence differs")
+        for s in c["clearSequence"]:
+            todos = json.loads((REPO / "data/story/msq/quests" / ("%d.json" % s["quest"])).read_text(encoding="utf8"))["objectives"]["todos"]
+            want_next = todos[s["todoIndex"] + 1]["completesSeq"] if s["todoIndex"] + 1 < len(todos) else None
+            try:
+                have_next = next_seq(d, s)
+            except ValueError:
+                have_next = None
+            if want_next is None or have_next != want_next:
+                bad.append("%s: next seq after quest %d todo %d is %r, data/story %r" % (tag, s["quest"], s["todoIndex"], have_next, want_next))
         b = d["boss"]
         f = b["finalBody"]
         rule = b["deathCreditRule"]
@@ -135,11 +144,21 @@ def replay(doc, events, quest_seq):
             continue
         cleared = True
         for s in doc["completion"]["clearSequence"]:
-            # a step advances only from the stage immediately before it (linear sequence: INFERRED from the todo order)
-            if seq.get(s["quest"]) == s["completesSeq"] - 1:
-                seq[s["quest"]] = s["completesSeq"]
+            # completesSeq is the sequence in which the 5010000 todo is ACTIVE (MEASURED: objectives.sequences of the
+            # quest hold the 5010000 listener in that seq). The clear is accepted while the quest is AT completesSeq,
+            # as DutyQuestResults.cs does (Sequences.Contains(progress.Seq)), and moves it to the next todo's seq.
+            if seq.get(s["quest"]) == s["completesSeq"]:
+                seq[s["quest"]] = next_seq(doc, s)
                 credited.append((s["quest"], s["completesSeq"]))
     return seq, credited
+
+
+def next_seq(doc, step):
+    """Seq of the todo after the clear todo (the postResult 5020000 step of the same quest, todoIndex + 1)."""
+    for p in doc["completion"]["postResult"]:
+        if p["quest"] == step["quest"] and p["todoIndex"] == step["todoIndex"] + 1:
+            return p["completesSeq"]
+    raise ValueError("no next todo for quest %d todo %d" % (step["quest"], step["todoIndex"]))
 
 
 def selftest(docs, reg, sh):
@@ -148,6 +167,7 @@ def selftest(docs, reg, sh):
         ("registered", lambda d: d["registration"].__setitem__("registered", True)),
         ("binding", lambda d: d["completion"].__setitem__("finalDeathBinding", {"x": 1})),
         ("seq", lambda d: d["completion"]["clearSequence"][0].__setitem__("completesSeq", 99)),
+        ("next-seq", lambda d: d["completion"]["postResult"][0].__setitem__("completesSeq", 99)),
         ("party", lambda d: d["party"].__setitem__("total", 3)),
         ("helper-as-final", lambda d: d["boss"]["midBosses"].append(copy.deepcopy(d["boss"]["finalBody"]))),
         ("rule", lambda d: d["boss"]["deathCreditRule"].__setitem__("requireBaseId", 434)),

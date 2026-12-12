@@ -86,3 +86,14 @@ Tools used: .NET from work/engine_route/dotnet with a private --artifacts-path; 
 
 ## Top open item
 G1: the TC 7.3 server mail packets (MailboxStatus / preview list / letter). Until they are known, the original mail window stays empty, and the 352 → take-all interim (改編) is the only in-client path.
+
+## 2026-12-12 FINAL pass (HEAD f61df076)
+- **Review fixes.** REVIEW.md was written, and M1–M3 are applied in `FINAL/adapt-mail.patch`.
+- **"Known limits" line about `OF_ADAPT_MAIL_352` with `OF_STORE_MAIL` (DESIGN.md line 61): superseded by M2.** In that combination without `OF_ADAPT_MAIL_STORE`, the front now leaves client 352 to the store claim. Store items can no longer be stranded.
+- **Switches.** A switch is on only when set to `1`, on both sides (M1).
+- **Header.** System letters carry Addon 1809 (M3). The fixture was regenerated, and only that field changed.
+- **Test results.** AdaptMail 11/11 and Python 15/15. Store.Checks gives 23/23 with H1 applied.
+- **Built together with adapt-market.** Results:
+  - OriginalFront, AdaptMail, E27AdaptMarket.Glue and Store checks all build with 0 warnings and 0 errors;
+  - test results 11/11, 5/5 and 23/23.
+- **Not measured.** These are engineering checks only; nothing was run in the client.

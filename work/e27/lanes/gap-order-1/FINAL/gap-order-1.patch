@@ -1,0 +1,4457 @@
+diff --git a/data/original-client/quests/e27-gap-order-1/65965.json b/data/original-client/quests/e27-gap-order-1/65965.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..729021d2887b9b9d3bd9293f468412a6d93e5571
+--- /dev/null
++++ b/data/original-client/quests/e27-gap-order-1/65965.json
+@@ -0,0 +1,559 @@
++{
++ "schema": "e27-gap-order-1-definition/1",
++ "enabled": false,
++ "status": "held",
++ "questId": 65965,
++ "e27": {
++  "questName": "犧牲與誓言",
++  "role": "held record: every order-dp row of the quest is pinned by static evidence; the quest still has the gates below",
++  "labels": "MEASURED = decoded script data/story/scenes/<id>.json / sheet row; INFERRED = rule over those facts; OPEN = needs a live observation",
++  "gates": [
++   "capability eobj-interact (seq 1 EObj 2005045 指定地點) is closed (OF_QUEST_EOBJ)",
++   "capabilities scene-zone-move and cutscene are served, but scene 6 fades out and scene 7 plays cutscene N_01; the continuation 6 -> 7 is INFERRED"
++  ],
++  "pinnedRows": [
++   {
++    "seq": 1,
++    "actorId": 2005045,
++    "actorName": "指定地點",
++    "trigger": "interact-eobj",
++    "headScene": 6,
++    "listenerRow": 4,
++    "rules": [
++     "CONTENT"
++    ],
++    "evidence": [
++     "INFERRED over MEASURED decoded-script facts: the quest has 15 listener rows and 17 scenes 2..18 minus the two listener-less scenes 7 (bare cutscene N_01) and 14; scene 6 is the only scene with PlayQuestGimmickReaction (the eobj reaction) and fades out into scene 7; IsAcceptEvent and IsAnnounce are true for EOBJECT0 at SEQ_1 only (INFERRED: scene 7 is the continuation played after scene 6)"
++    ],
++    "sapphire": [],
++    "keyOurs": [],
++    "acceptBranches": 2,
++    "verdict": "pinned"
++   }
++  ],
++  "continuations": [
++   {
++    "after": 6,
++    "scene": 7,
++    "when": "after scene 6 ends",
++    "label": "INFERRED: bare cutscene N_01 with no listener row"
++   }
++  ],
++  "sheetFacts": {},
++  "liveCheckOnceHeld": "play the quest once; confirm the scene ids above and the continuation(s)"
++ },
++ "definition": {
++  "questId": 65965,
++  "name": "犧牲與誓言",
++  "nativeId": "GaiUse508_00429",
++  "level": 50,
++  "genre": "第七星曆",
++  "groups": [
++   "msq:uldah",
++   "msq:gridania",
++   "msq:limsa"
++  ],
++  "requirements": {
++   "categoryName": "戰鬥精英和魔法導師（除設限特職）",
++   "categoryId": 142,
++   "startClassJobId": null,
++   "previous": [
++    65905
++   ],
++   "previousJoin": "all",
++   "evidence": "client-sheet"
++  },
++  "issuer": {
++   "enpcBaseId": 1011000,
++   "name": "敏菲利亞",
++   "territoryId": 351,
++   "levelRow": 5580856,
++   "position": [
++    -0.046,
++    -1.999,
++    -42.252
++   ],
++   "evidence": "client-sheet"
++  },
++  "receiver": {
++   "enpcBaseId": 1010897,
++   "name": "敏菲利亞",
++   "territoryId": 351,
++   "levelRow": 5579058,
++   "position": [
++    0.97,
++    -1.996,
++    -45.6
++   ],
++   "evidence": "client-sheet"
++  },
++  "steps": [
++   {
++    "seq": 0,
++    "type": "accept",
++    "targetEnpc": [
++     {
++      "enpcBaseId": 1011000,
++      "name": "敏菲利亞",
++      "territoryId": 351,
++      "levelRow": 5580856,
++      "position": [
++       -0.046,
++       -1.999,
++       -42.252
++      ],
++      "evidence": "client-sheet"
++     }
++    ],
++    "todos": [],
++    "kills": [],
++    "scenes": [
++     {
++      "scene": 0,
++      "offer": true,
++      "accepted": false,
++      "reward": false,
++      "completed": false
++     },
++     {
++      "scene": 1,
++      "offer": false,
++      "accepted": true,
++      "reward": false,
++      "completed": false
++     }
++    ],
++    "interactions": [
++     {
++      "actorId": 1011000,
++      "actorName": "敏菲利亞",
++      "trigger": "talk-issuer",
++      "headScene": 0,
++      "confidence": "structure",
++      "playPlan": [
++       {
++        "scene": 0,
++        "playAfter": null,
++        "when": null
++       },
++       {
++        "scene": 1,
++        "playAfter": 0,
++        "when": {
++         "returnIndex": 0,
++         "op": "==",
++         "value": 1,
++         "meaning": "offer accepted"
++        }
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": true
++     },
++     {
++      "actorId": 1010898,
++      "actorName": "桑克瑞德",
++      "trigger": "talk",
++      "headScene": 2,
++      "confidence": "join",
++      "playPlan": [
++       {
++        "scene": 2,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": false
++     },
++     {
++      "actorId": 1010899,
++      "actorName": "伊達",
++      "trigger": "talk",
++      "headScene": 3,
++      "confidence": "join",
++      "playPlan": [
++       {
++        "scene": 3,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": false
++     },
++     {
++      "actorId": 1010900,
++      "actorName": "帕帕力莫",
++      "trigger": "talk",
++      "headScene": 4,
++      "confidence": "order-exact",
++      "playPlan": [
++       {
++        "scene": 4,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": false
++     },
++     {
++      "actorId": 1010901,
++      "actorName": "雅・修朵拉",
++      "trigger": "talk",
++      "headScene": 5,
++      "confidence": "join",
++      "playPlan": [
++       {
++        "scene": 5,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": false
++     }
++    ],
++    "targetEobj": [],
++    "areaRows": [],
++    "journalText": "石之家的敏菲利亞想要悼念穆恩布瑞達。"
++   },
++   {
++    "seq": 1,
++    "type": "interact-eobj",
++    "targetEnpc": [],
++    "todos": [
++     {
++      "index": 0,
++      "text": "在早霜頂的〔…〕悼念",
++      "qty": 1,
++      "counter": "UI8AL",
++      "counterMax": 0
++     }
++    ],
++    "kills": [],
++    "scenes": [],
++    "interactions": [
++     {
++      "actorId": 2005045,
++      "actorName": "指定地點",
++      "trigger": "interact-eobj",
++      "headScene": 6,
++      "confidence": "order-dp",
++      "playPlan": [
++       {
++        "scene": 6,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": true
++     },
++     {
++      "actorId": 1011000,
++      "actorName": "敏菲利亞",
++      "trigger": "talk",
++      "headScene": 8,
++      "confidence": "join",
++      "playPlan": [
++       {
++        "scene": 8,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": false
++     },
++     {
++      "actorId": 1010898,
++      "actorName": "桑克瑞德",
++      "trigger": "talk",
++      "headScene": 9,
++      "confidence": "join",
++      "playPlan": [
++       {
++        "scene": 9,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": false
++     },
++     {
++      "actorId": 1010899,
++      "actorName": "伊達",
++      "trigger": "talk",
++      "headScene": 10,
++      "confidence": "join",
++      "playPlan": [
++       {
++        "scene": 10,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": false
++     },
++     {
++      "actorId": 1010900,
++      "actorName": "帕帕力莫",
++      "trigger": "talk",
++      "headScene": 11,
++      "confidence": "order-exact",
++      "playPlan": [
++       {
++        "scene": 11,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": false
++     },
++     {
++      "actorId": 1010901,
++      "actorName": "雅・修朵拉",
++      "trigger": "talk",
++      "headScene": 12,
++      "confidence": "join",
++      "playPlan": [
++       {
++        "scene": 12,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": false
++     }
++    ],
++    "targetEobj": [
++     {
++      "eobjId": 2005045,
++      "name": "指定地點",
++      "territoryId": 156,
++      "levelRow": 5580959,
++      "position": [
++       -146.41,
++       43.656,
++       -188.617
++      ],
++      "radius": 0.992,
++      "evidence": "client-sheet"
++     }
++    ],
++    "areaRows": [
++     {
++      "todoIndex": 0,
++      "rows": [
++       {
++        "levelId": 5580959,
++        "territoryId": 156,
++        "position": [
++         -146.41,
++         43.656,
++         -188.617
++        ],
++        "radius": 0.992,
++        "levelType": 45,
++        "object": 2005045
++       }
++      ]
++     }
++    ],
++    "journalText": "據敏菲利亞所說，沙利亞克的秘石在這附近，沙利亞克是穆恩布瑞達的故鄉薩雷安的守護神。前往摩杜納的早霜頂，在沙利亞克秘石前的〔…〕悼念穆恩布瑞達。"
++   },
++   {
++    "seq": 255,
++    "type": "report",
++    "targetEnpc": [
++     {
++      "enpcBaseId": 1010897,
++      "name": "敏菲利亞",
++      "territoryId": 351,
++      "levelRow": 5579058,
++      "position": [
++       0.97,
++       -1.996,
++       -45.6
++      ],
++      "evidence": "client-sheet"
++     }
++    ],
++    "todos": [
++     {
++      "index": 1,
++      "text": "和石之家的敏菲利亞對話",
++      "qty": 1,
++      "counter": "UI8AL",
++      "counterMax": 0
++     }
++    ],
++    "kills": [],
++    "scenes": [],
++    "interactions": [
++     {
++      "actorId": 1010897,
++      "actorName": "敏菲利亞",
++      "trigger": "talk",
++      "headScene": 13,
++      "confidence": "structure",
++      "playPlan": [
++       {
++        "scene": 13,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": true
++     },
++     {
++      "actorId": 1010902,
++      "actorName": "桑克瑞德",
++      "trigger": "talk",
++      "headScene": 15,
++      "confidence": "join",
++      "playPlan": [
++       {
++        "scene": 15,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": false
++     },
++     {
++      "actorId": 1010903,
++      "actorName": "伊達",
++      "trigger": "talk",
++      "headScene": 16,
++      "confidence": "join",
++      "playPlan": [
++       {
++        "scene": 16,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": false
++     },
++     {
++      "actorId": 1010904,
++      "actorName": "帕帕力莫",
++      "trigger": "talk",
++      "headScene": 17,
++      "confidence": "order-exact",
++      "playPlan": [
++       {
++        "scene": 17,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": false
++     },
++     {
++      "actorId": 1010905,
++      "actorName": "雅・修朵拉",
++      "trigger": "talk",
++      "headScene": 18,
++      "confidence": "join",
++      "playPlan": [
++       {
++        "scene": 18,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": false
++     }
++    ],
++    "targetEobj": [],
++    "areaRows": [],
++    "journalText": "向沙利亞克的秘石獻上了祈禱，祈禱穆恩布瑞達的靈魂可以得到安息。賢人們再次堅定了消滅無影的決心。回到石之家，和敏菲利亞對話。"
++   }
++  ],
++  "rewards": {
++   "gil": 7000,
++   "expFactor": 20,
++   "expAmount": null,
++   "items": [],
++   "optionalItems": [],
++   "systemRewards": [],
++   "evidence": "client-sheet"
++  },
++  "sceneDispatch": "inferred",
++  "clientEvidenceComplete": false,
++  "routeOrder": 231,
++  "questBattles": [],
++  "instances": [],
++  "capabilities": [
++   "eobj-interact",
++   "scene-zone-move"
++  ],
++  "tier": "B",
++  "sceneMapFile": "scenes/65965.json",
++  "sceneSchema": 2,
++  "gates": [
++   "steps [1] are mapped by order alone (order-dp): measure in the client first"
++  ]
++ }
++}
+diff --git a/data/original-client/quests/e27-gap-order-1/66236.json b/data/original-client/quests/e27-gap-order-1/66236.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..260d0faa14e022fe1d7607f1ba0988afc9a42458
+--- /dev/null
++++ b/data/original-client/quests/e27-gap-order-1/66236.json
+@@ -0,0 +1,433 @@
++{
++ "schema": "e27-gap-order-1-definition/1",
++ "enabled": false,
++ "status": "held",
++ "questId": 66236,
++ "e27": {
++  "questName": "我的專屬陸行鳥（雙蛇黨）",
++  "role": "held record: every order-dp row of the quest is pinned by static evidence; the quest still has the gates below",
++  "labels": "MEASURED = decoded script data/story/scenes/<id>.json / sheet row; INFERRED = rule over those facts; OPEN = needs a live observation",
++  "gates": [
++   "grand company requirement: Quest sheet GrandCompany = 2 (雙蛇黨), questLock [66237, 66238] (the other two chocobo quests; unlocks.json requirements) - no grand-company state in the front",
++   "scene 4 runs NameMyChocobo (a text-input prompt for the chocobo name): no served capability and no front handler (OPEN)",
++   "seq 1 hand-over of event item RITEM0 6018 (Item sheet row 6018 = 雙蛇黨陸行鳥券, MEASURED) needs OF_QUEST_ALLOW_HANDOVER=1",
++   "reward 陸行鳥笛 6001 / QuestRewardOther 17 and HOW_TO_CHOCOBO 85 on completion (mount system), not part of this lane",
++   "group unlock:mounts: not an MSQ/class/job quest, outside the first playable list"
++  ],
++  "pinnedRows": [
++   {
++    "seq": 1,
++    "actorId": 1000168,
++    "actorName": "沃爾賽勒",
++    "trigger": "talk",
++    "headScene": 3,
++    "listenerRow": 1,
++    "rules": [
++     "CONTENT"
++    ],
++    "evidence": [
++     "INFERRED over MEASURED decoded-script facts: scene 1 is the NpcTrade scene (seq1 hand-over, already structure-pinned); scene 2 is a bare cutscene (NCUT0) with no speaker, so it has no listener row of its own and follows the trade; scene 3 is the next plain Talk scene and lies before scene 4 (NameMyChocobo); IsAcceptEvent returns true for ACTOR0 at SEQ_1"
++    ],
++    "sapphire": [],
++    "keyOurs": [],
++    "verdict": "pinned"
++   },
++   {
++    "seq": 2,
++    "actorId": 1006001,
++    "actorName": "陸行鳥",
++    "trigger": "talk",
++    "headScene": 4,
++    "listenerRow": 2,
++    "rules": [
++     "CONTENT"
++    ],
++    "evidence": [
++     "INFERRED over MEASURED decoded-script facts: scene 4 is the only scene with NameMyChocobo (the 'name the chocobo' todo of seq 2) and speaks the CHOCOBO text key; IsAcceptEvent returns true for ACTOR2 at SEQ_2"
++    ],
++    "sapphire": [],
++    "keyOurs": [
++     "CHOCOBO_"
++    ],
++    "verdict": "pinned"
++   },
++   {
++    "seq": 2,
++    "actorId": 1000136,
++    "actorName": "辛格爾",
++    "trigger": "talk",
++    "headScene": 5,
++    "listenerRow": 3,
++    "rules": [
++     "CONTENT"
++    ],
++    "evidence": [
++     "INFERRED over MEASURED decoded-script facts: scene 5 is the plain Talk scene between the NameMyChocobo scene (4) and the QuestReward scene (6); IsAcceptEvent returns true for ACTOR1 at SEQ_2"
++    ],
++    "sapphire": [],
++    "keyOurs": [],
++    "verdict": "pinned"
++   }
++  ],
++  "continuations": [
++   {
++    "after": 1,
++    "scene": 2,
++    "when": "NpcTrade returned 1",
++    "label": "INFERRED: bare cutscene NCUT0 with no listener row"
++   }
++  ],
++  "sheetFacts": {
++   "Item 6018": "雙蛇黨陸行鳥券",
++   "Item 6001": "陸行鳥笛",
++   "source": "named_tables Item sheet, schema-less column 0 (name); RITEM0 6018 from decoded script defines"
++  },
++  "liveCheckOnceHeld": "play the quest once; confirm the scene ids above and the continuation(s)"
++ },
++ "definition": {
++  "questId": 66236,
++  "name": "我的專屬陸行鳥（雙蛇黨）",
++  "nativeId": "SubFst120_00700",
++  "level": 20,
++  "genre": "支線任務：黑衣森林",
++  "groups": [
++   "unlock:mounts"
++  ],
++  "requirements": {
++   "categoryName": "所有職業",
++   "categoryId": 1,
++   "startClassJobId": null,
++   "previous": [],
++   "previousJoin": "all",
++   "evidence": "client-sheet"
++  },
++  "issuer": {
++   "enpcBaseId": 1000168,
++   "name": "沃爾賽勒",
++   "territoryId": 132,
++   "levelRow": 1141151,
++   "position": [
++    -75.481,
++    -0.501,
++    -5.07
++   ],
++   "evidence": "client-sheet"
++  },
++  "receiver": {
++   "enpcBaseId": 1000136,
++   "name": "辛格爾",
++   "territoryId": 132,
++   "levelRow": 1141052,
++   "position": [
++    32.322,
++    -0.05,
++    70.316
++   ],
++   "evidence": "client-sheet"
++  },
++  "steps": [
++   {
++    "seq": 0,
++    "type": "accept",
++    "targetEnpc": [
++     {
++      "enpcBaseId": 1000168,
++      "name": "沃爾賽勒",
++      "territoryId": 132,
++      "levelRow": 1141151,
++      "position": [
++       -75.481,
++       -0.501,
++       -5.07
++      ],
++      "evidence": "client-sheet"
++     }
++    ],
++    "todos": [],
++    "kills": [],
++    "scenes": [
++     {
++      "scene": 0,
++      "offer": true,
++      "accepted": true,
++      "reward": false,
++      "completed": false
++     }
++    ],
++    "interactions": [
++     {
++      "actorId": 1000168,
++      "actorName": "沃爾賽勒",
++      "trigger": "talk-issuer",
++      "headScene": 0,
++      "confidence": "structure",
++      "playPlan": [
++       {
++        "scene": 0,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": true
++     }
++    ],
++    "targetEobj": [],
++    "areaRows": [],
++    "journalText": "沃爾賽勒大牙佐想要教給冒險者如何獲得專屬陸行鳥。"
++   },
++   {
++    "seq": 1,
++    "type": "deliver-item",
++    "targetEnpc": [
++     {
++      "enpcBaseId": 1000136,
++      "name": "辛格爾",
++      "territoryId": 132,
++      "levelRow": 1141052,
++      "position": [
++       32.322,
++       -0.05,
++       70.316
++      ],
++      "evidence": "client-sheet"
++     }
++    ],
++    "todos": [
++     {
++      "index": 0,
++      "text": "將〔…〕交給辛格爾",
++      "qty": 0,
++      "counter": "UI8AL",
++      "counterMax": 0
++     }
++    ],
++    "kills": [],
++    "scenes": [],
++    "interactions": [
++     {
++      "actorId": 1000136,
++      "actorName": "辛格爾",
++      "trigger": "talk",
++      "headScene": 1,
++      "confidence": "structure",
++      "playPlan": [
++       {
++        "scene": 1,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": true,
++      "tradeItems": [
++       {
++        "define": "ITEM0",
++        "eventItemId": null,
++        "name": null
++       }
++      ],
++      "startsQuestBattle": null,
++      "completesStep": true
++     },
++     {
++      "actorId": 1000168,
++      "actorName": "沃爾賽勒",
++      "trigger": "talk",
++      "headScene": 3,
++      "confidence": "order-dp",
++      "playPlan": [
++       {
++        "scene": 3,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": false
++     }
++    ],
++    "targetEobj": [],
++    "areaRows": [],
++    "journalText": "用軍票和補給負責人交換〔…〕，再交給陸行鳥廄的辛格爾就能獲得專屬陸行鳥了。努力收集軍票。"
++   },
++   {
++    "seq": 2,
++    "type": "talk",
++    "targetEnpc": [
++     {
++      "enpcBaseId": 1006001,
++      "name": "陸行鳥",
++      "territoryId": 132,
++      "levelRow": 4165417,
++      "position": [
++       35.4,
++       -0.899,
++       67.559
++      ],
++      "evidence": "client-sheet"
++     }
++    ],
++    "todos": [
++     {
++      "index": 1,
++      "text": "給陸行鳥取名字",
++      "qty": 0,
++      "counter": "UI8AL",
++      "counterMax": 0
++     }
++    ],
++    "kills": [],
++    "scenes": [],
++    "interactions": [
++     {
++      "actorId": 1006001,
++      "actorName": "陸行鳥",
++      "trigger": "talk",
++      "headScene": 4,
++      "confidence": "order-dp",
++      "playPlan": [
++       {
++        "scene": 4,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": true
++     },
++     {
++      "actorId": 1000136,
++      "actorName": "辛格爾",
++      "trigger": "talk",
++      "headScene": 5,
++      "confidence": "order-dp",
++      "playPlan": [
++       {
++        "scene": 5,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": false
++     }
++    ],
++    "targetEobj": [],
++    "areaRows": [],
++    "journalText": "辛格爾牽來了專屬陸行鳥。給陸行鳥取個好聽的名字。"
++   },
++   {
++    "seq": 255,
++    "type": "report",
++    "targetEnpc": [
++     {
++      "enpcBaseId": 1000136,
++      "name": "辛格爾",
++      "territoryId": 132,
++      "levelRow": 1141052,
++      "position": [
++       32.322,
++       -0.05,
++       70.316
++      ],
++      "evidence": "client-sheet"
++     }
++    ],
++    "todos": [
++     {
++      "index": 2,
++      "text": "和辛格爾對話",
++      "qty": 0,
++      "counter": "UI8AL",
++      "counterMax": 0
++     }
++    ],
++    "kills": [],
++    "scenes": [
++     {
++      "scene": 6,
++      "offer": false,
++      "accepted": false,
++      "reward": true,
++      "completed": true
++     }
++    ],
++    "interactions": [
++     {
++      "actorId": 1000136,
++      "actorName": "辛格爾",
++      "trigger": "talk",
++      "headScene": 6,
++      "confidence": "structure",
++      "playPlan": [
++       {
++        "scene": 6,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": true
++     }
++    ],
++    "targetEobj": [],
++    "areaRows": [],
++    "journalText": "給陸行鳥取了〔…〕這個名字。和辛格爾談談。"
++   }
++  ],
++  "rewards": {
++   "gil": 0,
++   "expFactor": 100,
++   "expAmount": null,
++   "items": [
++    {
++     "itemId": 6001,
++     "name": "陸行鳥笛",
++     "count": 1
++    }
++   ],
++   "optionalItems": [],
++   "systemRewards": [
++    {
++     "questRewardOtherId": 17,
++     "name": "？？？？",
++     "icon": 60044,
++     "label": "client-sheet"
++    }
++   ],
++   "evidence": "client-sheet"
++  },
++  "sceneDispatch": "incomplete",
++  "clientEvidenceComplete": false,
++  "routeOrder": null,
++  "questBattles": [],
++  "instances": [],
++  "capabilities": [
++   "hand-over"
++  ],
++  "tier": "C",
++  "sceneMapFile": "scenes/66236.json",
++  "sceneSchema": 2,
++  "gates": [
++   "not an MSQ or class/job quest (groups ['unlock:mounts'])",
++   "grand company requirement",
++   "steps [2] are mapped by order alone (order-dp): measure in the client first"
++  ]
++ }
++}
+diff --git a/data/original-client/quests/e27-gap-order-1/check_gap_order_1.py b/data/original-client/quests/e27-gap-order-1/check_gap_order_1.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..7c55b193eecdbff7034ab8ac9d4f64ca66787dc9
+--- /dev/null
++++ b/data/original-client/quests/e27-gap-order-1/check_gap_order_1.py
+@@ -0,0 +1,359 @@
++#!/usr/bin/env python
++"""Lane gap-order-1 checker (read-only).  Usage: check_gap_order_1.py [--root REPO] [--no-sheets] [--write-register PATH] [--json]
++
++Re-derives, from local data only, the scene-pin verdicts of the order-dp rows of the 14 quests this lane analysed and
++fails when register.json or a definition file is stale.  Evidence labels: MEASURED (file / sheet row read here),
++INFERRED (rule over MEASURED facts), OPEN.  Nothing here runs the game; no client behaviour is claimed.
++"""
++import argparse, glob, json, os, re, sys
++from pathlib import Path
++
++HERE = Path(__file__).resolve().parent
++TABLES = Path(os.environ.get("E27_TC_TABLES", "D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd"))  # read-only TC named_tables; override with --tables or E27_TC_TABLES
++GENERIC_KEYS = {"NPC", "NPCA", "NPCB", "NPCC", "NPCD", "NPCE", "NPCF", "ENPC", "SYSTEM", "POP_MESSAGE"}
++SLICE_RULE = ("quest-status.json entries whose reason mentions 'order-dp' or 'order alone', sorted by id, index % 6 == 0 "
++              "(slice 1 of 6); 173 entries -> 29")
++ANALYSED = [65749, 65902, 65965, 66005, 66236, 66323, 66391, 66447, 66492, 66540, 66660, 66888, 67115, 69408]
++# Hand-coded content pins.  `needs` are machine-checked against data/story/scenes/<id>.json (decoded TC script).
++CONTENT_PINS = {
++    66236: [
++        dict(seq=1, actor=1000168, scene=3, define="ACTOR0", hook_seq="SEQ_1",
++             needs=[("has", 1, "NpcTrade"), ("has", 2, "PlayCutScene"), ("lacks", 2, "Talk"), ("has", 3, "Talk"), ("lacks", 3, "NpcTrade"),
++                    ("has", 4, "NameMyChocobo")],
++             why="scene 1 is the NpcTrade scene (seq1 hand-over, already structure-pinned); scene 2 is a bare cutscene (NCUT0) with no speaker, so it has no listener row of its own and follows the trade; "
++                 "scene 3 is the next plain Talk scene and lies before scene 4 (NameMyChocobo); IsAcceptEvent returns true for ACTOR0 at SEQ_1"),
++        dict(seq=2, actor=1006001, scene=4, define="ACTOR2", hook_seq="SEQ_2",
++             needs=[("has", 4, "NameMyChocobo"), ("has", 4, "Talk")],
++             why="scene 4 is the only scene with NameMyChocobo (the 'name the chocobo' todo of seq 2) and speaks the CHOCOBO text key; IsAcceptEvent returns true for ACTOR2 at SEQ_2"),
++        dict(seq=2, actor=1000136, scene=5, define="ACTOR1", hook_seq="SEQ_2",
++             needs=[("has", 4, "NameMyChocobo"), ("has", 5, "Talk"), ("lacks", 5, "NameMyChocobo"), ("has", 6, "QuestReward")],
++             why="scene 5 is the plain Talk scene between the NameMyChocobo scene (4) and the QuestReward scene (6); IsAcceptEvent returns true for ACTOR1 at SEQ_2"),
++    ],
++    65965: [
++        dict(seq=1, actor=2005045, scene=6, define="EOBJECT0", hook_seq="SEQ_1", announce=True,
++             needs=[("has", 6, "PlayQuestGimmickReaction"), ("has", 6, "FadeOut"), ("lacks", 6, "Talk"), ("has", 7, "PlayCutScene"), ("lacks", 7, "PlayQuestGimmickReaction")],
++             why="the quest has 15 listener rows and 17 scenes 2..18 minus the two listener-less scenes 7 (bare cutscene N_01) and 14; scene 6 is the only scene with PlayQuestGimmickReaction "
++                 "(the eobj reaction) and fades out into scene 7; IsAcceptEvent and IsAnnounce are true for EOBJECT0 at SEQ_1 only (INFERRED: scene 7 is the continuation played after scene 6)"),
++    ],
++}
++
++
++def jload(p):
++    with open(p, encoding="utf-8") as f:
++        return json.load(f)
++
++
++def norm_key(k):
++    return re.sub(r"\d+$", "", k or "")
++
++
++class Ctx:
++    def __init__(self, root):
++        self.root = Path(root)
++        self.q = self.root / "data/original-client/quests"
++        self.sapphire_root = self.root / "work/world-evidence-pack/v2/research_completion/rewards_scripts/sources/Sapphire/src/scripts/quest"
++        self._sap = None
++
++    def scenes(self, qid):
++        return jload(self.q / f"scenes/{qid}.json")
++
++    def dec(self, qid):
++        return jload(self.root / f"data/story/scenes/{qid}.json")
++
++    def definition(self, qid):
++        if not hasattr(self, "_defs"):
++            self._defs = {x["questId"]: x for x in jload(self.q / "definitions-e25d.json")["quests"]}
++        return self._defs[qid]
++
++    def sapphire_file(self, qid):
++        if not self.sapphire_root.exists():
++            return None
++        if self._sap is None:
++            self._sap = {}
++            for p in self.sapphire_root.rglob("*.cpp"):
++                m = re.search(r"// Quest ID: (\d+)", p.read_text(encoding="utf-8", errors="replace"))
++                if m:
++                    self._sap[int(m.group(1))] = p
++        return self._sap.get(qid)
++
++
++def sapphire_map(path):
++    t = Path(path).read_text(encoding="utf-8")
++    consts = {n: int(v) for n, v in re.findall(r"static constexpr auto (\w+)\s*=\s*(\d+)", t)}
++    seqs = {n: int(v) for n, v in re.findall(r"\b(Seq\w+)\s*=\s*(\d+)", t)}
++    seqs["SeqFinish"] = 255
++    out, actor, seq = [], None, None
++    for ln in t.splitlines():
++        m = re.match(r"\s*case (\w+):", ln)
++        if m:
++            actor, seq = consts.get(m.group(1)), None
++        m = re.search(r"getSeq\(\) == (\w+)", ln)
++        if m:
++            seq = seqs.get(m.group(1))
++        m = re.search(r"\bScene(\d{5})\(", ln)
++        if m and "void" not in ln and actor is not None:
++            out.append((actor, seq, int(m.group(1))))
++    return out
++
++
++def methods(dec, scene):
++    for s in dec["scenes"]:
++        if s["scene"] == scene:
++            return {st["method"] for st in s["steps"]}
++    return set()
++
++
++def scene_keys(dec, scene):
++    for s in dec["scenes"]:
++        if s["scene"] == scene:
++            return {norm_key(st["speakerKey"]) for st in s["steps"] if st["kind"] == "talk" and st.get("speakerKey")}
++    return set()
++
++
++def hook_true(dec, hook, seqname, define):
++    """True when the decoded Lua helper `hook` has a plain (no counter gate) branch returning true for define at seqname."""
++    h = dec["hooks"].get(hook)
++    if not h:
++        return False
++    for st in h["steps"]:
++        c = st.get("condition") or ""
++        if f"== {seqname}" in c and re.search(r"p3 == %s\b" % define, c) and "1 <=" not in c and st["args"] == [True]:
++            return True
++    return False
++
++
++def accept_branches(dec, define):
++    h = dec["hooks"].get("IsAcceptEvent")
++    if not h:
++        return 0
++    return len({(st.get("condition") or "") for st in h["steps"] if re.search(r"p3 == %s\b" % define, st.get("condition") or "") and not re.search(r"not \(p3 == %s\)" % define, st.get("condition") or "")})
++
++
++def define_of(dec, actor):
++    for k, v in dec["defines"].items():
++        if v.get("value") == actor and re.match(r"(ACTOR|EOBJECT)\d+$", k):
++            return k
++    return None
++
++
++def analyse(cx, qid):
++    sc, dec = cx.scenes(qid), cx.dec(qid)
++    inter = sc["interactions"]
++    est = {}  # actor id -> normalised speaker keys of interactions decided by structure/join/order-exact
++    bind = {}
++    for i in inter:
++        if i["confidence"] in ("structure", "join", "order-exact") and i["trigger"] in ("talk", "talk-issuer"):
++            ks = set()
++            for s in i["scenes"]:
++                ks |= {norm_key(k) for k in s["speakers"]}
++            ks.discard("SYSTEM")
++            est.setdefault(i["actor"]["id"], set()).update(ks)
++            if len(ks) == 1 and i["actor"]["name"]:
++                k = next(iter(ks))
++                if k not in GENERIC_KEYS:
++                    bind.setdefault(k, set()).add(i["actor"]["name"])
++    spf = cx.sapphire_file(qid)
++    sp = sapphire_map(spf) if spf else None
++    pins = {(p["seq"], p["actor"]): p for p in CONTENT_PINS.get(qid, [])}
++    rows = []
++    for i in inter:
++        if i["confidence"] != "order-dp":
++            continue
++        a, seq, head = i["actor"], i["sequence"], i["headScene"]
++        row = dict(seq=seq, actorId=a["id"], actorName=a["name"], trigger=i["trigger"], headScene=head, listenerRow=a["listenerRow"],
++                   rules=[], evidence=[], sapphire=[], keyOurs=sorted(scene_keys(dec, head)))
++        spk = row["keyOurs"]
++        if i["trigger"] == "talk" and len(spk) == 1 and spk[0] not in GENERIC_KEYS and bind.get(spk[0]) == {a["name"]}:
++            if sum(1 for j in inter if j["sequence"] == seq and j["actor"]["name"] == a["name"]) == 1:
++                row["rules"].append("NAME-BIND")
++                row["evidence"].append(f"INFERRED: speaker key {spk[0]} is bound to the actor name {a['name']} by a structure/join/order-exact interaction of this quest, and only one interaction of seq {seq} has that actor name")
++        if (seq, a["id"]) in pins:
++            p = pins[(seq, a["id"])]
++            ok = p["scene"] == head
++            for kind, sn, m in p["needs"]:
++                ok = ok and ((m in methods(dec, sn)) == (kind == "has"))
++            d = p["define"]
++            ok = ok and hook_true(dec, "IsAcceptEvent", p["hook_seq"], d) and (not p.get("announce") or hook_true(dec, "IsAnnounce", p["hook_seq"], d))
++            if ok:
++                row["rules"].append("CONTENT")
++                row["evidence"].append("INFERRED over MEASURED decoded-script facts: " + p["why"])
++            else:
++                row["rules"].append("CONTENT-FAILED")
++        if sp is not None:
++            got = sorted({s for (ac, sq, s) in sp if ac == a["id"] and (sq == seq or sq is None)})
++            row["sapphire"] = got
++            if got and head in got:
++                row["rules"].append("SAPPHIRE-AGREE")
++            elif got:
++                allk = {k for (ac, sq, s) in sp if ac == a["id"] for k in scene_keys(dec, s)}
++                e = est.get(a["id"], set())
++                k_ok = len(allk) == 1 and (not e or e == allk)
++                if i["trigger"] == "talk" and k_ok and set(spk) != allk:
++                    row["rules"].append("KEY-CORRECTION")
++                    row["correctedScenes"] = got
++                    row["evidence"].append("INFERRED: every Sapphire-3.3 (reference tier) scene of actor %d carries the single speaker key %s%s, the current head scene %d carries %s (one NPC speaks under one key); "
++                                           "the Sapphire scenes for seq %s are %s" % (a["id"], sorted(allk)[0], "" if not e else " (= the key of its structure/join/order-exact interactions)", head, spk or "none", seq, got))
++                else:
++                    row["rules"].append("SAPPHIRE-CONFLICT")
++        if i["trigger"] == "interact-eobj":
++            d = define_of(dec, a["id"])
++            row["acceptBranches"] = accept_branches(dec, d) if d else 0
++        row["verdict"] = ("pinned" if {"NAME-BIND", "CONTENT"} & set(row["rules"]) else
++                          "corrected" if "KEY-CORRECTION" in row["rules"] else
++                          "reference-agrees" if "SAPPHIRE-AGREE" in row["rules"] else
++                          "conflict-open" if "SAPPHIRE-CONFLICT" in row["rules"] else "open")
++        rows.append(row)
++    # invariant: one actor speaks under one key (only actors with >=2 single-key talk scenes)
++    by = {}
++    for i in inter:
++        if i["trigger"] == "talk":
++            ks = scene_keys(dec, i["headScene"]) - {"SYSTEM"}
++            if len(ks) == 1:
++                by.setdefault(i["actor"]["id"], []).append((i["sequence"], i["headScene"], next(iter(ks))))
++    viol = sorted(a for a, v in by.items() if len({x[2] for x in v}) > 1)
++    return dict(questId=qid, name=sc["name"], level=sc["level"], sapphireFile=(str(spf.relative_to(cx.root)).replace("\\", "/") if spf else None),
++                keyInconsistentActors=viol, rows=rows)
++
++
++def lane_cover(cx, qid):
++    out = []
++    pat = re.compile(r"(?<!\d)%d(?!\d)" % qid)
++    for p in sorted(glob.glob(str(cx.root / "work/e27/lanes/*/*.patch"))):
++        lane = Path(p).parent.name
++        if not re.match(r"(msq-|class-|job-)", lane):
++            continue
++        cur, hit = None, set()
++        for ln in open(p, encoding="utf-8", errors="replace"):
++            if ln.startswith("+++ "):
++                cur = ln[6:].strip()
++            elif ln.startswith("+") and cur and cur.startswith("data/") and pat.search(ln):
++                hit.add(cur)
++        out += [{"lane": lane, "file": f} for f in sorted(hit)]
++    return out
++
++
++def selection(cx):
++    st = jload(cx.root / "work/codex/arr-base/quest-status.json")
++    grp = sorted([x for x in st if "order-dp" in (x.get("reason") or "") or "order alone" in (x.get("reason") or "")], key=lambda x: x["id"])
++    return len(grp), [x for i, x in enumerate(grp) if i % 6 == 0]
++
++
++def live_measurement(a):
++    seqs = {}
++    for r in a["rows"]:
++        if r["verdict"] in ("open", "conflict-open", "reference-agrees"):
++            seqs.setdefault(r["seq"], []).append(r)
++    out = []
++    for sq, rs in sorted(seqs.items()):
++        names = sorted({(r["actorName"] or str(r["actorId"])) for r in rs})
++        out.append("quest %d (%s) step seq %s: interact with %s once each (%d rows, head scenes %s) and record the scene id the server must play (EventPlay / scene id) with the visible text/speaker; "
++                   "one natural pass at this step settles every row of the seq." % (a["questId"], a["name"], "report" if sq == 255 else sq, "/".join(names[:6]) + ("..." if len(names) > 6 else ""), len(rs),
++                                                                               sorted({r["headScene"] for r in rs})[:8]))
++    return out
++
++
++def build_register(cx, with_cover=True):
++    total, sl = selection(cx)
++    ids = [x["id"] for x in sl]
++    covered, analysed = [], []
++    for x in sl:
++        if x["id"] in ANALYSED:
++            continue
++        cov = lane_cover(cx, x["id"]) if with_cover else []
++        covered.append(dict(questId=x["id"], name=x["name"], coveredBy=cov))
++    for qid in ANALYSED:
++        a = analyse(cx, qid)
++        a["status"] = "closed-pinned" if a["rows"] and all(r["verdict"] == "pinned" for r in a["rows"]) else "open"
++        a["liveMeasurement"] = [] if a["status"] == "closed-pinned" else live_measurement(a)
++        analysed.append(a)
++    return dict(schema="e27-gap-order-1-register/1", lane="gap-order-1", selectionRule=SLICE_RULE, groupSize=total, slice=ids, covered=covered, analysed=analysed)
++
++
++def sheet_names(cx, ids):
++    sys.path.insert(0, str(cx.root / "tools/job_audit"))
++    from local_excel import read_sheet
++    return {k: (v or {}).get("Singular") for k, v in read_sheet(TABLES, "ENpcResident", cx.root / "tools/engine_route/town_schemas", row_ids=set(ids)).rows.items()}
++
++
++def check(cx, use_sheets=True):
++    errs, notes = [], []
++    reg = jload(HERE / "register.json")
++    try:
++        fresh = build_register(cx, with_cover=False)
++    except FileNotFoundError as e:
++        return ["cannot re-derive (missing local input): %s" % e], notes
++    if fresh["slice"] != reg["slice"]:
++        errs.append("slice changed: %s -> %s" % (reg["slice"], fresh["slice"]))
++    if [a for a in fresh["analysed"]] != reg["analysed"]:
++        for a, b in zip(fresh["analysed"], reg["analysed"]):
++            if a != b:
++                errs.append("register.json analysed entry %d is stale (re-run gen_lane.py)" % a["questId"])
++    # covered list: every recorded lane file must still be in a lane patch (when lane folders exist)
++    if (cx.root / "work/e27/lanes").exists():
++        for c in reg["covered"]:
++            if not c["coveredBy"]:
++                errs.append("covered quest %d has no lane file" % c["questId"])
++            else:
++                now = {(x["lane"], x["file"]) for x in lane_cover(cx, c["questId"])}
++                for x in c["coveredBy"]:
++                    if (x["lane"], x["file"]) not in now:
++                        errs.append("covered quest %d: %s %s no longer in the lane patch" % (c["questId"], x["lane"], x["file"]))
++    else:
++        notes.append("work/e27/lanes absent: covered list not re-checked")
++    # definitions
++    for p in sorted(HERE.glob("[0-9]*.json")):
++        d = jload(p)
++        qid = int(p.stem)
++        if d.get("enabled") is not False:
++            errs.append(f"{p.name}: must stay enabled=false")
++        orig = cx.definition(qid)
++        if d["definition"] != orig:
++            errs.append(f"{p.name}: definition differs from definitions-e25d.json (it must be copied verbatim)")
++        a = next((x for x in fresh["analysed"] if x["questId"] == qid), None)
++        if not a or a["status"] != "closed-pinned":
++            errs.append(f"{p.name}: quest is not closed-pinned by the rules any more")
++        if d["e27"]["questName"] != cx.dec(qid)["name"]:
++            errs.append(f"{p.name}: quest name differs from the decoded script")
++    if use_sheets:
++        try:
++            ids = {r["actorId"] for a in reg["analysed"] for r in a["rows"] if r["trigger"] != "interact-eobj" and r["actorId"] < 2000000}
++            got = sheet_names(cx, ids)
++            for a in reg["analysed"]:
++                for r in a["rows"]:
++                    if r["actorId"] in got and r["actorName"] and got[r["actorId"]] != r["actorName"]:
++                        errs.append(f"{a['questId']}: actor {r['actorId']} name {r['actorName']!r} != ENpcResident {got[r['actorId']]!r}")
++            notes.append("ENpcResident names verified for %d actors" % len(ids))
++        except Exception as e:  # sheets are optional
++            notes.append("sheets skipped: %s" % e)
++    return errs, notes
++
++
++def main():
++    ap = argparse.ArgumentParser()
++    ap.add_argument("--root", default=str(HERE.parents[3]))
++    ap.add_argument("--no-sheets", action="store_true")
++    ap.add_argument("--write-register")
++    ap.add_argument("--json", action="store_true")
++    ap.add_argument("--tables", default=str(TABLES), help="TC named_tables/exd folder (read-only)")
++    a = ap.parse_args()
++    globals()["TABLES"] = Path(a.tables)
++    cx = Ctx(a.root)
++    if a.write_register:
++        Path(a.write_register).write_text(json.dumps(build_register(cx), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
++        print("written", a.write_register)
++        return 0
++    errs, notes = check(cx, not a.no_sheets)
++    reg = jload(HERE / "register.json")
++    pin = sum(1 for q in reg["analysed"] for r in q["rows"] if r["verdict"] == "pinned")
++    cor = sum(1 for q in reg["analysed"] for r in q["rows"] if r["verdict"] == "corrected")
++    tot = sum(len(q["rows"]) for q in reg["analysed"])
++    print("rows %d: pinned %d, corrected %d; closed quests: %s; errors: %d" % (tot, pin, cor, [q["questId"] for q in reg["analysed"] if q["status"] == "closed-pinned"], len(errs)))
++    for n in notes:
++        print("note:", n)
++    for e in errs:
++        print("ERROR:", e)
++    return 1 if errs else 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/data/original-client/quests/e27-gap-order-1/register.json b/data/original-client/quests/e27-gap-order-1/register.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..7dcf2a1fda6ce5feae5e94cbf51068d9b78edbc7
+--- /dev/null
++++ b/data/original-client/quests/e27-gap-order-1/register.json
+@@ -0,0 +1,3033 @@
++{
++ "schema": "e27-gap-order-1-register/1",
++ "lane": "gap-order-1",
++ "selectionRule": "quest-status.json entries whose reason mentions 'order-dp' or 'order alone', sorted by id, index % 6 == 0 (slice 1 of 6); 173 entries -> 29",
++ "groupSize": 173,
++ "slice": [
++  65582,
++  65606,
++  65628,
++  65683,
++  65749,
++  65797,
++  65853,
++  65885,
++  65902,
++  65965,
++  65993,
++  66005,
++  66082,
++  66156,
++  66236,
++  66323,
++  66391,
++  66447,
++  66492,
++  66540,
++  66590,
++  66600,
++  66611,
++  66619,
++  66638,
++  66660,
++  66888,
++  67115,
++  69408
++ ],
++ "covered": [
++  {
++   "questId": 65582,
++   "name": "雙眼與單弓",
++   "coveredBy": [
++    {
++     "lane": "class-ARC",
++     "file": "data/original-client/quests/e27-class-ARC/register.json"
++    }
++   ]
++  },
++  {
++   "questId": 65606,
++   "name": "射向黑暗之箭",
++   "coveredBy": [
++    {
++     "lane": "class-ARC",
++     "file": "data/original-client/quests/e27-class-ARC/register.json"
++    },
++    {
++     "lane": "job-BRD",
++     "file": "data/original-client/quests/e27-job-BRD/65606.json"
++    },
++    {
++     "lane": "job-BRD",
++     "file": "data/original-client/quests/e27-job-BRD/65607.json"
++    },
++    {
++     "lane": "job-BRD",
++     "file": "data/original-client/quests/e27-job-BRD/register.json"
++    }
++   ]
++  },
++  {
++   "questId": 65628,
++   "name": "水之試煉",
++   "coveredBy": [
++    {
++     "lane": "class-CNJ",
++     "file": "data/original-client/quests/e27-class-CNJ/65628.json"
++    },
++    {
++     "lane": "class-CNJ",
++     "file": "data/original-client/quests/e27-class-CNJ/65629.json"
++    },
++    {
++     "lane": "class-CNJ",
++     "file": "data/original-client/quests/e27-class-CNJ/register.json"
++    },
++    {
++     "lane": "class-CNJ",
++     "file": "data/original-client/quests/e27-class-CNJ/sheet-snapshot.json"
++    },
++    {
++     "lane": "job-WHM",
++     "file": "data/original-client/quests/e27-job-WHM/inventory.json"
++    }
++   ]
++  },
++  {
++   "questId": 65683,
++   "name": "風之試煉",
++   "coveredBy": [
++    {
++     "lane": "class-CNJ",
++     "file": "data/original-client/quests/e27-class-CNJ/65628.json"
++    },
++    {
++     "lane": "class-CNJ",
++     "file": "data/original-client/quests/e27-class-CNJ/65683.json"
++    },
++    {
++     "lane": "class-CNJ",
++     "file": "data/original-client/quests/e27-class-CNJ/register.json"
++    },
++    {
++     "lane": "class-CNJ",
++     "file": "data/original-client/quests/e27-class-CNJ/sheet-snapshot.json"
++    }
++   ]
++  },
++  {
++   "questId": 65797,
++   "name": "折斷長槍的劍光",
++   "coveredBy": [
++    {
++     "lane": "class-GLA",
++     "file": "data/original-client/quests/e27-class-GLA/blockers.json"
++    },
++    {
++     "lane": "class-GLA",
++     "file": "data/original-client/quests/e27-class-GLA/register.json"
++    }
++   ]
++  },
++  {
++   "questId": 65853,
++   "name": "移動山脈庫加塔",
++   "coveredBy": [
++    {
++     "lane": "class-MRD",
++     "file": "data/original-client/quests/e27-class-MRD/65853.json"
++    },
++    {
++     "lane": "class-MRD",
++     "file": "data/original-client/quests/e27-class-MRD/65854.json"
++    },
++    {
++     "lane": "class-MRD",
++     "file": "data/original-client/quests/e27-class-MRD/register.json"
++    },
++    {
++     "lane": "job-WAR",
++     "file": "data/original-client/quests/e27-job-WAR/65853.json"
++    },
++    {
++     "lane": "job-WAR",
++     "file": "data/original-client/quests/e27-job-WAR/65854.json"
++    },
++    {
++     "lane": "job-WAR",
++     "file": "data/original-client/quests/e27-job-WAR/inventory.json"
++    },
++    {
++     "lane": "job-WAR",
++     "file": "data/original-client/quests/e27-job-WAR/register.json"
++    }
++   ]
++  },
++  {
++   "questId": 65885,
++   "name": "凋零之危",
++   "coveredBy": [
++    {
++     "lane": "class-THM",
++     "file": "data/original-client/quests/e27-class-THM/register.json"
++    },
++    {
++     "lane": "class-THM",
++     "file": "data/original-client/quests/e27-class-THM/test_check_class_thm.py"
++    }
++   ]
++  },
++  {
++   "questId": 65993,
++   "name": "策劃戰術的關鍵",
++   "coveredBy": [
++    {
++     "lane": "class-ACN",
++     "file": "data/original-client/quests/e27-class-ACN/register.json"
++    }
++   ]
++  },
++  {
++   "questId": 66082,
++   "name": "森都與沙都",
++   "coveredBy": [
++    {
++     "lane": "msq-a",
++     "file": "data/original-client/quests/e27-a/register.json"
++    }
++   ]
++  },
++  {
++   "questId": 66156,
++   "name": "救濟之光",
++   "coveredBy": [
++    {
++     "lane": "msq-a",
++     "file": "data/original-client/quests/e27-a/register.json"
++    }
++   ]
++  },
++  {
++   "questId": 66590,
++   "name": "頂級戰士",
++   "coveredBy": [
++    {
++     "lane": "job-WAR",
++     "file": "data/original-client/quests/e27-job-WAR/66121.json"
++    },
++    {
++     "lane": "job-WAR",
++     "file": "data/original-client/quests/e27-job-WAR/66590.json"
++    },
++    {
++     "lane": "job-WAR",
++     "file": "data/original-client/quests/e27-job-WAR/66655.json"
++    },
++    {
++     "lane": "job-WAR",
++     "file": "data/original-client/quests/e27-job-WAR/inventory.json"
++    },
++    {
++     "lane": "job-WAR",
++     "file": "data/original-client/quests/e27-job-WAR/register.json"
++    }
++   ]
++  },
++  {
++   "questId": 66600,
++   "name": "脈輪的波紋",
++   "coveredBy": [
++    {
++     "lane": "job-MNK",
++     "file": "data/original-client/quests/e27-job-MNK/66600.json"
++    },
++    {
++     "lane": "job-MNK",
++     "file": "data/original-client/quests/e27-job-MNK/66601.json"
++    },
++    {
++     "lane": "job-MNK",
++     "file": "data/original-client/quests/e27-job-MNK/check_job_mnk.py"
++    },
++    {
++     "lane": "job-MNK",
++     "file": "data/original-client/quests/e27-job-MNK/register.json"
++    }
++   ]
++  },
++  {
++   "questId": 66611,
++   "name": "他鄉的知己，異族的友人",
++   "coveredBy": [
++    {
++     "lane": "job-BLM",
++     "file": "data/original-client/quests/e27-job-BLM/66611.json"
++    },
++    {
++     "lane": "job-BLM",
++     "file": "data/original-client/quests/e27-job-BLM/66612.json"
++    },
++    {
++     "lane": "job-BLM",
++     "file": "data/original-client/quests/e27-job-BLM/register.json"
++    }
++   ]
++  },
++  {
++   "questId": 66619,
++   "name": "惡徒的報應",
++   "coveredBy": [
++    {
++     "lane": "job-WHM",
++     "file": "data/original-client/quests/e27-job-WHM/66619.json"
++    },
++    {
++     "lane": "job-WHM",
++     "file": "data/original-client/quests/e27-job-WHM/66620.json"
++    },
++    {
++     "lane": "job-WHM",
++     "file": "data/original-client/quests/e27-job-WHM/inventory.json"
++    },
++    {
++     "lane": "job-WHM",
++     "file": "data/original-client/quests/e27-job-WHM/register.json"
++    }
++   ]
++  },
++  {
++   "questId": 66638,
++   "name": "新時代的學者",
++   "coveredBy": [
++    {
++     "lane": "job-SCH",
++     "file": "data/original-client/quests/e27-job-SCH/66638.json"
++    },
++    {
++     "lane": "job-SCH",
++     "file": "data/original-client/quests/e27-job-SCH/66663.json"
++    },
++    {
++     "lane": "job-SCH",
++     "file": "data/original-client/quests/e27-job-SCH/67207.json"
++    },
++    {
++     "lane": "job-SCH",
++     "file": "data/original-client/quests/e27-job-SCH/inventory.json"
++    },
++    {
++     "lane": "job-SCH",
++     "file": "data/original-client/quests/e27-job-SCH/register.json"
++    }
++   ]
++  }
++ ],
++ "analysed": [
++  {
++   "questId": 65749,
++   "name": "刃與心",
++   "level": 30,
++   "sapphireFile": null,
++   "keyInconsistentActors": [
++    1010616
++   ],
++   "rows": [
++    {
++     "seq": 0,
++     "actorId": 1010617,
++     "actorName": "燕",
++     "trigger": "talk",
++     "headScene": 2,
++     "listenerRow": 0,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [
++      "TSUBAME"
++     ],
++     "verdict": "open"
++    },
++    {
++     "seq": 1,
++     "actorId": 2004927,
++     "actorName": "東方木人",
++     "trigger": "interact-eobj",
++     "headScene": 3,
++     "listenerRow": 1,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 2,
++     "verdict": "open"
++    },
++    {
++     "seq": 1,
++     "actorId": 2004927,
++     "actorName": "東方木人",
++     "trigger": "interact-eobj",
++     "headScene": 4,
++     "listenerRow": 2,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 2,
++     "verdict": "open"
++    },
++    {
++     "seq": 1,
++     "actorId": 1010617,
++     "actorName": "燕",
++     "trigger": "talk",
++     "headScene": 6,
++     "listenerRow": 4,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [
++      "TSUBAME"
++     ],
++     "verdict": "open"
++    },
++    {
++     "seq": 1,
++     "actorId": 2005015,
++     "actorName": null,
++     "trigger": "interact-eobj",
++     "headScene": 7,
++     "listenerRow": 5,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 4,
++     "verdict": "open"
++    },
++    {
++     "seq": 2,
++     "actorId": 2005015,
++     "actorName": null,
++     "trigger": "interact-eobj",
++     "headScene": 10,
++     "listenerRow": 7,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 4,
++     "verdict": "open"
++    },
++    {
++     "seq": 2,
++     "actorId": 1010617,
++     "actorName": "燕",
++     "trigger": "talk",
++     "headScene": 12,
++     "listenerRow": 8,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [
++      "TSUBAME"
++     ],
++     "verdict": "open"
++    },
++    {
++     "seq": 3,
++     "actorId": 1010616,
++     "actorName": "朧",
++     "trigger": "talk",
++     "headScene": 14,
++     "listenerRow": 9,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [
++      "TSUBAME"
++     ],
++     "verdict": "open"
++    },
++    {
++     "seq": 3,
++     "actorId": 2004937,
++     "actorName": null,
++     "trigger": "interact-eobj",
++     "headScene": 17,
++     "listenerRow": 11,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 1,
++     "verdict": "open"
++    },
++    {
++     "seq": 3,
++     "actorId": 2005015,
++     "actorName": null,
++     "trigger": "interact-eobj",
++     "headScene": 18,
++     "listenerRow": 12,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 4,
++     "verdict": "open"
++    },
++    {
++     "seq": 255,
++     "actorId": 1010617,
++     "actorName": "燕",
++     "trigger": "talk",
++     "headScene": 20,
++     "listenerRow": 14,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [
++      "TSUBAME"
++     ],
++     "verdict": "open"
++    },
++    {
++     "seq": 255,
++     "actorId": 2005015,
++     "actorName": null,
++     "trigger": "interact-eobj",
++     "headScene": 22,
++     "listenerRow": 15,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 4,
++     "verdict": "open"
++    }
++   ],
++   "status": "open",
++   "liveMeasurement": [
++    "quest 65749 (刃與心) step seq 0: interact with 燕 once each (1 rows, head scenes [2]) and record the scene id the server must play (EventPlay / scene id) with the visible text/speaker; one natural pass at this step settles every row of the seq.",
++    "quest 65749 (刃與心) step seq 1: interact with 2005015/東方木人/燕 once each (4 rows, head scenes [3, 4, 6, 7]) and record the scene id the server must play (EventPlay / scene id) with the visible text/speaker; one natural pass at this step settles every row of the seq.",
++    "quest 65749 (刃與心) step seq 2: interact with 2005015/燕 once each (2 rows, head scenes [10, 12]) and record the scene id the server must play (EventPlay / scene id) with the visible text/speaker; one natural pass at this step settles every row of the seq.",
++    "quest 65749 (刃與心) step seq 3: interact with 2004937/2005015/朧 once each (3 rows, head scenes [14, 17, 18]) and record the scene id the server must play (EventPlay / scene id) with the visible text/speaker; one natural pass at this step settles every row of the seq.",
++    "quest 65749 (刃與心) step seq report: interact with 2005015/燕 once each (2 rows, head scenes [20, 22]) and record the scene id the server must play (EventPlay / scene id) with the visible text/speaker; one natural pass at this step settles every row of the seq."
++   ]
++  },
++  {
++   "questId": 65902,
++   "name": "前往密約之塔",
++   "level": 50,
++   "sapphireFile": null,
++   "keyInconsistentActors": [],
++   "rows": [
++    {
++     "seq": 3,
++     "actorId": 1010881,
++     "actorName": "多瑪之民",
++     "trigger": "talk",
++     "headScene": 19,
++     "listenerRow": 16,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "verdict": "open"
++    },
++    {
++     "seq": 4,
++     "actorId": 5020000,
++     "actorName": null,
++     "trigger": "duty-entry",
++     "headScene": 20,
++     "listenerRow": 17,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "verdict": "open"
++    },
++    {
++     "seq": 5,
++     "actorId": 1010881,
++     "actorName": "多瑪之民",
++     "trigger": "talk",
++     "headScene": 21,
++     "listenerRow": 18,
++     "rules": [
++      "NAME-BIND"
++     ],
++     "evidence": [
++      "INFERRED: speaker key DOMANPEOPLE is bound to the actor name 多瑪之民 by a structure/join/order-exact interaction of this quest, and only one interaction of seq 5 has that actor name"
++     ],
++     "sapphire": [],
++     "keyOurs": [
++      "DOMANPEOPLE"
++     ],
++     "verdict": "pinned"
++    }
++   ],
++   "status": "open",
++   "liveMeasurement": [
++    "quest 65902 (前往密約之塔) step seq 3: interact with 多瑪之民 once each (1 rows, head scenes [19]) and record the scene id the server must play (EventPlay / scene id) with the visible text/speaker; one natural pass at this step settles every row of the seq.",
++    "quest 65902 (前往密約之塔) step seq 4: interact with 5020000 once each (1 rows, head scenes [20]) and record the scene id the server must play (EventPlay / scene id) with the visible text/speaker; one natural pass at this step settles every row of the seq."
++   ]
++  },
++  {
++   "questId": 65965,
++   "name": "犧牲與誓言",
++   "level": 50,
++   "sapphireFile": null,
++   "keyInconsistentActors": [],
++   "rows": [
++    {
++     "seq": 1,
++     "actorId": 2005045,
++     "actorName": "指定地點",
++     "trigger": "interact-eobj",
++     "headScene": 6,
++     "listenerRow": 4,
++     "rules": [
++      "CONTENT"
++     ],
++     "evidence": [
++      "INFERRED over MEASURED decoded-script facts: the quest has 15 listener rows and 17 scenes 2..18 minus the two listener-less scenes 7 (bare cutscene N_01) and 14; scene 6 is the only scene with PlayQuestGimmickReaction (the eobj reaction) and fades out into scene 7; IsAcceptEvent and IsAnnounce are true for EOBJECT0 at SEQ_1 only (INFERRED: scene 7 is the continuation played after scene 6)"
++     ],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 2,
++     "verdict": "pinned"
++    }
++   ],
++   "status": "closed-pinned",
++   "liveMeasurement": []
++  },
++  {
++   "questId": 66005,
++   "name": "背叛的代價",
++   "level": 9,
++   "sapphireFile": null,
++   "keyInconsistentActors": [
++    1002644,
++    1002646,
++    1002648,
++    1002650
++   ],
++   "rows": [
++    {
++     "seq": 1,
++     "actorId": 1002633,
++     "actorName": "格林威達",
++     "trigger": "talk",
++     "headScene": 2,
++     "listenerRow": 0,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [
++      "GRYNEWYDA"
++     ],
++     "verdict": "open"
++    },
++    {
++     "seq": 2,
++     "actorId": 1002645,
++     "actorName": "艾爾默",
++     "trigger": "talk",
++     "headScene": 3,
++     "listenerRow": 1,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [
++      "AYLMER"
++     ],
++     "verdict": "open"
++    },
++    {
++     "seq": 2,
++     "actorId": 1002644,
++     "actorName": "賽弗林",
++     "trigger": "talk",
++     "headScene": 4,
++     "listenerRow": 2,
++     "rules": [
++      "NAME-BIND"
++     ],
++     "evidence": [
++      "INFERRED: speaker key SEVRIN is bound to the actor name 賽弗林 by a structure/join/order-exact interaction of this quest, and only one interaction of seq 2 has that actor name"
++     ],
++     "sapphire": [],
++     "keyOurs": [
++      "SEVRIN"
++     ],
++     "verdict": "pinned"
++    },
++    {
++     "seq": 2,
++     "actorId": 1002646,
++     "actorName": "艾利姆斯",
++     "trigger": "talk",
++     "headScene": 5,
++     "listenerRow": 3,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [
++      "EYRIMHUS"
++     ],
++     "verdict": "open"
++    },
++    {
++     "seq": 2,
++     "actorId": 1002647,
++     "actorName": "索扎伊・拉扎伊",
++     "trigger": "talk",
++     "headScene": 6,
++     "listenerRow": 4,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [
++      "SOZAIRARZAI"
++     ],
++     "verdict": "open"
++    },
++    {
++     "seq": 2,
++     "actorId": 1002648,
++     "actorName": "紋有藍色刺青的男人",
++     "trigger": "talk",
++     "headScene": 7,
++     "listenerRow": 5,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [
++      "IREZUMI"
++     ],
++     "verdict": "open"
++    },
++    {
++     "seq": 2,
++     "actorId": 1002650,
++     "actorName": null,
++     "trigger": "talk",
++     "headScene": 11,
++     "listenerRow": 7,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [
++      "EYRIMHUS"
++     ],
++     "verdict": "open"
++    },
++    {
++     "seq": 3,
++     "actorId": 1002646,
++     "actorName": "艾利姆斯",
++     "trigger": "talk",
++     "headScene": 13,
++     "listenerRow": 8,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [
++      "SEVRIN"
++     ],
++     "verdict": "open"
++    },
++    {
++     "seq": 3,
++     "actorId": 1002644,
++     "actorName": "賽弗林",
++     "trigger": "talk",
++     "headScene": 14,
++     "listenerRow": 9,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [
++      "IREZUMI"
++     ],
++     "verdict": "open"
++    },
++    {
++     "seq": 3,
++     "actorId": 1002648,
++     "actorName": "紋有藍色刺青的男人",
++     "trigger": "talk",
++     "headScene": 17,
++     "listenerRow": 10,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [
++      "SOZAIRARZAI"
++     ],
++     "verdict": "open"
++    },
++    {
++     "seq": 3,
++     "actorId": 1002649,
++     "actorName": null,
++     "trigger": "talk",
++     "headScene": 20,
++     "listenerRow": 11,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [
++      "IREZUMI"
++     ],
++     "verdict": "open"
++    },
++    {
++     "seq": 3,
++     "actorId": 1002650,
++     "actorName": null,
++     "trigger": "talk",
++     "headScene": 23,
++     "listenerRow": 12,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [
++      "SEVRIN"
++     ],
++     "verdict": "open"
++    },
++    {
++     "seq": 4,
++     "actorId": 2001734,
++     "actorName": null,
++     "trigger": "interact-eobj",
++     "headScene": 26,
++     "listenerRow": 19,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 1,
++     "verdict": "open"
++    }
++   ],
++   "status": "open",
++   "liveMeasurement": [
++    "quest 66005 (背叛的代價) step seq 1: interact with 格林威達 once each (1 rows, head scenes [2]) and record the scene id the server must play (EventPlay / scene id) with the visible text/speaker; one natural pass at this step settles every row of the seq.",
++    "quest 66005 (背叛的代價) step seq 2: interact with 1002650/紋有藍色刺青的男人/索扎伊・拉扎伊/艾利姆斯/艾爾默 once each (5 rows, head scenes [3, 5, 6, 7, 11]) and record the scene id the server must play (EventPlay / scene id) with the visible text/speaker; one natural pass at this step settles every row of the seq.",
++    "quest 66005 (背叛的代價) step seq 3: interact with 1002649/1002650/紋有藍色刺青的男人/艾利姆斯/賽弗林 once each (5 rows, head scenes [13, 14, 17, 20, 23]) and record the scene id the server must play (EventPlay / scene id) with the visible text/speaker; one natural pass at this step settles every row of the seq.",
++    "quest 66005 (背叛的代價) step seq 4: interact with 2001734 once each (1 rows, head scenes [26]) and record the scene id the server must play (EventPlay / scene id) with the visible text/speaker; one natural pass at this step settles every row of the seq."
++   ]
++  },
++  {
++   "questId": 66236,
++   "name": "我的專屬陸行鳥（雙蛇黨）",
++   "level": 20,
++   "sapphireFile": null,
++   "keyInconsistentActors": [],
++   "rows": [
++    {
++     "seq": 1,
++     "actorId": 1000168,
++     "actorName": "沃爾賽勒",
++     "trigger": "talk",
++     "headScene": 3,
++     "listenerRow": 1,
++     "rules": [
++      "CONTENT"
++     ],
++     "evidence": [
++      "INFERRED over MEASURED decoded-script facts: scene 1 is the NpcTrade scene (seq1 hand-over, already structure-pinned); scene 2 is a bare cutscene (NCUT0) with no speaker, so it has no listener row of its own and follows the trade; scene 3 is the next plain Talk scene and lies before scene 4 (NameMyChocobo); IsAcceptEvent returns true for ACTOR0 at SEQ_1"
++     ],
++     "sapphire": [],
++     "keyOurs": [],
++     "verdict": "pinned"
++    },
++    {
++     "seq": 2,
++     "actorId": 1006001,
++     "actorName": "陸行鳥",
++     "trigger": "talk",
++     "headScene": 4,
++     "listenerRow": 2,
++     "rules": [
++      "CONTENT"
++     ],
++     "evidence": [
++      "INFERRED over MEASURED decoded-script facts: scene 4 is the only scene with NameMyChocobo (the 'name the chocobo' todo of seq 2) and speaks the CHOCOBO text key; IsAcceptEvent returns true for ACTOR2 at SEQ_2"
++     ],
++     "sapphire": [],
++     "keyOurs": [
++      "CHOCOBO_"
++     ],
++     "verdict": "pinned"
++    },
++    {
++     "seq": 2,
++     "actorId": 1000136,
++     "actorName": "辛格爾",
++     "trigger": "talk",
++     "headScene": 5,
++     "listenerRow": 3,
++     "rules": [
++      "CONTENT"
++     ],
++     "evidence": [
++      "INFERRED over MEASURED decoded-script facts: scene 5 is the plain Talk scene between the NameMyChocobo scene (4) and the QuestReward scene (6); IsAcceptEvent returns true for ACTOR1 at SEQ_2"
++     ],
++     "sapphire": [],
++     "keyOurs": [],
++     "verdict": "pinned"
++    }
++   ],
++   "status": "closed-pinned",
++   "liveMeasurement": []
++  },
++  {
++   "questId": 66323,
++   "name": "怨念之岩",
++   "level": 28,
++   "sapphireFile": "work/world-evidence-pack/v2/research_completion/rewards_scripts/sources/Sapphire/src/scripts/quest/subquest/blackshroud_north/GaiUsa803.cpp",
++   "keyInconsistentActors": [],
++   "rows": [
++    {
++     "seq": 1,
++     "actorId": 2001983,
++     "actorName": "指定地點",
++     "trigger": "interact-eobj",
++     "headScene": 2,
++     "listenerRow": 0,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 0,
++     "verdict": "open"
++    },
++    {
++     "seq": 1,
++     "actorId": 2001983,
++     "actorName": "指定地點",
++     "trigger": "interact-eobj",
++     "headScene": 3,
++     "listenerRow": 1,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 0,
++     "verdict": "open"
++    },
++    {
++     "seq": 2,
++     "actorId": 2001984,
++     "actorName": "帶電結晶",
++     "trigger": "interact-eobj",
++     "headScene": 4,
++     "listenerRow": 2,
++     "rules": [
++      "SAPPHIRE-AGREE"
++     ],
++     "evidence": [],
++     "sapphire": [
++      4
++     ],
++     "keyOurs": [],
++     "acceptBranches": 2,
++     "verdict": "reference-agrees"
++    },
++    {
++     "seq": 2,
++     "actorId": 2001985,
++     "actorName": "帶電結晶",
++     "trigger": "interact-eobj",
++     "headScene": 5,
++     "listenerRow": 3,
++     "rules": [
++      "SAPPHIRE-CONFLICT"
++     ],
++     "evidence": [],
++     "sapphire": [
++      6
++     ],
++     "keyOurs": [],
++     "acceptBranches": 2,
++     "verdict": "conflict-open"
++    },
++    {
++     "seq": 2,
++     "actorId": 2001986,
++     "actorName": "帶電結晶",
++     "trigger": "interact-eobj",
++     "headScene": 6,
++     "listenerRow": 4,
++     "rules": [
++      "SAPPHIRE-CONFLICT"
++     ],
++     "evidence": [],
++     "sapphire": [
++      8
++     ],
++     "keyOurs": [],
++     "acceptBranches": 2,
++     "verdict": "conflict-open"
++    },
++    {
++     "seq": 2,
++     "actorId": 2001987,
++     "actorName": "帶電結晶",
++     "trigger": "interact-eobj",
++     "headScene": 12,
++     "listenerRow": 5,
++     "rules": [
++      "SAPPHIRE-CONFLICT"
++     ],
++     "evidence": [],
++     "sapphire": [
++      10
++     ],
++     "keyOurs": [],
++     "acceptBranches": 2,
++     "verdict": "conflict-open"
++    },
++    {
++     "seq": 2,
++     "actorId": 2001988,
++     "actorName": "帶電結晶",
++     "trigger": "interact-eobj",
++     "headScene": 13,
++     "listenerRow": 6,
++     "rules": [
++      "SAPPHIRE-CONFLICT"
++     ],
++     "evidence": [],
++     "sapphire": [
++      12
++     ],
++     "keyOurs": [],
++     "acceptBranches": 2,
++     "verdict": "conflict-open"
++    }
++   ],
++   "status": "open",
++   "liveMeasurement": [
++    "quest 66323 (怨念之岩) step seq 1: interact with 指定地點 once each (2 rows, head scenes [2, 3]) and record the scene id the server must play (EventPlay / scene id) with the visible text/speaker; one natural pass at this step settles every row of the seq.",
++    "quest 66323 (怨念之岩) step seq 2: interact with 帶電結晶 once each (5 rows, head scenes [4, 5, 6, 12, 13]) and record the scene id the server must play (EventPlay / scene id) with the visible text/speaker; one natural pass at this step settles every row of the seq."
++   ]
++  },
++  {
++   "questId": 66391,
++   "name": "永遠的海雄旅團",
++   "level": 33,
++   "sapphireFile": "work/world-evidence-pack/v2/research_completion/rewards_scripts/sources/Sapphire/src/scripts/quest/subquest/lanoscea_east/GaiUsb314.cpp",
++   "keyInconsistentActors": [
++    1006313,
++    1006315,
++    1006318,
++    1006319
++   ],
++   "rows": [
++    {
++     "seq": 1,
++     "actorId": 2002075,
++     "actorName": null,
++     "trigger": "interact-eobj",
++     "headScene": 12,
++     "listenerRow": 7,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 2,
++     "verdict": "open"
++    },
++    {
++     "seq": 1,
++     "actorId": 2002076,
++     "actorName": null,
++     "trigger": "interact-eobj",
++     "headScene": 21,
++     "listenerRow": 8,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 2,
++     "verdict": "open"
++    },
++    {
++     "seq": 1,
++     "actorId": 2002077,
++     "actorName": null,
++     "trigger": "interact-eobj",
++     "headScene": 22,
++     "listenerRow": 9,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 2,
++     "verdict": "open"
++    },
++    {
++     "seq": 1,
++     "actorId": 2002078,
++     "actorName": "酒瓶",
++     "trigger": "interact-eobj",
++     "headScene": 23,
++     "listenerRow": 10,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 4,
++     "verdict": "open"
++    },
++    {
++     "seq": 1,
++     "actorId": 2002079,
++     "actorName": "酒瓶",
++     "trigger": "interact-eobj",
++     "headScene": 24,
++     "listenerRow": 11,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 4,
++     "verdict": "open"
++    },
++    {
++     "seq": 1,
++     "actorId": 2002080,
++     "actorName": "花盆",
++     "trigger": "interact-eobj",
++     "headScene": 25,
++     "listenerRow": 12,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 4,
++     "verdict": "open"
++    },
++    {
++     "seq": 1,
++     "actorId": 2002081,
++     "actorName": "花盆",
++     "trigger": "interact-eobj",
++     "headScene": 26,
++     "listenerRow": 13,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 4,
++     "verdict": "open"
++    },
++    {
++     "seq": 1,
++     "actorId": 2002082,
++     "actorName": "花盆",
++     "trigger": "interact-eobj",
++     "headScene": 27,
++     "listenerRow": 14,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 4,
++     "verdict": "open"
++    },
++    {
++     "seq": 2,
++     "actorId": 2002598,
++     "actorName": "三大美味",
++     "trigger": "interact-eobj",
++     "headScene": 28,
++     "listenerRow": 15,
++     "rules": [
++      "SAPPHIRE-CONFLICT"
++     ],
++     "evidence": [],
++     "sapphire": [
++      1,
++      2,
++      27
++     ],
++     "keyOurs": [],
++     "acceptBranches": 2,
++     "verdict": "conflict-open"
++    },
++    {
++     "seq": 2,
++     "actorId": 1006313,
++     "actorName": null,
++     "trigger": "talk",
++     "headScene": 29,
++     "listenerRow": 16,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [
++      "NPC"
++     ],
++     "verdict": "open"
++    },
++    {
++     "seq": 2,
++     "actorId": 2002075,
++     "actorName": null,
++     "trigger": "interact-eobj",
++     "headScene": 43,
++     "listenerRow": 23,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 2,
++     "verdict": "open"
++    },
++    {
++     "seq": 2,
++     "actorId": 2002076,
++     "actorName": null,
++     "trigger": "interact-eobj",
++     "headScene": 44,
++     "listenerRow": 24,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 2,
++     "verdict": "open"
++    },
++    {
++     "seq": 2,
++     "actorId": 2002077,
++     "actorName": null,
++     "trigger": "interact-eobj",
++     "headScene": 45,
++     "listenerRow": 25,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 2,
++     "verdict": "open"
++    },
++    {
++     "seq": 2,
++     "actorId": 2002078,
++     "actorName": "酒瓶",
++     "trigger": "interact-eobj",
++     "headScene": 46,
++     "listenerRow": 26,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 4,
++     "verdict": "open"
++    },
++    {
++     "seq": 2,
++     "actorId": 2002079,
++     "actorName": "酒瓶",
++     "trigger": "interact-eobj",
++     "headScene": 47,
++     "listenerRow": 27,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 4,
++     "verdict": "open"
++    },
++    {
++     "seq": 2,
++     "actorId": 2002080,
++     "actorName": "花盆",
++     "trigger": "interact-eobj",
++     "headScene": 48,
++     "listenerRow": 28,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 4,
++     "verdict": "open"
++    },
++    {
++     "seq": 2,
++     "actorId": 2002081,
++     "actorName": "花盆",
++     "trigger": "interact-eobj",
++     "headScene": 49,
++     "listenerRow": 29,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 4,
++     "verdict": "open"
++    },
++    {
++     "seq": 2,
++     "actorId": 2002082,
++     "actorName": "花盆",
++     "trigger": "interact-eobj",
++     "headScene": 50,
++     "listenerRow": 30,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 4,
++     "verdict": "open"
++    },
++    {
++     "seq": 3,
++     "actorId": 1006318,
++     "actorName": "布雷福洛克斯",
++     "trigger": "talk",
++     "headScene": 53,
++     "listenerRow": 34,
++     "rules": [
++      "KEY-CORRECTION"
++     ],
++     "evidence": [
++      "INFERRED: every Sapphire-3.3 (reference tier) scene of actor 1006318 carries the single speaker key BRAYFLOX (= the key of its structure/join/order-exact interactions), the current head scene 53 carries ['LANDENEL'] (one NPC speaks under one key); the Sapphire scenes for seq 3 are [57, 58]"
++     ],
++     "sapphire": [
++      57,
++      58
++     ],
++     "keyOurs": [
++      "LANDENEL"
++     ],
++     "correctedScenes": [
++      57,
++      58
++     ],
++     "verdict": "corrected"
++    },
++    {
++     "seq": 3,
++     "actorId": 1006319,
++     "actorName": "夏馬尼・洛馬尼",
++     "trigger": "talk",
++     "headScene": 54,
++     "listenerRow": 35,
++     "rules": [
++      "KEY-CORRECTION"
++     ],
++     "evidence": [
++      "INFERRED: every Sapphire-3.3 (reference tier) scene of actor 1006319 carries the single speaker key SHAMANILOHMANI (= the key of its structure/join/order-exact interactions), the current head scene 54 carries ['LANDENEL'] (one NPC speaks under one key); the Sapphire scenes for seq 3 are [59, 61]"
++     ],
++     "sapphire": [
++      59,
++      61
++     ],
++     "keyOurs": [
++      "LANDENEL"
++     ],
++     "correctedScenes": [
++      59,
++      61
++     ],
++     "verdict": "corrected"
++    },
++    {
++     "seq": 3,
++     "actorId": 1006313,
++     "actorName": null,
++     "trigger": "talk",
++     "headScene": 55,
++     "listenerRow": 36,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [
++      "UODHNUN"
++     ],
++     "verdict": "open"
++    },
++    {
++     "seq": 3,
++     "actorId": 1006315,
++     "actorName": null,
++     "trigger": "talk",
++     "headScene": 56,
++     "listenerRow": 38,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [
++      "UODHNUN"
++     ],
++     "verdict": "open"
++    },
++    {
++     "seq": 3,
++     "actorId": 2002079,
++     "actorName": "酒瓶",
++     "trigger": "interact-eobj",
++     "headScene": 57,
++     "listenerRow": 40,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [
++      "BRAYFLOX"
++     ],
++     "acceptBranches": 4,
++     "verdict": "open"
++    },
++    {
++     "seq": 3,
++     "actorId": 2002080,
++     "actorName": "花盆",
++     "trigger": "interact-eobj",
++     "headScene": 58,
++     "listenerRow": 41,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [
++      "BRAYFLOX"
++     ],
++     "acceptBranches": 4,
++     "verdict": "open"
++    },
++    {
++     "seq": 3,
++     "actorId": 2002081,
++     "actorName": "花盆",
++     "trigger": "interact-eobj",
++     "headScene": 59,
++     "listenerRow": 42,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [
++      "SHAMANILOHMANI"
++     ],
++     "acceptBranches": 4,
++     "verdict": "open"
++    },
++    {
++     "seq": 3,
++     "actorId": 2002082,
++     "actorName": "花盆",
++     "trigger": "interact-eobj",
++     "headScene": 60,
++     "listenerRow": 43,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 4,
++     "verdict": "open"
++    },
++    {
++     "seq": 255,
++     "actorId": 1006313,
++     "actorName": null,
++     "trigger": "talk",
++     "headScene": 61,
++     "listenerRow": 45,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [
++      "SHAMANILOHMANI"
++     ],
++     "verdict": "open"
++    },
++    {
++     "seq": 255,
++     "actorId": 1006315,
++     "actorName": null,
++     "trigger": "talk",
++     "headScene": 77,
++     "listenerRow": 47,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [
++      "NPC"
++     ],
++     "verdict": "open"
++    },
++    {
++     "seq": 255,
++     "actorId": 2002078,
++     "actorName": "酒瓶",
++     "trigger": "interact-eobj",
++     "headScene": 84,
++     "listenerRow": 52,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 4,
++     "verdict": "open"
++    },
++    {
++     "seq": 255,
++     "actorId": 2002079,
++     "actorName": "酒瓶",
++     "trigger": "interact-eobj",
++     "headScene": 85,
++     "listenerRow": 53,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 4,
++     "verdict": "open"
++    },
++    {
++     "seq": 255,
++     "actorId": 2002080,
++     "actorName": "花盆",
++     "trigger": "interact-eobj",
++     "headScene": 86,
++     "listenerRow": 54,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 4,
++     "verdict": "open"
++    },
++    {
++     "seq": 255,
++     "actorId": 2002081,
++     "actorName": "花盆",
++     "trigger": "interact-eobj",
++     "headScene": 91,
++     "listenerRow": 55,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 4,
++     "verdict": "open"
++    },
++    {
++     "seq": 255,
++     "actorId": 2002082,
++     "actorName": "花盆",
++     "trigger": "interact-eobj",
++     "headScene": 92,
++     "listenerRow": 56,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 4,
++     "verdict": "open"
++    }
++   ],
++   "status": "open",
++   "liveMeasurement": [
++    "quest 66391 (永遠的海雄旅團) step seq 1: interact with 2002075/2002076/2002077/花盆/酒瓶 once each (8 rows, head scenes [12, 21, 22, 23, 24, 25, 26, 27]) and record the scene id the server must play (EventPlay / scene id) with the visible text/speaker; one natural pass at this step settles every row of the seq.",
++    "quest 66391 (永遠的海雄旅團) step seq 2: interact with 1006313/2002075/2002076/2002077/三大美味/花盆... once each (10 rows, head scenes [28, 29, 43, 44, 45, 46, 47, 48]) and record the scene id the server must play (EventPlay / scene id) with the visible text/speaker; one natural pass at this step settles every row of the seq.",
++    "quest 66391 (永遠的海雄旅團) step seq 3: interact with 1006313/1006315/花盆/酒瓶 once each (6 rows, head scenes [55, 56, 57, 58, 59, 60]) and record the scene id the server must play (EventPlay / scene id) with the visible text/speaker; one natural pass at this step settles every row of the seq.",
++    "quest 66391 (永遠的海雄旅團) step seq report: interact with 1006313/1006315/花盆/酒瓶 once each (7 rows, head scenes [61, 77, 84, 85, 86, 91, 92]) and record the scene id the server must play (EventPlay / scene id) with the visible text/speaker; one natural pass at this step settles every row of the seq."
++   ]
++  },
++  {
++   "questId": 66447,
++   "name": "線索",
++   "level": 38,
++   "sapphireFile": "work/world-evidence-pack/v2/research_completion/rewards_scripts/sources/Sapphire/src/scripts/quest/subquest/coerthas_central/GaiUsb802.cpp",
++   "keyInconsistentActors": [],
++   "rows": [
++    {
++     "seq": 1,
++     "actorId": 1006412,
++     "actorName": "里克曼",
++     "trigger": "talk",
++     "headScene": 2,
++     "listenerRow": 0,
++     "rules": [
++      "SAPPHIRE-AGREE"
++     ],
++     "evidence": [],
++     "sapphire": [
++      2
++     ],
++     "keyOurs": [
++      "RICKEMAN"
++     ],
++     "verdict": "reference-agrees"
++    },
++    {
++     "seq": 2,
++     "actorId": 1006413,
++     "actorName": "倦怠的送貨員",
++     "trigger": "talk",
++     "headScene": 3,
++     "listenerRow": 1,
++     "rules": [
++      "SAPPHIRE-AGREE"
++     ],
++     "evidence": [],
++     "sapphire": [
++      3
++     ],
++     "keyOurs": [
++      "NPCB"
++     ],
++     "verdict": "reference-agrees"
++    },
++    {
++     "seq": 2,
++     "actorId": 1006414,
++     "actorName": "老實的送貨員",
++     "trigger": "talk",
++     "headScene": 4,
++     "listenerRow": 2,
++     "rules": [
++      "SAPPHIRE-AGREE"
++     ],
++     "evidence": [],
++     "sapphire": [
++      4
++     ],
++     "keyOurs": [
++      "NPCA"
++     ],
++     "verdict": "reference-agrees"
++    },
++    {
++     "seq": 2,
++     "actorId": 2002137,
++     "actorName": null,
++     "trigger": "interact-eobj",
++     "headScene": 5,
++     "listenerRow": 3,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 4,
++     "verdict": "open"
++    },
++    {
++     "seq": 2,
++     "actorId": 2002138,
++     "actorName": null,
++     "trigger": "interact-eobj",
++     "headScene": 6,
++     "listenerRow": 4,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 4,
++     "verdict": "open"
++    },
++    {
++     "seq": 3,
++     "actorId": 2002139,
++     "actorName": "運往艾因哈特家的貨物",
++     "trigger": "interact-eobj",
++     "headScene": 10,
++     "listenerRow": 5,
++     "rules": [
++      "SAPPHIRE-AGREE"
++     ],
++     "evidence": [],
++     "sapphire": [
++      10
++     ],
++     "keyOurs": [],
++     "acceptBranches": 2,
++     "verdict": "reference-agrees"
++    },
++    {
++     "seq": 3,
++     "actorId": 2002141,
++     "actorName": "運往澤梅爾家的貨物",
++     "trigger": "interact-eobj",
++     "headScene": 14,
++     "listenerRow": 6,
++     "rules": [
++      "SAPPHIRE-CONFLICT"
++     ],
++     "evidence": [],
++     "sapphire": [
++      12
++     ],
++     "keyOurs": [],
++     "acceptBranches": 2,
++     "verdict": "conflict-open"
++    },
++    {
++     "seq": 3,
++     "actorId": 2002140,
++     "actorName": "運往艾因哈特家的貨物",
++     "trigger": "interact-eobj",
++     "headScene": 15,
++     "listenerRow": 7,
++     "rules": [
++      "SAPPHIRE-CONFLICT"
++     ],
++     "evidence": [],
++     "sapphire": [
++      1,
++      14,
++      28,
++      41
++     ],
++     "keyOurs": [],
++     "acceptBranches": 2,
++     "verdict": "conflict-open"
++    },
++    {
++     "seq": 3,
++     "actorId": 2002137,
++     "actorName": null,
++     "trigger": "interact-eobj",
++     "headScene": 17,
++     "listenerRow": 8,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 4,
++     "verdict": "open"
++    },
++    {
++     "seq": 3,
++     "actorId": 2002138,
++     "actorName": null,
++     "trigger": "interact-eobj",
++     "headScene": 18,
++     "listenerRow": 9,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 4,
++     "verdict": "open"
++    },
++    {
++     "seq": 3,
++     "actorId": 1006413,
++     "actorName": "倦怠的送貨員",
++     "trigger": "talk",
++     "headScene": 19,
++     "listenerRow": 10,
++     "rules": [
++      "SAPPHIRE-AGREE"
++     ],
++     "evidence": [],
++     "sapphire": [
++      19
++     ],
++     "keyOurs": [
++      "NPCB"
++     ],
++     "verdict": "reference-agrees"
++    },
++    {
++     "seq": 3,
++     "actorId": 1006414,
++     "actorName": "老實的送貨員",
++     "trigger": "talk",
++     "headScene": 20,
++     "listenerRow": 11,
++     "rules": [
++      "SAPPHIRE-AGREE"
++     ],
++     "evidence": [],
++     "sapphire": [
++      20
++     ],
++     "keyOurs": [
++      "NPCA"
++     ],
++     "verdict": "reference-agrees"
++    },
++    {
++     "seq": 3,
++     "actorId": 2002678,
++     "actorName": null,
++     "trigger": "interact-eobj",
++     "headScene": 24,
++     "listenerRow": 12,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 3,
++     "verdict": "open"
++    },
++    {
++     "seq": 3,
++     "actorId": 2002679,
++     "actorName": null,
++     "trigger": "interact-eobj",
++     "headScene": 25,
++     "listenerRow": 13,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 3,
++     "verdict": "open"
++    },
++    {
++     "seq": 3,
++     "actorId": 2002680,
++     "actorName": null,
++     "trigger": "interact-eobj",
++     "headScene": 26,
++     "listenerRow": 14,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 3,
++     "verdict": "open"
++    },
++    {
++     "seq": 4,
++     "actorId": 1006413,
++     "actorName": "倦怠的送貨員",
++     "trigger": "talk",
++     "headScene": 27,
++     "listenerRow": 15,
++     "rules": [
++      "SAPPHIRE-AGREE"
++     ],
++     "evidence": [],
++     "sapphire": [
++      27
++     ],
++     "keyOurs": [
++      "NPCB"
++     ],
++     "verdict": "reference-agrees"
++    },
++    {
++     "seq": 4,
++     "actorId": 2002137,
++     "actorName": null,
++     "trigger": "interact-eobj",
++     "headScene": 31,
++     "listenerRow": 16,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 4,
++     "verdict": "open"
++    },
++    {
++     "seq": 4,
++     "actorId": 2002138,
++     "actorName": null,
++     "trigger": "interact-eobj",
++     "headScene": 32,
++     "listenerRow": 17,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 4,
++     "verdict": "open"
++    },
++    {
++     "seq": 4,
++     "actorId": 1006414,
++     "actorName": "老實的送貨員",
++     "trigger": "talk",
++     "headScene": 33,
++     "listenerRow": 18,
++     "rules": [
++      "SAPPHIRE-AGREE"
++     ],
++     "evidence": [],
++     "sapphire": [
++      33
++     ],
++     "keyOurs": [
++      "NPCA"
++     ],
++     "verdict": "reference-agrees"
++    },
++    {
++     "seq": 4,
++     "actorId": 2002678,
++     "actorName": null,
++     "trigger": "interact-eobj",
++     "headScene": 39,
++     "listenerRow": 19,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 3,
++     "verdict": "open"
++    },
++    {
++     "seq": 4,
++     "actorId": 2002679,
++     "actorName": null,
++     "trigger": "interact-eobj",
++     "headScene": 42,
++     "listenerRow": 20,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 3,
++     "verdict": "open"
++    },
++    {
++     "seq": 4,
++     "actorId": 2002680,
++     "actorName": null,
++     "trigger": "interact-eobj",
++     "headScene": 43,
++     "listenerRow": 21,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 3,
++     "verdict": "open"
++    },
++    {
++     "seq": 255,
++     "actorId": 2002138,
++     "actorName": null,
++     "trigger": "interact-eobj",
++     "headScene": 44,
++     "listenerRow": 23,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 4,
++     "verdict": "open"
++    },
++    {
++     "seq": 255,
++     "actorId": 2002137,
++     "actorName": null,
++     "trigger": "interact-eobj",
++     "headScene": 45,
++     "listenerRow": 24,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 4,
++     "verdict": "open"
++    },
++    {
++     "seq": 255,
++     "actorId": 1006413,
++     "actorName": "倦怠的送貨員",
++     "trigger": "talk",
++     "headScene": 46,
++     "listenerRow": 25,
++     "rules": [
++      "SAPPHIRE-AGREE"
++     ],
++     "evidence": [],
++     "sapphire": [
++      46
++     ],
++     "keyOurs": [
++      "NPCB"
++     ],
++     "verdict": "reference-agrees"
++    },
++    {
++     "seq": 255,
++     "actorId": 1006414,
++     "actorName": "老實的送貨員",
++     "trigger": "talk",
++     "headScene": 47,
++     "listenerRow": 26,
++     "rules": [
++      "SAPPHIRE-AGREE"
++     ],
++     "evidence": [],
++     "sapphire": [
++      47
++     ],
++     "keyOurs": [
++      "NPCA"
++     ],
++     "verdict": "reference-agrees"
++    },
++    {
++     "seq": 255,
++     "actorId": 2002678,
++     "actorName": null,
++     "trigger": "interact-eobj",
++     "headScene": 51,
++     "listenerRow": 27,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 3,
++     "verdict": "open"
++    },
++    {
++     "seq": 255,
++     "actorId": 2002679,
++     "actorName": null,
++     "trigger": "interact-eobj",
++     "headScene": 52,
++     "listenerRow": 28,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 3,
++     "verdict": "open"
++    },
++    {
++     "seq": 255,
++     "actorId": 2002680,
++     "actorName": null,
++     "trigger": "interact-eobj",
++     "headScene": 53,
++     "listenerRow": 29,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 3,
++     "verdict": "open"
++    }
++   ],
++   "status": "open",
++   "liveMeasurement": [
++    "quest 66447 (線索) step seq 1: interact with 里克曼 once each (1 rows, head scenes [2]) and record the scene id the server must play (EventPlay / scene id) with the visible text/speaker; one natural pass at this step settles every row of the seq.",
++    "quest 66447 (線索) step seq 2: interact with 2002137/2002138/倦怠的送貨員/老實的送貨員 once each (4 rows, head scenes [3, 4, 5, 6]) and record the scene id the server must play (EventPlay / scene id) with the visible text/speaker; one natural pass at this step settles every row of the seq.",
++    "quest 66447 (線索) step seq 3: interact with 2002137/2002138/2002678/2002679/2002680/倦怠的送貨員... once each (10 rows, head scenes [10, 14, 15, 17, 18, 19, 20, 24]) and record the scene id the server must play (EventPlay / scene id) with the visible text/speaker; one natural pass at this step settles every row of the seq.",
++    "quest 66447 (線索) step seq 4: interact with 2002137/2002138/2002678/2002679/2002680/倦怠的送貨員... once each (7 rows, head scenes [27, 31, 32, 33, 39, 42, 43]) and record the scene id the server must play (EventPlay / scene id) with the visible text/speaker; one natural pass at this step settles every row of the seq.",
++    "quest 66447 (線索) step seq report: interact with 2002137/2002138/2002678/2002679/2002680/倦怠的送貨員... once each (7 rows, head scenes [44, 45, 46, 47, 51, 52, 53]) and record the scene id the server must play (EventPlay / scene id) with the visible text/speaker; one natural pass at this step settles every row of the seq."
++   ]
++  },
++  {
++   "questId": 66492,
++   "name": "翻越火牆",
++   "level": 41,
++   "sapphireFile": "work/world-evidence-pack/v2/research_completion/rewards_scripts/sources/Sapphire/src/scripts/quest/subquest/thanalan_east/GaiUsc105.cpp",
++   "keyInconsistentActors": [],
++   "rows": [
++    {
++     "seq": 1,
++     "actorId": 2002327,
++     "actorName": "偏屬性水晶塊",
++     "trigger": "interact-eobj",
++     "headScene": 2,
++     "listenerRow": 0,
++     "rules": [
++      "SAPPHIRE-AGREE"
++     ],
++     "evidence": [],
++     "sapphire": [
++      2
++     ],
++     "keyOurs": [],
++     "acceptBranches": 0,
++     "verdict": "reference-agrees"
++    },
++    {
++     "seq": 1,
++     "actorId": 2002327,
++     "actorName": "偏屬性水晶塊",
++     "trigger": "interact-eobj",
++     "headScene": 3,
++     "listenerRow": 1,
++     "rules": [
++      "SAPPHIRE-CONFLICT"
++     ],
++     "evidence": [],
++     "sapphire": [
++      2
++     ],
++     "keyOurs": [],
++     "acceptBranches": 0,
++     "verdict": "conflict-open"
++    },
++    {
++     "seq": 2,
++     "actorId": 2002501,
++     "actorName": "偏屬性水晶片",
++     "trigger": "interact-eobj",
++     "headScene": 4,
++     "listenerRow": 2,
++     "rules": [
++      "SAPPHIRE-AGREE"
++     ],
++     "evidence": [],
++     "sapphire": [
++      1,
++      3,
++      4,
++      5,
++      7,
++      9
++     ],
++     "keyOurs": [],
++     "acceptBranches": 0,
++     "verdict": "reference-agrees"
++    },
++    {
++     "seq": 2,
++     "actorId": 2002501,
++     "actorName": "偏屬性水晶片",
++     "trigger": "interact-eobj",
++     "headScene": 5,
++     "listenerRow": 3,
++     "rules": [
++      "SAPPHIRE-AGREE"
++     ],
++     "evidence": [],
++     "sapphire": [
++      1,
++      3,
++      4,
++      5,
++      7,
++      9
++     ],
++     "keyOurs": [],
++     "acceptBranches": 0,
++     "verdict": "reference-agrees"
++    },
++    {
++     "seq": 3,
++     "actorId": 1006495,
++     "actorName": "哈哈薩克",
++     "trigger": "talk",
++     "headScene": 6,
++     "listenerRow": 4,
++     "rules": [
++      "NAME-BIND",
++      "SAPPHIRE-AGREE"
++     ],
++     "evidence": [
++      "INFERRED: speaker key HAHASAKO is bound to the actor name 哈哈薩克 by a structure/join/order-exact interaction of this quest, and only one interaction of seq 3 has that actor name"
++     ],
++     "sapphire": [
++      6
++     ],
++     "keyOurs": [
++      "HAHASAKO"
++     ],
++     "verdict": "pinned"
++    }
++   ],
++   "status": "open",
++   "liveMeasurement": [
++    "quest 66492 (翻越火牆) step seq 1: interact with 偏屬性水晶塊 once each (2 rows, head scenes [2, 3]) and record the scene id the server must play (EventPlay / scene id) with the visible text/speaker; one natural pass at this step settles every row of the seq.",
++    "quest 66492 (翻越火牆) step seq 2: interact with 偏屬性水晶片 once each (2 rows, head scenes [4, 5]) and record the scene id the server must play (EventPlay / scene id) with the visible text/speaker; one natural pass at this step settles every row of the seq."
++   ]
++  },
++  {
++   "questId": 66540,
++   "name": "奪取魔導裝甲",
++   "level": 46,
++   "sapphireFile": "work/world-evidence-pack/v2/research_completion/rewards_scripts/sources/Sapphire/src/scripts/quest/subquest/mordhona/GaiUsc604.cpp",
++   "keyInconsistentActors": [
++    1006554,
++    1006705,
++    1006706,
++    1006707,
++    1006708,
++    1006709
++   ],
++   "rows": [
++    {
++     "seq": 1,
++     "actorId": 1006709,
++     "actorName": "帝國軍百夫長",
++     "trigger": "talk",
++     "headScene": 2,
++     "listenerRow": 1,
++     "rules": [
++      "SAPPHIRE-AGREE"
++     ],
++     "evidence": [],
++     "sapphire": [
++      2
++     ],
++     "keyOurs": [
++      "NPCF"
++     ],
++     "verdict": "reference-agrees"
++    },
++    {
++     "seq": 1,
++     "actorId": 1006553,
++     "actorName": "明朗的軍團兵",
++     "trigger": "talk",
++     "headScene": 3,
++     "listenerRow": 2,
++     "rules": [
++      "KEY-CORRECTION"
++     ],
++     "evidence": [
++      "INFERRED: every Sapphire-3.3 (reference tier) scene of actor 1006553 carries the single speaker key NPCA, the current head scene 3 carries ['NPCF'] (one NPC speaks under one key); the Sapphire scenes for seq 1 are [5]"
++     ],
++     "sapphire": [
++      5
++     ],
++     "keyOurs": [
++      "NPCF"
++     ],
++     "correctedScenes": [
++      5
++     ],
++     "verdict": "corrected"
++    },
++    {
++     "seq": 1,
++     "actorId": 1006706,
++     "actorName": "著急的軍團兵",
++     "trigger": "talk",
++     "headScene": 4,
++     "listenerRow": 3,
++     "rules": [
++      "KEY-CORRECTION"
++     ],
++     "evidence": [
++      "INFERRED: every Sapphire-3.3 (reference tier) scene of actor 1006706 carries the single speaker key NPCC, the current head scene 4 carries ['NPCF'] (one NPC speaks under one key); the Sapphire scenes for seq 1 are [6]"
++     ],
++     "sapphire": [
++      6
++     ],
++     "keyOurs": [
++      "NPCF"
++     ],
++     "correctedScenes": [
++      6
++     ],
++     "verdict": "corrected"
++    },
++    {
++     "seq": 1,
++     "actorId": 1006707,
++     "actorName": "苦惱的軍團兵",
++     "trigger": "talk",
++     "headScene": 5,
++     "listenerRow": 4,
++     "rules": [
++      "KEY-CORRECTION"
++     ],
++     "evidence": [
++      "INFERRED: every Sapphire-3.3 (reference tier) scene of actor 1006707 carries the single speaker key NPCD, the current head scene 5 carries ['NPCA'] (one NPC speaks under one key); the Sapphire scenes for seq 1 are [7]"
++     ],
++     "sapphire": [
++      7
++     ],
++     "keyOurs": [
++      "NPCA"
++     ],
++     "correctedScenes": [
++      7
++     ],
++     "verdict": "corrected"
++    },
++    {
++     "seq": 1,
++     "actorId": 1006708,
++     "actorName": "陶醉的軍團兵",
++     "trigger": "talk",
++     "headScene": 6,
++     "listenerRow": 5,
++     "rules": [
++      "KEY-CORRECTION"
++     ],
++     "evidence": [
++      "INFERRED: every Sapphire-3.3 (reference tier) scene of actor 1006708 carries the single speaker key NPCE, the current head scene 6 carries ['NPCC'] (one NPC speaks under one key); the Sapphire scenes for seq 1 are [8]"
++     ],
++     "sapphire": [
++      8
++     ],
++     "keyOurs": [
++      "NPCC"
++     ],
++     "correctedScenes": [
++      8
++     ],
++     "verdict": "corrected"
++    },
++    {
++     "seq": 1,
++     "actorId": 1006554,
++     "actorName": null,
++     "trigger": "talk",
++     "headScene": 7,
++     "listenerRow": 6,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [
++      "NPCD"
++     ],
++     "verdict": "open"
++    },
++    {
++     "seq": 1,
++     "actorId": 1006705,
++     "actorName": "大意的軍團兵",
++     "trigger": "talk",
++     "headScene": 8,
++     "listenerRow": 7,
++     "rules": [
++      "KEY-CORRECTION"
++     ],
++     "evidence": [
++      "INFERRED: every Sapphire-3.3 (reference tier) scene of actor 1006705 carries the single speaker key NPCB, the current head scene 8 carries ['NPCE'] (one NPC speaks under one key); the Sapphire scenes for seq 1 are [10]"
++     ],
++     "sapphire": [
++      10
++     ],
++     "keyOurs": [
++      "NPCE"
++     ],
++     "correctedScenes": [
++      10
++     ],
++     "verdict": "corrected"
++    },
++    {
++     "seq": 2,
++     "actorId": 2002329,
++     "actorName": "指定地點",
++     "trigger": "interact-eobj",
++     "headScene": 9,
++     "listenerRow": 8,
++     "rules": [
++      "SAPPHIRE-CONFLICT"
++     ],
++     "evidence": [],
++     "sapphire": [
++      1,
++      3,
++      4,
++      11,
++      12
++     ],
++     "keyOurs": [],
++     "acceptBranches": 2,
++     "verdict": "conflict-open"
++    },
++    {
++     "seq": 2,
++     "actorId": 2002329,
++     "actorName": "指定地點",
++     "trigger": "interact-eobj",
++     "headScene": 10,
++     "listenerRow": 9,
++     "rules": [
++      "SAPPHIRE-CONFLICT"
++     ],
++     "evidence": [],
++     "sapphire": [
++      1,
++      3,
++      4,
++      11,
++      12
++     ],
++     "keyOurs": [
++      "NPCB"
++     ],
++     "acceptBranches": 2,
++     "verdict": "conflict-open"
++    },
++    {
++     "seq": 2,
++     "actorId": 1006553,
++     "actorName": "明朗的軍團兵",
++     "trigger": "talk",
++     "headScene": 11,
++     "listenerRow": 10,
++     "rules": [
++      "KEY-CORRECTION"
++     ],
++     "evidence": [
++      "INFERRED: every Sapphire-3.3 (reference tier) scene of actor 1006553 carries the single speaker key NPCA, the current head scene 11 carries none (one NPC speaks under one key); the Sapphire scenes for seq 2 are [13]"
++     ],
++     "sapphire": [
++      13
++     ],
++     "keyOurs": [],
++     "correctedScenes": [
++      13
++     ],
++     "verdict": "corrected"
++    },
++    {
++     "seq": 2,
++     "actorId": 1006706,
++     "actorName": "著急的軍團兵",
++     "trigger": "talk",
++     "headScene": 13,
++     "listenerRow": 11,
++     "rules": [
++      "KEY-CORRECTION"
++     ],
++     "evidence": [
++      "INFERRED: every Sapphire-3.3 (reference tier) scene of actor 1006706 carries the single speaker key NPCC, the current head scene 13 carries ['NPCA'] (one NPC speaks under one key); the Sapphire scenes for seq 2 are [14]"
++     ],
++     "sapphire": [
++      14
++     ],
++     "keyOurs": [
++      "NPCA"
++     ],
++     "correctedScenes": [
++      14
++     ],
++     "verdict": "corrected"
++    },
++    {
++     "seq": 2,
++     "actorId": 1006707,
++     "actorName": "苦惱的軍團兵",
++     "trigger": "talk",
++     "headScene": 14,
++     "listenerRow": 12,
++     "rules": [
++      "KEY-CORRECTION"
++     ],
++     "evidence": [
++      "INFERRED: every Sapphire-3.3 (reference tier) scene of actor 1006707 carries the single speaker key NPCD, the current head scene 14 carries ['NPCC'] (one NPC speaks under one key); the Sapphire scenes for seq 2 are [15]"
++     ],
++     "sapphire": [
++      15
++     ],
++     "keyOurs": [
++      "NPCC"
++     ],
++     "correctedScenes": [
++      15
++     ],
++     "verdict": "corrected"
++    },
++    {
++     "seq": 2,
++     "actorId": 1006708,
++     "actorName": "陶醉的軍團兵",
++     "trigger": "talk",
++     "headScene": 15,
++     "listenerRow": 13,
++     "rules": [
++      "KEY-CORRECTION"
++     ],
++     "evidence": [
++      "INFERRED: every Sapphire-3.3 (reference tier) scene of actor 1006708 carries the single speaker key NPCE, the current head scene 15 carries ['NPCD'] (one NPC speaks under one key); the Sapphire scenes for seq 2 are [16]"
++     ],
++     "sapphire": [
++      16
++     ],
++     "keyOurs": [
++      "NPCD"
++     ],
++     "correctedScenes": [
++      16
++     ],
++     "verdict": "corrected"
++    },
++    {
++     "seq": 2,
++     "actorId": 1006709,
++     "actorName": "帝國軍百夫長",
++     "trigger": "talk",
++     "headScene": 16,
++     "listenerRow": 14,
++     "rules": [
++      "KEY-CORRECTION"
++     ],
++     "evidence": [
++      "INFERRED: every Sapphire-3.3 (reference tier) scene of actor 1006709 carries the single speaker key NPCF, the current head scene 16 carries ['NPCE'] (one NPC speaks under one key); the Sapphire scenes for seq 2 are [17]"
++     ],
++     "sapphire": [
++      17
++     ],
++     "keyOurs": [
++      "NPCE"
++     ],
++     "correctedScenes": [
++      17
++     ],
++     "verdict": "corrected"
++    },
++    {
++     "seq": 2,
++     "actorId": 1006705,
++     "actorName": "大意的軍團兵",
++     "trigger": "talk",
++     "headScene": 17,
++     "listenerRow": 15,
++     "rules": [
++      "KEY-CORRECTION"
++     ],
++     "evidence": [
++      "INFERRED: every Sapphire-3.3 (reference tier) scene of actor 1006705 carries the single speaker key NPCB, the current head scene 17 carries ['NPCF'] (one NPC speaks under one key); the Sapphire scenes for seq 2 are [18]"
++     ],
++     "sapphire": [
++      18
++     ],
++     "keyOurs": [
++      "NPCF"
++     ],
++     "correctedScenes": [
++      18
++     ],
++     "verdict": "corrected"
++    },
++    {
++     "seq": 2,
++     "actorId": 1006554,
++     "actorName": null,
++     "trigger": "talk",
++     "headScene": 18,
++     "listenerRow": 16,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [
++      "NPCB"
++     ],
++     "verdict": "open"
++    }
++   ],
++   "status": "open",
++   "liveMeasurement": [
++    "quest 66540 (奪取魔導裝甲) step seq 1: interact with 1006554/帝國軍百夫長 once each (2 rows, head scenes [2, 7]) and record the scene id the server must play (EventPlay / scene id) with the visible text/speaker; one natural pass at this step settles every row of the seq.",
++    "quest 66540 (奪取魔導裝甲) step seq 2: interact with 1006554/指定地點 once each (3 rows, head scenes [9, 10, 18]) and record the scene id the server must play (EventPlay / scene id) with the visible text/speaker; one natural pass at this step settles every row of the seq."
++   ]
++  },
++  {
++   "questId": 66660,
++   "name": "復甦的上古武器（酒神杖）",
++   "level": 50,
++   "sapphireFile": "work/world-evidence-pack/v2/research_completion/rewards_scripts/sources/Sapphire/src/scripts/quest/classquest/DoM/WHM/JobWhm001.cpp",
++   "keyInconsistentActors": [],
++   "rows": [
++    {
++     "seq": 1,
++     "actorId": 2002496,
++     "actorName": "寶箱",
++     "trigger": "interact-eobj",
++     "headScene": 3,
++     "listenerRow": 0,
++     "rules": [
++      "SAPPHIRE-CONFLICT"
++     ],
++     "evidence": [],
++     "sapphire": [
++      2
++     ],
++     "keyOurs": [],
++     "acceptBranches": 0,
++     "verdict": "conflict-open"
++    }
++   ],
++   "status": "open",
++   "liveMeasurement": [
++    "quest 66660 (復甦的上古武器（酒神杖）) step seq 1: interact with 寶箱 once each (1 rows, head scenes [3]) and record the scene id the server must play (EventPlay / scene id) with the visible text/speaker; one natural pass at this step settles every row of the seq."
++   ]
++  },
++  {
++   "questId": 66888,
++   "name": "前往烏爾達哈",
++   "level": 50,
++   "sapphireFile": null,
++   "keyInconsistentActors": [],
++   "rows": [
++    {
++     "seq": 1,
++     "actorId": 1008655,
++     "actorName": "寶明",
++     "trigger": "talk",
++     "headScene": 5,
++     "listenerRow": 3,
++     "rules": [
++      "NAME-BIND"
++     ],
++     "evidence": [
++      "INFERRED: speaker key HOUMEI is bound to the actor name 寶明 by a structure/join/order-exact interaction of this quest, and only one interaction of seq 1 has that actor name"
++     ],
++     "sapphire": [],
++     "keyOurs": [
++      "HOUMEI"
++     ],
++     "verdict": "pinned"
++    },
++    {
++     "seq": 1,
++     "actorId": 1008703,
++     "actorName": "陽山",
++     "trigger": "talk",
++     "headScene": 6,
++     "listenerRow": 4,
++     "rules": [
++      "NAME-BIND"
++     ],
++     "evidence": [
++      "INFERRED: speaker key YOUZAN is bound to the actor name 陽山 by a structure/join/order-exact interaction of this quest, and only one interaction of seq 1 has that actor name"
++     ],
++     "sapphire": [],
++     "keyOurs": [
++      "YOUZAN"
++     ],
++     "verdict": "pinned"
++    },
++    {
++     "seq": 1,
++     "actorId": 1008704,
++     "actorName": "小春",
++     "trigger": "talk",
++     "headScene": 7,
++     "listenerRow": 5,
++     "rules": [
++      "NAME-BIND"
++     ],
++     "evidence": [
++      "INFERRED: speaker key KOHARU is bound to the actor name 小春 by a structure/join/order-exact interaction of this quest, and only one interaction of seq 1 has that actor name"
++     ],
++     "sapphire": [],
++     "keyOurs": [
++      "KOHARU"
++     ],
++     "verdict": "pinned"
++    },
++    {
++     "seq": 1,
++     "actorId": 2003570,
++     "actorName": null,
++     "trigger": "interact-eobj",
++     "headScene": 8,
++     "listenerRow": 6,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 2,
++     "verdict": "open"
++    },
++    {
++     "seq": 2,
++     "actorId": 2003573,
++     "actorName": "指定地點",
++     "trigger": "interact-eobj",
++     "headScene": 10,
++     "listenerRow": 7,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 1,
++     "verdict": "open"
++    },
++    {
++     "seq": 2,
++     "actorId": 1008655,
++     "actorName": "寶明",
++     "trigger": "talk",
++     "headScene": 12,
++     "listenerRow": 10,
++     "rules": [
++      "NAME-BIND"
++     ],
++     "evidence": [
++      "INFERRED: speaker key HOUMEI is bound to the actor name 寶明 by a structure/join/order-exact interaction of this quest, and only one interaction of seq 2 has that actor name"
++     ],
++     "sapphire": [],
++     "keyOurs": [
++      "HOUMEI"
++     ],
++     "verdict": "pinned"
++    },
++    {
++     "seq": 2,
++     "actorId": 1008703,
++     "actorName": "陽山",
++     "trigger": "talk",
++     "headScene": 13,
++     "listenerRow": 11,
++     "rules": [
++      "NAME-BIND"
++     ],
++     "evidence": [
++      "INFERRED: speaker key YOUZAN is bound to the actor name 陽山 by a structure/join/order-exact interaction of this quest, and only one interaction of seq 2 has that actor name"
++     ],
++     "sapphire": [],
++     "keyOurs": [
++      "YOUZAN"
++     ],
++     "verdict": "pinned"
++    },
++    {
++     "seq": 2,
++     "actorId": 1008704,
++     "actorName": "小春",
++     "trigger": "talk",
++     "headScene": 14,
++     "listenerRow": 12,
++     "rules": [
++      "NAME-BIND"
++     ],
++     "evidence": [
++      "INFERRED: speaker key KOHARU is bound to the actor name 小春 by a structure/join/order-exact interaction of this quest, and only one interaction of seq 2 has that actor name"
++     ],
++     "sapphire": [],
++     "keyOurs": [
++      "KOHARU"
++     ],
++     "verdict": "pinned"
++    },
++    {
++     "seq": 2,
++     "actorId": 1008632,
++     "actorName": "人族車夫",
++     "trigger": "talk",
++     "headScene": 15,
++     "listenerRow": 13,
++     "rules": [
++      "NAME-BIND"
++     ],
++     "evidence": [
++      "INFERRED: speaker key GYOSHA is bound to the actor name 人族車夫 by a structure/join/order-exact interaction of this quest, and only one interaction of seq 2 has that actor name"
++     ],
++     "sapphire": [],
++     "keyOurs": [
++      "GYOSHA"
++     ],
++     "verdict": "pinned"
++    },
++    {
++     "seq": 2,
++     "actorId": 2003570,
++     "actorName": null,
++     "trigger": "interact-eobj",
++     "headScene": 16,
++     "listenerRow": 14,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 2,
++     "verdict": "open"
++    },
++    {
++     "seq": 3,
++     "actorId": 1008640,
++     "actorName": "人族車夫",
++     "trigger": "talk",
++     "headScene": 17,
++     "listenerRow": 15,
++     "rules": [
++      "NAME-BIND"
++     ],
++     "evidence": [
++      "INFERRED: speaker key GYOSHA is bound to the actor name 人族車夫 by a structure/join/order-exact interaction of this quest, and only one interaction of seq 3 has that actor name"
++     ],
++     "sapphire": [],
++     "keyOurs": [
++      "GYOSHA"
++     ],
++     "verdict": "pinned"
++    },
++    {
++     "seq": 3,
++     "actorId": 1008641,
++     "actorName": null,
++     "trigger": "talk",
++     "headScene": 18,
++     "listenerRow": 16,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "verdict": "open"
++    },
++    {
++     "seq": 255,
++     "actorId": 1008649,
++     "actorName": null,
++     "trigger": "talk",
++     "headScene": 27,
++     "listenerRow": 25,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [
++      "GYOSHA"
++     ],
++     "verdict": "open"
++    }
++   ],
++   "status": "open",
++   "liveMeasurement": [
++    "quest 66888 (前往烏爾達哈) step seq 1: interact with 2003570 once each (1 rows, head scenes [8]) and record the scene id the server must play (EventPlay / scene id) with the visible text/speaker; one natural pass at this step settles every row of the seq.",
++    "quest 66888 (前往烏爾達哈) step seq 2: interact with 2003570/指定地點 once each (2 rows, head scenes [10, 16]) and record the scene id the server must play (EventPlay / scene id) with the visible text/speaker; one natural pass at this step settles every row of the seq.",
++    "quest 66888 (前往烏爾達哈) step seq 3: interact with 1008641 once each (1 rows, head scenes [18]) and record the scene id the server must play (EventPlay / scene id) with the visible text/speaker; one natural pass at this step settles every row of the seq.",
++    "quest 66888 (前往烏爾達哈) step seq report: interact with 1008649 once each (1 rows, head scenes [27]) and record the scene id the server must play (EventPlay / scene id) with the visible text/speaker; one natural pass at this step settles every row of the seq."
++   ]
++  },
++  {
++   "questId": 67115,
++   "name": "復甦的上古武器（吉光）",
++   "level": 50,
++   "sapphireFile": null,
++   "keyInconsistentActors": [],
++   "rows": [
++    {
++     "seq": 1,
++     "actorId": 2003951,
++     "actorName": "寶箱",
++     "trigger": "interact-eobj",
++     "headScene": 3,
++     "listenerRow": 0,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [],
++     "acceptBranches": 0,
++     "verdict": "open"
++    }
++   ],
++   "status": "open",
++   "liveMeasurement": [
++    "quest 67115 (復甦的上古武器（吉光）) step seq 1: interact with 寶箱 once each (1 rows, head scenes [3]) and record the scene id the server must play (EventPlay / scene id) with the visible text/speaker; one natural pass at this step settles every row of the seq."
++   ]
++  },
++  {
++   "questId": 69408,
++   "name": "士氣如火",
++   "level": 49,
++   "sapphireFile": null,
++   "keyInconsistentActors": [
++    1006650,
++    1006678
++   ],
++   "rows": [
++    {
++     "seq": 1,
++     "actorId": 1006647,
++     "actorName": "勞班",
++     "trigger": "talk",
++     "headScene": 2,
++     "listenerRow": 0,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [
++      "RAUBAHN"
++     ],
++     "verdict": "open"
++    },
++    {
++     "seq": 1,
++     "actorId": 1006723,
++     "actorName": null,
++     "trigger": "talk",
++     "headScene": 8,
++     "listenerRow": 2,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [
++      "CRACKEDFIST"
++     ],
++     "verdict": "open"
++    },
++    {
++     "seq": 1,
++     "actorId": 1006722,
++     "actorName": null,
++     "trigger": "talk",
++     "headScene": 9,
++     "listenerRow": 3,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [
++      "ENPC"
++     ],
++     "verdict": "open"
++    },
++    {
++     "seq": 1,
++     "actorId": 1006721,
++     "actorName": null,
++     "trigger": "talk",
++     "headScene": 10,
++     "listenerRow": 4,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [
++      "ENPC"
++     ],
++     "verdict": "open"
++    },
++    {
++     "seq": 1,
++     "actorId": 1006678,
++     "actorName": null,
++     "trigger": "talk",
++     "headScene": 11,
++     "listenerRow": 5,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [
++      "ENPC"
++     ],
++     "verdict": "open"
++    },
++    {
++     "seq": 1,
++     "actorId": 1006638,
++     "actorName": "克拉克德・菲斯特",
++     "trigger": "talk",
++     "headScene": 12,
++     "listenerRow": 6,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [
++      "ENPC"
++     ],
++     "verdict": "open"
++    },
++    {
++     "seq": 2,
++     "actorId": 1006648,
++     "actorName": "不滅隊一等鬥兵",
++     "trigger": "talk",
++     "headScene": 13,
++     "listenerRow": 7,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [
++      "ENPC"
++     ],
++     "verdict": "open"
++    },
++    {
++     "seq": 2,
++     "actorId": 1006648,
++     "actorName": "不滅隊一等鬥兵",
++     "trigger": "talk",
++     "headScene": 14,
++     "listenerRow": 8,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [
++      "ENPC"
++     ],
++     "verdict": "open"
++    },
++    {
++     "seq": 2,
++     "actorId": 1006649,
++     "actorName": "不滅隊上等鬥兵",
++     "trigger": "talk",
++     "headScene": 15,
++     "listenerRow": 9,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [
++      "ENPC"
++     ],
++     "verdict": "open"
++    },
++    {
++     "seq": 2,
++     "actorId": 1006649,
++     "actorName": "不滅隊上等鬥兵",
++     "trigger": "talk",
++     "headScene": 16,
++     "listenerRow": 10,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [
++      "ENPC"
++     ],
++     "verdict": "open"
++    },
++    {
++     "seq": 2,
++     "actorId": 1006650,
++     "actorName": "不滅隊二等鬥兵",
++     "trigger": "talk",
++     "headScene": 17,
++     "listenerRow": 11,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [
++      "ENPC"
++     ],
++     "verdict": "open"
++    },
++    {
++     "seq": 2,
++     "actorId": 1006650,
++     "actorName": "不滅隊二等鬥兵",
++     "trigger": "talk",
++     "headScene": 18,
++     "listenerRow": 12,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [
++      "RAUBAHN"
++     ],
++     "verdict": "open"
++    },
++    {
++     "seq": 2,
++     "actorId": 1006678,
++     "actorName": null,
++     "trigger": "talk",
++     "headScene": 24,
++     "listenerRow": 18,
++     "rules": [],
++     "evidence": [],
++     "sapphire": [],
++     "keyOurs": [
++      "EDELSTEIN"
++     ],
++     "verdict": "open"
++    }
++   ],
++   "status": "open",
++   "liveMeasurement": [
++    "quest 69408 (士氣如火) step seq 1: interact with 1006678/1006721/1006722/1006723/克拉克德・菲斯特/勞班 once each (6 rows, head scenes [2, 8, 9, 10, 11, 12]) and record the scene id the server must play (EventPlay / scene id) with the visible text/speaker; one natural pass at this step settles every row of the seq.",
++    "quest 69408 (士氣如火) step seq 2: interact with 1006678/不滅隊一等鬥兵/不滅隊上等鬥兵/不滅隊二等鬥兵 once each (7 rows, head scenes [13, 14, 15, 16, 17, 18, 24]) and record the scene id the server must play (EventPlay / scene id) with the visible text/speaker; one natural pass at this step settles every row of the seq."
++   ]
++  }
++ ]
++}
+diff --git a/data/original-client/quests/e27-gap-order-1/test_check_gap_order_1.py b/data/original-client/quests/e27-gap-order-1/test_check_gap_order_1.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..24770bdaaf150d4a89f68dfcb3ea163741da3c2e
+--- /dev/null
++++ b/data/original-client/quests/e27-gap-order-1/test_check_gap_order_1.py
+@@ -0,0 +1,43 @@
++"""Plain unittest for check_gap_order_1.py.  Usage: python test_check_gap_order_1.py   (E27_ROOT=<repo root> to override)"""
++import os, sys, unittest
++from pathlib import Path
++HERE = Path(__file__).resolve().parent
++sys.path.insert(0, str(HERE))
++import check_gap_order_1 as C
++
++ROOT = Path(os.environ.get("E27_ROOT", HERE.parents[3]))
++
++
++class T(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.cx = C.Ctx(ROOT)
++
++    def test_register_is_fresh(self):
++        errs, _ = C.check(self.cx, use_sheets=False)
++        self.assertEqual(errs, [])
++
++    def test_66236_pinned(self):
++        a = C.analyse(self.cx, 66236)
++        self.assertEqual([(r["seq"], r["headScene"], r["verdict"]) for r in a["rows"]], [(1, 3, "pinned"), (2, 4, "pinned"), (2, 5, "pinned")])
++
++    def test_65965_pinned(self):
++        a = C.analyse(self.cx, 65965)
++        self.assertEqual([(r["headScene"], r["verdict"]) for r in a["rows"]], [(6, "pinned")])
++
++    def test_key_violation_is_flagged(self):
++        self.assertIn(1006554, C.analyse(self.cx, 66540)["keyInconsistentActors"])
++
++    def test_corrections_need_reference(self):
++        for qid in C.ANALYSED:
++            for r in C.analyse(self.cx, qid)["rows"]:
++                if r["verdict"] == "corrected":
++                    self.assertTrue(r["sapphire"] and r["headScene"] not in r["sapphire"])
++
++    def test_definitions_disabled(self):
++        for p in HERE.glob("[0-9]*.json"):
++            self.assertIs(C.jload(p)["enabled"], False)
++
++
++if __name__ == "__main__":
++    unittest.main()

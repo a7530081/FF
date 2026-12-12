@@ -132,8 +132,8 @@ def main():
                         err(q, "%s Level row type is not 9 (BNpc)" % e["define"])
             for k in st.get("kills", []):
                 if k.get("bnpcNameId") and "e27 gap-data-3" in (k.get("nameEvidence") or ""):
-                    if nm(bname, k["bnpcNameId"]) != k.get("bnpcName"):
-                        err(q, "kill name %r != sheet %r" % (k.get("bnpcName"), nm(bname, k["bnpcNameId"])))
+                    if not (nm(bname, k["bnpcNameId"]) == k.get("bnpcName") == k.get("name")):
+                        err(q, "kill name or alias mismatch: bnpcName %r / name %r vs sheet %r" % (k.get("bnpcName"), k.get("name"), nm(bname, k["bnpcNameId"])))
                     for lr in k.get("layoutLevelRows", []):
                         chk_level(q, lr, k["bnpcBaseId"], None, None, "kill %d" % k["bnpcBaseId"])
                 if not k.get("bnpcNameId") and "e27 gap-data-3" in (k.get("nameEvidence") or "") and not k.get("nameEvidence", "").startswith("OPEN"):

@@ -161,3 +161,15 @@ Not run: the game, any server or listener, work/e14/run-suites.sh, repo test sui
 | 219 | 65962 | 廢棄月臺的偶遇 | T_VER250_01_22 | 65961 | N | OPEN | msq2x-255 | OPEN |
 | 220 | 65963 | 漫長的慶功會 | T_VER250_01_23 | 65962 | N | 等實機 | msq2x-255 | REGISTERED (255 over 24-25) |
 | 221 | 65964 | 希望的燈火 | T_VER250_01_24 | 65963 | Y | 等實機 | msq2x-255 | installed |
+
+## 2026-12-12 FINAL pass (HEAD f61df076)
+- **REVIEW nit 1 fixed.** The checker no longer needs the untracked `state/test-work/story-schemas/04c6….Quest.yml`. When that file is absent, it uses the tracked, byte-identical `work/lane-leves/schemas/Quest.yml`, and both are pinned to SHA-256 014d8b64…d6ce. A test was added.
+- **REVIEW nit 2 fixed.** Added `--exd` (or env `E27AP_EXD`).
+- **Regenerated at HEAD f61df076.** Rebuilt in a clean `git archive` copy with no `state/`:
+  - counts 37 / 4 / 39;
+  - `stations.json` and `register.json` byte-identical to the shipped files;
+  - `check` 0 errors, with and without `--lanes`, and with `--merged`;
+  - unittest 22/22 (2 skipped without lanes).
+- **Merge step and line endings.** The 65963 drop no longer fails the shipped table, because the superseded listing is ignored in `otherLanes`. The schema hash is taken after CRLF→LF.
+- **Tests.** Now 23. Results: check 0 errors and unittest OK, both before and after the drop, merged and unmerged, and on a CRLF clean clone.
+- **Final patch.** `FINAL/0001-e27-c5-arr-post.patch`.

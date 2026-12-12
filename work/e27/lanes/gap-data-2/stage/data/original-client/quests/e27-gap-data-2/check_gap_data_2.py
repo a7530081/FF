@@ -282,8 +282,9 @@ def main():
     ap.add_argument('--repo-root', default='D:/Download/remake')
     ap.add_argument('--merged', action='store_true')
     ap.add_argument('--aku', action='store_true', help='also scan the AkuTrack catalogue (104 MB gz) for the 65959 observation')
+    ap.add_argument('--exd', default=str(INSTALL_EXD), help='named_tables/exd folder of the installed TC client (read-only)')
     a = ap.parse_args()
-    errors, notes = check(a.defs, a.repo_root, merged=a.merged, aku=a.aku)
+    errors, notes = check(a.defs, a.repo_root, merged=a.merged, aku=a.aku, sheets=Sheets(a.repo_root, a.exd))
     for n in notes:
         print('note:', n)
     for e in errors:

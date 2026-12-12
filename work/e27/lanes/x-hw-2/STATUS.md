@@ -1,3 +1,5 @@
+> NOTE 2026-12-12: superseded in part by FINAL/READY.md. The slice is now stations 36-70 (67150 stays with x-hw-1, 67181 added); the install path is read from env E27_EXD. Counts below describe the pre-FINAL patch.
+
 # E27 lane x-hw-2: 蒼天 Heavensward main story (3.0-3.56), slice 2 of 4, stations 35-69
 
 Engineering data only. Nothing here was played in the original client. No server, listener or game was started, no state/ or game folder was touched, and git was used read-only (`git apply --check` only). Labels: MEASURED (file:line, sheet row, command output), INFERRED, OPEN.

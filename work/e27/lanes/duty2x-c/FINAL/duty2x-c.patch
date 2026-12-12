@@ -1,0 +1,5325 @@
+diff --git a/data/original-client/duties/e27-2x-c/build_e27_2x_c.py b/data/original-client/duties/e27-2x-c/build_e27_2x_c.py
+new file mode 100644
+index 0000000..b1410bf
+--- /dev/null
++++ b/data/original-client/duties/e27-2x-c/build_e27_2x_c.py
+@@ -0,0 +1,237 @@
++"""Generator for data/original-client/duties/e27-2x-c (lane duty2x-c).
++Reads only local data (catalog in the evidence pack, TC sheets via tools/job_audit/local_excel.py, quest projections).
++Usage: python build_e27_2x_c.py <repo_root> <out_dir>
++"""
++import gzip, json, os, sys, glob, collections
++from pathlib import Path
++
++REPO = Path(sys.argv[1]); OUT = Path(sys.argv[2])
++sys.path.insert(0, str(REPO / "tools" / "job_audit"))
++from local_excel import read_sheet  # noqa: E402
++
++TABLES = Path(os.environ.get("TC_EXD") or "D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd")
++EV = REPO / "work/world-evidence-pack/FFXIV_TW_7_3_World_Evidence/tables/"
++TRIALS = [63, 64, 65, 67, 68, 73, 74, 75, 76, 78, 80, 81, 82, 85]
++RAIDS = list(range(92, 112))
++OTHER_LANES = [6, 8, 11, 15, 16, 27, 32, 57, 58, 59, 60, 61, 72, 77, 79, 84, 830]
++EXISTING = [1, 2, 3, 4, 6, 8, 11, 15, 16, 27, 32, 56, 57, 58, 59, 60, 61, 66, 72, 77, 79, 84, 830]
++HELPER_MC = 480
++
++
++def rows(name):
++    for line in gzip.open(EV / (name + ".jsonl.gz"), "rt", encoding="utf8"):
++        yield json.loads(line)
++
++
++cat = {r["duty_id"]: r for r in rows("tw_duty_catalog")}
++cfc = read_sheet(TABLES, "ContentFinderCondition", row_ids=set(TRIALS + RAIDS))
++mem = read_sheet(TABLES, "ContentMemberType")
++names = read_sheet(TABLES, "BNpcName", source_columns={0})
++bases = read_sheet(TABLES, "BNpcBase")
++models = read_sheet(TABLES, "ModelChara")
++text_rows = collections.defaultdict(list)
++for rid, v in names.rows.items():
++    text_rows[v["Column0"]].append(rid)
++
++tset = {cat[d]["territory_type_id"] for d in TRIALS + RAIDS}
++aggro = collections.defaultdict(list)
++for r in rows("boss_aggro_distances"):
++    if r["territory_id"] in tset:
++        aggro[r["territory_id"]].append(r)
++bossmod = collections.defaultdict(list)
++seen = set()
++for r in rows("bossmod_all_modules"):
++    if r["group_type_normalized"] == "CFC" and r["group_id"] in set(TRIALS + RAIDS):
++        k = (r["group_id"], r["module_class"], r["name_id"])
++        if k not in seen:
++            seen.add(k); bossmod[r["group_id"]].append(r)
++lode = collections.defaultdict(list)
++for r in rows("stats_lodestone_duty_boss_references_global"):
++    for c in json.loads(r["content_finder_condition_ids"] or "[]"):
++        if int(c) in set(TRIALS + RAIDS):
++            lode[int(c)].append((int(r["boss_section_index"]), r["boss_name_en"]))
++sap = collections.defaultdict(collections.Counter)
++for r in rows("sapphire_legacy_layouts"):
++    ids = set(r.get("tw_territory_candidate_ids") or [])
++    if r["territory_id"]: ids.add(r["territory_id"])
++    for t in ids & tset:
++        sap[t][(r["bnpc_name_id"], r["bnpc_base_id"])] += 1
++
++# quests
++quests = {}
++for pat in ("data/story/quests/quests/*.json", "data/story/msq/quests/*.json"):
++    for f in sorted(glob.glob(str(REPO / pat))):
++        d = json.load(open(f, encoding="utf8"))
++        quests[d["id"]] = (d, Path(f).relative_to(REPO).as_posix())
++links = collections.defaultdict(list)
++for qid, (d, path) in sorted(quests.items()):
++    ics = (d.get("content") or {}).get("instanceContent") or []
++    unlock = (d.get("rewards") or {}).get("instanceContentUnlock")
++    for ic in ics:
++        cid = ic.get("cfcId")
++        if cid in set(TRIALS + RAIDS):
++            terr = cat[cid]["territory_type_id"]
++            todo = []
++            for t in (d.get("objectives") or {}).get("todos", []):
++                if any(x.get("role") == "content-result" and x.get("id") == 5010000 for x in t.get("targets", [])) \
++                        and any(l.get("territoryId") == terr for l in t.get("levelDetails", [])):
++                    todo.append({"todoIndex": t["index"], "completesSeq": t["completesSeq"], "text": t["text"],
++                                 "resultListener": 5010000})
++            rq = d.get("requirements") or {}
++            links[cid].append({
++                "quest": qid, "tcName": d["name"], "instruction": ic["instruction"], "source": path,
++                "classJobLevel": rq.get("classJobLevel"),
++                "previousQuests": [{"id": p["id"], "name": p["name"]} for p in rq.get("previousQuests", [])],
++                "previousQuestJoin": rq.get("previousQuestJoinMeaning"),
++                "contentResultTodosInDutyTerritory": todo, "bossBNpcBaseField": ic.get("bossBNpcBase"),
++            })
++    if unlock and unlock.get("cfcId") in set(TRIALS + RAIDS):
++        cid = unlock["cfcId"]
++        rq = d.get("requirements") or {}
++        links[cid].append({"quest": qid, "tcName": d["name"], "instruction": "rewards.instanceContentUnlock",
++                           "source": path, "classJobLevel": rq.get("classJobLevel"),
++                           "previousQuests": [{"id": p["id"], "name": p["name"]} for p in rq.get("previousQuests", [])],
++                           "previousQuestJoin": rq.get("previousQuestJoinMeaning"),
++                           "contentResultTodosInDutyTerritory": [], "bossBNpcBaseField": None})
++
++
++def model_path(mid):
++    m = models.rows.get(mid)
++    if not m: return None
++    mc, bd = f"m{m['Column3']:04}", f"b{m['Column6']:04}"
++    return f"chara/monster/{mc}/obj/body/{bd}/model/{mc}{bd}.mdl"
++
++
++def base_entry(bid, placements=None):
++    b = bases.rows.get(bid)
++    e = {"bnpcBase": bid}
++    if b is None:
++        e["missing"] = True; return e
++    e.update({"modelChara": b["Column3"], "rank": b["Column10"], "modelPath": model_path(b["Column3"]),
++              "helper": b["Column3"] == HELPER_MC})
++    if placements is not None: e["legacyPlacementCount"] = placements
++    return e
++
++
++def duty_block(d):
++    c = cat[d]; s = cfc.rows[d]; m = mem.rows[c["content_member_type_id"]]
++    return {
++        "cfc": d, "tcName": s["Column0"], "nameSource": "ContentFinderCondition sheet Column0 (TC)",
++        "dutyClass": {4: "trial", 5: "raid"}[c["content_type_id"]],
++        "territoryType": s["Column53"], "instanceContentRow": s["Column54"],
++        "contentMemberTypeId": s["Column61"],
++        "totalPlayers": m["Column3"], "membersPerParty": m["Column4"], "parties": m["Column5"],
++        "rolesPerPartySheet": {"col8": m["Column8"], "col9": m["Column9"], "col10": m["Column10"], "col11": m["Column11"]},
++        "rolesNote": "ContentMemberType columns 8-11; order tank/healer/melee/ranged INFERRED",
++        "levelRequired": s["Column66"], "levelSync": c["level_sync_client"],
++        "itemLevelRequired": s["Column55"], "itemLevelSync": c["item_level_sync_client"],
++        "timeLimitMin": c["time_limit_minutes_client"],
++        "sheetUnlockQuestColumn": c["unlock_quest_id_client_raw"],
++        "category": c["category"], "difficulty": c["difficulty"],
++        "partyNote": "original party size; the shortfall is filled by recruited AI companions (project rule), recruited on entry and released on leave",
++        "tier": "MEASURED (CFC/ContentMemberType sheet rows); level sync and time limit from the catalog dataset tw_duty_catalog (copy of InstanceContent/CFC values)",
++    }
++
++
++def entry_block(d):
++    ls = links.get(d, [])
++    grants = [l for l in ls if l["instruction"] == "rewards.instanceContentUnlock"]
++    qic = [l for l in ls if l["instruction"] == "Quest.InstanceContent"]
++    obj = [l for l in ls if l["contentResultTodosInDutyTerritory"]]
++    return {
++        "questLinks": ls,
++        "unlockByQuestReward": [{"quest": g["quest"], "tcName": g["tcName"]} for g in grants],
++        "unlockQuestFieldOnlySheet": "CFC.UnlockQuest is empty/0 for every row of this lane",
++        "entryUnlock": ("quest-reward" if grants else ("quest-objective (INSTANCEDUNGEON# with a content-result todo; the unlock itself is the quest accept, INFERRED)" if obj else ("quest-listed (Quest.InstanceContent, meaning INFERRED)" if qic else ("quest-reference-only (INSTANCEDUNGEON# without a result todo)" if ls else "OPEN")))),
++        "dawnContentRow": None,
++        "path": "Duty Finder / quest entry only (no DawnContent row for these CFC ids is recorded in this lane: OPEN to re-check); AI party recruited on entry",
++        "tier": "MEASURED (local quest projection) for links; unlock semantics INFERRED",
++    }
++
++
++def name_verdict(nid):
++    return {"bnpcName": nid, "tcName": names.rows[nid]["Column0"], "sameTextRows": [r for r in text_rows[names.rows[nid]["Column0"]] if r != nid]}
++
++
++def trial(d):
++    c = cat[d]; t = c["territory_type_id"]
++    cand = collections.OrderedDict()
++    for a in aggro[t]:
++        cand.setdefault(a["bnpc_name_id"], set()).add("boss_aggro_distances")
++    for b in bossmod[d]:
++        if b["name_id"]: cand.setdefault(b["name_id"], set()).add("bossmod:" + b["module_class"])
++    for (nid, bid), n in sap[t].items():
++        if nid in cand: cand[nid].add("sapphire_legacy_layouts")
++    out = []
++    for nid, src in cand.items():
++        if nid not in names.rows: continue
++        nm = name_verdict(nid)
++        bl = sorted([(bid, n) for (nn, bid), n in sap[t].items() if nn == nid and bid is not None])
++        bs = [base_entry(b, n) for b, n in bl]
++        non_helper = [b for b in bs if not b.get("helper") and not b.get("missing")]
++        r2 = [b for b in non_helper if b.get("rank") == 2]
++        if len(r2) == 1: verdict = "candidate"
++        elif len(r2) > 1: verdict = "ambiguous"
++        else: verdict = "open"
++        out.append({**nm, "sources": sorted(src), "bases": bs,
++                    "baseVerdict": verdict, "baseCandidate": (r2[0]["bnpcBase"] if len(r2) == 1 else None),
++                    "placement": "legacy Sapphire layout counts only; 0 native BattleNPC placements known for this lane (OPEN)"})
++    lo = sorted(lode.get(d, []))
++    single = len(out) == 1
++    corroborated = single and len(out[0]["sources"]) >= 2 and len(lo) == 1
++    return {
++        "schemaVersion": 1, "lane": "e27/duty2x-c",
++        "status": "candidate-data; default-off (registered=false); engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
++        "registered": False, "enabled": False,
++        "duty": duty_block(d), "entry": entry_block(d),
++        "bosses": {
++            "candidates": out,
++            "lodestoneBossListEn": [{"section": i, "name": n} for i, n in lo],
++            "finalBoss": (out[0]["bnpcName"] if corroborated else None),
++            "finalBossVerdict": ("name-candidate-corroborated (>=2 local reference sources agree on the BNpcName row; role final INFERRED)" if corroborated else "OPEN"),
++            "nameOnlyCandidates": ([] if corroborated else [o["bnpcName"] for o in out]),
++            "helperRule": "bases whose ModelChara is 480 are helper actors and must not receive death credit",
++        },
++        "clear": {
++            "trigger": "OPEN", "finalDeathBinding": None,
++            "questAdvance": [{"quest": l["quest"], "completesSeq": t["completesSeq"], "text": t["text"]} for l in links.get(d, []) for t in l["contentResultTodosInDutyTerritory"]],
++            "questAdvanceTier": "MEASURED in quest projection (content-result todo listener 5010000 in the duty territory)",
++            "winBgmRow": None, "chest": "OPEN", "exit": "OPEN", "clearImage": "OPEN",
++        },
++        "open": ["death -> duty clear trigger", "native placement/BNpcBase of the final actor", "arrival PopRange", "chest/clear image/exit/return reward", "whether Duty Finder lists the duty on the TC client", "ilvl gate behaviour (sheet value only)"],
++    }
++
++
++def raid(d):
++    c = cat[d]; t = c["territory_type_id"]
++    bm = []
++    for b in bossmod[d]:
++        if b["name_id"] and b["name_id"] in names.rows:
++            bm.append({"module": b["module_class"], **name_verdict(b["name_id"]), "source": "bossmod NameID (reference, not native)"})
++    ag = [{**name_verdict(a["bnpc_name_id"]), "source": "boss_aggro_distances", "nameEnSource": a["name_en_source"]} for a in aggro[t] if a["bnpc_name_id"] in names.rows]
++    lo = sorted(lode.get(d, []))
++    return {
++        "duty": duty_block(d), "entry": entry_block(d),
++        "bossNameCandidates": {"bossmod": bm, "aggro": ag, "lodestoneBossListEn": [{"section": i, "name": n} for i, n in lo]},
++        "finalBoss": None,
++        "finalBossVerdict": "OPEN (multi-boss raid; per-turn final actor and clear trigger unknown)",
++        "clear": {"trigger": "OPEN", "finalDeathBinding": None,
++                  "questAdvance": [{"quest": l["quest"], "completesSeq": t2["completesSeq"], "text": t2["text"]} for l in links.get(d, []) for t2 in l["contentResultTodosInDutyTerritory"]]},
++    }
++
++
++OUT.mkdir(parents=True, exist_ok=True)
++files = []
++for d in TRIALS:
++    p = OUT / f"cfc-{d}.json"
++    p.write_text(json.dumps(trial(d), ensure_ascii=False, indent=1) + "\n", "utf8"); files.append(p.name)
++raids = {"schemaVersion": 1, "lane": "e27/duty2x-c", "registered": False, "enabled": False,
++         "status": "candidate-data; default-off; raid entry tiers only (registration facts); no boss is bound",
++         "entries": [raid(d) for d in RAIDS]}
++(OUT / "raid-entries.json").write_text(json.dumps(raids, ensure_ascii=False, indent=1) + "\n", "utf8"); files.append("raid-entries.json")
++reg = {"schemaVersion": 1, "lane": "e27/duty2x-c", "registered": False, "enabled": False,
++       "note": "inert data; nothing reads this folder; set nothing until the integrator wires a loader",
++       "trialCfc": TRIALS, "raidCfc": RAIDS, "files": files,
++       "excludedAlreadyDefined": {"otherLanes": OTHER_LANES, "existingCfcFiles": EXISTING}}
++(OUT / "register.json").write_text(json.dumps(reg, ensure_ascii=False, indent=1) + "\n", "utf8")
++print("ok", files)
+diff --git a/data/original-client/duties/e27-2x-c/cfc-63.json b/data/original-client/duties/e27-2x-c/cfc-63.json
+new file mode 100644
+index 0000000..934d08a
+--- /dev/null
++++ b/data/original-client/duties/e27-2x-c/cfc-63.json
+@@ -0,0 +1,208 @@
++{
++ "schemaVersion": 1,
++ "lane": "e27/duty2x-c",
++ "status": "candidate-data; default-off (registered=false); engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
++ "registered": false,
++ "enabled": false,
++ "duty": {
++  "cfc": 63,
++  "tcName": "極 伊弗利特殲滅戰",
++  "nameSource": "ContentFinderCondition sheet Column0 (TC)",
++  "dutyClass": "trial",
++  "territoryType": 295,
++  "instanceContentRow": 20008,
++  "contentMemberTypeId": 3,
++  "totalPlayers": 8,
++  "membersPerParty": 8,
++  "parties": 1,
++  "rolesPerPartySheet": {
++   "col8": 2,
++   "col9": 2,
++   "col10": 2,
++   "col11": 2
++  },
++  "rolesNote": "ContentMemberType columns 8-11; order tank/healer/melee/ranged INFERRED",
++  "levelRequired": 50,
++  "levelSync": 50,
++  "itemLevelRequired": 70,
++  "itemLevelSync": 0,
++  "timeLimitMin": 60,
++  "sheetUnlockQuestColumn": 0,
++  "category": "trial_extreme",
++  "difficulty": "extreme",
++  "partyNote": "original party size; the shortfall is filled by recruited AI companions (project rule), recruited on entry and released on leave",
++  "tier": "MEASURED (CFC/ContentMemberType sheet rows); level sync and time limit from the catalog dataset tw_duty_catalog (copy of InstanceContent/CFC values)"
++ },
++ "entry": {
++  "questLinks": [
++   {
++    "quest": 66733,
++    "tcName": "登峰造極的火神伊弗利特",
++    "instruction": "INSTANCEDUNGEON0",
++    "source": "data/story/quests/quests/66733.json",
++    "classJobLevel": 50,
++    "previousQuests": [
++     {
++      "id": 66732,
++      "name": "登峰造極的土神泰坦"
++     }
++    ],
++    "previousQuestJoin": "all",
++    "contentResultTodosInDutyTerritory": [
++     {
++      "todoIndex": 2,
++      "completesSeq": 3,
++      "text": "完成極 伊弗利特殲滅戰",
++      "resultListener": 5010000
++     }
++    ],
++    "bossBNpcBaseField": 0
++   },
++   {
++    "quest": 66845,
++    "tcName": "登峰造極的蠻神",
++    "instruction": "INSTANCEDUNGEON2",
++    "source": "data/story/quests/quests/66845.json",
++    "classJobLevel": 50,
++    "previousQuests": [
++     {
++      "id": 66734,
++      "name": "對抗蠻神之力"
++     }
++    ],
++    "previousQuestJoin": "all",
++    "contentResultTodosInDutyTerritory": [
++     {
++      "todoIndex": 2,
++      "completesSeq": 1,
++      "text": "完成極 伊弗利特殲滅戰 獲取〔…〕",
++      "resultListener": 5010000
++     }
++    ],
++    "bossBNpcBaseField": 0
++   },
++   {
++    "quest": 67206,
++    "tcName": "鍋嫌壺黑",
++    "instruction": "INSTANCEDUNGEON0",
++    "source": "data/story/quests/quests/67206.json",
++    "classJobLevel": 50,
++    "previousQuests": [
++     {
++      "id": 66097,
++      "name": "黃道無雙"
++     },
++     {
++      "id": 67823,
++      "name": "黃道無雙"
++     }
++    ],
++    "previousQuestJoin": "any",
++    "contentResultTodosInDutyTerritory": [
++     {
++      "todoIndex": 3,
++      "completesSeq": 4,
++      "text": "完成極伊弗利特殲滅戰 獲取〔…〕",
++      "resultListener": 5010000
++     }
++    ],
++    "bossBNpcBaseField": 0
++   }
++  ],
++  "unlockByQuestReward": [],
++  "unlockQuestFieldOnlySheet": "CFC.UnlockQuest is empty/0 for every row of this lane",
++  "entryUnlock": "quest-objective (INSTANCEDUNGEON# with a content-result todo; the unlock itself is the quest accept, INFERRED)",
++  "dawnContentRow": null,
++  "path": "Duty Finder / quest entry only (no DawnContent row for these CFC ids is recorded in this lane: OPEN to re-check); AI party recruited on entry",
++  "tier": "MEASURED (local quest projection) for links; unlock semantics INFERRED"
++ },
++ "bosses": {
++  "candidates": [
++   {
++    "bnpcName": 1185,
++    "tcName": "伊弗利特",
++    "sameTextRows": [
++     9288
++    ],
++    "sources": [
++     "boss_aggro_distances",
++     "bossmod:Ex4Ifrit",
++     "sapphire_legacy_layouts"
++    ],
++    "bases": [
++     {
++      "bnpcBase": 211,
++      "modelChara": 304,
++      "rank": 2,
++      "modelPath": "chara/monster/m0096/obj/body/b0001/model/m0096b0001.mdl",
++      "helper": false,
++      "legacyPlacementCount": 9
++     },
++     {
++      "bnpcBase": 434,
++      "modelChara": 480,
++      "rank": 0,
++      "modelPath": "chara/monster/m0000/obj/body/b0000/model/m0000b0000.mdl",
++      "helper": true,
++      "legacyPlacementCount": 1
++     },
++     {
++      "bnpcBase": 2312,
++      "modelChara": 480,
++      "rank": 0,
++      "modelPath": "chara/monster/m0000/obj/body/b0000/model/m0000b0000.mdl",
++      "helper": true,
++      "legacyPlacementCount": 1
++     }
++    ],
++    "baseVerdict": "candidate",
++    "baseCandidate": 211,
++    "placement": "legacy Sapphire layout counts only; 0 native BattleNPC placements known for this lane (OPEN)"
++   }
++  ],
++  "lodestoneBossListEn": [
++   {
++    "section": 0,
++    "name": "Ifrit"
++   }
++  ],
++  "finalBoss": 1185,
++  "finalBossVerdict": "name-candidate-corroborated (>=2 local reference sources agree on the BNpcName row; role final INFERRED)",
++  "nameOnlyCandidates": [],
++  "helperRule": "bases whose ModelChara is 480 are helper actors and must not receive death credit"
++ },
++ "clear": {
++  "trigger": "OPEN",
++  "finalDeathBinding": null,
++  "questAdvance": [
++   {
++    "quest": 66733,
++    "completesSeq": 3,
++    "text": "完成極 伊弗利特殲滅戰"
++   },
++   {
++    "quest": 66845,
++    "completesSeq": 1,
++    "text": "完成極 伊弗利特殲滅戰 獲取〔…〕"
++   },
++   {
++    "quest": 67206,
++    "completesSeq": 4,
++    "text": "完成極伊弗利特殲滅戰 獲取〔…〕"
++   }
++  ],
++  "questAdvanceTier": "MEASURED in quest projection (content-result todo listener 5010000 in the duty territory)",
++  "winBgmRow": null,
++  "chest": "OPEN",
++  "exit": "OPEN",
++  "clearImage": "OPEN"
++ },
++ "open": [
++  "death -> duty clear trigger",
++  "native placement/BNpcBase of the final actor",
++  "arrival PopRange",
++  "chest/clear image/exit/return reward",
++  "whether Duty Finder lists the duty on the TC client",
++  "ilvl gate behaviour (sheet value only)"
++ ]
++}
+diff --git a/data/original-client/duties/e27-2x-c/cfc-64.json b/data/original-client/duties/e27-2x-c/cfc-64.json
+new file mode 100644
+index 0000000..53e25a6
+--- /dev/null
++++ b/data/original-client/duties/e27-2x-c/cfc-64.json
+@@ -0,0 +1,200 @@
++{
++ "schemaVersion": 1,
++ "lane": "e27/duty2x-c",
++ "status": "candidate-data; default-off (registered=false); engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
++ "registered": false,
++ "enabled": false,
++ "duty": {
++  "cfc": 64,
++  "tcName": "極 泰坦殲滅戰",
++  "nameSource": "ContentFinderCondition sheet Column0 (TC)",
++  "dutyClass": "trial",
++  "territoryType": 296,
++  "instanceContentRow": 20009,
++  "contentMemberTypeId": 3,
++  "totalPlayers": 8,
++  "membersPerParty": 8,
++  "parties": 1,
++  "rolesPerPartySheet": {
++   "col8": 2,
++   "col9": 2,
++   "col10": 2,
++   "col11": 2
++  },
++  "rolesNote": "ContentMemberType columns 8-11; order tank/healer/melee/ranged INFERRED",
++  "levelRequired": 50,
++  "levelSync": 50,
++  "itemLevelRequired": 67,
++  "itemLevelSync": 0,
++  "timeLimitMin": 60,
++  "sheetUnlockQuestColumn": 0,
++  "category": "trial_extreme",
++  "difficulty": "extreme",
++  "partyNote": "original party size; the shortfall is filled by recruited AI companions (project rule), recruited on entry and released on leave",
++  "tier": "MEASURED (CFC/ContentMemberType sheet rows); level sync and time limit from the catalog dataset tw_duty_catalog (copy of InstanceContent/CFC values)"
++ },
++ "entry": {
++  "questLinks": [
++   {
++    "quest": 66732,
++    "tcName": "登峰造極的土神泰坦",
++    "instruction": "INSTANCEDUNGEON0",
++    "source": "data/story/quests/quests/66732.json",
++    "classJobLevel": 50,
++    "previousQuests": [
++     {
++      "id": 66731,
++      "name": "登峰造極的風神迦樓羅"
++     }
++    ],
++    "previousQuestJoin": "all",
++    "contentResultTodosInDutyTerritory": [
++     {
++      "todoIndex": 2,
++      "completesSeq": 3,
++      "text": "完成極 泰坦殲滅戰",
++      "resultListener": 5010000
++     }
++    ],
++    "bossBNpcBaseField": 0
++   },
++   {
++    "quest": 66845,
++    "tcName": "登峰造極的蠻神",
++    "instruction": "INSTANCEDUNGEON1",
++    "source": "data/story/quests/quests/66845.json",
++    "classJobLevel": 50,
++    "previousQuests": [
++     {
++      "id": 66734,
++      "name": "對抗蠻神之力"
++     }
++    ],
++    "previousQuestJoin": "all",
++    "contentResultTodosInDutyTerritory": [
++     {
++      "todoIndex": 1,
++      "completesSeq": 1,
++      "text": "完成極 泰坦殲滅戰 獲取〔…〕",
++      "resultListener": 5010000
++     }
++    ],
++    "bossBNpcBaseField": 0
++   },
++   {
++    "quest": 67206,
++    "tcName": "鍋嫌壺黑",
++    "instruction": "INSTANCEDUNGEON2",
++    "source": "data/story/quests/quests/67206.json",
++    "classJobLevel": 50,
++    "previousQuests": [
++     {
++      "id": 66097,
++      "name": "黃道無雙"
++     },
++     {
++      "id": 67823,
++      "name": "黃道無雙"
++     }
++    ],
++    "previousQuestJoin": "any",
++    "contentResultTodosInDutyTerritory": [
++     {
++      "todoIndex": 5,
++      "completesSeq": 4,
++      "text": "完成極泰坦殲滅戰 獲取〔…〕",
++      "resultListener": 5010000
++     }
++    ],
++    "bossBNpcBaseField": 0
++   }
++  ],
++  "unlockByQuestReward": [],
++  "unlockQuestFieldOnlySheet": "CFC.UnlockQuest is empty/0 for every row of this lane",
++  "entryUnlock": "quest-objective (INSTANCEDUNGEON# with a content-result todo; the unlock itself is the quest accept, INFERRED)",
++  "dawnContentRow": null,
++  "path": "Duty Finder / quest entry only (no DawnContent row for these CFC ids is recorded in this lane: OPEN to re-check); AI party recruited on entry",
++  "tier": "MEASURED (local quest projection) for links; unlock semantics INFERRED"
++ },
++ "bosses": {
++  "candidates": [
++   {
++    "bnpcName": 1801,
++    "tcName": "泰坦",
++    "sameTextRows": [
++     8350
++    ],
++    "sources": [
++     "boss_aggro_distances",
++     "bossmod:Ex3Titan",
++     "sapphire_legacy_layouts"
++    ],
++    "bases": [
++     {
++      "bnpcBase": 248,
++      "modelChara": 306,
++      "rank": 2,
++      "modelPath": "chara/monster/m0098/obj/body/b0001/model/m0098b0001.mdl",
++      "helper": false,
++      "legacyPlacementCount": 1
++     },
++     {
++      "bnpcBase": 434,
++      "modelChara": 480,
++      "rank": 0,
++      "modelPath": "chara/monster/m0000/obj/body/b0000/model/m0000b0000.mdl",
++      "helper": true,
++      "legacyPlacementCount": 1
++     }
++    ],
++    "baseVerdict": "candidate",
++    "baseCandidate": 248,
++    "placement": "legacy Sapphire layout counts only; 0 native BattleNPC placements known for this lane (OPEN)"
++   }
++  ],
++  "lodestoneBossListEn": [
++   {
++    "section": 0,
++    "name": "Titan"
++   }
++  ],
++  "finalBoss": 1801,
++  "finalBossVerdict": "name-candidate-corroborated (>=2 local reference sources agree on the BNpcName row; role final INFERRED)",
++  "nameOnlyCandidates": [],
++  "helperRule": "bases whose ModelChara is 480 are helper actors and must not receive death credit"
++ },
++ "clear": {
++  "trigger": "OPEN",
++  "finalDeathBinding": null,
++  "questAdvance": [
++   {
++    "quest": 66732,
++    "completesSeq": 3,
++    "text": "完成極 泰坦殲滅戰"
++   },
++   {
++    "quest": 66845,
++    "completesSeq": 1,
++    "text": "完成極 泰坦殲滅戰 獲取〔…〕"
++   },
++   {
++    "quest": 67206,
++    "completesSeq": 4,
++    "text": "完成極泰坦殲滅戰 獲取〔…〕"
++   }
++  ],
++  "questAdvanceTier": "MEASURED in quest projection (content-result todo listener 5010000 in the duty territory)",
++  "winBgmRow": null,
++  "chest": "OPEN",
++  "exit": "OPEN",
++  "clearImage": "OPEN"
++ },
++ "open": [
++  "death -> duty clear trigger",
++  "native placement/BNpcBase of the final actor",
++  "arrival PopRange",
++  "chest/clear image/exit/return reward",
++  "whether Duty Finder lists the duty on the TC client",
++  "ilvl gate behaviour (sheet value only)"
++ ]
++}
+diff --git a/data/original-client/duties/e27-2x-c/cfc-65.json b/data/original-client/duties/e27-2x-c/cfc-65.json
+new file mode 100644
+index 0000000..09c0691
+--- /dev/null
++++ b/data/original-client/duties/e27-2x-c/cfc-65.json
+@@ -0,0 +1,217 @@
++{
++ "schemaVersion": 1,
++ "lane": "e27/duty2x-c",
++ "status": "candidate-data; default-off (registered=false); engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
++ "registered": false,
++ "enabled": false,
++ "duty": {
++  "cfc": 65,
++  "tcName": "極 迦樓羅殲滅戰",
++  "nameSource": "ContentFinderCondition sheet Column0 (TC)",
++  "dutyClass": "trial",
++  "territoryType": 297,
++  "instanceContentRow": 20010,
++  "contentMemberTypeId": 3,
++  "totalPlayers": 8,
++  "membersPerParty": 8,
++  "parties": 1,
++  "rolesPerPartySheet": {
++   "col8": 2,
++   "col9": 2,
++   "col10": 2,
++   "col11": 2
++  },
++  "rolesNote": "ContentMemberType columns 8-11; order tank/healer/melee/ranged INFERRED",
++  "levelRequired": 50,
++  "levelSync": 50,
++  "itemLevelRequired": 65,
++  "itemLevelSync": 0,
++  "timeLimitMin": 60,
++  "sheetUnlockQuestColumn": 0,
++  "category": "trial_extreme",
++  "difficulty": "extreme",
++  "partyNote": "original party size; the shortfall is filled by recruited AI companions (project rule), recruited on entry and released on leave",
++  "tier": "MEASURED (CFC/ContentMemberType sheet rows); level sync and time limit from the catalog dataset tw_duty_catalog (copy of InstanceContent/CFC values)"
++ },
++ "entry": {
++  "questLinks": [
++   {
++    "quest": 66731,
++    "tcName": "登峰造極的風神迦樓羅",
++    "instruction": "INSTANCEDUNGEON0",
++    "source": "data/story/quests/quests/66731.json",
++    "classJobLevel": 50,
++    "previousQuests": [
++     {
++      "id": 66730,
++      "name": "蠻神的極限力量"
++     }
++    ],
++    "previousQuestJoin": "all",
++    "contentResultTodosInDutyTerritory": [
++     {
++      "todoIndex": 1,
++      "completesSeq": 2,
++      "text": "完成極 迦樓羅殲滅戰",
++      "resultListener": 5010000
++     }
++    ],
++    "bossBNpcBaseField": 0
++   },
++   {
++    "quest": 66845,
++    "tcName": "登峰造極的蠻神",
++    "instruction": "INSTANCEDUNGEON0",
++    "source": "data/story/quests/quests/66845.json",
++    "classJobLevel": 50,
++    "previousQuests": [
++     {
++      "id": 66734,
++      "name": "對抗蠻神之力"
++     }
++    ],
++    "previousQuestJoin": "all",
++    "contentResultTodosInDutyTerritory": [
++     {
++      "todoIndex": 0,
++      "completesSeq": 1,
++      "text": "完成極 迦樓羅殲滅戰 獲取〔…〕",
++      "resultListener": 5010000
++     }
++    ],
++    "bossBNpcBaseField": 0
++   },
++   {
++    "quest": 67206,
++    "tcName": "鍋嫌壺黑",
++    "instruction": "INSTANCEDUNGEON1",
++    "source": "data/story/quests/quests/67206.json",
++    "classJobLevel": 50,
++    "previousQuests": [
++     {
++      "id": 66097,
++      "name": "黃道無雙"
++     },
++     {
++      "id": 67823,
++      "name": "黃道無雙"
++     }
++    ],
++    "previousQuestJoin": "any",
++    "contentResultTodosInDutyTerritory": [
++     {
++      "todoIndex": 4,
++      "completesSeq": 4,
++      "text": "完成極迦樓羅殲滅戰 獲取〔…〕",
++      "resultListener": 5010000
++     }
++    ],
++    "bossBNpcBaseField": 0
++   }
++  ],
++  "unlockByQuestReward": [],
++  "unlockQuestFieldOnlySheet": "CFC.UnlockQuest is empty/0 for every row of this lane",
++  "entryUnlock": "quest-objective (INSTANCEDUNGEON# with a content-result todo; the unlock itself is the quest accept, INFERRED)",
++  "dawnContentRow": null,
++  "path": "Duty Finder / quest entry only (no DawnContent row for these CFC ids is recorded in this lane: OPEN to re-check); AI party recruited on entry",
++  "tier": "MEASURED (local quest projection) for links; unlock semantics INFERRED"
++ },
++ "bosses": {
++  "candidates": [
++   {
++    "bnpcName": 1644,
++    "tcName": "迦樓羅",
++    "sameTextRows": [
++     7893,
++     9287
++    ],
++    "sources": [
++     "boss_aggro_distances",
++     "bossmod:Ex2Garuda",
++     "sapphire_legacy_layouts"
++    ],
++    "bases": [
++     {
++      "bnpcBase": 245,
++      "modelChara": 303,
++      "rank": 2,
++      "modelPath": "chara/monster/m0095/obj/body/b0001/model/m0095b0001.mdl",
++      "helper": false,
++      "legacyPlacementCount": 1
++     },
++     {
++      "bnpcBase": 434,
++      "modelChara": 480,
++      "rank": 0,
++      "modelPath": "chara/monster/m0000/obj/body/b0000/model/m0000b0000.mdl",
++      "helper": true,
++      "legacyPlacementCount": 1
++     },
++     {
++      "bnpcBase": 1573,
++      "modelChara": 480,
++      "rank": 0,
++      "modelPath": "chara/monster/m0000/obj/body/b0000/model/m0000b0000.mdl",
++      "helper": true,
++      "legacyPlacementCount": 1
++     },
++     {
++      "bnpcBase": 1574,
++      "modelChara": 480,
++      "rank": 0,
++      "modelPath": "chara/monster/m0000/obj/body/b0000/model/m0000b0000.mdl",
++      "helper": true,
++      "legacyPlacementCount": 1
++     }
++    ],
++    "baseVerdict": "candidate",
++    "baseCandidate": 245,
++    "placement": "legacy Sapphire layout counts only; 0 native BattleNPC placements known for this lane (OPEN)"
++   }
++  ],
++  "lodestoneBossListEn": [
++   {
++    "section": 0,
++    "name": "Garuda"
++   }
++  ],
++  "finalBoss": 1644,
++  "finalBossVerdict": "name-candidate-corroborated (>=2 local reference sources agree on the BNpcName row; role final INFERRED)",
++  "nameOnlyCandidates": [],
++  "helperRule": "bases whose ModelChara is 480 are helper actors and must not receive death credit"
++ },
++ "clear": {
++  "trigger": "OPEN",
++  "finalDeathBinding": null,
++  "questAdvance": [
++   {
++    "quest": 66731,
++    "completesSeq": 2,
++    "text": "完成極 迦樓羅殲滅戰"
++   },
++   {
++    "quest": 66845,
++    "completesSeq": 1,
++    "text": "完成極 迦樓羅殲滅戰 獲取〔…〕"
++   },
++   {
++    "quest": 67206,
++    "completesSeq": 4,
++    "text": "完成極迦樓羅殲滅戰 獲取〔…〕"
++   }
++  ],
++  "questAdvanceTier": "MEASURED in quest projection (content-result todo listener 5010000 in the duty territory)",
++  "winBgmRow": null,
++  "chest": "OPEN",
++  "exit": "OPEN",
++  "clearImage": "OPEN"
++ },
++ "open": [
++  "death -> duty clear trigger",
++  "native placement/BNpcBase of the final actor",
++  "arrival PopRange",
++  "chest/clear image/exit/return reward",
++  "whether Duty Finder lists the duty on the TC client",
++  "ilvl gate behaviour (sheet value only)"
++ ]
++}
+diff --git a/data/original-client/duties/e27-2x-c/cfc-67.json b/data/original-client/duties/e27-2x-c/cfc-67.json
+new file mode 100644
+index 0000000..f22aa81
+--- /dev/null
++++ b/data/original-client/duties/e27-2x-c/cfc-67.json
+@@ -0,0 +1,151 @@
++{
++ "schemaVersion": 1,
++ "lane": "e27/duty2x-c",
++ "status": "candidate-data; default-off (registered=false); engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
++ "registered": false,
++ "enabled": false,
++ "duty": {
++  "cfc": 67,
++  "tcName": "極王莫古爾・莫古XII世殲滅戰",
++  "nameSource": "ContentFinderCondition sheet Column0 (TC)",
++  "dutyClass": "trial",
++  "territoryType": 364,
++  "instanceContentRow": 20012,
++  "contentMemberTypeId": 3,
++  "totalPlayers": 8,
++  "membersPerParty": 8,
++  "parties": 1,
++  "rolesPerPartySheet": {
++   "col8": 2,
++   "col9": 2,
++   "col10": 2,
++   "col11": 2
++  },
++  "rolesNote": "ContentMemberType columns 8-11; order tank/healer/melee/ranged INFERRED",
++  "levelRequired": 50,
++  "levelSync": 50,
++  "itemLevelRequired": 80,
++  "itemLevelSync": 0,
++  "timeLimitMin": 60,
++  "sheetUnlockQuestColumn": 0,
++  "category": "trial_extreme",
++  "difficulty": "extreme",
++  "partyNote": "original party size; the shortfall is filled by recruited AI companions (project rule), recruited on entry and released on leave",
++  "tier": "MEASURED (CFC/ContentMemberType sheet rows); level sync and time limit from the catalog dataset tw_duty_catalog (copy of InstanceContent/CFC values)"
++ },
++ "entry": {
++  "questLinks": [
++   {
++    "quest": 66948,
++    "tcName": "登峰造極的極王莫古爾・莫古XII世",
++    "instruction": "rewards.instanceContentUnlock",
++    "source": "data/story/quests/quests/66948.json",
++    "classJobLevel": 50,
++    "previousQuests": [
++     {
++      "id": 66727,
++      "name": "邪惡的引路人"
++     }
++    ],
++    "previousQuestJoin": "all",
++    "contentResultTodosInDutyTerritory": [],
++    "bossBNpcBaseField": null
++   }
++  ],
++  "unlockByQuestReward": [
++   {
++    "quest": 66948,
++    "tcName": "登峰造極的極王莫古爾・莫古XII世"
++   }
++  ],
++  "unlockQuestFieldOnlySheet": "CFC.UnlockQuest is empty/0 for every row of this lane",
++  "entryUnlock": "quest-reward",
++  "dawnContentRow": null,
++  "path": "Duty Finder / quest entry only (no DawnContent row for these CFC ids is recorded in this lane: OPEN to re-check); AI party recruited on entry",
++  "tier": "MEASURED (local quest projection) for links; unlock semantics INFERRED"
++ },
++ "bosses": {
++  "candidates": [
++   {
++    "bnpcName": 2752,
++    "tcName": "極王莫古爾・莫古XII世",
++    "sameTextRows": [],
++    "sources": [
++     "boss_aggro_distances",
++     "sapphire_legacy_layouts"
++    ],
++    "bases": [
++     {
++      "bnpcBase": 236,
++      "modelChara": 8,
++      "rank": 2,
++      "modelPath": "chara/monster/m1006/obj/body/b0001/model/m1006b0001.mdl",
++      "helper": false,
++      "legacyPlacementCount": 1
++     }
++    ],
++    "baseVerdict": "candidate",
++    "baseCandidate": 236,
++    "placement": "legacy Sapphire layout counts only; 0 native BattleNPC placements known for this lane (OPEN)"
++   }
++  ],
++  "lodestoneBossListEn": [
++   {
++    "section": 0,
++    "name": "Furryfoot Kupli Kipp"
++   },
++   {
++    "section": 0,
++    "name": "Good King Moggle Mog XII"
++   },
++   {
++    "section": 0,
++    "name": "Pukla Puki The Pomburner"
++   },
++   {
++    "section": 0,
++    "name": "Pukna Pako The Tailturner"
++   },
++   {
++    "section": 0,
++    "name": "Puksi Piko The Shaggysong"
++   },
++   {
++    "section": 0,
++    "name": "Ruffletuft Kupta Kapa"
++   },
++   {
++    "section": 0,
++    "name": "Whiskerwall Kupdi Koop"
++   },
++   {
++    "section": 0,
++    "name": "Woolywart Kupqu Kogi"
++   }
++  ],
++  "finalBoss": null,
++  "finalBossVerdict": "OPEN",
++  "nameOnlyCandidates": [
++   2752
++  ],
++  "helperRule": "bases whose ModelChara is 480 are helper actors and must not receive death credit"
++ },
++ "clear": {
++  "trigger": "OPEN",
++  "finalDeathBinding": null,
++  "questAdvance": [],
++  "questAdvanceTier": "MEASURED in quest projection (content-result todo listener 5010000 in the duty territory)",
++  "winBgmRow": null,
++  "chest": "OPEN",
++  "exit": "OPEN",
++  "clearImage": "OPEN"
++ },
++ "open": [
++  "death -> duty clear trigger",
++  "native placement/BNpcBase of the final actor",
++  "arrival PopRange",
++  "chest/clear image/exit/return reward",
++  "whether Duty Finder lists the duty on the TC client",
++  "ilvl gate behaviour (sheet value only)"
++ ]
++}
+diff --git a/data/original-client/duties/e27-2x-c/cfc-68.json b/data/original-client/duties/e27-2x-c/cfc-68.json
+new file mode 100644
+index 0000000..440258d
+--- /dev/null
++++ b/data/original-client/duties/e27-2x-c/cfc-68.json
+@@ -0,0 +1,138 @@
++{
++ "schemaVersion": 1,
++ "lane": "e27/duty2x-c",
++ "status": "candidate-data; default-off (registered=false); engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
++ "registered": false,
++ "enabled": false,
++ "duty": {
++  "cfc": 68,
++  "tcName": "究極幻想 究極武器破壞作戰",
++  "nameSource": "ContentFinderCondition sheet Column0 (TC)",
++  "dutyClass": "trial",
++  "territoryType": 348,
++  "instanceContentRow": 20013,
++  "contentMemberTypeId": 3,
++  "totalPlayers": 8,
++  "membersPerParty": 8,
++  "parties": 1,
++  "rolesPerPartySheet": {
++   "col8": 2,
++   "col9": 2,
++   "col10": 2,
++   "col11": 2
++  },
++  "rolesNote": "ContentMemberType columns 8-11; order tank/healer/melee/ranged INFERRED",
++  "levelRequired": 50,
++  "levelSync": 50,
++  "itemLevelRequired": 61,
++  "itemLevelSync": 0,
++  "timeLimitMin": 60,
++  "sheetUnlockQuestColumn": 0,
++  "category": "trial_extreme",
++  "difficulty": "extreme",
++  "partyNote": "original party size; the shortfall is filled by recruited AI companions (project rule), recruited on entry and released on leave",
++  "tier": "MEASURED (CFC/ContentMemberType sheet rows); level sync and time limit from the catalog dataset tw_duty_catalog (copy of InstanceContent/CFC values)"
++ },
++ "entry": {
++  "questLinks": [
++   {
++    "quest": 66844,
++    "tcName": "英雄敘事詩：幻想之章",
++    "instruction": "INSTANCEDUNGEON0",
++    "source": "data/story/quests/quests/66844.json",
++    "classJobLevel": 50,
++    "previousQuests": [
++     {
++      "id": 70058,
++      "name": "超越幻想，究極武器"
++     }
++    ],
++    "previousQuestJoin": "all",
++    "contentResultTodosInDutyTerritory": [
++     {
++      "todoIndex": 1,
++      "completesSeq": 2,
++      "text": "完成究極幻想 究極武器破壞作戰",
++      "resultListener": 5010000
++     }
++    ],
++    "bossBNpcBaseField": 0
++   }
++  ],
++  "unlockByQuestReward": [],
++  "unlockQuestFieldOnlySheet": "CFC.UnlockQuest is empty/0 for every row of this lane",
++  "entryUnlock": "quest-objective (INSTANCEDUNGEON# with a content-result todo; the unlock itself is the quest accept, INFERRED)",
++  "dawnContentRow": null,
++  "path": "Duty Finder / quest entry only (no DawnContent row for these CFC ids is recorded in this lane: OPEN to re-check); AI party recruited on entry",
++  "tier": "MEASURED (local quest projection) for links; unlock semantics INFERRED"
++ },
++ "bosses": {
++  "candidates": [
++   {
++    "bnpcName": 2137,
++    "tcName": "究極武器",
++    "sameTextRows": [],
++    "sources": [
++     "boss_aggro_distances",
++     "bossmod:Ex1Ultima",
++     "sapphire_legacy_layouts"
++    ],
++    "bases": [
++     {
++      "bnpcBase": 434,
++      "modelChara": 480,
++      "rank": 0,
++      "modelPath": "chara/monster/m0000/obj/body/b0000/model/m0000b0000.mdl",
++      "helper": true,
++      "legacyPlacementCount": 1
++     },
++     {
++      "bnpcBase": 2319,
++      "modelChara": 307,
++      "rank": 2,
++      "modelPath": "chara/monster/m0099/obj/body/b0001/model/m0099b0001.mdl",
++      "helper": false,
++      "legacyPlacementCount": 1
++     }
++    ],
++    "baseVerdict": "candidate",
++    "baseCandidate": 2319,
++    "placement": "legacy Sapphire layout counts only; 0 native BattleNPC placements known for this lane (OPEN)"
++   }
++  ],
++  "lodestoneBossListEn": [
++   {
++    "section": 0,
++    "name": "The Ultima Weapon"
++   }
++  ],
++  "finalBoss": 2137,
++  "finalBossVerdict": "name-candidate-corroborated (>=2 local reference sources agree on the BNpcName row; role final INFERRED)",
++  "nameOnlyCandidates": [],
++  "helperRule": "bases whose ModelChara is 480 are helper actors and must not receive death credit"
++ },
++ "clear": {
++  "trigger": "OPEN",
++  "finalDeathBinding": null,
++  "questAdvance": [
++   {
++    "quest": 66844,
++    "completesSeq": 2,
++    "text": "完成究極幻想 究極武器破壞作戰"
++   }
++  ],
++  "questAdvanceTier": "MEASURED in quest projection (content-result todo listener 5010000 in the duty territory)",
++  "winBgmRow": null,
++  "chest": "OPEN",
++  "exit": "OPEN",
++  "clearImage": "OPEN"
++ },
++ "open": [
++  "death -> duty clear trigger",
++  "native placement/BNpcBase of the final actor",
++  "arrival PopRange",
++  "chest/clear image/exit/return reward",
++  "whether Duty Finder lists the duty on the TC client",
++  "ilvl gate behaviour (sheet value only)"
++ ]
++}
+diff --git a/data/original-client/duties/e27-2x-c/cfc-73.json b/data/original-client/duties/e27-2x-c/cfc-73.json
+new file mode 100644
+index 0000000..a5be8af
+--- /dev/null
++++ b/data/original-client/duties/e27-2x-c/cfc-73.json
+@@ -0,0 +1,137 @@
++{
++ "schemaVersion": 1,
++ "lane": "e27/duty2x-c",
++ "status": "candidate-data; default-off (registered=false); engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
++ "registered": false,
++ "enabled": false,
++ "duty": {
++  "cfc": 73,
++  "tcName": "極 利維坦殲滅戰",
++  "nameSource": "ContentFinderCondition sheet Column0 (TC)",
++  "dutyClass": "trial",
++  "territoryType": 359,
++  "instanceContentRow": 20018,
++  "contentMemberTypeId": 3,
++  "totalPlayers": 8,
++  "membersPerParty": 8,
++  "parties": 1,
++  "rolesPerPartySheet": {
++   "col8": 2,
++   "col9": 2,
++   "col10": 2,
++   "col11": 2
++  },
++  "rolesNote": "ContentMemberType columns 8-11; order tank/healer/melee/ranged INFERRED",
++  "levelRequired": 50,
++  "levelSync": 50,
++  "itemLevelRequired": 80,
++  "itemLevelSync": 0,
++  "timeLimitMin": 60,
++  "sheetUnlockQuestColumn": 0,
++  "category": "trial_extreme",
++  "difficulty": "extreme",
++  "partyNote": "original party size; the shortfall is filled by recruited AI companions (project rule), recruited on entry and released on leave",
++  "tier": "MEASURED (CFC/ContentMemberType sheet rows); level sync and time limit from the catalog dataset tw_duty_catalog (copy of InstanceContent/CFC values)"
++ },
++ "entry": {
++  "questLinks": [
++   {
++    "quest": 66949,
++    "tcName": "登峰造極的水神利維坦",
++    "instruction": "rewards.instanceContentUnlock",
++    "source": "data/story/quests/quests/66949.json",
++    "classJobLevel": 50,
++    "previousQuests": [
++     {
++      "id": 66899,
++      "name": "混沌的漩渦"
++     }
++    ],
++    "previousQuestJoin": "all",
++    "contentResultTodosInDutyTerritory": [],
++    "bossBNpcBaseField": null
++   }
++  ],
++  "unlockByQuestReward": [
++   {
++    "quest": 66949,
++    "tcName": "登峰造極的水神利維坦"
++   }
++  ],
++  "unlockQuestFieldOnlySheet": "CFC.UnlockQuest is empty/0 for every row of this lane",
++  "entryUnlock": "quest-reward",
++  "dawnContentRow": null,
++  "path": "Duty Finder / quest entry only (no DawnContent row for these CFC ids is recorded in this lane: OPEN to re-check); AI party recruited on entry",
++  "tier": "MEASURED (local quest projection) for links; unlock semantics INFERRED"
++ },
++ "bosses": {
++  "candidates": [
++   {
++    "bnpcName": 2550,
++    "tcName": "利維坦",
++    "sameTextRows": [
++     2505,
++     8486
++    ],
++    "sources": [
++     "boss_aggro_distances",
++     "sapphire_legacy_layouts"
++    ],
++    "bases": [
++     {
++      "bnpcBase": 2802,
++      "modelChara": 305,
++      "rank": 2,
++      "modelPath": "chara/monster/m0097/obj/body/b0001/model/m0097b0001.mdl",
++      "helper": false,
++      "legacyPlacementCount": 1
++     },
++     {
++      "bnpcBase": 2804,
++      "modelChara": 305,
++      "rank": 2,
++      "modelPath": "chara/monster/m0097/obj/body/b0001/model/m0097b0001.mdl",
++      "helper": false,
++      "legacyPlacementCount": 2
++     },
++     {
++      "bnpcBase": 2805,
++      "modelChara": 480,
++      "rank": 0,
++      "modelPath": "chara/monster/m0000/obj/body/b0000/model/m0000b0000.mdl",
++      "helper": true,
++      "legacyPlacementCount": 1
++     }
++    ],
++    "baseVerdict": "ambiguous",
++    "baseCandidate": null,
++    "placement": "legacy Sapphire layout counts only; 0 native BattleNPC placements known for this lane (OPEN)"
++   }
++  ],
++  "lodestoneBossListEn": [],
++  "finalBoss": null,
++  "finalBossVerdict": "OPEN",
++  "nameOnlyCandidates": [
++   2550
++  ],
++  "helperRule": "bases whose ModelChara is 480 are helper actors and must not receive death credit"
++ },
++ "clear": {
++  "trigger": "OPEN",
++  "finalDeathBinding": null,
++  "questAdvance": [],
++  "questAdvanceTier": "MEASURED in quest projection (content-result todo listener 5010000 in the duty territory)",
++  "winBgmRow": null,
++  "chest": "OPEN",
++  "exit": "OPEN",
++  "clearImage": "OPEN"
++ },
++ "open": [
++  "death -> duty clear trigger",
++  "native placement/BNpcBase of the final actor",
++  "arrival PopRange",
++  "chest/clear image/exit/return reward",
++  "whether Duty Finder lists the duty on the TC client",
++  "ilvl gate behaviour (sheet value only)"
++ ]
++}
+diff --git a/data/original-client/duties/e27-2x-c/cfc-74.json b/data/original-client/duties/e27-2x-c/cfc-74.json
+new file mode 100644
+index 0000000..94828a3
+--- /dev/null
++++ b/data/original-client/duties/e27-2x-c/cfc-74.json
+@@ -0,0 +1,421 @@
++{
++ "schemaVersion": 1,
++ "lane": "e27/duty2x-c",
++ "status": "candidate-data; default-off (registered=false); engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
++ "registered": false,
++ "enabled": false,
++ "duty": {
++  "cfc": 74,
++  "tcName": "死化奇美拉討伐戰",
++  "nameSource": "ContentFinderCondition sheet Column0 (TC)",
++  "dutyClass": "trial",
++  "territoryType": 368,
++  "instanceContentRow": 20019,
++  "contentMemberTypeId": 3,
++  "totalPlayers": 8,
++  "membersPerParty": 8,
++  "parties": 1,
++  "rolesPerPartySheet": {
++   "col8": 2,
++   "col9": 2,
++   "col10": 2,
++   "col11": 2
++  },
++  "rolesNote": "ContentMemberType columns 8-11; order tank/healer/melee/ranged INFERRED",
++  "levelRequired": 50,
++  "levelSync": 50,
++  "itemLevelRequired": 52,
++  "itemLevelSync": 0,
++  "timeLimitMin": 60,
++  "sheetUnlockQuestColumn": 0,
++  "category": "trial_normal",
++  "difficulty": "standard",
++  "partyNote": "original party size; the shortfall is filled by recruited AI companions (project rule), recruited on entry and released on leave",
++  "tier": "MEASURED (CFC/ContentMemberType sheet rows); level sync and time limit from the catalog dataset tw_duty_catalog (copy of InstanceContent/CFC values)"
++ },
++ "entry": {
++  "questLinks": [
++   {
++    "quest": 66655,
++    "tcName": "復甦的上古武器（勇悍斧）",
++    "instruction": "INSTANCEDUNGEON0",
++    "source": "data/story/quests/quests/66655.json",
++    "classJobLevel": 50,
++    "previousQuests": [
++     {
++      "id": 66590,
++      "name": "頂級戰士"
++     },
++     {
++      "id": 66241,
++      "name": "傳說中的武器工匠"
++     }
++    ],
++    "previousQuestJoin": "all",
++    "contentResultTodosInDutyTerritory": [
++     {
++      "todoIndex": 3,
++      "completesSeq": 4,
++      "text": "調查聖人淚的〔…〕\n在成為戰士的狀態下完成死化奇美拉討伐戰",
++      "resultListener": 5010000
++     }
++    ],
++    "bossBNpcBaseField": 0
++   },
++   {
++    "quest": 66656,
++    "tcName": "復甦的上古武器（無鋒劍柯塔納）",
++    "instruction": "INSTANCEDUNGEON0",
++    "source": "data/story/quests/quests/66656.json",
++    "classJobLevel": 50,
++    "previousQuests": [
++     {
++      "id": 66596,
++      "name": "高舉騎士的聖劍"
++     },
++     {
++      "id": 66241,
++      "name": "傳說中的武器工匠"
++     }
++    ],
++    "previousQuestJoin": "all",
++    "contentResultTodosInDutyTerritory": [
++     {
++      "todoIndex": 3,
++      "completesSeq": 4,
++      "text": "調查聖人淚的〔…〕\n在成為騎士的狀態下完成死化奇美拉討伐戰",
++      "resultListener": 5010000
++     }
++    ],
++    "bossBNpcBaseField": 0
++   },
++   {
++    "quest": 66657,
++    "tcName": "復甦的上古武器（釋法來）",
++    "instruction": "INSTANCEDUNGEON0",
++    "source": "data/story/quests/quests/66657.json",
++    "classJobLevel": 50,
++    "previousQuests": [
++     {
++      "id": 66602,
++      "name": "廢王的回歸"
++     },
++     {
++      "id": 66241,
++      "name": "傳說中的武器工匠"
++     }
++    ],
++    "previousQuestJoin": "all",
++    "contentResultTodosInDutyTerritory": [
++     {
++      "todoIndex": 3,
++      "completesSeq": 4,
++      "text": "調查聖人淚的〔…〕\n在成為武僧的狀態下完成死化奇美拉討伐戰",
++      "resultListener": 5010000
++     }
++    ],
++    "bossBNpcBaseField": 0
++   },
++   {
++    "quest": 66658,
++    "tcName": "復甦的上古武器（穿心槍蓋博爾格）",
++    "instruction": "INSTANCEDUNGEON0",
++    "source": "data/story/quests/quests/66658.json",
++    "classJobLevel": 50,
++    "previousQuests": [
++     {
++      "id": 66608,
++      "name": "蒼天之龍騎士"
++     },
++     {
++      "id": 66241,
++      "name": "傳說中的武器工匠"
++     }
++    ],
++    "previousQuestJoin": "all",
++    "contentResultTodosInDutyTerritory": [
++     {
++      "todoIndex": 3,
++      "completesSeq": 4,
++      "text": "調查聖人淚的〔…〕\n在成為龍騎士的狀態下完成死化奇美拉討伐戰",
++      "resultListener": 5010000
++     }
++    ],
++    "bossBNpcBaseField": 0
++   },
++   {
++    "quest": 66659,
++    "tcName": "復甦的上古武器（星塵杖）",
++    "instruction": "INSTANCEDUNGEON0",
++    "source": "data/story/quests/quests/66659.json",
++    "classJobLevel": 50,
++    "previousQuests": [
++     {
++      "id": 66614,
++      "name": "黑魔的引導，法師的真實"
++     },
++     {
++      "id": 66241,
++      "name": "傳說中的武器工匠"
++     }
++    ],
++    "previousQuestJoin": "all",
++    "contentResultTodosInDutyTerritory": [
++     {
++      "todoIndex": 3,
++      "completesSeq": 4,
++      "text": "調查聖人淚的〔…〕\n在成為黑魔道士的狀態下完成死化奇美拉討伐戰",
++      "resultListener": 5010000
++     }
++    ],
++    "bossBNpcBaseField": 0
++   },
++   {
++    "quest": 66660,
++    "tcName": "復甦的上古武器（酒神杖）",
++    "instruction": "INSTANCEDUNGEON0",
++    "source": "data/story/quests/quests/66660.json",
++    "classJobLevel": 50,
++    "previousQuests": [
++     {
++      "id": 66620,
++      "name": "鎮撫的儀式"
++     },
++     {
++      "id": 66241,
++      "name": "傳說中的武器工匠"
++     }
++    ],
++    "previousQuestJoin": "all",
++    "contentResultTodosInDutyTerritory": [
++     {
++      "todoIndex": 3,
++      "completesSeq": 4,
++      "text": "調查聖人淚的〔…〕\n在成為白魔道士的狀態下完成死化奇美拉討伐戰",
++      "resultListener": 5010000
++     }
++    ],
++    "bossBNpcBaseField": 0
++   },
++   {
++    "quest": 66661,
++    "tcName": "復甦的上古武器（月神之弓）",
++    "instruction": "INSTANCEDUNGEON0",
++    "source": "data/story/quests/quests/66661.json",
++    "classJobLevel": 50,
++    "previousQuests": [
++     {
++      "id": 66626,
++      "name": "生命的讚歌"
++     },
++     {
++      "id": 66241,
++      "name": "傳說中的武器工匠"
++     }
++    ],
++    "previousQuestJoin": "all",
++    "contentResultTodosInDutyTerritory": [
++     {
++      "todoIndex": 3,
++      "completesSeq": 4,
++      "text": "調查聖人淚的〔…〕\n在成為吟遊詩人的狀態下完成死化奇美拉討伐戰",
++      "resultListener": 5010000
++     }
++    ],
++    "bossBNpcBaseField": 0
++   },
++   {
++    "quest": 66662,
++    "tcName": "復甦的上古武器（綠瞳列傳）",
++    "instruction": "INSTANCEDUNGEON0",
++    "source": "data/story/quests/quests/66662.json",
++    "classJobLevel": 50,
++    "previousQuests": [
++     {
++      "id": 66632,
++      "name": "邪道與正道"
++     },
++     {
++      "id": 66241,
++      "name": "傳說中的武器工匠"
++     }
++    ],
++    "previousQuestJoin": "all",
++    "contentResultTodosInDutyTerritory": [
++     {
++      "todoIndex": 3,
++      "completesSeq": 4,
++      "text": "調查聖人淚的〔…〕\n在成為召喚士的狀態下完成死化奇美拉討伐戰",
++      "resultListener": 5010000
++     }
++    ],
++    "bossBNpcBaseField": 0
++   },
++   {
++    "quest": 66663,
++    "tcName": "復甦的上古武器（萬辭全書）",
++    "instruction": "INSTANCEDUNGEON0",
++    "source": "data/story/quests/quests/66663.json",
++    "classJobLevel": 50,
++    "previousQuests": [
++     {
++      "id": 66638,
++      "name": "新時代的學者"
++     },
++     {
++      "id": 66241,
++      "name": "傳說中的武器工匠"
++     }
++    ],
++    "previousQuestJoin": "all",
++    "contentResultTodosInDutyTerritory": [
++     {
++      "todoIndex": 3,
++      "completesSeq": 4,
++      "text": "調查聖人淚的〔…〕\n在成為學者的狀態下完成死化奇美拉討伐戰",
++      "resultListener": 5010000
++     }
++    ],
++    "bossBNpcBaseField": 0
++   },
++   {
++    "quest": 67115,
++    "tcName": "復甦的上古武器（吉光）",
++    "instruction": "INSTANCEDUNGEON0",
++    "source": "data/story/quests/quests/67115.json",
++    "classJobLevel": 50,
++    "previousQuests": [
++     {
++      "id": 65770,
++      "name": "師與徒"
++     },
++     {
++      "id": 66241,
++      "name": "傳說中的武器工匠"
++     }
++    ],
++    "previousQuestJoin": "all",
++    "contentResultTodosInDutyTerritory": [
++     {
++      "todoIndex": 3,
++      "completesSeq": 4,
++      "text": "在成為忍者的狀態下完成死化奇美拉討伐戰",
++      "resultListener": 5010000
++     }
++    ],
++    "bossBNpcBaseField": 0
++   }
++  ],
++  "unlockByQuestReward": [],
++  "unlockQuestFieldOnlySheet": "CFC.UnlockQuest is empty/0 for every row of this lane",
++  "entryUnlock": "quest-objective (INSTANCEDUNGEON# with a content-result todo; the unlock itself is the quest accept, INFERRED)",
++  "dawnContentRow": null,
++  "path": "Duty Finder / quest entry only (no DawnContent row for these CFC ids is recorded in this lane: OPEN to re-check); AI party recruited on entry",
++  "tier": "MEASURED (local quest projection) for links; unlock semantics INFERRED"
++ },
++ "bosses": {
++  "candidates": [
++   {
++    "bnpcName": 2162,
++    "tcName": "死化奇美拉",
++    "sameTextRows": [],
++    "sources": [
++     "boss_aggro_distances",
++     "sapphire_legacy_layouts"
++    ],
++    "bases": [
++     {
++      "bnpcBase": 1699,
++      "modelChara": 197,
++      "rank": 2,
++      "modelPath": "chara/monster/m0053/obj/body/b0001/model/m0053b0001.mdl",
++      "helper": false,
++      "legacyPlacementCount": 1
++     }
++    ],
++    "baseVerdict": "candidate",
++    "baseCandidate": 1699,
++    "placement": "legacy Sapphire layout counts only; 0 native BattleNPC placements known for this lane (OPEN)"
++   }
++  ],
++  "lodestoneBossListEn": [
++   {
++    "section": 0,
++    "name": "Dhorme Chimera"
++   }
++  ],
++  "finalBoss": 2162,
++  "finalBossVerdict": "name-candidate-corroborated (>=2 local reference sources agree on the BNpcName row; role final INFERRED)",
++  "nameOnlyCandidates": [],
++  "helperRule": "bases whose ModelChara is 480 are helper actors and must not receive death credit"
++ },
++ "clear": {
++  "trigger": "OPEN",
++  "finalDeathBinding": null,
++  "questAdvance": [
++   {
++    "quest": 66655,
++    "completesSeq": 4,
++    "text": "調查聖人淚的〔…〕\n在成為戰士的狀態下完成死化奇美拉討伐戰"
++   },
++   {
++    "quest": 66656,
++    "completesSeq": 4,
++    "text": "調查聖人淚的〔…〕\n在成為騎士的狀態下完成死化奇美拉討伐戰"
++   },
++   {
++    "quest": 66657,
++    "completesSeq": 4,
++    "text": "調查聖人淚的〔…〕\n在成為武僧的狀態下完成死化奇美拉討伐戰"
++   },
++   {
++    "quest": 66658,
++    "completesSeq": 4,
++    "text": "調查聖人淚的〔…〕\n在成為龍騎士的狀態下完成死化奇美拉討伐戰"
++   },
++   {
++    "quest": 66659,
++    "completesSeq": 4,
++    "text": "調查聖人淚的〔…〕\n在成為黑魔道士的狀態下完成死化奇美拉討伐戰"
++   },
++   {
++    "quest": 66660,
++    "completesSeq": 4,
++    "text": "調查聖人淚的〔…〕\n在成為白魔道士的狀態下完成死化奇美拉討伐戰"
++   },
++   {
++    "quest": 66661,
++    "completesSeq": 4,
++    "text": "調查聖人淚的〔…〕\n在成為吟遊詩人的狀態下完成死化奇美拉討伐戰"
++   },
++   {
++    "quest": 66662,
++    "completesSeq": 4,
++    "text": "調查聖人淚的〔…〕\n在成為召喚士的狀態下完成死化奇美拉討伐戰"
++   },
++   {
++    "quest": 66663,
++    "completesSeq": 4,
++    "text": "調查聖人淚的〔…〕\n在成為學者的狀態下完成死化奇美拉討伐戰"
++   },
++   {
++    "quest": 67115,
++    "completesSeq": 4,
++    "text": "在成為忍者的狀態下完成死化奇美拉討伐戰"
++   }
++  ],
++  "questAdvanceTier": "MEASURED in quest projection (content-result todo listener 5010000 in the duty territory)",
++  "winBgmRow": null,
++  "chest": "OPEN",
++  "exit": "OPEN",
++  "clearImage": "OPEN"
++ },
++ "open": [
++  "death -> duty clear trigger",
++  "native placement/BNpcBase of the final actor",
++  "arrival PopRange",
++  "chest/clear image/exit/return reward",
++  "whether Duty Finder lists the duty on the TC client",
++  "ilvl gate behaviour (sheet value only)"
++ ]
++}
+diff --git a/data/original-client/duties/e27-2x-c/cfc-75.json b/data/original-client/duties/e27-2x-c/cfc-75.json
+new file mode 100644
+index 0000000..c1e6095
+--- /dev/null
++++ b/data/original-client/duties/e27-2x-c/cfc-75.json
+@@ -0,0 +1,421 @@
++{
++ "schemaVersion": 1,
++ "lane": "e27/duty2x-c",
++ "status": "candidate-data; default-off (registered=false); engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
++ "registered": false,
++ "enabled": false,
++ "duty": {
++  "cfc": 75,
++  "tcName": "海德拉討伐戰",
++  "nameSource": "ContentFinderCondition sheet Column0 (TC)",
++  "dutyClass": "trial",
++  "territoryType": 369,
++  "instanceContentRow": 20020,
++  "contentMemberTypeId": 3,
++  "totalPlayers": 8,
++  "membersPerParty": 8,
++  "parties": 1,
++  "rolesPerPartySheet": {
++   "col8": 2,
++   "col9": 2,
++   "col10": 2,
++   "col11": 2
++  },
++  "rolesNote": "ContentMemberType columns 8-11; order tank/healer/melee/ranged INFERRED",
++  "levelRequired": 50,
++  "levelSync": 50,
++  "itemLevelRequired": 52,
++  "itemLevelSync": 0,
++  "timeLimitMin": 60,
++  "sheetUnlockQuestColumn": 0,
++  "category": "trial_normal",
++  "difficulty": "standard",
++  "partyNote": "original party size; the shortfall is filled by recruited AI companions (project rule), recruited on entry and released on leave",
++  "tier": "MEASURED (CFC/ContentMemberType sheet rows); level sync and time limit from the catalog dataset tw_duty_catalog (copy of InstanceContent/CFC values)"
++ },
++ "entry": {
++  "questLinks": [
++   {
++    "quest": 66655,
++    "tcName": "復甦的上古武器（勇悍斧）",
++    "instruction": "INSTANCEDUNGEON2",
++    "source": "data/story/quests/quests/66655.json",
++    "classJobLevel": 50,
++    "previousQuests": [
++     {
++      "id": 66590,
++      "name": "頂級戰士"
++     },
++     {
++      "id": 66241,
++      "name": "傳說中的武器工匠"
++     }
++    ],
++    "previousQuestJoin": "all",
++    "contentResultTodosInDutyTerritory": [
++     {
++      "todoIndex": 13,
++      "completesSeq": 12,
++      "text": "調查日影地修練所的〔…〕\n裝備上〔…〕 完成海德拉討伐戰",
++      "resultListener": 5010000
++     }
++    ],
++    "bossBNpcBaseField": 0
++   },
++   {
++    "quest": 66656,
++    "tcName": "復甦的上古武器（無鋒劍柯塔納）",
++    "instruction": "INSTANCEDUNGEON2",
++    "source": "data/story/quests/quests/66656.json",
++    "classJobLevel": 50,
++    "previousQuests": [
++     {
++      "id": 66596,
++      "name": "高舉騎士的聖劍"
++     },
++     {
++      "id": 66241,
++      "name": "傳說中的武器工匠"
++     }
++    ],
++    "previousQuestJoin": "all",
++    "contentResultTodosInDutyTerritory": [
++     {
++      "todoIndex": 13,
++      "completesSeq": 12,
++      "text": "調查日影地修練所的〔…〕\n裝備上〔…〕 完成海德拉討伐戰",
++      "resultListener": 5010000
++     }
++    ],
++    "bossBNpcBaseField": 0
++   },
++   {
++    "quest": 66657,
++    "tcName": "復甦的上古武器（釋法來）",
++    "instruction": "INSTANCEDUNGEON2",
++    "source": "data/story/quests/quests/66657.json",
++    "classJobLevel": 50,
++    "previousQuests": [
++     {
++      "id": 66602,
++      "name": "廢王的回歸"
++     },
++     {
++      "id": 66241,
++      "name": "傳說中的武器工匠"
++     }
++    ],
++    "previousQuestJoin": "all",
++    "contentResultTodosInDutyTerritory": [
++     {
++      "todoIndex": 13,
++      "completesSeq": 12,
++      "text": "調查日影地修練所的〔…〕\n裝備上〔…〕 完成海德拉討伐戰",
++      "resultListener": 5010000
++     }
++    ],
++    "bossBNpcBaseField": 0
++   },
++   {
++    "quest": 66658,
++    "tcName": "復甦的上古武器（穿心槍蓋博爾格）",
++    "instruction": "INSTANCEDUNGEON2",
++    "source": "data/story/quests/quests/66658.json",
++    "classJobLevel": 50,
++    "previousQuests": [
++     {
++      "id": 66608,
++      "name": "蒼天之龍騎士"
++     },
++     {
++      "id": 66241,
++      "name": "傳說中的武器工匠"
++     }
++    ],
++    "previousQuestJoin": "all",
++    "contentResultTodosInDutyTerritory": [
++     {
++      "todoIndex": 13,
++      "completesSeq": 12,
++      "text": "調查日影地修練所的〔…〕\n裝備上〔…〕 完成海德拉討伐戰",
++      "resultListener": 5010000
++     }
++    ],
++    "bossBNpcBaseField": 0
++   },
++   {
++    "quest": 66659,
++    "tcName": "復甦的上古武器（星塵杖）",
++    "instruction": "INSTANCEDUNGEON2",
++    "source": "data/story/quests/quests/66659.json",
++    "classJobLevel": 50,
++    "previousQuests": [
++     {
++      "id": 66614,
++      "name": "黑魔的引導，法師的真實"
++     },
++     {
++      "id": 66241,
++      "name": "傳說中的武器工匠"
++     }
++    ],
++    "previousQuestJoin": "all",
++    "contentResultTodosInDutyTerritory": [
++     {
++      "todoIndex": 13,
++      "completesSeq": 12,
++      "text": "調查日影地修練所的〔…〕\n裝備上〔…〕 完成海德拉討伐戰",
++      "resultListener": 5010000
++     }
++    ],
++    "bossBNpcBaseField": 0
++   },
++   {
++    "quest": 66660,
++    "tcName": "復甦的上古武器（酒神杖）",
++    "instruction": "INSTANCEDUNGEON2",
++    "source": "data/story/quests/quests/66660.json",
++    "classJobLevel": 50,
++    "previousQuests": [
++     {
++      "id": 66620,
++      "name": "鎮撫的儀式"
++     },
++     {
++      "id": 66241,
++      "name": "傳說中的武器工匠"
++     }
++    ],
++    "previousQuestJoin": "all",
++    "contentResultTodosInDutyTerritory": [
++     {
++      "todoIndex": 13,
++      "completesSeq": 12,
++      "text": "調查日影地修練所的〔…〕\n裝備上〔…〕 完成海德拉討伐戰",
++      "resultListener": 5010000
++     }
++    ],
++    "bossBNpcBaseField": 0
++   },
++   {
++    "quest": 66661,
++    "tcName": "復甦的上古武器（月神之弓）",
++    "instruction": "INSTANCEDUNGEON2",
++    "source": "data/story/quests/quests/66661.json",
++    "classJobLevel": 50,
++    "previousQuests": [
++     {
++      "id": 66626,
++      "name": "生命的讚歌"
++     },
++     {
++      "id": 66241,
++      "name": "傳說中的武器工匠"
++     }
++    ],
++    "previousQuestJoin": "all",
++    "contentResultTodosInDutyTerritory": [
++     {
++      "todoIndex": 13,
++      "completesSeq": 12,
++      "text": "調查日影地修練所的〔…〕\n裝備上〔…〕 完成海德拉討伐戰",
++      "resultListener": 5010000
++     }
++    ],
++    "bossBNpcBaseField": 0
++   },
++   {
++    "quest": 66662,
++    "tcName": "復甦的上古武器（綠瞳列傳）",
++    "instruction": "INSTANCEDUNGEON2",
++    "source": "data/story/quests/quests/66662.json",
++    "classJobLevel": 50,
++    "previousQuests": [
++     {
++      "id": 66632,
++      "name": "邪道與正道"
++     },
++     {
++      "id": 66241,
++      "name": "傳說中的武器工匠"
++     }
++    ],
++    "previousQuestJoin": "all",
++    "contentResultTodosInDutyTerritory": [
++     {
++      "todoIndex": 13,
++      "completesSeq": 12,
++      "text": "調查日影地修練所的〔…〕\n裝備上〔…〕 完成海德拉討伐戰",
++      "resultListener": 5010000
++     }
++    ],
++    "bossBNpcBaseField": 0
++   },
++   {
++    "quest": 66663,
++    "tcName": "復甦的上古武器（萬辭全書）",
++    "instruction": "INSTANCEDUNGEON2",
++    "source": "data/story/quests/quests/66663.json",
++    "classJobLevel": 50,
++    "previousQuests": [
++     {
++      "id": 66638,
++      "name": "新時代的學者"
++     },
++     {
++      "id": 66241,
++      "name": "傳說中的武器工匠"
++     }
++    ],
++    "previousQuestJoin": "all",
++    "contentResultTodosInDutyTerritory": [
++     {
++      "todoIndex": 13,
++      "completesSeq": 12,
++      "text": "調查日影地修練所的〔…〕\n裝備上〔…〕 完成海德拉討伐戰",
++      "resultListener": 5010000
++     }
++    ],
++    "bossBNpcBaseField": 0
++   },
++   {
++    "quest": 67115,
++    "tcName": "復甦的上古武器（吉光）",
++    "instruction": "INSTANCEDUNGEON2",
++    "source": "data/story/quests/quests/67115.json",
++    "classJobLevel": 50,
++    "previousQuests": [
++     {
++      "id": 65770,
++      "name": "師與徒"
++     },
++     {
++      "id": 66241,
++      "name": "傳說中的武器工匠"
++     }
++    ],
++    "previousQuestJoin": "all",
++    "contentResultTodosInDutyTerritory": [
++     {
++      "todoIndex": 13,
++      "completesSeq": 12,
++      "text": "裝備上〔…〕 完成海德拉討伐戰",
++      "resultListener": 5010000
++     }
++    ],
++    "bossBNpcBaseField": 0
++   }
++  ],
++  "unlockByQuestReward": [],
++  "unlockQuestFieldOnlySheet": "CFC.UnlockQuest is empty/0 for every row of this lane",
++  "entryUnlock": "quest-objective (INSTANCEDUNGEON# with a content-result todo; the unlock itself is the quest accept, INFERRED)",
++  "dawnContentRow": null,
++  "path": "Duty Finder / quest entry only (no DawnContent row for these CFC ids is recorded in this lane: OPEN to re-check); AI party recruited on entry",
++  "tier": "MEASURED (local quest projection) for links; unlock semantics INFERRED"
++ },
++ "bosses": {
++  "candidates": [
++   {
++    "bnpcName": 2161,
++    "tcName": "海德拉",
++    "sameTextRows": [],
++    "sources": [
++     "boss_aggro_distances",
++     "sapphire_legacy_layouts"
++    ],
++    "bases": [
++     {
++      "bnpcBase": 1697,
++      "modelChara": 247,
++      "rank": 2,
++      "modelPath": "chara/monster/m0070/obj/body/b0001/model/m0070b0001.mdl",
++      "helper": false,
++      "legacyPlacementCount": 1
++     }
++    ],
++    "baseVerdict": "candidate",
++    "baseCandidate": 1697,
++    "placement": "legacy Sapphire layout counts only; 0 native BattleNPC placements known for this lane (OPEN)"
++   }
++  ],
++  "lodestoneBossListEn": [
++   {
++    "section": 0,
++    "name": "Hydra"
++   }
++  ],
++  "finalBoss": 2161,
++  "finalBossVerdict": "name-candidate-corroborated (>=2 local reference sources agree on the BNpcName row; role final INFERRED)",
++  "nameOnlyCandidates": [],
++  "helperRule": "bases whose ModelChara is 480 are helper actors and must not receive death credit"
++ },
++ "clear": {
++  "trigger": "OPEN",
++  "finalDeathBinding": null,
++  "questAdvance": [
++   {
++    "quest": 66655,
++    "completesSeq": 12,
++    "text": "調查日影地修練所的〔…〕\n裝備上〔…〕 完成海德拉討伐戰"
++   },
++   {
++    "quest": 66656,
++    "completesSeq": 12,
++    "text": "調查日影地修練所的〔…〕\n裝備上〔…〕 完成海德拉討伐戰"
++   },
++   {
++    "quest": 66657,
++    "completesSeq": 12,
++    "text": "調查日影地修練所的〔…〕\n裝備上〔…〕 完成海德拉討伐戰"
++   },
++   {
++    "quest": 66658,
++    "completesSeq": 12,
++    "text": "調查日影地修練所的〔…〕\n裝備上〔…〕 完成海德拉討伐戰"
++   },
++   {
++    "quest": 66659,
++    "completesSeq": 12,
++    "text": "調查日影地修練所的〔…〕\n裝備上〔…〕 完成海德拉討伐戰"
++   },
++   {
++    "quest": 66660,
++    "completesSeq": 12,
++    "text": "調查日影地修練所的〔…〕\n裝備上〔…〕 完成海德拉討伐戰"
++   },
++   {
++    "quest": 66661,
++    "completesSeq": 12,
++    "text": "調查日影地修練所的〔…〕\n裝備上〔…〕 完成海德拉討伐戰"
++   },
++   {
++    "quest": 66662,
++    "completesSeq": 12,
++    "text": "調查日影地修練所的〔…〕\n裝備上〔…〕 完成海德拉討伐戰"
++   },
++   {
++    "quest": 66663,
++    "completesSeq": 12,
++    "text": "調查日影地修練所的〔…〕\n裝備上〔…〕 完成海德拉討伐戰"
++   },
++   {
++    "quest": 67115,
++    "completesSeq": 12,
++    "text": "裝備上〔…〕 完成海德拉討伐戰"
++   }
++  ],
++  "questAdvanceTier": "MEASURED in quest projection (content-result todo listener 5010000 in the duty territory)",
++  "winBgmRow": null,
++  "chest": "OPEN",
++  "exit": "OPEN",
++  "clearImage": "OPEN"
++ },
++ "open": [
++  "death -> duty clear trigger",
++  "native placement/BNpcBase of the final actor",
++  "arrival PopRange",
++  "chest/clear image/exit/return reward",
++  "whether Duty Finder lists the duty on the TC client",
++  "ilvl gate behaviour (sheet value only)"
++ ]
++}
+diff --git a/data/original-client/duties/e27-2x-c/cfc-76.json b/data/original-client/duties/e27-2x-c/cfc-76.json
+new file mode 100644
+index 0000000..372a08b
+--- /dev/null
++++ b/data/original-client/duties/e27-2x-c/cfc-76.json
+@@ -0,0 +1,148 @@
++{
++ "schemaVersion": 1,
++ "lane": "e27/duty2x-c",
++ "status": "candidate-data; default-off (registered=false); engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
++ "registered": false,
++ "enabled": false,
++ "duty": {
++  "cfc": 76,
++  "tcName": "吉爾伽美什殲滅戰",
++  "nameSource": "ContentFinderCondition sheet Column0 (TC)",
++  "dutyClass": "trial",
++  "territoryType": 366,
++  "instanceContentRow": 20021,
++  "contentMemberTypeId": 3,
++  "totalPlayers": 8,
++  "membersPerParty": 8,
++  "parties": 1,
++  "rolesPerPartySheet": {
++   "col8": 2,
++   "col9": 2,
++   "col10": 2,
++   "col11": 2
++  },
++  "rolesNote": "ContentMemberType columns 8-11; order tank/healer/melee/ranged INFERRED",
++  "levelRequired": 50,
++  "levelSync": 50,
++  "itemLevelRequired": 50,
++  "itemLevelSync": 0,
++  "timeLimitMin": 60,
++  "sheetUnlockQuestColumn": 0,
++  "category": "trial_normal",
++  "difficulty": "standard",
++  "partyNote": "original party size; the shortfall is filled by recruited AI companions (project rule), recruited on entry and released on leave",
++  "tier": "MEASURED (CFC/ContentMemberType sheet rows); level sync and time limit from the catalog dataset tw_duty_catalog (copy of InstanceContent/CFC values)"
++ },
++ "entry": {
++  "questLinks": [
++   {
++    "quest": 66854,
++    "tcName": "天下無雙的挑戰者",
++    "instruction": "INSTANCEDUNGEON0",
++    "source": "data/story/quests/quests/66854.json",
++    "classJobLevel": 50,
++    "previousQuests": [
++     {
++      "id": 66853,
++      "name": "危險的金工師"
++     }
++    ],
++    "previousQuestJoin": "all",
++    "contentResultTodosInDutyTerritory": [
++     {
++      "todoIndex": 5,
++      "completesSeq": 6,
++      "text": "討伐吉爾伽美什",
++      "resultListener": 5010000
++     }
++    ],
++    "bossBNpcBaseField": 0
++   }
++  ],
++  "unlockByQuestReward": [],
++  "unlockQuestFieldOnlySheet": "CFC.UnlockQuest is empty/0 for every row of this lane",
++  "entryUnlock": "quest-objective (INSTANCEDUNGEON# with a content-result todo; the unlock itself is the quest accept, INFERRED)",
++  "dawnContentRow": null,
++  "path": "Duty Finder / quest entry only (no DawnContent row for these CFC ids is recorded in this lane: OPEN to re-check); AI party recruited on entry",
++  "tier": "MEASURED (local quest projection) for links; unlock semantics INFERRED"
++ },
++ "bosses": {
++  "candidates": [
++   {
++    "bnpcName": 2665,
++    "tcName": "吉爾伽美什",
++    "sameTextRows": [
++     7573,
++     7577
++    ],
++    "sources": [
++     "boss_aggro_distances",
++     "sapphire_legacy_layouts"
++    ],
++    "bases": [
++     {
++      "bnpcBase": 2823,
++      "modelChara": 636,
++      "rank": 2,
++      "modelPath": "chara/monster/m0131/obj/body/b0001/model/m0131b0001.mdl",
++      "helper": false,
++      "legacyPlacementCount": 2
++     },
++     {
++      "bnpcBase": 2930,
++      "modelChara": 681,
++      "rank": 0,
++      "modelPath": "chara/monster/m9995/obj/body/b0001/model/m9995b0001.mdl",
++      "helper": false,
++      "legacyPlacementCount": 1
++     },
++     {
++      "bnpcBase": 2931,
++      "modelChara": 480,
++      "rank": 0,
++      "modelPath": "chara/monster/m0000/obj/body/b0000/model/m0000b0000.mdl",
++      "helper": true,
++      "legacyPlacementCount": 1
++     }
++    ],
++    "baseVerdict": "candidate",
++    "baseCandidate": 2823,
++    "placement": "legacy Sapphire layout counts only; 0 native BattleNPC placements known for this lane (OPEN)"
++   }
++  ],
++  "lodestoneBossListEn": [
++   {
++    "section": 0,
++    "name": "Gilgamesh"
++   }
++  ],
++  "finalBoss": 2665,
++  "finalBossVerdict": "name-candidate-corroborated (>=2 local reference sources agree on the BNpcName row; role final INFERRED)",
++  "nameOnlyCandidates": [],
++  "helperRule": "bases whose ModelChara is 480 are helper actors and must not receive death credit"
++ },
++ "clear": {
++  "trigger": "OPEN",
++  "finalDeathBinding": null,
++  "questAdvance": [
++   {
++    "quest": 66854,
++    "completesSeq": 6,
++    "text": "討伐吉爾伽美什"
++   }
++  ],
++  "questAdvanceTier": "MEASURED in quest projection (content-result todo listener 5010000 in the duty territory)",
++  "winBgmRow": null,
++  "chest": "OPEN",
++  "exit": "OPEN",
++  "clearImage": "OPEN"
++ },
++ "open": [
++  "death -> duty clear trigger",
++  "native placement/BNpcBase of the final actor",
++  "arrival PopRange",
++  "chest/clear image/exit/return reward",
++  "whether Duty Finder lists the duty on the TC client",
++  "ilvl gate behaviour (sheet value only)"
++ ]
++}
+diff --git a/data/original-client/duties/e27-2x-c/cfc-78.json b/data/original-client/duties/e27-2x-c/cfc-78.json
+new file mode 100644
+index 0000000..63dd167
+--- /dev/null
++++ b/data/original-client/duties/e27-2x-c/cfc-78.json
+@@ -0,0 +1,139 @@
++{
++ "schemaVersion": 1,
++ "lane": "e27/duty2x-c",
++ "status": "candidate-data; default-off (registered=false); engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
++ "registered": false,
++ "enabled": false,
++ "duty": {
++  "cfc": 78,
++  "tcName": "極 拉姆殲滅戰",
++  "nameSource": "ContentFinderCondition sheet Column0 (TC)",
++  "dutyClass": "trial",
++  "territoryType": 375,
++  "instanceContentRow": 20023,
++  "contentMemberTypeId": 3,
++  "totalPlayers": 8,
++  "membersPerParty": 8,
++  "parties": 1,
++  "rolesPerPartySheet": {
++   "col8": 2,
++   "col9": 2,
++   "col10": 2,
++   "col11": 2
++  },
++  "rolesNote": "ContentMemberType columns 8-11; order tank/healer/melee/ranged INFERRED",
++  "levelRequired": 50,
++  "levelSync": 50,
++  "itemLevelRequired": 85,
++  "itemLevelSync": 0,
++  "timeLimitMin": 60,
++  "sheetUnlockQuestColumn": 0,
++  "category": "trial_extreme",
++  "difficulty": "extreme",
++  "partyNote": "original party size; the shortfall is filled by recruited AI companions (project rule), recruited on entry and released on leave",
++  "tier": "MEASURED (CFC/ContentMemberType sheet rows); level sync and time limit from the catalog dataset tw_duty_catalog (copy of InstanceContent/CFC values)"
++ },
++ "entry": {
++  "questLinks": [
++   {
++    "quest": 67066,
++    "tcName": "登峰造極的雷神拉姆",
++    "instruction": "INSTANCEDUNGEON0",
++    "source": "data/story/quests/quests/67066.json",
++    "classJobLevel": 50,
++    "previousQuests": [
++     {
++      "id": 66996,
++      "name": "艾奧傑亞的守護者"
++     }
++    ],
++    "previousQuestJoin": "all",
++    "contentResultTodosInDutyTerritory": [
++     {
++      "todoIndex": 2,
++      "completesSeq": 3,
++      "text": "完成極 拉姆殲滅戰",
++      "resultListener": 5010000
++     }
++    ],
++    "bossBNpcBaseField": 0
++   }
++  ],
++  "unlockByQuestReward": [],
++  "unlockQuestFieldOnlySheet": "CFC.UnlockQuest is empty/0 for every row of this lane",
++  "entryUnlock": "quest-objective (INSTANCEDUNGEON# with a content-result todo; the unlock itself is the quest accept, INFERRED)",
++  "dawnContentRow": null,
++  "path": "Duty Finder / quest entry only (no DawnContent row for these CFC ids is recorded in this lane: OPEN to re-check); AI party recruited on entry",
++  "tier": "MEASURED (local quest projection) for links; unlock semantics INFERRED"
++ },
++ "bosses": {
++  "candidates": [
++   {
++    "bnpcName": 2832,
++    "tcName": "拉姆",
++    "sameTextRows": [
++     9281
++    ],
++    "sources": [
++     "boss_aggro_distances",
++     "sapphire_legacy_layouts"
++    ],
++    "bases": [
++     {
++      "bnpcBase": 2990,
++      "modelChara": 345,
++      "rank": 2,
++      "modelPath": "chara/monster/m0123/obj/body/b0001/model/m0123b0001.mdl",
++      "helper": false,
++      "legacyPlacementCount": 1
++     },
++     {
++      "bnpcBase": 2991,
++      "modelChara": 480,
++      "rank": 0,
++      "modelPath": "chara/monster/m0000/obj/body/b0000/model/m0000b0000.mdl",
++      "helper": true,
++      "legacyPlacementCount": 1
++     }
++    ],
++    "baseVerdict": "candidate",
++    "baseCandidate": 2990,
++    "placement": "legacy Sapphire layout counts only; 0 native BattleNPC placements known for this lane (OPEN)"
++   }
++  ],
++  "lodestoneBossListEn": [
++   {
++    "section": 0,
++    "name": "Ramuh"
++   }
++  ],
++  "finalBoss": 2832,
++  "finalBossVerdict": "name-candidate-corroborated (>=2 local reference sources agree on the BNpcName row; role final INFERRED)",
++  "nameOnlyCandidates": [],
++  "helperRule": "bases whose ModelChara is 480 are helper actors and must not receive death credit"
++ },
++ "clear": {
++  "trigger": "OPEN",
++  "finalDeathBinding": null,
++  "questAdvance": [
++   {
++    "quest": 67066,
++    "completesSeq": 3,
++    "text": "完成極 拉姆殲滅戰"
++   }
++  ],
++  "questAdvanceTier": "MEASURED in quest projection (content-result todo listener 5010000 in the duty territory)",
++  "winBgmRow": null,
++  "chest": "OPEN",
++  "exit": "OPEN",
++  "clearImage": "OPEN"
++ },
++ "open": [
++  "death -> duty clear trigger",
++  "native placement/BNpcBase of the final actor",
++  "arrival PopRange",
++  "chest/clear image/exit/return reward",
++  "whether Duty Finder lists the duty on the TC client",
++  "ilvl gate behaviour (sheet value only)"
++ ]
++}
+diff --git a/data/original-client/duties/e27-2x-c/cfc-80.json b/data/original-client/duties/e27-2x-c/cfc-80.json
+new file mode 100644
+index 0000000..2a4c3d5
+--- /dev/null
++++ b/data/original-client/duties/e27-2x-c/cfc-80.json
+@@ -0,0 +1,123 @@
++{
++ "schemaVersion": 1,
++ "lane": "e27/duty2x-c",
++ "status": "candidate-data; default-off (registered=false); engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
++ "registered": false,
++ "enabled": false,
++ "duty": {
++  "cfc": 80,
++  "tcName": "極 濕婆殲滅戰",
++  "nameSource": "ContentFinderCondition sheet Column0 (TC)",
++  "dutyClass": "trial",
++  "territoryType": 378,
++  "instanceContentRow": 20025,
++  "contentMemberTypeId": 3,
++  "totalPlayers": 8,
++  "membersPerParty": 8,
++  "parties": 1,
++  "rolesPerPartySheet": {
++   "col8": 2,
++   "col9": 2,
++   "col10": 2,
++   "col11": 2
++  },
++  "rolesNote": "ContentMemberType columns 8-11; order tank/healer/melee/ranged INFERRED",
++  "levelRequired": 50,
++  "levelSync": 50,
++  "itemLevelRequired": 95,
++  "itemLevelSync": 0,
++  "timeLimitMin": 60,
++  "sheetUnlockQuestColumn": 0,
++  "category": "trial_extreme",
++  "difficulty": "extreme",
++  "partyNote": "original party size; the shortfall is filled by recruited AI companions (project rule), recruited on entry and released on leave",
++  "tier": "MEASURED (CFC/ContentMemberType sheet rows); level sync and time limit from the catalog dataset tw_duty_catalog (copy of InstanceContent/CFC values)"
++ },
++ "entry": {
++  "questLinks": [
++   {
++    "quest": 65626,
++    "tcName": "登峰造極的冰神濕婆",
++    "instruction": "INSTANCEDUNGEON0",
++    "source": "data/story/quests/quests/65626.json",
++    "classJobLevel": 50,
++    "previousQuests": [
++     {
++      "id": 65625,
++      "name": "寒冰的幻想"
++     }
++    ],
++    "previousQuestJoin": "all",
++    "contentResultTodosInDutyTerritory": [
++     {
++      "todoIndex": 2,
++      "completesSeq": 3,
++      "text": "完成極 濕婆殲滅戰",
++      "resultListener": 5010000
++     }
++    ],
++    "bossBNpcBaseField": 0
++   }
++  ],
++  "unlockByQuestReward": [],
++  "unlockQuestFieldOnlySheet": "CFC.UnlockQuest is empty/0 for every row of this lane",
++  "entryUnlock": "quest-objective (INSTANCEDUNGEON# with a content-result todo; the unlock itself is the quest accept, INFERRED)",
++  "dawnContentRow": null,
++  "path": "Duty Finder / quest entry only (no DawnContent row for these CFC ids is recorded in this lane: OPEN to re-check); AI party recruited on entry",
++  "tier": "MEASURED (local quest projection) for links; unlock semantics INFERRED"
++ },
++ "bosses": {
++  "candidates": [
++   {
++    "bnpcName": 2994,
++    "tcName": "濕婆",
++    "sameTextRows": [
++     9353
++    ],
++    "sources": [
++     "boss_aggro_distances"
++    ],
++    "bases": [],
++    "baseVerdict": "open",
++    "baseCandidate": null,
++    "placement": "legacy Sapphire layout counts only; 0 native BattleNPC placements known for this lane (OPEN)"
++   }
++  ],
++  "lodestoneBossListEn": [
++   {
++    "section": 0,
++    "name": "Shiva"
++   }
++  ],
++  "finalBoss": null,
++  "finalBossVerdict": "OPEN",
++  "nameOnlyCandidates": [
++   2994
++  ],
++  "helperRule": "bases whose ModelChara is 480 are helper actors and must not receive death credit"
++ },
++ "clear": {
++  "trigger": "OPEN",
++  "finalDeathBinding": null,
++  "questAdvance": [
++   {
++    "quest": 65626,
++    "completesSeq": 3,
++    "text": "完成極 濕婆殲滅戰"
++   }
++  ],
++  "questAdvanceTier": "MEASURED in quest projection (content-result todo listener 5010000 in the duty territory)",
++  "winBgmRow": null,
++  "chest": "OPEN",
++  "exit": "OPEN",
++  "clearImage": "OPEN"
++ },
++ "open": [
++  "death -> duty clear trigger",
++  "native placement/BNpcBase of the final actor",
++  "arrival PopRange",
++  "chest/clear image/exit/return reward",
++  "whether Duty Finder lists the duty on the TC client",
++  "ilvl gate behaviour (sheet value only)"
++ ]
++}
+diff --git a/data/original-client/duties/e27-2x-c/cfc-81.json b/data/original-client/duties/e27-2x-c/cfc-81.json
+new file mode 100644
+index 0000000..8f03ca5
+--- /dev/null
++++ b/data/original-client/duties/e27-2x-c/cfc-81.json
+@@ -0,0 +1,141 @@
++{
++ "schemaVersion": 1,
++ "lane": "e27/duty2x-c",
++ "status": "candidate-data; default-off (registered=false); engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
++ "registered": false,
++ "enabled": false,
++ "duty": {
++  "cfc": 81,
++  "tcName": "艾瑪姬娜杯鬥技大會決賽",
++  "nameSource": "ContentFinderCondition sheet Column0 (TC)",
++  "dutyClass": "trial",
++  "territoryType": 142,
++  "instanceContentRow": 20026,
++  "contentMemberTypeId": 3,
++  "totalPlayers": 8,
++  "membersPerParty": 8,
++  "parties": 1,
++  "rolesPerPartySheet": {
++   "col8": 2,
++   "col9": 2,
++   "col10": 2,
++   "col11": 2
++  },
++  "rolesNote": "ContentMemberType columns 8-11; order tank/healer/melee/ranged INFERRED",
++  "levelRequired": 50,
++  "levelSync": 50,
++  "itemLevelRequired": 80,
++  "itemLevelSync": 0,
++  "timeLimitMin": 60,
++  "sheetUnlockQuestColumn": 0,
++  "category": "trial_normal",
++  "difficulty": "standard",
++  "partyNote": "original party size; the shortfall is filled by recruited AI companions (project rule), recruited on entry and released on leave",
++  "tier": "MEASURED (CFC/ContentMemberType sheet rows); level sync and time limit from the catalog dataset tw_duty_catalog (copy of InstanceContent/CFC values)"
++ },
++ "entry": {
++  "questLinks": [
++   {
++    "quest": 65740,
++    "tcName": "鬥技場的預告信",
++    "instruction": "INSTANCEDUNGEON0",
++    "source": "data/story/quests/quests/65740.json",
++    "classJobLevel": 50,
++    "previousQuests": [
++     {
++      "id": 65739,
++      "name": "公平競爭"
++     }
++    ],
++    "previousQuestJoin": "all",
++    "contentResultTodosInDutyTerritory": [
++     {
++      "todoIndex": 3,
++      "completesSeq": 4,
++      "text": "贏得艾瑪姬娜杯鬥技大會決賽",
++      "resultListener": 5010000
++     }
++    ],
++    "bossBNpcBaseField": 0
++   }
++  ],
++  "unlockByQuestReward": [],
++  "unlockQuestFieldOnlySheet": "CFC.UnlockQuest is empty/0 for every row of this lane",
++  "entryUnlock": "quest-objective (INSTANCEDUNGEON# with a content-result todo; the unlock itself is the quest accept, INFERRED)",
++  "dawnContentRow": null,
++  "path": "Duty Finder / quest entry only (no DawnContent row for these CFC ids is recorded in this lane: OPEN to re-check); AI party recruited on entry",
++  "tier": "MEASURED (local quest projection) for links; unlock semantics INFERRED"
++ },
++ "bosses": {
++  "candidates": [
++   {
++    "bnpcName": 3046,
++    "tcName": "杜彭",
++    "sameTextRows": [],
++    "sources": [
++     "boss_aggro_distances"
++    ],
++    "bases": [],
++    "baseVerdict": "open",
++    "baseCandidate": null,
++    "placement": "legacy Sapphire layout counts only; 0 native BattleNPC placements known for this lane (OPEN)"
++   },
++   {
++    "bnpcName": 3047,
++    "tcName": "奧爾特羅斯",
++    "sameTextRows": [
++     7111
++    ],
++    "sources": [
++     "boss_aggro_distances",
++     "bossmod:T09DragonsNeck"
++    ],
++    "bases": [],
++    "baseVerdict": "open",
++    "baseCandidate": null,
++    "placement": "legacy Sapphire layout counts only; 0 native BattleNPC placements known for this lane (OPEN)"
++   }
++  ],
++  "lodestoneBossListEn": [
++   {
++    "section": 0,
++    "name": "Typhon"
++   },
++   {
++    "section": 0,
++    "name": "Ultros"
++   }
++  ],
++  "finalBoss": null,
++  "finalBossVerdict": "OPEN",
++  "nameOnlyCandidates": [
++   3046,
++   3047
++  ],
++  "helperRule": "bases whose ModelChara is 480 are helper actors and must not receive death credit"
++ },
++ "clear": {
++  "trigger": "OPEN",
++  "finalDeathBinding": null,
++  "questAdvance": [
++   {
++    "quest": 65740,
++    "completesSeq": 4,
++    "text": "贏得艾瑪姬娜杯鬥技大會決賽"
++   }
++  ],
++  "questAdvanceTier": "MEASURED in quest projection (content-result todo listener 5010000 in the duty territory)",
++  "winBgmRow": null,
++  "chest": "OPEN",
++  "exit": "OPEN",
++  "clearImage": "OPEN"
++ },
++ "open": [
++  "death -> duty clear trigger",
++  "native placement/BNpcBase of the final actor",
++  "arrival PopRange",
++  "chest/clear image/exit/return reward",
++  "whether Duty Finder lists the duty on the TC client",
++  "ilvl gate behaviour (sheet value only)"
++ ]
++}
+diff --git a/data/original-client/duties/e27-2x-c/cfc-82.json b/data/original-client/duties/e27-2x-c/cfc-82.json
+new file mode 100644
+index 0000000..54f0e31
+--- /dev/null
++++ b/data/original-client/duties/e27-2x-c/cfc-82.json
+@@ -0,0 +1,125 @@
++{
++ "schemaVersion": 1,
++ "lane": "e27/duty2x-c",
++ "status": "candidate-data; default-off (registered=false); engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
++ "registered": false,
++ "enabled": false,
++ "duty": {
++  "cfc": 82,
++  "tcName": "奧汀殲滅戰",
++  "nameSource": "ContentFinderCondition sheet Column0 (TC)",
++  "dutyClass": "trial",
++  "territoryType": 394,
++  "instanceContentRow": 20027,
++  "contentMemberTypeId": 3,
++  "totalPlayers": 8,
++  "membersPerParty": 8,
++  "parties": 1,
++  "rolesPerPartySheet": {
++   "col8": 2,
++   "col9": 2,
++   "col10": 2,
++   "col11": 2
++  },
++  "rolesNote": "ContentMemberType columns 8-11; order tank/healer/melee/ranged INFERRED",
++  "levelRequired": 50,
++  "levelSync": 50,
++  "itemLevelRequired": 95,
++  "itemLevelSync": 0,
++  "timeLimitMin": 60,
++  "sheetUnlockQuestColumn": 0,
++  "category": "trial_normal",
++  "difficulty": "standard",
++  "partyNote": "original party size; the shortfall is filled by recruited AI companions (project rule), recruited on entry and released on leave",
++  "tier": "MEASURED (CFC/ContentMemberType sheet rows); level sync and time limit from the catalog dataset tw_duty_catalog (copy of InstanceContent/CFC values)"
++ },
++ "entry": {
++  "questLinks": [
++   {
++    "quest": 65969,
++    "tcName": "絕命鬥神",
++    "instruction": "INSTANCEDUNGEON0",
++    "source": "data/story/quests/quests/65969.json",
++    "classJobLevel": 50,
++    "previousQuests": [
++     {
++      "id": 70058,
++      "name": "超越幻想，究極武器"
++     },
++     {
++      "id": 66548,
++      "name": "聖典的真相"
++     }
++    ],
++    "previousQuestJoin": "all",
++    "contentResultTodosInDutyTerritory": [
++     {
++      "todoIndex": 1,
++      "completesSeq": 2,
++      "text": "討伐鬥神奧汀",
++      "resultListener": 5010000
++     }
++    ],
++    "bossBNpcBaseField": 0
++   }
++  ],
++  "unlockByQuestReward": [],
++  "unlockQuestFieldOnlySheet": "CFC.UnlockQuest is empty/0 for every row of this lane",
++  "entryUnlock": "quest-objective (INSTANCEDUNGEON# with a content-result todo; the unlock itself is the quest accept, INFERRED)",
++  "dawnContentRow": null,
++  "path": "Duty Finder / quest entry only (no DawnContent row for these CFC ids is recorded in this lane: OPEN to re-check); AI party recruited on entry",
++  "tier": "MEASURED (local quest projection) for links; unlock semantics INFERRED"
++ },
++ "bosses": {
++  "candidates": [
++   {
++    "bnpcName": 887,
++    "tcName": "奧汀",
++    "sameTextRows": [],
++    "sources": [
++     "boss_aggro_distances"
++    ],
++    "bases": [],
++    "baseVerdict": "open",
++    "baseCandidate": null,
++    "placement": "legacy Sapphire layout counts only; 0 native BattleNPC placements known for this lane (OPEN)"
++   }
++  ],
++  "lodestoneBossListEn": [
++   {
++    "section": 0,
++    "name": "Odin"
++   }
++  ],
++  "finalBoss": null,
++  "finalBossVerdict": "OPEN",
++  "nameOnlyCandidates": [
++   887
++  ],
++  "helperRule": "bases whose ModelChara is 480 are helper actors and must not receive death credit"
++ },
++ "clear": {
++  "trigger": "OPEN",
++  "finalDeathBinding": null,
++  "questAdvance": [
++   {
++    "quest": 65969,
++    "completesSeq": 2,
++    "text": "討伐鬥神奧汀"
++   }
++  ],
++  "questAdvanceTier": "MEASURED in quest projection (content-result todo listener 5010000 in the duty territory)",
++  "winBgmRow": null,
++  "chest": "OPEN",
++  "exit": "OPEN",
++  "clearImage": "OPEN"
++ },
++ "open": [
++  "death -> duty clear trigger",
++  "native placement/BNpcBase of the final actor",
++  "arrival PopRange",
++  "chest/clear image/exit/return reward",
++  "whether Duty Finder lists the duty on the TC client",
++  "ilvl gate behaviour (sheet value only)"
++ ]
++}
+diff --git a/data/original-client/duties/e27-2x-c/cfc-85.json b/data/original-client/duties/e27-2x-c/cfc-85.json
+new file mode 100644
+index 0000000..44b3c15
+--- /dev/null
++++ b/data/original-client/duties/e27-2x-c/cfc-85.json
+@@ -0,0 +1,144 @@
++{
++ "schemaVersion": 1,
++ "lane": "e27/duty2x-c",
++ "status": "candidate-data; default-off (registered=false); engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
++ "registered": false,
++ "enabled": false,
++ "duty": {
++  "cfc": 85,
++  "tcName": "真 吉爾伽美什殲滅戰",
++  "nameSource": "ContentFinderCondition sheet Column0 (TC)",
++  "dutyClass": "trial",
++  "territoryType": 396,
++  "instanceContentRow": 20030,
++  "contentMemberTypeId": 3,
++  "totalPlayers": 8,
++  "membersPerParty": 8,
++  "parties": 1,
++  "rolesPerPartySheet": {
++   "col8": 2,
++   "col9": 2,
++   "col10": 2,
++   "col11": 2
++  },
++  "rolesNote": "ContentMemberType columns 8-11; order tank/healer/melee/ranged INFERRED",
++  "levelRequired": 50,
++  "levelSync": 50,
++  "itemLevelRequired": 90,
++  "itemLevelSync": 0,
++  "timeLimitMin": 60,
++  "sheetUnlockQuestColumn": 0,
++  "category": "trial_hard",
++  "difficulty": "hard_named",
++  "partyNote": "original party size; the shortfall is filled by recruited AI companions (project rule), recruited on entry and released on leave",
++  "tier": "MEASURED (CFC/ContentMemberType sheet rows); level sync and time limit from the catalog dataset tw_duty_catalog (copy of InstanceContent/CFC values)"
++ },
++ "entry": {
++  "questLinks": [
++   {
++    "quest": 66038,
++    "tcName": "隨風而逝的結局",
++    "instruction": "INSTANCEDUNGEON0",
++    "source": "data/story/quests/quests/66038.json",
++    "classJobLevel": 50,
++    "previousQuests": [
++     {
++      "id": 66029,
++      "name": "在血液中蔓延的詛咒"
++     }
++    ],
++    "previousQuestJoin": "all",
++    "contentResultTodosInDutyTerritory": [
++     {
++      "todoIndex": 3,
++      "completesSeq": 4,
++      "text": "完成真 吉爾伽美什殲滅戰",
++      "resultListener": 5010000
++     }
++    ],
++    "bossBNpcBaseField": 0
++   }
++  ],
++  "unlockByQuestReward": [],
++  "unlockQuestFieldOnlySheet": "CFC.UnlockQuest is empty/0 for every row of this lane",
++  "entryUnlock": "quest-objective (INSTANCEDUNGEON# with a content-result todo; the unlock itself is the quest accept, INFERRED)",
++  "dawnContentRow": null,
++  "path": "Duty Finder / quest entry only (no DawnContent row for these CFC ids is recorded in this lane: OPEN to re-check); AI party recruited on entry",
++  "tier": "MEASURED (local quest projection) for links; unlock semantics INFERRED"
++ },
++ "bosses": {
++  "candidates": [
++   {
++    "bnpcName": 2665,
++    "tcName": "吉爾伽美什",
++    "sameTextRows": [
++     7573,
++     7577
++    ],
++    "sources": [
++     "boss_aggro_distances"
++    ],
++    "bases": [],
++    "baseVerdict": "open",
++    "baseCandidate": null,
++    "placement": "legacy Sapphire layout counts only; 0 native BattleNPC placements known for this lane (OPEN)"
++   },
++   {
++    "bnpcName": 3304,
++    "tcName": "恩奇都",
++    "sameTextRows": [
++     2666,
++     11642
++    ],
++    "sources": [
++     "boss_aggro_distances"
++    ],
++    "bases": [],
++    "baseVerdict": "open",
++    "baseCandidate": null,
++    "placement": "legacy Sapphire layout counts only; 0 native BattleNPC placements known for this lane (OPEN)"
++   }
++  ],
++  "lodestoneBossListEn": [
++   {
++    "section": 0,
++    "name": "Enkidu"
++   },
++   {
++    "section": 0,
++    "name": "Gilgamesh"
++   }
++  ],
++  "finalBoss": null,
++  "finalBossVerdict": "OPEN",
++  "nameOnlyCandidates": [
++   2665,
++   3304
++  ],
++  "helperRule": "bases whose ModelChara is 480 are helper actors and must not receive death credit"
++ },
++ "clear": {
++  "trigger": "OPEN",
++  "finalDeathBinding": null,
++  "questAdvance": [
++   {
++    "quest": 66038,
++    "completesSeq": 4,
++    "text": "完成真 吉爾伽美什殲滅戰"
++   }
++  ],
++  "questAdvanceTier": "MEASURED in quest projection (content-result todo listener 5010000 in the duty territory)",
++  "winBgmRow": null,
++  "chest": "OPEN",
++  "exit": "OPEN",
++  "clearImage": "OPEN"
++ },
++ "open": [
++  "death -> duty clear trigger",
++  "native placement/BNpcBase of the final actor",
++  "arrival PopRange",
++  "chest/clear image/exit/return reward",
++  "whether Duty Finder lists the duty on the TC client",
++  "ilvl gate behaviour (sheet value only)"
++ ]
++}
+diff --git a/data/original-client/duties/e27-2x-c/check_e27_2x_c.py b/data/original-client/duties/e27-2x-c/check_e27_2x_c.py
+new file mode 100644
+index 0000000..5792d19
+--- /dev/null
++++ b/data/original-client/duties/e27-2x-c/check_e27_2x_c.py
+@@ -0,0 +1,177 @@
++"""Checker for data/original-client/duties/e27-2x-c (lane duty2x-c). Read-only.
++
++Rules: names verbatim from the installed TC sheets (same rule as tools/job_audit/check_enemy_names.py),
++duty facts equal the ContentFinderCondition / ContentMemberType rows, helper bases (ModelChara 480) never
++get death credit, every quest link exists in the local quest projection, everything stays default-off.
++Usage: python check_e27_2x_c.py [--selftest]
++"""
++import copy, glob, json, os, sys
++from pathlib import Path
++
++HERE = Path(__file__).resolve().parent
++REPO = Path(os.environ.get("E27_REPO") or HERE.parents[3])
++sys.path.insert(0, str(REPO / "tools" / "job_audit"))
++from local_excel import read_sheet  # noqa: E402
++
++TABLES = Path(os.environ.get("TC_EXD") or "D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd")
++TRIALS = [63, 64, 65, 67, 68, 73, 74, 75, 76, 78, 80, 81, 82, 85]
++RAIDS = list(range(92, 112))
++TAKEN = {1, 2, 3, 4, 6, 8, 11, 15, 16, 27, 32, 56, 57, 58, 59, 60, 61, 66, 72, 77, 79, 84, 830}
++
++
++class Ctx:
++    def __init__(self):
++        ids = set(TRIALS + RAIDS)
++        self.cfc = read_sheet(TABLES, "ContentFinderCondition", row_ids=ids)
++        self.mem = read_sheet(TABLES, "ContentMemberType")
++        self.names = read_sheet(TABLES, "BNpcName", source_columns={0})
++        self.bases = read_sheet(TABLES, "BNpcBase")
++        self.quests = {}
++        for pat in ("data/story/quests/quests/*.json", "data/story/msq/quests/*.json"):
++            for f in glob.glob(str(REPO / pat)):
++                d = json.load(open(f, encoding="utf8"))
++                self.quests[d["id"]] = d
++
++
++def load(name):
++    return json.load(open(HERE / name, encoding="utf8"))
++
++
++def check_duty(ctx, du, entry, clear, issues, tag):
++    d = du["cfc"]
++    if d in TAKEN: issues.append((tag, "cfc already defined by another lane or existing file", d))
++    s = ctx.cfc.rows.get(d)
++    if s is None:
++        issues.append((tag, "no CFC row", d)); return
++    for key, col in (("tcName", "Column0"), ("territoryType", "Column53"), ("instanceContentRow", "Column54"),
++                     ("itemLevelRequired", "Column55"), ("contentMemberTypeId", "Column61"), ("levelRequired", "Column66")):
++        if du[key] != s[col]: issues.append((tag, "duty." + key, du[key], s[col]))
++    m = ctx.mem.rows[du["contentMemberTypeId"]]
++    if (du["totalPlayers"], du["membersPerParty"], du["parties"]) != (m["Column3"], m["Column4"], m["Column5"]):
++        issues.append((tag, "party size vs ContentMemberType"))
++    if list(du["rolesPerPartySheet"].values()) != [m["Column8"], m["Column9"], m["Column10"], m["Column11"]]:
++        issues.append((tag, "roles vs ContentMemberType"))
++    if sum(du["rolesPerPartySheet"].values()) != du["membersPerParty"]:
++        issues.append((tag, "roles do not sum to party"))
++    if du["totalPlayers"] != du["membersPerParty"] * du["parties"]:
++        issues.append((tag, "party arithmetic"))
++    for l in entry["questLinks"]:
++        q = ctx.quests.get(l["quest"])
++        if q is None:
++            issues.append((tag, "quest missing", l["quest"])); continue
++        if q["name"] != l["tcName"]: issues.append((tag, "quest name", l["quest"]))
++        if l["instruction"] == "rewards.instanceContentUnlock":
++            u = (q.get("rewards") or {}).get("instanceContentUnlock") or {}
++            if u.get("cfcId") != d: issues.append((tag, "unlock reward cfc", l["quest"], u.get("cfcId")))
++        elif not any(i.get("cfcId") == d and i.get("instruction") == l["instruction"]
++                     for i in (q.get("content") or {}).get("instanceContent", [])):
++            issues.append((tag, "quest content link", l["quest"], l["instruction"]))
++    # clear sequence recomputed from the quest todos
++    want = []
++    for l in entry["questLinks"]:
++        q = ctx.quests.get(l["quest"])
++        if not q: continue
++        for t in (q.get("objectives") or {}).get("todos", []):
++            if any(x.get("role") == "content-result" and x.get("id") == 5010000 for x in t.get("targets", [])) and \
++                    any(x2.get("territoryId") == du["territoryType"] for x2 in t.get("levelDetails", [])) and \
++                    l["instruction"] != "rewards.instanceContentUnlock":
++                want.append((l["quest"], t["completesSeq"]))
++    got = [(a["quest"], a["completesSeq"]) for a in clear["questAdvance"]]
++    if sorted(want) != sorted(got): issues.append((tag, "questAdvance", got, want))
++    if clear.get("finalDeathBinding") is not None or clear.get("trigger") != "OPEN":
++        issues.append((tag, "clear trigger must stay OPEN / finalDeathBinding null"))
++
++
++def name_ok(ctx, nm, issues, tag):
++    row = ctx.names.rows.get(nm["bnpcName"])
++    if row is None or row["Column0"] != nm["tcName"]:
++        issues.append((tag, "BNpcName text not verbatim", nm["bnpcName"], nm["tcName"])); return
++    same = sorted(r for r, v in ctx.names.rows.items() if v["Column0"] == nm["tcName"] and r != nm["bnpcName"])
++    if sorted(nm["sameTextRows"]) != same: issues.append((tag, "sameTextRows", nm["bnpcName"]))
++
++
++def check_trial(ctx, d, data, issues):
++    tag = f"cfc-{d}"
++    if data["registered"] is not False or data["enabled"] is not False: issues.append((tag, "must be default-off"))
++    if data["duty"]["cfc"] != d or data["duty"]["dutyClass"] != "trial": issues.append((tag, "duty identity"))
++    check_duty(ctx, data["duty"], data["entry"], data["clear"], issues, tag)
++    b = data["bosses"]
++    ids = [c["bnpcName"] for c in b["candidates"]]
++    for c in b["candidates"]:
++        name_ok(ctx, c, issues, tag)
++        non_helper_r2 = []
++        for e in c["bases"]:
++            row = ctx.bases.rows.get(e["bnpcBase"])
++            if row is None: issues.append((tag, "BNpcBase missing", e["bnpcBase"])); continue
++            if (e["modelChara"], e["rank"], e["helper"]) != (row["Column3"], row["Column10"], row["Column3"] == 480):
++                issues.append((tag, "base fields", e["bnpcBase"]))
++            if not e["helper"] and e["rank"] == 2: non_helper_r2.append(e["bnpcBase"])
++        want = "candidate" if len(non_helper_r2) == 1 else ("ambiguous" if non_helper_r2 else "open")
++        if c["baseVerdict"] != want: issues.append((tag, "baseVerdict", c["bnpcName"], c["baseVerdict"], want))
++        bc = c["baseCandidate"]
++        if bc is not None and (bc not in non_helper_r2):
++            issues.append((tag, "baseCandidate is helper/not rank 2", bc))
++        if want != "candidate" and bc is not None: issues.append((tag, "baseCandidate without unique base", bc))
++    if b["finalBoss"] is not None:
++        if b["finalBoss"] not in ids: issues.append((tag, "finalBoss not a candidate"))
++        else:
++            c = b["candidates"][ids.index(b["finalBoss"])]
++            if len(c["sources"]) < 2 or len(ids) != 1 or len(b["lodestoneBossListEn"]) != 1:
++                issues.append((tag, "finalBoss lacks corroboration"))
++        if not b["finalBossVerdict"].startswith("name-candidate-corroborated"): issues.append((tag, "verdict text"))
++    elif b["finalBossVerdict"] != "OPEN": issues.append((tag, "verdict must be OPEN without finalBoss"))
++
++
++def check_raids(ctx, data, issues):
++    if data["registered"] is not False or data["enabled"] is not False: issues.append(("raids", "must be default-off"))
++    got = [e["duty"]["cfc"] for e in data["entries"]]
++    if got != RAIDS: issues.append(("raids", "entry list", got))
++    for e in data["entries"]:
++        tag = f"raid-{e['duty']['cfc']}"
++        if e["duty"]["dutyClass"] != "raid": issues.append((tag, "class"))
++        check_duty(ctx, e["duty"], e["entry"], e["clear"], issues, tag)
++        if e["finalBoss"] is not None: issues.append((tag, "raid finalBoss must stay OPEN"))
++        for grp in ("bossmod", "aggro"):
++            for nm in e["bossNameCandidates"][grp]: name_ok(ctx, nm, issues, tag)
++
++
++def run(ctx, files=None):
++    issues = []
++    files = files or {f"cfc-{d}.json": load(f"cfc-{d}.json") for d in TRIALS}
++    for d in TRIALS: check_trial(ctx, d, files[f"cfc-{d}.json"], issues)
++    check_raids(ctx, files.get("raid-entries.json") or load("raid-entries.json"), issues)
++    reg = load("register.json")
++    listed = sorted(reg["files"]); disk = sorted(p.name for p in HERE.glob("*.json") if p.name != "register.json")
++    if listed != disk: issues.append(("register", "file list != disk", listed, disk))
++    if reg["registered"] is not False or reg["enabled"] is not False: issues.append(("register", "must be default-off"))
++    return issues
++
++
++def selftest(ctx):
++    base = {f"cfc-{d}.json": load(f"cfc-{d}.json") for d in TRIALS}
++    cases = {}
++    def mut(name, fn):
++        f = copy.deepcopy(base); fn(f); cases[name] = f
++    mut("registered true", lambda f: f["cfc-63.json"].__setitem__("registered", True))
++    mut("wrong boss text", lambda f: f["cfc-63.json"]["bosses"]["candidates"][0].__setitem__("tcName", "伊弗利特X"))
++    mut("helper as base candidate", lambda f: f["cfc-63.json"]["bosses"]["candidates"][0].__setitem__("baseCandidate", 434))
++    mut("death binding set", lambda f: f["cfc-64.json"]["clear"].__setitem__("finalDeathBinding", 1801))
++    mut("taken cfc", lambda f: f["cfc-65.json"]["duty"].__setitem__("cfc", 72))
++    mut("bogus quest link", lambda f: f["cfc-64.json"]["entry"]["questLinks"][0].__setitem__("quest", 1))
++    mut("final without corroboration", lambda f: f["cfc-80.json"]["bosses"].__setitem__("finalBoss", 2994))
++    mut("wrong party size", lambda f: f["cfc-67.json"]["duty"].__setitem__("totalPlayers", 4))
++    ok = 0
++    for name, f in cases.items():
++        found = run(ctx, f)
++        print(("DETECTED " if found else "MISSED   ") + name); ok += bool(found)
++    return ok, len(cases)
++
++
++if __name__ == "__main__":
++    ctx = Ctx()
++    if "--selftest" in sys.argv:
++        ok, n = selftest(ctx); print(f"selftest {ok}/{n}"); sys.exit(0 if ok == n else 1)
++    issues = run(ctx)
++    for i in issues: print("ISSUE", i)
++    print(f"checked {len(TRIALS)} trials + {len(RAIDS)} raid entries, {len(issues)} issues")
++    sys.exit(1 if issues else 0)
+diff --git a/data/original-client/duties/e27-2x-c/raid-entries.json b/data/original-client/duties/e27-2x-c/raid-entries.json
+new file mode 100644
+index 0000000..917ac1b
+--- /dev/null
++++ b/data/original-client/duties/e27-2x-c/raid-entries.json
+@@ -0,0 +1,1952 @@
++{
++ "schemaVersion": 1,
++ "lane": "e27/duty2x-c",
++ "registered": false,
++ "enabled": false,
++ "status": "candidate-data; default-off; raid entry tiers only (registration facts); no boss is bound",
++ "entries": [
++  {
++   "duty": {
++    "cfc": 92,
++    "tcName": "水晶塔 古代人迷宮",
++    "nameSource": "ContentFinderCondition sheet Column0 (TC)",
++    "dutyClass": "raid",
++    "territoryType": 174,
++    "instanceContentRow": 30001,
++    "contentMemberTypeId": 4,
++    "totalPlayers": 24,
++    "membersPerParty": 8,
++    "parties": 3,
++    "rolesPerPartySheet": {
++     "col8": 1,
++     "col9": 2,
++     "col10": 3,
++     "col11": 2
++    },
++    "rolesNote": "ContentMemberType columns 8-11; order tank/healer/melee/ranged INFERRED",
++    "levelRequired": 50,
++    "levelSync": 50,
++    "itemLevelRequired": 50,
++    "itemLevelSync": 0,
++    "timeLimitMin": 120,
++    "sheetUnlockQuestColumn": 0,
++    "category": "alliance_raid",
++    "difficulty": "standard",
++    "partyNote": "original party size; the shortfall is filled by recruited AI companions (project rule), recruited on entry and released on leave",
++    "tier": "MEASURED (CFC/ContentMemberType sheet rows); level sync and time limit from the catalog dataset tw_duty_catalog (copy of InstanceContent/CFC values)"
++   },
++   "entry": {
++    "questLinks": [
++     {
++      "quest": 66034,
++      "tcName": "大魔道士的祝福",
++      "instruction": "INSTANCEDUNGEON0",
++      "source": "data/story/quests/quests/66034.json",
++      "classJobLevel": 50,
++      "previousQuests": [
++       {
++        "id": 66033,
++        "name": "另一個諾亞"
++       }
++      ],
++      "previousQuestJoin": "all",
++      "contentResultTodosInDutyTerritory": [],
++      "bossBNpcBaseField": 0
++     },
++     {
++      "quest": 66738,
++      "tcName": "古代人迷宮",
++      "instruction": "INSTANCEDUNGEON0",
++      "source": "data/story/quests/quests/66738.json",
++      "classJobLevel": 50,
++      "previousQuests": [
++       {
++        "id": 66737,
++        "name": "靈砂與過去的記錄者"
++       }
++      ],
++      "previousQuestJoin": "all",
++      "contentResultTodosInDutyTerritory": [
++       {
++        "todoIndex": 1,
++        "completesSeq": 2,
++        "text": "突破古代人迷宮",
++        "resultListener": 5010000
++       }
++      ],
++      "bossBNpcBaseField": 0
++     },
++     {
++      "quest": 68465,
++      "tcName": "虛像的真面目",
++      "instruction": "INSTANCEDUNGEON1",
++      "source": "data/story/quests/quests/68465.json",
++      "classJobLevel": 70,
++      "previousQuests": [
++       {
++        "id": 68464,
++        "name": "歐米茄的消息"
++       }
++      ],
++      "previousQuestJoin": "all",
++      "contentResultTodosInDutyTerritory": [],
++      "bossBNpcBaseField": 0
++     }
++    ],
++    "unlockByQuestReward": [],
++    "unlockQuestFieldOnlySheet": "CFC.UnlockQuest is empty/0 for every row of this lane",
++    "entryUnlock": "quest-objective (INSTANCEDUNGEON# with a content-result todo; the unlock itself is the quest accept, INFERRED)",
++    "dawnContentRow": null,
++    "path": "Duty Finder / quest entry only (no DawnContent row for these CFC ids is recorded in this lane: OPEN to re-check); AI party recruited on entry",
++    "tier": "MEASURED (local quest projection) for links; unlock semantics INFERRED"
++   },
++   "bossNameCandidates": {
++    "bossmod": [
++     {
++      "module": "A11BoneDragon",
++      "bnpcName": 706,
++      "tcName": "骸骨龍",
++      "sameTextRows": [],
++      "source": "bossmod NameID (reference, not native)"
++     },
++     {
++      "module": "A12Atomos",
++      "bnpcName": 1872,
++      "tcName": "亞特蒙斯",
++      "sameTextRows": [
++       13626
++      ],
++      "source": "bossmod NameID (reference, not native)"
++     },
++     {
++      "module": "A13Thanatos",
++      "bnpcName": 710,
++      "tcName": "塔納托斯",
++      "sameTextRows": [],
++      "source": "bossmod NameID (reference, not native)"
++     },
++     {
++      "module": "A14AllaganBomb",
++      "bnpcName": 1873,
++      "tcName": "亞拉戈炸彈",
++      "sameTextRows": [],
++      "source": "bossmod NameID (reference, not native)"
++     },
++     {
++      "module": "A15KingBehemoth",
++      "bnpcName": 727,
++      "tcName": "凶惡巨獸王",
++      "sameTextRows": [
++       5628
++      ],
++      "source": "bossmod NameID (reference, not native)"
++     },
++     {
++      "module": "A16Phlegethon",
++      "bnpcName": 732,
++      "tcName": "提坦",
++      "sameTextRows": [],
++      "source": "bossmod NameID (reference, not native)"
++     },
++     {
++      "module": "A12Thanatos",
++      "bnpcName": 710,
++      "tcName": "塔納托斯",
++      "sameTextRows": [],
++      "source": "bossmod NameID (reference, not native)"
++     },
++     {
++      "module": "A13KingBehemoth",
++      "bnpcName": 727,
++      "tcName": "凶惡巨獸王",
++      "sameTextRows": [
++       5628
++      ],
++      "source": "bossmod NameID (reference, not native)"
++     },
++     {
++      "module": "A14Phlegethon",
++      "bnpcName": 732,
++      "tcName": "提坦",
++      "sameTextRows": [],
++      "source": "bossmod NameID (reference, not native)"
++     }
++    ],
++    "aggro": [],
++    "lodestoneBossListEn": [
++     {
++      "section": 0,
++      "name": "Bone Dragon"
++     },
++     {
++      "section": 1,
++      "name": "Thanatos"
++     },
++     {
++      "section": 2,
++      "name": "King Behemoth"
++     },
++     {
++      "section": 3,
++      "name": "Phlegethon"
++     }
++    ]
++   },
++   "finalBoss": null,
++   "finalBossVerdict": "OPEN (multi-boss raid; per-turn final actor and clear trigger unknown)",
++   "clear": {
++    "trigger": "OPEN",
++    "finalDeathBinding": null,
++    "questAdvance": [
++     {
++      "quest": 66738,
++      "completesSeq": 2,
++      "text": "突破古代人迷宮"
++     }
++    ]
++   }
++  },
++  {
++   "duty": {
++    "cfc": 93,
++    "tcName": "巴哈姆特大迷宮 邂逅之章1",
++    "nameSource": "ContentFinderCondition sheet Column0 (TC)",
++    "dutyClass": "raid",
++    "territoryType": 241,
++    "instanceContentRow": 30002,
++    "contentMemberTypeId": 3,
++    "totalPlayers": 8,
++    "membersPerParty": 8,
++    "parties": 1,
++    "rolesPerPartySheet": {
++     "col8": 2,
++     "col9": 2,
++     "col10": 2,
++     "col11": 2
++    },
++    "rolesNote": "ContentMemberType columns 8-11; order tank/healer/melee/ranged INFERRED",
++    "levelRequired": 50,
++    "levelSync": 50,
++    "itemLevelRequired": 70,
++    "itemLevelSync": 0,
++    "timeLimitMin": 90,
++    "sheetUnlockQuestColumn": 0,
++    "category": "raid_coil_legacy",
++    "difficulty": "legacy_coil",
++    "partyNote": "original party size; the shortfall is filled by recruited AI companions (project rule), recruited on entry and released on leave",
++    "tier": "MEASURED (CFC/ContentMemberType sheet rows); level sync and time limit from the catalog dataset tw_duty_catalog (copy of InstanceContent/CFC values)"
++   },
++   "entry": {
++    "questLinks": [
++     {
++      "quest": 66695,
++      "tcName": "蠻神甦醒",
++      "instruction": "rewards.instanceContentUnlock",
++      "source": "data/story/quests/quests/66695.json",
++      "classJobLevel": 50,
++      "previousQuests": [
++       {
++        "id": 66694,
++        "name": "土神泰坦重現世間"
++       }
++      ],
++      "previousQuestJoin": "all",
++      "contentResultTodosInDutyTerritory": [],
++      "bossBNpcBaseField": null
++     }
++    ],
++    "unlockByQuestReward": [
++     {
++      "quest": 66695,
++      "tcName": "蠻神甦醒"
++     }
++    ],
++    "unlockQuestFieldOnlySheet": "CFC.UnlockQuest is empty/0 for every row of this lane",
++    "entryUnlock": "quest-reward",
++    "dawnContentRow": null,
++    "path": "Duty Finder / quest entry only (no DawnContent row for these CFC ids is recorded in this lane: OPEN to re-check); AI party recruited on entry",
++    "tier": "MEASURED (local quest projection) for links; unlock semantics INFERRED"
++   },
++   "bossNameCandidates": {
++    "bossmod": [
++     {
++      "module": "T01ADS",
++      "bnpcName": 1459,
++      "tcName": "自衛系統",
++      "sameTextRows": [],
++      "source": "bossmod NameID (reference, not native)"
++     },
++     {
++      "module": "T01Caduceus",
++      "bnpcName": 1466,
++      "tcName": "神杖巨蛇",
++      "sameTextRows": [],
++      "source": "bossmod NameID (reference, not native)"
++     }
++    ],
++    "aggro": [
++     {
++      "bnpcName": 1459,
++      "tcName": "自衛系統",
++      "sameTextRows": [],
++      "source": "boss_aggro_distances",
++      "nameEnSource": "ADS"
++     },
++     {
++      "bnpcName": 1466,
++      "tcName": "神杖巨蛇",
++      "sameTextRows": [],
++      "source": "boss_aggro_distances",
++      "nameEnSource": "Caduceus"
++     }
++    ],
++    "lodestoneBossListEn": [
++     {
++      "section": 0,
++      "name": "Caduceus"
++     }
++    ]
++   },
++   "finalBoss": null,
++   "finalBossVerdict": "OPEN (multi-boss raid; per-turn final actor and clear trigger unknown)",
++   "clear": {
++    "trigger": "OPEN",
++    "finalDeathBinding": null,
++    "questAdvance": []
++   }
++  },
++  {
++   "duty": {
++    "cfc": 94,
++    "tcName": "巴哈姆特大迷宮 邂逅之章2",
++    "nameSource": "ContentFinderCondition sheet Column0 (TC)",
++    "dutyClass": "raid",
++    "territoryType": 242,
++    "instanceContentRow": 30003,
++    "contentMemberTypeId": 3,
++    "totalPlayers": 8,
++    "membersPerParty": 8,
++    "parties": 1,
++    "rolesPerPartySheet": {
++     "col8": 2,
++     "col9": 2,
++     "col10": 2,
++     "col11": 2
++    },
++    "rolesNote": "ContentMemberType columns 8-11; order tank/healer/melee/ranged INFERRED",
++    "levelRequired": 50,
++    "levelSync": 50,
++    "itemLevelRequired": 73,
++    "itemLevelSync": 0,
++    "timeLimitMin": 90,
++    "sheetUnlockQuestColumn": 0,
++    "category": "raid_coil_legacy",
++    "difficulty": "legacy_coil",
++    "partyNote": "original party size; the shortfall is filled by recruited AI companions (project rule), recruited on entry and released on leave",
++    "tier": "MEASURED (CFC/ContentMemberType sheet rows); level sync and time limit from the catalog dataset tw_duty_catalog (copy of InstanceContent/CFC values)"
++   },
++   "entry": {
++    "questLinks": [],
++    "unlockByQuestReward": [],
++    "unlockQuestFieldOnlySheet": "CFC.UnlockQuest is empty/0 for every row of this lane",
++    "entryUnlock": "OPEN",
++    "dawnContentRow": null,
++    "path": "Duty Finder / quest entry only (no DawnContent row for these CFC ids is recorded in this lane: OPEN to re-check); AI party recruited on entry",
++    "tier": "MEASURED (local quest projection) for links; unlock semantics INFERRED"
++   },
++   "bossNameCandidates": {
++    "bossmod": [
++     {
++      "module": "T02ADS",
++      "bnpcName": 1459,
++      "tcName": "自衛系統",
++      "sameTextRows": [],
++      "source": "bossmod NameID (reference, not native)"
++     },
++     {
++      "module": "T02QuarantineNode",
++      "bnpcName": 1468,
++      "tcName": "防疫系統",
++      "sameTextRows": [],
++      "source": "bossmod NameID (reference, not native)"
++     },
++     {
++      "module": "T02AttackNode",
++      "bnpcName": 1469,
++      "tcName": "迎擊系統",
++      "sameTextRows": [],
++      "source": "bossmod NameID (reference, not native)"
++     },
++     {
++      "module": "T02SanitaryNode",
++      "bnpcName": 1470,
++      "tcName": "淨化系統",
++      "sameTextRows": [],
++      "source": "bossmod NameID (reference, not native)"
++     },
++     {
++      "module": "T02MonitoringNode",
++      "bnpcName": 1471,
++      "tcName": "監視系統",
++      "sameTextRows": [],
++      "source": "bossmod NameID (reference, not native)"
++     },
++     {
++      "module": "T02DefenseNode",
++      "bnpcName": 1472,
++      "tcName": "防衛系統",
++      "sameTextRows": [],
++      "source": "bossmod NameID (reference, not native)"
++     },
++     {
++      "module": "T02DisposalNode",
++      "bnpcName": 1473,
++      "tcName": "焚燒系統",
++      "sameTextRows": [],
++      "source": "bossmod NameID (reference, not native)"
++     }
++    ],
++    "aggro": [
++     {
++      "bnpcName": 1471,
++      "tcName": "監視系統",
++      "sameTextRows": [],
++      "source": "boss_aggro_distances",
++      "nameEnSource": "Monitoring Node"
++     },
++     {
++      "bnpcName": 1472,
++      "tcName": "防衛系統",
++      "sameTextRows": [],
++      "source": "boss_aggro_distances",
++      "nameEnSource": "Defense Node"
++     },
++     {
++      "bnpcName": 1473,
++      "tcName": "焚燒系統",
++      "sameTextRows": [],
++      "source": "boss_aggro_distances",
++      "nameEnSource": "Disposal Node"
++     },
++     {
++      "bnpcName": 1459,
++      "tcName": "自衛系統",
++      "sameTextRows": [],
++      "source": "boss_aggro_distances",
++      "nameEnSource": "ADS"
++     },
++     {
++      "bnpcName": 1470,
++      "tcName": "淨化系統",
++      "sameTextRows": [],
++      "source": "boss_aggro_distances",
++      "nameEnSource": "Sanitary Node"
++     },
++     {
++      "bnpcName": 1469,
++      "tcName": "迎擊系統",
++      "sameTextRows": [],
++      "source": "boss_aggro_distances",
++      "nameEnSource": "Attack Node"
++     },
++     {
++      "bnpcName": 1468,
++      "tcName": "防疫系統",
++      "sameTextRows": [],
++      "source": "boss_aggro_distances",
++      "nameEnSource": "Quarantine Node"
++     }
++    ],
++    "lodestoneBossListEn": [
++     {
++      "section": 0,
++      "name": "ADS"
++     }
++    ]
++   },
++   "finalBoss": null,
++   "finalBossVerdict": "OPEN (multi-boss raid; per-turn final actor and clear trigger unknown)",
++   "clear": {
++    "trigger": "OPEN",
++    "finalDeathBinding": null,
++    "questAdvance": []
++   }
++  },
++  {
++   "duty": {
++    "cfc": 95,
++    "tcName": "巴哈姆特大迷宮 邂逅之章3",
++    "nameSource": "ContentFinderCondition sheet Column0 (TC)",
++    "dutyClass": "raid",
++    "territoryType": 243,
++    "instanceContentRow": 30004,
++    "contentMemberTypeId": 3,
++    "totalPlayers": 8,
++    "membersPerParty": 8,
++    "parties": 1,
++    "rolesPerPartySheet": {
++     "col8": 2,
++     "col9": 2,
++     "col10": 2,
++     "col11": 2
++    },
++    "rolesNote": "ContentMemberType columns 8-11; order tank/healer/melee/ranged INFERRED",
++    "levelRequired": 50,
++    "levelSync": 50,
++    "itemLevelRequired": 70,
++    "itemLevelSync": 0,
++    "timeLimitMin": 90,
++    "sheetUnlockQuestColumn": 0,
++    "category": "raid_coil_legacy",
++    "difficulty": "legacy_coil",
++    "partyNote": "original party size; the shortfall is filled by recruited AI companions (project rule), recruited on entry and released on leave",
++    "tier": "MEASURED (CFC/ContentMemberType sheet rows); level sync and time limit from the catalog dataset tw_duty_catalog (copy of InstanceContent/CFC values)"
++   },
++   "entry": {
++    "questLinks": [],
++    "unlockByQuestReward": [],
++    "unlockQuestFieldOnlySheet": "CFC.UnlockQuest is empty/0 for every row of this lane",
++    "entryUnlock": "OPEN",
++    "dawnContentRow": null,
++    "path": "Duty Finder / quest entry only (no DawnContent row for these CFC ids is recorded in this lane: OPEN to re-check); AI party recruited on entry",
++    "tier": "MEASURED (local quest projection) for links; unlock semantics INFERRED"
++   },
++   "bossNameCandidates": {
++    "bossmod": [],
++    "aggro": [],
++    "lodestoneBossListEn": []
++   },
++   "finalBoss": null,
++   "finalBossVerdict": "OPEN (multi-boss raid; per-turn final actor and clear trigger unknown)",
++   "clear": {
++    "trigger": "OPEN",
++    "finalDeathBinding": null,
++    "questAdvance": []
++   }
++  },
++  {
++   "duty": {
++    "cfc": 96,
++    "tcName": "巴哈姆特大迷宮 邂逅之章4",
++    "nameSource": "ContentFinderCondition sheet Column0 (TC)",
++    "dutyClass": "raid",
++    "territoryType": 244,
++    "instanceContentRow": 30005,
++    "contentMemberTypeId": 3,
++    "totalPlayers": 8,
++    "membersPerParty": 8,
++    "parties": 1,
++    "rolesPerPartySheet": {
++     "col8": 2,
++     "col9": 2,
++     "col10": 2,
++     "col11": 2
++    },
++    "rolesNote": "ContentMemberType columns 8-11; order tank/healer/melee/ranged INFERRED",
++    "levelRequired": 50,
++    "levelSync": 50,
++    "itemLevelRequired": 77,
++    "itemLevelSync": 0,
++    "timeLimitMin": 90,
++    "sheetUnlockQuestColumn": 0,
++    "category": "raid_coil_legacy",
++    "difficulty": "legacy_coil",
++    "partyNote": "original party size; the shortfall is filled by recruited AI companions (project rule), recruited on entry and released on leave",
++    "tier": "MEASURED (CFC/ContentMemberType sheet rows); level sync and time limit from the catalog dataset tw_duty_catalog (copy of InstanceContent/CFC values)"
++   },
++   "entry": {
++    "questLinks": [],
++    "unlockByQuestReward": [],
++    "unlockQuestFieldOnlySheet": "CFC.UnlockQuest is empty/0 for every row of this lane",
++    "entryUnlock": "OPEN",
++    "dawnContentRow": null,
++    "path": "Duty Finder / quest entry only (no DawnContent row for these CFC ids is recorded in this lane: OPEN to re-check); AI party recruited on entry",
++    "tier": "MEASURED (local quest projection) for links; unlock semantics INFERRED"
++   },
++   "bossNameCandidates": {
++    "bossmod": [],
++    "aggro": [
++     {
++      "bnpcName": 1474,
++      "tcName": "亞拉戈發條蟲",
++      "sameTextRows": [],
++      "source": "boss_aggro_distances",
++      "nameEnSource": "Clockwork Bug"
++     }
++    ],
++    "lodestoneBossListEn": [
++     {
++      "section": 0,
++      "name": "Clockwork Bug"
++     },
++     {
++      "section": 0,
++      "name": "Clockwork Dreadnaught"
++     },
++     {
++      "section": 0,
++      "name": "Clockwork Knight"
++     },
++     {
++      "section": 0,
++      "name": "Clockwork Soldier"
++     },
++     {
++      "section": 0,
++      "name": "Spinner-rook"
++     }
++    ]
++   },
++   "finalBoss": null,
++   "finalBossVerdict": "OPEN (multi-boss raid; per-turn final actor and clear trigger unknown)",
++   "clear": {
++    "trigger": "OPEN",
++    "finalDeathBinding": null,
++    "questAdvance": []
++   }
++  },
++  {
++   "duty": {
++    "cfc": 97,
++    "tcName": "巴哈姆特大迷宮 邂逅之章5",
++    "nameSource": "ContentFinderCondition sheet Column0 (TC)",
++    "dutyClass": "raid",
++    "territoryType": 245,
++    "instanceContentRow": 30006,
++    "contentMemberTypeId": 3,
++    "totalPlayers": 8,
++    "membersPerParty": 8,
++    "parties": 1,
++    "rolesPerPartySheet": {
++     "col8": 2,
++     "col9": 2,
++     "col10": 2,
++     "col11": 2
++    },
++    "rolesNote": "ContentMemberType columns 8-11; order tank/healer/melee/ranged INFERRED",
++    "levelRequired": 50,
++    "levelSync": 50,
++    "itemLevelRequired": 82,
++    "itemLevelSync": 0,
++    "timeLimitMin": 90,
++    "sheetUnlockQuestColumn": 0,
++    "category": "raid_coil_legacy",
++    "difficulty": "legacy_coil",
++    "partyNote": "original party size; the shortfall is filled by recruited AI companions (project rule), recruited on entry and released on leave",
++    "tier": "MEASURED (CFC/ContentMemberType sheet rows); level sync and time limit from the catalog dataset tw_duty_catalog (copy of InstanceContent/CFC values)"
++   },
++   "entry": {
++    "questLinks": [
++     {
++      "quest": 66696,
++      "tcName": "第七靈災的真相",
++      "instruction": "Quest.InstanceContent",
++      "source": "data/story/quests/quests/66696.json",
++      "classJobLevel": 50,
++      "previousQuests": [
++       {
++        "id": 66695,
++        "name": "蠻神甦醒"
++       }
++      ],
++      "previousQuestJoin": "all",
++      "contentResultTodosInDutyTerritory": [],
++      "bossBNpcBaseField": null
++     }
++    ],
++    "unlockByQuestReward": [],
++    "unlockQuestFieldOnlySheet": "CFC.UnlockQuest is empty/0 for every row of this lane",
++    "entryUnlock": "quest-listed (Quest.InstanceContent, meaning INFERRED)",
++    "dawnContentRow": null,
++    "path": "Duty Finder / quest entry only (no DawnContent row for these CFC ids is recorded in this lane: OPEN to re-check); AI party recruited on entry",
++    "tier": "MEASURED (local quest projection) for links; unlock semantics INFERRED"
++   },
++   "bossNameCandidates": {
++    "bossmod": [
++     {
++      "module": "T05Twintania",
++      "bnpcName": 1482,
++      "tcName": "雙塔尼亞",
++      "sameTextRows": [],
++      "source": "bossmod NameID (reference, not native)"
++     }
++    ],
++    "aggro": [
++     {
++      "bnpcName": 1482,
++      "tcName": "雙塔尼亞",
++      "sameTextRows": [],
++      "source": "boss_aggro_distances",
++      "nameEnSource": "Twintania"
++     }
++    ],
++    "lodestoneBossListEn": [
++     {
++      "section": 0,
++      "name": "Twintania"
++     }
++    ]
++   },
++   "finalBoss": null,
++   "finalBossVerdict": "OPEN (multi-boss raid; per-turn final actor and clear trigger unknown)",
++   "clear": {
++    "trigger": "OPEN",
++    "finalDeathBinding": null,
++    "questAdvance": []
++   }
++  },
++  {
++   "duty": {
++    "cfc": 98,
++    "tcName": "巴哈姆特大迷宮 入侵之章1",
++    "nameSource": "ContentFinderCondition sheet Column0 (TC)",
++    "dutyClass": "raid",
++    "territoryType": 355,
++    "instanceContentRow": 30007,
++    "contentMemberTypeId": 3,
++    "totalPlayers": 8,
++    "membersPerParty": 8,
++    "parties": 1,
++    "rolesPerPartySheet": {
++     "col8": 2,
++     "col9": 2,
++     "col10": 2,
++     "col11": 2
++    },
++    "rolesNote": "ContentMemberType columns 8-11; order tank/healer/melee/ranged INFERRED",
++    "levelRequired": 50,
++    "levelSync": 50,
++    "itemLevelRequired": 90,
++    "itemLevelSync": 0,
++    "timeLimitMin": 90,
++    "sheetUnlockQuestColumn": 0,
++    "category": "raid_coil_legacy",
++    "difficulty": "legacy_coil",
++    "partyNote": "original party size; the shortfall is filled by recruited AI companions (project rule), recruited on entry and released on leave",
++    "tier": "MEASURED (CFC/ContentMemberType sheet rows); level sync and time limit from the catalog dataset tw_duty_catalog (copy of InstanceContent/CFC values)"
++   },
++   "entry": {
++    "questLinks": [
++     {
++      "quest": 66849,
++      "tcName": "向深淵再次啟程",
++      "instruction": "rewards.instanceContentUnlock",
++      "source": "data/story/quests/quests/66849.json",
++      "classJobLevel": 50,
++      "previousQuests": [
++       {
++        "id": 66696,
++        "name": "第七靈災的真相"
++       }
++      ],
++      "previousQuestJoin": "all",
++      "contentResultTodosInDutyTerritory": [],
++      "bossBNpcBaseField": null
++     }
++    ],
++    "unlockByQuestReward": [
++     {
++      "quest": 66849,
++      "tcName": "向深淵再次啟程"
++     }
++    ],
++    "unlockQuestFieldOnlySheet": "CFC.UnlockQuest is empty/0 for every row of this lane",
++    "entryUnlock": "quest-reward",
++    "dawnContentRow": null,
++    "path": "Duty Finder / quest entry only (no DawnContent row for these CFC ids is recorded in this lane: OPEN to re-check); AI party recruited on entry",
++    "tier": "MEASURED (local quest projection) for links; unlock semantics INFERRED"
++   },
++   "bossNameCandidates": {
++    "bossmod": [],
++    "aggro": [
++     {
++      "bnpcName": 2609,
++      "tcName": "大王花",
++      "sameTextRows": [],
++      "source": "boss_aggro_distances",
++      "nameEnSource": "Rafflesia"
++     }
++    ],
++    "lodestoneBossListEn": [
++     {
++      "section": 0,
++      "name": "Rafflesia"
++     }
++    ]
++   },
++   "finalBoss": null,
++   "finalBossVerdict": "OPEN (multi-boss raid; per-turn final actor and clear trigger unknown)",
++   "clear": {
++    "trigger": "OPEN",
++    "finalDeathBinding": null,
++    "questAdvance": []
++   }
++  },
++  {
++   "duty": {
++    "cfc": 99,
++    "tcName": "巴哈姆特大迷宮 入侵之章2",
++    "nameSource": "ContentFinderCondition sheet Column0 (TC)",
++    "dutyClass": "raid",
++    "territoryType": 356,
++    "instanceContentRow": 30008,
++    "contentMemberTypeId": 3,
++    "totalPlayers": 8,
++    "membersPerParty": 8,
++    "parties": 1,
++    "rolesPerPartySheet": {
++     "col8": 2,
++     "col9": 2,
++     "col10": 2,
++     "col11": 2
++    },
++    "rolesNote": "ContentMemberType columns 8-11; order tank/healer/melee/ranged INFERRED",
++    "levelRequired": 50,
++    "levelSync": 50,
++    "itemLevelRequired": 95,
++    "itemLevelSync": 0,
++    "timeLimitMin": 90,
++    "sheetUnlockQuestColumn": 0,
++    "category": "raid_coil_legacy",
++    "difficulty": "legacy_coil",
++    "partyNote": "original party size; the shortfall is filled by recruited AI companions (project rule), recruited on entry and released on leave",
++    "tier": "MEASURED (CFC/ContentMemberType sheet rows); level sync and time limit from the catalog dataset tw_duty_catalog (copy of InstanceContent/CFC values)"
++   },
++   "entry": {
++    "questLinks": [],
++    "unlockByQuestReward": [],
++    "unlockQuestFieldOnlySheet": "CFC.UnlockQuest is empty/0 for every row of this lane",
++    "entryUnlock": "OPEN",
++    "dawnContentRow": null,
++    "path": "Duty Finder / quest entry only (no DawnContent row for these CFC ids is recorded in this lane: OPEN to re-check); AI party recruited on entry",
++    "tier": "MEASURED (local quest projection) for links; unlock semantics INFERRED"
++   },
++   "bossNameCandidates": {
++    "bossmod": [],
++    "aggro": [
++     {
++      "bnpcName": 2610,
++      "tcName": "美瑠姬奴",
++      "sameTextRows": [],
++      "source": "boss_aggro_distances",
++      "nameEnSource": "Melusine"
++     }
++    ],
++    "lodestoneBossListEn": [
++     {
++      "section": 0,
++      "name": "Melusine"
++     }
++    ]
++   },
++   "finalBoss": null,
++   "finalBossVerdict": "OPEN (multi-boss raid; per-turn final actor and clear trigger unknown)",
++   "clear": {
++    "trigger": "OPEN",
++    "finalDeathBinding": null,
++    "questAdvance": []
++   }
++  },
++  {
++   "duty": {
++    "cfc": 100,
++    "tcName": "巴哈姆特大迷宮 入侵之章3",
++    "nameSource": "ContentFinderCondition sheet Column0 (TC)",
++    "dutyClass": "raid",
++    "territoryType": 357,
++    "instanceContentRow": 30009,
++    "contentMemberTypeId": 3,
++    "totalPlayers": 8,
++    "membersPerParty": 8,
++    "parties": 1,
++    "rolesPerPartySheet": {
++     "col8": 2,
++     "col9": 2,
++     "col10": 2,
++     "col11": 2
++    },
++    "rolesNote": "ContentMemberType columns 8-11; order tank/healer/melee/ranged INFERRED",
++    "levelRequired": 50,
++    "levelSync": 50,
++    "itemLevelRequired": 100,
++    "itemLevelSync": 0,
++    "timeLimitMin": 90,
++    "sheetUnlockQuestColumn": 0,
++    "category": "raid_coil_legacy",
++    "difficulty": "legacy_coil",
++    "partyNote": "original party size; the shortfall is filled by recruited AI companions (project rule), recruited on entry and released on leave",
++    "tier": "MEASURED (CFC/ContentMemberType sheet rows); level sync and time limit from the catalog dataset tw_duty_catalog (copy of InstanceContent/CFC values)"
++   },
++   "entry": {
++    "questLinks": [],
++    "unlockByQuestReward": [],
++    "unlockQuestFieldOnlySheet": "CFC.UnlockQuest is empty/0 for every row of this lane",
++    "entryUnlock": "OPEN",
++    "dawnContentRow": null,
++    "path": "Duty Finder / quest entry only (no DawnContent row for these CFC ids is recorded in this lane: OPEN to re-check); AI party recruited on entry",
++    "tier": "MEASURED (local quest projection) for links; unlock semantics INFERRED"
++   },
++   "bossNameCandidates": {
++    "bossmod": [],
++    "aggro": [
++     {
++      "bnpcName": 2611,
++      "tcName": "降世化身",
++      "sameTextRows": [],
++      "source": "boss_aggro_distances",
++      "nameEnSource": "The Avatar"
++     }
++    ],
++    "lodestoneBossListEn": [
++     {
++      "section": 0,
++      "name": "The Avatar"
++     }
++    ]
++   },
++   "finalBoss": null,
++   "finalBossVerdict": "OPEN (multi-boss raid; per-turn final actor and clear trigger unknown)",
++   "clear": {
++    "trigger": "OPEN",
++    "finalDeathBinding": null,
++    "questAdvance": []
++   }
++  },
++  {
++   "duty": {
++    "cfc": 101,
++    "tcName": "巴哈姆特大迷宮 入侵之章4",
++    "nameSource": "ContentFinderCondition sheet Column0 (TC)",
++    "dutyClass": "raid",
++    "territoryType": 358,
++    "instanceContentRow": 30010,
++    "contentMemberTypeId": 3,
++    "totalPlayers": 8,
++    "membersPerParty": 8,
++    "parties": 1,
++    "rolesPerPartySheet": {
++     "col8": 2,
++     "col9": 2,
++     "col10": 2,
++     "col11": 2
++    },
++    "rolesNote": "ContentMemberType columns 8-11; order tank/healer/melee/ranged INFERRED",
++    "levelRequired": 50,
++    "levelSync": 50,
++    "itemLevelRequired": 105,
++    "itemLevelSync": 0,
++    "timeLimitMin": 90,
++    "sheetUnlockQuestColumn": 0,
++    "category": "raid_coil_legacy",
++    "difficulty": "legacy_coil",
++    "partyNote": "original party size; the shortfall is filled by recruited AI companions (project rule), recruited on entry and released on leave",
++    "tier": "MEASURED (CFC/ContentMemberType sheet rows); level sync and time limit from the catalog dataset tw_duty_catalog (copy of InstanceContent/CFC values)"
++   },
++   "entry": {
++    "questLinks": [
++     {
++      "quest": 66850,
++      "tcName": "真相與決定",
++      "instruction": "Quest.InstanceContent",
++      "source": "data/story/quests/quests/66850.json",
++      "classJobLevel": 50,
++      "previousQuests": [
++       {
++        "id": 66849,
++        "name": "向深淵再次啟程"
++       }
++      ],
++      "previousQuestJoin": "all",
++      "contentResultTodosInDutyTerritory": [],
++      "bossBNpcBaseField": null
++     },
++     {
++      "quest": 67095,
++      "tcName": "英雄敘事詩：大迷宮之章",
++      "instruction": "Quest.InstanceContent",
++      "source": "data/story/quests/quests/67095.json",
++      "classJobLevel": 50,
++      "previousQuests": [
++       {
++        "id": 66844,
++        "name": "英雄敘事詩：幻想之章"
++       }
++      ],
++      "previousQuestJoin": "all",
++      "contentResultTodosInDutyTerritory": [],
++      "bossBNpcBaseField": null
++     }
++    ],
++    "unlockByQuestReward": [],
++    "unlockQuestFieldOnlySheet": "CFC.UnlockQuest is empty/0 for every row of this lane",
++    "entryUnlock": "quest-listed (Quest.InstanceContent, meaning INFERRED)",
++    "dawnContentRow": null,
++    "path": "Duty Finder / quest entry only (no DawnContent row for these CFC ids is recorded in this lane: OPEN to re-check); AI party recruited on entry",
++    "tier": "MEASURED (local quest projection) for links; unlock semantics INFERRED"
++   },
++   "bossNameCandidates": {
++    "bossmod": [],
++    "aggro": [
++     {
++      "bnpcName": 2612,
++      "tcName": "奈爾・神・達納斯",
++      "sameTextRows": [],
++      "source": "boss_aggro_distances",
++      "nameEnSource": "Nael deus Darnus"
++     }
++    ],
++    "lodestoneBossListEn": [
++     {
++      "section": 0,
++      "name": "Nael Deus Darnus"
++     }
++    ]
++   },
++   "finalBoss": null,
++   "finalBossVerdict": "OPEN (multi-boss raid; per-turn final actor and clear trigger unknown)",
++   "clear": {
++    "trigger": "OPEN",
++    "finalDeathBinding": null,
++    "questAdvance": []
++   }
++  },
++  {
++   "duty": {
++    "cfc": 102,
++    "tcName": "水晶塔 希爾科斯塔",
++    "nameSource": "ContentFinderCondition sheet Column0 (TC)",
++    "dutyClass": "raid",
++    "territoryType": 372,
++    "instanceContentRow": 30011,
++    "contentMemberTypeId": 4,
++    "totalPlayers": 24,
++    "membersPerParty": 8,
++    "parties": 3,
++    "rolesPerPartySheet": {
++     "col8": 1,
++     "col9": 2,
++     "col10": 3,
++     "col11": 2
++    },
++    "rolesNote": "ContentMemberType columns 8-11; order tank/healer/melee/ranged INFERRED",
++    "levelRequired": 50,
++    "levelSync": 50,
++    "itemLevelRequired": 70,
++    "itemLevelSync": 0,
++    "timeLimitMin": 120,
++    "sheetUnlockQuestColumn": 0,
++    "category": "alliance_raid",
++    "difficulty": "standard",
++    "partyNote": "original party size; the shortfall is filled by recruited AI companions (project rule), recruited on entry and released on leave",
++    "tier": "MEASURED (CFC/ContentMemberType sheet rows); level sync and time limit from the catalog dataset tw_duty_catalog (copy of InstanceContent/CFC values)"
++   },
++   "entry": {
++    "questLinks": [
++     {
++      "quest": 66034,
++      "tcName": "大魔道士的祝福",
++      "instruction": "INSTANCEDUNGEON1",
++      "source": "data/story/quests/quests/66034.json",
++      "classJobLevel": 50,
++      "previousQuests": [
++       {
++        "id": 66033,
++        "name": "另一個諾亞"
++       }
++      ],
++      "previousQuestJoin": "all",
++      "contentResultTodosInDutyTerritory": [],
++      "bossBNpcBaseField": 2824
++     },
++     {
++      "quest": 67010,
++      "tcName": "希爾科斯塔",
++      "instruction": "INSTANCEDUNGEON0",
++      "source": "data/story/quests/quests/67010.json",
++      "classJobLevel": 50,
++      "previousQuests": [
++       {
++        "id": 66739,
++        "name": "諾亞的調查記錄"
++       }
++      ],
++      "previousQuestJoin": "all",
++      "contentResultTodosInDutyTerritory": [
++       {
++        "todoIndex": 3,
++        "completesSeq": 4,
++        "text": "突破希爾科斯塔",
++        "resultListener": 5010000
++       }
++      ],
++      "bossBNpcBaseField": 2824
++     }
++    ],
++    "unlockByQuestReward": [],
++    "unlockQuestFieldOnlySheet": "CFC.UnlockQuest is empty/0 for every row of this lane",
++    "entryUnlock": "quest-objective (INSTANCEDUNGEON# with a content-result todo; the unlock itself is the quest accept, INFERRED)",
++    "dawnContentRow": null,
++    "path": "Duty Finder / quest entry only (no DawnContent row for these CFC ids is recorded in this lane: OPEN to re-check); AI party recruited on entry",
++    "tier": "MEASURED (local quest projection) for links; unlock semantics INFERRED"
++   },
++   "bossNameCandidates": {
++    "bossmod": [
++     {
++      "module": "A20Trash3",
++      "bnpcName": 2792,
++      "tcName": "火魔神",
++      "sameTextRows": [],
++      "source": "bossmod NameID (reference, not native)"
++     },
++     {
++      "module": "A21Scylla",
++      "bnpcName": 2809,
++      "tcName": "妖艷無比的六獸妖",
++      "sameTextRows": [],
++      "source": "bossmod NameID (reference, not native)"
++     },
++     {
++      "module": "A22GlasyaLabolas",
++      "bnpcName": 2815,
++      "tcName": "金剛不壞的守護者",
++      "sameTextRows": [],
++      "source": "bossmod NameID (reference, not native)"
++     },
++     {
++      "module": "A23Amon",
++      "bnpcName": 2821,
++      "tcName": "才思敏捷的亞蒙",
++      "sameTextRows": [],
++      "source": "bossmod NameID (reference, not native)"
++     },
++     {
++      "module": "A24Xande",
++      "bnpcName": 2824,
++      "tcName": "始皇帝贊德",
++      "sameTextRows": [],
++      "source": "bossmod NameID (reference, not native)"
++     },
++     {
++      "module": "A22Glasya",
++      "bnpcName": 2815,
++      "tcName": "金剛不壞的守護者",
++      "sameTextRows": [],
++      "source": "bossmod NameID (reference, not native)"
++     }
++    ],
++    "aggro": [],
++    "lodestoneBossListEn": [
++     {
++      "section": 0,
++      "name": "Scylla"
++     },
++     {
++      "section": 1,
++      "name": "Glasya Labolas"
++     },
++     {
++      "section": 2,
++      "name": "Amon"
++     },
++     {
++      "section": 3,
++      "name": "Xande"
++     }
++    ]
++   },
++   "finalBoss": null,
++   "finalBossVerdict": "OPEN (multi-boss raid; per-turn final actor and clear trigger unknown)",
++   "clear": {
++    "trigger": "OPEN",
++    "finalDeathBinding": null,
++    "questAdvance": [
++     {
++      "quest": 67010,
++      "completesSeq": 4,
++      "text": "突破希爾科斯塔"
++     }
++    ]
++   }
++  },
++  {
++   "duty": {
++    "cfc": 103,
++    "tcName": "巴哈姆特零式大迷宮 入侵之章1",
++    "nameSource": "ContentFinderCondition sheet Column0 (TC)",
++    "dutyClass": "raid",
++    "territoryType": 380,
++    "instanceContentRow": 30012,
++    "contentMemberTypeId": 3,
++    "totalPlayers": 8,
++    "membersPerParty": 8,
++    "parties": 1,
++    "rolesPerPartySheet": {
++     "col8": 2,
++     "col9": 2,
++     "col10": 2,
++     "col11": 2
++    },
++    "rolesNote": "ContentMemberType columns 8-11; order tank/healer/melee/ranged INFERRED",
++    "levelRequired": 50,
++    "levelSync": 50,
++    "itemLevelRequired": 105,
++    "itemLevelSync": 0,
++    "timeLimitMin": 90,
++    "sheetUnlockQuestColumn": 0,
++    "category": "raid_savage",
++    "difficulty": "savage",
++    "partyNote": "original party size; the shortfall is filled by recruited AI companions (project rule), recruited on entry and released on leave",
++    "tier": "MEASURED (CFC/ContentMemberType sheet rows); level sync and time limit from the catalog dataset tw_duty_catalog (copy of InstanceContent/CFC values)"
++   },
++   "entry": {
++    "questLinks": [
++     {
++      "quest": 67095,
++      "tcName": "英雄敘事詩：大迷宮之章",
++      "instruction": "rewards.instanceContentUnlock",
++      "source": "data/story/quests/quests/67095.json",
++      "classJobLevel": 50,
++      "previousQuests": [
++       {
++        "id": 66844,
++        "name": "英雄敘事詩：幻想之章"
++       }
++      ],
++      "previousQuestJoin": "all",
++      "contentResultTodosInDutyTerritory": [],
++      "bossBNpcBaseField": null
++     }
++    ],
++    "unlockByQuestReward": [
++     {
++      "quest": 67095,
++      "tcName": "英雄敘事詩：大迷宮之章"
++     }
++    ],
++    "unlockQuestFieldOnlySheet": "CFC.UnlockQuest is empty/0 for every row of this lane",
++    "entryUnlock": "quest-reward",
++    "dawnContentRow": null,
++    "path": "Duty Finder / quest entry only (no DawnContent row for these CFC ids is recorded in this lane: OPEN to re-check); AI party recruited on entry",
++    "tier": "MEASURED (local quest projection) for links; unlock semantics INFERRED"
++   },
++   "bossNameCandidates": {
++    "bossmod": [],
++    "aggro": [
++     {
++      "bnpcName": 2609,
++      "tcName": "大王花",
++      "sameTextRows": [],
++      "source": "boss_aggro_distances",
++      "nameEnSource": "Rafflesia"
++     }
++    ],
++    "lodestoneBossListEn": [
++     {
++      "section": 0,
++      "name": "Rafflesia"
++     }
++    ]
++   },
++   "finalBoss": null,
++   "finalBossVerdict": "OPEN (multi-boss raid; per-turn final actor and clear trigger unknown)",
++   "clear": {
++    "trigger": "OPEN",
++    "finalDeathBinding": null,
++    "questAdvance": []
++   }
++  },
++  {
++   "duty": {
++    "cfc": 104,
++    "tcName": "巴哈姆特零式大迷宮 入侵之章2",
++    "nameSource": "ContentFinderCondition sheet Column0 (TC)",
++    "dutyClass": "raid",
++    "territoryType": 381,
++    "instanceContentRow": 30013,
++    "contentMemberTypeId": 3,
++    "totalPlayers": 8,
++    "membersPerParty": 8,
++    "parties": 1,
++    "rolesPerPartySheet": {
++     "col8": 2,
++     "col9": 2,
++     "col10": 2,
++     "col11": 2
++    },
++    "rolesNote": "ContentMemberType columns 8-11; order tank/healer/melee/ranged INFERRED",
++    "levelRequired": 50,
++    "levelSync": 50,
++    "itemLevelRequired": 105,
++    "itemLevelSync": 0,
++    "timeLimitMin": 90,
++    "sheetUnlockQuestColumn": 0,
++    "category": "raid_savage",
++    "difficulty": "savage",
++    "partyNote": "original party size; the shortfall is filled by recruited AI companions (project rule), recruited on entry and released on leave",
++    "tier": "MEASURED (CFC/ContentMemberType sheet rows); level sync and time limit from the catalog dataset tw_duty_catalog (copy of InstanceContent/CFC values)"
++   },
++   "entry": {
++    "questLinks": [],
++    "unlockByQuestReward": [],
++    "unlockQuestFieldOnlySheet": "CFC.UnlockQuest is empty/0 for every row of this lane",
++    "entryUnlock": "OPEN",
++    "dawnContentRow": null,
++    "path": "Duty Finder / quest entry only (no DawnContent row for these CFC ids is recorded in this lane: OPEN to re-check); AI party recruited on entry",
++    "tier": "MEASURED (local quest projection) for links; unlock semantics INFERRED"
++   },
++   "bossNameCandidates": {
++    "bossmod": [],
++    "aggro": [
++     {
++      "bnpcName": 2610,
++      "tcName": "美瑠姬奴",
++      "sameTextRows": [],
++      "source": "boss_aggro_distances",
++      "nameEnSource": "Melusine"
++     }
++    ],
++    "lodestoneBossListEn": [
++     {
++      "section": 0,
++      "name": "Melusine"
++     }
++    ]
++   },
++   "finalBoss": null,
++   "finalBossVerdict": "OPEN (multi-boss raid; per-turn final actor and clear trigger unknown)",
++   "clear": {
++    "trigger": "OPEN",
++    "finalDeathBinding": null,
++    "questAdvance": []
++   }
++  },
++  {
++   "duty": {
++    "cfc": 105,
++    "tcName": "巴哈姆特零式大迷宮 入侵之章3",
++    "nameSource": "ContentFinderCondition sheet Column0 (TC)",
++    "dutyClass": "raid",
++    "territoryType": 382,
++    "instanceContentRow": 30014,
++    "contentMemberTypeId": 3,
++    "totalPlayers": 8,
++    "membersPerParty": 8,
++    "parties": 1,
++    "rolesPerPartySheet": {
++     "col8": 2,
++     "col9": 2,
++     "col10": 2,
++     "col11": 2
++    },
++    "rolesNote": "ContentMemberType columns 8-11; order tank/healer/melee/ranged INFERRED",
++    "levelRequired": 50,
++    "levelSync": 50,
++    "itemLevelRequired": 105,
++    "itemLevelSync": 0,
++    "timeLimitMin": 90,
++    "sheetUnlockQuestColumn": 0,
++    "category": "raid_savage",
++    "difficulty": "savage",
++    "partyNote": "original party size; the shortfall is filled by recruited AI companions (project rule), recruited on entry and released on leave",
++    "tier": "MEASURED (CFC/ContentMemberType sheet rows); level sync and time limit from the catalog dataset tw_duty_catalog (copy of InstanceContent/CFC values)"
++   },
++   "entry": {
++    "questLinks": [],
++    "unlockByQuestReward": [],
++    "unlockQuestFieldOnlySheet": "CFC.UnlockQuest is empty/0 for every row of this lane",
++    "entryUnlock": "OPEN",
++    "dawnContentRow": null,
++    "path": "Duty Finder / quest entry only (no DawnContent row for these CFC ids is recorded in this lane: OPEN to re-check); AI party recruited on entry",
++    "tier": "MEASURED (local quest projection) for links; unlock semantics INFERRED"
++   },
++   "bossNameCandidates": {
++    "bossmod": [],
++    "aggro": [
++     {
++      "bnpcName": 2611,
++      "tcName": "降世化身",
++      "sameTextRows": [],
++      "source": "boss_aggro_distances",
++      "nameEnSource": "The Avatar"
++     }
++    ],
++    "lodestoneBossListEn": [
++     {
++      "section": 0,
++      "name": "The Avatar"
++     }
++    ]
++   },
++   "finalBoss": null,
++   "finalBossVerdict": "OPEN (multi-boss raid; per-turn final actor and clear trigger unknown)",
++   "clear": {
++    "trigger": "OPEN",
++    "finalDeathBinding": null,
++    "questAdvance": []
++   }
++  },
++  {
++   "duty": {
++    "cfc": 106,
++    "tcName": "巴哈姆特零式大迷宮 入侵之章4",
++    "nameSource": "ContentFinderCondition sheet Column0 (TC)",
++    "dutyClass": "raid",
++    "territoryType": 383,
++    "instanceContentRow": 30015,
++    "contentMemberTypeId": 3,
++    "totalPlayers": 8,
++    "membersPerParty": 8,
++    "parties": 1,
++    "rolesPerPartySheet": {
++     "col8": 2,
++     "col9": 2,
++     "col10": 2,
++     "col11": 2
++    },
++    "rolesNote": "ContentMemberType columns 8-11; order tank/healer/melee/ranged INFERRED",
++    "levelRequired": 50,
++    "levelSync": 50,
++    "itemLevelRequired": 105,
++    "itemLevelSync": 0,
++    "timeLimitMin": 90,
++    "sheetUnlockQuestColumn": 0,
++    "category": "raid_savage",
++    "difficulty": "savage",
++    "partyNote": "original party size; the shortfall is filled by recruited AI companions (project rule), recruited on entry and released on leave",
++    "tier": "MEASURED (CFC/ContentMemberType sheet rows); level sync and time limit from the catalog dataset tw_duty_catalog (copy of InstanceContent/CFC values)"
++   },
++   "entry": {
++    "questLinks": [],
++    "unlockByQuestReward": [],
++    "unlockQuestFieldOnlySheet": "CFC.UnlockQuest is empty/0 for every row of this lane",
++    "entryUnlock": "OPEN",
++    "dawnContentRow": null,
++    "path": "Duty Finder / quest entry only (no DawnContent row for these CFC ids is recorded in this lane: OPEN to re-check); AI party recruited on entry",
++    "tier": "MEASURED (local quest projection) for links; unlock semantics INFERRED"
++   },
++   "bossNameCandidates": {
++    "bossmod": [],
++    "aggro": [
++     {
++      "bnpcName": 2612,
++      "tcName": "奈爾・神・達納斯",
++      "sameTextRows": [],
++      "source": "boss_aggro_distances",
++      "nameEnSource": "Nael deus Darnus"
++     }
++    ],
++    "lodestoneBossListEn": [
++     {
++      "section": 0,
++      "name": "Nael Deus Darnus"
++     }
++    ]
++   },
++   "finalBoss": null,
++   "finalBossVerdict": "OPEN (multi-boss raid; per-turn final actor and clear trigger unknown)",
++   "clear": {
++    "trigger": "OPEN",
++    "finalDeathBinding": null,
++    "questAdvance": []
++   }
++  },
++  {
++   "duty": {
++    "cfc": 107,
++    "tcName": "巴哈姆特大迷宮 真源之章1",
++    "nameSource": "ContentFinderCondition sheet Column0 (TC)",
++    "dutyClass": "raid",
++    "territoryType": 193,
++    "instanceContentRow": 30016,
++    "contentMemberTypeId": 3,
++    "totalPlayers": 8,
++    "membersPerParty": 8,
++    "parties": 1,
++    "rolesPerPartySheet": {
++     "col8": 2,
++     "col9": 2,
++     "col10": 2,
++     "col11": 2
++    },
++    "rolesNote": "ContentMemberType columns 8-11; order tank/healer/melee/ranged INFERRED",
++    "levelRequired": 50,
++    "levelSync": 50,
++    "itemLevelRequired": 110,
++    "itemLevelSync": 0,
++    "timeLimitMin": 90,
++    "sheetUnlockQuestColumn": 0,
++    "category": "raid_coil_legacy",
++    "difficulty": "legacy_coil",
++    "partyNote": "original party size; the shortfall is filled by recruited AI companions (project rule), recruited on entry and released on leave",
++    "tier": "MEASURED (CFC/ContentMemberType sheet rows); level sync and time limit from the catalog dataset tw_duty_catalog (copy of InstanceContent/CFC values)"
++   },
++   "entry": {
++    "questLinks": [
++     {
++      "quest": 65579,
++      "tcName": "真相的碎片",
++      "instruction": "rewards.instanceContentUnlock",
++      "source": "data/story/quests/quests/65579.json",
++      "classJobLevel": 50,
++      "previousQuests": [
++       {
++        "id": 66850,
++        "name": "真相與決定"
++       }
++      ],
++      "previousQuestJoin": "all",
++      "contentResultTodosInDutyTerritory": [],
++      "bossBNpcBaseField": null
++     }
++    ],
++    "unlockByQuestReward": [
++     {
++      "quest": 65579,
++      "tcName": "真相的碎片"
++     }
++    ],
++    "unlockQuestFieldOnlySheet": "CFC.UnlockQuest is empty/0 for every row of this lane",
++    "entryUnlock": "quest-reward",
++    "dawnContentRow": null,
++    "path": "Duty Finder / quest entry only (no DawnContent row for these CFC ids is recorded in this lane: OPEN to re-check); AI party recruited on entry",
++    "tier": "MEASURED (local quest projection) for links; unlock semantics INFERRED"
++   },
++   "bossNameCandidates": {
++    "bossmod": [],
++    "aggro": [
++     {
++      "bnpcName": 3192,
++      "tcName": "伊姆都古德",
++      "sameTextRows": [],
++      "source": "boss_aggro_distances",
++      "nameEnSource": "Imdugud"
++     }
++    ],
++    "lodestoneBossListEn": [
++     {
++      "section": 0,
++      "name": "Imdugud"
++     }
++    ]
++   },
++   "finalBoss": null,
++   "finalBossVerdict": "OPEN (multi-boss raid; per-turn final actor and clear trigger unknown)",
++   "clear": {
++    "trigger": "OPEN",
++    "finalDeathBinding": null,
++    "questAdvance": []
++   }
++  },
++  {
++   "duty": {
++    "cfc": 108,
++    "tcName": "巴哈姆特大迷宮 真源之章2",
++    "nameSource": "ContentFinderCondition sheet Column0 (TC)",
++    "dutyClass": "raid",
++    "territoryType": 194,
++    "instanceContentRow": 30017,
++    "contentMemberTypeId": 3,
++    "totalPlayers": 8,
++    "membersPerParty": 8,
++    "parties": 1,
++    "rolesPerPartySheet": {
++     "col8": 2,
++     "col9": 2,
++     "col10": 2,
++     "col11": 2
++    },
++    "rolesNote": "ContentMemberType columns 8-11; order tank/healer/melee/ranged INFERRED",
++    "levelRequired": 50,
++    "levelSync": 50,
++    "itemLevelRequired": 115,
++    "itemLevelSync": 0,
++    "timeLimitMin": 90,
++    "sheetUnlockQuestColumn": 0,
++    "category": "raid_coil_legacy",
++    "difficulty": "legacy_coil",
++    "partyNote": "original party size; the shortfall is filled by recruited AI companions (project rule), recruited on entry and released on leave",
++    "tier": "MEASURED (CFC/ContentMemberType sheet rows); level sync and time limit from the catalog dataset tw_duty_catalog (copy of InstanceContent/CFC values)"
++   },
++   "entry": {
++    "questLinks": [],
++    "unlockByQuestReward": [],
++    "unlockQuestFieldOnlySheet": "CFC.UnlockQuest is empty/0 for every row of this lane",
++    "entryUnlock": "OPEN",
++    "dawnContentRow": null,
++    "path": "Duty Finder / quest entry only (no DawnContent row for these CFC ids is recorded in this lane: OPEN to re-check); AI party recruited on entry",
++    "tier": "MEASURED (local quest projection) for links; unlock semantics INFERRED"
++   },
++   "bossNameCandidates": {
++    "bossmod": [],
++    "aggro": [
++     {
++      "bnpcName": 3197,
++      "tcName": "卡利亞",
++      "sameTextRows": [],
++      "source": "boss_aggro_distances",
++      "nameEnSource": "Kaliya"
++     }
++    ],
++    "lodestoneBossListEn": [
++     {
++      "section": 0,
++      "name": "Kaliya"
++     }
++    ]
++   },
++   "finalBoss": null,
++   "finalBossVerdict": "OPEN (multi-boss raid; per-turn final actor and clear trigger unknown)",
++   "clear": {
++    "trigger": "OPEN",
++    "finalDeathBinding": null,
++    "questAdvance": []
++   }
++  },
++  {
++   "duty": {
++    "cfc": 109,
++    "tcName": "巴哈姆特大迷宮 真源之章3",
++    "nameSource": "ContentFinderCondition sheet Column0 (TC)",
++    "dutyClass": "raid",
++    "territoryType": 195,
++    "instanceContentRow": 30018,
++    "contentMemberTypeId": 3,
++    "totalPlayers": 8,
++    "membersPerParty": 8,
++    "parties": 1,
++    "rolesPerPartySheet": {
++     "col8": 2,
++     "col9": 2,
++     "col10": 2,
++     "col11": 2
++    },
++    "rolesNote": "ContentMemberType columns 8-11; order tank/healer/melee/ranged INFERRED",
++    "levelRequired": 50,
++    "levelSync": 50,
++    "itemLevelRequired": 120,
++    "itemLevelSync": 0,
++    "timeLimitMin": 90,
++    "sheetUnlockQuestColumn": 0,
++    "category": "raid_coil_legacy",
++    "difficulty": "legacy_coil",
++    "partyNote": "original party size; the shortfall is filled by recruited AI companions (project rule), recruited on entry and released on leave",
++    "tier": "MEASURED (CFC/ContentMemberType sheet rows); level sync and time limit from the catalog dataset tw_duty_catalog (copy of InstanceContent/CFC values)"
++   },
++   "entry": {
++    "questLinks": [],
++    "unlockByQuestReward": [],
++    "unlockQuestFieldOnlySheet": "CFC.UnlockQuest is empty/0 for every row of this lane",
++    "entryUnlock": "OPEN",
++    "dawnContentRow": null,
++    "path": "Duty Finder / quest entry only (no DawnContent row for these CFC ids is recorded in this lane: OPEN to re-check); AI party recruited on entry",
++    "tier": "MEASURED (local quest projection) for links; unlock semantics INFERRED"
++   },
++   "bossNameCandidates": {
++    "bossmod": [],
++    "aggro": [
++     {
++      "bnpcName": 3204,
++      "tcName": "鳳凰",
++      "sameTextRows": [],
++      "source": "boss_aggro_distances",
++      "nameEnSource": "Phoenix"
++     }
++    ],
++    "lodestoneBossListEn": [
++     {
++      "section": 0,
++      "name": "Phoenix"
++     }
++    ]
++   },
++   "finalBoss": null,
++   "finalBossVerdict": "OPEN (multi-boss raid; per-turn final actor and clear trigger unknown)",
++   "clear": {
++    "trigger": "OPEN",
++    "finalDeathBinding": null,
++    "questAdvance": []
++   }
++  },
++  {
++   "duty": {
++    "cfc": 110,
++    "tcName": "巴哈姆特大迷宮 真源之章4",
++    "nameSource": "ContentFinderCondition sheet Column0 (TC)",
++    "dutyClass": "raid",
++    "territoryType": 196,
++    "instanceContentRow": 30019,
++    "contentMemberTypeId": 3,
++    "totalPlayers": 8,
++    "membersPerParty": 8,
++    "parties": 1,
++    "rolesPerPartySheet": {
++     "col8": 2,
++     "col9": 2,
++     "col10": 2,
++     "col11": 2
++    },
++    "rolesNote": "ContentMemberType columns 8-11; order tank/healer/melee/ranged INFERRED",
++    "levelRequired": 50,
++    "levelSync": 50,
++    "itemLevelRequired": 123,
++    "itemLevelSync": 0,
++    "timeLimitMin": 90,
++    "sheetUnlockQuestColumn": 0,
++    "category": "raid_coil_legacy",
++    "difficulty": "legacy_coil",
++    "partyNote": "original party size; the shortfall is filled by recruited AI companions (project rule), recruited on entry and released on leave",
++    "tier": "MEASURED (CFC/ContentMemberType sheet rows); level sync and time limit from the catalog dataset tw_duty_catalog (copy of InstanceContent/CFC values)"
++   },
++   "entry": {
++    "questLinks": [
++     {
++      "quest": 65580,
++      "tcName": "真源永存於心",
++      "instruction": "Quest.InstanceContent",
++      "source": "data/story/quests/quests/65580.json",
++      "classJobLevel": 50,
++      "previousQuests": [
++       {
++        "id": 65579,
++        "name": "真相的碎片"
++       }
++      ],
++      "previousQuestJoin": "all",
++      "contentResultTodosInDutyTerritory": [],
++      "bossBNpcBaseField": null
++     }
++    ],
++    "unlockByQuestReward": [],
++    "unlockQuestFieldOnlySheet": "CFC.UnlockQuest is empty/0 for every row of this lane",
++    "entryUnlock": "quest-listed (Quest.InstanceContent, meaning INFERRED)",
++    "dawnContentRow": null,
++    "path": "Duty Finder / quest entry only (no DawnContent row for these CFC ids is recorded in this lane: OPEN to re-check); AI party recruited on entry",
++    "tier": "MEASURED (local quest projection) for links; unlock semantics INFERRED"
++   },
++   "bossNameCandidates": {
++    "bossmod": [],
++    "aggro": [
++     {
++      "bnpcName": 3210,
++      "tcName": "至尊巴哈姆特",
++      "sameTextRows": [],
++      "source": "boss_aggro_distances",
++      "nameEnSource": "Bahamut Prime"
++     }
++    ],
++    "lodestoneBossListEn": [
++     {
++      "section": 0,
++      "name": "Bahamut Prime"
++     }
++    ]
++   },
++   "finalBoss": null,
++   "finalBossVerdict": "OPEN (multi-boss raid; per-turn final actor and clear trigger unknown)",
++   "clear": {
++    "trigger": "OPEN",
++    "finalDeathBinding": null,
++    "questAdvance": []
++   }
++  },
++  {
++   "duty": {
++    "cfc": 111,
++    "tcName": "水晶塔 暗之世界",
++    "nameSource": "ContentFinderCondition sheet Column0 (TC)",
++    "dutyClass": "raid",
++    "territoryType": 151,
++    "instanceContentRow": 30020,
++    "contentMemberTypeId": 4,
++    "totalPlayers": 24,
++    "membersPerParty": 8,
++    "parties": 3,
++    "rolesPerPartySheet": {
++     "col8": 1,
++     "col9": 2,
++     "col10": 3,
++     "col11": 2
++    },
++    "rolesNote": "ContentMemberType columns 8-11; order tank/healer/melee/ranged INFERRED",
++    "levelRequired": 50,
++    "levelSync": 50,
++    "itemLevelRequired": 90,
++    "itemLevelSync": 0,
++    "timeLimitMin": 120,
++    "sheetUnlockQuestColumn": 0,
++    "category": "alliance_raid",
++    "difficulty": "standard",
++    "partyNote": "original party size; the shortfall is filled by recruited AI companions (project rule), recruited on entry and released on leave",
++    "tier": "MEASURED (CFC/ContentMemberType sheet rows); level sync and time limit from the catalog dataset tw_duty_catalog (copy of InstanceContent/CFC values)"
++   },
++   "entry": {
++    "questLinks": [
++     {
++      "quest": 66030,
++      "tcName": "暗之世界",
++      "instruction": "INSTANCEDUNGEON0",
++      "source": "data/story/quests/quests/66030.json",
++      "classJobLevel": 50,
++      "previousQuests": [
++       {
++        "id": 67010,
++        "name": "希爾科斯塔"
++       }
++      ],
++      "previousQuestJoin": "all",
++      "contentResultTodosInDutyTerritory": [
++       {
++        "todoIndex": 2,
++        "completesSeq": 3,
++        "text": "突破暗之世界",
++        "resultListener": 5010000
++       }
++      ],
++      "bossBNpcBaseField": 0
++     },
++     {
++      "quest": 66034,
++      "tcName": "大魔道士的祝福",
++      "instruction": "INSTANCEDUNGEON2",
++      "source": "data/story/quests/quests/66034.json",
++      "classJobLevel": 50,
++      "previousQuests": [
++       {
++        "id": 66033,
++        "name": "另一個諾亞"
++       }
++      ],
++      "previousQuestJoin": "all",
++      "contentResultTodosInDutyTerritory": [],
++      "bossBNpcBaseField": 0
++     }
++    ],
++    "unlockByQuestReward": [],
++    "unlockQuestFieldOnlySheet": "CFC.UnlockQuest is empty/0 for every row of this lane",
++    "entryUnlock": "quest-objective (INSTANCEDUNGEON# with a content-result todo; the unlock itself is the quest accept, INFERRED)",
++    "dawnContentRow": null,
++    "path": "Duty Finder / quest entry only (no DawnContent row for these CFC ids is recorded in this lane: OPEN to re-check); AI party recruited on entry",
++    "tier": "MEASURED (local quest projection) for links; unlock semantics INFERRED"
++   },
++   "bossNameCandidates": {
++    "bossmod": [
++     {
++      "module": "A31Garm",
++      "bnpcName": 3243,
++      "tcName": "加姆",
++      "sameTextRows": [],
++      "source": "bossmod NameID (reference, not native)"
++     },
++     {
++      "module": "A32AngraMainyu",
++      "bnpcName": 3231,
++      "tcName": "安格拉・曼紐",
++      "sameTextRows": [],
++      "source": "bossmod NameID (reference, not native)"
++     },
++     {
++      "module": "A33QueenScylla",
++      "bnpcName": 3247,
++      "tcName": "六獸妖女王",
++      "sameTextRows": [],
++      "source": "bossmod NameID (reference, not native)"
++     },
++     {
++      "module": "A34FiveHeadedDragon",
++      "bnpcName": 3227,
++      "tcName": "五頭巨龍",
++      "sameTextRows": [],
++      "source": "bossmod NameID (reference, not native)"
++     },
++     {
++      "module": "A35Atomos",
++      "bnpcName": 3380,
++      "tcName": "叫聲的亞特蒙斯",
++      "sameTextRows": [],
++      "source": "bossmod NameID (reference, not native)"
++     },
++     {
++      "module": "A36Cerberus",
++      "bnpcName": 3234,
++      "tcName": "地獄三頭犬",
++      "sameTextRows": [],
++      "source": "bossmod NameID (reference, not native)"
++     },
++     {
++      "module": "A37CloudOfDarkness",
++      "bnpcName": 3240,
++      "tcName": "黑暗之雲",
++      "sameTextRows": [
++       9764,
++       13624
++      ],
++      "source": "bossmod NameID (reference, not native)"
++     },
++     {
++      "module": "A31AngraMainyu",
++      "bnpcName": 3231,
++      "tcName": "安格拉・曼紐",
++      "sameTextRows": [],
++      "source": "bossmod NameID (reference, not native)"
++     },
++     {
++      "module": "A32FiveheadedDragon",
++      "bnpcName": 3227,
++      "tcName": "五頭巨龍",
++      "sameTextRows": [],
++      "source": "bossmod NameID (reference, not native)"
++     },
++     {
++      "module": "A33Cerberus",
++      "bnpcName": 3224,
++      "tcName": "雷電龍頭",
++      "sameTextRows": [],
++      "source": "bossmod NameID (reference, not native)"
++     },
++     {
++      "module": "A34CloudofDarkness",
++      "bnpcName": 3240,
++      "tcName": "黑暗之雲",
++      "sameTextRows": [
++       9764,
++       13624
++      ],
++      "source": "bossmod NameID (reference, not native)"
++     }
++    ],
++    "aggro": [],
++    "lodestoneBossListEn": [
++     {
++      "section": 0,
++      "name": "Angra Mainyu"
++     },
++     {
++      "section": 1,
++      "name": "Five-headed Dragon"
++     },
++     {
++      "section": 2,
++      "name": "Cerberus"
++     },
++     {
++      "section": 3,
++      "name": "Cloud Of Darkness"
++     }
++    ]
++   },
++   "finalBoss": null,
++   "finalBossVerdict": "OPEN (multi-boss raid; per-turn final actor and clear trigger unknown)",
++   "clear": {
++    "trigger": "OPEN",
++    "finalDeathBinding": null,
++    "questAdvance": [
++     {
++      "quest": 66030,
++      "completesSeq": 3,
++      "text": "突破暗之世界"
++     }
++    ]
++   }
++  }
++ ]
++}
+diff --git a/data/original-client/duties/e27-2x-c/register.json b/data/original-client/duties/e27-2x-c/register.json
+new file mode 100644
+index 0000000..a39b1f1
+--- /dev/null
++++ b/data/original-client/duties/e27-2x-c/register.json
+@@ -0,0 +1,108 @@
++{
++ "schemaVersion": 1,
++ "lane": "e27/duty2x-c",
++ "registered": false,
++ "enabled": false,
++ "note": "inert data; nothing reads this folder; set nothing until the integrator wires a loader",
++ "trialCfc": [
++  63,
++  64,
++  65,
++  67,
++  68,
++  73,
++  74,
++  75,
++  76,
++  78,
++  80,
++  81,
++  82,
++  85
++ ],
++ "raidCfc": [
++  92,
++  93,
++  94,
++  95,
++  96,
++  97,
++  98,
++  99,
++  100,
++  101,
++  102,
++  103,
++  104,
++  105,
++  106,
++  107,
++  108,
++  109,
++  110,
++  111
++ ],
++ "files": [
++  "cfc-63.json",
++  "cfc-64.json",
++  "cfc-65.json",
++  "cfc-67.json",
++  "cfc-68.json",
++  "cfc-73.json",
++  "cfc-74.json",
++  "cfc-75.json",
++  "cfc-76.json",
++  "cfc-78.json",
++  "cfc-80.json",
++  "cfc-81.json",
++  "cfc-82.json",
++  "cfc-85.json",
++  "raid-entries.json"
++ ],
++ "excludedAlreadyDefined": {
++  "otherLanes": [
++   6,
++   8,
++   11,
++   15,
++   16,
++   27,
++   32,
++   57,
++   58,
++   59,
++   60,
++   61,
++   72,
++   77,
++   79,
++   84,
++   830
++  ],
++  "existingCfcFiles": [
++   1,
++   2,
++   3,
++   4,
++   6,
++   8,
++   11,
++   15,
++   16,
++   27,
++   32,
++   56,
++   57,
++   58,
++   59,
++   60,
++   61,
++   66,
++   72,
++   77,
++   79,
++   84,
++   830
++  ]
++ }
++}
+diff --git a/data/original-client/duties/e27-2x-c/test_e27_2x_c.py b/data/original-client/duties/e27-2x-c/test_e27_2x_c.py
+new file mode 100644
+index 0000000..e48ef90
+--- /dev/null
++++ b/data/original-client/duties/e27-2x-c/test_e27_2x_c.py
+@@ -0,0 +1,24 @@
++import sys, unittest
++from pathlib import Path
++sys.path.insert(0, str(Path(__file__).resolve().parent))
++import check_e27_2x_c as c
++
++
++class E27TwoXC(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.ctx = c.Ctx()
++
++    def test_clean(self):
++        self.assertEqual(c.run(self.ctx), [])
++
++    def test_negative_controls(self):
++        ok, n = c.selftest(self.ctx)
++        self.assertEqual(ok, n)
++
++    def test_default_off(self):
++        self.assertIs(c.load("register.json")["registered"], False)
++
++
++if __name__ == "__main__":
++    unittest.main()

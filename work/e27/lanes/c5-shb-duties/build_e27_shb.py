@@ -147,9 +147,15 @@ def main():
             tl = {d["territoryId"] for d in t["levelDetails"]}
             if 5010000 in ids and terr in tl:
                 lv = [d["levelId"] for d in t["levelDetails"] if d["territoryId"] == terr]
+                seqrow = [x for x in q["objectives"]["sequences"] if x["seq"] == t["completesSeq"]]
+                assert seqrow and any(l["id"] == 5010000 and l["todoIndex"] == t["index"] for l in seqrow[0]["listeners"]), (q["id"], t["index"])
+                nxt = todos[i + 1]["completesSeq"] if i + 1 < len(todos) else None
                 res.append({"quest": q["id"], "questName": q["name"], "todoIndex": t["index"], "completesSeq": t["completesSeq"],
+                            "acceptedAtSeq": t["completesSeq"], "advancesToSeq": nxt,
                             "listener": 5010000, "levelRow": lv[0], "territory": terr, "text": t["text"],
-                            "tier": "MEASURED (data/story/msq/quests todo; listener 5010000 in the duty territory)"})
+                            "tier": "MEASURED (data/story/msq/quests todo + objectives.sequences: the 5010000 listener of this todo sits in "
+                                    "sequence completesSeq, so the clear is accepted while the quest is AT that seq and moves it to the next "
+                                    "todo's seq; same reading as DutyQuestResults.cs, which accepts when progress.Seq is in clearSequence)"})
                 if i + 1 < len(todos) and 5020000 in {x["id"] for x in todos[i + 1]["targets"]}:
                     n = todos[i + 1]
                     post.append({"quest": q["id"], "todoIndex": n["index"], "completesSeq": n["completesSeq"], "listener": 5020000,

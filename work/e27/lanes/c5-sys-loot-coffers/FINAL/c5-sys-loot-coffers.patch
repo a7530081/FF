@@ -1,0 +1,784 @@
+diff --git a/work/original-client-run/e27_loot_coffers_front.py b/work/original-client-run/e27_loot_coffers_front.py
+new file mode 100644
+index 0000000..985ae45
+--- /dev/null
++++ b/work/original-client-run/e27_loot_coffers_front.py
+@@ -0,0 +1,48 @@
++"""E27 lane c5-sys-loot-coffers: keep a duty chest standing when the rules refused its item for lack of room.
++
++Default off. Nothing here runs unless OF_E27_LOOT_COFFERS=1 and the one-line hook of HOOKS.md (F1) is in bridge_front._director_on_result.
++Only useful together with the host hooks H1-H3 of HOOKS.md (the rules host must not spend the coffer on a refused grant); with the
++host unchanged the next click would draw from the next coffer row, so enable both together.
++
++Why (MEASURED offline, scratch repro in STATUS.md): a refused coffer grant comes back as duty-result {op coffer, action award,
++accepted false, reason bag-full}; the existing branch `elif op == 'coffer' and act == 'award'` (bridge_front.py) does not read
++`accepted`, so it marks the chest faded and schedules 926 after 6 s although nothing reached the bag (on-screen result OPEN).
++
++What this does: for a refused coffer result whose reason is a room problem (RETRYABLE), it re-arms the standing chest (opened False,
++not faded) so a second client click (op 383) is accepted by `_duty_treasure_click`, and tells the caller to skip the fade (also when
++no chest stands, the test-aid path: then the existing branch would spawn a chest and fade it although nothing was granted).
++Every other result (accepted, unique-already-owned, already-opened, unknown reasons) returns False: the existing branch runs unchanged.
++
++OPEN (live, one owner click each): whether the client sends op 383 again for a chest that already got 940 OpenTreasure (lid open);
++which TC LogMessage row the original prints for a full bag at a coffer (candidates only, not sent: 460, 1081, 1240, 1288, 1473).
++"""
++import os
++
++SWITCH = 'OF_E27_LOOT_COFFERS'
++RETRYABLE = ('bag-full', 'stack-full')   # reasons of InventoryRules.Add (src/Reimagined.Runs/ClientInventory.cs) that free space can fix
++
++
++def enabled(env=None):
++    return (os.environ if env is None else env).get(SWITCH) == '1'
++
++
++def standing_chest(st):
++    """The chest the player opened and that has not faded (duty_director.DutyDirector.treasures); None when there is none."""
++    live = [e for e, t in st.treasures.items() if not t.get('faded') and t.get('opened')]
++    return live[0] if live else None
++
++
++def hold_chest(bridge, st, m, env=None):
++    """F1 hook body. True = the caller returns at once (no 926, chest re-armed); False = fall through to the existing branch."""
++    if not enabled(env) or st is None or m.get('op') != 'coffer' or m.get('accepted', True):
++        return False
++    reason = m.get('reason')
++    if reason not in RETRYABLE:
++        return False
++    ent = standing_chest(st)
++    if ent is not None:
++        st.treasures[ent]['opened'] = False
++    log = getattr(bridge, 'L', None)
++    if log is not None:   # no standing chest = the `duty coffer <n>` test aid: still no chest spawn and no 926 for a refusal
++        log('E27 loot-coffers: coffer refused (%s), %s (no 926)' % (reason, 'chest %#x kept standing for another click' % ent if ent is not None else 'no opened chest'))
++    return True
+diff --git a/work/original-client-run/e27_loot_coffers_check.py b/work/original-client-run/e27_loot_coffers_check.py
+new file mode 100644
+index 0000000..f327c29
+--- /dev/null
++++ b/work/original-client-run/e27_loot_coffers_check.py
+@@ -0,0 +1,113 @@
++"""E27 lane c5-sys-loot-coffers: data checker for the duty coffer pools (read-only; writes only with --write).
++
++Joins every observed coffer pool of data/original-client/duties/cfc-<n>.json (coffers.observedLootTables, tier observation_cluster)
++to its layout marker (coffers.markers, tier client_layout; marker -> Treasure row = NonpopInitZone is INFERRED by the duty builder) and
++to the installed TC sheets:
++  Item     col 9 name (verbatim), col 20 stack size, col 21 unique   (column use as in work/item-data/build_all.py lines 95 and 110)
++  Treasure col 8 non-zero (a model/scene reference column; its meaning is not decoded here) and the absence of any item column
++and to data/original-client/items/items.json (the host's item rows), which must agree with the sheet.
++The result is data/original-client/e27-sys-loot-coffers/pool-evidence.json. Without --write the file is rebuilt in memory and compared.
++No drop rate, item count per coffer or roll rule is produced: none exists locally (docs/gap-ledger.md I02).
++
++usage (repo root): work/original-client-study/venv/Scripts/python.exe -I -B -X utf8 work/original-client-run/e27_loot_coffers_check.py [--write] [--out PATH]
++"""
++import json
++import os
++import sys
++from pathlib import Path
++
++ROOT = Path(os.environ.get('E27_LOOT_ROOT') or Path(__file__).resolve().parents[2])   # override only for a staged copy
++sys.path.insert(0, str(ROOT / 'tools/store'))
++from exdio import Exh, load_page, read_col  # noqa: E402
++
++CFCS = (4,)   # tracked in HEAD; other cfc-<n>.json files were untracked on 2026-12-12 and are not read
++OUT = ROOT / 'data/original-client/e27-sys-loot-coffers/pool-evidence.json'
++
++
++def sheet(name, cols, keys):
++    h = Exh(name)
++    res = {}
++    for page, _ in h.pages:
++        for key, _, _, n, body in load_page(name, page)[3]:
++            if key in keys:
++                res[key] = {c: read_col(h, body, c, 0) for c in cols}
++    return h, res
++
++
++def build():
++    items_rows = {r['id']: r for r in json.loads((ROOT / 'data/original-client/items/items.json').read_bytes())['rows']}
++    duties = []
++    problems = []
++    for cfc in CFCS:
++        rel = 'data/original-client/duties/cfc-%d.json' % cfc
++        d = json.loads((ROOT / rel).read_bytes())
++        markers = {m['treasureRow']: m for m in d['coffers']['markers']}
++        tables = d['coffers']['observedLootTables']
++        ids = sorted({i for t in tables for i in t['itemIds']})
++        _, item = sheet('Item', (9, 20, 21), set(ids))
++        th, treasure = sheet('Treasure', tuple(range(len(Exh('Treasure').cols))), set(markers))
++        string_cols = [i for i, (t, _) in enumerate(th.cols) if t == 0]
++        coffers = []
++        for t in tables:
++            row = t['treasureRow']
++            mk = markers.get(row)
++            if mk is None:
++                problems.append('cfc %d pool row %d has no layout marker' % (cfc, row))
++            tr = treasure.get(row)
++            if tr is None or not tr[8]:
++                problems.append('cfc %d Treasure row %d missing or col 8 zero' % (cfc, row))
++            pool = []
++            for i in t['itemIds']:
++                s = item.get(i)
++                j = items_rows.get(i)
++                if s is None or not s[9]:
++                    problems.append('item %d not in the Item sheet' % i); continue
++                if j is None or j.get('name') != s[9] or j.get('stack') != s[20] or bool(j.get('unique')) != bool(s[21]):
++                    problems.append('item %d items.json disagrees with the sheet' % i)
++                pool.append({'item': i, 'name': s[9], 'stack': s[20], 'unique': bool(s[21])})
++            coffers.append({
++                'treasureRow': row,
++                'marker': None if mk is None else {'instanceId': mk['instanceId'], 'position': mk['position'], 'observed': mk.get('observed')},
++                'treasureSheet': None if tr is None else {'col8': tr[8], 'nonEmptyStringCols': [c for c in string_cols if tr[c]]},
++                'pool': pool,
++                'uniqueInPool': sum(p['unique'] for p in pool),
++                'tiers': {'pool': t.get('tier'), 'marker': None if mk is None else mk.get('tier'), 'markerRow': 'INFERRED (duty builder note)'},
++            })
++        unpooled = sorted(set(markers) - {t['treasureRow'] for t in tables})
++        duties.append({'cfc': cfc, 'source': rel, 'tcName': d['duty']['tcName'], 'coffers': coffers,
++                       'markersWithoutPool': [{'treasureRow': r, 'observed': markers[r].get('observed')} for r in unpooled]})
++    doc = {
++        'schema': 'e27-sys-loot-coffers/pool-evidence/1',
++        'generator': 'work/original-client-run/e27_loot_coffers_check.py',
++        'labels': {
++            'names': 'MEASURED: TC Item sheet col 9, verbatim',
++            'stackUnique': 'MEASURED: TC Item sheet col 20 / col 21 (column use as work/item-data/build_all.py:95,110)',
++            'pool': 'observation_cluster (community AkuTrack observation): candidate pool, not drop rates',
++            'treasureRow': 'INFERRED: marker NonpopInitZone = Treasure row (duty builder)',
++            'rates': 'OPEN: no local sheet lists coffer contents or rates (docs/gap-ledger.md I02)',
++        },
++        'duties': duties,
++    }
++    return doc, problems
++
++
++def main(argv):
++    out = Path(argv[argv.index('--out') + 1]) if '--out' in argv else OUT
++    doc, problems = build()
++    text = json.dumps(doc, ensure_ascii=False, indent=1) + '\n'
++    if '--write' in argv:
++        out.parent.mkdir(parents=True, exist_ok=True)
++        out.write_bytes(text.encode('utf-8'))
++    elif not out.exists() or out.read_bytes().decode('utf-8').replace('\r\n', '\n') != text:
++        problems.append('pool-evidence.json differs from a rebuild (run with --write and review)')
++    n = sum(len(c['pool']) for d in doc['duties'] for c in d['coffers'])
++    u = sum(c['uniqueInPool'] for d in doc['duties'] for c in d['coffers'])
++    for p in problems:
++        print('FAIL', p)
++    print('%s coffer pools %d, pool entries %d (unique %d), problems %d' % ('PASS' if not problems else 'FAIL',
++          sum(len(d['coffers']) for d in doc['duties']), n, u, len(problems)))
++    return 1 if problems else 0
++
++
++if __name__ == '__main__':
++    sys.exit(main(sys.argv[1:]))
+diff --git a/work/original-client-run/e27_loot_coffers_test.py b/work/original-client-run/e27_loot_coffers_test.py
+new file mode 100644
+index 0000000..338576a
+--- /dev/null
++++ b/work/original-client-run/e27_loot_coffers_test.py
+@@ -0,0 +1,113 @@
++"""E27 lane c5-sys-loot-coffers: offline replay test (no game, no server, no listener, no file writes).
++
++Inputs are the four inv-loot / duty-result messages the unchanged rules host produced in the scratch repro of STATUS.md (copied verbatim).
++Packets checked are only the ones docs/original-client-inventory-packets.md section 4.5 describes: 835 UpdateInventorySlot and
++488 SystemLogMessage with LogMessage row 750 / 751. 240 CreateTreasure, 940 OpenTreasure, 926 TreasureFadeOut and client op 383 are
++not in the packet docs: they are not built or decoded here (OPEN, see STATUS.md).
++
++usage (repo root): work/original-client-study/venv/Scripts/python.exe -I -B -X utf8 work/original-client-run/e27_loot_coffers_test.py
++"""
++import os
++import struct
++import sys
++from pathlib import Path
++
++HERE = Path(__file__).resolve().parent
++sys.path.insert(0, str(HERE))
++if os.environ.get('E27_LOOT_RUN'):   # only for a staged copy outside work/original-client-run: where inventory_flow.py lives
++    sys.path.append(os.environ['E27_LOOT_RUN'])
++os.environ.pop('OF_COFFER_LOOT_LINE', None)   # its candidate line (row 1254) is not documented in 4.5; keep the documented output only
++
++import inventory_flow as flow          # noqa: E402
++import inventory_packets as ip         # noqa: E402
++import e27_loot_coffers_front as lcf   # noqa: E402
++
++# ---- fixtures: host output of the scratch repro (STATUS.md "what I ran"), unchanged
++ACCEPTED_ARMOURY = {"type": "inv-loot", "source": "coffer", "bnpcName": 0, "accepted": True, "reason": None,
++                    "drops": [{"item": 31423, "qty": 1}],
++                    "changed": [{"c": 3500, "s": 0, "item": 31423, "qty": 1, "hq": False, "cond": 30000, "primary": True}], "itemLevel": 1, "gil": 400}
++ACCEPTED_ARMOURY_HEAD = {"type": "inv-loot", "source": "coffer", "bnpcName": 0, "accepted": True, "reason": None,
++                     "drops": [{"item": 2683, "qty": 1}],
++                     "changed": [{"c": 3201, "s": 0, "item": 2683, "qty": 1, "hq": False, "cond": 30000, "primary": True}], "itemLevel": 1, "gil": 400}
++REFUSED_FULL = {"type": "inv-loot", "source": "coffer", "bnpcName": 0, "accepted": False, "reason": "bag-full",
++                "drops": [{"item": 31423, "qty": 1}], "changed": [], "itemLevel": 1, "gil": 400}
++REFUSED_UNIQUE = {"type": "inv-loot", "source": "coffer", "bnpcName": 0, "accepted": False, "reason": "unique-already-owned",
++                  "drops": [{"item": 31423, "qty": 1}], "changed": [], "itemLevel": 1, "gil": 400}
++DUTY_REFUSED_FULL = {"type": "duty-result", "ctx": 4, "op": "coffer", "accepted": False, "reason": "bag-full", "action": "award",
++                     "cfc": 4, "instance": 1, "territory": 1036, "state": "cleared", "items": [{"item": 31423, "qty": 1}]}
++DUTY_REFUSED_UNIQUE = dict(DUTY_REFUSED_FULL, reason="unique-already-owned", instance=2)
++DUTY_ACCEPTED = dict(DUTY_REFUSED_FULL, accepted=True, reason=None, ctx=5, items=[{"item": 2683, "qty": 1}])
++
++fails = []
++
++
++def check(name, cond, detail=''):
++    print(('PASS ' if cond else 'FAIL ') + name + ('' if cond else ': ' + str(detail)))
++    if not cond:
++        fails.append(name)
++
++
++def log_row(payload):
++    handler, row, n = struct.unpack_from('<IIB', payload, 0)
++    return handler, row, [struct.unpack_from('<I', payload, 0xc + 4 * i)[0] for i in range(n)]
++
++
++# ---- 1. documented packets for an accepted coffer grant (835 then 488 row 750 [item])
++for name, msg in (('armoury_main', ACCEPTED_ARMOURY), ('armoury_head', ACCEPTED_ARMOURY_HEAD)):
++    out = flow.loot_packets_from(msg)
++    ops = [o[1] for o in out]
++    check('accepted_%s_is_835_then_488' % name, ops == [ip.OP['UpdateInventorySlot'], ip.OP['SystemLogMessage']], ops)
++    c = msg['changed'][0]
++    check('accepted_%s_835_payload_matches_host_slot' % name,
++          out[0][2] == ip.update_inventory_slot(0, c['c'], c['s'], c['item'], c['qty'], condition=c['cond']), out[0][2].hex())
++    check('accepted_%s_488_row_750_item_param' % name, log_row(out[1][2]) == (0, ip.LOG_OBTAINED_ITEM, [c['item']]), log_row(out[1][2]))
++    check('accepted_%s_container_known' % name, c['c'] in ip.KNOWN_CONTAINERS, c['c'])
++
++# ---- 2. a refused grant sends nothing (no 835, no obtain line)
++for name, msg in (('bag_full', REFUSED_FULL), ('unique', REFUSED_UNIQUE)):
++    check('refused_%s_sends_no_packet' % name, flow.loot_packets_from(msg) == [], flow.loot_packets_from(msg))
++
++
++# ---- 3. the F1 hook decision (front only; inert unless the switch is on)
++class Bridge:
++    def __init__(self):
++        self.lines = []
++
++    def L(self, s):
++        self.lines.append(s)
++
++
++class Director:   # the only DutyDirector state the hook reads: treasures {entity: {opened, faded, ...}}
++    def __init__(self, **t):
++        self.treasures = {0x40F00001: dict(base=101, layout=0, pos=(0.0, 0.0, 0.0), index=0, **t)}
++
++
++ON, OFF = {lcf.SWITCH: '1'}, {}
++gate = lambda t: bool(t.get('faded') or t.get('opened'))   # the existing re-click gate of bridge_front._duty_treasure_click
++
++st, b = Director(opened=True, faded=False), Bridge()
++check('off_is_inert', lcf.hold_chest(b, st, DUTY_REFUSED_FULL, env=OFF) is False and st.treasures[0x40F00001]['opened'] is True and not b.lines)
++check('on_bag_full_holds_chest', lcf.hold_chest(b, st, DUTY_REFUSED_FULL, env=ON) is True and len(b.lines) == 1)
++check('on_bag_full_rearms_click_gate', gate(st.treasures[0x40F00001]) is False and st.treasures[0x40F00001]['faded'] is False)
++st = Director(opened=True, faded=False)
++check('on_unique_falls_through_to_fade', lcf.hold_chest(Bridge(), st, DUTY_REFUSED_UNIQUE, env=ON) is False and gate(st.treasures[0x40F00001]))
++check('on_accepted_falls_through', lcf.hold_chest(Bridge(), st, DUTY_ACCEPTED, env=ON) is False and gate(st.treasures[0x40F00001]))
++check('on_other_op_falls_through', lcf.hold_chest(Bridge(), st, dict(DUTY_REFUSED_FULL, op='wipe'), env=ON) is False)
++st = Director(opened=False, faded=True)
++check('on_no_standing_chest_still_skips_spawn_and_fade', lcf.hold_chest(Bridge(), st, DUTY_REFUSED_FULL, env=ON) is True and st.treasures[0x40F00001]['faded'] is True)
++check('no_director_falls_through', lcf.hold_chest(Bridge(), None, DUTY_REFUSED_FULL, env=ON) is False)
++check('default_env_off', os.environ.get(lcf.SWITCH) == '1' or lcf.enabled() is False)
++
++# ---- 4. pool evidence file matches a rebuild from the sources (skipped only when the checker is not beside this test)
++try:
++    import e27_loot_coffers_check as chk
++except ImportError:   # pragma: no cover
++    chk = None
++if chk is not None and os.environ.get('E27_LOOT_SKIP_DATA') != '1':
++    doc, problems = chk.build()
++    check('pool_evidence_sources_agree', not problems, problems)
++    row93 = next(c for c in doc['duties'][0]['coffers'] if c['treasureRow'] == 93)
++    check('row93_first_item_is_unique_31423', row93['pool'][0] == {'item': 31423, 'name': '掠奪戰戈', 'stack': 1, 'unique': True}, row93['pool'][0])
++
++print('%s %d failed' % ('PASS' if not fails else 'FAIL', len(fails)))
++sys.exit(1 if fails else 0)
+diff --git a/data/original-client/e27-sys-loot-coffers/pool-evidence.json b/data/original-client/e27-sys-loot-coffers/pool-evidence.json
+new file mode 100644
+index 0000000..4d52e86
+--- /dev/null
++++ b/data/original-client/e27-sys-loot-coffers/pool-evidence.json
+@@ -0,0 +1,486 @@
++{
++ "schema": "e27-sys-loot-coffers/pool-evidence/1",
++ "generator": "work/original-client-run/e27_loot_coffers_check.py",
++ "labels": {
++  "names": "MEASURED: TC Item sheet col 9, verbatim",
++  "stackUnique": "MEASURED: TC Item sheet col 20 / col 21 (column use as work/item-data/build_all.py:95,110)",
++  "pool": "observation_cluster (community AkuTrack observation): candidate pool, not drop rates",
++  "treasureRow": "INFERRED: marker NonpopInitZone = Treasure row (duty builder)",
++  "rates": "OPEN: no local sheet lists coffer contents or rates (docs/gap-ledger.md I02)"
++ },
++ "duties": [
++  {
++   "cfc": 4,
++   "source": "data/original-client/duties/cfc-4.json",
++   "tcName": "天然要害沙斯塔夏溶洞",
++   "coffers": [
++    {
++     "treasureRow": 93,
++     "marker": {
++      "instanceId": 4066088,
++      "position": [
++       -324.4952,
++       5.5767,
++       349.0179
++      ],
++      "observed": "matched"
++     },
++     "treasureSheet": {
++      "col8": 1598,
++      "nonEmptyStringCols": []
++     },
++     "pool": [
++      {
++       "item": 31423,
++       "name": "掠奪戰戈",
++       "stack": 1,
++       "unique": true
++      },
++      {
++       "item": 38467,
++       "name": "掠奪劍術士武具（15級）",
++       "stack": 1,
++       "unique": true
++      },
++      {
++       "item": 3781,
++       "name": "掠奪鎧靴",
++       "stack": 1,
++       "unique": true
++      },
++      {
++       "item": 31422,
++       "name": "掠奪戰斧",
++       "stack": 1,
++       "unique": true
++      },
++      {
++       "item": 31424,
++       "name": "掠奪短弓",
++       "stack": 1,
++       "unique": true
++      },
++      {
++       "item": 31426,
++       "name": "掠奪牧杖",
++       "stack": 1,
++       "unique": true
++      },
++      {
++       "item": 31425,
++       "name": "掠奪匕首",
++       "stack": 1,
++       "unique": true
++      },
++      {
++       "item": 36374,
++       "name": "管弦樂琴樂譜：昏暗的深處",
++       "stack": 999,
++       "unique": false
++      },
++      {
++       "item": 3786,
++       "name": "強打筒靴",
++       "stack": 1,
++       "unique": true
++      }
++     ],
++     "uniqueInPool": 8,
++     "tiers": {
++      "pool": "observation_cluster",
++      "marker": "client_layout",
++      "markerRow": "INFERRED (duty builder note)"
++     }
++    },
++    {
++     "treasureRow": 94,
++     "marker": {
++      "instanceId": 4066091,
++      "position": [
++       65.6336,
++       32.8165,
++       -32.2088
++      ],
++      "observed": "matched"
++     },
++     "treasureSheet": {
++      "col8": 1597,
++      "nonEmptyStringCols": []
++     },
++     "pool": [
++      {
++       "item": 2683,
++       "name": "掠奪護目鏡",
++       "stack": 1,
++       "unique": true
++      },
++      {
++       "item": 4310,
++       "name": "乙太黃銅衝鋒項環",
++       "stack": 1,
++       "unique": false
++      },
++      {
++       "item": 2684,
++       "name": "掠奪頭盔",
++       "stack": 1,
++       "unique": true
++      },
++      {
++       "item": 4096,
++       "name": "乙太黃銅手鏈",
++       "stack": 1,
++       "unique": false
++      },
++      {
++       "item": 3555,
++       "name": "助手臂套",
++       "stack": 1,
++       "unique": true
++      },
++      {
++       "item": 4207,
++       "name": "掠奪耳環",
++       "stack": 1,
++       "unique": true
++      },
++      {
++       "item": 3556,
++       "name": "掠奪手鎧",
++       "stack": 1,
++       "unique": true
++      },
++      {
++       "item": 3554,
++       "name": "強打手套",
++       "stack": 1,
++       "unique": true
++      },
++      {
++       "item": 4206,
++       "name": "掠奪耳夾",
++       "stack": 1,
++       "unique": true
++      }
++     ],
++     "uniqueInPool": 7,
++     "tiers": {
++      "pool": "observation_cluster",
++      "marker": "client_layout",
++      "markerRow": "INFERRED (duty builder note)"
++     }
++    },
++    {
++     "treasureRow": 95,
++     "marker": {
++      "instanceId": 4066092,
++      "position": [
++       -32.059,
++       23.9273,
++       62.0447
++      ],
++      "observed": "matched"
++     },
++     "treasureSheet": {
++      "col8": 1597,
++      "nonEmptyStringCols": []
++     },
++     "pool": [
++      {
++       "item": 3329,
++       "name": "強打短裙",
++       "stack": 1,
++       "unique": true
++      },
++      {
++       "item": 3331,
++       "name": "掠奪軟甲褲",
++       "stack": 1,
++       "unique": true
++      },
++      {
++       "item": 3035,
++       "name": "助手短袍",
++       "stack": 1,
++       "unique": true
++      },
++      {
++       "item": 3034,
++       "name": "強打罩衣",
++       "stack": 1,
++       "unique": true
++      },
++      {
++       "item": 3033,
++       "name": "掠奪胸甲",
++       "stack": 1,
++       "unique": true
++      },
++      {
++       "item": 3330,
++       "name": "助手短裙",
++       "stack": 1,
++       "unique": true
++      }
++     ],
++     "uniqueInPool": 6,
++     "tiers": {
++      "pool": "observation_cluster",
++      "marker": "client_layout",
++      "markerRow": "INFERRED (duty builder note)"
++     }
++    },
++    {
++     "treasureRow": 98,
++     "marker": {
++      "instanceId": 4066095,
++      "position": [
++       132.6227,
++       27.8326,
++       -100.1035
++      ],
++      "observed": "matched"
++     },
++     "treasureSheet": {
++      "col8": 1596,
++      "nonEmptyStringCols": []
++     },
++     "pool": [
++      {
++       "item": 3786,
++       "name": "強打筒靴",
++       "stack": 1,
++       "unique": true
++      },
++      {
++       "item": 3787,
++       "name": "助手長靴",
++       "stack": 1,
++       "unique": true
++      },
++      {
++       "item": 3781,
++       "name": "掠奪鎧靴",
++       "stack": 1,
++       "unique": true
++      }
++     ],
++     "uniqueInPool": 3,
++     "tiers": {
++      "pool": "observation_cluster",
++      "marker": "client_layout",
++      "markerRow": "INFERRED (duty builder note)"
++     }
++    },
++    {
++     "treasureRow": 99,
++     "marker": {
++      "instanceId": 4066097,
++      "position": [
++       -0.3295,
++       15.3128,
++       177.0844
++      ],
++      "observed": "matched"
++     },
++     "treasureSheet": {
++      "col8": 1596,
++      "nonEmptyStringCols": []
++     },
++     "pool": [
++      {
++       "item": 2684,
++       "name": "掠奪頭盔",
++       "stack": 1,
++       "unique": true
++      },
++      {
++       "item": 3554,
++       "name": "強打手套",
++       "stack": 1,
++       "unique": true
++      },
++      {
++       "item": 3556,
++       "name": "掠奪手鎧",
++       "stack": 1,
++       "unique": true
++      },
++      {
++       "item": 2683,
++       "name": "掠奪護目鏡",
++       "stack": 1,
++       "unique": true
++      },
++      {
++       "item": 3555,
++       "name": "助手臂套",
++       "stack": 1,
++       "unique": true
++      },
++      {
++       "item": 2679,
++       "name": "掠奪騎士帽",
++       "stack": 1,
++       "unique": true
++      }
++     ],
++     "uniqueInPool": 6,
++     "tiers": {
++      "pool": "observation_cluster",
++      "marker": "client_layout",
++      "markerRow": "INFERRED (duty builder note)"
++     }
++    },
++    {
++     "treasureRow": 100,
++     "marker": {
++      "instanceId": 4066098,
++      "position": [
++       -15.7852,
++       20.1182,
++       100.1904
++      ],
++      "observed": "matched"
++     },
++     "treasureSheet": {
++      "col8": 1596,
++      "nonEmptyStringCols": []
++     },
++     "pool": [
++      {
++       "item": 3035,
++       "name": "助手短袍",
++       "stack": 1,
++       "unique": true
++      },
++      {
++       "item": 3331,
++       "name": "掠奪軟甲褲",
++       "stack": 1,
++       "unique": true
++      },
++      {
++       "item": 3033,
++       "name": "掠奪胸甲",
++       "stack": 1,
++       "unique": true
++      },
++      {
++       "item": 3034,
++       "name": "強打罩衣",
++       "stack": 1,
++       "unique": true
++      },
++      {
++       "item": 3329,
++       "name": "強打短裙",
++       "stack": 1,
++       "unique": true
++      },
++      {
++       "item": 3330,
++       "name": "助手短裙",
++       "stack": 1,
++       "unique": true
++      }
++     ],
++     "uniqueInPool": 6,
++     "tiers": {
++      "pool": "observation_cluster",
++      "marker": "client_layout",
++      "markerRow": "INFERRED (duty builder note)"
++     }
++    },
++    {
++     "treasureRow": 101,
++     "marker": {
++      "instanceId": 4066099,
++      "position": [
++       -163.5517,
++       19.3208,
++       124.5266
++      ],
++      "observed": "matched"
++     },
++     "treasureSheet": {
++      "col8": 1596,
++      "nonEmptyStringCols": []
++     },
++     "pool": [
++      {
++       "item": 31426,
++       "name": "掠奪牧杖",
++       "stack": 1,
++       "unique": true
++      },
++      {
++       "item": 31421,
++       "name": "掠奪指虎",
++       "stack": 1,
++       "unique": true
++      },
++      {
++       "item": 2682,
++       "name": "海盜頭巾",
++       "stack": 1,
++       "unique": true
++      },
++      {
++       "item": 31424,
++       "name": "掠奪短弓",
++       "stack": 1,
++       "unique": true
++      },
++      {
++       "item": 3031,
++       "name": "掠奪鎖子鎧",
++       "stack": 1,
++       "unique": true
++      },
++      {
++       "item": 31425,
++       "name": "掠奪匕首",
++       "stack": 1,
++       "unique": true
++      },
++      {
++       "item": 2235,
++       "name": "夜伏者皮盾",
++       "stack": 1,
++       "unique": true
++      },
++      {
++       "item": 31427,
++       "name": "掠奪長杖",
++       "stack": 1,
++       "unique": true
++      },
++      {
++       "item": 38467,
++       "name": "掠奪劍術士武具（15級）",
++       "stack": 1,
++       "unique": true
++      }
++     ],
++     "uniqueInPool": 9,
++     "tiers": {
++      "pool": "observation_cluster",
++      "marker": "client_layout",
++      "markerRow": "INFERRED (duty builder note)"
++     }
++    }
++   ],
++   "markersWithoutPool": [
++    {
++     "treasureRow": 96,
++     "observed": "layout-only"
++    },
++    {
++     "treasureRow": 97,
++     "observed": "layout-only"
++    }
++   ]
++  }
++ ]
++}

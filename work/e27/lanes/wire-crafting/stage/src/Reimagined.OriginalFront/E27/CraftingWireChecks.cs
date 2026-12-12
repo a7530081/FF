@@ -35,7 +35,7 @@ public static class CraftingWireChecks
             return new(null, Result, 1, false,
             [
                 new SlotChange(0, 0, 0, 0, false, 0, false), new SlotChange(0, 1, 0, 0, false, 0, false),   // copper and tin stacks used up (empty = item 0)
-                new SlotChange(InvContainers.Crystals, FireShard - 2, 0, 0, false, 0, false), new SlotChange(0, 2, Result, 1, false, 30000, true)
+                new SlotChange(InvContainers.Crystals, 0, 0, 0, false, 0, false), new SlotChange(0, 2, Result, 1, false, 30000, true)
             ]);
         }
         public string? Cancel(Operation operation, int recipeId, string attemptKey) { Calls.Add($"cancel {recipeId}"); return CancelReason; }

@@ -25,7 +25,7 @@ def check(root, lane=None):
     lane = Path(lane) if lane else Path(root) / 'data' / 'original-client' / 'quests' / 'e27-shb-optional'
     sys.path.insert(0, os.path.join(root, 'tools', 'story'))
     import _msq_schema as sheets
-    exd = Path(os.path.dirname(root)) / 'FINAL FANTASY XIV TC' / '素材提取' / 'named_tables' / 'exd'
+    exd = Path(os.environ.get('E27_TABLES') or Path(os.path.dirname(root)) / 'FINAL FANTASY XIV TC' / '素材提取' / 'named_tables' / 'exd')
     layout = load(os.path.join(root, 'tools', 'story', 'tc-layout.json'))['sheets']['Quest']
     fails = []
 
@@ -85,6 +85,53 @@ def check(root, lane=None):
             fail('%s: unserved territory not marked' % r['id'])
         if r['closedCapabilities'] and 'unserved-capability' not in r['blockerKinds']:
             fail('%s: closed capability not marked' % r['id'])
+    # scene map re-read (msq map first, then the all-quest map)
+    smm = load(os.path.join(root, 'data', 'story', 'msq', 'scene-map.json'))['quests']
+    smq_p = os.path.join(root, 'data', 'story', 'quests', 'scene-map.json')
+    smq = load(smq_p)['quests'] if os.path.isfile(smq_p) else None
+    if smq is None:
+        print('data/story/quests/scene-map.json absent (gitignored local data): scene-map re-read skipped')
+    playable = {q['questId'] for q in load(os.path.join(root, 'data', 'original-client', 'quests', 'playable.json'))['quests']}
+    for r in inv:
+        sm = r['sceneMap']
+        if smq is not None:
+            m = smm.get(str(r['id'])) or smq.get(str(r['id']))
+            if (m is None) != (sm is None) or (m and (m['complete'], m['basis'], m.get('unassignedScenes', [])) != (sm['complete'], sm['basis'], sm['unassignedScenes'])):
+                fail('%s: sceneMap differs from the scene-map files' % r['id'])
+        if sm and sm['complete'] and sm['unassignedScenes'] and not sm['noUnassignedContent'] and 'scene-dispatch-open' not in r['blockerKinds']:
+            fail('%s: unassigned content scenes not marked open' % r['id'])
+        if sm and sm['complete'] and sm['basis'].startswith('inferred') and not set(r['blockerKinds']) & {'scene-dispatch-inferred', 'scene-dispatch-open'}:
+            fail('%s: inferred scene map not marked' % r['id'])
+        if any(x not in playable for x in r['previous']) and 'prerequisite-not-playable' not in r['blockerKinds']:
+            fail('%s: unplayable previous quest not marked' % r['id'])
+    # ids owned by lane c5-shb-jobs: never drafted or registered here
+    own = reg.get('ownedByOtherLanes') or {}
+    owned = set(own.get('ids', []))
+    if own.get('lane') != 'c5-shb-jobs' or not owned:
+        fail('register.json ownedByOtherLanes missing')
+    for r in inv:
+        if (r.get('ownerLane') == 'c5-shb-jobs') != (r['id'] in owned):
+            fail('%s: ownerLane disagrees with ownedByOtherLanes' % r['id'])
+        if r['id'] in owned and (r['registrable'] or 'owned-by-other-lane' not in r['blockerKinds']):
+            fail('%s: owned by c5-shb-jobs but not blocked here' % r['id'])
+    jq = Path(root) / 'data' / 'story' / 'jobquests'
+    if jq.is_dir():
+        genres = set()
+        for f in jq.glob('*.json'):
+            j = load(f)
+            if 'classJob' in j:
+                genres |= {g['id'] for g in j['classJob']['genres']}
+        want = {r['id'] for r in inv if quest[r['id']]['JournalGenre'] in genres | {214, 215, 216, 217}}
+        if want != owned:
+            fail('ownedByOtherLanes ids differ from the job/role genre rule')
+    else:
+        print('data/story/jobquests absent (gitignored local data): ownership rule re-derivation skipped')
+    jl = Path(root) / 'data' / 'original-client' / 'quests' / 'e27-shb-jobs'
+    if jl.is_dir() and {int(p.stem) for p in jl.glob('[0-9]*.json')} != owned:
+        fail('ownedByOtherLanes ids differ from the e27-shb-jobs files')
+    for p in (lane / 'drafts').glob('*.json'):
+        if int(p.stem) in owned:
+            fail('%s: draft for an id owned by c5-shb-jobs' % p.name)
     if len(reg['notRegistered']) != len(inv) - len(reg['quests']):
         fail('notRegistered count wrong')
     # drafts are inert and name an actual cap-free candidate

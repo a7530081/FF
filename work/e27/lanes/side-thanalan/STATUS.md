@@ -168,3 +168,7 @@ EXP column = `originalExp` (INFERRED formula over quest-exp.json; the sheet valu
 2. One registered talk-only quest (e.g. 65685 then 65686/65687): offer, accept, report, check the reward window (gil, ExpFactor result) against `rewards`.
 3. npc-placement blockers (51, the largest group): the issuer or a talk target has no row in `data/original-client/npcs/<territory>.json` or `npc-placements-e25d.json`; the data fix is to place it from its Level row (no client run needed), as the E25-D overlay did.
 4. kill-name-unbound (44): bind each BNpcBase to a BNpcName by placement evidence (Level row or spawn capture in the quest area), then re-run the builder.
+
+## Errata (2026-12-12, FINAL pass; see FINAL/READY.md)
+- 68554 moved from REGISTERED to HELD-OWNER (crafter category not enforced by `ClientQuests.CategoryJobs`; prerequisite 68553 held). Registered 40, held 19. FINAL/side-thanalan.patch carries the change; the older side-thanalan.patch does not.
+- The example "65699 in 中薩納蘭" is wrong: 65699 is in hub 130-1 (烏爾達哈現世回廊).

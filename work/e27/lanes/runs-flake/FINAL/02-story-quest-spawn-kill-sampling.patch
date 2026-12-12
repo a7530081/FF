@@ -1,0 +1,51 @@
+diff --git a/tests/Reimagined.Server.Checks/StoryChecks.cs b/tests/Reimagined.Server.Checks/StoryChecks.cs
+index b9b9b81..872250f 100644
+--- a/tests/Reimagined.Server.Checks/StoryChecks.cs
++++ b/tests/Reimagined.Server.Checks/StoryChecks.cs
+@@ -678,13 +678,19 @@ internal static class StoryChecks
+             fields.EnterAtArrival(runs.GetCharacter(owner, seeded).Career, 141, tick, null);
+             var issuer = quest.Issuer.Where!;
+             fields.Teleport(seeded, FieldTerritory.Stand(territories.FieldMaps[141].Collision, new Vector3((float)issuer.X, (float)issuer.Y + 1, (float)issuer.Z))!.Value);
++            HashSet<string>? placedIds = null;
++            var died = new HashSet<string>(StringComparer.Ordinal);
+             story.Command(new Operation("spawner-accept", owner, seeded), "story-accept", JsonSerializer.SerializeToElement(new { questId = 65843 }), out _);
+             for (var i = 0; i < 70; i++) Tick();
+             var placed = fields.QuestMonsters(seeded);
+             Require(placed.Count == 3 && placed.All(m => m.BNpcNameId == 575), $"Quest monsters placed: {placed.Count} ({fields.QuestSpawnIssues.LastOrDefault()}).");
+-            var killed = 0;
++            // E27: deaths are sampled inside Tick, between the field tick (where the kill happens) and the story tick. The story
++            // host's 1 Hz quest-spawn update (StoryQuestHost.Tick, tick % 60) removes the quest monsters once the step is done,
++            // so sampling MonsterState_ after the fight missed the last kill whenever it landed on a 60th tick ("Killed 2, counted 3").
++            placedIds = placed.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
+             foreach (var (monsterId, _, _) in placed)
+             {
++                if (died.Contains(monsterId)) continue;   // already killed while it fought next to an earlier one
+                 var at = fields.MonsterPosition(seeded, monsterId)!.Value;
+                 fields.Teleport(seeded, FieldTerritory.Stand(territories.FieldMaps[141].Collision, at + new Vector3(3, 1, 0)) ?? at);
+                 for (var i = 0; i < 30; i++) Tick();
+@@ -692,8 +698,8 @@ internal static class StoryChecks
+                     fields.Command(runs.GetCharacter(owner, seeded).Career, new Operation("qtarget-" + tick, owner, seeded), "territory-target",
+                         JsonSerializer.SerializeToElement(new { targetId = monsterId }), tick, out _);
+                 for (var i = 0; i < 60 * 90 && fields.InCombat(seeded); i++) Tick();
+-                if (fields.MonsterState_(seeded, monsterId) == "Dead") killed++;
+             }
++            var killed = died.Count;
+             for (var i = 0; i < 70; i++) Tick();
+             var after = runs.GetCharacter(owner, seeded).Career.Story;
+             var counted = after.Active.TryGetValue(65843, out var st) ? st.Kills.GetValueOrDefault(step.TodoIndex) : -1;
+@@ -704,7 +710,14 @@ internal static class StoryChecks
+             var objective = story.View(runs.GetCharacter(owner, seeded)).Active.Single(a => a.Id == 65843).Objectives.Single();
+             Require(objective.TargetName == "瓦林", "After the kills the report to 瓦林 is not the objective.");
+             fields.Leave(seeded, "check-end", tick);
+-            void Tick() { tick++; presence.Tick(tick); fields.Tick(tick); story.Tick(tick); }
++            void Tick()
++            {
++                tick++; presence.Tick(tick); fields.Tick(tick);
++                if (placedIds is not null)
++                    foreach (var (questMonsterId, _, state) in fields.QuestMonsters(seeded))
++                        if (state == "Dead" && placedIds.Contains(questMonsterId)) died.Add(questMonsterId);
++                story.Tick(tick);
++            }
+         });
+ 
+         // ---------------------------------------------------------------- adapted quest battles (qb-adapt-v1)

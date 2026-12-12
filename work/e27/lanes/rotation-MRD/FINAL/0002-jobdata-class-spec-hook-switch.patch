@@ -1,0 +1,8 @@
+diff --git a/src/Reimagined.Runs/JobData.cs b/src/Reimagined.Runs/JobData.cs
+index 75c7aef..2fbfd03 100644
+--- a/src/Reimagined.Runs/JobData.cs
++++ b/src/Reimagined.Runs/JobData.cs
+@@ -53,2 +53,3 @@ public static class JobData
+             var specPath = Path.Combine(jobsDirectory, "spec-rotations", abbr + ".json");
++            if (Environment.GetEnvironmentVariable("OF_MRD_CLASS_SPEC") == "1" && File.Exists(Path.Combine(jobsDirectory, "spec-rotations-class", abbr + ".json"))) specPath = Path.Combine(jobsDirectory, "spec-rotations-class", abbr + ".json");   // E27 lane rotation-MRD: class spec (tools/job_audit/class_spec_mrd.py), inert unless OF_MRD_CLASS_SPEC=1
+             if (File.Exists(specPath))

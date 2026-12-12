@@ -1,0 +1,12 @@
+# READY: x-shb-3
+
+**Verdict: ready-data-only**
+
+- Patch: FINAL/0001-e27-x-shb-3.patch, regenerated from a scratch apply of the reviewed patch (plain git diff, LF); `git apply --check` from the repo root at HEAD 1e7f4146: OK. Same HERE.parents[4] -> [3] default-root fix as x-shb-2.
+- Codex version chosen: none (no takeover2 folder for x-shb-3)
+- Files the patch adds (4 files, new only, nothing modified or deleted): see `git apply --stat`; paths: data/original-client/quests/e27-x-shb-3/{register,inventory}.json, tools/original-client/quests/e27_x_shb_3/{check,test_check}.py
+- Hooks the integrator must add: none. FINAL/register.json is the inert lane record (registered/enabled/live all false); there are no code hooks and no HOOKS.md.
+- Switch name: none exists. The data is inert by default (no loader names the folder). Turning any quest on later means adding it to the registration the integrator uses for quests (playable.json or the quest register path), one quest at a time, after the blockers below are cleared.
+- Quests made playable by this patch alone: **0**. Shadowbringers main story slice 3 of 4 (positions 80-118, 39 quests): 0 drafts, all 39 OPEN. Blockers: territories 814 珂露西亞島, 818 黑風海, 815, 819, 844 etc. have no NPC data; scene dispatch not determined (22) / inferred-order (9); eobj-interact (19+4 with instance-duty). Closest to playable: 69158 痛在拯救之後 needs only territories 815+819; 69298 回家的路 needs 621+844 (both listed in onlyTerritoryBlocked) - still gated by scene-map completeness and a live play-through.
+- Checks I ran (scratch copy with the FINAL patch applied, repo root D:/Download/remake for the TC sheets and repo data): check.py: 0 problems; test_check.py: 28 checks passed; both re-run after the root fix; reviewer compared all 39 quest names and 350 ENpc names to the sheets (26 EObj ids and 2 pseudo entries were not checked against EObjName, remain unverified).
+- Conflicts with other lanes on the same ids (scan of every */register.json and */FINAL/register.json, each hit opened): no lane defines any x-shb-3 quest. References only: c5-shb-duties/FINAL (69157 69167 69174 69179 69190 69210 69218 as duty-entry quests / clearSequence), c5-shb-jobs/FINAL (69190 in prerequisitesOutsideLane, 69189 as sheetPrevious), c5-shb-optional/FINAL (69157 69158 69168 69170 69173 69176 69182 69183 69184 69188 69190 69217 69218 69297 in blocker text and previous lists).

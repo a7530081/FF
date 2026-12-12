@@ -1,0 +1,415 @@
+diff --git a/src/Reimagined.OriginalFront/E27/TeleportWire.cs b/src/Reimagined.OriginalFront/E27/TeleportWire.cs
+new file mode 100644
+index 0000000..ca0dae7
+--- /dev/null
++++ b/src/Reimagined.OriginalFront/E27/TeleportWire.cs
+@@ -0,0 +1,98 @@
++using System.Text.Json.Nodes;
++using Reimagined.Runs;
++
++namespace Reimagined.OriginalFront.E27;
++
++/// <summary>
++/// E27 wire-teleport lane (work/e27/lanes/wire-teleport/STATUS.md). Default OFF: nothing happens unless OF_E27_TELEPORT=1 when the host starts
++/// (Attach returns null otherwise, and Program.cs keeps a null field). Inert until the three hooks in work/e27/lanes/wire-teleport/HOOKS.md are added.
++///
++/// What it does when on: a host-side guard in front of TravelHost.Handle for the aethernet op. The rules (RunService.Aethernet,
++/// RunService.Travel.cs:212) check group, attunement and arrival, but not that the SOURCE aetheryte row is in the territory the host believes
++/// the character is in (work/e26/plan/systems-wiring.md section 4; work/e27/lanes/sys-teleport). This guard refuses such a jump with
++/// reason "wrong-source-territory", code 4, before the rules run, so the position is never touched. The front already turns a refused aethernet
++/// into ACS 203 {4} (client LogMessage 1661, MEASURED 0xa1cb50) plus a Conditions release (bridge_front.py r_travel_result).
++/// This is an ALTERNATIVE to the default-off RunService overload (work/e27/lanes/sys-teleport/ref-default-off-teleport.patch): integrate one, not both.
++///
++/// Values: source territory = TravelAether.Territory (aetherytes.json `territory`, client-sheet Aetheryte +0x2c, MEASURED column offset in
++/// docs/original-client-travel-packets.md section 4). Host territory 0 (unknown) is passed through unchanged (no guess). Nothing here was run
++/// in the client.
++/// </summary>
++public sealed class TeleportWire
++{
++    public const string Switch = "OF_E27_TELEPORT";
++    public const string WrongSource = "wrong-source-territory";
++    public const int WrongSourceCode = 4;     // ACS 203 "other" -> LogMessage 1661 (MEASURED 0xa1cb50); the specific line for this case is OPEN
++
++    /// <summary>ACS 203 result codes the client handles itself (MEASURED 0xa1cb50): 0 OK, 2 gil (1669), 4 (1661), 5 not attuned (1663), 6 in progress (1665).
++    /// Any other value also prints 1661.</summary>
++    public static readonly IReadOnlySet<int> ClientReplyCodes = new HashSet<int> { 0, 2, 4, 5, 6 };
++
++    private readonly TravelCatalog catalog;
++    public int Refused { get; private set; }
++
++    public TeleportWire(TravelCatalog catalog) => this.catalog = catalog;
++
++    public static bool On => Environment.GetEnvironmentVariable(Switch) == "1";
++
++    /// <summary>Null unless OF_E27_TELEPORT=1. <paramref name="log"/> gets one start-up line.</summary>
++    public static TeleportWire? Attach(TravelCatalog catalog, Action<string>? log = null)
++    {
++        if (!On) return null;
++        log?.Invoke($"E27 TELEPORT wire attached ({Switch}=1): aethernet source-territory guard over {catalog.Aetherytes.Count} aetheryte rows; code only, never run live");
++        return new TeleportWire(catalog);
++    }
++
++    /// <summary>ACS 203 code for a teleport-query answer: accepted -> 0; refused -> its code when the client handles it, else 4. Never 0 for a refusal
++    /// (a refused 0 would make the client start its own Teleport cast, MEASURED 0xa1cc68).</summary>
++    public static int ReplyCode(bool accepted, int code) => accepted ? 0 : code != 0 && ClientReplyCodes.Contains(code) ? code : 4;
++
++    /// <summary>Source-territory check only. Null = no objection (the rules decide everything else).</summary>
++    public string? SourceRefusal(int fromId, int hostTerritory)
++    {
++        if (hostTerritory == 0) return null;                                    // unknown: never guess
++        if (!catalog.Aetherytes.TryGetValue(fromId, out var from)) return null;  // the rules answer unknown-aetheryte
++        return from.Territory != 0 && from.Territory != hostTerritory ? WrongSource : null;
++    }
++
++    /// <summary>Call before TravelHost.Handle. Returns a travel-result to emit instead (the request never reaches the rules), or null to continue.</summary>
++    public object? Before(JsonObject m, int hostTerritory)
++    {
++        if ((string?)m["type"] != "travel-op" || (string?)m["op"] != "aethernet") return null;
++        var from = (int?)m["from"] ?? 0;
++        if (SourceRefusal(from, hostTerritory) is not { } reason) return null;
++        Refused++;
++        var o = TravelOutcome.No("aethernet", reason, WrongSourceCode) with
++        {
++            Notes = [$"E27 wire-teleport: source aetheryte {from} is in territory {catalog.Aetherytes[from].Territory}, host territory {hostTerritory}"]
++        };
++        return TravelHost.Result((long?)m["ctx"] ?? 0, o);
++    }
++
++    /// <summary>Offline self-check over the loaded catalog (work/e27/lanes/wire-teleport/harness). Empty list = pass.</summary>
++    public static List<string> SelfCheck(TravelCatalog cat)
++    {
++        var fail = new List<string>();
++        var w = new TeleportWire(cat);
++        void Expect(bool ok, string what) { if (!ok) fail.Add(what); }
++        // e14-b2 (docs/original-client-travel-packets.md section 8): 34 -> 9 inside Ul'dah 130 was accepted by the rules; the guard must not object.
++        Expect(w.SourceRefusal(34, 130) is null, "34 in 130 must pass");
++        Expect(w.SourceRefusal(9, 130) is null, "9 in 130 must pass");
++        Expect(w.SourceRefusal(34, 140) == WrongSource, "34 while in 140 must be refused");
++        Expect(w.SourceRefusal(35, 130) == WrongSource, "35 (territory 131) while in 130 must be refused");
++        Expect(w.SourceRefusal(34, 0) is null, "unknown host territory must pass");
++        Expect(w.SourceRefusal(999999, 130) is null, "unknown row is left to the rules");
++        // parsed from text like the host's socket lines (a JsonObject built from C# ints would not convert to long? the same way)
++        static JsonObject P(string s) => JsonNode.Parse(s)!.AsObject();
++        var m = P("{\"type\":\"travel-op\",\"ctx\":7,\"op\":\"aethernet\",\"from\":34,\"to\":9}");
++        Expect(w.Before(m, 130) is null, "Before 34->9 in 130 must continue");
++        var r = w.Before(m, 141);
++        Expect(r is not null && System.Text.Json.JsonSerializer.Serialize(r).Contains("\"reason\":\"wrong-source-territory\""), "Before 34->9 in 141 must refuse");
++        Expect(w.Before(P("{\"type\":\"travel-op\",\"ctx\":8,\"op\":\"teleport-query\",\"aetheryte\":9}"), 141) is null, "teleport-query is not touched");
++        Expect(w.Refused == 1, "one refusal counted");
++        Expect(ReplyCode(true, 5) == 0 && ReplyCode(false, 5) == 5 && ReplyCode(false, 0) == 4 && ReplyCode(false, 3) == 4 && ReplyCode(false, 2) == 2, "ReplyCode table");
++        foreach (var a in cat.Aetherytes.Values.Where(a => a.Group != 0))
++            Expect(w.SourceRefusal(a.Id, a.Territory) is null, $"row {a.Id} in its own territory {a.Territory} must pass");
++        return fail;
++    }
++}
+diff --git a/work/original-client-run/e27_teleport_wire.py b/work/original-client-run/e27_teleport_wire.py
+new file mode 100644
+index 0000000..6117325
+--- /dev/null
++++ b/work/original-client-run/e27_teleport_wire.py
+@@ -0,0 +1,156 @@
++"""E27 wire-teleport lane: front entry points for teleport / aethernet (work/e27/lanes/wire-teleport/STATUS.md).
++
++Default OFF: every hook in work/e27/lanes/wire-teleport/HOOKS.md first tests on() (OF_E27_TELEPORT=1, read at call time). Stdlib only plus the
++existing pure modules travel_packets / travel_flow / event_packets. Nothing here opens a socket or was run with the client.
++
++Entry points
++- teleport_reply_steps(result, aetheryte): ACS 203 for a teleport-query answer with the code clamped to the values the client handles
++  (MEASURED 0xa1cb50: 0 OK, 2 gil 1669, 4 1661, 5 not attuned 1663, 6 in progress 1665). A refusal is never sent as 0 (0 makes the client
++  call UseAction(1, 5) and start its own cast, MEASURED 0xa1cc68). travel_flow.teleport_reply_steps passes a refused code through unchanged.
++- handler_aetheryte(handler): aetheryte row of a 766 Talk handler (0x50000 + Aetheryte id; checked for 45 placed rows by the open-aetheryte lane).
++- aethernet_precheck(rows, attuned, territory, src, dst): predicts the rules answer for the aethernet menu return [4, dst] in the rules' own order
++  (RunService.Travel.cs:212-220) plus the E27 host guard wrong-source-territory (src/Reimagined.OriginalFront/E27/TeleportWire.cs). Diagnostic
++  only: the request is still sent, the rules decide.
++- aethernet_note(flow, src, dst): one log line for event_flow._aetheryte_return.
++- replay(trace, rules): offline driver over (opcode, payload) client packets; used by test_e27_teleport_wire.py.
++"""
++import json
++import os
++import struct
++import sys
++
++if os.path.dirname(os.path.abspath(__file__)) not in sys.path:
++    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++import travel_packets as tp  # noqa: E402
++import travel_flow as tfl  # noqa: E402
++import event_packets as ep  # noqa: E402
++
++SWITCH = 'OF_E27_TELEPORT'
++WRONG_SOURCE = 'wrong-source-territory'
++CLIENT_REPLY_CODES = {0: None, 2: 1669, 4: 1661, 5: 1663, 6: 1665}   # ACS 203 p1 -> client LogMessage (MEASURED 0xa1cb50)
++AETHERYTE_HANDLER_TYPE = 0x5                                          # handler >> 16 for Aetheryte talk events (0x50022 = shard 34, MEASURED e14-t3)
++MENU_AETHERNET = 4                                                    # EventReturn 710 [4, dest] (MEASURED e14-t3 returns [4, 0], [], [4, 9])
++MENU_SET_HOME = 1                                                     # [1] = set home (REFERENCE Sapphire Aetheryte.cpp)
++HERE = os.path.dirname(os.path.abspath(__file__))
++DEFAULT_AETHERYTES = os.path.join(HERE, '..', '..', 'data', 'original-client', 'travel', 'aetherytes.json')
++
++
++def on():
++    return os.environ.get(SWITCH, '0') == '1'
++
++
++def reply_code(accepted, code):
++    if accepted:
++        return 0
++    code = int(code or 0)
++    return code if code != 0 and code in CLIENT_REPLY_CODES else 4
++
++
++def teleport_reply_steps(result, aetheryte=0):
++    code = reply_code(bool(result.get('accepted')), result.get('code', 4))
++    return [tfl.Step('ActorControlSelf', tp.S_ACTOR_CONTROL_SELF, tp.acs_teleport_reply(code, int(aetheryte or 0)))]
++
++
++def handler_aetheryte(handler):
++    return handler & 0xFFFF if (handler >> 16) == AETHERYTE_HANDLER_TYPE else None
++
++
++def load_aetherytes(path=None):
++    with open(path or DEFAULT_AETHERYTES, encoding='utf-8') as f:
++        doc = json.load(f)
++    return {int(r['aetheryteId']): r for r in doc['aetherytes']}
++
++
++def aethernet_precheck(rows, attuned, territory, src, dst):
++    """(ok, reason). The E27 host guard first (it runs in Program.cs before the rules are called, so with OF_E27_TELEPORT=1 a wrong source
++    territory is answered wrong-source-territory even when another rules check would also fail), then RunService.Aethernet's own order after
++    the run/combat gates (which the front cannot see)."""
++    a, b = rows.get(src), rows.get(dst)
++    if a is not None and territory and a.get('territory') and a['territory'] != territory:
++        return False, WRONG_SOURCE
++    if a is None or b is None:
++        return False, 'unknown-aetheryte'
++    if not a.get('aethernetGroup') or a.get('aethernetGroup') != b.get('aethernetGroup') or src == dst:
++        return False, 'not-same-network'
++    if src not in attuned or dst not in attuned:
++        return False, 'not-attuned'
++    if not b.get('arrival'):
++        return False, 'arrival-unresolved'
++    return True, None
++
++
++_ROWS = None
++
++
++def aethernet_note(flow, src, dst, rows=None):
++    global _ROWS
++    if rows is None:
++        if _ROWS is None:
++            _ROWS = load_aetherytes()
++        rows = _ROWS
++    terr = int(getattr(getattr(flow, 'table', None), 'territory', 0) or 0)
++    attuned = set(getattr(getattr(flow, 'mirror', None), 'attuned', ()) or ())
++    ok, why = aethernet_precheck(rows, attuned, terr, src, dst)
++    return 'E27 aethernet %d -> %d in territory %d: front predicts %s' % (src, dst, terr, 'accept' if ok else 'refuse (%s)' % why)
++
++
++def replay(trace, rules, rows=None, attuned=(), territory=0):
++    """Offline driver. trace = [(opcode, payload bytes)] client packets; rules(msg) -> travel-result dict (a stub in tests).
++    Returns a list of (kind, data) events: ('rules', msg), ('send', Step), ('note', str), ('finish', handler)."""
++    rows = rows if rows is not None else load_aetherytes()
++    out, handler = [], None
++    pending_aeth = 0
++    for opcode, payload in trace:
++        if opcode == tp.C_CLIENT_TRIGGER or opcode == tp.C_ACTION_REQUEST:
++            m = tfl.client_message(opcode, payload)
++            if m is None:
++                out.append(('note', 'not a travel packet: %d' % opcode))
++                continue
++            out.append(('rules', m))
++            r = rules(m)
++            if m['op'] == 'teleport-query':
++                pending_aeth = m['aetheryte']
++                for s in teleport_reply_steps(r, pending_aeth):
++                    out.append(('send', s))
++            continue
++        d = ep.decode_client(opcode, payload)
++        if d is None:
++            out.append(('note', 'undecoded %d' % opcode))
++            continue
++        if d['kind'] == 'Talk':
++            handler = d['handler']
++            out.append(('note', 'talk handler %#x aetheryte %s' % (handler, handler_aetheryte(handler))))
++            continue
++        if d['kind'] == 'return':
++            src = handler_aetheryte(d['handler'])
++            p = d['params']
++            if src is not None and len(p) >= 2 and p[0] == MENU_AETHERNET and p[1]:
++                out.append(('finish', d['handler']))          # finish first, then warp (event_flow._aetheryte_return order)
++                ok, why = aethernet_precheck(rows, set(attuned), territory, src, int(p[1]))
++                out.append(('note', 'precheck %s %s' % (ok, why)))
++                m = {'type': 'travel-op', 'ctx': 0, 'op': 'aethernet', 'from': src, 'to': int(p[1])}
++                out.append(('rules', m))
++                r = rules(m)
++                if not r.get('accepted'):
++                    for s in teleport_reply_steps(r, int(p[1])):   # bridge_front.r_travel_result refusal path (code clamp identical)
++                        out.append(('send', s))
++            else:
++                out.append(('finish', d['handler']))
++                out.append(('note', 'menu return %s: no travel' % p))
++    return out
++
++
++def encode_talk(target, handler):
++    """Test helper: 766 {u64 target, u32 handler, u32 0} (docs/original-client-event-packets.md section 2, MEASURED)."""
++    return struct.pack('<QII', target, handler, 0)
++
++
++def encode_return(handler, scene, params, status=0):
++    """Test helper: 710 {handler, u16 scene, u8 status, u8 count, u32 params[2]} (16 B, MEASURED sender 0xa6c6f0)."""
++    p = list(params)[:2] + [0] * (2 - len(params[:2]))
++    return struct.pack('<IHBBII', handler, scene, status, len(params[:2]), *p)
++
++
++def encode_action_request(typ, aid, seq=0, target=0, exec_=0):
++    """Test helper: 473 32 B (MEASURED layout 0xa709c0)."""
++    return struct.pack('<BBxxIHHHxxQI4x', exec_, typ, aid, seq, 0, 0, target, 0)
+diff --git a/work/original-client-run/test_e27_teleport_wire.py b/work/original-client-run/test_e27_teleport_wire.py
+new file mode 100644
+index 0000000..2a6d92b
+--- /dev/null
++++ b/work/original-client-run/test_e27_teleport_wire.py
+@@ -0,0 +1,143 @@
++"""Offline replay checks for e27_teleport_wire.py (E27 wire-teleport lane). No client, no sockets, no server.
++Run: python -I -B -X utf8 test_e27_teleport_wire.py
++Packets are built from the layouts in docs/original-client-travel-packets.md (CT 202 / CT 204 / 473 / ACS 203) and
++docs/original-client-event-packets.md (766 Talk, 710 EventReturn); the aethernet values are the e14-t3 / e14-b2 observations (section 8).
++The rules host is a stub: these checks prove the front's packet building and decisions, not client acceptance."""
++import os
++import re
++import struct
++import sys
++import unittest
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++sys.path.insert(0, HERE)
++import travel_packets as tp  # noqa: E402
++import e27_teleport_wire as w  # noqa: E402
++
++ROWS = w.load_aetherytes()
++CS = os.path.join(HERE, '..', '..', 'src', 'Reimagined.OriginalFront', 'E27', 'TeleportWire.cs')
++
++
++def acs(step):
++    cat, p1, p2, p3 = struct.unpack_from('<HxxIII', step.payload, 0)
++    return step.name, step.opcode, len(step.payload), cat, p1, p2, p3
++
++
++class Stub:
++    """Rules stub: answers by a table (op -> result) and records requests."""
++    def __init__(self, **answers):
++        self.answers, self.seen = answers, []
++
++    def __call__(self, m):
++        self.seen.append(m)
++        return dict(self.answers.get(m['op'], dict(accepted=True, code=0)), op=m['op'])
++
++
++class Switch(unittest.TestCase):
++    def test_default_off(self):
++        old = os.environ.pop(w.SWITCH, None)
++        try:
++            self.assertFalse(w.on())
++            os.environ[w.SWITCH] = '1'
++            self.assertTrue(w.on())
++        finally:
++            os.environ.pop(w.SWITCH, None)
++            if old is not None:
++                os.environ[w.SWITCH] = old
++
++    def test_switch_and_codes_match_the_host_file(self):
++        if not os.path.exists(CS):
++            self.skipTest('TeleportWire.cs not in this tree')
++        with open(CS, encoding='utf-8') as f:
++            src = f.read()
++        self.assertIn('Switch = "%s"' % w.SWITCH, src)
++        self.assertIn('WrongSource = "%s"' % w.WRONG_SOURCE, src)
++        m = re.search(r'ClientReplyCodes = new HashSet<int> \{([^}]*)\}', src)
++        self.assertEqual(sorted(int(x) for x in m.group(1).split(',')), sorted(w.CLIENT_REPLY_CODES))
++
++
++class Teleport(unittest.TestCase):
++    def test_ct202_query_and_ack(self):
++        stub = Stub()
++        out = w.replay([(tp.C_CLIENT_TRIGGER, tp.encode_client_trigger(202, 9, 0, 0))], stub, ROWS)
++        self.assertEqual(stub.seen[0]['op'], 'teleport-query')
++        self.assertEqual(stub.seen[0]['aetheryte'], 9)
++        sends = [d for k, d in out if k == 'send']
++        self.assertEqual(acs(sends[0]), ('ActorControlSelf', 522, 32, 203, 0, 9, 0))
++
++    def test_refusal_codes_are_clamped(self):
++        for code, sent in ((5, 5), (2, 2), (6, 6), (4, 4), (0, 4), (3, 4), (1661, 4)):
++            stub = Stub(**{'teleport-query': dict(accepted=False, code=code)})
++            out = w.replay([(tp.C_CLIENT_TRIGGER, tp.encode_client_trigger(202, 9, 0, 0))], stub, ROWS)
++            self.assertEqual(acs([d for k, d in out if k == 'send'][0])[4], sent, code)
++
++    def test_cast_and_cancel(self):
++        stub = Stub()
++        w.replay([(tp.C_ACTION_REQUEST, w.encode_action_request(1, 5, seq=7)), (tp.C_CLIENT_TRIGGER, tp.encode_client_trigger(204))], stub, ROWS)
++        self.assertEqual([m['op'] for m in stub.seen], ['teleport-commit', 'teleport-cancel'])
++        self.assertEqual(stub.seen[0]['seq'], 7)
++
++    def test_return_action(self):
++        stub = Stub()
++        w.replay([(tp.C_ACTION_REQUEST, w.encode_action_request(1, 6))], stub, ROWS)
++        self.assertEqual(stub.seen[0]['op'], 'return')
++
++
++class Aethernet(unittest.TestCase):
++    TALK = (766, w.encode_talk(0x1003f9ac0, 0x50022))     # e14-t3: shard 咒術士行會前 (34), target 0x1003f9ac0
++
++    def test_handler_rule(self):
++        self.assertEqual(w.handler_aetheryte(0x50022), 34)
++        self.assertIsNone(w.handler_aetheryte(0x1f000b))
++        self.assertEqual(ROWS[34]['name'], '咒術士行會前')
++        self.assertEqual(ROWS[34]['territory'], 130)
++
++    def test_menu_4_9_in_uldah(self):
++        stub = Stub()
++        out = w.replay([self.TALK, (710, w.encode_return(0x50022, 0, [4, 9]))], stub, ROWS, attuned={34, 9}, territory=130)
++        kinds = [k for k, _ in out]
++        self.assertLess(kinds.index('finish'), kinds.index('rules'))           # finish first, then warp
++        self.assertEqual(stub.seen, [{'type': 'travel-op', 'ctx': 0, 'op': 'aethernet', 'from': 34, 'to': 9}])
++        self.assertIn(('note', 'precheck True None'), out)
++        self.assertFalse([d for k, d in out if k == 'send'])
++
++    def test_wrong_source_territory(self):
++        stub = Stub(aethernet=dict(accepted=False, code=4, reason=w.WRONG_SOURCE))
++        out = w.replay([self.TALK, (710, w.encode_return(0x50022, 0, [4, 9]))], stub, ROWS, attuned={34, 9}, territory=140)
++        self.assertIn(('note', 'precheck False %s' % w.WRONG_SOURCE), out)
++        self.assertEqual(acs([d for k, d in out if k == 'send'][0])[3:6], (203, 4, 9))
++
++    def test_not_attuned_34_35(self):     # e14-b2: 34 -> 35 refused not-attuned by the rules
++        ok, why = w.aethernet_precheck(ROWS, {34, 9}, 130, 34, 35)
++        self.assertEqual((ok, why), (False, 'not-attuned'))
++
++    def test_wrong_source_answered_before_rules_checks(self):     # H3 runs before the rules: 34 (territory 130) used in 140, 35 not attuned
++        ok, why = w.aethernet_precheck(ROWS, {34, 9}, 140, 34, 35)
++        self.assertEqual((ok, why), (False, w.WRONG_SOURCE))
++
++    def test_menu_closed_or_zero(self):
++        for params in ([4, 0], []):
++            stub = Stub()
++            out = w.replay([self.TALK, (710, w.encode_return(0x50022, 0, params))], stub, ROWS, attuned={34, 9}, territory=130)
++            self.assertFalse(stub.seen, params)
++            self.assertIn('finish', [k for k, _ in out])
++
++    def test_every_grouped_row_passes_in_its_own_territory(self):
++        allset = set(ROWS)
++        for rid, r in ROWS.items():
++            if not r.get('aethernetGroup'):
++                continue
++            peers = [p for p, q in ROWS.items() if q.get('aethernetGroup') == r['aethernetGroup'] and p != rid and q.get('arrival')]
++            for p in peers:
++                ok, why = w.aethernet_precheck(ROWS, allset, r['territory'], rid, p)
++                self.assertNotEqual(why, w.WRONG_SOURCE, (rid, p))
++
++    def test_note(self):
++        class T: territory = 130
++        class M: attuned = {34, 9}
++        class F: table, mirror = T, M
++        self.assertEqual(w.aethernet_note(F, 34, 9, ROWS), 'E27 aethernet 34 -> 9 in territory 130: front predicts accept')
++
++
++if __name__ == '__main__':
++    unittest.main(verbosity=1)

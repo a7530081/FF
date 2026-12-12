@@ -110,3 +110,7 @@ Read-only sources:
 5. **66047**: at seq 2, talk to 贊特海爾 and confirm handlers 10 → 11. Use EObj 2001690 and 2001691 and confirm 6 → 7 and 8 → 9.
 6. **66412**: at seq 2 or seq 4, use one corpse and note which handler of its unit (for example 11 or 12) is requested.
 7. **65991**: at seq 3 (T134 near [1, 24.5, 195]), read the slug nameplate. The expected name is 海岸蛞蝓.
+
+## FINAL (2026-12-12)
+
+Integration-ready output is in `FINAL/` (patch regenerated against HEAD 26eea7f6, register.json, HOOKS.md, READY.md). Read FINAL/READY.md first.

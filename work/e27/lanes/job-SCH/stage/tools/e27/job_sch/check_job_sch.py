@@ -2,11 +2,21 @@
 Static data checks only; nothing here proves client or server behaviour."""
 import argparse, json, os, sys
 
-SERVED = {"guild-join", "scene-zone-move", "hand-over", "cutscene"}
+SERVED = set()   # filled in main() from the source files
 SCH = {66633: ("被遺忘的學問", 30), 66634: ("找回失去的記憶", 35), 66635: ("現實化的怨恨", 40), 66636: ("還原古代設計", 45),
        66637: ("軍事學治療法", 45), 66638: ("新時代的學者", 50), 66663: ("復甦的上古武器（萬辭全書）", 50), 67207: ("再會石綠湖", 50)}
 PRE = {65995: ("固執的夾擊戰術", 20), 65996: ("灑脫的佯攻戰術", 25), 65997: ("巴術最高級命題的證明", 30), 66049: ("青葉的思考", 20)}
 ACTIONS = {66633: (185, "鼓舞激勵之策"), 66634: (186, "士氣高揚之策"), 66637: (189, "生命活性法"), 66638: (188, "野戰治療陣"), 65997: (172, "中毀滅")}
+
+def served_caps(root):
+    """Served set = ClientQuests.cs FrontServedCapabilities AND event_flow.py SUPPORTED_CAPABILITIES, read from the files (no snapshot)."""
+    import re
+    cs = open(os.path.join(root, "src/Reimagined.Runs/ClientQuests.cs"), encoding="utf8").read()
+    m = re.search(r"FrontServedCapabilities\s*=\s*new HashSet<string>\([^)]*\)\s*\{([^}]*)\}", cs)
+    py = open(os.path.join(root, "work/original-client-run/event_flow.py"), encoding="utf8").read()
+    m2 = re.search(r"^SUPPORTED_CAPABILITIES\s*=\s*\{([^}]*)\}", py, re.M)
+    if not m or not m2: raise SystemExit("served capability declaration not found (ClientQuests.cs / event_flow.py)")
+    return set(re.findall(r'"([^"]+)"', m.group(1))) & set(re.findall(r"'([^']+)'", m2.group(1)))
 
 def load(root, rel):
     with open(os.path.join(root, rel), encoding="utf8") as f:
@@ -24,11 +34,9 @@ def main():
     playable = {q["questId"] for q in load(a.root, f"{base}/playable.json")["quests"]}
     cov = {q["questId"]: q for q in load(a.root, f"{base}/coverage-arr-e25d.json")["quests"]}
     inv = load(a.root, f"{d}/inventory.json"); reg = load(a.root, f"{d}/register.json")
-    chk(sorted(inv["servedCapabilities"]) == sorted(SERVED), "served capability list differs from ClientQuests.FrontServedCapabilities snapshot")
-    src = open(os.path.join(a.root, "src/Reimagined.Runs/ClientQuests.cs"), encoding="utf8").read()
-    for cap in SERVED: chk(f'"{cap}"' in src, f"capability {cap} not found in ClientQuests.cs")
-    chk(sum(1 for c in ("guild-join", "scene-zone-move", "hand-over", "cutscene") if f'"{c}"' in src.split("FrontServedCapabilities")[1].split("};")[0]) == 4,
-        "ClientQuests.cs FrontServedCapabilities no longer equals the snapshot: rerun build_job_sch.py")
+    SERVED.update(served_caps(a.root))
+    chk(sorted(inv["servedCapabilities"]) == sorted(SERVED),
+        f"served capability list in inventory.json {sorted(inv['servedCapabilities'])} differs from ClientQuests.cs/event_flow.py {sorted(SERVED)}: rerun build_job_sch.py")
     for qid, (name, lvl) in {**SCH, **PRE}.items():
         p = f"{d}/{qid}.json"
         chk(os.path.exists(os.path.join(a.root, p)), f"missing {p}")

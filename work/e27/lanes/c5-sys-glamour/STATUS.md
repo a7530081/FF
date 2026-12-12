@@ -13,8 +13,8 @@ Switch: `OF_E27_GLAMOUR=1` (default off). Inert until HOOKS.md is applied; even 
 |---|---|---|
 | Codex solo-round1/glamour `Dresser` (project + dye, receipt de-dup) | work/codex/systems/solo-round1/glamour/glamour.py | not adopted |
 | Legacy wardrobe rule `RunService.ApplyAppearance` (slot, wardrobe-owned, AllowedJobs, level; re-checked on job change) | src/Reimagined.Runs/QuestRewards.cs:59-72, 89-91; only caller AuthorityHost.cs:555 (Godot-era authority host) | stays the ONLY appearance rule in the tree; not on the TC inventory path |
-| open-dye Stain + StainTransient table | work/e27/lanes/open-dye dye-table.json | reused by reference, not duplicated |
-| open-glamour quest / 投影台 dossier | work/e27/lanes/open-glamour glamour-dossier.json | reused by reference, not duplicated |
+| open-dye Stain + StainTransient table | data/original-client/e27-open-dye/dye-table.json | reused by reference, not duplicated |
+| open-glamour quest / 投影台 dossier | data/original-client/e27-open-glamour/glamour-dossier.json | reused by reference, not duplicated |
 This lane ships no rule set at all, so there are never two. Which rule the TC route should get is an owner decision (below).
 
 ## Decisions
@@ -36,7 +36,7 @@ This lane ships no rule set at all, so there are never two. Which rule the TC ro
 - INFERRED: that 420 carrying the glamour item's ModelMain makes the client draw it (420 model following is confirmed for real equips, docs/original-client-inventory-packets.md:406); weapon stain in bits 48..55 of the u64 (doc wording "dye<<48"); the sub-weapon stain follows the main weapon's first stain; one prism per cast (game knowledge, not local data).
 - OPEN: client requests for cast/dye/dispel/plates; whether the tooltip/character window reads 835 +0x28/+0x3b; whose DyeCount limits the dye (base or glamour item); prism count per cast and whether plates consume prisms; the 23 items with ItemGlamour 0 (17726, 4542-4550, …: cannot be projected, or projected without a prism?).
 
-## Ran (all in scratch C:/Users/a7530081/AppData/Local/Temp/claude/s/190163945200/scratchpad/glam, project venv -I -B -X utf8)
+## Ran (all in the session scratchpad, project venv -I -B -X utf8)
 - TC sheet probes (Item, Stain, StainTransient, MirageStoreSetItem) via tools/job_audit/local_excel.py, read-only.
 - e27_glamour_build.py (wrote only into scratch via GLAMOUR_OUT), then a `git archive HEAD` subset tree + `git apply` of the patch: e27_glamour_test.py 46/46 including the TC_EXD rebuild compare.
 - HOOKS I1-I4 inserted into the scratch inventory_flow.py: test_inventory_flow.py 50/50 and test_inventory_packets.py 57/57 with OF_E27_GLAMOUR=0 and =1.

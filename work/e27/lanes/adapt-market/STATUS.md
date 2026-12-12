@@ -158,3 +158,14 @@ Shortest path to the original window:
 ## Top open item
 
 The TC layouts of the market-board server packets (923/362/493/146) and the client requests (544, 896?) are not measured. Until they are, the market is reachable only by chat and not through the original window.
+
+## 2026-12-12 FINAL pass (HEAD f61df076)
+- **Review.** REVIEW.md was written. Verdict: integrate, with no code change.
+- **Patches.** The `FINAL/` patches are byte-identical to the lane-root patches and apply cleanly at HEAD.
+- **Hook applier.** `FINAL/apply_hooks.py` was added; it reads the hook lines from `FINAL/HOOKS.md`.
+- **Rerun in an LF scratch copy of HEAD.** Results:
+  - builder `--check`: True;
+  - core 13/13, glue 5/5, Python 16/16;
+  - build with and without hooks: 0 warnings, 0 errors.
+- **Built together with adapt-mail.** Clean.
+- **Live display item (REVIEW R1).** LogMessage 398 and 399 take a `Town` sheet parameter, which the host leaves empty.

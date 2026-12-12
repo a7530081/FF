@@ -9,7 +9,7 @@ Nothing here was run in the client or the server.
 """
 import argparse, json, os
 
-SERVED = {"guild-join", "scene-zone-move", "hand-over", "cutscene"}   # ClientQuests.FrontServedCapabilities
+SERVED = set()   # filled in main() from ClientQuests.FrontServedCapabilities AND event_flow.SUPPORTED_CAPABILITIES
 SCH_JOB = [66633, 66634, 66635, 66636, 66637, 66638, 66663, 67207]    # 學者 job quests (class file phase "job", abbr SCH)
 PREREQ_ACN = [65995, 65996, 65997]                                    # 巴術士 Lv20-30 chain leading to 66633
 PREREQ_OTHER = [66049]                                                # 青葉的思考 (MSQ Lv20), second previous quest of 66633
@@ -38,6 +38,16 @@ NOTES = {
             "needs one of 66219/66220/66221 (join any) which are data-ready:cutscene, not yet frontServed in coverage"],
 }
 
+def served_caps(root):
+    """Served set = ClientQuests.cs FrontServedCapabilities AND event_flow.py SUPPORTED_CAPABILITIES, read from the files (no snapshot)."""
+    import re
+    cs = open(os.path.join(root, "src/Reimagined.Runs/ClientQuests.cs"), encoding="utf8").read()
+    m = re.search(r"FrontServedCapabilities\s*=\s*new HashSet<string>\([^)]*\)\s*\{([^}]*)\}", cs)
+    py = open(os.path.join(root, "work/original-client-run/event_flow.py"), encoding="utf8").read()
+    m2 = re.search(r"^SUPPORTED_CAPABILITIES\s*=\s*\{([^}]*)\}", py, re.M)
+    if not m or not m2: raise SystemExit("served capability declaration not found (ClientQuests.cs / event_flow.py)")
+    return set(re.findall(r'"([^"]+)"', m.group(1))) & set(re.findall(r"'([^']+)'", m2.group(1)))
+
 def load(root, rel):
     with open(os.path.join(root, rel), encoding="utf8") as f:
         return json.load(f)
@@ -59,6 +69,7 @@ def from_definition(d):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--root", required=True); ap.add_argument("--out", required=True)
     a = ap.parse_args()
+    SERVED.update(served_caps(a.root))
     cls = load(a.root, "data/original-client/quests/class-ACN-SMN-SCH.json")
     defs = {q["questId"]: q for q in load(a.root, "data/original-client/quests/definitions-e25d.json")["quests"]}
     cov = {q["questId"]: q for q in load(a.root, "data/original-client/quests/coverage-arr-e25d.json")["quests"]}

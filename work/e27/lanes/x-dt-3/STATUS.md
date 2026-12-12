@@ -36,7 +36,7 @@ Everything is inert: register.json has `registered:false, enabled:false, live:fa
 
 ## OPEN items
 1. All 28 Dawntrail territories lack NPC data (data/original-client/npcs/<id>.json). Shortest measurement: run the existing NPC-placement builder for one territory (e.g. 1186) and confirm the file; then recheck the 4 territory-only quests 70480, 70483, 70839, 70909 with the checker (they would become the first registrable ones, if scene dispatch is also accepted: all four are complete/speaker-join in scene-map.json).
-2. Local TC Quest sheet contains no Dawntrail main-story quest after 70909 (Expansion 5 rows above 70909 are 70916-70918, genre 90, not MSQ; max row 70952). The task said 7.0-7.3; 7.1-7.3 main quests are not in the installed TC data (INFERRED: the installed client is the 7.0 line for this sheet). Left OPEN; not invented.
+2. CLOSED (corrected 2026-12-12, see CORRECTION-7x.md): the earlier claim that 7.1-7.3 main quests are missing from the installed TC data was wrong. 70909 is the 7.3 finale; the 125 quests are 100 (7.0) + 7 (7.1: 70780-70786) + 8 (7.2: 70835-70842) + 10 (7.3: 70900-70909). Slice 3 (70480-70909) covers the 7.0 tail and all of 7.1/7.2/7.3. No 7.4+ quest exists in the sheets.
 3. Kill steps (70486, 70487, 70842, 70902) have BNpcBase only; no BNpcName binding; keep closed (AGENTS.md enemy-name rule).
 4. 5 duties / solo instances and QB 5081 have no duty/QB data files in the project; closed.
 5. Scene dispatch (which scene plays for which actor at which sequence) is not determined for 29 quests (scene-map.json complete=false) and only inferred-order for 6.

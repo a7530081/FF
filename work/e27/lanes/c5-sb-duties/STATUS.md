@@ -1,5 +1,8 @@
 # E27 lane c5-sb-duties: Stormblood (紅蓮解放者) MSQ duties and trials
 
+> 2026-12-12 FINAL pass: the root `c5-sb-duties.patch` and `src/` are SUPERSEDED by `FINAL/` (they still credit one stage early in `replay()`). Use `FINAL/c5-sb-duties.patch`; see FINAL/READY.md.
+
+
 These are engineering data and offline checks only. Nothing was played in the original client. No game, server or listener was started, nothing in the main tree was written, and only read-only git was used. Labels: MEASURED (file / sheet row / command output), INFERRED, OPEN. HEAD at check time: 31931bf2.
 
 ## 1. Result
@@ -42,7 +45,7 @@ Party sizes, level sync and item-level sync are MEASURED from ContentFinderCondi
 | CFC | TC name | party | lv req/sync | ilvl req/sync | entry quest (param) | clear step | final boss (BNpcName / BNpcBase, MC, rank) | decision |
 |---|---|---|---|---|---|---|---|---|
 | 238 | 漂流海域賽蓮海 | 4 | 61/62 | 240/0 | 68005 乘風破浪 (INSTANCEDUNGEON0) | 68005 seq 4 | 6074 羅蕾萊 / 6910, 1716, 2 | 接 |
-| 240 | 試煉行路巴兒達木霸道 | 4 | 65/66 | 250/0 | 68043 巴兒達木霸道的試煉 | 68043 seq 1 | 6155 胡鷹 / 6822, 1710, 2 (parts 右翼 7178, 左翼 7179 never credit) | 接 |
+| 240 | 試煉行路巴兒達木霸道 | 4 | 65/66 | 250/0 | 68043 巴兒達木霸道的試煉 | 68043 seq 1 | 6155 胡鷹 / 6822, 1710, 2 (parts 右翼 BNpcName 6183 / base 7178 and 左翼 BNpcName 6184 / base 7179 never credit) | 接 |
 | 241 | 解放決戰多瑪王城 | 4 | 67/68 | 255/0 | 68060 決戰多瑪王城 | 68060 seq 4 | 6205 強化格林瓦特 / 7124, 1917, 2 | 接 |
 | 242 | 巨砲要塞帝國白山堡 | 4 | 69/70 | 260/290 | 68080 潛入帝國白山堡; also named by 68089 (INSTANCEDUNGEON1, no clear step) | 68080 seq 6 | 6268 煉獄炎魔 / 6830, 1754, 2 | 接 |
 | 247 | 紅蓮決戰阿拉米格 | 4 | 70/70 | 280/310 | 68089 紅蓮解放者 (INSTANCEDUNGEON0) | 68089 seq 1 | 6039 芝諾斯・耶・加爾烏斯 / 7082, 1969, 2 (same-name rank-0 body 7083 never credits; BNpcName 5954 has the same text and is not observed here) | 接 |

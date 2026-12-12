@@ -1,0 +1,8463 @@
+diff --git a/tools/job_audit/class_spec_mrd.py b/tools/job_audit/class_spec_mrd.py
+new file mode 100644
+index 0000000..0b8f47c
+--- /dev/null
++++ b/tools/job_audit/class_spec_mrd.py
+@@ -0,0 +1,119 @@
++"""MRD 斧術士 / WAR 戰士 class spec rotation, Lv1-50 (E27 lane rotation-MRD).
++
++Reads the generated spec rotations (data/jobs/spec-rotations/{mrd,war}.json, tools/job_audit/spec_rotations.py output, never edited)
++and writes data/jobs/spec-rotations-class/{mrd,war}.json: the same file with the Lv1-50 brackets corrected from the TC 7.3 Action
++tooltips (data/jobs/generated/war/actions.json parsed.levelBrackets). Brackets above Lv50 are copied unchanged (oracle dropped:
++SpecBracket does not read it). Inert until JobData.LoadManifest prefers spec-rotations-class/<job>.json (one-line hook, see the lane
++STATUS.md). Re-run after spec_rotations.py regenerates the source files.
++
++Potencies per GCD (MEASURED, TC Action rows via data/jobs/generated/war/actions.json):
++  31 重劈 150 | 37 凶殘裂 100, combo after 31: 250 | 42 暴風斬 100, combo after 37: 380 (Lv26) | 45 暴風碎 100, combo after 37: 380 +
++  戰場風暴 (dmg +10 %, 30 s, extend +30 s, cap 60 s) (Lv50) | 41 超壓斧 110 to every enemy around self (5 m, Lv10) |
++  16462 秘銀暴風 100, combo after 41: 140, combo grants 戰場風暴 (Lv40-73, quest 66587) | 49 原初之魂 330, 50 獸魂 (Lv35, quest 66586) |
++  51 鋼鐵旋風 160 around self, 50 獸魂 (Lv45, quest 66589). Beast gauge gains before Lv74: 凶殘裂 +10 and 暴風斬 +20 from Lv35
++  (trait 249 獸魂, WAR only), 暴風碎 +10 (Lv50); 超壓斧 / 秘銀暴風 grant none below Lv74 (tooltips).
++
++Breakpoints (INFERRED: arithmetic on the potencies above, one GCD = 2.5 s for every listed weaponskill, recast100ms 25):
++  Lv10-25  single-target combo average (150+250)/2 = 200 per GCD; 超壓斧 at n targets = 110 n -> n >= 2 (220 > 200).
++           Inside the AoE list 凶殘裂 after 重劈 (250) still beats 超壓斧 at n = 2 (220), not at n >= 3 (330).
++  Lv26-39  combo average (150+250+380)/3 = 260 -> n >= 3 (330 > 260). 暴風斬 after 凶殘裂 (380) beats 超壓斧 until n >= 4 (440).
++  Lv40-49  (WAR, quest 66587) 超壓斧 -> 秘銀暴風 average (110+140)/2 n = 125 n, x1.1 with 戰場風暴 kept up by 秘銀暴風 = 137.5 n;
++           the single-target chain has no 戰場風暴 source before Lv50 -> n >= 2 (275 > 260), only when 秘銀暴風 is owned
++           (can_use); without the quest a pair keeps the single-target chain. 鋼鐵旋風 160 n vs 原初之魂 330: n >= 3.
++  Lv50     single-target chain keeps 戰場風暴 (暴風碎): 260 x1.1 = 286 > AoE 275 at n = 2 -> n >= 3.
++  MRD (class) at Lv40-50 has no 秘銀暴風 (WAR only, ClassJobCategory 22): stays n >= 3.
++  Every AoE list ends in an entry that always fires, so the legacy planner fallback (SpecRotation.cs) is never reached from it.
++Solo Lv4-5: the generated solo list held 重劈 only; 凶殘裂 after 重劈 (250) strictly beats 重劈 (150), so the solo list is dropped
++  (the party single-target list is used).
++"""
++import copy
++import json
++import sys
++from pathlib import Path
++
++TOP = 50
++
++
++def entry(do, when, action, quest=0):
++    e = {"do": do, "when": list(when), "basis": "class-spec-mrd", "action": action}
++    if quest:
++        e["questLock"] = quest
++    return e
++
++
++HS = entry("mrd.heavy_swing", [], 31)
++MAIM = entry("mrd.maim", ["combo.last:mrd.heavy_swing"], 37)
++MAIM_PAIR = entry("mrd.maim", ["combo.last:mrd.heavy_swing", "enemies.near.target(5)<3"], 37)
++SP = entry("war.storm_path", ["combo.last:mrd.maim"], 42)
++SE = entry("mrd.storm_eye", ["combo.last:mrd.maim", "status.self:戰場風暴 remaining<=15", "level>=50"], 45)
++OP = entry("mrd.overpower", [], 41)
++OP3 = entry("mrd.overpower", ["enemies.near.target(5)>=3"], 41)
++OP4 = entry("mrd.overpower", ["enemies.near.target(5)>=4"], 41)
++# n = 2 only pays with the 秘銀暴風 follow-up (quest 66587): without it the pair keeps the single-target chain.
++OP_MT = entry("mrd.overpower", ["can_use:war.mythril_tempest"], 41)
++MT = entry("war.mythril_tempest", ["combo.last:mrd.overpower"], 16462, 66587)
++SC = entry("war.steel_cyclone", ["gauge:beastGauge>=50", "enemies.near.target(5)>=3"], 51, 66589)
++IB_CAP = entry("war.inner_beast", ["gauge:beastGauge>=81", "combo.last:mrd.maim"], 49, 66586)
++
++
++def aoe_list(job, lo):
++    """AoE priority (list used when enemies within 5 m of the target >= aoeMinTargets). Returns (aoeMinTargets, list)."""
++    war = job == "WAR"
++    if lo < 10:
++        return None, None  # keep generated (no AoE action before 超壓斧 Lv10)
++    if lo < 26:
++        return 2, [OP3, MAIM, OP]
++    if lo < 40 or not war:
++        gauge = [IB_CAP] if war and lo >= 35 else []
++        se = [SE] if lo >= 50 else []
++        return 3, [OP4] + gauge + se + [SP, OP]
++    if lo < 50:
++        sc = [SC] if lo >= 45 else []
++        return 2, sc + [MT, OP4, IB_CAP, SP, MAIM_PAIR, OP3, OP_MT, MAIM, HS]
++    return 3, [SC, MT, OP4, SE, IB_CAP, SP, OP]
++
++
++def rewrite(generated_path, job):
++    data = json.loads(Path(generated_path).read_text(encoding="utf-8"))
++    out = copy.deepcopy(data)
++    out["rule"] = "e27-class-spec-mrd-v1"
++    out["note"] = ("tools/job_audit/class_spec_mrd.py: Lv1-50 brackets corrected from TC 7.3 Action tooltips (potency breakpoints, "
++                   "see the script header); above Lv50 copied from data/jobs/spec-rotations/" + job.lower() + ".json. Do not edit by hand.")
++    changes = []
++    for b in out["brackets"]:
++        b.pop("oracle", None)
++        lo = b["fromLevel"]
++        if lo > TOP:
++            continue
++        if lo == 4 and b.get("solo"):
++            b["solo"] = None
++            changes.append(f"{lo}-{b['toLevel']} solo: dropped (重劈-only list; 凶殘裂 combo 250 > 重劈 150)")
++        n, lst = aoe_list(job, lo)
++        if lst is not None:
++            if b.get("aoeMinTargets") != n:
++                changes.append(f"{lo}-{b['toLevel']} aoeMinTargets {b.get('aoeMinTargets')} -> {n}")
++            before = [e["do"] + "?" + "&".join(e["when"]) for e in b["aoe"]]
++            b["aoeMinTargets"] = n
++            b["aoe"] = copy.deepcopy(lst)
++            after = [e["do"] + "?" + "&".join(e["when"]) for e in b["aoe"]]
++            if before != after:
++                changes.append(f"{lo}-{b['toLevel']} aoe: " + " , ".join(after))
++        b["source"] = (b.get("source") or "") + " + tools/job_audit/class_spec_mrd.py (TC 7.3 Action tooltip potencies)"
++    return out, changes
++
++
++def main():
++    root = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[2]
++    dest = Path(sys.argv[2]) if len(sys.argv) > 2 else root / "data/jobs/spec-rotations-class"
++    dest.mkdir(parents=True, exist_ok=True)
++    for job in ("MRD", "WAR"):
++        out, changes = rewrite(root / "data/jobs/spec-rotations" / (job.lower() + ".json"), job)
++        text = json.dumps(out, ensure_ascii=False, indent=1) + "\n"
++        (dest / (job.lower() + ".json")).write_bytes(text.encode("utf-8"))
++        print(job, len(changes), "bracket changes")
++        for c in changes:
++            print("  ", c)
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/data/jobs/spec-rotations-class/mrd.json b/data/jobs/spec-rotations-class/mrd.json
+new file mode 100644
+index 0000000..a05e7d7
+--- /dev/null
++++ b/data/jobs/spec-rotations-class/mrd.json
+@@ -0,0 +1,3409 @@
++{
++ "schemaVersion": 1,
++ "job": "MRD",
++ "rule": "e27-class-spec-mrd-v1",
++ "note": "tools/job_audit/class_spec_mrd.py: Lv1-50 brackets corrected from TC 7.3 Action tooltips (potency breakpoints, see the script header); above Lv50 copied from data/jobs/spec-rotations/mrd.json. Do not edit by hand.",
++ "brackets": [
++  {
++   "fromLevel": 1,
++   "toLevel": 3,
++   "source": "derived-rotations.json#MRD.L1 + tools/job_audit/class_spec_mrd.py (TC 7.3 Action tooltip potencies)",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": null,
++   "st": [
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 4,
++   "toLevel": 5,
++   "source": "derived-rotations.json#MRD.L4 + tools/job_audit/class_spec_mrd.py (TC 7.3 Action tooltip potencies)",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": null,
++   "st": [
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 6,
++   "toLevel": 7,
++   "source": "derived-rotations.json#MRD.L6 + tools/job_audit/class_spec_mrd.py (TC 7.3 Action tooltip potencies)",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": null,
++   "st": [
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [],
++     "basis": "derived",
++     "action": 38
++    }
++   ],
++   "soloOgcd": [],
++   "aoe": [
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 8,
++   "toLevel": 9,
++   "source": "derived-rotations.json#MRD.L8 + tools/job_audit/class_spec_mrd.py (TC 7.3 Action tooltip potencies)",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": null,
++   "st": [
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [],
++     "basis": "derived",
++     "action": 38
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 10,
++   "toLevel": 11,
++   "source": "derived-rotations.json#MRD.L10 + tools/job_audit/class_spec_mrd.py (TC 7.3 Action tooltip potencies)",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [],
++     "basis": "derived",
++     "action": 38
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 41
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 37
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [],
++     "basis": "class-spec-mrd",
++     "action": 41
++    }
++   ]
++  },
++  {
++   "fromLevel": 12,
++   "toLevel": 14,
++   "source": "derived-rotations.json#MRD.L12 + tools/job_audit/class_spec_mrd.py (TC 7.3 Action tooltip potencies)",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [],
++     "basis": "derived",
++     "action": 38
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 41
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 37
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [],
++     "basis": "class-spec-mrd",
++     "action": 41
++    }
++   ]
++  },
++  {
++   "fromLevel": 15,
++   "toLevel": 17,
++   "source": "derived-rotations.json#MRD.L15 + tools/job_audit/class_spec_mrd.py (TC 7.3 Action tooltip potencies)",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [],
++     "basis": "derived",
++     "action": 38
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 41
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 37
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [],
++     "basis": "class-spec-mrd",
++     "action": 41
++    }
++   ]
++  },
++  {
++   "fromLevel": 18,
++   "toLevel": 21,
++   "source": "derived-rotations.json#MRD.L18 + tools/job_audit/class_spec_mrd.py (TC 7.3 Action tooltip potencies)",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [],
++     "basis": "derived",
++     "action": 38
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 41
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 37
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [],
++     "basis": "class-spec-mrd",
++     "action": 41
++    }
++   ]
++  },
++  {
++   "fromLevel": 22,
++   "toLevel": 25,
++   "source": "derived-rotations.json#MRD.L22 + tools/job_audit/class_spec_mrd.py (TC 7.3 Action tooltip potencies)",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [],
++     "basis": "derived",
++     "action": 38
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 41
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 37
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [],
++     "basis": "class-spec-mrd",
++     "action": 41
++    }
++   ]
++  },
++  {
++   "fromLevel": 26,
++   "toLevel": 29,
++   "source": "derived-rotations.json#MRD.L26 + tools/job_audit/class_spec_mrd.py (TC 7.3 Action tooltip potencies)",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 3,
++   "st": [
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [],
++     "basis": "derived",
++     "action": 38
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=4"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 41
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 42
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [],
++     "basis": "class-spec-mrd",
++     "action": 41
++    }
++   ]
++  },
++  {
++   "fromLevel": 30,
++   "toLevel": 31,
++   "source": "derived-rotations.json#WAR.L30 + tools/job_audit/class_spec_mrd.py (TC 7.3 Action tooltip potencies)",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 3,
++   "st": [
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [],
++     "basis": "derived",
++     "action": 38
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=4"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 41
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 42
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [],
++     "basis": "class-spec-mrd",
++     "action": 41
++    }
++   ]
++  },
++  {
++   "fromLevel": 32,
++   "toLevel": 34,
++   "source": "derived-rotations.json#WAR.L32 + tools/job_audit/class_spec_mrd.py (TC 7.3 Action tooltip potencies)",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 3,
++   "st": [
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [],
++     "basis": "derived",
++     "action": 38
++    }
++   ],
++   "soloOgcd": [],
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=4"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 41
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 42
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [],
++     "basis": "class-spec-mrd",
++     "action": 41
++    }
++   ]
++  },
++  {
++   "fromLevel": 35,
++   "toLevel": 37,
++   "source": "derived-rotations.json#WAR.L35 + tools/job_audit/class_spec_mrd.py (TC 7.3 Action tooltip potencies)",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 3,
++   "st": [
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [
++      "cooldown.ready:mrd.berserk"
++     ],
++     "basis": "derived",
++     "action": 38
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=4"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 41
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 42
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [],
++     "basis": "class-spec-mrd",
++     "action": 41
++    }
++   ]
++  },
++  {
++   "fromLevel": 38,
++   "toLevel": 39,
++   "source": "derived-rotations.json#WAR.L38 + tools/job_audit/class_spec_mrd.py (TC 7.3 Action tooltip potencies)",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 3,
++   "st": [
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": [
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": null,
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": null,
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": null,
++     "action": 31
++    }
++   ],
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [
++      "cooldown.ready:mrd.berserk"
++     ],
++     "basis": "derived",
++     "action": 38
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=4"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 41
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 42
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [],
++     "basis": "class-spec-mrd",
++     "action": 41
++    }
++   ]
++  },
++  {
++   "fromLevel": 40,
++   "toLevel": 41,
++   "source": "derived-rotations.json#WAR.L40 + tools/job_audit/class_spec_mrd.py (TC 7.3 Action tooltip potencies)",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 3,
++   "st": [
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": [
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": null,
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": null,
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": null,
++     "action": 31
++    }
++   ],
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [
++      "cooldown.ready:mrd.berserk"
++     ],
++     "basis": "derived",
++     "action": 38
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=4"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 41
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 42
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [],
++     "basis": "class-spec-mrd",
++     "action": 41
++    }
++   ]
++  },
++  {
++   "fromLevel": 42,
++   "toLevel": 44,
++   "source": "derived-rotations.json#WAR.L42 + tools/job_audit/class_spec_mrd.py (TC 7.3 Action tooltip potencies)",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 3,
++   "st": [
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [
++      "cooldown.ready:mrd.berserk"
++     ],
++     "basis": "derived",
++     "action": 38
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=4"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 41
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 42
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [],
++     "basis": "class-spec-mrd",
++     "action": 41
++    }
++   ]
++  },
++  {
++   "fromLevel": 45,
++   "toLevel": 47,
++   "source": "derived-rotations.json#WAR.L45 + tools/job_audit/class_spec_mrd.py (TC 7.3 Action tooltip potencies)",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 3,
++   "st": [
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": [
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": null,
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": null,
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": null,
++     "action": 31
++    }
++   ],
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [
++      "cooldown.ready:mrd.berserk"
++     ],
++     "basis": "derived",
++     "action": 38
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=4"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 41
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 42
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [],
++     "basis": "class-spec-mrd",
++     "action": 41
++    }
++   ]
++  },
++  {
++   "fromLevel": 48,
++   "toLevel": 49,
++   "source": "derived-rotations.json#WAR.L48 + tools/job_audit/class_spec_mrd.py (TC 7.3 Action tooltip potencies)",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 3,
++   "st": [
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": [
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": null,
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": null,
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": null,
++     "action": 31
++    }
++   ],
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [
++      "cooldown.ready:mrd.berserk"
++     ],
++     "basis": "derived",
++     "action": 38
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=4"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 41
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 42
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [],
++     "basis": "class-spec-mrd",
++     "action": 41
++    }
++   ]
++  },
++  {
++   "fromLevel": 50,
++   "toLevel": 53,
++   "source": "derived-rotations.json#WAR.L50 + tools/job_audit/class_spec_mrd.py (TC 7.3 Action tooltip potencies)",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 3,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": null,
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": null,
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": null,
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": null,
++     "action": 31
++    }
++   ],
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [
++      "cooldown.ready:mrd.berserk"
++     ],
++     "basis": "derived",
++     "action": 38
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=4"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 42
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [],
++     "basis": "class-spec-mrd",
++     "action": 41
++    }
++   ]
++  },
++  {
++   "fromLevel": 54,
++   "toLevel": 55,
++   "source": "derived-rotations.json#WAR.L54",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [
++      "cooldown.ready:mrd.berserk"
++     ],
++     "basis": "derived",
++     "action": 38
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 56,
++   "toLevel": 57,
++   "source": "derived-rotations.json#WAR.L56",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [
++      "cooldown.ready:mrd.berserk"
++     ],
++     "basis": "derived",
++     "action": 38
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 58,
++   "toLevel": 59,
++   "source": "derived-rotations.json#WAR.L58",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [
++      "cooldown.ready:mrd.berserk"
++     ],
++     "basis": "derived",
++     "action": 38
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 60,
++   "toLevel": 61,
++   "source": "derived-rotations.json#WAR.L60",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [
++      "cooldown.ready:mrd.berserk"
++     ],
++     "basis": "derived",
++     "action": 38
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 62,
++   "toLevel": 63,
++   "source": "derived-rotations.json#WAR.L62",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [
++      "cooldown.ready:mrd.berserk"
++     ],
++     "basis": "derived",
++     "action": 38
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 64,
++   "toLevel": 65,
++   "source": "derived-rotations.json#WAR.L64",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [
++      "cooldown.ready:mrd.berserk"
++     ],
++     "basis": "derived",
++     "action": 38
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 66,
++   "toLevel": 67,
++   "source": "derived-rotations.json#WAR.L66",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [],
++     "basis": "derived",
++     "action": 38
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 68,
++   "toLevel": 69,
++   "source": "derived-rotations.json#WAR.L68",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [],
++     "basis": "derived",
++     "action": 38
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 70,
++   "toLevel": 71,
++   "source": "derived-rotations.json#WAR.L70",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 3,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 72,
++   "toLevel": 73,
++   "source": "derived-rotations.json#WAR.L72",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 74,
++   "toLevel": 75,
++   "source": "derived-rotations.json#WAR.L74",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 76,
++   "toLevel": 77,
++   "source": "derived-rotations.json#WAR.L76",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 78,
++   "toLevel": 79,
++   "source": "derived-rotations.json#WAR.L78",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 80,
++   "toLevel": 81,
++   "source": "derived-rotations.json#WAR.L80",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 3,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 82,
++   "toLevel": 83,
++   "source": "derived-rotations.json#WAR.L82",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 3,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 84,
++   "toLevel": 85,
++   "source": "derived-rotations.json#WAR.L84",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 86,
++   "toLevel": 87,
++   "source": "derived-rotations.json#WAR.L86",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 88,
++   "toLevel": 89,
++   "source": "derived-rotations.json#WAR.L88",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 3,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 90,
++   "toLevel": 91,
++   "source": "derived-rotations.json#WAR.L90",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 92,
++   "toLevel": 93,
++   "source": "derived-rotations.json#WAR.L92",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 94,
++   "toLevel": 95,
++   "source": "derived-rotations.json#WAR.L94",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 96,
++   "toLevel": 97,
++   "source": "derived-rotations.json#WAR.L96",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 98,
++   "toLevel": 99,
++   "source": "derived-rotations.json#WAR.L98",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 100,
++   "toLevel": 100,
++   "source": "derived-rotations.json#WAR.L100",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 3,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  }
++ ]
++}
+diff --git a/data/jobs/spec-rotations-class/war.json b/data/jobs/spec-rotations-class/war.json
+new file mode 100644
+index 0000000..574079f
+--- /dev/null
++++ b/data/jobs/spec-rotations-class/war.json
+@@ -0,0 +1,4646 @@
++{
++ "schemaVersion": 1,
++ "job": "WAR",
++ "rule": "e27-class-spec-mrd-v1",
++ "note": "tools/job_audit/class_spec_mrd.py: Lv1-50 brackets corrected from TC 7.3 Action tooltips (potency breakpoints, see the script header); above Lv50 copied from data/jobs/spec-rotations/war.json. Do not edit by hand.",
++ "brackets": [
++  {
++   "fromLevel": 1,
++   "toLevel": 3,
++   "source": "derived-rotations.json#MRD.L1 + tools/job_audit/class_spec_mrd.py (TC 7.3 Action tooltip potencies)",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": null,
++   "st": [
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 4,
++   "toLevel": 5,
++   "source": "derived-rotations.json#MRD.L4 + tools/job_audit/class_spec_mrd.py (TC 7.3 Action tooltip potencies)",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": null,
++   "st": [
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 6,
++   "toLevel": 7,
++   "source": "derived-rotations.json#MRD.L6 + tools/job_audit/class_spec_mrd.py (TC 7.3 Action tooltip potencies)",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": null,
++   "st": [
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [],
++     "basis": "derived",
++     "action": 38
++    }
++   ],
++   "soloOgcd": [],
++   "aoe": [
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 8,
++   "toLevel": 9,
++   "source": "derived-rotations.json#MRD.L8 + tools/job_audit/class_spec_mrd.py (TC 7.3 Action tooltip potencies)",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": null,
++   "st": [
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [],
++     "basis": "derived",
++     "action": 38
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 10,
++   "toLevel": 11,
++   "source": "derived-rotations.json#MRD.L10 + tools/job_audit/class_spec_mrd.py (TC 7.3 Action tooltip potencies)",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [],
++     "basis": "derived",
++     "action": 38
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 41
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 37
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [],
++     "basis": "class-spec-mrd",
++     "action": 41
++    }
++   ]
++  },
++  {
++   "fromLevel": 12,
++   "toLevel": 14,
++   "source": "derived-rotations.json#MRD.L12 + tools/job_audit/class_spec_mrd.py (TC 7.3 Action tooltip potencies)",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [],
++     "basis": "derived",
++     "action": 38
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 41
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 37
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [],
++     "basis": "class-spec-mrd",
++     "action": 41
++    }
++   ]
++  },
++  {
++   "fromLevel": 15,
++   "toLevel": 17,
++   "source": "derived-rotations.json#MRD.L15 + tools/job_audit/class_spec_mrd.py (TC 7.3 Action tooltip potencies)",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [],
++     "basis": "derived",
++     "action": 38
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 41
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 37
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [],
++     "basis": "class-spec-mrd",
++     "action": 41
++    }
++   ]
++  },
++  {
++   "fromLevel": 18,
++   "toLevel": 21,
++   "source": "derived-rotations.json#MRD.L18 + tools/job_audit/class_spec_mrd.py (TC 7.3 Action tooltip potencies)",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [],
++     "basis": "derived",
++     "action": 38
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 41
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 37
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [],
++     "basis": "class-spec-mrd",
++     "action": 41
++    }
++   ]
++  },
++  {
++   "fromLevel": 22,
++   "toLevel": 25,
++   "source": "derived-rotations.json#MRD.L22 + tools/job_audit/class_spec_mrd.py (TC 7.3 Action tooltip potencies)",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [],
++     "basis": "derived",
++     "action": 38
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 41
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 37
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [],
++     "basis": "class-spec-mrd",
++     "action": 41
++    }
++   ]
++  },
++  {
++   "fromLevel": 26,
++   "toLevel": 29,
++   "source": "derived-rotations.json#MRD.L26 + tools/job_audit/class_spec_mrd.py (TC 7.3 Action tooltip potencies)",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 3,
++   "st": [
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [],
++     "basis": "derived",
++     "action": 38
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=4"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 41
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 42
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [],
++     "basis": "class-spec-mrd",
++     "action": 41
++    }
++   ]
++  },
++  {
++   "fromLevel": 30,
++   "toLevel": 31,
++   "source": "derived-rotations.json#WAR.L30 + tools/job_audit/class_spec_mrd.py (TC 7.3 Action tooltip potencies)",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 3,
++   "st": [
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [],
++     "basis": "derived",
++     "action": 38
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=4"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 41
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 42
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [],
++     "basis": "class-spec-mrd",
++     "action": 41
++    }
++   ]
++  },
++  {
++   "fromLevel": 32,
++   "toLevel": 34,
++   "source": "derived-rotations.json#WAR.L32 + tools/job_audit/class_spec_mrd.py (TC 7.3 Action tooltip potencies)",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 3,
++   "st": [
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [],
++     "basis": "derived",
++     "action": 38
++    }
++   ],
++   "soloOgcd": [],
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=4"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 41
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 42
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [],
++     "basis": "class-spec-mrd",
++     "action": 41
++    }
++   ]
++  },
++  {
++   "fromLevel": 35,
++   "toLevel": 37,
++   "source": "derived-rotations.json#WAR.L35 + tools/job_audit/class_spec_mrd.py (TC 7.3 Action tooltip potencies)",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 3,
++   "st": [
++    {
++     "do": "war.inner_beast",
++     "when": [
++      "gauge:beastGauge>=81",
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 49,
++     "questLock": 66586
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "war.inner_beast",
++     "when": [
++      "gauge:beastGauge>=50",
++      "status.self:狂暴 present"
++     ],
++     "basis": "derived",
++     "action": 49,
++     "questLock": 66586
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [
++      "cooldown.ready:mrd.berserk"
++     ],
++     "basis": "derived",
++     "action": 38
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=4"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 41
++    },
++    {
++     "do": "war.inner_beast",
++     "when": [
++      "gauge:beastGauge>=81",
++      "combo.last:mrd.maim"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 49,
++     "questLock": 66586
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 42
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [],
++     "basis": "class-spec-mrd",
++     "action": 41
++    }
++   ]
++  },
++  {
++   "fromLevel": 38,
++   "toLevel": 39,
++   "source": "derived-rotations.json#WAR.L38 + tools/job_audit/class_spec_mrd.py (TC 7.3 Action tooltip potencies)",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 3,
++   "st": [
++    {
++     "do": "war.inner_beast",
++     "when": [
++      "gauge:beastGauge>=81",
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 49,
++     "questLock": 66586
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "war.inner_beast",
++     "when": [
++      "gauge:beastGauge>=50",
++      "status.self:狂暴 present"
++     ],
++     "basis": "derived",
++     "action": 49,
++     "questLock": 66586
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": [
++    {
++     "do": "war.inner_beast",
++     "when": [
++      "gauge:beastGauge>=81",
++      "combo.last:mrd.maim"
++     ],
++     "basis": null,
++     "action": 49,
++     "questLock": 66586
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": null,
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": null,
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": null,
++     "action": 31
++    }
++   ],
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [
++      "cooldown.ready:mrd.berserk"
++     ],
++     "basis": "derived",
++     "action": 38
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=4"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 41
++    },
++    {
++     "do": "war.inner_beast",
++     "when": [
++      "gauge:beastGauge>=81",
++      "combo.last:mrd.maim"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 49,
++     "questLock": 66586
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 42
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [],
++     "basis": "class-spec-mrd",
++     "action": 41
++    }
++   ]
++  },
++  {
++   "fromLevel": 40,
++   "toLevel": 41,
++   "source": "derived-rotations.json#WAR.L40 + tools/job_audit/class_spec_mrd.py (TC 7.3 Action tooltip potencies)",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "war.inner_beast",
++     "when": [
++      "gauge:beastGauge>=81",
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 49,
++     "questLock": 66586
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "war.inner_beast",
++     "when": [
++      "gauge:beastGauge>=50",
++      "status.self:狂暴 present"
++     ],
++     "basis": "derived",
++     "action": 49,
++     "questLock": 66586
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": [
++    {
++     "do": "war.inner_beast",
++     "when": [
++      "gauge:beastGauge>=81",
++      "combo.last:mrd.maim"
++     ],
++     "basis": null,
++     "action": 49,
++     "questLock": 66586
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": null,
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": null,
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": null,
++     "action": 31
++    }
++   ],
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [
++      "cooldown.ready:mrd.berserk"
++     ],
++     "basis": "derived",
++     "action": 38
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "war.mythril_tempest",
++     "when": [
++      "combo.last:mrd.overpower"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 16462,
++     "questLock": 66587
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=4"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 41
++    },
++    {
++     "do": "war.inner_beast",
++     "when": [
++      "gauge:beastGauge>=81",
++      "combo.last:mrd.maim"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 49,
++     "questLock": 66586
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing",
++      "enemies.near.target(5)<3"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 37
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 41
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "can_use:war.mythril_tempest"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 41
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "class-spec-mrd",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 42,
++   "toLevel": 44,
++   "source": "derived-rotations.json#WAR.L42 + tools/job_audit/class_spec_mrd.py (TC 7.3 Action tooltip potencies)",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "war.inner_beast",
++     "when": [
++      "gauge:beastGauge>=81",
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 49,
++     "questLock": 66586
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "war.inner_beast",
++     "when": [
++      "gauge:beastGauge>=50",
++      "status.self:狂暴 present"
++     ],
++     "basis": "derived",
++     "action": 49,
++     "questLock": 66586
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [
++      "cooldown.ready:mrd.berserk"
++     ],
++     "basis": "derived",
++     "action": 38
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "war.mythril_tempest",
++     "when": [
++      "combo.last:mrd.overpower"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 16462,
++     "questLock": 66587
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=4"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 41
++    },
++    {
++     "do": "war.inner_beast",
++     "when": [
++      "gauge:beastGauge>=81",
++      "combo.last:mrd.maim"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 49,
++     "questLock": 66586
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing",
++      "enemies.near.target(5)<3"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 37
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 41
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "can_use:war.mythril_tempest"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 41
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "class-spec-mrd",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 45,
++   "toLevel": 47,
++   "source": "derived-rotations.json#WAR.L45 + tools/job_audit/class_spec_mrd.py (TC 7.3 Action tooltip potencies)",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "war.inner_beast",
++     "when": [
++      "gauge:beastGauge>=81",
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 49,
++     "questLock": 66586
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "war.inner_beast",
++     "when": [
++      "gauge:beastGauge>=50",
++      "status.self:狂暴 present"
++     ],
++     "basis": "derived",
++     "action": 49,
++     "questLock": 66586
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": [
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": null,
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": null,
++     "action": 37
++    },
++    {
++     "do": "war.inner_beast",
++     "when": [
++      "gauge:beastGauge>=50",
++      "status.self:狂暴 present"
++     ],
++     "basis": null,
++     "action": 49,
++     "questLock": 66586
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": null,
++     "action": 31
++    }
++   ],
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [
++      "cooldown.ready:mrd.berserk"
++     ],
++     "basis": "derived",
++     "action": 38
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "war.steel_cyclone",
++     "when": [
++      "gauge:beastGauge>=50",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 51,
++     "questLock": 66589
++    },
++    {
++     "do": "war.mythril_tempest",
++     "when": [
++      "combo.last:mrd.overpower"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 16462,
++     "questLock": 66587
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=4"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 41
++    },
++    {
++     "do": "war.inner_beast",
++     "when": [
++      "gauge:beastGauge>=81",
++      "combo.last:mrd.maim"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 49,
++     "questLock": 66586
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing",
++      "enemies.near.target(5)<3"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 37
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 41
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "can_use:war.mythril_tempest"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 41
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "class-spec-mrd",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 48,
++   "toLevel": 49,
++   "source": "derived-rotations.json#WAR.L48 + tools/job_audit/class_spec_mrd.py (TC 7.3 Action tooltip potencies)",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "war.inner_beast",
++     "when": [
++      "gauge:beastGauge>=81",
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 49,
++     "questLock": 66586
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "war.inner_beast",
++     "when": [
++      "gauge:beastGauge>=50",
++      "status.self:狂暴 present"
++     ],
++     "basis": "derived",
++     "action": 49,
++     "questLock": 66586
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": [
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": null,
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": null,
++     "action": 37
++    },
++    {
++     "do": "war.inner_beast",
++     "when": [
++      "gauge:beastGauge>=50",
++      "status.self:狂暴 present"
++     ],
++     "basis": null,
++     "action": 49,
++     "questLock": 66586
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": null,
++     "action": 31
++    }
++   ],
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [
++      "cooldown.ready:mrd.berserk"
++     ],
++     "basis": "derived",
++     "action": 38
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "war.steel_cyclone",
++     "when": [
++      "gauge:beastGauge>=50",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 51,
++     "questLock": 66589
++    },
++    {
++     "do": "war.mythril_tempest",
++     "when": [
++      "combo.last:mrd.overpower"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 16462,
++     "questLock": 66587
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=4"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 41
++    },
++    {
++     "do": "war.inner_beast",
++     "when": [
++      "gauge:beastGauge>=81",
++      "combo.last:mrd.maim"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 49,
++     "questLock": 66586
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing",
++      "enemies.near.target(5)<3"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 37
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 41
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "can_use:war.mythril_tempest"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 41
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "class-spec-mrd",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 50,
++   "toLevel": 53,
++   "source": "derived-rotations.json#WAR.L50 + tools/job_audit/class_spec_mrd.py (TC 7.3 Action tooltip potencies)",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 3,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.inner_beast",
++     "when": [
++      "gauge:beastGauge>=81",
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 49,
++     "questLock": 66586
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "war.inner_beast",
++     "when": [
++      "gauge:beastGauge>=50",
++      "status.self:狂暴 present"
++     ],
++     "basis": "derived",
++     "action": 49,
++     "questLock": 66586
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": null,
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": null,
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": null,
++     "action": 37
++    },
++    {
++     "do": "war.inner_beast",
++     "when": [
++      "gauge:beastGauge>=50",
++      "status.self:狂暴 present"
++     ],
++     "basis": null,
++     "action": 49,
++     "questLock": 66586
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": null,
++     "action": 31
++    }
++   ],
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [
++      "cooldown.ready:mrd.berserk"
++     ],
++     "basis": "derived",
++     "action": 38
++    },
++    {
++     "do": "war.infuriate",
++     "when": [
++      "gauge:beastGauge<=50",
++      "cooldown.ready:war.infuriate"
++     ],
++     "basis": "derived",
++     "action": 52,
++     "questLock": 66590
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "war.steel_cyclone",
++     "when": [
++      "gauge:beastGauge>=50",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 51,
++     "questLock": 66589
++    },
++    {
++     "do": "war.mythril_tempest",
++     "when": [
++      "combo.last:mrd.overpower"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 16462,
++     "questLock": 66587
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=4"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 45
++    },
++    {
++     "do": "war.inner_beast",
++     "when": [
++      "gauge:beastGauge>=81",
++      "combo.last:mrd.maim"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 49,
++     "questLock": 66586
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "class-spec-mrd",
++     "action": 42
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [],
++     "basis": "class-spec-mrd",
++     "action": 41
++    }
++   ]
++  },
++  {
++   "fromLevel": 54,
++   "toLevel": 55,
++   "source": "derived-rotations.json#WAR.L54",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [
++      "cooldown.ready:mrd.berserk"
++     ],
++     "basis": "derived",
++     "action": 38
++    },
++    {
++     "do": "war.infuriate",
++     "when": [
++      "gauge:beastGauge<=50",
++      "cooldown.ready:war.infuriate"
++     ],
++     "basis": "derived",
++     "action": 52,
++     "questLock": 66590
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "war.mythril_tempest",
++     "when": [
++      "combo.last:mrd.overpower",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 16462,
++     "questLock": 66587
++    },
++    {
++     "do": "war.steel_cyclone",
++     "when": [
++      "gauge:beastGauge>=50",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 51,
++     "questLock": 66589
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 56,
++   "toLevel": 57,
++   "source": "derived-rotations.json#WAR.L56",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [
++      "cooldown.ready:mrd.berserk"
++     ],
++     "basis": "derived",
++     "action": 38
++    },
++    {
++     "do": "war.infuriate",
++     "when": [
++      "gauge:beastGauge<=50",
++      "cooldown.ready:war.infuriate"
++     ],
++     "basis": "derived",
++     "action": 52,
++     "questLock": 66590
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "war.mythril_tempest",
++     "when": [
++      "combo.last:mrd.overpower",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 16462,
++     "questLock": 66587
++    },
++    {
++     "do": "war.steel_cyclone",
++     "when": [
++      "gauge:beastGauge>=50",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 51,
++     "questLock": 66589
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 58,
++   "toLevel": 59,
++   "source": "derived-rotations.json#WAR.L58",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [
++      "cooldown.ready:mrd.berserk"
++     ],
++     "basis": "derived",
++     "action": 38
++    },
++    {
++     "do": "war.infuriate",
++     "when": [
++      "gauge:beastGauge<=50",
++      "cooldown.ready:war.infuriate"
++     ],
++     "basis": "derived",
++     "action": 52,
++     "questLock": 66590
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "war.mythril_tempest",
++     "when": [
++      "combo.last:mrd.overpower",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 16462,
++     "questLock": 66587
++    },
++    {
++     "do": "war.steel_cyclone",
++     "when": [
++      "gauge:beastGauge>=50",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 51,
++     "questLock": 66589
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 60,
++   "toLevel": 61,
++   "source": "derived-rotations.json#WAR.L60",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [
++      "cooldown.ready:mrd.berserk"
++     ],
++     "basis": "derived",
++     "action": 38
++    },
++    {
++     "do": "war.infuriate",
++     "when": [
++      "gauge:beastGauge<=50",
++      "cooldown.ready:war.infuriate"
++     ],
++     "basis": "derived",
++     "action": 52,
++     "questLock": 66590
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "war.mythril_tempest",
++     "when": [
++      "combo.last:mrd.overpower",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 16462,
++     "questLock": 66587
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 62,
++   "toLevel": 63,
++   "source": "derived-rotations.json#WAR.L62",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [
++      "cooldown.ready:mrd.berserk"
++     ],
++     "basis": "derived",
++     "action": 38
++    },
++    {
++     "do": "war.onslaught",
++     "when": [
++      "level>=62",
++      "charges:war.onslaught>=2"
++     ],
++     "basis": "derived",
++     "action": 7386
++    },
++    {
++     "do": "war.infuriate",
++     "when": [
++      "gauge:beastGauge<=50",
++      "cooldown.ready:war.infuriate"
++     ],
++     "basis": "derived",
++     "action": 52,
++     "questLock": 66590
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "war.mythril_tempest",
++     "when": [
++      "combo.last:mrd.overpower",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 16462,
++     "questLock": 66587
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 64,
++   "toLevel": 65,
++   "source": "derived-rotations.json#WAR.L64",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [
++      "cooldown.ready:mrd.berserk"
++     ],
++     "basis": "derived",
++     "action": 38
++    },
++    {
++     "do": "war.upheaval",
++     "when": [
++      "cooldown.ready:war.upheaval"
++     ],
++     "basis": "derived",
++     "action": 7387
++    },
++    {
++     "do": "war.onslaught",
++     "when": [
++      "charges:war.onslaught>=2"
++     ],
++     "basis": "derived",
++     "action": 7386
++    },
++    {
++     "do": "war.infuriate",
++     "when": [
++      "gauge:beastGauge<=50",
++      "cooldown.ready:war.infuriate"
++     ],
++     "basis": "derived",
++     "action": 52,
++     "questLock": 66590
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "war.mythril_tempest",
++     "when": [
++      "combo.last:mrd.overpower",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 16462,
++     "questLock": 66587
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 66,
++   "toLevel": 67,
++   "source": "derived-rotations.json#WAR.L66",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [],
++     "basis": "derived",
++     "action": 38
++    },
++    {
++     "do": "war.infuriate",
++     "when": [
++      "gauge:beastGauge<=50"
++     ],
++     "basis": "derived",
++     "action": 52,
++     "questLock": 66590
++    },
++    {
++     "do": "war.upheaval",
++     "when": [
++      "enemies.near.target(5)<=2"
++     ],
++     "basis": "derived",
++     "action": 7387
++    },
++    {
++     "do": "war.onslaught",
++     "when": [],
++     "basis": "derived",
++     "action": 7386
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "war.mythril_tempest",
++     "when": [
++      "combo.last:mrd.overpower",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 16462,
++     "questLock": 66587
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 68,
++   "toLevel": 69,
++   "source": "derived-rotations.json#WAR.L68",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "mrd.berserk",
++     "when": [],
++     "basis": "derived",
++     "action": 38
++    },
++    {
++     "do": "war.infuriate",
++     "when": [
++      "gauge:beastGauge<=50"
++     ],
++     "basis": "derived",
++     "action": 52,
++     "questLock": 66590
++    },
++    {
++     "do": "war.upheaval",
++     "when": [
++      "enemies.near.target(5)<=2"
++     ],
++     "basis": "derived",
++     "action": 7387
++    },
++    {
++     "do": "war.onslaught",
++     "when": [],
++     "basis": "derived",
++     "action": 7386
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "war.mythril_tempest",
++     "when": [
++      "combo.last:mrd.overpower",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 16462,
++     "questLock": 66587
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 70,
++   "toLevel": 71,
++   "source": "derived-rotations.json#WAR.L70",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 3,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "war.upheaval",
++     "when": [
++      "cooldown.ready:war.upheaval"
++     ],
++     "basis": "derived",
++     "action": 7387
++    },
++    {
++     "do": "war.onslaught",
++     "when": [
++      "charges:war.onslaught>=2"
++     ],
++     "basis": "derived",
++     "action": 7386
++    },
++    {
++     "do": "war.infuriate",
++     "when": [
++      "gauge:beastGauge<=50",
++      "cooldown.ready:war.infuriate"
++     ],
++     "basis": "derived",
++     "action": 52,
++     "questLock": 66590
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "war.mythril_tempest",
++     "when": [
++      "combo.last:mrd.overpower",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 16462,
++     "questLock": 66587
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 72,
++   "toLevel": 73,
++   "source": "derived-rotations.json#WAR.L72",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "war.upheaval",
++     "when": [
++      "cooldown.ready:war.upheaval"
++     ],
++     "basis": "derived",
++     "action": 7387
++    },
++    {
++     "do": "war.onslaught",
++     "when": [
++      "charges:war.onslaught>=2"
++     ],
++     "basis": "derived",
++     "action": 7386
++    },
++    {
++     "do": "war.infuriate",
++     "when": [
++      "gauge:beastGauge<=50",
++      "cooldown.ready:war.infuriate"
++     ],
++     "basis": "derived",
++     "action": 52,
++     "questLock": 66590
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "war.mythril_tempest",
++     "when": [
++      "combo.last:mrd.overpower",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 16462,
++     "questLock": 66587
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 74,
++   "toLevel": 75,
++   "source": "derived-rotations.json#WAR.L74",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "war.upheaval",
++     "when": [
++      "cooldown.ready:war.upheaval"
++     ],
++     "basis": "derived",
++     "action": 7387
++    },
++    {
++     "do": "war.onslaught",
++     "when": [
++      "charges:war.onslaught>=2"
++     ],
++     "basis": "derived",
++     "action": 7386
++    },
++    {
++     "do": "war.infuriate",
++     "when": [
++      "gauge:beastGauge<=50",
++      "cooldown.ready:war.infuriate"
++     ],
++     "basis": "derived",
++     "action": 52,
++     "questLock": 66590
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "war.mythril_tempest",
++     "when": [
++      "combo.last:mrd.overpower",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 16462,
++     "questLock": 66587
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 76,
++   "toLevel": 77,
++   "source": "derived-rotations.json#WAR.L76",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "war.upheaval",
++     "when": [
++      "cooldown.ready:war.upheaval"
++     ],
++     "basis": "derived",
++     "action": 7387
++    },
++    {
++     "do": "war.onslaught",
++     "when": [
++      "charges:war.onslaught>=2"
++     ],
++     "basis": "derived",
++     "action": 7386
++    },
++    {
++     "do": "war.infuriate",
++     "when": [
++      "gauge:beastGauge<=50",
++      "cooldown.ready:war.infuriate"
++     ],
++     "basis": "derived",
++     "action": 52,
++     "questLock": 66590
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "war.mythril_tempest",
++     "when": [
++      "combo.last:mrd.overpower",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 16462,
++     "questLock": 66587
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 78,
++   "toLevel": 79,
++   "source": "derived-rotations.json#WAR.L78",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "war.upheaval",
++     "when": [
++      "cooldown.ready:war.upheaval"
++     ],
++     "basis": "derived",
++     "action": 7387
++    },
++    {
++     "do": "war.onslaught",
++     "when": [
++      "charges:war.onslaught>=2"
++     ],
++     "basis": "derived",
++     "action": 7386
++    },
++    {
++     "do": "war.infuriate",
++     "when": [
++      "gauge:beastGauge<=50",
++      "cooldown.ready:war.infuriate"
++     ],
++     "basis": "derived",
++     "action": 52,
++     "questLock": 66590
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "war.mythril_tempest",
++     "when": [
++      "combo.last:mrd.overpower",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 16462,
++     "questLock": 66587
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15",
++      "level>=50"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 80,
++   "toLevel": 81,
++   "source": "derived-rotations.json#WAR.L80",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 3,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "war.infuriate",
++     "when": [
++      "gauge:beastGauge<=50"
++     ],
++     "basis": "derived",
++     "action": 52,
++     "questLock": 66590
++    },
++    {
++     "do": "war.upheaval",
++     "when": [
++      "enemies.near.target(5)<=2"
++     ],
++     "basis": "derived",
++     "action": 7387
++    },
++    {
++     "do": "war.onslaught",
++     "when": [],
++     "basis": "derived",
++     "action": 7386
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "war.mythril_tempest",
++     "when": [
++      "combo.last:mrd.overpower",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 16462,
++     "questLock": 66587
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 82,
++   "toLevel": 83,
++   "source": "derived-rotations.json#WAR.L82",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 3,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "war.infuriate",
++     "when": [
++      "gauge:beastGauge<=50"
++     ],
++     "basis": "derived",
++     "action": 52,
++     "questLock": 66590
++    },
++    {
++     "do": "war.upheaval",
++     "when": [
++      "enemies.near.target(5)<=2"
++     ],
++     "basis": "derived",
++     "action": 7387
++    },
++    {
++     "do": "war.onslaught",
++     "when": [],
++     "basis": "derived",
++     "action": 7386
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "war.mythril_tempest",
++     "when": [
++      "combo.last:mrd.overpower",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 16462,
++     "questLock": 66587
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 84,
++   "toLevel": 85,
++   "source": "derived-rotations.json#WAR.L84",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "war.infuriate",
++     "when": [
++      "gauge:beastGauge<=50"
++     ],
++     "basis": "derived",
++     "action": 52,
++     "questLock": 66590
++    },
++    {
++     "do": "war.upheaval",
++     "when": [
++      "enemies.near.target(5)<=2"
++     ],
++     "basis": "derived",
++     "action": 7387
++    },
++    {
++     "do": "war.onslaught",
++     "when": [],
++     "basis": "derived",
++     "action": 7386
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "war.mythril_tempest",
++     "when": [
++      "combo.last:mrd.overpower",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 16462,
++     "questLock": 66587
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 86,
++   "toLevel": 87,
++   "source": "derived-rotations.json#WAR.L86",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "war.infuriate",
++     "when": [
++      "gauge:beastGauge<=50"
++     ],
++     "basis": "derived",
++     "action": 52,
++     "questLock": 66590
++    },
++    {
++     "do": "war.upheaval",
++     "when": [
++      "enemies.near.target(5)<=2"
++     ],
++     "basis": "derived",
++     "action": 7387
++    },
++    {
++     "do": "war.onslaught",
++     "when": [],
++     "basis": "derived",
++     "action": 7386
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "war.mythril_tempest",
++     "when": [
++      "combo.last:mrd.overpower",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 16462,
++     "questLock": 66587
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 88,
++   "toLevel": 89,
++   "source": "derived-rotations.json#WAR.L88",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 3,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "war.infuriate",
++     "when": [
++      "gauge:beastGauge<=50"
++     ],
++     "basis": "derived",
++     "action": 52,
++     "questLock": 66590
++    },
++    {
++     "do": "war.upheaval",
++     "when": [
++      "enemies.near.target(5)<=2"
++     ],
++     "basis": "derived",
++     "action": 7387
++    },
++    {
++     "do": "war.onslaught",
++     "when": [],
++     "basis": "derived",
++     "action": 7386
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "war.mythril_tempest",
++     "when": [
++      "combo.last:mrd.overpower",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 16462,
++     "questLock": 66587
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 90,
++   "toLevel": 91,
++   "source": "derived-rotations.json#WAR.L90",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "war.infuriate",
++     "when": [
++      "gauge:beastGauge<=50"
++     ],
++     "basis": "derived",
++     "action": 52,
++     "questLock": 66590
++    },
++    {
++     "do": "war.upheaval",
++     "when": [
++      "enemies.near.target(5)<=2"
++     ],
++     "basis": "derived",
++     "action": 7387
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "war.mythril_tempest",
++     "when": [
++      "combo.last:mrd.overpower",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 16462,
++     "questLock": 66587
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 92,
++   "toLevel": 93,
++   "source": "derived-rotations.json#WAR.L92",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "war.infuriate",
++     "when": [
++      "gauge:beastGauge<=50"
++     ],
++     "basis": "derived",
++     "action": 52,
++     "questLock": 66590
++    },
++    {
++     "do": "war.upheaval",
++     "when": [
++      "enemies.near.target(5)<=2"
++     ],
++     "basis": "derived",
++     "action": 7387
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "war.mythril_tempest",
++     "when": [
++      "combo.last:mrd.overpower",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 16462,
++     "questLock": 66587
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 94,
++   "toLevel": 95,
++   "source": "derived-rotations.json#WAR.L94",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "war.infuriate",
++     "when": [
++      "gauge:beastGauge<=50"
++     ],
++     "basis": "derived",
++     "action": 52,
++     "questLock": 66590
++    },
++    {
++     "do": "war.upheaval",
++     "when": [
++      "enemies.near.target(5)<=2"
++     ],
++     "basis": "derived",
++     "action": 7387
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "war.mythril_tempest",
++     "when": [
++      "combo.last:mrd.overpower",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 16462,
++     "questLock": 66587
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 96,
++   "toLevel": 97,
++   "source": "derived-rotations.json#WAR.L96",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "war.infuriate",
++     "when": [
++      "gauge:beastGauge<=50"
++     ],
++     "basis": "derived",
++     "action": 52,
++     "questLock": 66590
++    },
++    {
++     "do": "war.upheaval",
++     "when": [
++      "enemies.near.target(5)<=2"
++     ],
++     "basis": "derived",
++     "action": 7387
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "war.mythril_tempest",
++     "when": [
++      "combo.last:mrd.overpower",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 16462,
++     "questLock": 66587
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 98,
++   "toLevel": 99,
++   "source": "derived-rotations.json#WAR.L98",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "war.infuriate",
++     "when": [
++      "gauge:beastGauge<=50"
++     ],
++     "basis": "derived",
++     "action": 52,
++     "questLock": 66590
++    },
++    {
++     "do": "war.upheaval",
++     "when": [
++      "enemies.near.target(5)<=2"
++     ],
++     "basis": "derived",
++     "action": 7387
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "war.mythril_tempest",
++     "when": [
++      "combo.last:mrd.overpower",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 16462,
++     "questLock": 66587
++    },
++    {
++     "do": "mrd.overpower",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 41
++    },
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  },
++  {
++   "fromLevel": 100,
++   "toLevel": 100,
++   "source": "derived-rotations.json#WAR.L100",
++   "fidelity": "simulated (job module WAR beast gauge / Inner Release)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 3,
++   "st": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "war.infuriate",
++     "when": [
++      "gauge:beastGauge<=50"
++     ],
++     "basis": "derived",
++     "action": 52,
++     "questLock": 66590
++    },
++    {
++     "do": "war.upheaval",
++     "when": [
++      "enemies.near.target(5)<=2"
++     ],
++     "basis": "derived",
++     "action": 7387
++    },
++    {
++     "do": "war.onslaught",
++     "when": [],
++     "basis": "derived",
++     "action": 7386
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "mrd.storm_eye",
++     "when": [
++      "combo.last:mrd.maim",
++      "status.self:戰場風暴 remaining<=15"
++     ],
++     "basis": "derived",
++     "action": 45
++    },
++    {
++     "do": "war.storm_path",
++     "when": [
++      "combo.last:mrd.maim"
++     ],
++     "basis": "derived",
++     "action": 42
++    },
++    {
++     "do": "mrd.maim",
++     "when": [
++      "combo.last:mrd.heavy_swing"
++     ],
++     "basis": "derived",
++     "action": 37
++    },
++    {
++     "do": "mrd.heavy_swing",
++     "when": [],
++     "basis": "derived",
++     "action": 31
++    }
++   ]
++  }
++ ]
++}
+diff --git a/tests/Reimagined.RotationMRD.Checks/Reimagined.RotationMRD.Checks.csproj b/tests/Reimagined.RotationMRD.Checks/Reimagined.RotationMRD.Checks.csproj
+new file mode 100644
+index 0000000..e5bf044
+--- /dev/null
++++ b/tests/Reimagined.RotationMRD.Checks/Reimagined.RotationMRD.Checks.csproj
+@@ -0,0 +1,9 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <OutputType>Exe</OutputType>
++    <TargetFramework>net8.0</TargetFramework>
++    <ImplicitUsings>enable</ImplicitUsings>
++    <Nullable>enable</Nullable>
++  </PropertyGroup>
++  <ItemGroup><ProjectReference Include="../../src/Reimagined.Combat/Reimagined.Combat.csproj" /></ItemGroup>
++</Project>
+diff --git a/tests/Reimagined.RotationMRD.Checks/Program.cs b/tests/Reimagined.RotationMRD.Checks/Program.cs
+new file mode 100644
+index 0000000..51be55a
+--- /dev/null
++++ b/tests/Reimagined.RotationMRD.Checks/Program.cs
+@@ -0,0 +1,250 @@
++// E27 lane rotation-MRD: MRD 斧術士 / WAR 戰士 automatic rotation Lv1-50 against the class spec (data/jobs/spec-rotations-class).
++// Usage: Reimagined.RotationMRD.Checks <project root> [class spec dir]. Engineering check only: combat-world rules, no client.
++// The class spec is swapped into the loaded kits here, so the check runs whether or not the JobData hook is registered.
++using System.Text.Json;
++using Reimagined.Combat;
++using Reimagined.Runs;
++
++Console.OutputEncoding = System.Text.Encoding.UTF8;
++var project = args.Length > 0 ? Path.GetFullPath(args[0]) : Directory.GetCurrentDirectory();
++var classDir = args.Length > 1 ? Path.GetFullPath(args[1]) : Path.Combine(project, "data/jobs/spec-rotations-class");
++var catalog = JobData.LoadManifest(Path.Combine(project, "data/jobs"));
++var generated = new Dictionary<string, SpecRotationFile?>();
++foreach (var job in new[] { "MRD", "WAR" })
++{
++    // the generated spec straight from its file (also after the JobData hook makes the kit load the class spec)
++    var generatedSpec = StrategyConditions.ReadSpec(Path.Combine(project, "data/jobs/spec-rotations", job.ToLowerInvariant() + ".json"));
++    if (StrategyConditions.ValidateSpec(catalog, catalog.Job(job), generatedSpec) is { Count: > 0 } generatedErrors) { Console.Error.WriteLine(job + " generated spec: " + string.Join("; ", generatedErrors)); return 2; }
++    generated[job] = generatedSpec;
++    var spec = StrategyConditions.ReadSpec(Path.Combine(classDir, job.ToLowerInvariant() + ".json"));
++    var errors = StrategyConditions.ValidateSpec(catalog, catalog.Job(job), spec);
++    if (errors.Count > 0) { Console.Error.WriteLine(job + " class spec: " + string.Join("; ", errors)); return 2; }
++    catalog.Kits[job].Spec = spec;
++}
++
++var results = new List<(string Band, string Name, bool Passed, string Detail)>();
++void Check(string band, string name, Func<string> body)
++{
++    try { results.Add((band, name, true, body())); }
++    catch (Exception e) { results.Add((band, name, false, e.Message)); }
++}
++void Require(bool condition, string detail) { if (!condition) throw new InvalidOperationException(detail); }
++
++// The original kit as RunService.GrantOriginalKit builds it: core / role grants plus every Active / Evolution ability with an Action
++// source that is permanently eligible (level, gate quest, job kit). No Evolution at Lv1-50 replaces an MRD/WAR action.
++HashSet<int> AllGateQuests() => catalog.Abilities.Select(a => a.RequiredQuestId).Where(q => q > 0).ToHashSet();
++RunState Kit(string job, int level, IEnumerable<int> quests, string id)
++{
++    var definition = catalog.Job(job);
++    var run = new RunState { Id = "mrd-" + id, CharacterId = "mrd-" + id, JobId = job, BuildId = job == "WAR" ? "war.foundation" : "mrd.foundation",
++        PermanentLevelAtEntry = level, AbilityQuestsAtEntry = quests.ToHashSet(), OriginalKit = true };
++    foreach (var a in catalog.Abilities)
++    {
++        var granted = definition.CoreAbilityIds.Contains(a.Id) || definition.RequiredRoleAbilityIds.Contains(a.Id);
++        var original = a.Category is AbilityCategory.Active or AbilityCategory.Evolution && a.SourceActionIds.Count > 0;
++        if ((granted || original) && RunService.PermanentlyEligible(definition, level, run.AbilityQuestsAtEntry, a)) run.Abilities[a.Id] = 1;
++    }
++    return run;
++}
++
++// One actor, one target at 2 m (melee), extra enemies clustered around the target; spec rule events of the actor (every rule with specOnly false).
++List<(long Tick, string Rule, string Ability)> Drive(RunState run, int extra, int seconds, int addExtraAtSecond = 0, bool specOnly = true)
++{
++    var world = new CombatWorld(catalog, rules: new CombatRules(MovementInterruptsHardcasts: true, SpecRotations: true)) { AutoAttacks = true };
++    world.AddActor("p", run, new CombatPoint(0, 0), false, 0, 0, 0, 0, true);
++    world.SetAutoCast("p", true);
++    var target = new EnemyDefinition("t0", "class spec dummy", new CombatPoint(0, 2), 50_000_000, false, 0);
++    world.AddEnemy(target, "p");
++    world.SetTarget("p", target.Id);
++    var offsets = new[] { new CombatPoint(1.2, 2.6), new CombatPoint(-1.2, 2.6), new CombatPoint(0, 3.4), new CombatPoint(1.5, 1.4) };
++    void AddExtras() { for (var i = 0; i < extra; i++) world.AddEnemy(new EnemyDefinition("t" + (i + 1), "class spec dummy", offsets[i], 50_000_000, false, 0), "p"); }
++    if (addExtraAtSecond == 0) AddExtras();
++    for (var i = 0; i < seconds * CombatWorld.TicksPerSecond; i++)
++    {
++        if (addExtraAtSecond > 0 && i == addExtraAtSecond * CombatWorld.TicksPerSecond) AddExtras();
++        world.Advance();
++    }
++    var events = new List<CombatEvent>(); world.EventsSince(0, events);
++    return events.Where(e => e.Kind == "strategy-rule" && e.ActorId == "p" && (!specOnly || e.Detail.StartsWith("spec.", StringComparison.Ordinal)))
++        .Select(e => (e.Tick, e.Detail, e.AbilityId ?? "")).ToList();
++}
++string Show(IEnumerable<(long Tick, string Rule, string Ability)> used, int take = 14) =>
++    string.Join(" ", used.Take(take).Select(u => u.Rule.Replace("spec.", "") + ":" + u.Ability.Split('.').Last()));
++bool OnGcd(string ability) => !(catalog.Ability(ability).Gameplay is { ValueKind: JsonValueKind.Object } g && g.TryGetProperty("ogcd", out var o) && o.ValueKind == JsonValueKind.True);
++List<string> Gcds(List<(long Tick, string Rule, string Ability)> used) => used.Where(u => OnGcd(u.Ability)).Select(u => u.Ability).ToList();
++
++var all = AllGateQuests();
++
++// ---------- data: the class spec against the original grants ----------
++Check("data", "per-level original grants: every MRD/WAR action of progression/MRD.json byLevel is in the Lv kit, none early, quest gates hold", () =>
++{
++    using var progression = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(project, "data/original-client/progression/MRD.json")));
++    var actions = progression.RootElement.GetProperty("actions").EnumerateArray().ToDictionary(a => a.GetProperty("actionId").GetInt32());
++    var checkedPairs = 0;
++    foreach (var job in new[] { "MRD", "WAR" })
++        for (var level = job == "WAR" ? 30 : 1; level <= 50; level++)
++        {
++            var kit = Kit(job, level, all, $"grant-{job}-{level}").Abilities.Keys.ToHashSet();
++            foreach (var (actionId, row) in actions)
++            {
++                var usable = row.GetProperty("usableBy").EnumerateArray().Any(u => u.GetString() == job);
++                var rowLevel = row.GetProperty("level").GetInt32();
++                var abilities = row.GetProperty("rulesAbilities").EnumerateArray().Select(x => x.GetString()!).Where(a => catalog.Job(job).CanUseClassSkill(catalog.Ability(a))).ToList();
++                if (!usable || abilities.Count == 0) continue;
++                var owned = abilities.Any(kit.Contains);
++                Require(owned == (rowLevel <= level), $"{job} Lv{level}: action {actionId} {row.GetProperty("name").GetString()} (Lv{rowLevel}) owned={owned}");
++                checkedPairs++;
++            }
++        }
++    foreach (var (job, actionId, quest, level) in new[] { ("MRD", 46, 65852, 15), ("MRD", 40, 65855, 30), ("WAR", 49, 66586, 35), ("WAR", 16462, 66587, 40), ("WAR", 51, 66589, 45), ("WAR", 52, 66590, 50) })
++    {
++        var ability = catalog.Abilities.First(a => a.SourceActionIds.Count > 0 && a.SourceActionIds[0] == actionId && catalog.Job(job).CanUseClassSkill(a));
++        Require(ability.RequiredQuestId == quest, $"{ability.Id} quest {ability.RequiredQuestId} != Action.UnlockLink {quest}");
++        Require(!Kit(job, 50, all.Where(q => q != quest), "q" + actionId).Abilities.ContainsKey(ability.Id), $"{job} owns {ability.Id} without quest {quest}");
++        Require(!Kit(job, level - 1, all, "l" + actionId).Abilities.ContainsKey(ability.Id), $"{job} owns {ability.Id} below Lv{level}");
++    }
++    return $"{checkedPairs} (job, level, action) pairs; 6 quest gates";
++});
++Check("data", "class spec validates, keeps every bracket above Lv50 unchanged and changes only the documented Lv1-50 lists", () =>
++{
++    var notes = new List<string>();
++    foreach (var job in new[] { "MRD", "WAR" })
++    {
++        var old = generated[job]!; var now = catalog.Kits[job].Spec!;
++        Require(old.Brackets.Count == now.Brackets.Count, $"{job} bracket count {old.Brackets.Count} -> {now.Brackets.Count}");
++        foreach (var (a, b) in old.Brackets.Zip(now.Brackets))
++        {
++            Require(a.FromLevel == b.FromLevel && a.ToLevel == b.ToLevel, $"{job} bracket {a.FromLevel}-{a.ToLevel} moved");
++            string Flat(SpecBracket x) => string.Join("|", x.Lists().Select(l => l.Item1 + "=" + string.Join(",", l.Item2.Select(e => e.Do + "?" + string.Join("&", e.When))))) + "#" + x.AoeMinTargets;
++            if (a.FromLevel > 50) Require(Flat(a) == Flat(b), $"{job} Lv{a.FromLevel} changed above Lv50");
++            else
++            {
++                Require(Flat(new SpecBracket { St = a.St, Ogcd = a.Ogcd }) == Flat(new SpecBracket { St = b.St, Ogcd = b.Ogcd }), $"{job} Lv{a.FromLevel} st/ogcd changed");
++                if (Flat(a) != Flat(b)) notes.Add($"{job}{a.FromLevel}");
++            }
++        }
++    }
++    return "changed brackets: " + string.Join(",", notes);
++});
++
++// ---------- band 1-15 ----------
++Check("1-15", "MRD Lv3 single target: 重劈 only", () =>
++{
++    var used = Gcds(Drive(Kit("MRD", 3, all, "l3"), 0, 15));
++    Require(used.Count >= 4 && used.All(a => a == "mrd.heavy_swing"), "Lv3: " + string.Join(",", used));
++    return string.Join(",", used.Take(6));
++});
++Check("1-15", "MRD Lv5 alone (solo list dropped): 重劈 -> 凶殘裂 combo, not 重劈 only", () =>
++{
++    var used = Gcds(Drive(Kit("MRD", 5, all, "l5"), 0, 20));
++    Require(used.Take(6).SequenceEqual(new[] { "mrd.heavy_swing", "mrd.maim", "mrd.heavy_swing", "mrd.maim", "mrd.heavy_swing", "mrd.maim" }), "Lv5 solo: " + string.Join(",", used));
++    Require(generated["MRD"]!.For(5)!.Solo is { Count: > 0 } s && s.All(e => e.Do == "mrd.heavy_swing"), "generated Lv4-5 solo list no longer 重劈-only (re-check the class spec)");
++    return string.Join(",", used.Take(6));
++});
++Check("1-15", "MRD Lv8 狂暴 is woven at once, 狂暴 never takes a GCD slot", () =>
++{
++    var used = Drive(Kit("MRD", 8, all, "l8"), 0, 20);
++    Require(used.Any(u => u.Ability == "mrd.berserk" && u.Rule.StartsWith("spec.ogcd", StringComparison.Ordinal)), "Lv8: " + Show(used));
++    return Show(used, 8);
++});
++Check("1-15", "MRD Lv12 two enemies: 超壓斧 (2 x 110 > combo average 200); one enemy: no 超壓斧", () =>
++{
++    var pair = Drive(Kit("MRD", 12, all, "l12p"), 1, 15);
++    var gp = Gcds(pair);
++    Require(gp.Count >= 4 && gp.All(a => a == "mrd.overpower") && pair.Where(u => OnGcd(u.Ability)).All(u => u.Rule == "spec.aoe"), "Lv12 pair: " + Show(pair));
++    var single = Gcds(Drive(Kit("MRD", 12, all, "l12s"), 0, 15));
++    Require(!single.Contains("mrd.overpower") && single.Contains("mrd.maim"), "Lv12 single: " + string.Join(",", single));
++    // generated spec needed 3 (regression marker for the change)
++    Require(generated["MRD"]!.For(12)!.AoeMinTargets == 3, "generated Lv12 aoeMinTargets changed");
++    return "pair " + string.Join(",", gp.Take(4)) + " / single " + string.Join(",", single.Take(4));
++});
++Check("1-15", "MRD Lv15 飛斧 only with quest 65852 斧刃之聲", () =>
++{
++    Require(Kit("MRD", 15, all, "l15q").Abilities.ContainsKey("mrd.tomahawk"), "Lv15 with 65852 lacks 飛斧");
++    Require(!Kit("MRD", 15, all.Where(q => q != 65852), "l15n").Abilities.ContainsKey("mrd.tomahawk"), "Lv15 without 65852 owns 飛斧");
++    Require(!Kit("MRD", 14, all, "l14").Abilities.ContainsKey("mrd.tomahawk"), "Lv14 owns 飛斧");
++    return "gated";
++});
++
++// ---------- band 16-30 ----------
++Check("16-30", "MRD Lv28 single target: 重劈 -> 凶殘裂 -> 暴風斬", () =>
++{
++    var used = Gcds(Drive(Kit("MRD", 28, all, "l28"), 0, 20));
++    Require(used.Take(6).SequenceEqual(new[] { "mrd.heavy_swing", "mrd.maim", "war.storm_path", "mrd.heavy_swing", "mrd.maim", "war.storm_path" }), "Lv28: " + string.Join(",", used));
++    return string.Join(",", used.Take(6));
++});
++Check("16-30", "MRD Lv28 two enemies keep the combo (2 x 110 < 260); three enemies: 超壓斧", () =>
++{
++    var two = Gcds(Drive(Kit("MRD", 28, all, "l28two"), 1, 15));
++    Require(!two.Contains("mrd.overpower") && two.Contains("war.storm_path"), "Lv28 two: " + string.Join(",", two));
++    var three = Drive(Kit("MRD", 28, all, "l28three"), 2, 15);
++    Require(Gcds(three).Count >= 4 && Gcds(three).All(a => a == "mrd.overpower"), "Lv28 three: " + Show(three));
++    return "two " + string.Join(",", two.Take(3)) + " / three " + string.Join(",", Gcds(three).Take(3));
++});
++Check("16-30", "MRD Lv28 three enemies joining after 凶殘裂: 暴風斬 (380) finishes the combo before 超壓斧 (330)", () =>
++{
++    // GCDs at 0, 2.5, 5.0 s: extras join at 4 s, after 凶殘裂 at 2.5 s
++    var used = Gcds(Drive(Kit("MRD", 28, all, "l28join"), 2, 15, addExtraAtSecond: 4));
++    Require(used.Take(4).SequenceEqual(new[] { "mrd.heavy_swing", "mrd.maim", "war.storm_path", "mrd.overpower" }), "Lv28 join: " + string.Join(",", used));
++    return string.Join(",", used.Take(5));
++});
++Check("16-30", "Lv30 MRD/WAR 戰慄 only with quest 65855; WAR Lv30 rotation equals MRD Lv30", () =>
++{
++    Require(Kit("MRD", 30, all, "l30").Abilities.ContainsKey("mrd.thrill_of_battle") && !Kit("MRD", 30, all.Where(q => q != 65855), "l30n").Abilities.ContainsKey("mrd.thrill_of_battle"), "戰慄 gate");
++    var m = Gcds(Drive(Kit("MRD", 30, all, "m30"), 0, 15)); var w = Gcds(Drive(Kit("WAR", 30, all, "w30"), 0, 15));
++    Require(m.SequenceEqual(w), "MRD " + string.Join(",", m) + " / WAR " + string.Join(",", w));
++    return string.Join(",", m.Take(6));
++});
++
++// ---------- band 31-50 ----------
++Check("31-50", "WAR Lv38 原初之魂 only with quest 66586, spent from gauge (never by MRD)", () =>
++{
++    var with = Gcds(Drive(Kit("WAR", 38, all, "w38"), 0, 60));
++    Require(with.Contains("war.inner_beast"), "WAR Lv38 with 66586: " + string.Join(",", with));
++    var without = Gcds(Drive(Kit("WAR", 38, all.Where(q => q != 66586), "w38n"), 0, 60));
++    Require(!without.Contains("war.inner_beast"), "WAR Lv38 without 66586 used 原初之魂");
++    var mrd = Gcds(Drive(Kit("MRD", 45, all, "m45"), 0, 60));
++    Require(mrd.All(a => !a.StartsWith("war.", StringComparison.Ordinal) || a == "war.storm_path"), "MRD Lv45 used a WAR-only action: " + string.Join(",", mrd.Distinct()));
++    return $"with {with.Count(a => a == "war.inner_beast")} 原初之魂 in 60 s";
++});
++Check("31-50", "WAR Lv42 two enemies: 超壓斧 -> 秘銀暴風 with quest 66587; without it the pair keeps the combo", () =>
++{
++    var with = Gcds(Drive(Kit("WAR", 42, all, "w42"), 1, 15));
++    Require(with.Take(4).SequenceEqual(new[] { "mrd.overpower", "war.mythril_tempest", "mrd.overpower", "war.mythril_tempest" }), "WAR Lv42 pair with 66587: " + string.Join(",", with));
++    var without = Gcds(Drive(Kit("WAR", 42, all.Where(q => q != 66587), "w42n"), 1, 15));
++    Require(!without.Contains("mrd.overpower") && without.Take(3).SequenceEqual(new[] { "mrd.heavy_swing", "mrd.maim", "war.storm_path" }), "WAR Lv42 pair without 66587: " + string.Join(",", without));
++    return "with " + string.Join(",", with.Take(4)) + " / without " + string.Join(",", without.Take(3));
++});
++Check("31-50", "WAR Lv46 gauge from the single-target chain, three enemies join: 鋼鐵旋風 with quest 66589, none without", () =>
++{
++    var with = Drive(Kit("WAR", 46, all, "w46"), 2, 40, addExtraAtSecond: 20);
++    Require(with.Any(u => u.Ability == "war.steel_cyclone" && u.Tick >= 20 * CombatWorld.TicksPerSecond), "WAR Lv46 with 66589: " + Show(with.Where(u => u.Tick >= 20 * CombatWorld.TicksPerSecond), 12));
++    var without = Drive(Kit("WAR", 46, all.Where(q => q != 66589), "w46n"), 2, 40, addExtraAtSecond: 20);
++    Require(!without.Any(u => u.Ability == "war.steel_cyclone"), "WAR Lv46 without 66589 used 鋼鐵旋風");
++    Require(generated["WAR"]!.For(46)!.Aoe.All(e => e.Do != "war.steel_cyclone"), "generated Lv45-47 AoE now lists 鋼鐵旋風 (re-check the class spec)");
++    return Show(with.Where(u => u.Tick >= 20 * CombatWorld.TicksPerSecond), 8);
++});
++Check("31-50", "Lv50 暴風碎 keeps 戰場風暴 (MRD and WAR); WAR 戰嚎 only with quest 66590", () =>
++{
++    var mrd = Gcds(Drive(Kit("MRD", 50, all, "m50"), 0, 40));
++    Require(mrd.Contains("mrd.storm_eye") && mrd.Contains("war.storm_path"), "MRD Lv50: " + string.Join(",", mrd));
++    // 戰嚎 may come from the spec oGCD list or from the tank gauge-generator rule (RoleRotation.cs), so every rule counts here.
++    var war = Drive(Kit("WAR", 50, all, "w50"), 0, 40, specOnly: false);
++    Require(Gcds(war).Contains("mrd.storm_eye") && war.Any(u => u.Ability == "war.infuriate"), "WAR Lv50: " + Show(war, 20));
++    var without = Drive(Kit("WAR", 50, all.Where(q => q != 66590), "w50n"), 0, 40, specOnly: false);
++    Require(!without.Any(u => u.Ability == "war.infuriate"), "WAR Lv50 without 66590 used 戰嚎");
++    return "MRD " + string.Join(",", mrd.Take(7)) + " / WAR 戰嚎 by " + string.Join(",", war.Where(u => u.Ability == "war.infuriate").Select(u => u.Rule).Distinct());
++});
++Check("31-50", "WAR Lv50 two enemies keep the 戰場風暴 chain (275 < 286); MRD Lv45 two enemies too", () =>
++{
++    var war = Gcds(Drive(Kit("WAR", 50, all, "w50two"), 1, 15));
++    Require(!war.Contains("mrd.overpower"), "WAR Lv50 two: " + string.Join(",", war));
++    var mrd = Gcds(Drive(Kit("MRD", 45, all, "m45two"), 1, 15));
++    Require(!mrd.Contains("mrd.overpower"), "MRD Lv45 two: " + string.Join(",", mrd));
++    return string.Join(",", war.Take(4));
++});
++
++var failed = results.Count(r => !r.Passed);
++foreach (var r in results) Console.WriteLine($"{(r.Passed ? "PASS" : "FAIL")} [{r.Band}] {r.Name} :: {r.Detail}");
++Console.WriteLine($"rotation-MRD checks: {results.Count - failed}/{results.Count} passed");
++return failed == 0 ? 0 : 1;

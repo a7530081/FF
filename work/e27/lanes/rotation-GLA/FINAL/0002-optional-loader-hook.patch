@@ -1,0 +1,9 @@
+diff --git a/src/Reimagined.Runs/JobData.cs b/src/Reimagined.Runs/JobData.cs
+index 75c7aef..d0cd1df 100644
+--- a/src/Reimagined.Runs/JobData.cs
++++ b/src/Reimagined.Runs/JobData.cs
+@@ -55,3 +55,3 @@ public static class JobData
+             {
+-                kit.Spec = StrategyConditions.ReadSpec(specPath);
++                kit.Spec = GlaSpecOverlay.Apply(StrategyConditions.ReadSpec(specPath), jobsDirectory, abbr);   // E27 lane rotation-GLA: inert unless OF_GLA_SPEC_OVERLAY=1
+                 jobErrors.AddRange(StrategyConditions.ValidateSpec(catalog, job, kit.Spec));

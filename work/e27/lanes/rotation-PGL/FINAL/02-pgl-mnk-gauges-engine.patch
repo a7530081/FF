@@ -1,0 +1,5424 @@
+diff --git a/data/jobs/pugilist-starter.json b/data/jobs/pugilist-starter.json
+index c36b1edaf223c0c46bc4e5116445115203005b88..ff2e2f9da17f1c6725c013a8126337ecc0ea5654 100644
+--- a/data/jobs/pugilist-starter.json
++++ b/data/jobs/pugilist-starter.json
+@@ -24,6 +24,8 @@
+     "pgl.arm_of_destroyer",
+     "pgl.demolish",
+     "pgl.dragon_kick",
++    "pgl.steel_peak",
++    "pgl.steeled_meditation",
+     "melee.second_wind",
+     "melee.leg_sweep"
+    ]
+@@ -51,6 +53,8 @@
+     "pgl.arm_of_destroyer",
+     "pgl.demolish",
+     "pgl.dragon_kick",
++    "pgl.steel_peak",
++    "pgl.steeled_meditation",
+     "mnk.rockbreaker",
+     "mnk.four_point_fury",
+     "melee.second_wind",
+@@ -136,6 +140,9 @@
+     "element": "physical",
+     "weaponskill": true,
+     "potency": 180,
++    "gaugePotencyBonus": {
++     "opoFury": 200
++    },
+     "rangeMeters": 3,
+     "castSeconds": 0.0,
+     "filler": true,
+@@ -173,6 +180,9 @@
+     "element": "physical",
+     "weaponskill": true,
+     "potency": 260,
++    "gaugePotencyBonus": {
++     "raptorFury": 200
++    },
+     "rangeMeters": 3,
+     "castSeconds": 0.0,
+     "filler": true,
+@@ -211,6 +221,9 @@
+     "element": "physical",
+     "weaponskill": true,
+     "potency": 230,
++    "gaugePotencyBonus": {
++     "coeurlFury": 150
++    },
+     "rangeMeters": 3,
+     "castSeconds": 0.0,
+     "filler": true,
+@@ -251,6 +264,9 @@
+     "element": "physical",
+     "weaponskill": true,
+     "potency": 340,
++    "gaugeGain": {
++     "raptorFury": 1
++    },
+     "rangeMeters": 3,
+     "castSeconds": 0.0,
+     "filler": true,
+@@ -325,6 +341,9 @@
+     "element": "physical",
+     "weaponskill": true,
+     "potency": 280,
++    "gaugeGain": {
++     "coeurlFury": 2
++    },
+     "rangeMeters": 3,
+     "castSeconds": 0.0,
+     "filler": true,
+@@ -362,6 +381,12 @@
+     "element": "physical",
+     "weaponskill": true,
+     "potency": 240,
++    "gaugeGainInStatus": {
++     "status": "魔猿身形",
++     "gain": {
++      "opoFury": 1
++     }
++    },
+     "rangeMeters": 3,
+     "castSeconds": 0.0,
+     "filler": true,
+@@ -373,6 +398,62 @@
+     }
+    }
+   },
++  {
++   "id": "pgl.steel_peak",
++   "name": "鐵山靠",
++   "sourceActionIds": [
++    25761
++   ],
++   "sourceUnlockLevel": 15,
++   "iconId": 2530,
++   "minPermanentLevel": 15,
++   "category": "active",
++   "jobIds": [
++    "PGL"
++   ],
++   "familyId": "monk.steel_peak",
++   "tags": [
++    "physical",
++    "melee"
++   ],
++   "gameplay": {
++    "element": "physical",
++    "ogcd": true,
++    "potency": 180,
++    "rangeMeters": 3,
++    "castSeconds": 0.0,
++    "cooldownSeconds": 1.0,
++    "gaugeCost": {
++     "chakra": 5
++    },
++    "requiresCombat": true
++   }
++  },
++  {
++   "id": "pgl.steeled_meditation",
++   "name": "鐵山鬥氣",
++   "sourceActionIds": [
++    36940
++   ],
++   "sourceUnlockLevel": 15,
++   "iconId": 218,
++   "minPermanentLevel": 15,
++   "category": "active",
++   "jobIds": [
++    "PGL"
++   ],
++   "familyId": "monk.steeled_meditation",
++   "tags": [
++    "chakra"
++   ],
++   "gameplay": {
++    "castSeconds": 0.0,
++    "cooldownSeconds": 1.0,
++    "outOfCombatGaugeGain": {
++     "chakra": 5
++    }
++   }
++  },
+   {
+    "id": "mnk.rockbreaker",
+    "name": "地烈勁",
+diff --git a/data/jobs/curated/pgl.kit.json b/data/jobs/curated/pgl.kit.json
+index bceb33aab0a75f021669499c2b22994c38ff98ac..52b0060947a0b520b203181e40bf2e3595005f45 100644
+--- a/data/jobs/curated/pgl.kit.json
++++ b/data/jobs/curated/pgl.kit.json
+@@ -60,10 +60,78 @@
+    "keys": {
+     "healPotency": "healPotency"
+    }
++  },
++  {
++   "abilityId": "pgl.steel_peak",
++   "actionId": 25761,
++   "keys": {
++    "potency": "potency"
++   }
++  }
++ ],
++ "resources": [
++  {
++   "id": "chakra",
++   "name": "鬥氣",
++   "maximum": 5,
++   "unlockLevel": 15,
++   "requiresAbility": "pgl.steeled_meditation",
++   "kind": "gauge",
++   "source": "TC Action 36940 鐵山鬥氣 tooltip「對自身附加鬥氣狀態，最多可以累積5階」(Lv15, UnlockLink 66094); Action 25761 鐵山靠 PrimaryCostType 28 value 5「發動條件：自身處於戰鬥狀態且鬥氣5階」; Status 793 鬥氣. In-combat generation (Lv38 MNK trait 160, on weaponskill critical hits) is not modelled: the engine has no critical hits (OPEN)."
++  },
++  {
++   "id": "raptorFury",
++   "name": "盜龍功力",
++   "maximum": 1,
++   "unlockLevel": 18,
++   "kind": "gauge",
++   "source": "TC Action 61 雙掌打 [18-100]「追加效果：盜龍功力」「盜龍功力效果：正拳的威力提升200」; Action 54 [18-100]「盜龍功力狀態中威力：460」. No Status row of this name in the local TC Status sheet (searched by name), so it is kept as a gauge (INFERRED: 7.x job gauge). Maximum 1, one point spent per 正拳 and no expiry: INFERRED, not in the sheets."
++  },
++  {
++   "id": "coeurlFury",
++   "name": "猛虎功力",
++   "maximum": 2,
++   "unlockLevel": 30,
++   "kind": "gauge",
++   "source": "TC Action 66 破碎拳 [30-100]「追加效果：2階猛虎功力」「猛虎功力效果：崩拳的威力提升150」; Action 56 [30-100]「猛虎功力狀態中威力：380」「猛虎功力狀態中側面攻擊威力：440」. No Status row of this name (INFERRED gauge). One point per 崩拳, no expiry: INFERRED."
++  },
++  {
++   "id": "opoFury",
++   "name": "魔猿功力",
++   "maximum": 1,
++   "unlockLevel": 50,
++   "kind": "gauge",
++   "source": "TC Action 74 雙龍腳 [50-100]「魔猿身形狀態中追加效果：魔猿功力」「魔猿功力效果：連擊的威力提升200」; Action 53 [50-100]「魔猿功力狀態中威力：380」. No Status row of this name (INFERRED gauge). Maximum 1, one point per 連擊, no expiry: INFERRED."
++  }
++ ],
++ "traits": [
++  {
++   "traitId": 364,
++   "name": "疾風迅雷",
++   "level": 1,
++   "effects": [
++    {
++     "tag": "form",
++     "key": "gcdSeconds",
++     "value": 2.375
++    }
++   ],
++   "note": "TC Trait 364「自動攻擊間隔、戰技與魔法的詠唱及冷卻時間縮短5%」: 2.5 s weaponskill recast x 0.95. Applied to the form weaponskills (tag form); the auto-attack part is not applied (AutoAttack.cs fixed interval, OPEN hook)."
++  },
++  {
++   "traitId": 365,
++   "name": "疾風迅雷效果提高",
++   "level": 20,
++   "effects": [
++    {
++     "tag": "form",
++     "key": "gcdSeconds",
++     "value": 2.25
++    }
++   ],
++   "note": "TC Trait 365「自動攻擊間隔、戰技與魔法的詠唱及冷卻時間縮短10%」: 2.5 s weaponskill recast x 0.90. Applied to the form weaponskills (tag form); the auto-attack part is not applied (AutoAttack.cs fixed interval, OPEN hook)."
+   }
+  ],
+- "resources": [],
+- "traits": [],
+  "autoRotation": {
+   "model": "outline-v1",
+   "quality": "outline: generic combo/form/proc/AoE loop built from the TC kit, not reviewed against a guide; marked as outline in docs/auto-rotation-design.md 4.3. Missing mechanics are listed in the 4.2 data-gap list.",
+diff --git a/data/jobs/curated/mnk.kit.json b/data/jobs/curated/mnk.kit.json
+index 4c81d11b4acbf6cc7d0241f4e8fb724ad3ea6511..da1858c9cf6da9b0a0ef8d181414328d2ca6b488 100644
+--- a/data/jobs/curated/mnk.kit.json
++++ b/data/jobs/curated/mnk.kit.json
+@@ -74,10 +74,91 @@
+    "keys": {
+     "potency": "potency"
+    }
++  },
++  {
++   "abilityId": "pgl.steel_peak",
++   "actionId": 25761,
++   "keys": {
++    "potency": "potency"
++   }
++  }
++ ],
++ "resources": [
++  {
++   "id": "chakra",
++   "name": "鬥氣",
++   "maximum": 5,
++   "unlockLevel": 15,
++   "requiresAbility": "pgl.steeled_meditation",
++   "kind": "gauge",
++   "source": "TC Action 36940 鐵山鬥氣 tooltip「對自身附加鬥氣狀態，最多可以累積5階」(Lv15, UnlockLink 66094); Action 25761 鐵山靠 PrimaryCostType 28 value 5「發動條件：自身處於戰鬥狀態且鬥氣5階」; Status 793 鬥氣. In-combat generation (Lv38 MNK trait 160, on weaponskill critical hits) is not modelled: the engine has no critical hits (OPEN)."
++  },
++  {
++   "id": "raptorFury",
++   "name": "盜龍功力",
++   "maximum": 1,
++   "unlockLevel": 18,
++   "kind": "gauge",
++   "source": "TC Action 61 雙掌打 [18-100]「追加效果：盜龍功力」「盜龍功力效果：正拳的威力提升200」; Action 54 [18-100]「盜龍功力狀態中威力：460」. No Status row of this name in the local TC Status sheet (searched by name), so it is kept as a gauge (INFERRED: 7.x job gauge). Maximum 1, one point spent per 正拳 and no expiry: INFERRED, not in the sheets."
++  },
++  {
++   "id": "coeurlFury",
++   "name": "猛虎功力",
++   "maximum": 2,
++   "unlockLevel": 30,
++   "kind": "gauge",
++   "source": "TC Action 66 破碎拳 [30-100]「追加效果：2階猛虎功力」「猛虎功力效果：崩拳的威力提升150」; Action 56 [30-100]「猛虎功力狀態中威力：380」「猛虎功力狀態中側面攻擊威力：440」. No Status row of this name (INFERRED gauge). One point per 崩拳, no expiry: INFERRED."
++  },
++  {
++   "id": "opoFury",
++   "name": "魔猿功力",
++   "maximum": 1,
++   "unlockLevel": 50,
++   "kind": "gauge",
++   "source": "TC Action 74 雙龍腳 [50-100]「魔猿身形狀態中追加效果：魔猿功力」「魔猿功力效果：連擊的威力提升200」; Action 53 [50-100]「魔猿功力狀態中威力：380」. No Status row of this name (INFERRED gauge). Maximum 1, one point per 連擊, no expiry: INFERRED."
++  }
++ ],
++ "traits": [
++  {
++   "traitId": 364,
++   "name": "疾風迅雷",
++   "level": 1,
++   "effects": [
++    {
++     "tag": "form",
++     "key": "gcdSeconds",
++     "value": 2.375
++    }
++   ],
++   "note": "TC Trait 364「自動攻擊間隔、戰技與魔法的詠唱及冷卻時間縮短5%」: 2.5 s weaponskill recast x 0.95. Applied to the form weaponskills (tag form); the auto-attack part is not applied (AutoAttack.cs fixed interval, OPEN hook)."
++  },
++  {
++   "traitId": 365,
++   "name": "疾風迅雷效果提高",
++   "level": 20,
++   "effects": [
++    {
++     "tag": "form",
++     "key": "gcdSeconds",
++     "value": 2.25
++    }
++   ],
++   "note": "TC Trait 365「自動攻擊間隔、戰技與魔法的詠唱及冷卻時間縮短10%」: 2.5 s weaponskill recast x 0.90. Applied to the form weaponskills (tag form); the auto-attack part is not applied (AutoAttack.cs fixed interval, OPEN hook)."
++  },
++  {
++   "traitId": 366,
++   "name": "疾風迅雷效果提高II",
++   "level": 40,
++   "effects": [
++    {
++     "tag": "form",
++     "key": "gcdSeconds",
++     "value": 2.125
++    }
++   ],
++   "note": "TC Trait 366「自動攻擊間隔、戰技與魔法的詠唱及冷卻時間縮短15%」: 2.5 s weaponskill recast x 0.85. Applied to the form weaponskills (tag form); the auto-attack part is not applied (AutoAttack.cs fixed interval, OPEN hook)."
+   }
+  ],
+- "resources": [],
+- "traits": [],
+  "autoRotation": {
+   "model": "outline-v1",
+   "quality": "outline: generic combo/form/proc/AoE loop built from the TC kit, not reviewed against a guide; marked as outline in docs/auto-rotation-design.md 4.3. Missing mechanics are listed in the 4.2 data-gap list.",
+diff --git a/data/jobs/curated/pgl.json b/data/jobs/curated/pgl.json
+index 31b94e1a8fa9cf628a190f26f2bd5f475d3249b4..2a04b83b860fee57a0c745bbfdf46fae10ce62ce 100644
+--- a/data/jobs/curated/pgl.json
++++ b/data/jobs/curated/pgl.json
+@@ -74,14 +74,14 @@
+    "actionId": 25761,
+    "name": "鐵山靠",
+    "disposition": "keep",
+-   "reason": "Kept for the job kit; not implemented in the engine yet so it is not in the draft pool.",
++   "reason": "Implemented as pgl.steel_peak (oGCD, potency 180, costs 5 鬥氣, in combat only); owned after quest 66094 via Action.UnlockLink.",
+    "evidence": "TC Action.ClassJobLevel 15; generated actionSetting-followUp/classJobCategory-flag"
+   },
+   {
+    "actionId": 36940,
+    "name": "鐵山鬥氣",
+    "disposition": "keep",
+-   "reason": "Kept for the job kit; not implemented in the engine yet so it is not in the draft pool.",
++   "reason": "Implemented as pgl.steeled_meditation: out of combat fills 鬥氣 to 5 (tooltip); the in-combat gain per use is not stated (OPEN), so in combat it stays closed.",
+    "evidence": "TC Action.ClassJobLevel 15; generated classJobCategory-flag"
+   },
+   {
+@@ -161,6 +161,18 @@
+     "minPermanentLevel": 6,
+     "recommendedBuilds": []
+    },
++   {
++    "actionId": 25761,
++    "reason": "鐵山靠 25761 is implemented by pgl.steel_peak.",
++    "minPermanentLevel": 15,
++    "recommendedBuilds": []
++   },
++   {
++    "actionId": 36940,
++    "reason": "鐵山鬥氣 36940 is implemented by pgl.steeled_meditation.",
++    "minPermanentLevel": 15,
++    "recommendedBuilds": []
++   },
+    {
+     "actionId": 61,
+     "reason": "雙掌打 61 is implemented by pgl.twin_snakes.",
+diff --git a/data/jobs/curated/mnk.json b/data/jobs/curated/mnk.json
+index 9e3ea85657377ea54bd9cf9803325703dd18f985..2d437ef5d32068adb4424771fe33621858e72b22 100644
+--- a/data/jobs/curated/mnk.json
++++ b/data/jobs/curated/mnk.json
+@@ -74,14 +74,14 @@
+    "actionId": 25761,
+    "name": "鐵山靠",
+    "disposition": "keep",
+-   "reason": "Kept for the job kit; not implemented in the engine yet so it is not in the draft pool.",
++   "reason": "Implemented as pgl.steel_peak (oGCD, potency 180, costs 5 鬥氣, in combat only); owned after quest 66094 via Action.UnlockLink.",
+    "evidence": "TC Action.ClassJobLevel 15; generated actionSetting-followUp/classJobCategory-flag/replaceAction-target"
+   },
+   {
+    "actionId": 36940,
+    "name": "鐵山鬥氣",
+    "disposition": "keep",
+-   "reason": "Kept for the job kit; not implemented in the engine yet so it is not in the draft pool.",
++   "reason": "Implemented as pgl.steeled_meditation: out of combat fills 鬥氣 to 5 (tooltip); the in-combat gain per use is not stated (OPEN), so in combat it stays closed.",
+    "evidence": "TC Action.ClassJobLevel 15; generated classJobCategory-flag"
+   },
+   {
+@@ -378,6 +378,18 @@
+     "minPermanentLevel": 6,
+     "recommendedBuilds": []
+    },
++   {
++    "actionId": 25761,
++    "reason": "鐵山靠 25761 is implemented by pgl.steel_peak.",
++    "minPermanentLevel": 15,
++    "recommendedBuilds": []
++   },
++   {
++    "actionId": 36940,
++    "reason": "鐵山鬥氣 36940 is implemented by pgl.steeled_meditation.",
++    "minPermanentLevel": 15,
++    "recommendedBuilds": []
++   },
+    {
+     "actionId": 61,
+     "reason": "雙掌打 61 is implemented by pgl.twin_snakes.",
+diff --git a/data/jobs/spec-rotations/pgl.json b/data/jobs/spec-rotations/pgl.json
+index 2449fdaff7a684e01ae7fe3612889c0fe87ef0b7..752ce0549ab42ca35bf4d07a69e2d97acb6da23f 100644
+--- a/data/jobs/spec-rotations/pgl.json
++++ b/data/jobs/spec-rotations/pgl.json
+@@ -477,7 +477,17 @@
+     }
+    ],
+    "solo": null,
+-   "ogcd": [],
++   "ogcd": [
++    {
++     "do": "pgl.steel_peak",
++     "when": [
++      "gauge:chakra>=5"
++     ],
++     "basis": "derived",
++     "action": 25761,
++     "questLock": 66094
++    }
++   ],
+    "soloOgcd": [],
+    "aoe": [
+     {
+@@ -545,7 +555,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -568,7 +579,17 @@
+     }
+    ],
+    "solo": null,
+-   "ogcd": [],
++   "ogcd": [
++    {
++     "do": "pgl.steel_peak",
++     "when": [
++      "gauge:chakra>=5"
++     ],
++     "basis": "derived",
++     "action": 25761,
++     "questLock": 66094
++    }
++   ],
+    "soloOgcd": [],
+    "aoe": [
+     {
+@@ -583,7 +604,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -644,7 +666,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -693,7 +716,17 @@
+      "action": 56
+     }
+    ],
+-   "ogcd": [],
++   "ogcd": [
++    {
++     "do": "pgl.steel_peak",
++     "when": [
++      "gauge:chakra>=5"
++     ],
++     "basis": "derived",
++     "action": 25761,
++     "questLock": 66094
++    }
++   ],
+    "soloOgcd": null,
+    "aoe": [
+     {
+@@ -708,7 +741,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -769,7 +803,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -792,7 +827,17 @@
+     }
+    ],
+    "solo": null,
+-   "ogcd": [],
++   "ogcd": [
++    {
++     "do": "pgl.steel_peak",
++     "when": [
++      "gauge:chakra>=5"
++     ],
++     "basis": "derived",
++     "action": 25761,
++     "questLock": 66094
++    }
++   ],
+    "soloOgcd": [],
+    "aoe": [
+     {
+@@ -807,7 +852,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -868,7 +914,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -891,7 +938,17 @@
+     }
+    ],
+    "solo": null,
+-   "ogcd": [],
++   "ogcd": [
++    {
++     "do": "pgl.steel_peak",
++     "when": [
++      "gauge:chakra>=5"
++     ],
++     "basis": "derived",
++     "action": 25761,
++     "questLock": 66094
++    }
++   ],
+    "soloOgcd": null,
+    "aoe": [
+     {
+@@ -914,7 +971,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -975,7 +1033,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -991,7 +1050,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -1018,7 +1078,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": null,
+      "action": 61
+@@ -1040,7 +1101,17 @@
+      "action": 56
+     }
+    ],
+-   "ogcd": [],
++   "ogcd": [
++    {
++     "do": "pgl.steel_peak",
++     "when": [
++      "gauge:chakra>=5"
++     ],
++     "basis": "derived",
++     "action": 25761,
++     "questLock": 66094
++    }
++   ],
+    "soloOgcd": null,
+    "aoe": [
+     {
+@@ -1065,7 +1136,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -1081,7 +1153,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -1134,7 +1207,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -1150,7 +1224,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -1165,7 +1240,17 @@
+     }
+    ],
+    "solo": null,
+-   "ogcd": [],
++   "ogcd": [
++    {
++     "do": "pgl.steel_peak",
++     "when": [
++      "gauge:chakra>=5"
++     ],
++     "basis": "derived",
++     "action": 25761,
++     "questLock": 66094
++    }
++   ],
+    "soloOgcd": [],
+    "aoe": [
+     {
+@@ -1190,7 +1275,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -1206,7 +1292,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -1259,7 +1346,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -1275,7 +1363,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -1290,7 +1379,17 @@
+     }
+    ],
+    "solo": null,
+-   "ogcd": [],
++   "ogcd": [
++    {
++     "do": "pgl.steel_peak",
++     "when": [
++      "gauge:chakra>=5"
++     ],
++     "basis": "derived",
++     "action": 25761,
++     "questLock": 66094
++    }
++   ],
+    "soloOgcd": [],
+    "aoe": [
+     {
+@@ -1315,7 +1414,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -1331,7 +1431,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -1384,7 +1485,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -1400,7 +1502,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -1415,7 +1518,17 @@
+     }
+    ],
+    "solo": null,
+-   "ogcd": [],
++   "ogcd": [
++    {
++     "do": "pgl.steel_peak",
++     "when": [
++      "gauge:chakra>=5"
++     ],
++     "basis": "derived",
++     "action": 25761,
++     "questLock": 66094
++    }
++   ],
+    "soloOgcd": [],
+    "aoe": [
+     {
+@@ -1440,7 +1553,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -1456,7 +1570,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -1509,7 +1624,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -1525,7 +1641,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -1540,7 +1657,17 @@
+     }
+    ],
+    "solo": null,
+-   "ogcd": [],
++   "ogcd": [
++    {
++     "do": "pgl.steel_peak",
++     "when": [
++      "gauge:chakra>=5"
++     ],
++     "basis": "derived",
++     "action": 25761,
++     "questLock": 66094
++    }
++   ],
+    "soloOgcd": null,
+    "aoe": [
+     {
+@@ -1565,7 +1692,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -1581,7 +1709,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -1634,7 +1763,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -1650,7 +1780,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -1665,7 +1796,17 @@
+     }
+    ],
+    "solo": null,
+-   "ogcd": [],
++   "ogcd": [
++    {
++     "do": "pgl.steel_peak",
++     "when": [
++      "gauge:chakra>=5"
++     ],
++     "basis": "derived",
++     "action": 25761,
++     "questLock": 66094
++    }
++   ],
+    "soloOgcd": null,
+    "aoe": [
+     {
+@@ -1690,7 +1831,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -1706,7 +1848,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -1759,7 +1902,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -1775,7 +1919,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -1790,7 +1935,17 @@
+     }
+    ],
+    "solo": null,
+-   "ogcd": [],
++   "ogcd": [
++    {
++     "do": "pgl.steel_peak",
++     "when": [
++      "gauge:chakra>=5"
++     ],
++     "basis": "derived",
++     "action": 25761,
++     "questLock": 66094
++    }
++   ],
+    "soloOgcd": null,
+    "aoe": [
+     {
+@@ -1815,7 +1970,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -1831,7 +1987,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -1872,6 +2029,16 @@
+    "fidelityGaps": [],
+    "aoeMinTargets": 3,
+    "st": [
++    {
++     "do": "pgl.bootshine",
++     "when": [
++      "status.self:盜龍身形 absent",
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury>=1"
++     ],
++     "basis": "derived",
++     "action": 53
++    },
+     {
+      "do": "pgl.dragon_kick",
+      "when": [
+@@ -1881,6 +2048,24 @@
+      "basis": "derived",
+      "action": 74
+     },
++    {
++     "do": "pgl.true_strike",
++     "when": [
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury>=1"
++     ],
++     "basis": "derived",
++     "action": 54
++    },
++    {
++     "do": "pgl.snap_punch",
++     "when": [
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury>=1"
++     ],
++     "basis": "derived",
++     "action": 56
++    },
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+@@ -1899,6 +2084,16 @@
+     }
+    ],
+    "solo": [
++    {
++     "do": "pgl.bootshine",
++     "when": [
++      "status.self:盜龍身形 absent",
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury>=1"
++     ],
++     "basis": null,
++     "action": 53
++    },
+     {
+      "do": "pgl.dragon_kick",
+      "when": [
+@@ -1908,6 +2103,15 @@
+      "basis": null,
+      "action": 74
+     },
++    {
++     "do": "pgl.true_strike",
++     "when": [
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury>=1"
++     ],
++     "basis": null,
++     "action": 54
++    },
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+@@ -1916,6 +2120,15 @@
+      "basis": null,
+      "action": 61
+     },
++    {
++     "do": "pgl.snap_punch",
++     "when": [
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury>=1"
++     ],
++     "basis": null,
++     "action": 56
++    },
+     {
+      "do": "pgl.demolish",
+      "when": [
+@@ -1925,7 +2138,17 @@
+      "action": 66
+     }
+    ],
+-   "ogcd": [],
++   "ogcd": [
++    {
++     "do": "pgl.steel_peak",
++     "when": [
++      "gauge:chakra>=5"
++     ],
++     "basis": "derived",
++     "action": 25761,
++     "questLock": 66094
++    }
++   ],
+    "soloOgcd": null,
+    "aoe": [
+     {
+@@ -1936,6 +2159,16 @@
+      "basis": "derived",
+      "action": 62
+     },
++    {
++     "do": "pgl.bootshine",
++     "when": [
++      "status.self:盜龍身形 absent",
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury>=1"
++     ],
++     "basis": "derived",
++     "action": 53
++    },
+     {
+      "do": "pgl.dragon_kick",
+      "when": [
+@@ -1945,6 +2178,24 @@
+      "basis": "derived",
+      "action": 74
+     },
++    {
++     "do": "pgl.true_strike",
++     "when": [
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury>=1"
++     ],
++     "basis": "derived",
++     "action": 54
++    },
++    {
++     "do": "pgl.snap_punch",
++     "when": [
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury>=1"
++     ],
++     "basis": "derived",
++     "action": 56
++    },
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+@@ -1989,6 +2240,16 @@
+    "fidelityGaps": [],
+    "aoeMinTargets": 3,
+    "st": [
++    {
++     "do": "pgl.bootshine",
++     "when": [
++      "status.self:盜龍身形 absent",
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury>=1"
++     ],
++     "basis": "derived",
++     "action": 53
++    },
+     {
+      "do": "pgl.dragon_kick",
+      "when": [
+@@ -1998,6 +2259,24 @@
+      "basis": "derived",
+      "action": 74
+     },
++    {
++     "do": "pgl.true_strike",
++     "when": [
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury>=1"
++     ],
++     "basis": "derived",
++     "action": 54
++    },
++    {
++     "do": "pgl.snap_punch",
++     "when": [
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury>=1"
++     ],
++     "basis": "derived",
++     "action": 56
++    },
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+@@ -2016,7 +2295,17 @@
+     }
+    ],
+    "solo": null,
+-   "ogcd": [],
++   "ogcd": [
++    {
++     "do": "pgl.steel_peak",
++     "when": [
++      "gauge:chakra>=5"
++     ],
++     "basis": "derived",
++     "action": 25761,
++     "questLock": 66094
++    }
++   ],
+    "soloOgcd": null,
+    "aoe": [
+     {
+@@ -2027,6 +2316,16 @@
+      "basis": "derived",
+      "action": 62
+     },
++    {
++     "do": "pgl.bootshine",
++     "when": [
++      "status.self:盜龍身形 absent",
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury>=1"
++     ],
++     "basis": "derived",
++     "action": 53
++    },
+     {
+      "do": "pgl.dragon_kick",
+      "when": [
+@@ -2036,6 +2335,24 @@
+      "basis": "derived",
+      "action": 74
+     },
++    {
++     "do": "pgl.true_strike",
++     "when": [
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury>=1"
++     ],
++     "basis": "derived",
++     "action": 54
++    },
++    {
++     "do": "pgl.snap_punch",
++     "when": [
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury>=1"
++     ],
++     "basis": "derived",
++     "action": 56
++    },
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+@@ -2080,6 +2397,16 @@
+    "fidelityGaps": [],
+    "aoeMinTargets": 3,
+    "st": [
++    {
++     "do": "pgl.bootshine",
++     "when": [
++      "status.self:盜龍身形 absent",
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury>=1"
++     ],
++     "basis": "derived",
++     "action": 53
++    },
+     {
+      "do": "pgl.dragon_kick",
+      "when": [
+@@ -2089,6 +2416,24 @@
+      "basis": "derived",
+      "action": 74
+     },
++    {
++     "do": "pgl.true_strike",
++     "when": [
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury>=1"
++     ],
++     "basis": "derived",
++     "action": 54
++    },
++    {
++     "do": "pgl.snap_punch",
++     "when": [
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury>=1"
++     ],
++     "basis": "derived",
++     "action": 56
++    },
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+@@ -2118,6 +2463,16 @@
+      "basis": "derived",
+      "action": 62
+     },
++    {
++     "do": "pgl.bootshine",
++     "when": [
++      "status.self:盜龍身形 absent",
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury>=1"
++     ],
++     "basis": "derived",
++     "action": 53
++    },
+     {
+      "do": "pgl.dragon_kick",
+      "when": [
+@@ -2127,6 +2482,24 @@
+      "basis": "derived",
+      "action": 74
+     },
++    {
++     "do": "pgl.true_strike",
++     "when": [
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury>=1"
++     ],
++     "basis": "derived",
++     "action": 54
++    },
++    {
++     "do": "pgl.snap_punch",
++     "when": [
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury>=1"
++     ],
++     "basis": "derived",
++     "action": 56
++    },
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+@@ -2175,7 +2548,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -2192,7 +2566,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -2208,7 +2583,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -2238,7 +2614,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -2255,7 +2632,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -2271,7 +2649,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -2316,7 +2695,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -2333,7 +2713,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -2349,7 +2730,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -2379,7 +2761,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -2396,7 +2779,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -2412,7 +2796,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -2457,7 +2842,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -2474,7 +2860,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -2490,7 +2877,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -2520,7 +2908,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -2537,7 +2926,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -2553,7 +2943,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -2598,7 +2989,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -2615,7 +3007,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -2631,7 +3024,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -2661,7 +3055,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -2678,7 +3073,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -2694,7 +3090,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -2739,7 +3136,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -2756,7 +3154,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -2772,7 +3171,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -2802,7 +3202,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -2819,7 +3220,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -2835,7 +3237,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -2880,7 +3283,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -2897,7 +3301,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -2913,7 +3318,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -2943,7 +3349,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -2960,7 +3367,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -2976,7 +3384,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -3021,7 +3430,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -3038,7 +3448,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -3054,7 +3465,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -3084,7 +3496,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -3101,7 +3514,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -3117,7 +3531,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -3162,7 +3577,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -3179,7 +3595,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -3195,7 +3612,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -3225,7 +3643,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -3242,7 +3661,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -3258,7 +3678,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -3303,7 +3724,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -3320,7 +3742,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -3336,7 +3759,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -3358,7 +3782,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -3375,7 +3800,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -3391,7 +3817,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -3436,7 +3863,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -3453,7 +3881,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -3469,7 +3898,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -3491,7 +3921,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -3508,7 +3939,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -3524,7 +3956,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -3569,7 +4002,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -3586,7 +4020,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -3602,7 +4037,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -3624,7 +4060,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -3641,7 +4078,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -3657,7 +4095,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -3702,7 +4141,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -3719,7 +4159,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -3735,7 +4176,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -3757,7 +4199,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -3774,7 +4217,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -3790,7 +4234,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -3835,7 +4280,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -3852,7 +4298,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -3868,7 +4315,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -3890,7 +4338,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -3907,7 +4356,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -3923,7 +4373,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -3968,7 +4419,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -3976,7 +4428,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -3984,7 +4437,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -3998,7 +4452,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -4006,7 +4461,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -4014,7 +4470,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -4051,7 +4508,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -4059,7 +4517,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -4067,7 +4526,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -4081,7 +4541,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -4089,7 +4550,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -4097,7 +4559,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -4134,7 +4597,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -4142,7 +4606,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -4150,7 +4615,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -4164,7 +4630,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -4172,7 +4639,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -4209,7 +4677,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -4217,7 +4686,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -4225,7 +4695,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -4239,7 +4710,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -4247,7 +4719,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -4284,7 +4757,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -4292,7 +4766,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -4300,7 +4775,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -4314,7 +4790,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -4322,7 +4799,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+diff --git a/data/jobs/spec-rotations/mnk.json b/data/jobs/spec-rotations/mnk.json
+index 5bc9246b2cb04cc45bf4706f136eb0637e0fba42..3bdeea40b1a0d96610767f4fb073b2d950e3592e 100644
+--- a/data/jobs/spec-rotations/mnk.json
++++ b/data/jobs/spec-rotations/mnk.json
+@@ -477,7 +477,17 @@
+     }
+    ],
+    "solo": null,
+-   "ogcd": [],
++   "ogcd": [
++    {
++     "do": "pgl.steel_peak",
++     "when": [
++      "gauge:chakra>=5"
++     ],
++     "basis": "derived",
++     "action": 25761,
++     "questLock": 66094
++    }
++   ],
+    "soloOgcd": [],
+    "aoe": [
+     {
+@@ -545,7 +555,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -568,7 +579,17 @@
+     }
+    ],
+    "solo": null,
+-   "ogcd": [],
++   "ogcd": [
++    {
++     "do": "pgl.steel_peak",
++     "when": [
++      "gauge:chakra>=5"
++     ],
++     "basis": "derived",
++     "action": 25761,
++     "questLock": 66094
++    }
++   ],
+    "soloOgcd": [],
+    "aoe": [
+     {
+@@ -583,7 +604,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -644,7 +666,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -693,7 +716,17 @@
+      "action": 56
+     }
+    ],
+-   "ogcd": [],
++   "ogcd": [
++    {
++     "do": "pgl.steel_peak",
++     "when": [
++      "gauge:chakra>=5"
++     ],
++     "basis": "derived",
++     "action": 25761,
++     "questLock": 66094
++    }
++   ],
+    "soloOgcd": null,
+    "aoe": [
+     {
+@@ -708,7 +741,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -769,7 +803,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -792,7 +827,17 @@
+     }
+    ],
+    "solo": null,
+-   "ogcd": [],
++   "ogcd": [
++    {
++     "do": "pgl.steel_peak",
++     "when": [
++      "gauge:chakra>=5"
++     ],
++     "basis": "derived",
++     "action": 25761,
++     "questLock": 66094
++    }
++   ],
+    "soloOgcd": [],
+    "aoe": [
+     {
+@@ -807,7 +852,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -868,7 +914,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -891,7 +938,17 @@
+     }
+    ],
+    "solo": null,
+-   "ogcd": [],
++   "ogcd": [
++    {
++     "do": "pgl.steel_peak",
++     "when": [
++      "gauge:chakra>=5"
++     ],
++     "basis": "derived",
++     "action": 25761,
++     "questLock": 66094
++    }
++   ],
+    "soloOgcd": null,
+    "aoe": [
+     {
+@@ -914,7 +971,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -975,7 +1033,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -991,7 +1050,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -1018,7 +1078,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": null,
+      "action": 61
+@@ -1040,7 +1101,17 @@
+      "action": 56
+     }
+    ],
+-   "ogcd": [],
++   "ogcd": [
++    {
++     "do": "pgl.steel_peak",
++     "when": [
++      "gauge:chakra>=5"
++     ],
++     "basis": "derived",
++     "action": 25761,
++     "questLock": 66094
++    }
++   ],
+    "soloOgcd": null,
+    "aoe": [
+     {
+@@ -1075,7 +1146,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -1091,7 +1163,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -1144,7 +1217,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -1160,7 +1234,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -1175,7 +1250,17 @@
+     }
+    ],
+    "solo": null,
+-   "ogcd": [],
++   "ogcd": [
++    {
++     "do": "pgl.steel_peak",
++     "when": [
++      "gauge:chakra>=5"
++     ],
++     "basis": "derived",
++     "action": 25761,
++     "questLock": 66094
++    }
++   ],
+    "soloOgcd": [],
+    "aoe": [
+     {
+@@ -1210,7 +1295,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -1226,7 +1312,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -1279,7 +1366,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -1295,7 +1383,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -1310,7 +1399,17 @@
+     }
+    ],
+    "solo": null,
+-   "ogcd": [],
++   "ogcd": [
++    {
++     "do": "pgl.steel_peak",
++     "when": [
++      "gauge:chakra>=5"
++     ],
++     "basis": "derived",
++     "action": 25761,
++     "questLock": 66094
++    }
++   ],
+    "soloOgcd": [],
+    "aoe": [
+     {
+@@ -1345,7 +1444,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -1361,7 +1461,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -1414,7 +1515,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -1430,7 +1532,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -1445,7 +1548,17 @@
+     }
+    ],
+    "solo": null,
+-   "ogcd": [],
++   "ogcd": [
++    {
++     "do": "pgl.steel_peak",
++     "when": [
++      "gauge:chakra>=5"
++     ],
++     "basis": "derived",
++     "action": 25761,
++     "questLock": 66094
++    }
++   ],
+    "soloOgcd": [],
+    "aoe": [
+     {
+@@ -1480,7 +1593,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -1496,7 +1610,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -1549,7 +1664,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -1565,7 +1681,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -1580,7 +1697,17 @@
+     }
+    ],
+    "solo": null,
+-   "ogcd": [],
++   "ogcd": [
++    {
++     "do": "pgl.steel_peak",
++     "when": [
++      "gauge:chakra>=5"
++     ],
++     "basis": "derived",
++     "action": 25761,
++     "questLock": 66094
++    }
++   ],
+    "soloOgcd": null,
+    "aoe": [
+     {
+@@ -1615,7 +1742,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -1631,7 +1759,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -1684,7 +1813,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -1700,7 +1830,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -1715,7 +1846,17 @@
+     }
+    ],
+    "solo": null,
+-   "ogcd": [],
++   "ogcd": [
++    {
++     "do": "pgl.steel_peak",
++     "when": [
++      "gauge:chakra>=5"
++     ],
++     "basis": "derived",
++     "action": 25761,
++     "questLock": 66094
++    }
++   ],
+    "soloOgcd": null,
+    "aoe": [
+     {
+@@ -1750,7 +1891,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -1766,7 +1908,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -1819,7 +1962,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -1835,7 +1979,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -1850,7 +1995,17 @@
+     }
+    ],
+    "solo": null,
+-   "ogcd": [],
++   "ogcd": [
++    {
++     "do": "pgl.steel_peak",
++     "when": [
++      "gauge:chakra>=5"
++     ],
++     "basis": "derived",
++     "action": 25761,
++     "questLock": 66094
++    }
++   ],
+    "soloOgcd": null,
+    "aoe": [
+     {
+@@ -1895,7 +2050,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -1911,7 +2067,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -1952,6 +2109,16 @@
+    "fidelityGaps": [],
+    "aoeMinTargets": 3,
+    "st": [
++    {
++     "do": "pgl.bootshine",
++     "when": [
++      "status.self:盜龍身形 absent",
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury>=1"
++     ],
++     "basis": "derived",
++     "action": 53
++    },
+     {
+      "do": "pgl.dragon_kick",
+      "when": [
+@@ -1961,6 +2128,24 @@
+      "basis": "derived",
+      "action": 74
+     },
++    {
++     "do": "pgl.true_strike",
++     "when": [
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury>=1"
++     ],
++     "basis": "derived",
++     "action": 54
++    },
++    {
++     "do": "pgl.snap_punch",
++     "when": [
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury>=1"
++     ],
++     "basis": "derived",
++     "action": 56
++    },
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+@@ -1979,6 +2164,16 @@
+     }
+    ],
+    "solo": [
++    {
++     "do": "pgl.bootshine",
++     "when": [
++      "status.self:盜龍身形 absent",
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury>=1"
++     ],
++     "basis": null,
++     "action": 53
++    },
+     {
+      "do": "pgl.dragon_kick",
+      "when": [
+@@ -1988,6 +2183,15 @@
+      "basis": null,
+      "action": 74
+     },
++    {
++     "do": "pgl.true_strike",
++     "when": [
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury>=1"
++     ],
++     "basis": null,
++     "action": 54
++    },
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+@@ -1996,6 +2200,15 @@
+      "basis": null,
+      "action": 61
+     },
++    {
++     "do": "pgl.snap_punch",
++     "when": [
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury>=1"
++     ],
++     "basis": null,
++     "action": 56
++    },
+     {
+      "do": "pgl.demolish",
+      "when": [
+@@ -2005,7 +2218,17 @@
+      "action": 66
+     }
+    ],
+-   "ogcd": [],
++   "ogcd": [
++    {
++     "do": "pgl.steel_peak",
++     "when": [
++      "gauge:chakra>=5"
++     ],
++     "basis": "derived",
++     "action": 25761,
++     "questLock": 66094
++    }
++   ],
+    "soloOgcd": null,
+    "aoe": [
+     {
+@@ -2036,6 +2259,16 @@
+      "basis": "derived",
+      "action": 62
+     },
++    {
++     "do": "pgl.bootshine",
++     "when": [
++      "status.self:盜龍身形 absent",
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury>=1"
++     ],
++     "basis": "derived",
++     "action": 53
++    },
+     {
+      "do": "pgl.dragon_kick",
+      "when": [
+@@ -2045,6 +2278,24 @@
+      "basis": "derived",
+      "action": 74
+     },
++    {
++     "do": "pgl.true_strike",
++     "when": [
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury>=1"
++     ],
++     "basis": "derived",
++     "action": 54
++    },
++    {
++     "do": "pgl.snap_punch",
++     "when": [
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury>=1"
++     ],
++     "basis": "derived",
++     "action": 56
++    },
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+@@ -2089,6 +2340,16 @@
+    "fidelityGaps": [],
+    "aoeMinTargets": 3,
+    "st": [
++    {
++     "do": "pgl.bootshine",
++     "when": [
++      "status.self:盜龍身形 absent",
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury>=1"
++     ],
++     "basis": "derived",
++     "action": 53
++    },
+     {
+      "do": "pgl.dragon_kick",
+      "when": [
+@@ -2098,6 +2359,24 @@
+      "basis": "derived",
+      "action": 74
+     },
++    {
++     "do": "pgl.true_strike",
++     "when": [
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury>=1"
++     ],
++     "basis": "derived",
++     "action": 54
++    },
++    {
++     "do": "pgl.snap_punch",
++     "when": [
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury>=1"
++     ],
++     "basis": "derived",
++     "action": 56
++    },
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+@@ -2116,7 +2395,17 @@
+     }
+    ],
+    "solo": null,
+-   "ogcd": [],
++   "ogcd": [
++    {
++     "do": "pgl.steel_peak",
++     "when": [
++      "gauge:chakra>=5"
++     ],
++     "basis": "derived",
++     "action": 25761,
++     "questLock": 66094
++    }
++   ],
+    "soloOgcd": null,
+    "aoe": [
+     {
+@@ -2147,6 +2436,16 @@
+      "basis": "derived",
+      "action": 62
+     },
++    {
++     "do": "pgl.bootshine",
++     "when": [
++      "status.self:盜龍身形 absent",
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury>=1"
++     ],
++     "basis": "derived",
++     "action": 53
++    },
+     {
+      "do": "pgl.dragon_kick",
+      "when": [
+@@ -2156,6 +2455,24 @@
+      "basis": "derived",
+      "action": 74
+     },
++    {
++     "do": "pgl.true_strike",
++     "when": [
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury>=1"
++     ],
++     "basis": "derived",
++     "action": 54
++    },
++    {
++     "do": "pgl.snap_punch",
++     "when": [
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury>=1"
++     ],
++     "basis": "derived",
++     "action": 56
++    },
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+@@ -2200,6 +2517,16 @@
+    "fidelityGaps": [],
+    "aoeMinTargets": 3,
+    "st": [
++    {
++     "do": "pgl.bootshine",
++     "when": [
++      "status.self:盜龍身形 absent",
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury>=1"
++     ],
++     "basis": "derived",
++     "action": 53
++    },
+     {
+      "do": "pgl.dragon_kick",
+      "when": [
+@@ -2209,6 +2536,24 @@
+      "basis": "derived",
+      "action": 74
+     },
++    {
++     "do": "pgl.true_strike",
++     "when": [
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury>=1"
++     ],
++     "basis": "derived",
++     "action": 54
++    },
++    {
++     "do": "pgl.snap_punch",
++     "when": [
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury>=1"
++     ],
++     "basis": "derived",
++     "action": 56
++    },
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+@@ -2258,6 +2603,16 @@
+      "basis": "derived",
+      "action": 62
+     },
++    {
++     "do": "pgl.bootshine",
++     "when": [
++      "status.self:盜龍身形 absent",
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury>=1"
++     ],
++     "basis": "derived",
++     "action": 53
++    },
+     {
+      "do": "pgl.dragon_kick",
+      "when": [
+@@ -2267,6 +2622,24 @@
+      "basis": "derived",
+      "action": 74
+     },
++    {
++     "do": "pgl.true_strike",
++     "when": [
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury>=1"
++     ],
++     "basis": "derived",
++     "action": 54
++    },
++    {
++     "do": "pgl.snap_punch",
++     "when": [
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury>=1"
++     ],
++     "basis": "derived",
++     "action": 56
++    },
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+@@ -2315,7 +2688,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -2332,7 +2706,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -2348,7 +2723,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -2398,7 +2774,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -2415,7 +2792,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -2431,7 +2809,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -2476,7 +2855,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -2493,7 +2873,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -2509,7 +2890,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -2559,7 +2941,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -2576,7 +2959,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -2592,7 +2976,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -2637,7 +3022,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -2654,7 +3040,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -2670,7 +3057,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -2720,7 +3108,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -2737,7 +3126,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -2753,7 +3143,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -2798,7 +3189,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -2815,7 +3207,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -2831,7 +3224,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -2881,7 +3275,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -2898,7 +3293,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -2914,7 +3310,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -2959,7 +3356,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -2976,7 +3374,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -2992,7 +3391,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -3042,7 +3442,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -3059,7 +3460,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -3075,7 +3477,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -3120,7 +3523,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -3137,7 +3541,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -3153,7 +3558,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -3203,7 +3609,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -3220,7 +3627,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -3236,7 +3644,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -3281,7 +3690,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -3298,7 +3708,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -3314,7 +3725,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -3364,7 +3776,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -3381,7 +3794,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -3397,7 +3811,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -3442,7 +3857,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -3459,7 +3875,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -3475,7 +3892,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -3525,7 +3943,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -3542,7 +3961,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -3558,7 +3978,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -3603,7 +4024,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -3620,7 +4042,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -3636,7 +4059,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -3658,7 +4082,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -3675,7 +4100,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -3691,7 +4117,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -3736,7 +4163,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -3753,7 +4181,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -3769,7 +4198,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -3791,7 +4221,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -3808,7 +4239,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -3824,7 +4256,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -3869,7 +4302,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -3886,7 +4320,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -3902,7 +4337,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -3924,7 +4360,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -3941,7 +4378,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -3957,7 +4395,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -4002,7 +4441,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -4019,7 +4459,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -4035,7 +4476,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -4057,7 +4499,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -4074,7 +4517,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -4090,7 +4534,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -4135,7 +4580,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -4152,7 +4598,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -4168,7 +4615,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -4210,7 +4658,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -4227,7 +4676,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -4243,7 +4693,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -4288,7 +4739,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -4296,7 +4748,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -4304,7 +4757,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -4338,7 +4792,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -4346,7 +4801,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -4354,7 +4810,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -4391,7 +4848,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -4399,7 +4857,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -4407,7 +4866,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -4441,7 +4901,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -4449,7 +4910,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -4457,7 +4919,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -4494,7 +4957,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -4502,7 +4966,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -4510,7 +4975,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -4554,7 +5020,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -4562,7 +5029,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -4599,7 +5067,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -4607,7 +5076,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -4615,7 +5085,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -4659,7 +5130,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -4667,7 +5139,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -4704,7 +5177,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -4712,7 +5186,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+@@ -4720,7 +5195,8 @@
+     {
+      "do": "pgl.demolish",
+      "when": [
+-      "status.self:猛虎身形 present"
++      "status.self:猛虎身形 present",
++      "gauge:coeurlFury==0"
+      ],
+      "basis": "derived",
+      "action": 66
+@@ -4754,7 +5230,8 @@
+      "do": "pgl.dragon_kick",
+      "when": [
+       "status.self:盜龍身形 absent",
+-      "status.self:猛虎身形 absent"
++      "status.self:猛虎身形 absent",
++      "gauge:opoFury==0"
+      ],
+      "basis": "derived",
+      "action": 74
+@@ -4762,7 +5239,8 @@
+     {
+      "do": "pgl.twin_snakes",
+      "when": [
+-      "status.self:盜龍身形 present"
++      "status.self:盜龍身形 present",
++      "gauge:raptorFury==0"
+      ],
+      "basis": "derived",
+      "action": 61
+diff --git a/tests/Reimagined.JobSim/starters-golden.txt b/tests/Reimagined.JobSim/starters-golden.txt
+index 77c39d114f71e89e31190ece3afd495c4afbb60d..ec818e594e5d9f5447060825c76baf06f2016981 100644
+--- a/tests/Reimagined.JobSim/starters-golden.txt
++++ b/tests/Reimagined.JobSim/starters-golden.txt
+@@ -1,304 +1,340 @@
+ # Healer/tank/outline rotation golden (JobSim roles). tick actor ability(TC id) rule; "+" = off-GCD/utility
+ ## PGL L1 dummy
+ 1 sim pgl.bootshine(53) combo.start
+-151 sim pgl.bootshine(53) combo.start
+-301 sim pgl.bootshine(53) combo.start
+-451 sim pgl.bootshine(53) combo.start
+-601 sim pgl.bootshine(53) combo.start
+-751 sim pgl.bootshine(53) combo.start
+-901 sim pgl.bootshine(53) combo.start
+-1051 sim pgl.bootshine(53) combo.start
+-1201 sim pgl.bootshine(53) combo.start
+-1351 sim pgl.bootshine(53) combo.start
+-1501 sim pgl.bootshine(53) combo.start
+-1651 sim pgl.bootshine(53) combo.start
+-1801 sim pgl.bootshine(53) combo.start
+-1951 sim pgl.bootshine(53) combo.start
+-2101 sim pgl.bootshine(53) combo.start
+-2251 sim pgl.bootshine(53) combo.start
+-2401 sim pgl.bootshine(53) combo.start
+-2551 sim pgl.bootshine(53) combo.start
+-2701 sim pgl.bootshine(53) combo.start
+-2851 sim pgl.bootshine(53) combo.start
+-3001 sim pgl.bootshine(53) combo.start
+-3151 sim pgl.bootshine(53) combo.start
+-3301 sim pgl.bootshine(53) combo.start
+-3451 sim pgl.bootshine(53) combo.start
+-3601 sim pgl.bootshine(53) combo.start
+-3751 sim pgl.bootshine(53) combo.start
+-3901 sim pgl.bootshine(53) combo.start
+-4051 sim pgl.bootshine(53) combo.start
+-4201 sim pgl.bootshine(53) combo.start
+-4351 sim pgl.bootshine(53) combo.start
+-4501 sim pgl.bootshine(53) combo.start
+-4651 sim pgl.bootshine(53) combo.start
+-4801 sim pgl.bootshine(53) combo.start
+-4951 sim pgl.bootshine(53) combo.start
+-5101 sim pgl.bootshine(53) combo.start
+-5251 sim pgl.bootshine(53) combo.start
+-5401 sim pgl.bootshine(53) combo.start
+-5551 sim pgl.bootshine(53) combo.start
+-5701 sim pgl.bootshine(53) combo.start
+-5851 sim pgl.bootshine(53) combo.start
+-6001 sim pgl.bootshine(53) combo.start
+-6151 sim pgl.bootshine(53) combo.start
+-6301 sim pgl.bootshine(53) combo.start
+-6451 sim pgl.bootshine(53) combo.start
+-6601 sim pgl.bootshine(53) combo.start
+-6751 sim pgl.bootshine(53) combo.start
+-6901 sim pgl.bootshine(53) combo.start
+-7051 sim pgl.bootshine(53) combo.start
+-= gcds 48 area 0 maxIdleGap 0
++143 sim pgl.bootshine(53) combo.start
++285 sim pgl.bootshine(53) combo.start
++427 sim pgl.bootshine(53) combo.start
++569 sim pgl.bootshine(53) combo.start
++711 sim pgl.bootshine(53) combo.start
++853 sim pgl.bootshine(53) combo.start
++995 sim pgl.bootshine(53) combo.start
++1137 sim pgl.bootshine(53) combo.start
++1279 sim pgl.bootshine(53) combo.start
++1421 sim pgl.bootshine(53) combo.start
++1563 sim pgl.bootshine(53) combo.start
++1705 sim pgl.bootshine(53) combo.start
++1847 sim pgl.bootshine(53) combo.start
++1989 sim pgl.bootshine(53) combo.start
++2131 sim pgl.bootshine(53) combo.start
++2273 sim pgl.bootshine(53) combo.start
++2415 sim pgl.bootshine(53) combo.start
++2557 sim pgl.bootshine(53) combo.start
++2699 sim pgl.bootshine(53) combo.start
++2841 sim pgl.bootshine(53) combo.start
++2983 sim pgl.bootshine(53) combo.start
++3125 sim pgl.bootshine(53) combo.start
++3267 sim pgl.bootshine(53) combo.start
++3409 sim pgl.bootshine(53) combo.start
++3551 sim pgl.bootshine(53) combo.start
++3693 sim pgl.bootshine(53) combo.start
++3835 sim pgl.bootshine(53) combo.start
++3977 sim pgl.bootshine(53) combo.start
++4119 sim pgl.bootshine(53) combo.start
++4261 sim pgl.bootshine(53) combo.start
++4403 sim pgl.bootshine(53) combo.start
++4545 sim pgl.bootshine(53) combo.start
++4687 sim pgl.bootshine(53) combo.start
++4829 sim pgl.bootshine(53) combo.start
++4971 sim pgl.bootshine(53) combo.start
++5113 sim pgl.bootshine(53) combo.start
++5255 sim pgl.bootshine(53) combo.start
++5397 sim pgl.bootshine(53) combo.start
++5539 sim pgl.bootshine(53) combo.start
++5681 sim pgl.bootshine(53) combo.start
++5823 sim pgl.bootshine(53) combo.start
++5965 sim pgl.bootshine(53) combo.start
++6107 sim pgl.bootshine(53) combo.start
++6249 sim pgl.bootshine(53) combo.start
++6391 sim pgl.bootshine(53) combo.start
++6533 sim pgl.bootshine(53) combo.start
++6675 sim pgl.bootshine(53) combo.start
++6817 sim pgl.bootshine(53) combo.start
++6959 sim pgl.bootshine(53) combo.start
++7101 sim pgl.bootshine(53) combo.start
++= gcds 51 area 0 maxIdleGap 0
+ ## PGL L18 dummy
+ 1 sim pgl.bootshine(53) combo.start
+-151 sim pgl.twin_snakes(61) proc
+-301 sim pgl.snap_punch(56) proc
+-451 sim pgl.bootshine(53) combo.start
+-601 sim pgl.twin_snakes(61) proc
+-751 sim pgl.snap_punch(56) proc
+-901 sim pgl.bootshine(53) combo.start
+-1051 sim pgl.twin_snakes(61) proc
+-1201 sim pgl.snap_punch(56) proc
+-1351 sim pgl.bootshine(53) combo.start
+-1501 sim pgl.twin_snakes(61) proc
+-1651 sim pgl.snap_punch(56) proc
+-1801 sim pgl.bootshine(53) combo.start
+-1951 sim pgl.twin_snakes(61) proc
+-2101 sim pgl.snap_punch(56) proc
+-2251 sim pgl.bootshine(53) combo.start
+-2401 sim pgl.twin_snakes(61) proc
+-2551 sim pgl.snap_punch(56) proc
+-2701 sim pgl.bootshine(53) combo.start
+-2851 sim pgl.twin_snakes(61) proc
+-3001 sim pgl.snap_punch(56) proc
+-3151 sim pgl.bootshine(53) combo.start
+-3301 sim pgl.twin_snakes(61) proc
+-3451 sim pgl.snap_punch(56) proc
+-3601 sim pgl.bootshine(53) combo.start
+-3751 sim pgl.twin_snakes(61) proc
+-3901 sim pgl.snap_punch(56) proc
+-4051 sim pgl.bootshine(53) combo.start
+-4201 sim pgl.twin_snakes(61) proc
+-4351 sim pgl.snap_punch(56) proc
+-4501 sim pgl.bootshine(53) combo.start
+-4651 sim pgl.twin_snakes(61) proc
+-4801 sim pgl.snap_punch(56) proc
+-4951 sim pgl.bootshine(53) combo.start
+-5101 sim pgl.twin_snakes(61) proc
+-5251 sim pgl.snap_punch(56) proc
+-5401 sim pgl.bootshine(53) combo.start
+-5551 sim pgl.twin_snakes(61) proc
+-5701 sim pgl.snap_punch(56) proc
+-5851 sim pgl.bootshine(53) combo.start
+-6001 sim pgl.twin_snakes(61) proc
+-6151 sim pgl.snap_punch(56) proc
+-6301 sim pgl.bootshine(53) combo.start
+-6451 sim pgl.twin_snakes(61) proc
+-6601 sim pgl.snap_punch(56) proc
+-6751 sim pgl.bootshine(53) combo.start
+-6901 sim pgl.twin_snakes(61) proc
+-7051 sim pgl.snap_punch(56) proc
+-= gcds 48 area 0 maxIdleGap 0
++143 sim pgl.twin_snakes(61) proc
++285 sim pgl.snap_punch(56) proc
++427 sim pgl.bootshine(53) combo.start
++569 sim pgl.twin_snakes(61) proc
++711 sim pgl.snap_punch(56) proc
++853 sim pgl.bootshine(53) combo.start
++995 sim pgl.twin_snakes(61) proc
++1137 sim pgl.snap_punch(56) proc
++1279 sim pgl.bootshine(53) combo.start
++1421 sim pgl.twin_snakes(61) proc
++1563 sim pgl.snap_punch(56) proc
++1705 sim pgl.bootshine(53) combo.start
++1847 sim pgl.twin_snakes(61) proc
++1989 sim pgl.snap_punch(56) proc
++2131 sim pgl.bootshine(53) combo.start
++2273 sim pgl.twin_snakes(61) proc
++2415 sim pgl.snap_punch(56) proc
++2557 sim pgl.bootshine(53) combo.start
++2699 sim pgl.twin_snakes(61) proc
++2841 sim pgl.snap_punch(56) proc
++2983 sim pgl.bootshine(53) combo.start
++3125 sim pgl.twin_snakes(61) proc
++3267 sim pgl.snap_punch(56) proc
++3409 sim pgl.bootshine(53) combo.start
++3551 sim pgl.twin_snakes(61) proc
++3693 sim pgl.snap_punch(56) proc
++3835 sim pgl.bootshine(53) combo.start
++3977 sim pgl.twin_snakes(61) proc
++4119 sim pgl.snap_punch(56) proc
++4261 sim pgl.bootshine(53) combo.start
++4403 sim pgl.twin_snakes(61) proc
++4545 sim pgl.snap_punch(56) proc
++4687 sim pgl.bootshine(53) combo.start
++4829 sim pgl.twin_snakes(61) proc
++4971 sim pgl.snap_punch(56) proc
++5113 sim pgl.bootshine(53) combo.start
++5255 sim pgl.twin_snakes(61) proc
++5397 sim pgl.snap_punch(56) proc
++5539 sim pgl.bootshine(53) combo.start
++5681 sim pgl.twin_snakes(61) proc
++5823 sim pgl.snap_punch(56) proc
++5965 sim pgl.bootshine(53) combo.start
++6107 sim pgl.twin_snakes(61) proc
++6249 sim pgl.snap_punch(56) proc
++6391 sim pgl.bootshine(53) combo.start
++6533 sim pgl.twin_snakes(61) proc
++6675 sim pgl.snap_punch(56) proc
++6817 sim pgl.bootshine(53) combo.start
++6959 sim pgl.twin_snakes(61) proc
++7101 sim pgl.snap_punch(56) proc
++= gcds 51 area 0 maxIdleGap 0
+ ## PGL L30 dummy
+ 1 sim pgl.bootshine(53) combo.start
+-151 sim pgl.twin_snakes(61) proc
+-301 sim pgl.demolish(66) proc
+-451 sim pgl.bootshine(53) combo.start
+-601 sim pgl.twin_snakes(61) proc
+-751 sim pgl.demolish(66) proc
+-901 sim pgl.bootshine(53) combo.start
+-1051 sim pgl.twin_snakes(61) proc
+-1201 sim pgl.demolish(66) proc
+-1351 sim pgl.bootshine(53) combo.start
+-1501 sim pgl.twin_snakes(61) proc
+-1651 sim pgl.demolish(66) proc
+-1801 sim pgl.bootshine(53) combo.start
+-1951 sim pgl.twin_snakes(61) proc
+-2101 sim pgl.demolish(66) proc
+-2251 sim pgl.bootshine(53) combo.start
+-2401 sim pgl.twin_snakes(61) proc
+-2551 sim pgl.demolish(66) proc
+-2701 sim pgl.bootshine(53) combo.start
+-2851 sim pgl.twin_snakes(61) proc
+-3001 sim pgl.demolish(66) proc
+-3151 sim pgl.bootshine(53) combo.start
+-3301 sim pgl.twin_snakes(61) proc
+-3451 sim pgl.demolish(66) proc
+-3601 sim pgl.bootshine(53) combo.start
+-3751 sim pgl.twin_snakes(61) proc
+-3901 sim pgl.demolish(66) proc
++136 sim pgl.twin_snakes(61) proc
++271 sim pgl.demolish(66) proc
++406 sim pgl.bootshine(53) combo.start
++541 sim pgl.twin_snakes(61) proc
++676 sim pgl.demolish(66) proc
++811 sim pgl.bootshine(53) combo.start
++946 sim pgl.twin_snakes(61) proc
++1081 sim pgl.demolish(66) proc
++1216 sim pgl.bootshine(53) combo.start
++1351 sim pgl.twin_snakes(61) proc
++1486 sim pgl.demolish(66) proc
++1621 sim pgl.bootshine(53) combo.start
++1756 sim pgl.twin_snakes(61) proc
++1891 sim pgl.demolish(66) proc
++2026 sim pgl.bootshine(53) combo.start
++2161 sim pgl.twin_snakes(61) proc
++2296 sim pgl.demolish(66) proc
++2431 sim pgl.bootshine(53) combo.start
++2566 sim pgl.twin_snakes(61) proc
++2701 sim pgl.demolish(66) proc
++2836 sim pgl.bootshine(53) combo.start
++2971 sim pgl.twin_snakes(61) proc
++3106 sim pgl.demolish(66) proc
++3241 sim pgl.bootshine(53) combo.start
++3376 sim pgl.twin_snakes(61) proc
++3511 sim pgl.demolish(66) proc
++3646 sim pgl.bootshine(53) combo.start
++3781 sim pgl.twin_snakes(61) proc
++3916 sim pgl.demolish(66) proc
+ 4051 sim pgl.bootshine(53) combo.start
+-4201 sim pgl.twin_snakes(61) proc
+-4351 sim pgl.demolish(66) proc
+-4501 sim pgl.bootshine(53) combo.start
+-4651 sim pgl.twin_snakes(61) proc
+-4801 sim pgl.demolish(66) proc
+-4951 sim pgl.bootshine(53) combo.start
+-5101 sim pgl.twin_snakes(61) proc
+-5251 sim pgl.demolish(66) proc
+-5401 sim pgl.bootshine(53) combo.start
+-5551 sim pgl.twin_snakes(61) proc
+-5701 sim pgl.demolish(66) proc
+-5851 sim pgl.bootshine(53) combo.start
+-6001 sim pgl.twin_snakes(61) proc
+-6151 sim pgl.demolish(66) proc
+-6301 sim pgl.bootshine(53) combo.start
+-6451 sim pgl.twin_snakes(61) proc
+-6601 sim pgl.demolish(66) proc
+-6751 sim pgl.bootshine(53) combo.start
+-6901 sim pgl.twin_snakes(61) proc
+-7051 sim pgl.demolish(66) proc
+-= gcds 48 area 0 maxIdleGap 0
++4186 sim pgl.twin_snakes(61) proc
++4321 sim pgl.demolish(66) proc
++4456 sim pgl.bootshine(53) combo.start
++4591 sim pgl.twin_snakes(61) proc
++4726 sim pgl.demolish(66) proc
++4861 sim pgl.bootshine(53) combo.start
++4996 sim pgl.twin_snakes(61) proc
++5131 sim pgl.demolish(66) proc
++5266 sim pgl.bootshine(53) combo.start
++5401 sim pgl.twin_snakes(61) proc
++5536 sim pgl.demolish(66) proc
++5671 sim pgl.bootshine(53) combo.start
++5806 sim pgl.twin_snakes(61) proc
++5941 sim pgl.demolish(66) proc
++6076 sim pgl.bootshine(53) combo.start
++6211 sim pgl.twin_snakes(61) proc
++6346 sim pgl.demolish(66) proc
++6481 sim pgl.bootshine(53) combo.start
++6616 sim pgl.twin_snakes(61) proc
++6751 sim pgl.demolish(66) proc
++6886 sim pgl.bootshine(53) combo.start
++7021 sim pgl.twin_snakes(61) proc
++7156 sim pgl.demolish(66) proc
++= gcds 54 area 0 maxIdleGap 0
+ ## MNK L30 dummy
+ 1 sim pgl.bootshine(53) combo.start
+-151 sim pgl.twin_snakes(61) proc
+-301 sim pgl.demolish(66) proc
+-451 sim pgl.bootshine(53) combo.start
+-601 sim pgl.twin_snakes(61) proc
+-751 sim pgl.demolish(66) proc
+-901 sim pgl.bootshine(53) combo.start
+-1051 sim pgl.twin_snakes(61) proc
+-1201 sim pgl.demolish(66) proc
+-1351 sim pgl.bootshine(53) combo.start
+-1501 sim pgl.twin_snakes(61) proc
+-1651 sim pgl.demolish(66) proc
+-1801 sim pgl.bootshine(53) combo.start
+-1951 sim pgl.twin_snakes(61) proc
+-2101 sim pgl.demolish(66) proc
+-2251 sim pgl.bootshine(53) combo.start
+-2401 sim pgl.twin_snakes(61) proc
+-2551 sim pgl.demolish(66) proc
+-2701 sim pgl.bootshine(53) combo.start
+-2851 sim pgl.twin_snakes(61) proc
+-3001 sim pgl.demolish(66) proc
+-3151 sim pgl.bootshine(53) combo.start
+-3301 sim pgl.twin_snakes(61) proc
+-3451 sim pgl.demolish(66) proc
+-3601 sim pgl.bootshine(53) combo.start
+-3751 sim pgl.twin_snakes(61) proc
+-3901 sim pgl.demolish(66) proc
++136 sim pgl.twin_snakes(61) proc
++271 sim pgl.demolish(66) proc
++406 sim pgl.bootshine(53) combo.start
++541 sim pgl.twin_snakes(61) proc
++676 sim pgl.demolish(66) proc
++811 sim pgl.bootshine(53) combo.start
++946 sim pgl.twin_snakes(61) proc
++1081 sim pgl.demolish(66) proc
++1216 sim pgl.bootshine(53) combo.start
++1351 sim pgl.twin_snakes(61) proc
++1486 sim pgl.demolish(66) proc
++1621 sim pgl.bootshine(53) combo.start
++1756 sim pgl.twin_snakes(61) proc
++1891 sim pgl.demolish(66) proc
++2026 sim pgl.bootshine(53) combo.start
++2161 sim pgl.twin_snakes(61) proc
++2296 sim pgl.demolish(66) proc
++2431 sim pgl.bootshine(53) combo.start
++2566 sim pgl.twin_snakes(61) proc
++2701 sim pgl.demolish(66) proc
++2836 sim pgl.bootshine(53) combo.start
++2971 sim pgl.twin_snakes(61) proc
++3106 sim pgl.demolish(66) proc
++3241 sim pgl.bootshine(53) combo.start
++3376 sim pgl.twin_snakes(61) proc
++3511 sim pgl.demolish(66) proc
++3646 sim pgl.bootshine(53) combo.start
++3781 sim pgl.twin_snakes(61) proc
++3916 sim pgl.demolish(66) proc
+ 4051 sim pgl.bootshine(53) combo.start
+-4201 sim pgl.twin_snakes(61) proc
+-4351 sim pgl.demolish(66) proc
+-4501 sim pgl.bootshine(53) combo.start
+-4651 sim pgl.twin_snakes(61) proc
+-4801 sim pgl.demolish(66) proc
+-4951 sim pgl.bootshine(53) combo.start
+-5101 sim pgl.twin_snakes(61) proc
+-5251 sim pgl.demolish(66) proc
+-5401 sim pgl.bootshine(53) combo.start
+-5551 sim pgl.twin_snakes(61) proc
+-5701 sim pgl.demolish(66) proc
+-5851 sim pgl.bootshine(53) combo.start
+-6001 sim pgl.twin_snakes(61) proc
+-6151 sim pgl.demolish(66) proc
+-6301 sim pgl.bootshine(53) combo.start
+-6451 sim pgl.twin_snakes(61) proc
+-6601 sim pgl.demolish(66) proc
+-6751 sim pgl.bootshine(53) combo.start
+-6901 sim pgl.twin_snakes(61) proc
+-7051 sim pgl.demolish(66) proc
+-= gcds 48 area 0 maxIdleGap 0
++4186 sim pgl.twin_snakes(61) proc
++4321 sim pgl.demolish(66) proc
++4456 sim pgl.bootshine(53) combo.start
++4591 sim pgl.twin_snakes(61) proc
++4726 sim pgl.demolish(66) proc
++4861 sim pgl.bootshine(53) combo.start
++4996 sim pgl.twin_snakes(61) proc
++5131 sim pgl.demolish(66) proc
++5266 sim pgl.bootshine(53) combo.start
++5401 sim pgl.twin_snakes(61) proc
++5536 sim pgl.demolish(66) proc
++5671 sim pgl.bootshine(53) combo.start
++5806 sim pgl.twin_snakes(61) proc
++5941 sim pgl.demolish(66) proc
++6076 sim pgl.bootshine(53) combo.start
++6211 sim pgl.twin_snakes(61) proc
++6346 sim pgl.demolish(66) proc
++6481 sim pgl.bootshine(53) combo.start
++6616 sim pgl.twin_snakes(61) proc
++6751 sim pgl.demolish(66) proc
++6886 sim pgl.bootshine(53) combo.start
++7021 sim pgl.twin_snakes(61) proc
++7156 sim pgl.demolish(66) proc
++= gcds 54 area 0 maxIdleGap 0
+ ## MNK L50 dummy
+ 1 sim pgl.dragon_kick(74) combo.start
+-151 sim pgl.twin_snakes(61) proc
+-301 sim pgl.demolish(66) proc
+-451 sim pgl.dragon_kick(74) combo.start
+-601 sim pgl.twin_snakes(61) proc
+-751 sim pgl.demolish(66) proc
+-901 sim pgl.dragon_kick(74) combo.start
+-1051 sim pgl.twin_snakes(61) proc
+-1201 sim pgl.demolish(66) proc
+-1351 sim pgl.dragon_kick(74) combo.start
+-1501 sim pgl.twin_snakes(61) proc
+-1651 sim pgl.demolish(66) proc
+-1801 sim pgl.dragon_kick(74) combo.start
+-1951 sim pgl.twin_snakes(61) proc
+-2101 sim pgl.demolish(66) proc
+-2251 sim pgl.dragon_kick(74) combo.start
+-2401 sim pgl.twin_snakes(61) proc
+-2551 sim pgl.demolish(66) proc
+-2701 sim pgl.dragon_kick(74) combo.start
+-2851 sim pgl.twin_snakes(61) proc
+-3001 sim pgl.demolish(66) proc
+-3151 sim pgl.dragon_kick(74) combo.start
+-3301 sim pgl.twin_snakes(61) proc
+-3451 sim pgl.demolish(66) proc
+-3601 sim pgl.dragon_kick(74) combo.start
+-3751 sim pgl.twin_snakes(61) proc
+-3901 sim pgl.demolish(66) proc
+-4051 sim pgl.dragon_kick(74) combo.start
+-4201 sim pgl.twin_snakes(61) proc
+-4351 sim pgl.demolish(66) proc
+-4501 sim pgl.dragon_kick(74) combo.start
+-4651 sim pgl.twin_snakes(61) proc
+-4801 sim pgl.demolish(66) proc
+-4951 sim pgl.dragon_kick(74) combo.start
+-5101 sim pgl.twin_snakes(61) proc
+-5251 sim pgl.demolish(66) proc
+-5401 sim pgl.dragon_kick(74) combo.start
+-5551 sim pgl.twin_snakes(61) proc
+-5701 sim pgl.demolish(66) proc
+-5851 sim pgl.dragon_kick(74) combo.start
+-6001 sim pgl.twin_snakes(61) proc
+-6151 sim pgl.demolish(66) proc
+-6301 sim pgl.dragon_kick(74) combo.start
+-6451 sim pgl.twin_snakes(61) proc
+-6601 sim pgl.demolish(66) proc
+-6751 sim pgl.dragon_kick(74) combo.start
+-6901 sim pgl.twin_snakes(61) proc
+-7051 sim pgl.demolish(66) proc
+-= gcds 48 area 0 maxIdleGap 0
++129 sim pgl.twin_snakes(61) proc
++257 sim pgl.demolish(66) proc
++385 sim pgl.dragon_kick(74) combo.start
++513 sim pgl.twin_snakes(61) proc
++641 sim pgl.demolish(66) proc
++769 sim pgl.dragon_kick(74) combo.start
++897 sim pgl.twin_snakes(61) proc
++1025 sim pgl.demolish(66) proc
++1153 sim pgl.dragon_kick(74) combo.start
++1281 sim pgl.twin_snakes(61) proc
++1409 sim pgl.demolish(66) proc
++1537 sim pgl.dragon_kick(74) combo.start
++1665 sim pgl.twin_snakes(61) proc
++1793 sim pgl.demolish(66) proc
++1921 sim pgl.dragon_kick(74) combo.start
++2049 sim pgl.twin_snakes(61) proc
++2177 sim pgl.demolish(66) proc
++2305 sim pgl.dragon_kick(74) combo.start
++2433 sim pgl.twin_snakes(61) proc
++2561 sim pgl.demolish(66) proc
++2689 sim pgl.dragon_kick(74) combo.start
++2817 sim pgl.twin_snakes(61) proc
++2945 sim pgl.demolish(66) proc
++3073 sim pgl.dragon_kick(74) combo.start
++3201 sim pgl.twin_snakes(61) proc
++3329 sim pgl.demolish(66) proc
++3457 sim pgl.dragon_kick(74) combo.start
++3585 sim pgl.twin_snakes(61) proc
++3713 sim pgl.demolish(66) proc
++3841 sim pgl.dragon_kick(74) combo.start
++3969 sim pgl.twin_snakes(61) proc
++4097 sim pgl.demolish(66) proc
++4225 sim pgl.dragon_kick(74) combo.start
++4353 sim pgl.twin_snakes(61) proc
++4481 sim pgl.demolish(66) proc
++4609 sim pgl.dragon_kick(74) combo.start
++4737 sim pgl.twin_snakes(61) proc
++4865 sim pgl.demolish(66) proc
++4993 sim pgl.dragon_kick(74) combo.start
++5121 sim pgl.twin_snakes(61) proc
++5249 sim pgl.demolish(66) proc
++5377 sim pgl.dragon_kick(74) combo.start
++5505 sim pgl.twin_snakes(61) proc
++5633 sim pgl.demolish(66) proc
++5761 sim pgl.dragon_kick(74) combo.start
++5889 sim pgl.twin_snakes(61) proc
++6017 sim pgl.demolish(66) proc
++6145 sim pgl.dragon_kick(74) combo.start
++6273 sim pgl.twin_snakes(61) proc
++6401 sim pgl.demolish(66) proc
++6529 sim pgl.dragon_kick(74) combo.start
++6657 sim pgl.twin_snakes(61) proc
++6785 sim pgl.demolish(66) proc
++6913 sim pgl.dragon_kick(74) combo.start
++7041 sim pgl.twin_snakes(61) proc
++7169 sim pgl.demolish(66) proc
++= gcds 57 area 0 maxIdleGap 0
+ ## MNK L50 pack
+ 1 sim pgl.arm_of_destroyer(62) aoe.start
+-151 sim mnk.four_point_fury(16473) proc.area
+-301 sim mnk.rockbreaker(70) proc.area
+-451 sim pgl.arm_of_destroyer(62) aoe.start
+-601 sim mnk.four_point_fury(16473) proc.area
+-751 sim mnk.rockbreaker(70) proc.area
+-901 sim pgl.arm_of_destroyer(62) aoe.start
+-1051 sim mnk.four_point_fury(16473) proc.area
+-1201 sim mnk.rockbreaker(70) proc.area
+-1351 sim pgl.arm_of_destroyer(62) aoe.start
+-1501 sim mnk.four_point_fury(16473) proc.area
+-1651 sim mnk.rockbreaker(70) proc.area
+-1801 sim pgl.arm_of_destroyer(62) aoe.start
+-1951 sim mnk.four_point_fury(16473) proc.area
+-2101 sim mnk.rockbreaker(70) proc.area
+-2251 sim pgl.arm_of_destroyer(62) aoe.start
+-2401 sim mnk.four_point_fury(16473) proc.area
+-2551 sim mnk.rockbreaker(70) proc.area
+-2701 sim pgl.arm_of_destroyer(62) aoe.start
+-2851 sim mnk.four_point_fury(16473) proc.area
+-3001 sim mnk.rockbreaker(70) proc.area
+-3151 sim pgl.arm_of_destroyer(62) aoe.start
+-3301 sim mnk.four_point_fury(16473) proc.area
+-3451 sim mnk.rockbreaker(70) proc.area
+-3601 sim pgl.arm_of_destroyer(62) aoe.start
+-3751 sim mnk.four_point_fury(16473) proc.area
+-3901 sim mnk.rockbreaker(70) proc.area
+-4051 sim pgl.arm_of_destroyer(62) aoe.start
+-4201 sim mnk.four_point_fury(16473) proc.area
+-4351 sim mnk.rockbreaker(70) proc.area
+-4501 sim pgl.arm_of_destroyer(62) aoe.start
+-4651 sim mnk.four_point_fury(16473) proc.area
+-4801 sim mnk.rockbreaker(70) proc.area
+-4951 sim pgl.arm_of_destroyer(62) aoe.start
+-5101 sim mnk.four_point_fury(16473) proc.area
+-5251 sim mnk.rockbreaker(70) proc.area
+-5401 sim pgl.arm_of_destroyer(62) aoe.start
+-5551 sim mnk.four_point_fury(16473) proc.area
+-5701 sim mnk.rockbreaker(70) proc.area
+-5851 sim pgl.arm_of_destroyer(62) aoe.start
+-6001 sim mnk.four_point_fury(16473) proc.area
+-6151 sim mnk.rockbreaker(70) proc.area
+-6301 sim pgl.arm_of_destroyer(62) aoe.start
+-6451 sim mnk.four_point_fury(16473) proc.area
+-6601 sim mnk.rockbreaker(70) proc.area
+-6751 sim pgl.arm_of_destroyer(62) aoe.start
+-6901 sim mnk.four_point_fury(16473) proc.area
+-7051 sim mnk.rockbreaker(70) proc.area
+-= gcds 48 area 48 maxIdleGap 0
++129 sim mnk.four_point_fury(16473) proc.area
++257 sim mnk.rockbreaker(70) proc.area
++385 sim pgl.arm_of_destroyer(62) aoe.start
++513 sim mnk.four_point_fury(16473) proc.area
++641 sim mnk.rockbreaker(70) proc.area
++769 sim pgl.arm_of_destroyer(62) aoe.start
++897 sim mnk.four_point_fury(16473) proc.area
++1025 sim mnk.rockbreaker(70) proc.area
++1153 sim pgl.arm_of_destroyer(62) aoe.start
++1281 sim mnk.four_point_fury(16473) proc.area
++1409 sim mnk.rockbreaker(70) proc.area
++1537 sim pgl.arm_of_destroyer(62) aoe.start
++1665 sim mnk.four_point_fury(16473) proc.area
++1793 sim mnk.rockbreaker(70) proc.area
++1921 sim pgl.arm_of_destroyer(62) aoe.start
++2049 sim mnk.four_point_fury(16473) proc.area
++2177 sim mnk.rockbreaker(70) proc.area
++2305 sim pgl.arm_of_destroyer(62) aoe.start
++2433 sim mnk.four_point_fury(16473) proc.area
++2561 sim mnk.rockbreaker(70) proc.area
++2689 sim pgl.arm_of_destroyer(62) aoe.start
++2817 sim mnk.four_point_fury(16473) proc.area
++2945 sim mnk.rockbreaker(70) proc.area
++3073 sim pgl.arm_of_destroyer(62) aoe.start
++3201 sim mnk.four_point_fury(16473) proc.area
++3329 sim mnk.rockbreaker(70) proc.area
++3457 sim pgl.arm_of_destroyer(62) aoe.start
++3585 sim mnk.four_point_fury(16473) proc.area
++3713 sim mnk.rockbreaker(70) proc.area
++3841 sim pgl.arm_of_destroyer(62) aoe.start
++3969 sim mnk.four_point_fury(16473) proc.area
++4097 sim mnk.rockbreaker(70) proc.area
++4225 sim pgl.arm_of_destroyer(62) aoe.start
++4353 sim mnk.four_point_fury(16473) proc.area
++4481 sim mnk.rockbreaker(70) proc.area
++4609 sim pgl.arm_of_destroyer(62) aoe.start
++4737 sim mnk.four_point_fury(16473) proc.area
++4865 sim mnk.rockbreaker(70) proc.area
++4993 sim pgl.arm_of_destroyer(62) aoe.start
++5121 sim mnk.four_point_fury(16473) proc.area
++5249 sim mnk.rockbreaker(70) proc.area
++5377 sim pgl.arm_of_destroyer(62) aoe.start
++5505 sim mnk.four_point_fury(16473) proc.area
++5633 sim mnk.rockbreaker(70) proc.area
++5761 sim pgl.arm_of_destroyer(62) aoe.start
++5889 sim mnk.four_point_fury(16473) proc.area
++6017 sim mnk.rockbreaker(70) proc.area
++6145 sim pgl.arm_of_destroyer(62) aoe.start
++6273 sim mnk.four_point_fury(16473) proc.area
++6401 sim mnk.rockbreaker(70) proc.area
++6529 sim pgl.arm_of_destroyer(62) aoe.start
++6657 sim mnk.four_point_fury(16473) proc.area
++6785 sim mnk.rockbreaker(70) proc.area
++6913 sim pgl.arm_of_destroyer(62) aoe.start
++7041 sim mnk.four_point_fury(16473) proc.area
++7169 sim mnk.rockbreaker(70) proc.area
++= gcds 57 area 57 maxIdleGap 0
+ ## LNC L1 dummy
+ 1 sim lnc.true_thrust(75) combo.start
+ 151 sim lnc.true_thrust(75) combo.start
+diff --git a/src/Reimagined.Combat/Casting.cs b/src/Reimagined.Combat/Casting.cs
+index 3b766aff04783b8b1b3e784ea3c2b4eba0afa202..9c978b4cedd81b563817971ec3dfa52719654ab2 100644
+--- a/src/Reimagined.Combat/Casting.cs
++++ b/src/Reimagined.Combat/Casting.cs
+@@ -272,6 +272,7 @@ public sealed partial class CombatWorld
+         var positional = Gameplay.Text(ability, "positional");
+         if (enemy is not null && positional.Length > 0 && PositionalMet(actor, enemy, positional))
+             potency = Value(actor, ability, "positionalPotency", potency);
++        potency += GaugePotencyBonus(actor, ability);   // E27 rotation-PGL hook (PugilistGauges.cs): 功力 bonus, spends one point
+         if (Gameplay.Flag(ability,"requiresHawksEye")) actor.HawksEye = null;
+         var procChance = Gameplay.Number(ability,"hawksEyeChance");
+         if (actor.PermanentLevel >= Math.Max(2, Gameplay.Number(ability,"hawksEyeFromLevel")) && procChance > 0 && Roll(actor,procChance))
+@@ -545,6 +546,7 @@ public sealed partial class CombatWorld
+             CancelCast(actor, "tactical-movement");
+             actor.Position = ally.Position;
+         }
++        else if (OutOfCombatGaugeUse(actor, ability) is { } outOfCombat) { if (!outOfCombat.Accepted) return outOfCombat; }   // E27 rotation-PGL hook (鐵山鬥氣)
+         // Generic data utilities: status, gauge or extension effects only (for example a stance-free self buff).
+         else if (!StatusDefinitions(ability, "applyStatus").Any() && !GaugeMap(ability, "gaugeGain").Any() &&
+                  !StatusDefinitions(ability, "extendsStatus").Any())
+diff --git a/src/Reimagined.Combat/Kit.cs b/src/Reimagined.Combat/Kit.cs
+index 07f265117d5d4363604eacc62183c63ce283f7a7..d0a7481eec7980acfbc433671f0ba4f29e6db8da 100644
+--- a/src/Reimagined.Combat/Kit.cs
++++ b/src/Reimagined.Combat/Kit.cs
+@@ -431,6 +431,7 @@ public sealed partial class CombatWorld
+     {
+         foreach (var (id, amount) in GaugeMap(ability, "gaugeCost")) actor.SetGauge(id, Math.Max(0, actor.Gauge(id) - amount));
+         foreach (var (id, amount) in GaugeMap(ability, "gaugeGain")) AddGauge(actor, id, amount);
++        GaugeGainInStatus(actor, ability);   // E27 rotation-PGL hook (PugilistGauges.cs): 雙龍腳 in 魔猿身形
+         // comboGaugeGainFromLevel: the gain is a trait-level addition (E24 gauge diff, T1 tooltip 16462 [74-100]「獲得20點獸魂」).
+         if (combo && actor.PermanentLevel >= Gameplay.Number(ability, "comboGaugeGainFromLevel"))
+             foreach (var (id, amount) in GaugeMap(ability, "comboGaugeGain")) AddGauge(actor, id, amount);
+diff --git a/src/Reimagined.Combat/RoleRotation.cs b/src/Reimagined.Combat/RoleRotation.cs
+index dee7bbe2b4270946806c5b178a5bc3df8b077906..838da7c936cb7f7d1a96e8875310c4dcac752f21 100644
+--- a/src/Reimagined.Combat/RoleRotation.cs
++++ b/src/Reimagined.Combat/RoleRotation.cs
+@@ -111,7 +111,7 @@ public sealed partial class CombatWorld
+         var owned = OwnedActions(actor);
+         if (config.Model == HealerModel && PlanHealerSupport(actor, config, owned)) return;
+         var enemy = NearestEnemy(actor);
+-        if (enemy is null) return;
++        if (enemy is null) { PlanOutOfCombatGauge(actor, owned); return; }   // E27 rotation-PGL hook (PugilistGauges.cs): 鐵山鬥氣 between pulls
+         actor.TargetId = enemy.Definition.Id;
+         if (config.Model == HealerModel) { if (!PlanSpecGcd(actor, enemy)) PlanHealerDamage(actor, config, owned, enemy); return; }
+         if (config.Model == OutlineModel)
+diff --git a/src/Reimagined.Runs/GameplayKeys.cs b/src/Reimagined.Runs/GameplayKeys.cs
+index 4b596fe08e32d1ef08ddab27276715b144205b39..0def8a2e0394e26adf9872ff454da97be9840b94 100644
+--- a/src/Reimagined.Runs/GameplayKeys.cs
++++ b/src/Reimagined.Runs/GameplayKeys.cs
+@@ -81,6 +81,7 @@ public static class GameplayKeys
+         ["baseCharges"] = Kind.Parameter, ["chargesByPermanentLevel"] = Kind.Parameter, ["chargesByJobLevel"] = Kind.Parameter, ["cleanseOrWard"] = Kind.Behaviour,
+         ["sourceStatusId"] = Kind.Parameter, ["outgoingDamageMultiplier"] = Kind.Behaviour, ["hasteMultiplier"] = Kind.Behaviour,
+         ["damageReduction"] = Kind.Behaviour, ["mitigationDurationMultiplier"] = Kind.Behaviour,
++        ["gaugePotencyBonus"] = Kind.Parameter, ["gaugeGainInStatus"] = Kind.Parameter, ["outOfCombatGaugeGain"] = Kind.Behaviour,   // E27 rotation-PGL (PugilistGauges.cs)
+     };
+ 
+     public static bool Known(string key) => All.ContainsKey(key);
+diff --git a/src/Reimagined.Combat/PugilistGauges.cs b/src/Reimagined.Combat/PugilistGauges.cs
+new file mode 100644
+index 0000000..fd71b91
+--- /dev/null
++++ b/src/Reimagined.Combat/PugilistGauges.cs
+@@ -0,0 +1,90 @@
++using System.Text.Json;
++using Reimagined.Runs;
++
++namespace Reimagined.Combat;
++
++/// <summary>
++/// E27 lane rotation-PGL: three data-keyed gauge rules that the PGL 格鬥士 / MNK 武僧 kit (data/jobs/pugilist-starter.json) needs and the
++/// generic engine did not have. No ability id appears here; an ability without these keys is unchanged (every method is a no-op).
++/// <list type="bullet">
++/// <item><c>gaugePotencyBonus</c> {gauge: bonus}: when the hit resolves with the gauge at 1 or more, the potency rises by the bonus and one
++/// point of the gauge is spent (TC Action 54 [18-100]「盜龍功力狀態中威力：460」= 260 + 200, Action 56 [30-100] 380 / flank 440 = 230/290 + 150,
++/// Action 53 [50-100] 380 = 180 + 200; the bonus values are the TC status-effect lines「盜龍功力效果：正拳的威力提升200」etc.). Spending one
++/// point per use is INFERRED (Action 66「追加效果：2階猛虎功力」gives two points for two 崩拳); the sheets do not state it.</item>
++/// <item><c>gaugeGainInStatus</c> {"status": name, "gain": {gauge: amount}}: the gain applies only when the named self status is active
++/// before the action changes it (Action 74 雙龍腳「魔猿身形狀態中追加效果：魔猿功力」).</item>
++/// <item><c>outOfCombatGaugeGain</c> {gauge: amount}: usable only out of combat; adds the amount and starts the global recast
++/// (Action 36940 鐵山鬥氣「自身處於非戰鬥狀態時直接獲得5階鬥氣」「該能力類技能發動後，戰技與魔法也會進入冷卻時間」). The in-combat gain per use
++/// is not in the tooltip (OPEN), so in combat the action stays closed ("requires-out-of-combat"). The AI uses it when it has no enemy.</item>
++/// </list>
++/// Hooks (one line each, see work/e27/lanes/rotation-PGL/STATUS.md): Casting.cs potency, Kit.cs GaugeTransactions, Casting.cs UseUtility,
++/// RoleRotation.cs PlanRole (no enemy), GameplayKeys.cs three rows.
++/// </summary>
++public sealed partial class CombatWorld
++{
++    private static IEnumerable<(string Id, int Amount)> GaugeAmounts(JsonElement map)
++    {
++        if (map.ValueKind != JsonValueKind.Object) yield break;
++        foreach (var p in map.EnumerateObject()) if (p.Value.ValueKind == JsonValueKind.Number) yield return (p.Name, (int)p.Value.GetDouble());
++    }
++
++    /// <summary>Potency added by gaugePotencyBonus; spends one point of each gauge that paid a bonus.</summary>
++    private double GaugePotencyBonus(ActorState actor, AbilityDefinition ability)
++    {
++        if (ability.Gameplay.ValueKind != JsonValueKind.Object || !ability.Gameplay.TryGetProperty("gaugePotencyBonus", out var map)) return 0;
++        var bonus = 0.0;
++        foreach (var (id, amount) in GaugeAmounts(map))
++        {
++            var value = actor.Gauge(id);
++            if (value < 1) continue;
++            bonus += amount;
++            actor.SetGauge(id, value - 1);
++        }
++        return bonus;
++    }
++
++    /// <summary>gaugeGainInStatus: the gain when the named self status is active (read before the action replaces it).</summary>
++    private void GaugeGainInStatus(ActorState actor, AbilityDefinition ability)
++    {
++        if (ability.Gameplay.ValueKind != JsonValueKind.Object || !ability.Gameplay.TryGetProperty("gaugeGainInStatus", out var rule) ||
++            rule.ValueKind != JsonValueKind.Object) return;
++        var status = PropText(rule, "status");
++        if (status.Length == 0 || ActiveStatus(actor, status) is null || !rule.TryGetProperty("gain", out var gain)) return;
++        foreach (var (id, amount) in GaugeAmounts(gain)) AddGauge(actor, id, amount);
++    }
++
++    /// <summary>
++    /// outOfCombatGaugeGain from UseUtility. Null when the ability has no such key. Refused in combat, while the global recast runs or when
++    /// every named gauge is already full; otherwise the gauges are filled, the global recast starts and the caller finishes the utility.
++    /// </summary>
++    private CombatCommandResult? OutOfCombatGaugeUse(ActorState actor, AbilityDefinition ability)
++    {
++        if (ability.Gameplay.ValueKind != JsonValueKind.Object || !ability.Gameplay.TryGetProperty("outOfCombatGaugeGain", out var map)) return null;
++        if (InCombat()) return new(false, "requires-out-of-combat");
++        if (actor.Cast is not null || actor.NextCastAt > Tick) return new(false, "actor-busy");
++        var gains = GaugeAmounts(map).Where(g => GaugeMaximum(actor, g.Id) > 0).ToArray();
++        if (gains.Length == 0 || gains.All(g => actor.Gauge(g.Id) >= GaugeMaximum(actor, g.Id))) return new(false, "gauge-full");
++        foreach (var (id, amount) in gains)
++        {
++            var before = actor.Gauge(id);
++            AddGauge(actor, id, amount);
++            if (actor.Gauge(id) > before) Emit("resource-gained", actor.Id, null, ability.Id, actor.Gauge(id) - before, SourceAction(ability), null, id);
++        }
++        // The global recast this ability triggers: the generic 2.5 s (gcdSeconds / trait keys of the ability apply; whether 疾風迅雷 shortens it is OPEN).
++        actor.SharedRecastStartedAt = Tick;
++        actor.NextCastAt = Tick + GcdTicks(actor, ability);
++        return new(true, "accepted");
++    }
++
++    /// <summary>AI with no enemy and out of combat: use an owned outOfCombatGaugeGain ability whose gauge is not full.</summary>
++    private void PlanOutOfCombatGauge(ActorState actor, IReadOnlyList<AbilityDefinition> owned)
++    {
++        if (InCombat()) return;
++        foreach (var ability in owned)
++        {
++            if (ability.Gameplay.ValueKind != JsonValueKind.Object || !ability.Gameplay.TryGetProperty("outOfCombatGaugeGain", out var map)) continue;
++            if (!GaugeAmounts(map).Any(g => GaugeMaximum(actor, g.Id) > 0 && actor.Gauge(g.Id) < GaugeMaximum(actor, g.Id))) continue;
++            if (RoleUse(actor, ability, actor.Id, "pgl.out-of-combat-gauge")) return;
++        }
++    }
++}
+diff --git a/tests/Reimagined.PglRotation.Checks/Reimagined.PglRotation.Checks.csproj b/tests/Reimagined.PglRotation.Checks/Reimagined.PglRotation.Checks.csproj
+new file mode 100644
+index 0000000..e5bf044
+--- /dev/null
++++ b/tests/Reimagined.PglRotation.Checks/Reimagined.PglRotation.Checks.csproj
+@@ -0,0 +1,9 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <OutputType>Exe</OutputType>
++    <TargetFramework>net8.0</TargetFramework>
++    <ImplicitUsings>enable</ImplicitUsings>
++    <Nullable>enable</Nullable>
++  </PropertyGroup>
++  <ItemGroup><ProjectReference Include="../../src/Reimagined.Combat/Reimagined.Combat.csproj" /></ItemGroup>
++</Project>
+diff --git a/tests/Reimagined.PglRotation.Checks/Program.cs b/tests/Reimagined.PglRotation.Checks/Program.cs
+new file mode 100644
+index 0000000..e6d6107
+--- /dev/null
++++ b/tests/Reimagined.PglRotation.Checks/Program.cs
+@@ -0,0 +1,226 @@
++using Reimagined.Combat;
++using Reimagined.Runs;
++
++// E27 lane rotation-PGL: automatic rotation checks for PGL 格鬥士 / MNK 武僧 Lv1-50 under the E22 spec rotation
++// (CombatRules.SpecRotations = true, as OriginalFront Program.cs sets it by default). Kits come from the real grant path
++// (RunService.OriginalKitRuns + EnterRun, quest gates as completed job-quest flags, OF_QUEST_LOCK_INTERIM off so a gate
++// quest counts only when it is really done). Headless engineering checks only: nothing here is client or human-play evidence.
++// Usage: Reimagined.PglRotation.Checks <project root>
++var project = Path.GetFullPath(args.Length > 0 ? args[0] : ".");
++var catalog = JobData.LoadManifest(Path.Combine(project, "data/jobs"));
++var failed = 0;
++var passed = 0;
++// Patch 02 (engine keys) is detected from the data so the same checks run on patch 01 alone.
++var fury = catalog.Kits["PGL"].Resources.Any(r => r.Id == "raptorFury");
++var prepull = catalog.Abilities.Any(a => a.Id == "pgl.steeled_meditation");
++Console.WriteLine($"mode: {(fury ? "patch 02 (功力 + 鐵山鬥氣)" : "patch 01 (data only)")}");
++
++void Check(string name, Action body)
++{
++    try { body(); passed++; Console.WriteLine("PASS " + name); }
++    catch (Exception e) { failed++; Console.WriteLine("FAIL " + name + " " + e.Message); }
++}
++void Require(bool condition, string message) { if (!condition) throw new InvalidOperationException(message); }
++
++const string QuestSteelPeak = "66094";      // 鬥魂不再 (Action 25761/36940 UnlockLink)
++const string QuestMonk = "66597";           // 亡國的雷鳴 (MNK job quest, Action 70 UnlockLink)
++const string QuestFourPointFury = "66600";  // Action 16473 四面腳 UnlockLink
++
++RunState Kit(string job, int level, params string[] quests)
++{
++    var temp = Directory.CreateTempSubdirectory("pgl-rotation-");
++    try
++    {
++        var service = new RunService(catalog, Path.Combine(temp.FullName, "save.json")) { OriginalKitRuns = true, QuestLockInterim = false };
++        Operation Op() => new(Guid.NewGuid().ToString("N"), "owner", "pgl");
++        service.CreateCharacter(Op(), "PGL");
++        var experience = Enumerable.Range(1, level - 1).Sum(l => RunService.CareerExperienceToNext(l));
++        if (experience > 0) service.GrantCareerExperience(Op(), "PGL", experience);
++        foreach (var quest in quests) service.GrantUnlockFlag(Op(), "jobquest." + quest);
++        if (job == "MNK") { service.UnlockJob(Op(), "MNK"); service.SelectJob(Op(), "MNK"); }
++        var run = service.EnterRun(Op(), new DungeonDefinition("pgl-rotation", 1, ["boss"]), job == "MNK" ? "mnk.foundation" : "pgl.foundation", 1).Run!;
++        Require(run.PermanentLevelAtEntry == level && run.JobId == job, $"kit {job} Lv{run.PermanentLevelAtEntry}, wanted Lv{level}");
++        return run;
++    }
++    finally { temp.Delete(true); }
++}
++
++EncounterDefinition Boss() => new("pgl-boss", "PGL rotation dummy",
++    [new EnemyDefinition("boss", "Rotation dummy", new CombatPoint(0, 8), 5_000_000, true, 100, Attacks: [])]);
++EncounterDefinition Pack() => new("pgl-pack", "PGL rotation pack",
++    [.. new[] { (0.0, 8.0), (0.8, 8.0), (-0.8, 8.0), (0.0, 8.8) }.Select((p, i) =>
++        new EnemyDefinition("mob-" + i, "Rotation mob", new CombatPoint(p.Item1, p.Item2), 5_000_000, false, 10, Attacks: []))]);
++
++CombatWorld World(RunState run, EncounterDefinition? encounter)
++{
++    var world = new CombatWorld(catalog, encounter, rules: new CombatRules(SpecRotations: true));
++    world.AddActor("pgl", run, new CombatPoint(0, 5.5));
++    return world;
++}
++List<CombatEvent> Events(CombatWorld world) { var list = new List<CombatEvent>(); world.EventsSince(0, list); return list; }
++bool OffGlobal(string id) => catalog.Ability(id).Gameplay.TryGetProperty("ogcd", out var v) && v.ValueKind == System.Text.Json.JsonValueKind.True;
++List<CombatEvent> Gcds(List<CombatEvent> events) =>
++    events.Where(e => e.ActorId == "pgl" && e.Kind == "cast-started" && e.AbilityId is { } id && !OffGlobal(id)).OrderBy(e => e.Tick).ToList();
++List<CombatEvent> Run(RunState run, EncounterDefinition encounter, int seconds)
++{
++    var world = World(run, encounter);
++    world.Advance(seconds * CombatWorld.TicksPerSecond);
++    return Events(world);
++}
++string Seq(IEnumerable<CombatEvent> gcds, int n) => string.Join(",", gcds.Take(n).Select(e => e.AbilityId!.Split('.')[1]));
++int Damage(List<CombatEvent> events, string ability) =>
++    events.Where(e => e.Kind == "damage" && e.ActorId == "pgl" && e.AbilityId == ability).Select(e => e.Amount).DefaultIfEmpty(0).Max();
++void Interval(List<CombatEvent> gcds, long expected, string label)
++{
++    var gaps = gcds.Zip(gcds.Skip(1), (a, b) => b.Tick - a.Tick).Distinct().ToArray();
++    Require(gaps.Length == 1 && gaps[0] == expected, $"{label}: GCD gaps {string.Join("/", gaps)} ticks, expected {expected}");
++}
++
++// ---------- band Lv1-15 ----------
++Check("band_01_15_lv1_only_bootshine", () =>
++{
++    var gcds = Gcds(Run(Kit("PGL", 1), Boss(), 30));
++    Require(gcds.Count >= 10 && gcds.All(e => e.AbilityId == "pgl.bootshine"), "Lv1: " + Seq(gcds, 12));
++});
++Check("band_01_15_lv4_bootshine_true_strike_alternate", () =>
++{
++    var gcds = Gcds(Run(Kit("PGL", 4), Boss(), 30));
++    Require(Seq(gcds, 6) == "bootshine,true_strike,bootshine,true_strike,bootshine,true_strike", "Lv4: " + Seq(gcds, 6));
++});
++Check("band_01_15_lv6_form_cycle_and_trait_364_gcd", () =>
++{
++    var gcds = Gcds(Run(Kit("PGL", 6), Boss(), 40));
++    Require(Seq(gcds, 6) == "bootshine,true_strike,snap_punch,bootshine,true_strike,snap_punch", "Lv6: " + Seq(gcds, 6));
++    // TC Trait 364 疾風迅雷 (Lv1) 5%: 2.5 s x 0.95 = 2.375 s = 142.5 ticks; Math.Round to even gives 142 (rounding INFERRED).
++    Interval(gcds, 142, "Lv6 疾風迅雷");
++});
++Check("band_01_15_lv15_steel_peak_needs_quest_66094", () =>
++{
++    var without = Kit("PGL", 15);
++    var with = Kit("PGL", 15, QuestSteelPeak);
++    Require(!without.Abilities.ContainsKey("pgl.steel_peak"), "Lv15 without 66094 owns 鐵山靠");
++    Require(with.Abilities.ContainsKey("pgl.steel_peak"), "Lv15 with 66094 does not own 鐵山靠");
++    Require(!Kit("PGL", 14, QuestSteelPeak).Abilities.ContainsKey("pgl.steel_peak"), "Lv14 owns 鐵山靠");
++    if (prepull) Require(with.Abilities.ContainsKey("pgl.steeled_meditation") && !without.Abilities.ContainsKey("pgl.steeled_meditation"),
++        "鐵山鬥氣 not gated by 66094");
++});
++Check("band_01_15_lv15_steel_peak_weaves_only_with_five_chakra", () =>
++{
++    var run = Kit("PGL", 15, QuestSteelPeak);
++    if (!prepull)
++    {
++        // Patch 01: nothing fills 鬥氣 (no in-combat generation below MNK Lv38, no pre-pull 鐵山鬥氣), so 鐵山靠 never fires.
++        var events = Run(run, Boss(), 60);
++        Require(Damage(events, "pgl.steel_peak") == 0, "鐵山靠 fired without 5 鬥氣");
++        return;
++    }
++    // Patch 02: alone (no enemy) the actor uses 鐵山鬥氣 out of combat (tooltip: 5 stacks at once), then weaves 鐵山靠 once after the pull.
++    var world = World(run, null);
++    world.Advance(10 * CombatWorld.TicksPerSecond);
++    var chakra = world.Snapshot().Actors.Single(a => a.Id == "pgl").Resources!.GetValueOrDefault("chakra")?.Value ?? 0;
++    Require(chakra == 5, "鬥氣 after 10 s out of combat: " + chakra);
++    var meditations = Events(world).Count(e => e.ActorId == "pgl" && e.Kind == "utility-used" && e.AbilityId == "pgl.steeled_meditation");
++    Require(meditations == 1, "鐵山鬥氣 used " + meditations + " times out of combat (5 stacks at once, then full)");
++    world.AddEnemy(new EnemyDefinition("boss", "Rotation dummy", new CombatPoint(0, 8), 5_000_000, true, 100, Attacks: []), "pgl");
++    world.Advance(30 * CombatWorld.TicksPerSecond);
++    var all = Events(world);
++    var peaks = all.Where(e => e.Kind == "damage" && e.AbilityId == "pgl.steel_peak").ToList();
++    Require(peaks.Count == 1, "鐵山靠 hits after the pull: " + peaks.Count);
++    Require(!all.Any(e => e.Tick > peaks[0].Tick && e.AbilityId == "pgl.steeled_meditation"), "鐵山鬥氣 used in combat (in-combat gain is OPEN, kept closed)");
++    var after = world.Snapshot().Actors.Single(a => a.Id == "pgl").Resources!.GetValueOrDefault("chakra")?.Value ?? 0;
++    Require(after == 0, "鬥氣 after 鐵山靠: " + after);
++    var boot = Damage(all, "pgl.bootshine");
++    Require(boot > 0 && Math.Abs(Damage(all, "pgl.steel_peak") - boot) <= 1, $"鐵山靠 potency 180 should equal 連擊 180: {Damage(all, "pgl.steel_peak")} vs {boot}");
++});
++
++// ---------- band Lv16-30 ----------
++Check("band_16_30_lv18_twin_snakes_and_raptor_fury", () =>
++{
++    var events = Run(Kit("PGL", 18, QuestSteelPeak), Boss(), 40);
++    var gcds = Gcds(events);
++    if (!fury)
++    {
++        // Patch 01: 盜龍功力 is assumed absent (spec translator), so 雙掌打 takes every 盜龍身形 slot.
++        Require(Seq(gcds, 6) == "bootshine,twin_snakes,snap_punch,bootshine,twin_snakes,snap_punch", "Lv18: " + Seq(gcds, 6));
++        return;
++    }
++    // Patch 02: 雙掌打 grants 盜龍功力, the next 盜龍身形 slot is 正拳 at 260 + 200 = 460 (TC Action 54 [18-100]「盜龍功力狀態中威力：460」).
++    Require(Seq(gcds, 6) == "bootshine,twin_snakes,snap_punch,bootshine,true_strike,snap_punch", "Lv18: " + Seq(gcds, 6));
++    var ratio = Damage(events, "pgl.true_strike") / (double)Damage(events, "pgl.bootshine");
++    Require(Math.Abs(ratio - 460.0 / 180) < 0.02, $"正拳/連擊 damage ratio {ratio:F3}, expected 460/180");
++});
++Check("band_16_30_lv20_trait_365_gcd", () =>
++{
++    var gcds = Gcds(Run(Kit("PGL", 20, QuestSteelPeak), Boss(), 30));
++    // TC Trait 365 疾風迅雷效果提高 (Lv20) 10%: 2.5 s x 0.90 = 2.25 s = 135 ticks.
++    Interval(gcds, 135, "Lv20 疾風迅雷效果提高");
++});
++Check("band_16_30_lv26_pack_uses_arm_of_the_destroyer", () =>
++{
++    var packEvents = Run(Kit("PGL", 26, QuestSteelPeak), Pack(), 30);
++    var gcds = Gcds(packEvents);
++    Require(gcds.Count >= 10 && gcds.All(e => e.AbilityId == "pgl.arm_of_destroyer"), "Lv26 pack: " + Seq(gcds, 10) + " ticks " + string.Join(",", gcds.Select(e => e.Tick)));
++    var single = Gcds(Run(Kit("PGL", 25, QuestSteelPeak), Pack(), 30));
++    Require(!single.Any(e => e.AbilityId == "pgl.arm_of_destroyer"), "Lv25 used 破壞神衝 (TC unlock Lv26)");
++});
++Check("band_16_30_lv30_demolish_and_coeurl_fury", () =>
++{
++    var events = Run(Kit("PGL", 30, QuestSteelPeak), Boss(), 50);
++    var gcds = Gcds(events);
++    if (!fury)
++    {
++        Require(Seq(gcds, 6) == "bootshine,twin_snakes,demolish,bootshine,twin_snakes,demolish", "Lv30: " + Seq(gcds, 6));
++        return;
++    }
++    // Patch 02: 破碎拳 grants 2階猛虎功力 (TC Action 66), each 崩拳 spends one for +150 (Action 56 [30-100]「猛虎功力狀態中威力：380」).
++    Require(Seq(gcds, 9) == "bootshine,twin_snakes,demolish,bootshine,true_strike,snap_punch,bootshine,twin_snakes,snap_punch", "Lv30: " + Seq(gcds, 9));
++    var snaps = events.Where(e => e.Kind == "damage" && e.AbilityId == "pgl.snap_punch").Select(e => e.Amount).Distinct().ToArray();
++    var boot = Damage(events, "pgl.bootshine");
++    Require(snaps.All(s => Math.Abs(s / (double)boot - 380.0 / 180) < 0.02 || Math.Abs(s / (double)boot - 440.0 / 180) < 0.02),
++        $"崩拳 damage {string.Join("/", snaps)} vs 連擊 {boot}: expected 380 or 440 (flank) potency");
++});
++
++// ---------- band Lv31-50 ----------
++Check("band_31_50_mnk_needs_quest_66597", () =>
++{
++    var refused = false;
++    try { Kit("MNK", 30); } catch (RuleException) { refused = true; }
++    Require(refused, "MNK unlocked at Lv30 without 66597");
++    var mnk = Kit("MNK", 30, QuestSteelPeak, QuestMonk);
++    Require(mnk.Abilities.ContainsKey("mnk.rockbreaker") && mnk.Abilities.ContainsKey("pgl.steel_peak"), "MNK Lv30 kit: " + string.Join(",", mnk.Abilities.Keys));
++});
++Check("band_31_50_mnk_lv40_trait_366_gcd", () =>
++{
++    var gcds = Gcds(Run(Kit("MNK", 40, QuestSteelPeak, QuestMonk), Boss(), 30));
++    // TC Trait 366 疾風迅雷效果提高II (MNK Lv40) 15%: 2.5 s x 0.85 = 2.125 s = 127.5 ticks; Math.Round to even gives 128 (rounding INFERRED).
++    Interval(gcds, 128, "MNK Lv40 疾風迅雷效果提高II");
++    var pgl = Gcds(Run(Kit("PGL", 40, QuestSteelPeak), Boss(), 30));
++    Interval(pgl, 135, "PGL Lv40 (trait 366 is MNK only)");
++});
++Check("band_31_50_mnk_lv45_four_point_fury_needs_quest_66600", () =>
++{
++    var without = Kit("MNK", 45, QuestSteelPeak, QuestMonk);
++    Require(!without.Abilities.ContainsKey("mnk.four_point_fury"), "四面腳 owned without 66600");
++    var gcds = Gcds(Run(Kit("MNK", 45, QuestSteelPeak, QuestMonk, QuestFourPointFury), Pack(), 40));
++    var used = gcds.Select(e => e.AbilityId).ToHashSet();
++    Require(used.SetEquals(["pgl.arm_of_destroyer", "mnk.four_point_fury", "mnk.rockbreaker"]), "MNK Lv45 pack: " + Seq(gcds, 9));
++});
++Check("band_31_50_mnk_lv50_dragon_kick_and_opo_fury", () =>
++{
++    var events = Run(Kit("MNK", 50, QuestSteelPeak, QuestMonk, QuestFourPointFury), Boss(), 60);
++    var gcds = Gcds(events);
++    Require(gcds.First().AbilityId == "pgl.dragon_kick", "MNK Lv50 opener: " + Seq(gcds, 6));
++    if (!fury)
++    {
++        Require(!gcds.Any(e => e.AbilityId == "pgl.bootshine"), "Lv50 patch 01: 連擊 entry needs 魔猿功力 (dropped), got " + Seq(gcds, 9));
++        return;
++    }
++    // Patch 02: 雙龍腳 in 魔猿身形 grants 魔猿功力; 連擊 then spends it at 180 + 200 = 380 (TC Action 53 [50-100]).
++    var boots = events.Where(e => e.Kind == "damage" && e.AbilityId == "pgl.bootshine").Select(e => e.Amount).ToArray();
++    var dragon = Damage(events, "pgl.dragon_kick");
++    Require(boots.Length > 0 && boots.All(b => Math.Abs(b / (double)dragon - 380.0 / 240) < 0.02),
++        $"連擊 damage {string.Join("/", boots.Distinct())} vs 雙龍腳 {dragon}: expected 380/240");
++});
++
++Console.WriteLine($"pgl-rotation: {passed} passed, {failed} failed");
++return failed == 0 ? 0 : 1;

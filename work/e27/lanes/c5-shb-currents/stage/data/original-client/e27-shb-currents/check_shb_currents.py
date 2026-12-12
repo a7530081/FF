@@ -2,7 +2,8 @@
 Run from the repo root:  python -I -B -X utf8 data/original-client/e27-shb-currents/check_shb_currents.py [--no-sheets]
 1. structure; 2. re-derivation from the local TC sheets (skipped with --no-sheets or when tools/store/exdio or the sheets are absent);
 3. optional comparison with Codex native.json (clue only, skipped when absent); 4. offline replay of the per-zone unlock rule + mutation self-tests.
-The rule replayed here is a PROPOSAL (all quest currents completed AND all field currents attuned in the same zone); the original client's real condition is OPEN.
+The rule replayed here is a PROPOSAL (all quest currents completed AND all field currents attuned in the same zone; mount gate = mountGate.routeQuest 70058,
+the successor of the retired sheet quest 66060); the original client's real condition is OPEN.
 Nothing here ran in the client."""
 import json, sys
 from pathlib import Path
@@ -36,6 +37,9 @@ def structure(d):
             else:
                 need(c['levelType'] == 45 and len(c['position']) == 3 and c['eobj'] > 2000000, 'field %s' % c['current'])
     need(len(seen) == 54 and len(qseen) == 30, 'totals')
+    g = d.get('mountGate') or {}
+    need(g.get('sheetQuest') == d['mountFlyingConditionQuestByRow'].get(str(g.get('sheetRow'))), 'mountGate sheet row')
+    need(g.get('sheetQuest') == 66060 and g.get('routeQuest') == 70058 and 'PROPOSAL' in g.get('status', ''), 'mountGate proposal')
 
 def sheets(d):
     sys.path.insert(0, str(ROOT / 'tools/store'))
@@ -64,6 +68,13 @@ def sheets(d):
             q = cur[c['current']]
             if c['kind'] == 'quest': need(q == c['quest'] and quest[q] == c['questName'], 'quest %s' % c['current'])
             else: need(q == 0 and eo[c['current']] == [c['eobj']], 'eobj %s' % c['current'])
+    g = d['mountGate']
+    need(quest[g['sheetQuest']] == g['sheetQuestName'] and quest[g['routeQuest']] == g['routeQuestName'], 'mountGate names')
+    need(g['sheetQuestName'] == g['routeQuestName'], 'mountGate successor shares the displayed name')
+    ch = ROOT / 'data/story/msq/chain.json'
+    if ch.exists():
+        chain = {q['id'] for q in json.loads(ch.read_text(encoding='utf8'))['quests']}
+        need((g['sheetQuest'] in chain, g['routeQuest'] in chain) == (False, True) == (g['sheetQuestInMsqChain'], g['routeQuestInMsqChain']), 'mountGate chain membership')
     lv = {}
     objs = {c['eobj'] for z in d['zones'] for c in z['currents'] if c['kind'] == 'field'}
     for k, (zz, t, o, x, y, w) in scan('Level', [9, 5, 6, 0, 1, 2]):
@@ -106,6 +117,7 @@ def mutation(d):
     need(broken(lambda m: m['zones'][0]['currents'].pop()), 'mutation: dropped current undetected')
     need(broken(lambda m: m['zones'][1]['currents'][0].update(current=m['zones'][2]['currents'][0]['current'])), 'mutation: duplicate undetected')
     need(broken(lambda m: m['zones'].pop()), 'mutation: dropped zone undetected')
+    need(broken(lambda m: m['mountGate'].update(routeQuest=66060)), 'mutation: retired gate quest undetected')
 
 if __name__ == '__main__':
     structure(DATA); n = replay(DATA); mutation(DATA); codex(DATA)

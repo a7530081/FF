@@ -614,7 +614,7 @@ new file mode 100644
 +   "kills": [
 +    {
 +     "bnpcNameId": 3179,
-+     "name": null,
++     "name": "第六大隊魔導先鋒",
 +     "qty": 0,
 +     "qtySource": "script counter max (Lua GetTodoArgs)",
 +     "todoIndex": 255,
@@ -714,7 +714,7 @@ new file mode 100644
 +    },
 +    {
 +     "bnpcNameId": 3179,
-+     "name": null,
++     "name": "第六大隊魔導先鋒",
 +     "qty": 0,
 +     "qtySource": "script counter max (Lua GetTodoArgs)",
 +     "todoIndex": 255,
@@ -750,7 +750,7 @@ new file mode 100644
 +    },
 +    {
 +     "bnpcNameId": 3179,
-+     "name": null,
++     "name": "第六大隊魔導先鋒",
 +     "qty": 0,
 +     "qtySource": "script counter max (Lua GetTodoArgs)",
 +     "todoIndex": 255,
@@ -5565,7 +5565,7 @@ new file mode 100644
 +   "kills": [
 +    {
 +     "bnpcNameId": 901,
-+     "name": null,
++     "name": "棱柱礦爬蟲",
 +     "qty": 0,
 +     "qtySource": "script counter max (Lua GetTodoArgs)",
 +     "todoIndex": 255,
@@ -5601,7 +5601,7 @@ new file mode 100644
 +    },
 +    {
 +     "bnpcNameId": 901,
-+     "name": null,
++     "name": "棱柱礦爬蟲",
 +     "qty": 0,
 +     "qtySource": "script counter max (Lua GetTodoArgs)",
 +     "todoIndex": 255,
@@ -5637,7 +5637,7 @@ new file mode 100644
 +    },
 +    {
 +     "bnpcNameId": 901,
-+     "name": null,
++     "name": "棱柱礦爬蟲",
 +     "qty": 0,
 +     "qtySource": "script counter max (Lua GetTodoArgs)",
 +     "todoIndex": 255,
@@ -11040,8 +11040,8 @@ new file mode 100644
 +                        err(q, "%s Level row type is not 9 (BNpc)" % e["define"])
 +            for k in st.get("kills", []):
 +                if k.get("bnpcNameId") and "e27 gap-data-3" in (k.get("nameEvidence") or ""):
-+                    if nm(bname, k["bnpcNameId"]) != k.get("bnpcName"):
-+                        err(q, "kill name %r != sheet %r" % (k.get("bnpcName"), nm(bname, k["bnpcNameId"])))
++                    if not (nm(bname, k["bnpcNameId"]) == k.get("bnpcName") == k.get("name")):
++                        err(q, "kill name or alias mismatch: bnpcName %r / name %r vs sheet %r" % (k.get("bnpcName"), k.get("name"), nm(bname, k["bnpcNameId"])))
 +                    for lr in k.get("layoutLevelRows", []):
 +                        chk_level(q, lr, k["bnpcBaseId"], None, None, "kill %d" % k["bnpcBaseId"])
 +                if not k.get("bnpcNameId") and "e27 gap-data-3" in (k.get("nameEvidence") or "") and not k.get("nameEvidence", "").startswith("OPEN"):

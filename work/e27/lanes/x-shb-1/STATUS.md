@@ -163,10 +163,10 @@ No solo duty other than QB 185 and no trial is in this slice. CFC row 657 is 緹
 
 ## 6. Exactly what was run
 
-All Python ran as `work/original-client-study/venv/Scripts/python.exe -I -B -X utf8`, in the scratch directory `C:/Users/a7530081/AppData/Local/Temp/claude/s/190163945200/scratchpad/xshb1`, outside the repo.
+All Python ran as `work/original-client-study/venv/Scripts/python.exe -I -B -X utf8`, in a scratch directory (`<scratch>`) outside the repo.
 
 - **Builder:** `build_xshb1.py D:/Download/remake <scratch>/out`. It asserts the projection fields against the Quest sheet for all 40 quests (name, level, previous quests, order key, issuer and target names). It also asserts the CFC and QuestBattle rows, the previous-order check and the served capability set.
-- **Checker:** `check.py` on the built tree: **0 problems**. Its two info lines are the overlaps in section 7.
+- **Checker:** `check.py` on the built tree: **0 problems**. The checker prints 7 info lines (x-shb-2, c5-shb-jobs register and patch, c5-shb-optional, c5-sys-achievements, c5-shb-duties and c5-shb-currents patches); they are the reference overlaps in section 7.
 - **Tests:** `test_check.py` on the built tree: see the count in section 9.
 - **Patch:** built from a scratch `git init` with core.autocrlf=false and LF. `git apply --check work/e27/lanes/x-shb-1/0001-e27-x-shb-1.patch` was run from the repo root at the HEAD stated in section 9.
 - **Not run:**
@@ -178,6 +178,7 @@ All Python ran as `work/original-client-study/venv/Scripts/python.exe -I -B -X u
 
 - **x-shb-2** (slice 2): its patch names 68854 only as its `previousSliceLast` (checker info line). It does not overlap.
 - **c5-sys-achievements:** its patch names 68837, as an achievement reference and not a quest definition. It does not overlap.
+- **c5-shb-jobs** (68836, 68837) and **c5-shb-optional** (16 ids: 68817, 68819, 68820, 68821, 68822, 68828, 68829, 68832, 68837, 68839, 68840, 68842, 68846, 68847, 68852, 68854): these are prerequisite, blocker-reason or previous-list references, not definitions (re-checked in FINAL review against c5-shb-jobs, c5-shb-duties and c5-shb-optional register files; see FINAL/READY.md). They do not overlap. c5-shb-duties names 68826, 68835, 68836, 68841, 68847, 68848 as duty-entry or previous-quest references (e.g. 68836 靈光衛 entry with previous 68826, 68835); c5-shb-currents names 68840 as the quest field of a currents record. None is a quest definition.
 - **xrev-漆黑-a / -b:** reviews only, with no definitions.
 - No `register.json` under `work/e27/lanes` or `data/original-client/quests/e27-*` defines a slice quest.
 - **Codex clues** (`work/codex/shb-base`, re-checked, never used as values):

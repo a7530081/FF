@@ -13,12 +13,30 @@ Usage:
 Exit 0 = no error.
 """
 import argparse
+import hashlib
 import json
+import os
 import sys
 from pathlib import Path
 
 INSTALL_EXD = Path('D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd')
 QUEST_SCHEMA = 'state/test-work/story-schemas/04c6c0831280e8ece7442cbd10b13e6715f9cd24.Quest.yml'
+# state/ is not tracked by git; work/lane-leves/schemas/Quest.yml is a tracked, byte-identical copy of the pinned schema (same SHA-256),
+# used when the pinned file is absent (clean clone). The hash is taken after CRLF -> LF, so a checkout with core.autocrlf=true matches.
+# Any other content is refused (REVIEW nit 1).
+QUEST_SCHEMA_TRACKED = 'work/lane-leves/schemas/Quest.yml'
+QUEST_SCHEMA_SHA256 = '014d8b64847c68699e16a198b2066e48c5836d7d6ef793a1fe4a67bd422fd6ce'
+
+
+def quest_schema(repo):
+    for rel in (QUEST_SCHEMA, QUEST_SCHEMA_TRACKED):
+        p = Path(repo) / rel
+        if p.exists():
+            got = hashlib.sha256(p.read_bytes().replace(b'\r\n', b'\n')).hexdigest()
+            if got != QUEST_SCHEMA_SHA256:
+                raise ValueError('Quest schema %s has sha256 %s, expected the pinned %s' % (rel, got, QUEST_SCHEMA_SHA256))
+            return p
+    raise FileNotFoundError('pinned Quest schema missing: %s or %s' % (QUEST_SCHEMA, QUEST_SCHEMA_TRACKED))
 FIRST, LAST = 142, 221
 LANE_DIRS = {'msq2x-21-23': 'e27-msq2x-21-23', 'msq2x-24-25': 'e27-msq2x-24-25', 'msq2x-255': 'e27-msq2x-255'}
 # One owner per station.  Stations 206-221 are covered by both msq2x-24-25 and msq2x-255; msq2x-255 is the chosen version.
@@ -48,7 +66,7 @@ class Sheets:
         self.S, self.repo, self.exd = S, Path(repo), Path(exd)
 
     def quest(self, ids):
-        return self.S.read(self.exd, 'Quest', self.repo / QUEST_SCHEMA, rows=set(ids))
+        return self.S.read(self.exd, 'Quest', quest_schema(self.repo), rows=set(ids))
 
     def tree(self, ids):
         return self.S.read(self.exd, 'ScenarioTree', None, rows=set(ids))
@@ -180,6 +198,14 @@ def register_doc(rows):
     }
 
 
+def drop_superseded(qid, other):
+    other = dict(other or {})
+    for s in SUPERSEDED:
+        if qid in s['questIds']:
+            other.pop(s['lane'], None)
+    return other
+
+
 def check(repo, defs_dir=None, lanes=None, merged=False, exd=INSTALL_EXD):
     repo = Path(repo)
     defs_dir = Path(defs_dir) if defs_dir else repo / DEFS_REL
@@ -206,7 +232,10 @@ def check(repo, defs_dir=None, lanes=None, merged=False, exd=INSTALL_EXD):
                     errs.append('quest %d %s: stored %r, HEAD %r' % (f['questId'], k, s.get(k), f.get(k)))
         if lanes:
             for k in ('laneStatus', 'laneDetail', 'otherLanes'):
-                if s.get(k) != f.get(k):
+                a_, b_ = s.get(k), f.get(k)
+                if k == 'otherLanes':   # a superseded duplicate listing may disappear at merge (the documented 65963 drop): not a difference
+                    a_, b_ = drop_superseded(f['questId'], a_), drop_superseded(f['questId'], b_)
+                if a_ != b_:
                     errs.append('quest %d %s: stored %r, lanes %r' % (f['questId'], k, s.get(k), f.get(k)))
         # status consistency
         if not merged and s.get('inPlayable') and s.get('laneStatus') not in (None, 'installed'):
@@ -265,11 +294,13 @@ def main(argv=None):
     ap.add_argument('--lanes')
     ap.add_argument('--merged', action='store_true')
     ap.add_argument('--json', action='store_true')
+    ap.add_argument('--exd', default=os.environ.get('E27AP_EXD') or str(INSTALL_EXD),
+                    help='TC named_tables/exd folder (read-only); default env E27AP_EXD or the install path (REVIEW nit 2)')
     a = ap.parse_args(argv)
     if a.cmd == 'build':
         if not a.out or not a.lanes:
             ap.error('build needs --out and --lanes')
-        rows = build(a.repo_root, a.lanes)
+        rows = build(a.repo_root, a.lanes, exd=a.exd)
         out = Path(a.out)
         out.mkdir(parents=True, exist_ok=True)
         doc = {'schema': 'e27-arr-post-stations/1', 'counts': summarize(rows), 'stations': rows}
@@ -277,7 +308,7 @@ def main(argv=None):
         (out / 'register.json').write_text(json.dumps(register_doc(rows), ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
         print(json.dumps(doc['counts'], ensure_ascii=False))
         return 0
-    errs = check(a.repo_root, a.defs, a.lanes, a.merged)
+    errs = check(a.repo_root, a.defs, a.lanes, a.merged, exd=a.exd)
     if a.json:
         print(json.dumps({'errors': errs}, ensure_ascii=False, indent=1))
     else:

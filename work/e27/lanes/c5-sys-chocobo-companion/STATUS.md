@@ -47,7 +47,7 @@ Nothing in the main tree was touched. No game, server, listener or e14 suite was
 - INFERRED: duration formula, unlock meaning, column meanings, D1.
 - OPEN: OPEN-1 spawn packets; OPEN-2 BuddyAction request; OPEN-3 exp gain/rank caps; OPEN-4 summon in a full/recruited party; OPEN-5 stance right after summon.
 
-## What I ran (scratch C:/Users/a7530081/AppData/Local/Temp/claude/s/190163945200/scratchpad/c5, outside the repo)
+## What I ran (session scratchpad, outside the repo)
 - `git apply --check` (repo root) OK; applied in a scratch tree with copies of e3_exp.py, item-actions.json, tools/job_audit, schemas_expanded.
 - `e27_chocobo_companion_replay.py` → PASS (473 → item-use → ACS 700, 4 host cases).
 - `e27_chocobo_companion_check.py` → PASS (TC sheets re-read; second run PASS with open-chocobo buddy-sheets.json cross-check).

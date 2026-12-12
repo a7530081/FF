@@ -1,0 +1,31 @@
+# READY: c5-ew-currents
+
+- **Verdict:** ready-data-only
+- **Version chosen:** this lane. There is no `work/codex/takeover2/c5-ew-currents`. Codex `work/codex/expansion-handoff/flight-currents/flight-currents.patch` (CurrentFlight.cs, plus an edit to config/travel/flight.json) is not applied. It edits existing source and would be a second rule set. Its `native.json` agrees with this data for all 6 zones: the checker compares current, quest, EObj and Level.
+- **Change from the lane patch:** `mountGateProposal` was added to the json and the checker (66060 retired, so 70058 is proposed; INFERRED). The builder regenerated against HEAD 5e744f74, which also refreshed `laneMentions`: c5-ew-optional and c5-ew-duties now mention some current quests. Those are mentions only, not definitions.
+- **Files the patch adds** (`FINAL/c5-ew-currents.patch`, 2 files):
+  - `data/original-client/e27-ew-currents/ew-currents.json`
+  - `data/original-client/e27-ew-currents/check_ew_currents.py`
+- **Hooks the integrator must add:** none for this data. To make flight usable later, the integrator needs these (none is in the patch):
+  - add 956-961 to the travel catalog (`inTravelCatalog369=false` today);
+  - FlightUnlock/FlightZones: a per-zone rule that reads this json;
+  - set PlayerSetup aether-current bits (bit = id - 0x2B0000);
+  - change the mount-gate milestone to 70058 (shared with c5-hw-currents H1).
+- **Switch name:** none. register.json is `enabled:false`, and nothing reads the folder.
+- **Playable after integration:** 0. The 54 currents (30 quest, 24 field wells) in 迷津, 薩維奈島, 加雷馬, 嘆息海, 厄爾庇斯 and 天外天垓 still need:
+  - territory and NPC data for 956-961 (none exists);
+  - definitions for the 24 non-MSQ current quests (no lane defines them);
+  - a 風脈泉 EObj interaction capability;
+  - the live measurements in STATUS.md (flight appears immediately or after InitZone; the PlayerSetup 0x99C/0x99F byte dump).
+- **Checks run** (scratch, outside the repo):
+  - `git apply --check FINAL/c5-ew-currents.patch` from the repo root: OK.
+  - Applied in an empty git repo, with tools/store and Codex native.json copied in. `check_ew_currents.py` printed `replay cases 96 sheets True fails 0` and exited 0. `--no-sheets`: 0 fails.
+  - Planted 70057 as the proposed gate: 1 FAIL (`mountGateProposal sheet`).
+  - Independent spot-check: 18 names and ids, 0 mismatches (REVIEW.md).
+- **Conflicts:** no other lane's register.json defines these current ids or territories 956-961. The 66060 to 70058 gate decision is shared with c5-hw-currents (H1), c5-shb-currents and c5-dt-currents (WAVE5-SUMMARY 0.4), so take one decision for all of them.
+
+- **Recheck at a later HEAD:** `git apply --check` passed again at HEAD 39ef0c3f, the newest HEAD seen during this pass.
+- **Codex tables checked:** `work/codex/takeover2/{wave2,wave3,waves45}/STATUS.md` have no row for this lane. No takeover2 folder carries this lane's name.
+- **Full register scan:** I parsed every other `work/e27/lanes/*/register.json` and `*/FINAL/register.json` (JSON walk, not filenames) against this lane's ids. The only numeric hits are territory ids in blocker text, such as 796 天青鬥場 in c5-shb-jobs and 886 蒼天街 in c5-hw-optional. They are coincidences, not definitions, so there is no conflict.
+- **Old patch superseded:** `c5-ew-currents-0001.patch` in the lane root is superseded by `FINAL/c5-ew-currents.patch`. `stage/` was edited, so the old patch no longer matches it. Do not apply it.
+- **`laneMentions` is a snapshot:** each quest current's `laneMentions` records the lanes folder at build time (HEAD 5e744f74). It changed just from re-running, so the STATUS.md line "16 no lane mentions" is stale; c5-ew-optional now mentions them in its zone-side summary. A mention is still not a definition.

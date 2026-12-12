@@ -1,0 +1,37 @@
+# READY c5-shb-duties
+
+- **Verdict:** ready-data-only.
+- **Version chosen:** ours (this lane, the e27-hw schema and rule). There is no `work/codex/takeover2/c5-shb-duties`. Codex `work/codex/shb-base/duty-results` is not applied: it has `bosses: []`, rejected Column38 = 257 and `nj4h96` paths. It stays clue data, as REVIEW.md says.
+- **Patch:** `FINAL/c5-shb-duties-final.patch` (sha256 7a3f1be4…). It was rebuilt with `build_e27_shb.py --repo D:/Download/remake` and written by a new-files-only diff writer. `git apply --check` from the repo root: OK at HEAD 147766fd.
+- **Files added (14, all new, all under `data/original-client/duties/e27-shb/`):**
+  - cfc-649, 651, 652, 656, 657, 676, 692, 714, 737, 746 and 777 `.json` (11 files);
+  - `register.json`, `check_e27_shb.py` and `test_e27_shb.py`.
+- **Must-fix applied: the off-by-one `replay()`.** WAVE5-SUMMARY flagged this for the hw/sb lanes, and this lane was derived from them.
+  - **Measured.** The 5010000 listener sits in `objectives.sequences` at the todo's own `completesSeq`. For example, 68836 has it at seq 4. `DutyQuestResults` accepts when `progress.Seq` is in `clearSequence`.
+  - **Old behaviour.** `replay()` credited from `completesSeq-1`, one stage early.
+  - **Builder.** Each clear step now carries `acceptedAtSeq` (= completesSeq) and `advancesToSeq` (the next todo's seq). The builder asserts that the listener sequence matches.
+  - **Checker.** It re-derives both values from data/story and accepts the clear AT `acceptedAtSeq`. Two mutations were added (now 18).
+  - **Tests.** They now cover: the accept stage, 68836 4->5, a 69190 652 credit only at 7 (6, 8 and 9 give nothing), and a credit at +1 or -1 giving nothing. The suite went from 7 to 8 tests.
+  - **Unchanged.** No other value changed against the reviewed patch. The diff shows only the two new keys and the tier text.
+  - **STATUS.md wording.** "the quest is at the stage just before that step" is superseded by this rule.
+- **Switch:** none. Everything is default-off:
+  - every file has `registration.enabled/registered:false`, `completion.enabled:false` and `finalDeathBinding:null`;
+  - the register has enabled/registered false;
+  - nothing reads `duties/e27-shb`.
+- **Hooks:** see `HOOKS.md`. They cover the index.json registration, conversion to the DutyQuestResults contract by `acceptedAtSeq`, the (cfc, quest) key, a final death binding from a live record, and extending check_enemy_names.
+- **Playable after integration: 0.**
+  - **11 duties carry data:** 676, 649, 657, 651, 656, 652, 692, 714, 737, 746 and 777. Each still needs:
+    - a live death record of the final body (one clear of 676 decides the rule);
+    - the MSQ quest itself. These are owned by the x-shb lanes, which are still closed (quest-instance-duty capability).
+  - **Held:** 659, 666, 687 and 738. Each needs a terminal-body record.
+  - **Missing capability:** the 7 solo quest battles and 4 field QuestBattles need the quest-battle capability.
+  - **OPEN flow:** chest, stay, exit and return.
+- **Checks run.** All were run in scratch, with the FINAL patch really applied onto a `git archive HEAD` tree outside the repo:
+  - `check_e27_shb.py --selftest`: `checked 11 duty files (sheets read), 0 issues`, `selftest 18/18 mutations detected`.
+  - `test_e27_shb.py`: 8 tests OK.
+  - Independent `local_excel` spot-check of 10 files (BNpcName, CFC name, quest name): 10/10.
+- **Conflicts with other lanes.** A scripted scan of all lanes' `register*.json` and `+++ b/` paths found:
+  - **No path overlap.**
+  - **No other lane defines these CFC ids.** The numeric hits 651, 652 and 714 in gap-data-4, msq2x-24-25 and side-lanoscea are unrelated numbers (layout pairs and cutscene ids).
+  - **Codex `shb-base/duty-results`** covers the same CFCs and is superseded.
+  - **The x-shb-1..4 quests** (68836, 68848, 68856, 68876, 69157, 69179, 69190, 69210, 69305, 69313, 69314, 69547, 69598) are dependencies, not conflicts. This lane does not define quests.

@@ -160,3 +160,10 @@ Scene descriptors are rebuilt from the decoded Lua with a port of work/lane-scen
 4. **Rebound scenes in the client.** Does the client play the rebound heads as listed (66426: 2 then 3, 5 then 6; 66058: 3 then 4, 5 then 6; 65614: 6 then 7)? Does the quest advance on each?
 5. **66058 艾麗艾諾拉.** Her Level row 4077455 exists, so what does her scene-2 YesNo result do (the lobby move)? Her binding was dropped.
 6. **Repeat scenes.** For the OPEN multi-target quests (66993, 66996), what does the client or rules host do when an already-counted NPC is talked to again (the repeat scenes)?
+
+## Addendum 2026-12-12 (integration-readiness pass; see FINAL/READY.md)
+
+- HEAD: `git apply --check` of FINAL/msq-c-e27c-definitions.patch passes at HEAD 26eea7f6 (supersedes the 5e996d4 line above). Content unchanged; only git `index` header lines differ.
+- Outside the repo the tools need `E27C_ROOT=<repo>` and `E27C_DIR=<applied e27-c folder>`.
+- The .NET host load has now been run (FINAL/probe-dotnet, engineering only): `QuestCatalog.Load` on HEAD playable.json + the 3 objects loads all 3; prerequisite/level gates, the talk walk to seq 255 and completion at the receiver behave as designed; Reachable False. The "Not run. The .NET host was not built or loaded" line in section 2 is superseded.
+- 65614 is held at integration (conflict with msq2x-24-25 open[] / c5-arr-post); 66426 and 66058 are the two to register. See FINAL/HOOKS.md.

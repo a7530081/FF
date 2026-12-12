@@ -129,3 +129,12 @@ Not run:
 2. **Gathering node packets.** As 採掘師 at 30409 / 無刺盆地 (territory 141), click the node with `OF_SCENE_PROBE=1`. Read 766 handler >> 16 and the target (wire-gathering O1).
 3. **NpcTrade with a bag item.** Run 66135 with 10 銅礦 and capture the trade window's answer (M2).
 4. **Guild join and intro quest.** Register 65725 → 66070 and check the reward scene and the class-change prompt (doh-WVR live question a).
+
+## 2026-12-12 FINAL pass (HEAD f61df076)
+REVIEW fixes 1–3 are applied in code, and fixes 4–5 are recorded as gates in `FINAL/HOOKS.md`.
+- **Fix 1.** Added the per-point `DohNodeStates` and `IDohValues.NodeRespawnSeconds`. OPEN means the point stays depleted.
+- **Fix 2.** `Finish` verifies before removing.
+- **Fix 3.** `Attempt` has a `Hit` field.
+- **Known simplification (fix 4).** 精修 is bounded only by CP.
+- **New checks.** 7 were added, one of them for two visits of the same point open at once: `Attempt` now reads the shared count. The suite passes 48/48, and the unittests pass 6/6 including rebuild-equals-shipped.
+- **Patch.** The final patch is `FINAL/adapt-crafting-gathering.patch`, and `stage/` was updated to match it. These are engineering checks only; nothing was run in the client.

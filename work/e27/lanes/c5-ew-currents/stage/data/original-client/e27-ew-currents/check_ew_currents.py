@@ -36,6 +36,9 @@ def structure(d):
             else:
                 need(c['levelType'] == 45 and len(c['position']) == 3 and c['eobj'] > 2000000, 'field %s' % c['current'])
     need(len(seen) == 54 and len(qseen) == 30, 'totals')
+    g = d.get('mountGateProposal') or {}
+    need(g.get('sheetRowQuest') == d['mountFlyingConditionQuestByRow'].get('2') and g.get('proposedQuest') and g['proposedQuest'] != g['sheetRowQuest']
+         and g.get('label', '').startswith('INFERRED'), 'mountGateProposal')
 
 def sheets(d):
     sys.path.insert(0, str(ROOT / 'tools/store'))
@@ -53,6 +56,9 @@ def sheets(d):
         need(hashlib.sha256((Path(EXD) / (n + '.exh')).read_bytes()).hexdigest() == v, 'header hash ' + n)
     comp = dict(scan('AetherCurrentCompFlgSet', list(range(16)))); cur = {k: v[0] for k, v in scan('AetherCurrent', [0])}
     tt = dict(scan('TerritoryType', [29, 32])); quest = {k: v[0] for k, v in scan('Quest', [0])}
+    need({str(k): v[0] for k, v in scan('MountFlyingCondition', [0])} == d['mountFlyingConditionQuestByRow'], 'MountFlyingCondition rows')
+    g = d['mountGateProposal']
+    need(cur[2818308] == g['proposedQuest'] and quest[g['proposedQuest']] == g['proposedQuestName'] == quest[g['sheetRowQuest']], 'mountGateProposal sheet')
     eo = {}
     for k, (x,) in scan('EObj', [9]): eo.setdefault(x, []).append(k)
     for z in d['zones']:
@@ -106,6 +112,7 @@ def mutation(d):
     need(broken(lambda m: m['zones'][0]['currents'].pop()), 'mutation: dropped current undetected')
     need(broken(lambda m: m['zones'][1]['currents'][0].update(current=m['zones'][2]['currents'][0]['current'])), 'mutation: duplicate undetected')
     need(broken(lambda m: m['zones'].pop()), 'mutation: dropped zone undetected')
+    need(broken(lambda m: m['mountGateProposal'].update(proposedQuest=m['mountGateProposal']['sheetRowQuest'])), 'mutation: retired mount gate undetected')
 
 if __name__ == '__main__':
     structure(DATA); n = replay(DATA); mutation(DATA); codex(DATA)

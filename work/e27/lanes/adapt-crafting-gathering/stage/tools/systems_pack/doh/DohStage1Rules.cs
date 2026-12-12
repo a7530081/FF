@@ -144,6 +144,7 @@ public interface IDohValues
     int? GatherChance(DohGatherItem i, DohPoint p, DohStats s); // base 獲得率 in percent
     int? GatherYield(DohGatherItem i, DohStats s);             // items per successful attempt
     int? GatherExp(DohGatherItem i, DohStats s);               // GatheringExp row meaning is INFERRED
+    int? NodeRespawnSeconds(DohPoint p);                       // time until a depleted point can be gathered again; null = never (stays depleted)
 }
 
 /// <summary>Default provider: everything OPEN.</summary>
@@ -160,6 +161,7 @@ public sealed class OpenValues : IDohValues
     public int? GatherChance(DohGatherItem i, DohPoint p, DohStats s) => null;
     public int? GatherYield(DohGatherItem i, DohStats s) => null;
     public int? GatherExp(DohGatherItem i, DohStats s) => null;
+    public int? NodeRespawnSeconds(DohPoint p) => null;
 }
 
 public enum SynthesisStatus { InProgress, Completed, Failed, Cancelled }
@@ -257,8 +259,11 @@ public sealed class CraftingStage1(DohData data, IDohValues values, Func<int, in
             if (pct is null) notes.Add("value-open:hq-percent (result NQ)");    // IC-DOH-HQ-1: no HQ until the table is verified
             else hq = roll(100) < pct.Value;
         }
+        // verify every material before removing any, so a refusal never leaves a partial removal (REVIEW fix 2)
         foreach (var g in r.Ingredients)
-            if (!bag.Remove(g.Item, g.Amount, false)) return DohResult.Refuse("materials-changed", s);
+            if (bag.Count(g.Item, false) < g.Amount) return DohResult.Refuse("materials-changed", s);
+        foreach (var g in r.Ingredients)
+            if (!bag.Remove(g.Item, g.Amount, false)) throw new InvalidOperationException("IDohBag.Remove failed after Count confirmed the amount");
         bag.Add(r.Result, r.AmountResult, hq);
         s.Status = SynthesisStatus.Completed;
         int? exp = r.ExpRewarded ? values.CraftExp(r, s.Stats.Level) : 0;
@@ -277,6 +282,23 @@ public sealed class CraftingStage1(DohData data, IDohValues values, Func<int, in
     }
 }
 
+/// <summary>Per-GatheringPoint state that outlives one visit (REVIEW fix 1): attempts left and when a depleted point comes back.
+/// The integrator keeps one instance per character (or persists it); a fresh instance per Open would reset the node.</summary>
+public sealed class DohNodeStates(Func<DateTimeOffset> now)
+{
+    private readonly Dictionary<int, (int AttemptsLeft, DateTimeOffset? RespawnAt)> byPoint = new();
+    public DateTimeOffset Now => now();
+    /// <summary>null = no state (fresh node); otherwise attempts left (0 = depleted).</summary>
+    public int? AttemptsLeft(int pointId)
+    {
+        if (!byPoint.TryGetValue(pointId, out var st)) return null;
+        if (st.AttemptsLeft == 0 && st.RespawnAt is { } at && now() >= at) { byPoint.Remove(pointId); return null; }
+        return st.AttemptsLeft;
+    }
+    internal void Record(int pointId, int attemptsLeft, int? respawnSeconds) =>
+        byPoint[pointId] = (attemptsLeft, attemptsLeft == 0 && respawnSeconds is { } sec ? now().AddSeconds(sec) : null);
+}
+
 public sealed class GatherVisit
 {
     public required DohPoint Point { get; init; }
@@ -291,7 +313,7 @@ public sealed class GatherVisit
 
 /// <summary>Original-style gathering at one GatheringPoint: Open validates the node and lists its items; Attempt resolves one gather of the
 /// slot the client chose; GP actions add their tooltip bonus. MIN gathers GatheringType 0/1, BTN 2/3 (INFERRED from the type names).</summary>
-public sealed class GatheringStage1(DohData data, IDohValues values, Func<int, int> roll, Func<bool>? switchOn = null)
+public sealed class GatheringStage1(DohData data, IDohValues values, Func<int, int> roll, DohNodeStates nodes, Func<bool>? switchOn = null)
 {
     public static readonly IReadOnlyDictionary<string, int[]> TypesOf = new Dictionary<string, int[]>(StringComparer.Ordinal)
     { ["MIN"] = [0, 1], ["BTN"] = [2, 3] };
@@ -308,8 +330,10 @@ public sealed class GatheringStage1(DohData data, IDohValues values, Func<int, i
         for (var slot = 0; slot < p.BaseItems.Count; slot++)
             if (p.BaseItems[slot] != 0 && data.GatherItems.TryGetValue(p.BaseItems[slot], out var gi) && !gi.Hidden) items.Add((slot, gi));
         // slots whose GatheringItem row is not in stage1.json (e.g. crystals of other levels) are not listed: data scope, not a rule
-        var attempts = values.GatherAttempts(p, stats);
+        var attempts = nodes.AttemptsLeft(p.Id) ?? values.GatherAttempts(p, stats);
         if (attempts is null) return (false, "value-open:attempts", null);
+        if (attempts.Value <= 0) return (false, "node-depleted", null);   // respawn OPEN: NodeRespawnSeconds null keeps it depleted
+        nodes.Record(p.Id, attempts.Value, null);   // a fresh node is recorded at once, so two open visits share one count
         return (true, null, new GatherVisit { Point = p, Abbr = abbr, Stats = stats, Items = items, AttemptsLeft = attempts.Value, Gp = stats.Gp });
     }
 
@@ -326,23 +350,30 @@ public sealed class GatheringStage1(DohData data, IDohValues values, Func<int, i
         return (true, null);
     }
 
-    public (bool Ok, string? Reason, int Item, int Amount, int? Exp) Attempt(GatherVisit v, int slot, IDohBag bag)
+    /// <summary>Ok = the attempt was resolved (an attempt was spent); Hit = the item was gathered. A miss is Ok=true, Hit=false, Reason=null
+    /// (REVIEW fix 3). Ok=false always carries a refusal Reason and changes nothing.</summary>
+    public (bool Ok, string? Reason, bool Hit, int Item, int Amount, int? Exp) Attempt(GatherVisit v, int slot, IDohBag bag)
     {
-        if (!DohSwitch.On(switchOn)) return (false, "doh-disabled", 0, 0, null);
-        if (v.Closed || v.AttemptsLeft <= 0) return (false, "node-closed", 0, 0, null);
+        if (!DohSwitch.On(switchOn)) return (false, "doh-disabled", false, 0, 0, null);
+        // the point's count lives in DohNodeStates, not in the visit: a second visit of the same point cannot add attempts
+        var left = nodes.AttemptsLeft(v.Point.Id) ?? 0;
+        if (left < v.AttemptsLeft) v.AttemptsLeft = left;
+        if (v.AttemptsLeft <= 0) v.Closed = true;
+        if (v.Closed) return (false, "node-closed", false, 0, 0, null);
         var entry = v.Items.FirstOrDefault(x => x.Slot == slot);
-        if (entry.Item is null) return (false, "slot", 0, 0, null);
+        if (entry.Item is null) return (false, "slot", false, 0, 0, null);
         var chance = values.GatherChance(entry.Item, v.Point, v.Stats);
-        if (chance is null) return (false, "value-open:chance", 0, 0, null);
+        if (chance is null) return (false, "value-open:chance", false, 0, 0, null);
         var yield = values.GatherYield(entry.Item, v.Stats);
-        if (yield is null) return (false, "value-open:yield", 0, 0, null);
-        if (!bag.CanAdd(entry.Item.Item, yield.Value, false)) return (false, "bag-full", 0, 0, null);
+        if (yield is null) return (false, "value-open:yield", false, 0, 0, null);
+        if (!bag.CanAdd(entry.Item.Item, yield.Value, false)) return (false, "bag-full", false, 0, 0, null);
         var total = chance.Value > 1 ? Math.Min(100, chance.Value + v.ChanceBonus) : chance.Value;  // tooltip: 僅對獲得率高於1%的道具有效
         v.AttemptsLeft--;
         if (v.AttemptsLeft == 0) v.Closed = true;
-        if (roll(100) >= total) return (true, "missed", entry.Item.Item, 0, 0);
+        nodes.Record(v.Point.Id, v.AttemptsLeft, v.AttemptsLeft == 0 ? values.NodeRespawnSeconds(v.Point) : null);
+        if (roll(100) >= total) return (true, null, false, entry.Item.Item, 0, 0);
         bag.Add(entry.Item.Item, yield.Value, false);
-        return (true, null, entry.Item.Item, yield.Value, values.GatherExp(entry.Item, v.Stats));
+        return (true, null, true, entry.Item.Item, yield.Value, values.GatherExp(entry.Item, v.Stats));
     }
 }
 

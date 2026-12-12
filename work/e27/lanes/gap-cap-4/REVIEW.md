@@ -1,0 +1,2 @@
+# Review gap-cap-4 (2026-12-12, by the FINAL pass)
+Verdict: integrate-after-fix: FIXED in FINAL (17 duplicate definitions removed, deferral recorded in register.json). Original patch applied cleanly, new files only, inert (status closed, registrable false, mergeableNow empty); checker 0 issues; independent spot check 25 quest names / 81 NPC / 30 BNpcName: 0 mismatches. Codex takeover2 claims verified (see FINAL/READY.md).

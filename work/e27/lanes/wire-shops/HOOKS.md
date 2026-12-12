@@ -1,3 +1,5 @@
+> SUPERSEDED: use FINAL/HOOKS.md (base 1e7f4146). This file is kept as the original lane text.
+
 # wire-shops: hooks the integrator adds (after `git apply work/e27/lanes/wire-shops/wire-shops.patch`)
 
 Every hook is one line, anchored on an exact existing line (match the whole line; the files are CRLF, keep CRLF). Each anchor occurs exactly once

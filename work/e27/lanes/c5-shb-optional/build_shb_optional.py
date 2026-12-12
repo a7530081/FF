@@ -13,7 +13,7 @@ ROOT, OUT = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
 DST = os.path.join(OUT, 'data', 'original-client', 'quests', 'e27-shb-optional')
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'story'))
 import _msq_schema as sheets  # noqa: E402
-EXD = Path(os.path.dirname(ROOT)) / 'FINAL FANTASY XIV TC' / '素材提取' / 'named_tables' / 'exd'
+EXD = Path(os.environ.get('E27_TABLES') or Path(os.path.dirname(ROOT)) / 'FINAL FANTASY XIV TC' / '素材提取' / 'named_tables' / 'exd')
 
 
 def load(p):
@@ -50,6 +50,16 @@ main = {i for i in named if i in tree and quest[i]['JournalGenre'] in (8, 9, 10)
 OPT = [i for i in named if i not in main]
 
 SM = load(os.path.join(ROOT, 'data', 'story', 'msq', 'scene-map.json'))['quests']
+SMQ = load(os.path.join(ROOT, 'data', 'story', 'quests', 'scene-map.json'))['quests']  # all-quest map (5262 quests); the msq map wins when both have the id
+# ids owned by lane c5-shb-jobs (single definition set for job + role quests; WAVE5-SUMMARY 0.4): same rule as that lane
+JOB_GENRES = set()
+for _f in sorted(Path(ROOT, 'data', 'story', 'jobquests').glob('*.json')):
+    _j = load(_f)
+    if 'classJob' in _j:
+        JOB_GENRES |= {g['id'] for g in _j['classJob']['genres']}
+ROLE_GENRES = {214, 215, 216, 217}
+assert JOB_GENRES, 'data/story/jobquests missing (gitignored local data)'
+JOBS_LANE = {i for i in OPT if quest[i]['JournalGenre'] in JOB_GENRES | ROLE_GENRES}
 _cs = open(os.path.join(ROOT, 'src', 'Reimagined.Runs', 'ClientQuests.cs'), encoding='utf-8-sig').read()
 SERVED = set(re.findall(r'"([^"]+)"', next(l for l in _cs.splitlines() if ' FrontServedCapabilities = ' in l)))
 assert SERVED == {'guild-join', 'scene-zone-move', 'hand-over', 'cutscene'}, SERVED
@@ -163,8 +173,10 @@ for qid in OPT:
     r['rewards'] = dict(gil=rw['gil'], items=len(rw['items']), optionalItems=len(rw['optionalItems']), unlocks=rw['unlocks'], systemReward=rw['systemReward'],
                         emote=rw['emote'], action=rw['action'], instanceContentUnlock=rw['instanceContentUnlock'])
     r['category'] = category(g, p['name'], r['rewards'], stl)
-    m = SM.get(str(qid))
-    r['sceneMap'] = None if m is None else dict(complete=m['complete'], basis=m['basis'])
+    m, src = (SM.get(str(qid)), 'data/story/msq/scene-map.json') if str(qid) in SM else (SMQ.get(str(qid)), 'data/story/quests/scene-map.json')
+    r['sceneMap'] = None if m is None else dict(source=src, complete=m['complete'], basis=m['basis'],
+                                                 unassignedScenes=m.get('unassignedScenes', []), noUnassignedContent=m.get('noUnassignedContent'))
+    r['ownerLane'] = 'c5-shb-jobs' if qid in JOBS_LANE else None
     kinds_flat = {k for s in stl for k in s['kinds']}
     caps = set()
     if 'kill' in kinds_flat:
@@ -185,6 +197,7 @@ for qid in OPT:
     r['closedCapabilities'] = sorted(caps - SERVED)
     inv.append(r)
 
+PLAYABLE = {q['questId'] for q in load(os.path.join(ROOT, 'data', 'original-client', 'quests', 'playable.json'))['quests']}
 TERR = {t: dict(id=t, placeName=pname(t), npcData=npcs(t) is not None, quests=sorted(terrs[t])) for t in sorted(terrs)}
 for r in inv:
     r['unservedTerritories'] = [t for t in r['territories'] if not TERR[t]['npcData']]
@@ -199,15 +212,26 @@ for r in inv:
         kinds.append('quest-battle')
     if r['instanceContent']:
         kinds.append('instance-duty')
-    if r['sceneMap'] is None:
+    if r['ownerLane']:
+        kinds.append('owned-by-other-lane')
+        blockers.append('defined by lane %s (job / role quest); inventory row only here' % r['ownerLane'])
+    sm = r['sceneMap']
+    if sm is None:
         kinds.append('scene-dispatch-open')
-        blockers.append('no entry in data/story/msq/scene-map.json (scene dispatch not determined)')
-    elif not r['sceneMap']['complete']:
+        blockers.append('no entry in data/story/msq/scene-map.json or data/story/quests/scene-map.json (scene dispatch not determined)')
+    elif not sm['complete']:
         kinds.append('scene-dispatch-open')
-        blockers.append('scene-map.json complete=false')
-    elif r['sceneMap']['basis'] == 'inferred-order':
+        blockers.append('%s complete=false' % sm['source'])
+    elif sm['unassignedScenes'] and not sm['noUnassignedContent']:
+        kinds.append('scene-dispatch-open')
+        blockers.append('%s: content scenes %s are not assigned to any step' % (sm['source'], sm['unassignedScenes']))
+    elif sm['basis'] in ('inferred-order', 'inferred-name'):
         kinds.append('scene-dispatch-inferred')
-        blockers.append('scene-map.json basis inferred-order only')
+        blockers.append('%s basis %s only' % (sm['source'], sm['basis']))
+    notp = [x for x in r['previous'] if x not in PLAYABLE]
+    if notp:
+        kinds.append('prerequisite-not-playable')
+        blockers.append('previous quests not in playable.json: %s' % notp)
     if not r['hasScenarioTree']:
         pass
     r['blockerKinds'], r['blockers'] = sorted(set(kinds)), blockers
@@ -216,7 +240,9 @@ for r in inv:
 head = git('rev-parse', '--short', 'HEAD')
 reg = dict(schema='e27-shb-optional-register/1', lane='c5-shb-optional', head=head, registered=False, enabled=False, live=False,
            note='Inert data. Nothing reads data/original-client/quests/e27-shb-optional. A quest is in quests[] only when every territory has NPC data, no capability outside '
-                'the served set is needed, no quest battle or duty is involved and scene-map.json says complete with a non-inferred basis.',
+                'the served set is needed, no quest battle or duty is involved, scene-map.json (msq map first, then data/story/quests/scene-map.json) says complete '
+                'with a non-inferred basis and no unassigned content scene, every previous quest is in playable.json, and no other lane owns the id.',
+           ownedByOtherLanes=dict(lane='c5-shb-jobs', rule='Quest.Expansion 3 and JournalGenre in data/story/jobquests classJob.genres or 214-217', ids=sorted(JOBS_LANE)),
            servedCapabilities=sorted(SERVED), quests=[r['id'] for r in inv if r['registrable']],
            counts=dict(named=len(named), main=len(main), optional=len(OPT), registrable=sum(r['registrable'] for r in inv),
                        byCategory=dict(sorted(Counter(r['category'] for r in inv).items())),
@@ -229,8 +255,7 @@ print(json.dumps(reg['counts'], ensure_ascii=False, indent=1))
 print('territories with data:', [t for t in TERR if TERR[t]['npcData']])
 
 # ---- drafts: quests that need no closed capability, no unserved territory, no quest battle/duty (talk-only) -------------------------------
-PLAYABLE = {q['questId'] for q in load(os.path.join(ROOT, 'data', 'original-client', 'quests', 'playable.json'))['quests']}
-cands = [r for r in inv if not r['unservedTerritories'] and not r['closedCapabilities'] and not r['questBattles'] and not r['instanceContent']]
+cands = [r for r in inv if not r['ownerLane'] and not r['unservedTerritories'] and not r['closedCapabilities'] and not r['questBattles'] and not r['instanceContent']]
 for r in cands:
     sc = load(os.path.join(ROOT, 'data', 'story', 'scenes', '%d.json' % r['id']))
     scenes = {}
@@ -240,10 +265,10 @@ for r in cands:
         scenes[str(s['scene'])] = dict(speakerKeys=keys, kinds=kinds)
     speakers = {k: dict(name=v.get('name'), basis=v.get('basis'), candidates=v.get('candidates')) for k, v in sc['speakers'].items()}
     dump(dict(schema='e27-shb-optional-draft/1', registered=False, enabled=False,
-              note='Draft only, not a definitions-e25d entry. Scene dispatch (which scene is played for which actor at which sequence) is not determined: the quest has no entry in '
-                   'data/story/msq/scene-map.json and the scripts are multi-scene. Do not load.',
+              note='Draft only, not a definitions-e25d entry. Scene dispatch (which scene is played for which actor at which sequence) is not determined: see sceneMap '
+                   '(data/story/quests/scene-map.json) and e27.blockers; the scripts are multi-scene. Do not load.',
               questId=r['id'], name=r['name'], level=r['level'], journal=r['journal'], previous=r['previous'], previousJoin=r['previousJoin'],
               previousNotPlayable=[x for x in r['previous'] if x not in PLAYABLE], issuer=r['issuer'], receiver=r['receiver'], steps=r['steps'],
               rewards=r['rewards'], scenes=scenes, speakers=speakers,
-              e27=dict(blockers=r['blockers'], blockerKinds=r['blockerKinds'])), os.path.join(DST, 'drafts', '%d.json' % r['id']))
+              sceneMap=r['sceneMap'], e27=dict(blockers=r['blockers'], blockerKinds=r['blockerKinds'])), os.path.join(DST, 'drafts', '%d.json' % r['id']))
 print('drafts', [r['id'] for r in cands])

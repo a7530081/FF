@@ -1,0 +1,658 @@
+diff --git a/src/Reimagined.OriginalFront/E27/ChocoboCompanion.cs b/src/Reimagined.OriginalFront/E27/ChocoboCompanion.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.OriginalFront/E27/ChocoboCompanion.cs
+@@ -0,0 +1,144 @@
++using System.Text.Json;
++using System.Text.Json.Nodes;
++
++namespace Reimagined.OriginalFront.E27;
++
++/// <summary>
++/// E27 lane c5-sys-chocobo-companion (work/e27/lanes/c5-sys-chocobo-companion/STATUS.md). Chocobo companion (搭檔) rules, default OFF.
++/// Attach returns null unless OF_E27_CHOCOBO_COMPANION=1 at host start AND data/original-client/e27-sys-chocobo-companion/companion-rules.json
++/// exists, and Program.cs keeps a null field. Inert until the hooks in HOOKS.md are added.
++///
++/// What it does when on: it answers the EXISTING item-use message for the summon item (Item 4868 基沙爾野菜, ItemAction 309 Type 851, MEASURED)
++/// before the generic ItemUse, which today refuses it with "no-item-action". The rule decision (unlock quest, duty, recruited party, duration
++/// stacking) is computed and logged, but the answer is ALWAYS a refusal while <see cref="SpawnWired"/> is false: the packets that show a summoned
++/// companion (spawn, owner binding, timer, party row) are not in our packet docs (OPEN), so no 基沙爾野菜 is ever consumed for a bird that cannot
++/// appear. The front turns the refusal into ACS 700 {0, 2, item, 0, 0, seq} as for every refused item (bridge_front.py r_item_result).
++/// Nothing here was run in the client.
++/// </summary>
++public sealed class ChocoboCompanion
++{
++    public const string Switch = "OF_E27_CHOCOBO_COMPANION";
++    public const string RelativeData = "data/original-client/e27-sys-chocobo-companion/companion-rules.json";
++    public const string SpawnOpen = "e27-chocobo-spawn-open";
++
++    /// <summary>False until a live session measures the companion spawn packets (STATUS.md OPEN-1). Flip only together with the spawn wiring.</summary>
++    public static bool SpawnWired => false;
++
++    public sealed record Command(int Row, string Name, int CommandId, int Order);
++
++    public sealed record Rules(int SummonItem, string SummonName, int ItemActionType, int UnlockQuest, string UnlockQuestName,
++        double BaseSeconds, double CapFactor, IReadOnlyList<Command> Commands, IReadOnlyList<long> RankExp);
++
++    public sealed record Decision(bool Accepted, string Reason, double Until);
++
++    public Rules R { get; }
++    /// <summary>Companion out until this host time (0 = not out). Only changed by Commit, never by ItemUse while SpawnWired is false.</summary>
++    public double Until { get; private set; }
++    /// <summary>Current BuddyAction row (stance / follow). Null = not out or never commanded; the stance right after a summon is OPEN.</summary>
++    public int? CommandRow { get; private set; }
++    public int Refused { get; private set; }
++
++    public ChocoboCompanion(Rules rules) => R = rules;
++
++    public static bool On => Environment.GetEnvironmentVariable(Switch) == "1";
++
++    public static Rules Load(string path)
++    {
++        var d = JsonNode.Parse(File.ReadAllText(path))!;
++        var s = d["summonItem"]!; var dur = d["duration"]!; var q = d["unlockQuest"]!;
++        var cmds = d["commands"]!.AsArray().Select(c => new Command((int)c!["row"]!, (string)c["name"]!, (int)c["commandId"]!, (int)c["order"]!)).ToList();
++        var ranks = d["rankExp"]!.AsArray().Select(x => (long)x!).ToList();
++        return new Rules((int)s["item"]!, (string)s["name"]!, (int)s["itemActionType"]!, (int)q["quest"]!, (string)q["name"]!,
++            (double)dur["baseSeconds"]!, (double)dur["capFactor"]!, cmds, ranks);
++    }
++
++    /// <summary>Null unless OF_E27_CHOCOBO_COMPANION=1 and the data file exists. <paramref name="log"/> gets one start-up line.</summary>
++    public static ChocoboCompanion? Attach(string projectRoot, Action<string>? log = null)
++    {
++        if (!On) return null;
++        var path = Path.Combine(projectRoot, RelativeData);
++        if (!File.Exists(path)) { log?.Invoke($"E27 CHOCOBO companion NOT attached: {RelativeData} missing"); return null; }
++        var c = new ChocoboCompanion(Load(path));
++        log?.Invoke($"E27 CHOCOBO companion attached ({Switch}=1): item {c.R.SummonItem} {c.R.SummonName}, {c.R.Commands.Count} BuddyAction rows, spawn wired={SpawnWired}; code only, never run live");
++        return c;
++    }
++
++    /// <summary>Pure rule decision for one use of the summon item. Order of checks: unlock, duty, recruited party, then duration.
++    /// Duration: until = min(now + cap*base, max(now, current until) + base) (INFERRED from the Item 4868 text, same shape as the front's food rule).</summary>
++    public Decision Decide(double now, bool unlocked, bool inDuty, bool partyRecruited)
++    {
++        if (!unlocked) return new(false, "companion-locked", 0);
++        if (inDuty) return new(false, "in-duty", 0);                       // INFERRED + owner decision D1
++        if (partyRecruited) return new(false, "party-recruited", 0);       // owner decision D2 (conservative)
++        var until = Math.Min(now + R.CapFactor * R.BaseSeconds, Math.Max(now, Until) + R.BaseSeconds);
++        return new(true, "ok", until);
++    }
++
++    /// <summary>Apply an accepted decision (only for the future spawn wiring and the offline checks).</summary>
++    public void Commit(Decision d) { if (d.Accepted) Until = d.Until; }
++
++    public bool Out(double now) => Until > now;
++
++    /// <summary>BuddyAction command by row. 離開 (the row whose CommandId is 901, MEASURED) ends the companion; any other row is stored as the
++    /// current command. Refused when the companion is not out or the row is unknown. Whether 離開 keeps the remaining time is OPEN (here: cleared).</summary>
++    public bool Apply(int row, double now)
++    {
++        var c = R.Commands.FirstOrDefault(x => x.Row == row);
++        if (c is null || !Out(now)) return false;
++        if (c.CommandId == 901) { Until = 0; CommandRow = null; return true; }
++        CommandRow = row;
++        return true;
++    }
++
++    /// <summary>BuddyRank Column0 for a rank row (INFERRED: exp to the next rank). Null outside the sheet.</summary>
++    public long? ExpToNext(int rank) => rank >= 0 && rank < R.RankExp.Count ? R.RankExp[rank] : null;
++
++    /// <summary>Hook for case "item-use" (HOOKS.md H3). Null = not the summon item, let the existing handlers run.
++    /// Otherwise an item-result refusal (accepted=false) with the decision attached as e27Chocobo; never mutates state while SpawnWired is false.</summary>
++    public object? ItemUse(JsonObject m, Func<IReadOnlyCollection<int>> completedQuests, bool inDuty, bool partyRecruited, double now)
++    {
++        var raw = (int?)m["item"] ?? 0;
++        if (raw % 1000000 != R.SummonItem) return null;
++        var seq = (long?)m["seq"] ?? 0;
++        var hq = (bool?)m["hq"] ?? false;
++        var d = Decide(now, completedQuests().Contains(R.UnlockQuest), inDuty, partyRecruited);
++        var reason = d.Accepted ? (SpawnWired ? "ok" : SpawnOpen) : d.Reason;
++        Refused++;
++        Console.WriteLine($"TIMELINE item-use seq={seq} item={raw} E27 chocobo decision={d.Reason} wouldUntil={d.Until:F1} -> refused {reason}");
++        return new { type = "item-result", seq, item = raw, hq, accepted = false, reason, e27Chocobo = new { decision = d.Reason, wouldSeconds = d.Accepted ? d.Until - now : 0 } };
++    }
++
++    /// <summary>Offline checks over the loaded rules (harness only).</summary>
++    public static List<string> SelfCheck(Rules r)
++    {
++        var fail = new List<string>();
++        void Ok(bool c, string what) { if (!c) fail.Add(what); }
++        Ok(r.SummonItem == 4868 && r.SummonName == "基沙爾野菜", "summon item row/name");
++        Ok(r.ItemActionType == 851, "ItemAction type 851");
++        Ok(r.UnlockQuest == 66698 && r.UnlockQuestName == "可靠的搭檔", "unlock quest row/name");
++        Ok(r.BaseSeconds == 1800 && r.CapFactor == 2, "duration 30 min, cap x2");
++        Ok(r.Commands.Count == 6 && r.Commands.Any(c => c.CommandId == 901 && c.Name == "離開"), "BuddyAction rows");
++        Ok(r.RankExp.Count == 21, "BuddyRank rows");
++        var c = new ChocoboCompanion(r);
++        Ok(c.Decide(0, false, false, false).Reason == "companion-locked", "locked first");
++        Ok(c.Decide(0, true, true, false).Reason == "in-duty", "duty refused");
++        Ok(c.Decide(0, true, false, true).Reason == "party-recruited", "recruited party refused");
++        var d1 = c.Decide(100, true, false, false); Ok(d1.Accepted && d1.Until == 1900, "first summon 30 min"); c.Commit(d1);
++        var d2 = c.Decide(200, true, false, false); Ok(d2.Until == 3700, "second use stacks to cap now+60 min"); c.Commit(d2);
++        var d3 = c.Decide(300, true, false, false); Ok(d3.Until == 3900, "third use stays at now+60 min"); c.Commit(d3);
++        var follow = r.Commands.First(x => x.CommandId == 902).Row;
++        Ok(c.Apply(follow, 400) && c.CommandRow == follow, "follow command while out");
++        Ok(!c.Apply(999, 400), "unknown row refused");
++        var leave = r.Commands.First(x => x.CommandId == 901).Row;
++        Ok(c.Apply(leave, 500) && !c.Out(500) && c.CommandRow is null, "離開 dismisses");
++        Ok(!c.Apply(follow, 600), "command refused when not out");
++        Ok(c.ExpToNext(0) == r.RankExp[0] && c.ExpToNext(21) is null, "rank lookup");
++        // messages are parsed JSON lines in the host (Program.cs), so the checks parse too
++        var before = c.Until;
++        var res = c.ItemUse(JsonNode.Parse("""{"type":"item-use","seq":5,"item":4868,"hq":false}""")!.AsObject(), () => new[] { 66698 }, false, false, 1000);
++        var j = JsonSerializer.SerializeToNode(res)!;
++        Ok((bool)j["accepted"]! == false && (string)j["reason"]! == SpawnOpen && c.Until == before, "item use refused with spawn-open, no state change");
++        Ok(c.ItemUse(JsonNode.Parse("""{"type":"item-use","seq":6,"item":4551}""")!.AsObject(), () => [], false, false, 1000) is null, "other items pass through");
++        return fail;
++    }
++}
+diff --git a/work/original-client-run/e27_chocobo_companion_replay.py b/work/original-client-run/e27_chocobo_companion_replay.py
+new file mode 100644
+--- /dev/null
++++ b/work/original-client-run/e27_chocobo_companion_replay.py
+@@ -0,0 +1,73 @@
++"""E27 lane c5-sys-chocobo-companion: offline replay of a client 基沙爾野菜 use (no game, no server, no socket).
++
++Steps, all over documented packets only:
++  1. build the ActionRequest 473 payload of the fixture from the MEASURED layout (docs/original-client-inventory-packets.md 3.2),
++  2. decode it with the front's own e3_exp.decode_action and map it to the item-use message the way bridge_front._item_action does,
++  3. check that the existing item table has no row for the item (so with the switch OFF the host refuses it: "no-item-action"),
++  4. check the refusal bytes the front sends for ANY refused item: ACS 700 {0, 2, item, 0, 0, seq} (bridge_front.py r_item_result).
++The host side (message -> item-result per case) is checked by the scratch C# harness over the same fixture (STATUS.md).
++Run: work/original-client-study/venv/Scripts/python.exe -I -B -X utf8 work/original-client-run/e27_chocobo_companion_replay.py
++"""
++import json
++import os
++import struct
++import sys
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++REPO = os.path.dirname(os.path.dirname(HERE))
++sys.path.insert(0, HERE)
++import e3_exp as e3  # noqa: E402
++
++FIX = os.path.join(REPO, 'data', 'original-client', 'e27-sys-chocobo-companion', 'replay-item-use.json')
++ITEMS = os.path.join(REPO, 'data', 'original-client', 'items', 'item-actions.json')
++
++
++def frame_473(f):
++    """u8 exec, u8 type, pad2, u32 action @4, u16 seq @8, u16 @0xa, u16 @0xc, pad2, u64 target @0x10, u32 arg @0x18 (e3_exp.decode_action)."""
++    arg = ((f['container'] & 0xFFFF) << 16) | (f['slot'] & 0xFFFF)
++    return struct.pack('<BBxxIHHHxxQI', f['exec'], f['type'], f['item'], f['seq'], 0, 0, f['target'], arg)
++
++
++def to_message(op, payload):
++    """Same mapping as bridge_front._item_action for a use from a named bag slot (no inventory mirror needed)."""
++    d = e3.decode_action(op, payload)
++    if d is None or d.get('type') != 2:
++        return None
++    raw = d['action']; arg = d.get('arg', 0) & 0xFFFFFFFF
++    return dict(type='item-use', seq=d['seq'], item=raw, hq=raw >= 1000000, c=arg >> 16, s=arg & 0xFFFF)
++
++
++def main():
++    fails = []
++    fx = json.load(open(FIX, encoding='utf-8'))
++    f = fx['frame']
++    if f['op'] != e3.C_ACTION:
++        fails.append('fixture op is not C_ACTION 473')
++    p = frame_473(f)
++    if len(p) != 0x1c:
++        fails.append('473 payload length %d != 0x1c' % len(p))
++    m = to_message(f['op'], p)
++    if m != fx['message']:
++        fails.append('decoded message %r != fixture %r' % (m, fx['message']))
++    if to_message(f['op'], p[:1] + b'\x01' + p[2:]) is not None:
++        fails.append('a type-1 action must not become an item use')
++    items = json.load(open(ITEMS, encoding='utf-8'))['items']
++    if str(f['item']) in items:
++        fails.append('item-actions.json now has %d: the switch-off path changed, re-judge the lane' % f['item'])
++    a = fx['refusalAcs']
++    acs = e3.p_acs(a['category'], *a['params'])
++    if struct.unpack_from('<H', acs, 0)[0] != 700 or list(struct.unpack_from('<6I', acs, 4)) != [0, 2, f['item'], 0, 0, f['seq']]:
++        fails.append('ACS 700 refusal layout')
++    if len(acs) != 32:
++        fails.append('ACS payload length %d' % len(acs))
++    for c in fx['hostCases']:
++        if c['decision'] == 'ok' and c['reason'] != 'e27-chocobo-spawn-open':
++            fails.append('an accepted decision must still be refused while the spawn is OPEN: %s' % c['name'])
++    for x in fails:
++        print('FAIL', x)
++    print('PASS e27_chocobo_companion_replay (473 -> item-use -> ACS 700, %d host cases in fixture)' % len(fx['hostCases']) if not fails else 'FAILED %d' % len(fails))
++    return 1 if fails else 0
++
++
++if __name__ == '__main__':
++    sys.exit(main())
+diff --git a/work/original-client-run/e27_chocobo_companion_check.py b/work/original-client-run/e27_chocobo_companion_check.py
+new file mode 100644
+--- /dev/null
++++ b/work/original-client-run/e27_chocobo_companion_check.py
+@@ -0,0 +1,83 @@
++"""E27 lane c5-sys-chocobo-companion: data checker for data/original-client/e27-sys-chocobo-companion/companion-rules.json.
++
++Re-reads the local TC sheets read-only (tools/job_audit/local_excel.py) and compares every value; also cross-checks the raw dump of the
++open-chocobo lane (data/original-client/e27-open-chocobo/buddy-sheets.json) when that file is present, so there is one rule set.
++Without the TC install the sheet part is reported as SKIP (not PASS).
++Run: work/original-client-study/venv/Scripts/python.exe -I -B -X utf8 work/original-client-run/e27_chocobo_companion_check.py
++"""
++import json
++import os
++import sys
++from pathlib import Path
++
++HERE = Path(__file__).resolve().parent
++REPO = HERE.parent.parent
++DATA = REPO / 'data' / 'original-client' / 'e27-sys-chocobo-companion'
++EXD = Path(os.environ.get('E27_TC_EXD', 'D:/Download/FINAL FANTASY XIV TC/\u7d20\u6750\u63d0\u53d6/named_tables/exd'))
++SCH = REPO / 'tools' / 'territory' / 'npcs' / 'schemas_expanded'
++OPEN_CHOCOBO = REPO / 'data' / 'original-client' / 'e27-open-chocobo' / 'buddy-sheets.json'
++
++
++def main():
++    fails, notes = [], []
++    r = json.loads((DATA / 'companion-rules.json').read_text('utf-8'))
++    reg = json.loads((DATA / 'register.json').read_text('utf-8'))
++    if r.get('enabled') is not False or reg.get('enabled') is not False:
++        fails.append('data must stay enabled:false')
++    s = r['summonItem']
++    if (s['item'], s['name'], s['itemActionType']) != (4868, '\u57fa\u6c99\u723e\u91ce\u83dc', 851):
++        fails.append('summon item header')
++    if (r['duration']['baseSeconds'], r['duration']['capFactor']) != (1800, 2) or '30\u5206' not in s['description'] or '2\u500d' not in s['description']:
++        fails.append('duration must follow the Item 4868 text (30 min, x2)')
++    if [c['commandId'] for c in r['commands']] != [901, 902, 906, 903, 904, 905]:
++        fails.append('BuddyAction command ids / row order')
++    if EXD.exists():
++        sys.path.insert(0, str(REPO / 'tools' / 'job_audit'))
++        from local_excel import read_sheet
++        it = read_sheet(EXD, 'Item', SCH, row_ids={4868}).rows[4868]
++        for k, col in (('name', 'Name'), ('description', 'Description'), ('itemAction', 'ItemAction'), ('castTimeSeconds', 'CastTimeSeconds')):
++            if s[k] != it[col]:
++                fails.append('Item 4868 %s: %r != sheet %r' % (col, s[k], it[col]))
++        ia = read_sheet(EXD, 'ItemAction', SCH, row_ids={it['ItemAction']}).rows[it['ItemAction']]
++        if (s['itemActionType'], s['itemActionData0']) != (ia['Column0'], ia['Column1']):
++            fails.append('ItemAction %d Column0/1' % it['ItemAction'])
++        q = read_sheet(EXD, 'Quest', row_ids={66698}).rows[66698]
++        if r['unlockQuest']['name'] != q['Column0']:
++            fails.append('Quest 66698 name')
++        ba = read_sheet(EXD, 'BuddyAction').rows
++        want = [dict(row=k, name=v['Column0'], description=v['Column1'], commandId=v['Column2'], icon=v['Column3'], order=v['Column5'])
++                for k, v in sorted(ba.items()) if v['Column0']]
++        if r['commands'] != want:
++            fails.append('BuddyAction rows differ from the sheet')
++        br = read_sheet(EXD, 'BuddyRank').rows
++        if r['rankExp'] != [br[k]['Column0'] for k in sorted(br)]:
++            fails.append('BuddyRank rows differ from the sheet')
++        bs = read_sheet(EXD, 'BuddySkill').rows
++        ids = {a['action'] for sk in r['skills'] for a in sk['actions']}
++        act = read_sheet(EXD, 'Action', row_ids=ids).rows
++        for sk in r['skills']:
++            row = bs[sk['row']]
++            if [a['action'] for a in sk['actions']] != [row['Column0'], row['Column1'], row['Column2']] or any(a['name'] != act[a['action']]['Column0'] for a in sk['actions']):
++                fails.append('BuddySkill row %d' % sk['row'])
++        notes.append('TC sheets re-read: Item, ItemAction, Quest, BuddyAction, BuddyRank, BuddySkill, Action')
++    else:
++        notes.append('SKIP TC sheet comparison (no %s)' % EXD)
++    if OPEN_CHOCOBO.exists():
++        oc = json.loads(OPEN_CHOCOBO.read_text('utf-8'))['sheets']
++        if [oc['BuddyAction']['data'][str(c['row'])]['Column2'] for c in r['commands']] != [c['commandId'] for c in r['commands']]:
++            fails.append('open-chocobo BuddyAction dump disagrees')
++        if [oc['BuddyRank']['data'][str(i)]['Column0'] for i in range(len(r['rankExp']))] != r['rankExp']:
++            fails.append('open-chocobo BuddyRank dump disagrees')
++        notes.append('cross-checked with open-chocobo buddy-sheets.json')
++    else:
++        notes.append('SKIP open-chocobo cross-check (lane not integrated)')
++    for n in notes:
++        print('NOTE', n)
++    for x in fails:
++        print('FAIL', x)
++    print('PASS e27_chocobo_companion_check' if not fails else 'FAILED %d' % len(fails))
++    return 1 if fails else 0
++
++
++if __name__ == '__main__':
++    sys.exit(main())
+diff --git a/data/original-client/e27-sys-chocobo-companion/companion-rules.json b/data/original-client/e27-sys-chocobo-companion/companion-rules.json
+new file mode 100644
+--- /dev/null
++++ b/data/original-client/e27-sys-chocobo-companion/companion-rules.json
+@@ -0,0 +1,295 @@
++{
++ "schema": "e27-sys-chocobo-companion/rules/1",
++ "enabled": false,
++ "lane": "c5-sys-chocobo-companion",
++ "note": "Rules subset for the chocobo companion (搭檔). Every value is copied from the local TC sheets by the checker's read (e27_chocobo_companion_check.py re-reads and compares). Raw sheet dump lives in the open-chocobo lane (buddy-sheets.json); this file is the ONE rule set.",
++ "source": "D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd (read-only) via tools/job_audit/local_excel.py; Item/ItemAction field names from tools/territory/npcs/schemas_expanded",
++ "summonItem": {
++  "item": 4868,
++  "name": "基沙爾野菜",
++  "description": "原產於近東地區的球形野菜，是陸行鳥的主要飼料。召喚搭檔持續時間：30分持續時間最多可疊加延長2倍",
++  "itemAction": 309,
++  "itemActionType": 851,
++  "itemActionData0": 1,
++  "castTimeSeconds": 1,
++  "label": "MEASURED Item 4868 Name/Description/ItemAction/CastTimeSeconds, ItemAction 309 Column0/Column1"
++ },
++ "duration": {
++  "baseSeconds": 1800,
++  "capFactor": 2,
++  "label": "INFERRED numbers from the MEASURED description text of Item 4868 (「召喚搭檔持續時間：30分」「最多可疊加延長2倍」); stacking formula INFERRED = same as the front's food rule (bridge_front.py r_item_result, 844)"
++ },
++ "unlockQuest": {
++  "quest": 66698,
++  "name": "可靠的搭檔",
++  "label": "MEASURED Quest 66698 Column0; that completing it unlocks summoning is INFERRED from its HOWTO_BUDDY_SUMMON script variable (work/e27/lanes/open-chocobo/STATUS.md)"
++ },
++ "commands": [
++  {
++   "row": 2,
++   "name": "離開",
++   "description": "讓搭檔離開",
++   "commandId": 901,
++   "icon": 214001,
++   "order": 1
++  },
++  {
++   "row": 3,
++   "name": "跟隨",
++   "description": "讓搭檔跟隨自己",
++   "commandId": 902,
++   "icon": 214002,
++   "order": 2
++  },
++  {
++   "row": 4,
++   "name": "自由戰術",
++   "description": "讓搭檔使用所有技能進行戰鬥",
++   "commandId": 906,
++   "icon": 214006,
++   "order": 3
++  },
++  {
++   "row": 5,
++   "name": "防護戰術",
++   "description": "讓搭檔使用「防護」分類下已學會的技能進行攻擊",
++   "commandId": 903,
++   "icon": 214003,
++   "order": 4
++  },
++  {
++   "row": 6,
++   "name": "進攻戰術",
++   "description": "讓搭檔使用「進攻」分類下已學會的技能進行攻擊",
++   "commandId": 904,
++   "icon": 214004,
++   "order": 6
++  },
++  {
++   "row": 7,
++   "name": "治療戰術",
++   "description": "讓搭檔使用「治療」分類下已學會的技能進行治療",
++   "commandId": 905,
++   "icon": 214005,
++   "order": 5
++  }
++ ],
++ "commandsLabel": "MEASURED BuddyAction rows 2-7 Column0/1/2/3/5; column meanings (command id, icon, order) INFERRED; the client packet that carries a command is OPEN",
++ "rankExp": [
++  100,
++  4000,
++  38000,
++  82000,
++  158000,
++  294000,
++  490000,
++  700000,
++  940000,
++  1200000,
++  1458000,
++  1714000,
++  1967000,
++  2217000,
++  2463000,
++  2705000,
++  2942000,
++  3174000,
++  3400000,
++  3620000,
++  0
++ ],
++ "rankExpLabel": "MEASURED BuddyRank rows 0-20 Column0; meaning 'exp to the next rank at rank = row' INFERRED; exp gain per kill OPEN",
++ "skills": [
++  {
++   "row": 1,
++   "actions": [
++    {
++     "action": 820,
++     "name": "陸行鳥後撞"
++    },
++    {
++     "action": 824,
++     "name": "陸行鳥裂斬"
++    },
++    {
++     "action": 828,
++     "name": "陸行鳥再生"
++    }
++   ],
++   "column3": 1,
++   "column4": true
++  },
++  {
++   "row": 2,
++   "actions": [
++    {
++     "action": 71,
++     "name": "羅剎衝"
++    },
++    {
++     "action": 77,
++     "name": "敏銳"
++    },
++    {
++     "action": 83,
++     "name": "龍劍"
++    }
++   ],
++   "column3": 2,
++   "column4": false
++  },
++  {
++   "row": 3,
++   "actions": [
++    {
++     "action": 72,
++     "name": "短勁"
++    },
++    {
++     "action": 78,
++     "name": "貫通刺"
++    },
++    {
++     "action": 84,
++     "name": "直刺"
++    }
++   ],
++   "column3": 3,
++   "column4": false
++  },
++  {
++   "row": 4,
++   "actions": [
++    {
++     "action": 819,
++     "name": "陸行鳥踢擊"
++    },
++    {
++     "action": 823,
++     "name": "陸行鳥猛啄"
++    },
++    {
++     "action": 827,
++     "name": "陸行鳥療傷"
++    }
++   ],
++   "column3": 4,
++   "column4": true
++  },
++  {
++   "row": 5,
++   "actions": [
++    {
++     "action": 73,
++     "name": "疾風體勢"
++    },
++    {
++     "action": 79,
++     "name": "重刺"
++    },
++    {
++     "action": 85,
++     "name": "猛槍"
++    }
++   ],
++   "column3": 5,
++   "column4": false
++  },
++  {
++   "row": 6,
++   "actions": [
++    {
++     "action": 74,
++     "name": "雙龍腳"
++    },
++    {
++     "action": 80,
++     "name": "運氣"
++    },
++    {
++     "action": 86,
++     "name": "死天槍"
++    }
++   ],
++   "column3": 6,
++   "column4": false
++  },
++  {
++   "row": 7,
++   "actions": [
++    {
++     "action": 818,
++     "name": "陸行鳥防禦"
++    },
++    {
++     "action": 822,
++     "name": "陸行鳥衝刺"
++    },
++    {
++     "action": 826,
++     "name": "陸行鳥波濤"
++    }
++   ],
++   "column3": 7,
++   "column4": true
++  },
++  {
++   "row": 8,
++   "actions": [
++    {
++     "action": 75,
++     "name": "精準刺"
++    },
++    {
++     "action": 81,
++     "name": "脈衝槍"
++    },
++    {
++     "action": 87,
++     "name": "開膛槍"
++    }
++   ],
++   "column3": 8,
++   "column4": false
++  },
++  {
++   "row": 9,
++   "actions": [
++    {
++     "action": 76,
++     "name": "虛槍"
++    },
++    {
++     "action": 82,
++     "name": "掃堂腿"
++    },
++    {
++     "action": 88,
++     "name": "櫻花怒放"
++    }
++   ],
++   "column3": 9,
++   "column4": false
++  },
++  {
++   "row": 10,
++   "actions": [
++    {
++     "action": 817,
++     "name": "陸行鳥強擊"
++    },
++    {
++     "action": 821,
++     "name": "陸行鳥爆發"
++    },
++    {
++     "action": 825,
++     "name": "陸行鳥醫治"
++    }
++   ],
++   "column3": 10,
++   "column4": true
++  }
++ ],
++ "skillsLabel": "MEASURED BuddySkill rows 1-10 Column0-4 and Action names; which column is which branch (防護/進攻/治療) and what rows with Column4=false mean are OPEN; no skill is used by the rules"
++}
+diff --git a/data/original-client/e27-sys-chocobo-companion/replay-item-use.json b/data/original-client/e27-sys-chocobo-companion/replay-item-use.json
+new file mode 100644
+--- /dev/null
++++ b/data/original-client/e27-sys-chocobo-companion/replay-item-use.json
+@@ -0,0 +1,14 @@
++{
++ "schema": "e27-sys-chocobo-companion/replay/1",
++ "enabled": false,
++ "note": "Offline replay fixture. Frame layout = ActionRequest 473 (docs/original-client-inventory-packets.md section 3.2; decoder e3_exp.decode_action, MEASURED builder 0xa709c0). Refusal = ACS 700 {0, 2, item, 0, 0, seq} as bridge_front.py r_item_result sends it. No packet outside our docs is used.",
++ "frame": {"op": 473, "exec": 1, "type": 2, "item": 4868, "seq": 7, "target": 3758096384, "container": 0, "slot": 5},
++ "message": {"type": "item-use", "seq": 7, "item": 4868, "hq": false, "c": 0, "s": 5},
++ "refusalAcs": {"category": 700, "params": [0, 2, 4868, 0, 0, 7]},
++ "hostCases": [
++  {"name": "unlocked, field, solo", "completed": [66698], "inDuty": false, "recruited": false, "decision": "ok", "reason": "e27-chocobo-spawn-open", "wouldSeconds": 1800},
++  {"name": "quest not done", "completed": [], "inDuty": false, "recruited": false, "decision": "companion-locked", "reason": "companion-locked", "wouldSeconds": 0},
++  {"name": "in duty", "completed": [66698], "inDuty": true, "recruited": false, "decision": "in-duty", "reason": "in-duty", "wouldSeconds": 0},
++  {"name": "recruited party", "completed": [66698], "inDuty": false, "recruited": true, "decision": "party-recruited", "reason": "party-recruited", "wouldSeconds": 0}
++ ]
++}
+diff --git a/data/original-client/e27-sys-chocobo-companion/register.json b/data/original-client/e27-sys-chocobo-companion/register.json
+new file mode 100644
+--- /dev/null
++++ b/data/original-client/e27-sys-chocobo-companion/register.json
+@@ -0,0 +1,19 @@
++{
++ "schema": "e27-sys-chocobo-companion/register/1",
++ "enabled": false,
++ "lane": "c5-sys-chocobo-companion",
++ "switch": "OF_E27_CHOCOBO_COMPANION",
++ "note": "Inert. Nothing here edits playable.json, item-actions.json, QuestCatalog or any shared list. With the switch on, the summon item is still refused (spawn packets OPEN).",
++ "dataFiles": [
++  {"path": "data/original-client/e27-sys-chocobo-companion/companion-rules.json", "kind": "chocobo-companion-rules", "use": "ChocoboCompanion.Load"},
++  {"path": "data/original-client/e27-sys-chocobo-companion/replay-item-use.json", "kind": "offline-replay-fixture", "use": "e27_chocobo_companion_replay.py and the scratch C# harness"}
++ ],
++ "host": ["src/Reimagined.OriginalFront/E27/ChocoboCompanion.cs"],
++ "front": ["work/original-client-run/e27_chocobo_companion_replay.py", "work/original-client-run/e27_chocobo_companion_check.py"],
++ "dependsOn": {"lane": "open-chocobo", "why": "quest route 66236-66238 / 66698 data and the raw Buddy* dump; optional (cross-check only)"},
++ "blocked": [
++  "companion spawn + owner binding + timer + party row packets (Kawari reference only: ACS 253 / NpcSpawn subkind 3 / ACS 264), not in docs/original-client-*-packets.md",
++  "BuddyAction command request packet from the client (ActionRequest type for BuddyAction not documented)",
++  "quest 66698 not playable (work/e27/lanes/open-chocobo register.json)"
++ ]
++}

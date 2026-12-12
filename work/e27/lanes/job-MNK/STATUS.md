@@ -42,3 +42,6 @@ MEASURED: names, levels, NPCs, positions, rewards, actions, gates, coverage, cap
 
 ## Ran / not run
 Ran: venv python `-I -B -X utf8` generator and checker (PASS), a negative checker test in a scratch dir, `git apply --check` on the patch (OK). Not run: .NET, any server/front, client, run-suites. Questions for a live session: which scene the client plays for the EObj interactions (指定地點 2002439, 乙太測量儀 2002440, 贓物木箱), the QB 70/71 entry flow, and whether the Lv30 job-unlock scene (66597 scene 9 reward) shows the 武僧之證 grant.
+
+## FINAL pass
+FINAL pass 2026-12-12: see FINAL/READY.md. The patch is unchanged. FrontServedCapabilities is at ClientQuests.cs:105 (the :101 reference above is stale). Checker PASS after a real apply in scratch.

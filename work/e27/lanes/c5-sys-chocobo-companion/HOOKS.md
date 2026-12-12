@@ -1,7 +1,7 @@
 # c5-sys-chocobo-companion hooks (integrator only; 3 one-line additions to one file, no existing line changes)
 
 Apply `c5-sys-chocobo-companion-0001.patch` first (6 new files). Then add each line below. The anchor text is what counts: each anchor
-occurs exactly once in HEAD 63e94e35 and in the 2026-12-12 working tree. `harness/apply_hooks.py <copy-of-tree>` inserts exactly these
+occurs exactly once in HEAD f61df076 (rechecked by FINAL/apply_hooks.py). `FINAL/apply_hooks.py <copy-of-tree>` inserts exactly these
 lines and fails on a missing or duplicate anchor.
 
 All hooks are inert unless `OF_E27_CHOCOBO_COMPANION=1` when the host starts (`ChocoboCompanion.Attach` returns null otherwise, so every
@@ -23,9 +23,9 @@ H2. AFTER the line containing `if (Environment.GetEnvironmentVariable("OF_CLASS_
 ```
 H3. BEFORE the line containing `if (storeHost?.ItemUse(m) is { } storeUse)` (case "item-use"):
 ```
-                if (e27Chocobo?.ItemUse(m, () => runs.GetQuestSnapshot(Op("e27-chocobo-unlock")).Completed, InDuty, wantAllies, Now()) is { } e27Bird) { Emit(e27Bird); break; }   // E27 chocobo companion (summon item only; always a refusal while the spawn is OPEN)
+                if (e27Chocobo?.ItemUse(m, () => { try { return runs.GetQuestSnapshot(Op("e27-chocobo-unlock")).Completed; } catch (RuleException) { return System.Array.Empty<int>(); } }, InDuty, wantAllies, Now()) is { } e27Bird) { Emit(e27Bird); break; }   // E27 chocobo companion (summon item only; always a refusal while the spawn is OPEN; a failed snapshot = not unlocked)
 ```
-Note on H3: `GetQuestSnapshot` goes through `store.Mutate` (it records a "quest-snapshot" operation, as the login batches do). It is only called
+Note on H3 (try/catch RuleException added at final review, matching Program.cs line ~2289; Codex takeover2 proposed the same fix, merged in one-line form): `GetQuestSnapshot` goes through `store.Mutate` (it records a "quest-snapshot" operation, as the login batches do). It is only called
 for item 4868 and only with the switch on.
 
 Do NOT merge Codex's `work/codex/systems/solo-round1/buddy/buddy.patch` (`proposals/systems/buddy.py`) as well: this lane is the one rule set

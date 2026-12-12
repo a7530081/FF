@@ -310,7 +310,7 @@ def main():
         files['%d.json' % qid] = jtext(doc)
     reg = dict(schema='e27-gap-data-2-register/1', lane=LANE, baselineHead=head,
                selection=('work/codex/arr-base/quest-status.json, status != 等實機, reason matching /no scene mapping|no BNpcName|spawn group|not placed|placement/, '
-                          'sorted by quest id (75 entries); slice 2 of 6 = index %% 6 == 1'),
+                          'sorted by quest id (75 entries); slice 2 of 6 = index % 6 == 1'),
                slice=SLICE,
                covered=[dict(questId=k, lane=v[0], file=v[1]) for k, v in sorted(COVERED.items())],
                resolved=[dict(questId=k, name=res[k]['definition']['name'], result=res[k]['result'], label=res[k]['missingDatum']['label'],

@@ -1,0 +1,2 @@
+# Review gap-cap-3 (2026-12-12, by the FINAL pass)
+Verdict: integrate (data only), no must-fix. git apply --check OK on HEAD 39ef0c3f; 16 new files in data/original-client/quests/e27-gap-cap-3/ only; inert (enabled false, registered []); checker 0 errors + 7/7 mutations; independent sheet spot check 13 quest names / 33 NPC / 7 BNpcName: 0 mismatches; STATUS labels MEASURED/INFERRED/OPEN honest. Notes: 5 files describe quests already in playable/trial: never register twice; scripts sit in the data folder.

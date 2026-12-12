@@ -1,0 +1,483 @@
+diff --git a/src/Reimagined.OriginalFront/E27/E27MountsMinionsChecks.cs b/src/Reimagined.OriginalFront/E27/E27MountsMinionsChecks.cs
+new file mode 100644
+index 0000000..7ea0de4
+--- /dev/null
++++ b/src/Reimagined.OriginalFront/E27/E27MountsMinionsChecks.cs
+@@ -0,0 +1,122 @@
++using System.Text.Json;
++using System.Text.Json.Nodes;
++using Reimagined.Runs;
++
++namespace Reimagined.OriginalFront;
++
++/// <summary>
++/// E27 wire-mounts-minions offline checks (engineering check only, never run in the client). Drives TravelHost through
++/// E27MountsMinionsHost.Wrap with the same JSON messages the front sends (travel_flow.client_message for 473 type 13 mount, CT 101 dismount;
++/// water swim as the travel-op message because CT 608 has no row in docs/original-client-travel-packets.md). Sets and restores its own switch.
++/// Saves go only under <paramref name="dir"/>. Caller: the Bridge self-test (HOOKS.md) or work/e27/lanes/wire-mounts-minions/harness.
++/// Data (read-only): data/jobs, data/original-client/items, data/original-client/travel (Mount 34 大陸行鳥 seats 2, territory 140 西薩納蘭 mountAllowed).
++/// </summary>
++public static class E27MountsMinionsChecks
++{
++    private const int Duo = 34, Gobu = 4, Field = 140;
++
++    public static void Run(string projectRoot, string dir, Action<bool, string> check)
++    {
++        var before = Environment.GetEnvironmentVariable(E27MountsMinionsHost.Switch);
++        try
++        {
++            var items = ItemCatalog.Load(Path.Combine(projectRoot, "data/original-client/items/items.json"));
++            var starters = StarterData.Load(projectRoot);
++            var travel = TravelCatalog.Load(Path.Combine(projectRoot, "data/original-client/travel"));
++            check(travel.Mounts.TryGetValue(Duo, out var duo) && duo.Seats == 2 && travel.Territories[Field].MountAllowed && travel.Territories[Field].Pillion,
++                "E27-mm data: Mount 34 has 2 seats and territory 140 allows mounts and pillion (data/original-client/travel)");
++            var n = 0;
++            (RunService Runs, TravelHost Host, Func<string, Operation> Op, List<string> Said) Fresh(string tag)
++            {
++                var save = Path.Combine(dir, "e27-mm-" + tag + "-" + Guid.NewGuid().ToString("N"), "careers.json");
++                Directory.CreateDirectory(Path.GetDirectoryName(save)!);
++                var s = new RunService(JobData.LoadManifest(Path.Combine(projectRoot, "data/jobs")), save);
++                s.AttachItems(items, starters); s.AttachTravel(travel);
++                Operation Op(string what) => new($"e27mm-{what}-{++n}", "owner", "character");
++                s.CreateCharacter(Op("create"), "THM");
++                s.SaveTownLocation("owner", "character", new TownLocation(Field, 0, 0, 0, 0));
++                var said = new List<string>();
++                return (s, new TravelHost(s, Op, said.Add, () => (Field, false, false)), Op, said);
++            }
++            JsonObject T(long ctx, string op, JsonObject? extra = null)
++            {
++                var m = new JsonObject { ["type"] = "travel-op", ["ctx"] = ctx, ["op"] = op };
++                foreach (var (k, v) in extra ?? new JsonObject()) m[k] = v?.DeepClone();
++                return m;
++            }
++            JsonObject Send((RunService Runs, TravelHost Host, Func<string, Operation> Op, List<string> Said) w, JsonObject m) =>
++                JsonSerializer.SerializeToNode(E27MountsMinionsHost.Wrap(w.Runs, w.Op, m, w.Host.Handle, w.Said.Add)!)!.AsObject();
++            List<string> Ids(JsonNode? a) => (a as JsonArray)?.Select(x => (string?)x ?? "").ToList() ?? [];
++            void Party((RunService Runs, TravelHost Host, Func<string, Operation> Op, List<string> Said) w, int mount)
++            {
++                Send(w, T(1, "unlock-mount", new JsonObject { ["mount"] = mount }));
++                Send(w, T(2, "mount", new JsonObject { ["mount"] = mount, ["seq"] = 3 }));
++                Send(w, T(3, "seat", new JsonObject { ["companions"] = new JsonArray("ally-a", "ally-b") }));
++            }
++            var swim = new JsonObject { ["mode"] = "swim" };
++
++            // ---- off: Wrap is exactly TravelHost.Handle (same JSON) and shows the main gap (own-mount member kept, nobody released)
++            Environment.SetEnvironmentVariable(E27MountsMinionsHost.Switch, null);
++            var offA = Fresh("off-a"); var offB = Fresh("off-b");
++            Party(offA, Duo); Party(offB, Duo);
++            var offWrapped = Send(offA, T(10, "water", swim));
++            var offPlain = JsonSerializer.SerializeToNode(offB.Host.Handle(T(10, "water", swim))!)!.AsObject();
++            check(offWrapped.ToJsonString() == offPlain.ToJsonString(), "E27-mm off: water swim through Wrap equals TravelHost.Handle byte for byte: " + offWrapped.ToJsonString());
++            check((bool?)offWrapped["accepted"] == true && Ids(offWrapped["released"]).Count == 0 && offWrapped["companionMounts"]?["ally-b"] is not null && offWrapped["e27"] is null,
++                "E27-mm off: main gap kept as is (released [], ally-b still on its own mount): " + offWrapped.ToJsonString());
++
++            // ---- on: ground swim releases the passenger and the own-mount member
++            Environment.SetEnvironmentVariable(E27MountsMinionsHost.Switch, "1");
++            var on = Fresh("on-swim"); Party(on, Duo);
++            var seated = on.Runs.GetCharacter("owner", "character").Career.ClientTravel!;
++            check(seated.Passengers.ContainsKey("ally-a") && seated.CompanionMounts.ContainsKey("ally-b"), "E27-mm on: ally-a on seat 1, ally-b on its own mount before the swim");
++            var w = Send(on, T(11, "water", swim));
++            var after = on.Runs.GetCharacter("owner", "character").Career.ClientTravel!;
++            check((bool?)w["accepted"] == true && (int?)w["mounted"] == 0 && Ids(w["released"]).OrderBy(x => x, StringComparer.Ordinal).SequenceEqual(["ally-a", "ally-b"])
++                  && Ids(w["releasedCompanionMounts"]).SequenceEqual(["ally-b"]) && (string?)w["e27"] == E27MountsMinionsHost.Tag
++                  && after.Passengers.Count == 0 && after.CompanionMounts.Count == 0 && after.Swimming && after.Mounted == 0,
++                "E27-mm on: swim while mounted on the ground releases ally-a and ally-b and clears both sets: " + w.ToJsonString());
++
++            // ---- on: not mounted -> untouched answer; shore/surface pass through
++            var foot = Fresh("on-foot");
++            var f1 = Send(foot, T(12, "water", swim));
++            check((bool?)f1["accepted"] == true && f1["e27"] is null && Ids(f1["released"]).Count == 0, "E27-mm on: swim on foot is the plain answer: " + f1.ToJsonString());
++            var f2 = Send(foot, T(13, "water", new JsonObject { ["mode"] = "shore" }));
++            check((bool?)f2["accepted"] == true && f2["e27"] is null, "E27-mm on: shore passes through: " + f2.ToJsonString());
++
++            // ---- on: flying -> Water refuses "flying"; nobody is taken off
++            var fly = Fresh("on-fly"); Party(fly, Duo);
++            Send(fly, T(20, "unlock-flight", new JsonObject { ["territory"] = Field }));
++            var up = Send(fly, T(21, "fly"));
++            var wf = Send(fly, T(22, "water", swim));
++            var still = fly.Runs.GetCharacter("owner", "character").Career.ClientTravel!;
++            check((bool?)up["accepted"] == true && (bool?)wf["accepted"] == false && (string?)wf["reason"] == "flying" && wf["e27"] is null
++                  && still.Passengers.ContainsKey("ally-a") && still.CompanionMounts.ContainsKey("ally-b"),
++                "E27-mm on: swim while flying stays refused and keeps the party mounted: " + up.ToJsonString() + " " + wf.ToJsonString());
++
++            // ---- on: dismount reports the own-mount member as released; off it does not
++            var d1 = Fresh("on-dis"); Party(d1, Duo);
++            var dis = Send(d1, T(30, "dismount", new JsonObject { ["seq"] = 7, ["onGround"] = true }));
++            check((bool?)dis["accepted"] == true && Ids(dis["released"]).OrderBy(x => x, StringComparer.Ordinal).SequenceEqual(["ally-a", "ally-b"]) && Ids(dis["releasedCompanionMounts"]).SequenceEqual(["ally-b"]),
++                "E27-mm on: dismount released = passenger + own-mount member: " + dis.ToJsonString());
++            var d2 = Send(d1, T(31, "dismount", new JsonObject { ["seq"] = 8, ["onGround"] = true }));
++            check((bool?)d2["accepted"] == false && (string?)d2["reason"] == "not-mounted" && d2["e27"] is null, "E27-mm on: second dismount is the plain not-mounted refusal: " + d2.ToJsonString());
++            Environment.SetEnvironmentVariable(E27MountsMinionsHost.Switch, null);
++            var d3 = Fresh("off-dis"); Party(d3, Duo);
++            var dOff = Send(d3, T(32, "dismount", new JsonObject { ["seq"] = 9, ["onGround"] = true }));
++            check(Ids(dOff["released"]).SequenceEqual(["ally-a"]) && dOff["e27"] is null, "E27-mm off: dismount released only the passenger (main behaviour): " + dOff.ToJsonString());
++
++            // ---- on: other ops are byte-identical to the plain host (mount on a 1-seat mount, unknown op)
++            Environment.SetEnvironmentVariable(E27MountsMinionsHost.Switch, "1");
++            var g1 = Fresh("on-other-a"); var g2 = Fresh("on-other-b");
++            var m1 = Send(g1, T(40, "unlock-mount", new JsonObject { ["mount"] = Gobu }));
++            var m2 = JsonSerializer.SerializeToNode(g2.Host.Handle(T(40, "unlock-mount", new JsonObject { ["mount"] = Gobu }))!)!.AsObject();
++            check(m1.ToJsonString() == m2.ToJsonString(), "E27-mm on: unlock-mount is unchanged: " + m1.ToJsonString());
++            var notTravel = new JsonObject { ["type"] = "travel-sync" };
++            check(JsonSerializer.Serialize(E27MountsMinionsHost.Wrap(g1.Runs, g1.Op, notTravel, g1.Host.Handle)) == JsonSerializer.Serialize(g2.Host.Handle(notTravel)),
++                "E27-mm on: travel-sync passes through unchanged");
++        }
++        catch (Exception ex) { check(false, "E27-mm checks threw " + ex.GetType().Name + ": " + ex.Message); }
++        finally { Environment.SetEnvironmentVariable(E27MountsMinionsHost.Switch, before); }
++    }
++}
+diff --git a/src/Reimagined.OriginalFront/E27/E27MountsMinionsHost.cs b/src/Reimagined.OriginalFront/E27/E27MountsMinionsHost.cs
+new file mode 100644
+index 0000000..2c5e472
+--- /dev/null
++++ b/src/Reimagined.OriginalFront/E27/E27MountsMinionsHost.cs
+@@ -0,0 +1,73 @@
++using System.Text.Json;
++using System.Text.Json.Nodes;
++using Reimagined.Runs;
++
++namespace Reimagined.OriginalFront;
++
++/// <summary>
++/// E27 wire-mounts-minions (lane work/e27/lanes/wire-mounts-minions). Rules-host entry point for the mounts system pack, default OFF:
++/// nothing changes unless OF_E27_MOUNTS_MINIONS=1 (read at every call) AND the integrator has added the one-line hook of HOOKS.md around
++/// the existing <c>travelHost.Handle(m)</c> call. Depends on Reimagined.Runs only (like TravelHost), so a checks project can compile it.
++///
++/// What it adds (engineering check only, nothing here was seen in the client):
++///  1. travel-op water mode "swim" (client CT 608, REFERENCE name; no row in docs/original-client-travel-packets.md, OPEN) while mounted on
++///     the ground: main RunService.Water clears Passengers only and reports nobody released; CompanionMounts (AI members on their own mount)
++///     survive (MEASURED RunService.Travel.cs Water "swim"). Here every passenger and own-mount member is taken off first with the existing
++///     public RunService.Alight, then the normal Water call runs, and the answer's `released` lists them (implementation_choice; the Codex
++///     alternative is the shared-file overload Water(..., releasePartyMounts) in work/codex/systems/handoff/default-off/mounts.patch, not used).
++///     Flying (Water refuses "flying") and dive-from-flight (OF_DIVE) are left untouched.
++///  2. travel-op dismount: main Dismount clears CompanionMounts but only reports passengers in `released` (MEASURED RunService.Travel.cs
++///     Dismount). An accepted answer gets the own-mount members appended, so the front's existing result_steps sends their AC 930.
++/// Both answers also carry `releasedCompanionMounts` (the own-mount ids) and `e27 = "mounts-minions"` so the front log shows the source.
++/// Minions are NOT handled here: CT 102/103 -> AC 270 is already wired under OF_STORE (bridge_front.py store trigger + StoreHost).
++/// </summary>
++public static class E27MountsMinionsHost
++{
++    public const string Switch = "OF_E27_MOUNTS_MINIONS";
++    public const string Tag = "mounts-minions";
++    public static bool Enabled => Environment.GetEnvironmentVariable(Switch) == "1";
++
++    /// <summary>Session mount state read before the op (copied, never mutated).</summary>
++    public sealed record MountParty(int Mounted, bool Flying, IReadOnlyList<string> Passengers, IReadOnlyList<string> OwnMounts);
++
++    public static MountParty Probe(RunService runs, string ownerId, string characterId)
++    {
++        var st = runs.GetCharacter(ownerId, characterId).Career.ClientTravel;
++        return st is null ? new MountParty(0, false, [], []) : new MountParty(st.Mounted, st.Flying, st.Passengers.Keys.ToList(), st.CompanionMounts.Keys.ToList());
++    }
++
++    /// <summary>The hook. Off, or any message other than travel-op water/dismount: exactly <paramref name="handle"/>(m).</summary>
++    public static object? Wrap(RunService runs, Func<string, Operation> op, JsonObject m, Func<JsonObject, object?> handle, Action<string>? say = null)
++    {
++        if (!Enabled || (string?)m["type"] != "travel-op") return handle(m);
++        var what = (string?)m["op"] ?? "";
++        if (what is not ("water" or "dismount")) return handle(m);
++        MountParty pre;
++        try { var who = op("e27-mm-probe"); pre = Probe(runs, who.OwnerId, who.CharacterId); }
++        catch (Exception e) { say?.Invoke("e27 mounts: probe failed, unchanged path: " + e.GetType().Name); return handle(m); }
++
++        var released = new List<string>();
++        var swim = what == "water" && (string?)m["mode"] == "swim" && (bool?)m["fromFlight"] != true;
++        if (swim && pre.Mounted != 0 && !pre.Flying)
++        {
++            foreach (var id in pre.Passengers.Concat(pre.OwnMounts).Distinct())
++            {
++                try { released.AddRange(runs.Alight(op("e27-mm-water-alight"), id).Released); }
++                catch (Exception e) { say?.Invoke($"e27 mounts: alight {id} before swim failed: {e.GetType().Name}"); }
++            }
++        }
++        var answer = handle(m);
++        if (answer is null) return null;
++        var node = JsonSerializer.SerializeToNode(answer)!.AsObject();
++        var accepted = (bool?)node["accepted"] == true;
++        if (what == "water" && released.Count == 0) return answer;                       // nothing was taken off: the answer is untouched
++        if (what == "dismount" && (!accepted || pre.OwnMounts.Count == 0)) return answer;
++        var all = (node["released"] as JsonArray)?.Select(x => (string?)x ?? "").ToList() ?? [];
++        foreach (var id in what == "water" ? released : pre.OwnMounts) if (!all.Contains(id)) all.Add(id);
++        node["released"] = new JsonArray(all.Select(x => (JsonNode?)JsonValue.Create(x)).ToArray());
++        node["releasedCompanionMounts"] = new JsonArray(pre.OwnMounts.Where(all.Contains).Select(x => (JsonNode?)JsonValue.Create(x)).ToArray());
++        node["e27"] = Tag;
++        say?.Invoke($"e27 mounts: {what} released [{string.Join(",", all)}] (own mounts [{string.Join(",", pre.OwnMounts)}])");
++        return node;
++    }
++}
+diff --git a/work/original-client-run/e27_mounts_minions_front.py b/work/original-client-run/e27_mounts_minions_front.py
+new file mode 100644
+index 0000000..a08499d
+--- /dev/null
++++ b/work/original-client-run/e27_mounts_minions_front.py
+@@ -0,0 +1,57 @@
++"""E27 wire-mounts-minions: front entry point for the mounts system pack (lane work/e27/lanes/wire-mounts-minions). Default OFF.
++
++Inert unless OF_E27_MOUNTS_MINIONS=1 (read at every call) AND the integrator added the two one-line hooks of the lane HOOKS.md to
++bridge_front.py (import + r_travel_result). Pure functions only: no sockets, no files. Packets come from travel_packets / travel_flow /
++flight_front builders (nothing duplicated). Rules side: src/Reimagined.OriginalFront/E27/E27MountsMinionsHost.cs (same switch).
++ENGINEERING CHECK ONLY: nothing here was accepted by a running client.
++
++What it adds: an accepted or refused travel-result for op 'water' whose `released` lists recruited AI members (the E27 host fills it when the
++character starts swimming while mounted on the ground) gets the dismount steps for those members. Today travel_flow.result_steps and
++flight_front.pillion_result_steps send nothing for op 'water' (MEASURED travel_flow.py result_steps op list; flight_front.py
++pillion_result_steps op list), so a passenger / own-mount member would stay visually mounted.
++  - a member in the OF_PILLION seat table: flight_front.pillion_alight (REFERENCE-unverified, same as its dismount path); seat removed
++  - anyone else: travel_flow.alight_steps = AC 930 sourced from the member (call MEASURED for the rider, args REFERENCE; from an NPC
++    member UNMEASURED, travel_flow U-P2)
++The rider gets nothing here: whether the client dismounts itself on CT 608 or expects AC 930 / a Conditions packet is OPEN.
++Dismount needs no front hook: the host appends own-mount members to `released`, which result_steps already turns into AC 930.
++Minions are not touched (CT 102/103 -> AC 270 stays the OF_STORE path in bridge_front; a water release never sends AC 270).
++"""
++import os
++import sys
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++if HERE not in sys.path:
++    sys.path.insert(0, HERE)
++import travel_flow as tfl  # noqa: E402
++
++SWITCH = 'OF_E27_MOUNTS_MINIONS'
++TAG = 'mounts-minions'
++
++
++def enabled(env=None):
++    return (os.environ if env is None else env).get(SWITCH) == '1'
++
++
++def water_result_steps(result, owner_actor, actor_ids, seats=None, pillion=None, env=None):
++    """Steps for one travel-result of op 'water'. [] when the switch is off, the op is not water, or nobody was released.
++    actor_ids: companion id -> actor id (bridge_front._travel_actor_ids). seats: the OF_PILLION seat dict (updated in place).
++    pillion: the flight_front module when OF_PILLION is on, else None."""
++    if not enabled(env) or result.get('op') != 'water':
++        return []
++    steps = []
++    seats = seats if seats is not None else {}
++    for cid in result.get('released') or []:
++        if cid not in actor_ids:
++            continue
++        if pillion is not None and cid in seats:
++            seat0 = seats.pop(cid)
++            steps += [tfl.Step(n, o, p, src) for n, o, p, src in pillion.pillion_alight(owner_actor, actor_ids[cid], seat0)]
++        else:
++            steps += tfl.alight_steps(actor_ids[cid])
++    return steps
++
++
++def describe(result):
++    """One log line for the bridge (what the E27 host reported)."""
++    return 'E27 %s %s released=%s ownMounts=%s accepted=%s' % (TAG, result.get('op'), result.get('released'), result.get('releasedCompanionMounts'),
++                                                            result.get('accepted'))
+diff --git a/work/original-client-run/e27_mounts_minions_hook_test.py b/work/original-client-run/e27_mounts_minions_hook_test.py
+new file mode 100644
+index 0000000..04d74be
+--- /dev/null
++++ b/work/original-client-run/e27_mounts_minions_hook_test.py
+@@ -0,0 +1,86 @@
++"""E27 wire-mounts-minions: check of the bridge_front hook (HOOKS.md) once it is registered. ENGINEERING CHECK ONLY: no socket, no client.
++Before registration it prints SKIP and exits 0. Builds a BridgeConn the same way test_travel_front.py does, feeds travel-result messages
++(the shapes E27MountsMinionsHost produces) and compares the packets sent with the switch off and on.
++Run: venv python -I -B -X utf8 work/original-client-run/e27_mounts_minions_hook_test.py"""
++import argparse
++import os
++import sys
++import threading
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++sys.path.insert(0, HERE)
++import bridge_front as bf  # noqa: E402
++import e27_mounts_minions_front as mm  # noqa: E402
++import inventory_flow as flow  # noqa: E402
++import travel_packets as tp  # noqa: E402
++
++res = []
++
++
++def check(n, c):
++    res.append((n, bool(c)))
++    print(('PASS ' if c else 'FAIL ') + n)
++
++
++class Conn:
++    def __init__(self):
++        self.sent = []
++
++    def ipc(self, name, payload, opcode=None, src=None):
++        self.sent.append((name, opcode, src, payload))
++
++
++class Link:
++    def __init__(self):
++        self.msgs = []
++
++    def send(self, **m):
++        self.msgs.append(m)
++
++
++def bridge():
++    b = object.__new__(bf.BridgeConn)
++    b.c = Conn(); b.lock = threading.RLock(); b.logs = []; b.L = b.logs.append
++    b.link = Link(); b.a = argparse.Namespace(char_class=7, territory=140)
++    b.inv_pending = {}; b.inv_alloc = flow.CtxAllocator(); b.evflow = None
++    b.in_world = True; b.zoning = False; b.party_ids = ['ally-a', 'ally-b']; b.player = 0x10000005
++    b.actors = {'ally-a': {'id': 0x40000101}, 'ally-b': {'id': 0x40000102}}
++    return b
++
++
++def main():
++    if getattr(bf, 'e27mm', None) is None:
++        print('SKIP bridge_front has no e27mm hook yet (HOOKS.md not registered)')
++        return 0
++    water = {'type': 'travel-result', 'ctx': 99, 'op': 'water', 'accepted': True, 'reason': None, 'code': 0, 'mounted': 0, 'passengers': {},
++             'companionMounts': {}, 'released': ['ally-a', 'ally-b'], 'releasedCompanionMounts': ['ally-b'], 'e27': mm.TAG}
++    saved = {k: os.environ.get(k) for k in (mm.SWITCH, 'OF_PILLION')}
++    try:
++        os.environ.pop('OF_PILLION', None)
++        os.environ.pop(mm.SWITCH, None)
++        b = bridge(); b.r_travel_result(dict(water))
++        check('off: water result sends nothing (unchanged)', b.c.sent == [])
++        os.environ[mm.SWITCH] = '1'
++        b = bridge(); b.r_travel_result(dict(water))
++        check('on: water release -> AC 930 from ally-a and ally-b', [(n, o, s) for n, o, s, _ in b.c.sent] ==
++              [('ActorControl', tp.S_ACTOR_CONTROL, 0x40000101), ('ActorControl', tp.S_ACTOR_CONTROL, 0x40000102)])
++        check('on: payload is the AC 930 builder', all(p == tp.ac_dismount_anim() for _, _, _, p in b.c.sent))
++        check('on: log line names the E27 source', any('E27 mounts-minions water' in str(x) for x in b.logs))
++        b = bridge(); b.r_travel_result(dict(water, released=[]))
++        check('on: empty release sends nothing', b.c.sent == [])
++        b = bridge(); b.r_travel_result({'type': 'travel-result', 'ctx': 5, 'op': 'dismount', 'accepted': True, 'released': ['ally-a', 'ally-b']})
++        check('on: dismount still goes through result_steps (rider 930 + 915 + two 930)', [n for n, _, _, _ in b.c.sent] ==
++              ['ActorControl', 'ActorControlSelf', 'ActorControl', 'ActorControl'])
++    finally:
++        for k, v in saved.items():
++            if v is None:
++                os.environ.pop(k, None)
++            else:
++                os.environ[k] = v
++    ok = all(c for _, c in res)
++    print('E27-MM-HOOK %d/%d' % (sum(c for _, c in res), len(res)))
++    return 0 if ok else 1
++
++
++if __name__ == '__main__':
++    sys.exit(main())
+diff --git a/work/original-client-run/e27_mounts_minions_replay_test.py b/work/original-client-run/e27_mounts_minions_replay_test.py
+new file mode 100644
+index 0000000..610dbe4
+--- /dev/null
++++ b/work/original-client-run/e27_mounts_minions_replay_test.py
+@@ -0,0 +1,115 @@
++"""Offline replay for e27_mounts_minions_front (lane work/e27/lanes/wire-mounts-minions). ENGINEERING CHECK ONLY: no socket, no client, no rules host.
++
++Client packets are built with the documented layouts (docs/original-client-travel-packets.md: 119 ClientTrigger CT 101 dismount {seq}, CT 102 summon
++minion {Companion row}, CT 103 despawn; 473 ActionRequest type 13 = Mount row) and decoded by the existing travel_flow.client_message. CT 608 (begin
++swimming) has no row in that doc (send site only in travel_flow, REFERENCE name), so the water step is fed as the travel-op message it produces.
++The rules answers are the travel-result shapes that E27MountsMinionsHost / TravelHost.Result produce (checked on the .NET side by
++E27MountsMinionsChecks: 13/13 in the lane harness). Names: Mount 34 / Companion rows from data/original-client (client-sheet extracts).
++Run: venv python -I -B -X utf8 work/original-client-run/e27_mounts_minions_replay_test.py
++"""
++import json
++import os
++import struct
++import sys
++import unittest
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
++sys.path.insert(0, HERE)
++import e27_mounts_minions_front as mm  # noqa: E402
++import flight_front as ffl  # noqa: E402
++import store_flow as stf  # noqa: E402
++import travel_flow as tfl  # noqa: E402
++import travel_packets as tp  # noqa: E402
++
++OWNER, ALLY_A, ALLY_B = 0x10000001, 0x40000101, 0x40000102
++ACTORS = {'ally-a': ALLY_A, 'ally-b': ALLY_B}
++ON, OFF = {mm.SWITCH: '1'}, {}
++
++
++def action_request(typ, row, seq):
++    """473, 32 B: u8 exec @0, u8 type @1, u32 id @4, u16 seq @8, u16 @0xa, u16 @0xc, u64 target @0x10, u32 arg @0x18 (travel-packets / decode_action_request)."""
++    b = bytearray(32)
++    struct.pack_into('<BBxxIHHH', b, 0, 1, typ, row, seq, 0, 0)
++    struct.pack_into('<Q', b, 0x10, 0xE0000000)
++    return bytes(b)
++
++
++def result(op, accepted=True, released=(), own=(), mounted=0, reason=None, e27=True):
++    r = dict(type='travel-result', ctx=1, op=op, accepted=accepted, reason=reason, code=0, mounted=mounted, passengers={}, companionMounts={},
++             released=list(released))
++    if e27 and released:
++        r.update(releasedCompanionMounts=list(own), e27=mm.TAG)
++    return r
++
++
++def load(path):
++    with open(os.path.join(ROOT, path), encoding='utf-8') as f:
++        return json.load(f)
++
++
++class Replay(unittest.TestCase):
++    def test_data_names_verbatim(self):
++        mounts = {m['mountId']: m for m in load('data/original-client/travel/mounts.json')['mounts']}
++        self.assertEqual((mounts[34]['name'], mounts[34]['seats']), ('大陸行鳥', 2))
++        comp = {v['row']: v['name'] for v in load('data/original-client/store/unlock-items.json')['items'].values() if isinstance(v, dict) and v.get('sheet') == 'Companion'}
++        self.assertEqual((comp[1], comp[2]), ('微炸彈', '自走人偶001號'))
++
++    def test_client_packets_decode_to_the_messages_the_host_wraps(self):
++        m = tfl.client_message(tp.C_ACTION_REQUEST, action_request(tp.ACTION_TYPE_MOUNT, 34, 5))
++        self.assertEqual((m['op'], m['mount'], m['seq']), ('mount', 34, 5))
++        d = tfl.client_message(tp.C_CLIENT_TRIGGER, tp.encode_client_trigger(tp.CT_DISMOUNT, 7))
++        self.assertEqual((d['op'], d['seq'], d['onGround']), ('dismount', 7, True))
++        w = tfl.client_message(tp.C_CLIENT_TRIGGER, tp.encode_client_trigger(tfl.CT_BEGIN_SWIMMING))
++        self.assertEqual((w['op'], w['mode']), ('water', 'swim'))
++
++    def test_off_is_inert(self):
++        r = result('water', released=['ally-a', 'ally-b'], own=['ally-b'])
++        self.assertEqual(mm.water_result_steps(r, OWNER, ACTORS, env=OFF), [])
++        self.assertFalse(mm.enabled(OFF))
++        # the existing path also sends nothing for water (the gap this lane fills)
++        self.assertEqual(tfl.result_steps(r, OWNER, ACTORS), [])
++
++    def test_on_water_release_sends_ac930_from_each_member(self):
++        r = result('water', released=['ally-a', 'ally-b', 'gone'], own=['ally-b'])
++        steps = mm.water_result_steps(r, OWNER, ACTORS, env=ON)
++        self.assertEqual([(s.name, s.opcode, s.src) for s in steps],
++                         [('ActorControl', tp.S_ACTOR_CONTROL, ALLY_A), ('ActorControl', tp.S_ACTOR_CONTROL, ALLY_B)])
++        self.assertTrue(all(s.payload == tp.ac_dismount_anim() and struct.unpack_from('<H', s.payload)[0] == tp.AC_DISMOUNT_ANIM for s in steps))
++        self.assertFalse(any(s.src == OWNER for s in steps), 'rider gets nothing (client behaviour on CT 608 OPEN)')
++
++    def test_on_other_ops_and_empty_release_send_nothing(self):
++        for r in (result('water'), result('mount', released=['ally-a']), result('water', accepted=False, reason='flying')):
++            self.assertEqual(mm.water_result_steps(r, OWNER, ACTORS, env=ON), [], r)
++
++    def test_on_pillion_seat_uses_flight_front_alight_and_frees_the_seat(self):
++        seats = {'ally-a': 0}
++        r = result('water', released=['ally-a', 'ally-b'], own=['ally-b'])
++        steps = mm.water_result_steps(r, OWNER, ACTORS, seats=seats, pillion=ffl, env=ON)
++        expect = [tfl.Step(n, o, p, s) for n, o, p, s in ffl.pillion_alight(OWNER, ALLY_A, 0)] + tfl.alight_steps(ALLY_B)
++        self.assertEqual(steps, expect)
++        self.assertEqual(seats, {})
++
++    def test_dismount_augmented_release_reaches_existing_result_steps(self):
++        # host (on) appends the own-mount member ally-b; travel_flow.result_steps already turns released into AC 930
++        r = result('dismount', released=['ally-a', 'ally-b'], own=['ally-b'])
++        steps = tfl.result_steps(r, OWNER, ACTORS, seq=7)
++        names = [(s.name, s.src) for s in steps]
++        self.assertEqual(names, [('ActorControl', OWNER), ('ActorControlSelf', None), ('ActorControl', ALLY_A), ('ActorControl', ALLY_B)])
++        self.assertEqual(steps[1].payload, tp.acs_dismount_reply(7, 0))
++        plain = tfl.result_steps(result('dismount', released=['ally-a'], e27=False), OWNER, ACTORS, seq=7)
++        self.assertEqual(len(plain), 3, 'off: own-mount member not released (main Dismount)')
++
++    def test_minion_path_untouched(self):
++        owned = [1, 2]
++        t = tp.decode_client_trigger(tp.encode_client_trigger(tp.CT_SUMMON_MINION, 2))
++        steps, row = stf.minion_steps(t['cmd'], t['p1'], owned, player_actor=OWNER)
++        self.assertEqual((row, struct.unpack_from('<HxxI', steps[0].payload)), (2, (stf.AC_MINION, 2)))
++        rel = mm.water_result_steps(result('water', released=['ally-a']), OWNER, ACTORS, env=ON)
++        self.assertFalse(any(struct.unpack_from('<H', s.payload)[0] == stf.AC_MINION for s in rel), 'water release never despawns a minion')
++        self.assertEqual(stf.minion_steps(tp.CT_SUMMON_MINION, 3, owned)[1], None)
++        self.assertEqual(stf.minion_steps(tp.CT_DESPAWN_MINION, 0, owned)[1], 0)
++
++
++if __name__ == '__main__':
++    unittest.main()

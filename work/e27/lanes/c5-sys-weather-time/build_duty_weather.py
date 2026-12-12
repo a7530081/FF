@@ -28,8 +28,9 @@ def main(out_root):
     rows, mism = [], []
     for cid, r in sorted(cfc.rows.items()):
         terr = r[ccol[1]]
-        name = txt(r, ccol[0])
-        if not terr or terr not in tt.rows or not name:
+        code = txt(r, ccol[0])
+        name = txt(r, ccol[43]) or ''
+        if not terr or terr not in tt.rows or not code:
             continue
         t = tt.rows[terr]
         rate = t[tcol[12]]
@@ -43,7 +44,7 @@ def main(out_root):
         s = shared.get(str(terr))
         if s is None or [e[0] for e in s['entries']] != [e[0] for e in ent] or s['weatherRate'] != rate:
             mism.append(cid)
-        rows.append({'cfc': cid, 'cfcName': name, 'territory': terr, 'territoryName': txt(t, tcol[0]), 'weatherRate': rate,
+        rows.append({'cfc': cid, 'cfcShortCode': code, 'cfcName': name, 'territory': terr, 'territoryName': txt(t, tcol[0]), 'weatherRate': rate,
                      'entries': ent, 'single': len(ent) == 1})
     # Codex sample re-check (WeatherRate rows 1..3)
     sample = json.loads((ROOT / 'work/codex/systems/solo-round1/weather/sample.json').read_text('utf-8'))
@@ -55,7 +56,7 @@ def main(out_root):
     doc = {'schema': 'e27 c5-sys-weather-time duty weather v1',
            'status': 'engineering data; sheet rows MEASURED; that retail sends this weather in the instance InitZone is INFERRED; nothing verified in the client',
            'source': {'ContentFinderCondition': cfc.sources, 'TerritoryType': tt.sources, 'WeatherRate': wr.sources, 'Weather': we.sources,
-                      'columns': 'CFC source column 0 = name, 1 = TerritoryType; TerritoryType source column 12 = WeatherRate; WeatherRate even = Weather, odd = Rate; Weather column 0 = TC name',
+                      'columns': 'CFC source column 0 = cfcShortCode (internal code), 1 = TerritoryType, 43 = cfcName (TC display name, may be empty); TerritoryType source column 12 = WeatherRate; WeatherRate even = Weather, odd = Rate; Weather column 0 = TC name',
                       'builder': 'work/e27/lanes/c5-sys-weather-time/build_duty_weather.py'},
            'sharedTableMismatches': mism,
            'codexSampleRecheck': codex,
@@ -63,7 +64,7 @@ def main(out_root):
            'rows': rows}
     out = Path(out_root) / 'data/original-client/e27-sys-weather-time/duty-weather.json'
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(doc, ensure_ascii=False, indent=0), 'utf-8')
+    out.write_bytes((json.dumps(doc, ensure_ascii=False, indent=0) + '\n').encode('utf-8'))  # LF, trailing newline
     print('rows', doc['counts'], 'shared mismatches', len(mism), 'codex', codex, '->', out)
 
 

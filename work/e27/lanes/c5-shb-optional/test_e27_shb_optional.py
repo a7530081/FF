@@ -51,5 +51,15 @@ expect('wrong place name is caught', any('place name' in m for m in mutated(edit
 expect('wrong npcData flag is caught', any('npcData' in m for m in mutated(edit('register.json', lambda o: o['territories'][0].__setitem__('npcData', not o['territories'][0]['npcData'])))))
 expect('active draft is caught', any('not inert' in m for m in mutated(edit('drafts/69384.json', lambda o: o.__setitem__('enabled', True)))))
 expect('draft name is caught', any('draft name' in m for m in mutated(edit('drafts/69384.json', lambda o: o.__setitem__('name', 'x')))))
+def add_owned_draft(d):
+    src = sorted((d / 'drafts').glob('*.json'))[0]
+    o = json.loads(src.read_text(encoding='utf-8'))
+    o['questId'] = 68746
+    (d / 'drafts' / '68746.json').write_text(json.dumps(o, ensure_ascii=False), encoding='utf-8')
+
+
+expect('draft for a c5-shb-jobs id is caught', any('owned by c5-shb-jobs' in m for m in mutated(add_owned_draft)))
+expect('dropped ownership is caught', any('ownerLane' in m or 'owned' in m for m in mutated(edit('inventory.json', lambda o: [r.__setitem__('ownerLane', None) for r in o['quests'] if r['id'] == 68752]))))
+expect('unmarked unassigned scenes are caught', any('unassigned content scenes' in m for m in mutated(edit('inventory.json', lambda o: [r.__setitem__('blockerKinds', [k for k in r['blockerKinds'] if k != 'scene-dispatch-open']) for r in o['quests'] if r['id'] == 69384]))))
 print('passed %d failed %d' % (passed, failed))
 sys.exit(1 if failed else 0)

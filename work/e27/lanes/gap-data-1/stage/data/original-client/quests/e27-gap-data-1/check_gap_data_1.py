@@ -3,6 +3,7 @@
 Read-only. Run from anywhere:
   work/original-client-study/venv/Scripts/python.exe -I -B -X utf8 data/original-client/quests/e27-gap-data-1/check_gap_data_1.py
 Options: --dir <folder with the json files> (default: this file's folder)
+         --root <repo root> / --exd <installed TC named_tables/exd> (defaults: D:/Download/remake and the TC install)
          --quest-schema <Quest.yml> (default: the story Quest schema used by work/lane-jobquests/build_jobquests.py)
          --observations   also re-read the AkuTrack observation rows cited as corroboration (slow, ~1 min)
 
@@ -19,8 +20,13 @@ from __future__ import annotations
 import argparse, gzip, json, struct, sys
 from pathlib import Path
 
-ROOT = Path("D:/Download/remake")
-EXD = Path("D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd")
+def _opt(flag, default):
+    """--root / --exd are read before argparse because the sheet readers are imported from the repo at load time."""
+    return sys.argv[sys.argv.index(flag) + 1] if flag in sys.argv[:-1] else default
+
+
+ROOT = Path(_opt("--root", "D:/Download/remake"))
+EXD = Path(_opt("--exd", "D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd"))
 QSCHEMA = ROOT / "state/test-work/story-schemas/04c6c0831280e8ece7442cbd10b13e6715f9cd24.Quest.yml"
 AKU = ROOT / "work/world-evidence-pack/v5-objects/aku_track_observations/catalogue/battle_npc_observations.jsonl.gz"
 sys.path.insert(0, str(ROOT / "tools/job_audit"))
@@ -84,6 +90,8 @@ def main():
     ap.add_argument("--dir", default=str(Path(__file__).resolve().parent))
     ap.add_argument("--quest-schema", default=str(QSCHEMA))
     ap.add_argument("--observations", action="store_true")
+    ap.add_argument("--root", default=str(ROOT), help="repo root holding tools/ and data/story (read-only)")
+    ap.add_argument("--exd", default=str(EXD), help="named_tables/exd folder of the installed TC client (read-only)")
     a = ap.parse_args()
     d = Path(a.dir)
     reg = json.loads((d / "register.json").read_text("utf-8"))

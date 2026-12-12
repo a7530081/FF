@@ -1,0 +1,608 @@
+diff --git a/src/Reimagined.OriginalFront/E27/E27ShopsChecks.cs b/src/Reimagined.OriginalFront/E27/E27ShopsChecks.cs
+new file mode 100644
+index 0000000..593efd9
+--- /dev/null
++++ b/src/Reimagined.OriginalFront/E27/E27ShopsChecks.cs
+@@ -0,0 +1,137 @@
++using System.Text.Json;
++using System.Text.Json.Nodes;
++using Reimagined.Runs;
++
++namespace Reimagined.OriginalFront;
++
++/// <summary>
++/// E27 lane wire-shops offline replay of the host entry point (<see cref="E27ShopsWire"/>) followed by the unchanged QuestHost, the same order
++/// the Program.cs hook gives. The front messages are the ones work/original-client-run/e27_shops_replay_test.py gets out of EventFlow from
++/// encoded client packets (docs/original-client-event-packets.md 6b): sell [2, container, slot] on 486 (MEASURED E19), buy-back [3, index] on
++/// 710 (REFERENCE Kawari). The stale shop id case cannot come out of the front (its window only opens for a shop in shops.json) and is a
++/// SYNTHETIC host message. Sets and restores its own switch; saves go to a temp directory; project data is read only.
++/// Engineering check only, nothing here ran in the original client.
++/// </summary>
++public static class E27ShopsChecks
++{
++    /// <summary>GilShop 262151 (0x40007) "購買道具", seller 麥森塔 (shops.json; the first shop with items and a seller, as in test_event_flow a_shop).</summary>
++    public const int Shop = 262151;
++    /// <summary>GilShop 263244: a row of shops.json with no items, so neither ShopCatalog nor the front's load_shops keeps it.</summary>
++    public const int EmptyShop = 263244;
++
++    public static void Run(string project, Action<bool, string> check)
++    {
++        var before = Environment.GetEnvironmentVariable(E27ShopsWire.Switch);
++        var tmp = Path.Combine(Path.GetTempPath(), "e27-shops-checks-" + Guid.NewGuid().ToString("N"));
++        try
++        {
++            Directory.CreateDirectory(tmp);
++            Body(project, tmp, check);
++        }
++        catch (Exception e) { check(false, "e27-shops checks threw " + e.GetType().Name + ": " + e.Message); }
++        finally
++        {
++            Environment.SetEnvironmentVariable(E27ShopsWire.Switch, before);
++            try { Directory.Delete(tmp, true); } catch (Exception) { }
++        }
++    }
++
++    private static void Body(string project, string tmp, Action<bool, string> check)
++    {
++        var itemsJson = Path.Combine(project, "data/original-client/items/items.json");
++        var items = ItemCatalog.Load(itemsJson);
++        var starters = StarterData.Load(project);
++        var quests = QuestCatalog.Load(Path.Combine(project, "data/original-client/quests/playable.json"));
++        var shops = ShopCatalog.Load(Path.Combine(project, "data/original-client/items/shops.json"), itemsJson);
++        var seq = 0;
++        Operation Op(string what) => new($"e27sh-{what}-{++seq}", "owner", "character");
++        var log = new List<string>();
++        RunService Fresh(string tag, bool withShops = true)
++        {
++            var d = Path.Combine(tmp, tag); Directory.CreateDirectory(d);
++            var s = new RunService(JobData.LoadManifest(Path.Combine(project, "data/jobs")), Path.Combine(d, "careers.json"));
++            s.AttachItems(items, starters);
++            if (withShops) s.AttachQuests(quests, shops); else s.AttachQuests(quests);
++            s.CreateCharacter(Op("create"), "THM");
++            return s;
++        }
++        JsonObject Msg(string json) => JsonNode.Parse(json)!.AsObject();
++        JsonObject? Ans(object? o) => o is null ? null : JsonSerializer.SerializeToNode(o)!.AsObject();
++        // the Program.cs order: hook first, QuestHost when the hook passes
++        JsonObject? Route(E27ShopsWire? w, QuestHost q, JsonObject m) => Ans(w?.Guard(m)) ?? Ans(q.Handle(m));
++        // one sold stack in the session buy-back list (sell goes through QuestHost as the front sends it)
++        (RunService s, QuestHost q, long gilAfterSell, int unit, int qty) Sold(string tag)
++        {
++            var s = Fresh(tag);
++            var q = new QuestHost(s, Op, log.Add);
++            var it = items.Rows.Values.First(r => !r.IsEquipment && r.Stack >= 3 && !r.Untradable && r.Id > 100 && shops.SellPrice(r.Id) is > 0);
++            if (!s.GrantItem(Op("grant"), it.Id, 3).Result.Accepted) throw new Exception("grant refused");
++            var slot = s.GetInventorySnapshot(Op("inv")).Slots.First(x => x.ItemId == it.Id && InvContainers.IsBag(x.Container));
++            var sell = Route(null, q, Msg($$"""{"type":"shop-op","op":"sell","shopId":{{Shop}},"container":{{slot.Container}},"slot":{{slot.Slot}},"qty":0,"via":"return","ctx":1}"""));
++            if (sell is null || (bool?)sell["accepted"] != true) throw new Exception("sell refused: " + sell?.ToJsonString());
++            return (s, q, (long)sell["gil"]!, shops.SellPrice(it.Id)!.Value, slot.Quantity);
++        }
++
++        // 1. switch
++        foreach (var (v, want) in new (string?, bool)[] { (null, false), ("", false), ("0", false), ("true", false), (" 1", false), ("1", true) })
++        {
++            Environment.SetEnvironmentVariable(E27ShopsWire.Switch, v);
++            check(E27ShopsWire.Enabled == want, $"e27-shops switch {E27ShopsWire.Switch}={(v is null ? "unset" : "'" + v + "'")} is {(want ? "on" : "off")}");
++        }
++
++        // 2. off: Attach loads nothing, an existing wire passes everything (legacy buy-back ignores the shop id)
++        Environment.SetEnvironmentVariable(E27ShopsWire.Switch, null);
++        {
++            var (s, q, gil, unit, qty) = Sold("off");
++            check(E27ShopsWire.Attach(project, s, Op, log.Add) is null, "e27-shops off: Attach returns null (the Program.cs hook leaves the field null)");
++            var w = new E27ShopsWire(s, shops, Op, log.Add);
++            var stale = Msg($$"""{"type":"shop-op","op":"buyback","shopId":{{EmptyShop}},"index":0,"via":"return","ctx":2}""");
++            check(w.Guard(stale) is null, "e27-shops off: Guard passes a stale-shop buy-back to QuestHost");
++            var r = Route(w, q, stale);
++            check(r is not null && (bool?)r["accepted"] == true && (long)r["gil"]! == gil - unit * (long)qty,
++                "e27-shops off: legacy behaviour kept, the stale-shop buy-back completes through QuestHost: " + r?.ToJsonString());
++        }
++
++        // 3. on: replay
++        Environment.SetEnvironmentVariable(E27ShopsWire.Switch, "1");
++        {
++            var (s, q, gil, unit, qty) = Sold("on");
++            var w = E27ShopsWire.Attach(project, s, Op, log.Add);
++            check(w is not null, "e27-shops on: Attach gives a wire");
++            // SYNTHETIC host message (unreachable from the front, see the class summary)
++            var stale = Route(w, q, Msg($$"""{"type":"shop-op","op":"buyback","shopId":{{EmptyShop}},"index":0,"via":"return","ctx":7}"""));
++            check(stale is not null && (string?)stale["type"] == "shop-result" && (bool?)stale["accepted"] == false && (string?)stale["reason"] == "unknown-shop"
++                  && (long?)stale["ctx"] == 7 && (int?)stale["shopId"] == EmptyShop && (long)stale["gil"]! == gil && stale["buyback"]!.AsArray().Count == 1,
++                "e27-shops on: stale-shop buy-back refused unknown-shop with the real gil and the unchanged buy-back list: " + stale?.ToJsonString());
++            check(s.Buyback("character").Count == 1 && s.GetCharacter("owner", "character").Career.Gil == gil, "e27-shops on: the refusal leaves gil and the list untouched");
++            var neg = Route(w, q, Msg("""{"type":"shop-op","op":"buyback","shopId":-1,"index":0,"ctx":8}"""));
++            check((string?)neg?["reason"] == "unknown-shop", "e27-shops on: shop id -1 refused unknown-shop");
++            // the refusal has QuestHost's shop-result keys
++            var qkeys = q.Handle(Msg($$"""{"type":"shop-op","op":"buyback","shopId":{{Shop}},"index":9,"ctx":9}"""));
++            var qk = Ans(qkeys)!.Select(p => p.Key).OrderBy(k => k, StringComparer.Ordinal).ToArray();
++            var wk = stale!.Select(p => p.Key).OrderBy(k => k, StringComparer.Ordinal).ToArray();
++            check(qk.SequenceEqual(wk), $"e27-shops on: refusal keys equal QuestHost shop-result keys ({string.Join(",", wk)} vs {string.Join(",", qk)})");
++            check((string?)Ans(qkeys)!["reason"] == "bad-index" && w!.Guard(Msg($$"""{"type":"shop-op","op":"buyback","shopId":{{Shop}},"index":9,"ctx":9}""")) is null,
++                "e27-shops on: a known shop with a bad index passes the wire and QuestHost still says bad-index");
++            // front literal [3, 0] on 710 for the open window's shop: passes the wire, QuestHost buys back
++            var ok = Route(w, q, Msg($$"""{"type":"shop-op","op":"buyback","shopId":{{Shop}},"index":0,"via":"return","ctx":10}"""));
++            check(ok is not null && (bool?)ok["accepted"] == true && (long)ok["gil"]! == gil - unit * (long)qty && ok["buyback"]!.AsArray().Count == 0,
++                "e27-shops on: the front's buy-back for its open shop completes through QuestHost: " + ok?.ToJsonString());
++            // buy and sell never stop at the wire (QuestHost has its own unknown-shop for them)
++            var buy = Msg($$"""{"type":"shop-op","op":"buy","shopId":{{EmptyShop}},"index":0,"item":1,"qty":1,"via":"yield","ctx":11}""");
++            check(w!.Guard(buy) is null && (string?)Ans(q.Handle(buy))!["reason"] == "unknown-shop", "e27-shops on: buy passes the wire, QuestHost refuses its unknown shop");
++            check(w.Guard(Msg("""{"type":"quest-op","op":"buyback","shopId":-1,"ctx":12}""")) is null, "e27-shops on: other message types pass");
++            check(w.Guard(Msg("""{"type":"shop-op","op":"buyback","shopId":"x","ctx":13}""")) is null, "e27-shops on: a bad field type passes to QuestHost's failure answer");
++        }
++        // 4. on without a catalog: shops-unavailable
++        {
++            var s = Fresh("nocat", withShops: false);
++            var w = new E27ShopsWire(s, null, Op, log.Add);
++            var r = Ans(w.Guard(Msg($$"""{"type":"shop-op","op":"buyback","shopId":{{Shop}},"index":0,"ctx":14}""")));
++            check((string?)r?["reason"] == "shops-unavailable" && (bool?)r?["accepted"] == false, "e27-shops on: no catalog answers shops-unavailable: " + r?.ToJsonString());
++            check(E27ShopsWire.Attach(Path.Combine(tmp, "no-project"), s, Op, log.Add) is { } broken
++                  && (string?)Ans(broken.Guard(Msg($$"""{"type":"shop-op","op":"buyback","shopId":{{Shop}},"index":0,"ctx":15}""")))?["reason"] == "shops-unavailable",
++                "e27-shops on: an unreadable shops.json gives a wire that answers shops-unavailable");
++        }
++    }
++}
+diff --git a/src/Reimagined.OriginalFront/E27/E27ShopsWire.cs b/src/Reimagined.OriginalFront/E27/E27ShopsWire.cs
+new file mode 100644
+index 0000000..6e4ae98
+--- /dev/null
++++ b/src/Reimagined.OriginalFront/E27/E27ShopsWire.cs
+@@ -0,0 +1,69 @@
++using System.Text.Json.Nodes;
++using Reimagined.Runs;
++
++namespace Reimagined.OriginalFront;
++
++/// <summary>
++/// E27 lane wire-shops (work/e27/lanes/wire-shops/STATUS.md): host entry point for the shops system pack (work/codex/systems/shops,
++/// work/e26/plan/systems-wiring.md section 3). The pack's only rule is "a buy-back names a known gil shop"; ShopBuy and ShopSell already refuse
++/// an unknown shop (RunService.Quests.cs ShopBuy/ShopSell "unknown-shop"), ShopBuyback does not look at the shop id.
++///
++/// Switch OF_SHOP_BUYBACK_VALIDATE (host-owned environment variable, read at call time, only the exact value "1" enables; the name is the one
++/// proposed in systems-wiring.md and used by lane sys-shops). Off or unattached: <see cref="Guard"/> returns null and the message goes to
++/// QuestHost unchanged. On: a buy-back whose shop id is not in shops.json is answered here with the same shop-result shape as QuestHost
++/// (accepted false, reason "unknown-shop" / "shops-unavailable", the character's gil and the current buy-back list); every other shop-op,
++/// and a buy-back naming a known shop, falls through to QuestHost.
++///
++/// Uses only public RunService / ShopCatalog members (no Runs change). The catalog is a second read-only load of the same two files that
++/// Program.cs passes to AttachQuests. Engineering only: nothing here ran in the original client.
++/// </summary>
++public sealed class E27ShopsWire
++{
++    public const string Switch = "OF_SHOP_BUYBACK_VALIDATE";
++    public static bool Enabled => Environment.GetEnvironmentVariable(Switch) == "1";
++
++    private readonly RunService runs;
++    private readonly ShopCatalog? catalog;
++    private readonly Func<string, Operation> op;
++    private readonly Action<string> say;
++
++    public E27ShopsWire(RunService runs, ShopCatalog? catalog, Func<string, Operation> op, Action<string> say)
++    {
++        this.runs = runs; this.catalog = catalog; this.op = op; this.say = say;
++    }
++
++    /// <summary>The Program.cs hook: null while the switch is off (nothing is loaded); otherwise the wire with its own read-only catalog copy.
++    /// A catalog that cannot be read gives a wire that answers "shops-unavailable" for every buy-back (the client is never left waiting).</summary>
++    public static E27ShopsWire? Attach(string project, RunService runs, Func<string, Operation> op, Action<string> say)
++    {
++        if (!Enabled) return null;
++        ShopCatalog? cat = null;
++        try { cat = ShopCatalog.Load(Path.Combine(project, "data/original-client/items/shops.json"), Path.Combine(project, "data/original-client/items/items.json")); }
++        catch (Exception e) { say("e27-shops: shops.json not readable (" + e.GetType().Name + "): buy-back answers shops-unavailable"); }
++        say($"e27-shops: buy-back shop check on ({Switch}=1), {cat?.Count ?? 0} shops");
++        return new E27ShopsWire(runs, cat, op, say);
++    }
++
++    /// <summary>Returns the shop-result refusal for a buy-back naming an unknown shop, or null (the message goes on to QuestHost).</summary>
++    public object? Guard(JsonObject m)
++    {
++        if (!Enabled) return null;
++        if ((string?)m["type"] != "shop-op" || (string?)m["op"] != "buyback") return null;
++        long ctx; int shopId, index;
++        try { ctx = (long?)m["ctx"] ?? 0; shopId = (int?)m["shopId"] ?? 0; index = (int?)m["index"] ?? 0; }
++        catch (Exception) { return null; }     // a bad field type: QuestHost answers it with its own failure shape
++        var reason = catalog is null ? "shops-unavailable" : catalog.Find(shopId) is null ? "unknown-shop" : null;
++        if (reason is null) return null;
++        var o = op("shop-buyback-validated");
++        long gil = 0;
++        object[] bb = [];
++        try
++        {
++            gil = runs.GetCharacter(o.OwnerId, o.CharacterId).Career.Gil;
++            bb = runs.Buyback(o.CharacterId).Select(b => (object)new { shopId = b.ShopId, item = b.Item, qty = b.Qty, price = b.UnitPrice, hq = b.Hq, cond = b.Condition }).ToArray();
++        }
++        catch (RuleException e) { say("e27-shops: character not readable for the refusal: " + e.Code); }
++        say($"shops: buyback refused: {reason} (e27-shops, shop {shopId}, index {index})");
++        return new { type = "shop-result", ctx, op = "buyback", accepted = false, reason, shopId, item = 0, qty = 0, total = 0L, changed = Array.Empty<object>(), gil, buyback = bb };
++    }
++}
+diff --git a/work/original-client-run/e27_shops_replay_test.py b/work/original-client-run/e27_shops_replay_test.py
+new file mode 100644
+index 0000000..8e55011
+--- /dev/null
++++ b/work/original-client-run/e27_shops_replay_test.py
+@@ -0,0 +1,272 @@
++"""E27 lane wire-shops offline replay (no sockets, no client, no rules host). Run: python -I -B -X utf8 e27_shops_replay_test.py
++(from any directory; the repository root is found by walking up to docs/MASTER-SPEC-V3.1.md). Named e27_shops_* so the suite runner's test_*.py
++glob does not pick it up until the integrator registers it. Reads event_flow.py and the repo's data read-only.
++
++Drives event_flow.EventFlow.on_client with client packets encoded as docs/original-client-event-packets.md describes them (766 Talk
++{u64 target, u32 handler, u32 0}; return family 710/486, yield family 335: {u32 handler, u16 scene, u8 status|yield id, u8 count, u32 params[]})
++and answers with the host's shop-result shapes (QuestHost.cs and E27/E27ShopsWire.cs). When event_flow.py does not carry the HOOKS.md lines
++yet, they are applied to an in-memory copy (e27_shops_wire.apply_hooks), which also checks that every anchor is unique.
++Engineering check only: nothing here proves the client sends or accepts any of these packets.
++"""
++import os
++import struct
++import sys
++import types
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++sys.path.insert(0, HERE)
++import event_packets as ep   # noqa: E402
++import event_flow as F0      # noqa: E402  (the module as it is on disk)
++import e27_shops_wire as W   # noqa: E402
++
++
++def find_up(rel):
++    d = HERE
++    while True:
++        if os.path.exists(os.path.join(d, rel)):
++            return d
++        n = os.path.dirname(d)
++        if n == d:
++            raise SystemExit('not found: ' + rel)
++        d = n
++
++
++REPO = os.environ.get('REIMAGINED_PROJECT') or find_up('docs/MASTER-SPEC-V3.1.md')   # scratch runs point it at the repo
++DATA = os.path.join(REPO, 'data/original-client')
++
++
++def hooked_event_flow():
++    """event_flow with the HOOKS.md lines: the disk module if they are already integrated, else an in-memory copy."""
++    path = F0.__file__
++    with open(path, encoding='utf-8') as f:
++        src = f.read()
++    if 'e27_shops_wire' in src:
++        return F0, 'integrated'
++    mod = types.ModuleType('event_flow_e27sh')
++    mod.__file__ = path
++    exec(compile(W.apply_hooks(src), path + ' (+e27 hooks)', 'exec'), mod.__dict__)
++    return mod, 'in-memory'
++
++
++F, HOOKS_MODE = hooked_event_flow()
++SHOPS = F.load_shops(os.path.join(DATA, 'items/shops.json'))
++PLANS = F.QuestPlans.load(os.path.join(DATA, 'quests/playable.json'), scenes_new=False)
++SHOP = 262151        # 0x40007 購買道具 (shops.json: first shop with items and a seller, 麥森塔); same id as E27ShopsChecks.Shop
++EMPTY_SHOP = 263244  # shops.json row with no items: load_shops drops it; same id as E27ShopsChecks.EmptyShop
++TARGET = 0x41000001
++
++passed = failed = 0
++
++
++def check(name):
++    def deco(fn):
++        global passed, failed
++        try:
++            fn()
++            passed += 1
++            print('PASS', name)
++        except Exception as e:   # noqa: BLE001
++            failed += 1
++            import traceback
++            print('FAIL', name, '->', repr(e))
++            traceback.print_exc()
++        return fn
++    return deco
++
++
++class Env:
++    def __init__(self, **kv):
++        self.kv = kv
++
++    def __enter__(self):
++        self.old = {k: os.environ.get(k) for k in self.kv}
++        for k, v in self.kv.items():
++            if v is None:
++                os.environ.pop(k, None)
++            else:
++                os.environ[k] = v
++
++    def __exit__(self, *a):
++        for k, v in self.old.items():
++            if v is None:
++                os.environ.pop(k, None)
++            else:
++                os.environ[k] = v
++
++
++def talk_bytes(target, handler):
++    return struct.pack('<QII', target, handler, 0)          # 766, 16 B (event-packets.md section 4, MEASURED layout)
++
++
++def flow_of(mod, logs=None):
++    m = mod.QuestMirror()
++    table = mod.NpcTable.load(os.path.join(DATA, 'npcs/130.json'))
++    return mod.EventFlow(table, PLANS, m, SHOPS, log=(logs.append if logs is not None else None))
++
++
++def strip(msg):
++    return {k: v for k, v in msg.items() if k != 'ctx'}
++
++
++# The literal front -> host messages of the replay; E27ShopsChecks.cs feeds the same shapes to the host (container/slot there come from the
++# granted stack, the shop id and ops are these).
++REPLAY = [
++    ('talk', 766, (TARGET, SHOP), None),
++    ('scene 0 done', 710, (SHOP, 0, 0, []), None),
++    ('sell bag 0 slot 1', 486, (SHOP, 10, 0, [2, 0, 1]),
++     dict(type='shop-op', op='sell', shopId=SHOP, container=0, slot=1, qty=0, via='return')),
++    ('buy index 0 x1 via yield', 335, (SHOP, 10, 1, [1, 0, 1]),
++     dict(type='shop-op', op='buy', shopId=SHOP, index=0, item=SHOPS[SHOP]['items'][0]['item'], qty=1, via='yield')),
++    ('buy-back index 0', 710, (SHOP, 10, 0, [3, 0]),
++     dict(type='shop-op', op='buyback', shopId=SHOP, index=0, via='return')),
++]
++BB = [dict(shopId=SHOP, item=5594, qty=4, price=2, hq=False, cond=30000)]
++
++
++def answer(req):
++    """The host answer for each replayed request: sell accepted (one buy-back line), buy refused, buy-back refused by the E27 wire."""
++    if req['op'] == 'sell':
++        return dict(type='shop-result', ctx=req['ctx'], op='sell', accepted=True, reason=None, shopId=SHOP, item=5594, qty=4, total=8, changed=[],
++                    gil=3, buyback=BB)
++    if req['op'] == 'buy':
++        return dict(type='shop-result', ctx=req['ctx'], op='buy', accepted=False, reason='not-enough-gil', shopId=SHOP, item=req['item'], qty=1,
++                    total=0, changed=[], gil=3, buyback=BB)
++    # E27ShopsWire refusal shape (keys equal QuestHost's, checked on the host side)
++    return dict(type='shop-result', ctx=req['ctx'], op='buyback', accepted=False, reason='unknown-shop', shopId=SHOP, item=0, qty=0, total=0,
++                changed=[], gil=3, buyback=BB)
++
++
++def replay(mod, logs=None):
++    flow = flow_of(mod, logs)
++    out = []          # (label, step from the client packet, rules message, step from the host answer)
++    for label, opcode, fields, want in REPLAY:
++        if opcode == 766:
++            st = flow.on_client(766, talk_bytes(*fields))
++        else:
++            st = flow.on_client(opcode, ep.encode_client(opcode, fields))
++        assert st is not None, label
++        req = st.rules[0] if st.rules else None
++        ans = flow.on_rules(answer(req)) if req else None
++        out.append((label, st, req, ans))
++    close = flow.on_client(710, ep.encode_client(710, (SHOP, 10, 0, [])))
++    return flow, out, close
++
++
++def packets(out, close):
++    seq = []
++    for _, st, _, ans in out:
++        seq += st.packets + (ans.packets if ans else [])
++    return seq + close.packets
++
++
++@check('hook anchors are unique in event_flow.py and the hooked copy compiles')
++def _():
++    with open(F0.__file__, encoding='utf-8') as f:
++        src = f.read()
++    if 'e27_shops_wire' not in src:
++        hooked = W.apply_hooks(src)
++        assert hooked.count('e27sh.on_request(') == 1 and hooked.count('e27sh.on_reply(') == 1 and hooked.count("__import__('e27_shops_wire')") == 1
++        assert W.apply_hooks(hooked) == hooked
++    assert getattr(F, 'e27sh', None) is W or getattr(F, 'e27sh', None).__name__ == 'e27_shops_wire', HOOKS_MODE
++
++
++@check('switch reads only the exact value 1')
++def _():
++    for v, want in ((None, False), ('', False), ('0', False), ('true', False), (' 1', False), ('1', True)):
++        with Env(OF_SHOP_BUYBACK=None, OF_E27_SHOPS_PROBE=v):
++            assert W.enabled() is want, v
++
++
++@check('replayed client packets give the documented shop-op messages')
++def _():
++    with Env(OF_SHOP_BUYBACK=None, OF_E27_SHOPS_PROBE=None):
++        flow, out, close = replay(F)
++    for (label, _, req, _), (_, _, _, want) in zip(out, REPLAY):
++        assert (strip(req) if req else None) == want, (label, req, want)
++    names = [p[0] for p in packets(out, close)]
++    assert names[:2] == ['EventStart', 'EventPlay'] and names[-1] == 'EventFinish' and not flow.open, names
++
++
++@check('the E27 unknown-shop refusal keeps the window open with the buy-back tab (lead [0, 100] + 10 x 22)')
++def _():
++    with Env(OF_SHOP_BUYBACK=None, OF_E27_SHOPS_PROBE=None):
++        flow, out, close = replay(F)
++    label, st, req, ans = out[4]
++    play = [p for p in ans.packets if p[0] == 'EventPlay']
++    assert len(play) == 1 and not [p for p in ans.packets if p[0] in ('SystemLogMessage', 'UpdateInventorySlot', 'EventFinish')], ans.packets
++    d = ep.decode_event_play(play[0][2])
++    assert d['scene'] == 10 and d['flags'] == 0x2001 and d['params'][:2] == [0, 100] and len(d['params']) == 2 + 220, (d['scene'], d['params'][:4])
++    assert d['params'][2:5] == [5594, 4, 2] and play[0][1] == ep.EVENT_PLAY[-1][1], play[0][1]       # 222 params -> the 946 EventPlay
++    assert any('refused: unknown-shop' in n for n in ans.notes), ans.notes
++
++
++@check('probe off: hooked flow is byte-identical to the disk flow and adds no note')
++def _():
++    with Env(OF_SHOP_BUYBACK=None, OF_E27_SHOPS_PROBE=None):
++        _, a_out, a_close = replay(F)
++        _, b_out, b_close = replay(F0)
++    assert packets(a_out, a_close) == packets(b_out, b_close)
++    for (_, s1, _, r1), (_, s2, _, r2) in zip(a_out, b_out):
++        assert s1.notes == s2.notes and (r1.notes if r1 else None) == (r2.notes if r2 else None)
++        assert not any(n.startswith('E27SHOPS') for n in s1.notes + (r1.notes if r1 else []))
++
++
++@check('probe on: one record per request (carrier family) and per reply (opcode, size); packets unchanged')
++def _():
++    logs = []
++    with Env(OF_SHOP_BUYBACK=None, OF_E27_SHOPS_PROBE='1', OF_E27_SHOPS_PROBE_LOG=None):
++        _, a_out, a_close = replay(F, logs)
++    with Env(OF_SHOP_BUYBACK=None, OF_E27_SHOPS_PROBE=None):
++        _, b_out, b_close = replay(F0)
++    assert packets(a_out, a_close) == packets(b_out, b_close)
++    import json
++    recs = [json.loads(n[len('E27SHOPS '):]) for _, st, _, ans in a_out for n in st.notes + (ans.notes if ans else []) if n.startswith('E27SHOPS ')]
++    reqs = [r for r in recs if r['dir'] == 'C->S']
++    reps = [r for r in recs if r['dir'] == 'S->C']
++    assert [(r['via'], r['request']['op']) for r in reqs] == [('return', 'sell'), ('yield', 'buy'), ('return', 'buyback')], reqs
++    assert reqs[0]['request'] == dict(op='sell', container=0, slot=1, label='MEASURED E19 on EventReturn 486')
++    assert reqs[1]['family'] == 'EventYield 147 family' and reqs[2]['request']['index'] == 0
++    assert len(reps) == 3 and all(r['packet'] == 'EventPlay' and r['opcode'] == 946 and r['size'] == 1048 and 'size_note' in r for r in reps), reps
++    assert [r['lead'] for r in reps] == [[2, 0], [0, 100], [0, 100]], reps
++    assert sum(1 for line in logs if line.startswith('E27SHOPS ')) == 6
++
++
++@check('probe log file gets the same JSON lines')
++def _():
++    import json
++    import tempfile
++    d = tempfile.mkdtemp(prefix='e27-shops-probe-')
++    path = os.path.join(d, 'probe.jsonl')
++    try:
++        with Env(OF_SHOP_BUYBACK=None, OF_E27_SHOPS_PROBE='1', OF_E27_SHOPS_PROBE_LOG=path):
++            replay(F)
++        with open(path, encoding='utf-8') as f:
++            rows = [json.loads(x) for x in f if x.strip()]
++        assert len(rows) == 6 and rows[0]['dir'] == 'C->S' and rows[1]['dir'] == 'S->C', rows
++    finally:
++        if os.path.exists(path):
++            os.remove(path)
++        os.rmdir(d)
++
++
++@check('classify: documented forms, short or unknown lists stay unknown')
++def _():
++    assert W.classify([1, 4, 2])['op'] == 'buy' and W.classify([1, 4, 2])['qty'] == 2
++    assert W.classify([2, 3500, 17]) == dict(op='sell', container=3500, slot=17, label='MEASURED E19 on EventReturn 486')
++    assert W.classify([3, 9])['index'] == 9
++    for p in ([], [1, 2], [2, 0], [3], [4, 0, 0], [0, 100]):
++        assert W.classify(p)['op'] == 'unknown', p
++
++
++@check('a shop without items never opens a window, so its id cannot reach a buy-back (front side of the stale-id finding)')
++def _():
++    assert EMPTY_SHOP not in SHOPS and SHOP in SHOPS
++    flow = flow_of(F)
++    st = flow.on_client(766, talk_bytes(TARGET, EMPTY_SHOP))
++    assert [p[0] for p in st.packets] == ['EventStart', 'EventFinish'] and not flow.open, st.packets
++    st2 = flow.on_client(710, ep.encode_client(710, (EMPTY_SHOP, 10, 0, [3, 0])))
++    assert not st2.rules, st2.rules
++
++
++print('%d passed, %d failed (hooks %s)' % (passed, failed, HOOKS_MODE))
++sys.exit(1 if failed else 0)
+diff --git a/work/original-client-run/e27_shops_wire.py b/work/original-client-run/e27_shops_wire.py
+new file mode 100644
+index 0000000..74c8fc4
+--- /dev/null
++++ b/work/original-client-run/e27_shops_wire.py
+@@ -0,0 +1,106 @@
++"""E27 lane wire-shops: front entry points for the gil-shop window (work/e27/lanes/wire-shops/STATUS.md, HOOKS.md).
++
++What is wired before this lane (HEAD): event_flow.EventFlow opens a GilShop window (scenes 0 then 10, flags 0x2001, REFERENCE Kawari), turns the
++client's window requests into `shop-op` messages and the host's `shop-result` into the inventory/log/EventPlay reply. This module adds no
++packet of its own and changes no answer. It is the measurement probe for the two shop items our packet docs leave open:
++  U3   which family carries a window request (EventYield 147 family vs EventReturn 710 family; docs/original-client-event-packets.md:365),
++  946  the 255-capacity EventPlay that a buy-back tab reply selects (recorder 1048 bytes vs Kawari 1052; event-packets.md:95).
++Switch OF_E27_SHOPS_PROBE: only the exact value "1" enables, read at call time. Off (default) = every hook returns at once and the flow's
++packets and notes are byte-identical (checked by e27_shops_replay_test.py). On = one `E27SHOPS {...}` line per request and per reply in
++step.notes and the flow log; with OF_E27_SHOPS_PROBE_LOG=<path> the same JSON is appended to that file (path chosen by the operator).
++
++Request forms (docs/original-client-event-packets.md 6b and event_flow._shop_request):
++  [1, index, qty]      buy: ExecuteBuy builds it (MEASURED 0x163d700); the wire carrier is U3 (OPEN)
++  [2, container, slot] sell: MEASURED on EventReturn 486 (E19 play-1796683808)
++  [3, index]           buy-back: REFERENCE Kawari shop.rs, never measured on the TC client
++Pure functions and a file append only: no sockets, no game state.
++"""
++import json
++import os
++
++import event_packets as ep
++
++SWITCH = 'OF_E27_SHOPS_PROBE'
++LOG_SWITCH = 'OF_E27_SHOPS_PROBE_LOG'
++FAMILY = {'yield': 'EventYield 147 family', 'return': 'EventReturn 710 family'}
++FORMS = {
++    ep.SHOP_MODE_BUY: ('buy', 3, 'layout MEASURED (ExecuteBuy [1,index,count]); carrier U3 OPEN'),
++    ep.SHOP_MODE_SELL: ('sell', 3, 'MEASURED E19 on EventReturn 486'),
++    ep.SHOP_MODE_BUYBACK: ('buyback', 2, 'REFERENCE Kawari [3,index]; unmeasured on TC'),
++}
++EVENT_PLAY_946_SIZE = 'OPEN: recorder 1048 vs Kawari 1052 (docs/original-client-event-packets.md:95)'
++
++# The exact one-line insertions HOOKS.md lists for event_flow.py. (anchor line, inserted line, 'before' | 'after'); each anchor must occur
++# exactly once. e27_shops_replay_test.py applies them to an in-memory copy of event_flow.py when the integrator has not added them yet.
++FRONT_HOOKS = (
++    ("    stn = None",
++     "e27sh = __import__('e27_shops_wire') if __import__('importlib.util').util.find_spec('e27_shops_wire') else None   "
++     "# E27 wire-shops probe (every call is a no-op unless OF_E27_SHOPS_PROBE=1)", 'after'),
++    ("        mode, a, b = (list(params) + [0, 0, 0])[:3]",
++     "        if e27sh is not None: e27sh.on_request(self, s, step, params, via)   # E27 wire-shops probe (OF_E27_SHOPS_PROBE=1 only)", 'before'),
++    ("            step.packets.append(pk('EventPlay', ep.event_play(s.target, s.handler, sc, params, SCENE_FLAG_SHOP)))",
++     "        if e27sh is not None: e27sh.on_reply(self, s, step, params)   # E27 wire-shops probe (OF_E27_SHOPS_PROBE=1 only)", 'after'),
++)
++
++
++def enabled():
++    return os.environ.get(SWITCH, '') == '1'
++
++
++def classify(params):
++    """The window request a param list stands for (labels above). Unknown modes and short lists are 'unknown' (the flow keeps the window)."""
++    p = [int(x) for x in params]
++    form = FORMS.get(p[0]) if p else None
++    if form is None or len(p) < form[1]:
++        return dict(op='unknown', params=p, label='not a documented shop request')
++    op, n, label = form
++    keys = {'buy': ('index', 'qty'), 'sell': ('container', 'slot'), 'buyback': ('index',)}[op]
++    d = dict(op=op, label=label)
++    d.update(zip(keys, p[1:n]))
++    return d
++
++
++def _emit(flow, step, rec):
++    line = 'E27SHOPS ' + json.dumps(rec, ensure_ascii=False, sort_keys=True)
++    step.notes.append(line)
++    log = getattr(flow, 'log', None)
++    if callable(log):
++        log(line)
++    path = os.environ.get(LOG_SWITCH, '')
++    if path:
++        with open(path, 'a', encoding='utf-8') as f:
++            f.write(json.dumps(rec, ensure_ascii=False, sort_keys=True) + '\n')
++
++
++def on_request(flow, s, step, params, via):
++    """event_flow._shop_request hook (before the request is turned into a shop-op)."""
++    if not enabled():
++        return
++    _emit(flow, step, dict(probe='e27-shops', dir='C->S', handler=int(s.handler), kind=s.kind, via=via, family=FAMILY.get(via, via),
++                           count=len(params), params=[int(x) for x in params], request=classify(params)))
++
++
++def on_reply(flow, s, step, params):
++    """event_flow._shop_reply hook (after the reply packet is appended): which packet, opcode and size went back to the client."""
++    if not enabled() or not step.packets:
++        return
++    name, opcode, payload = step.packets[-1]
++    rec = dict(probe='e27-shops', dir='S->C', handler=int(s.handler), packet=name, opcode=int(opcode), size=len(payload), count=len(params),
++               lead=[int(x) for x in list(params)[:2]], reply=flow.shop_reply)
++    if name == 'EventPlay' and int(opcode) == ep.EVENT_PLAY[-1][1]:
++        rec['size_note'] = EVENT_PLAY_946_SIZE
++    _emit(flow, step, rec)
++
++
++def apply_hooks(source):
++    """event_flow.py text with FRONT_HOOKS inserted (unchanged when the import hook is already there). Raises if an anchor is not unique."""
++    if 'e27_shops_wire' in source:
++        return source
++    lines = source.split('\n')
++    for anchor, insert, where in FRONT_HOOKS:
++        hits = [i for i, l in enumerate(lines) if l == anchor]
++        if len(hits) != 1:
++            raise ValueError('hook anchor occurs %d times: %r' % (len(hits), anchor))
++        i = hits[0] + (1 if where == 'after' else 0)
++        lines.insert(i, insert)
++    return '\n'.join(lines)

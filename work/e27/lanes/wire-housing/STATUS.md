@@ -66,7 +66,7 @@ OPEN (closed in code):
 - HousingLandSet row -> area mapping (5 rows x 60 plots, PlotSize 0/1/2, InitialPrice measured, unused)
 - claim/purchase/furnish/storage packets, the question window (Warp.Question) and estate persistence
 
-## Exactly what I ran (scratch only: C:/Users/a7530081/AppData/Local/Temp/claude/s/190163945200/scratchpad/wh)
+## Exactly what I ran (scratch only: the session scratchpad, outside the repo)
 
 1. `git archive HEAD src tools/job_audit data/original-client work/original-client-run tools/original-client` was extracted into scratch `tree/` (a git repo). The 4 files were written there, then copied to `hooked/`, and the HOOKS lines were applied with apply_hooks_to_copy.py.
 2. .NET (work/engine_route/dotnet, DOTNET_CLI_HOME/NUGET_PACKAGES as required, MSBuildEnableWorkloadResolver=false, -m:1, private --artifacts-path):

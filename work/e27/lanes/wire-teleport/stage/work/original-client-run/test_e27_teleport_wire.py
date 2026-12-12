@@ -111,6 +111,10 @@ class Aethernet(unittest.TestCase):
         ok, why = w.aethernet_precheck(ROWS, {34, 9}, 130, 34, 35)
         self.assertEqual((ok, why), (False, 'not-attuned'))
 
+    def test_wrong_source_answered_before_rules_checks(self):     # H3 runs before the rules: 34 (territory 130) used in 140, 35 not attuned
+        ok, why = w.aethernet_precheck(ROWS, {34, 9}, 140, 34, 35)
+        self.assertEqual((ok, why), (False, w.WRONG_SOURCE))
+
     def test_menu_closed_or_zero(self):
         for params in ([4, 0], []):
             stub = Stub()

@@ -1,0 +1,67 @@
+diff --git a/src/Reimagined.OriginalFront/Program.cs b/src/Reimagined.OriginalFront/Program.cs
+index 89e4e2f..68d6c95 100644
+--- a/src/Reimagined.OriginalFront/Program.cs
++++ b/src/Reimagined.OriginalFront/Program.cs
+@@ -98,6 +98,7 @@ public sealed class Bridge : IDisposable
+     private DutyHost? dutyHost;         // E16 lane-duty merge, only with OF_DUTY=1 (default path untouched), see work/lane-duty/PATCH.md
+     private QuestBattleInstanceHost? qbInstance;   // E27 quest-battle, only with OF_QUEST_BATTLE=instance (QuestBattleInstanceHost.cs)
+     private StoreHost? storeHost;       // store lane (work/lane-store-impl): 水晶商城 (改編), only with OF_STORE=1
++    private E27.GatheringWireHost? gatherHost;   // E27 wire-gathering (work/e27/lanes/wire-gathering): only with OF_GATHER=1
+     private TravelHost? travelHost;     // travel lane (E14 merge): teleport / zone line / mounts (RunService.Travel.cs), see work/lane-travel/PATCH.md
+     // E26-opening (OF_OPENING=1, default off; read once per host instance): the opening territories 181 / 182 / 183 are served as their own maps,
+     // a NEW career starts there, exits are refused there and accepting the next main quest moves the character to the city. Off: nothing below runs.
+@@ -227,6 +228,7 @@ public sealed class Bridge : IDisposable
+             storeHost = new StoreHost(runs, Op, Say);
+             Console.WriteLine($"STORE attached (OF_STORE=1): {runs.StoreCatalogue!.Items.Count} products, {runs.StoreCatalogue.UnlockItems.Count} unlock items; code only, never run live");
+         }
++        gatherHost = E27.GatheringWireHost.TryAttach(runs, Op, Say, () => territory, () => Career().SelectedJobId, project);   // E27 wire-gathering (null unless OF_GATHER=1)
+         if (Environment.GetEnvironmentVariable("OF_CLASS_CHANGE") != "0") inventory.ClassChange = ChangeClassByWeapon;   // E21 scope E
+         // travel lane (E14 merge): data/original-client/travel (aetherytes, zone lines, mounts, territories, flight). OF_NO_TRAVEL=1 leaves it out.
+         var travelData = Path.Combine(project, "data/original-client/travel");
+@@ -763,6 +765,7 @@ public sealed class Bridge : IDisposable
+                 Emit(storeHost is not null ? storeHost.Handle(m) : new { type = type == "store-sync" ? "store-state" : "store-result", ctx = (long?)m["ctx"] ?? 0,
+                     op = (string?)m["op"] ?? type, accepted = false, reason = "store-disabled", error = "store-disabled" });
+                 break;
++            case E27.GatheringWireHost.MessageType: Emit(E27.GatheringWireHost.Handle(gatherHost, m)); break;   // E27 wire-gathering (refused gathering-disabled when off)
+             case "inv-sync":
+                 if (inventory is not null) Emit(inventory.Sync());
+                 break;
+@@ -4359,6 +4362,7 @@ public static class SelfTest
+         RangeRoomChecks.Run(a, dir, Check);   // E26-ranges (RangeRoomChecks.cs): sets and restores its own switches
+         DutyOpeningChecks.Run(a, dir, Check);   // E26-duty (DutyOpeningChecks.cs): sets and restores its own switches
+         TrialMoveChecks.Run(a, dir, Check);   // E26-fix (TrialMoveChecks.cs): sets and restores its own switches
++        E27.GatheringWireChecks.Run(a.ProjectRoot, dir, Check);   // E27 wire-gathering (own save, switches passed in, never from the shell)
+         Environment.SetEnvironmentVariable(QuestRangeTable.Switch, rangeShell);
+         Environment.SetEnvironmentVariable(RoomWarpHost.Switch, roomShell);
+         try { Directory.Delete(dir, true); } catch (IOException) { }
+diff --git a/work/original-client-run/bridge_front.py b/work/original-client-run/bridge_front.py
+index 56e7b48..8cf84f6 100644
+--- a/work/original-client-run/bridge_front.py
++++ b/work/original-client-run/bridge_front.py
+@@ -86,6 +86,10 @@ try:   # E26-ranges: quest range events 434/364 (OF_QUEST_RANGE=1, default off);
+     import range_flow as rgf
+ except ImportError:   # pragma: no cover
+     rgf = None
++try:   # E27 wire-gathering (HOOKS.md P1): inert unless OF_GATHER=1 and OF_GATHER_HANDLER_TYPE are set; the front runs without it
++    import e27_gathering_wire as e27g
++except ImportError:   # pragma: no cover
++    e27g = None
+ try:   # E26-ranges: indoor room doors (OF_ROOM_WARP=1, default off); every use below tests rwp.on() / rwp.spawn_on() first
+     import room_warp as rwp
+ except ImportError:   # pragma: no cover
+@@ -691,6 +695,7 @@ class BridgeConn(e3.E3):
+             return
+         if self._duty_event(op, p):        # E24 duty director EnterTerritory + duty EObj gimmicks (OF_DUTY=1)
+             return
++        if e27g is not None and e27g.bridge_client(self, op, p): return   # E27 wire-gathering (HOOKS.md P2): False unless OF_GATHER=1 + OF_GATHER_HANDLER_TYPE
+         self._events_client(op, p)         # events lane: Talk 766, scene returns/yields, teleport trigger
+         if op == e3.C_TRIGGER and len(p) >= 2 and struct.unpack_from('<H', p, 0)[0] == e3.TRIGGER_FINISH_ZONING:
+             self.zone_finished = True
+@@ -2403,6 +2408,7 @@ class BridgeConn(e3.E3):
+         self.L('INVENTORY %s ctx %#x %s -> %s' % (op['kind_name'], op['ctx'], 'accepted' if m.get('accepted') else 'refused: %s' % m.get('reason'),
+                                                  [n for n, _, _ in seq]))
+ 
++    r_gather_result = lambda self, m: e27g.bridge_host(self, m) if e27g is not None else self.r_unknown(m)   # E27 wire-gathering (HOOKS.md P3): the rules host gather-result
+     def r_inv_loot(self, m):
+         if self.inv_mirror is not None and m.get('accepted', True):
+             self.inv_mirror.apply(m.get('changed', []), m.get('itemLevel'))

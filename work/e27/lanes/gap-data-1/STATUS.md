@@ -70,3 +70,7 @@ It reads the Level, ENpcResident and BNpcName sheets (`tools/job_audit/local_exc
 5. 65690 step 1: at range Level 5110339 (撒拉奧斯的遺骸), count the spawned enemies and read their nameplates (斷罪黨的甲板員 x4, 斷罪黨的船醫 x1 expected). Watch whether the step needs all five kills.
 6. 65994 step 2 and 65885 step 4: read the nameplates (賊眉鼠眼的無賴; 蜥蜴人破壞者) and the counter rule.
 7. 69407 step 1: kill a 第五大隊劍鬥士 in 156 and check that ToDo 1 rises.
+
+## FINAL (2026-12-12)
+
+Integration-ready output is in `FINAL/` (patch regenerated against HEAD 26eea7f6, register.json, HOOKS.md, READY.md). Read FINAL/READY.md first.

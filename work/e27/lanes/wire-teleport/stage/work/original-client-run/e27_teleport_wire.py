@@ -62,8 +62,12 @@ def load_aetherytes(path=None):
 
 
 def aethernet_precheck(rows, attuned, territory, src, dst):
-    """(ok, reason). Same order as RunService.Aethernet after the run/combat gates (which the front cannot see), then the E27 host guard."""
+    """(ok, reason). The E27 host guard first (it runs in Program.cs before the rules are called, so with OF_E27_TELEPORT=1 a wrong source
+    territory is answered wrong-source-territory even when another rules check would also fail), then RunService.Aethernet's own order after
+    the run/combat gates (which the front cannot see)."""
     a, b = rows.get(src), rows.get(dst)
+    if a is not None and territory and a.get('territory') and a['territory'] != territory:
+        return False, WRONG_SOURCE
     if a is None or b is None:
         return False, 'unknown-aetheryte'
     if not a.get('aethernetGroup') or a.get('aethernetGroup') != b.get('aethernetGroup') or src == dst:
@@ -72,8 +76,6 @@ def aethernet_precheck(rows, attuned, territory, src, dst):
         return False, 'not-attuned'
     if not b.get('arrival'):
         return False, 'arrival-unresolved'
-    if territory and a.get('territory') and a['territory'] != territory:
-        return False, WRONG_SOURCE
     return True, None
 
 

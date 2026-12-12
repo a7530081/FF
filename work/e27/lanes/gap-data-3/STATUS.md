@@ -92,3 +92,7 @@ All Python ran as `work/original-client-study/venv/Scripts/python.exe -I -B -X u
 | 70127 | QuestBattle 5063 row and content; seq 2 → 3 trigger (battle result or scene 9) | seq 1: talk to 馬瑟蘭, see the yes/no prompt (scene 2) and whether cutscene 3 plays before or after the move to 1068. |
 
 Top open item: QuestBattle 5063 (70127). The local QuestBattle sheet has no row for it and the battle has no enemy data. Its entry is now known from static data: scene 2 and territory 1068.
+
+## FINAL (2026-12-12)
+
+Integration-ready output is in `FINAL/` (patch regenerated against HEAD 26eea7f6, register.json, HOOKS.md, READY.md). Read FINAL/READY.md first.

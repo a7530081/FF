@@ -13,6 +13,12 @@ JOBID = {'LNC': 4, 'DRG': 22}
 def jl(p):
     return json.load(open(p, encoding='utf8'))
 
+def line_of(rel, needle):
+    # 1-based line of the first line containing needle (labels follow the file instead of a hardcoded number)
+    for n, l in enumerate((ROOT / rel).read_text(encoding='utf8').splitlines(), 1):
+        if needle in l: return n
+    raise SystemExit(f'{rel}: {needle!r} not found')
+
 def served_caps():
     src = (ROOT / 'src/Reimagined.Runs/ClientQuests.cs').read_text(encoding='utf8')
     m = re.search(r'FrontServedCapabilities\s*=\s*new HashSet<string>\([^)]*\)\s*\{([^}]*)\}', src)
@@ -29,6 +35,8 @@ STEP_CAP = {'kill': 'event-enemies', 'interact-eobj': 'eobj-interact', 'wait-at-
 
 def main():
     served = served_caps()
+    cs_line = line_of('src/Reimagined.Runs/ClientQuests.cs', 'FrontServedCapabilities = ')
+    py_line = line_of('work/original-client-run/event_flow.py', 'SUPPORTED_CAPABILITIES = ')
     cls = {q['questId']: q for q in jl(Q / 'class-LNC-DRG.json')['quests']}
     defs = {q['questId']: q for q in jl(Q / 'definitions-e25d.json')['quests']}
     kb = {(b['questId'], b['seq'], b['bnpcBaseId']): b for b in jl(Q / 'kill-bindings-e25d.json')['bindings']}
@@ -56,9 +64,9 @@ def main():
                     add('job-or-equip-condition', 'ToDo text requires being DRG / having an item equipped: ' + t['text'].replace('\n', ' / '), 'MEASURED definitions-e25d todos[].text (TC); check source not decoded: OPEN', [s['seq']])
         for cap, sq in sorted(need.items()):
             if cap not in served:
-                add('capability-not-served', f'capability {cap} is not in FrontServedCapabilities/SUPPORTED_CAPABILITIES; step types need it', 'MEASURED ClientQuests.cs:105 + definitions-e25d capabilities', sq)
+                add('capability-not-served', f'capability {cap} is not in FrontServedCapabilities/SUPPORTED_CAPABILITIES; step types need it', f'MEASURED ClientQuests.cs:{cs_line} + definitions-e25d capabilities', sq)
             elif cap == 'hand-over':
-                add('hand-over-needs-switch', 'hand-over is served only with OF_QUEST_ALLOW_HANDOVER=1', 'MEASURED event_flow.py:374 comment', sq)
+                add('hand-over-needs-switch', 'hand-over is served only with OF_QUEST_ALLOW_HANDOVER=1', f'MEASURED event_flow.py:{py_line} comment', sq)
         listed = set(d['capabilities'])
         for cap in sorted(listed - set(served)):
             if cap not in need: add('capability-not-served', f'definitions-e25d lists capability {cap}', 'MEASURED definitions-e25d capabilities', None)

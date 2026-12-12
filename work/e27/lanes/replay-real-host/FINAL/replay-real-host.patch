@@ -1,0 +1,1212 @@
+diff --git a/tests/Reimagined.ReplayHost/Program.cs b/tests/Reimagined.ReplayHost/Program.cs
+new file mode 100644
+index 0000000..b97d4f4
+--- /dev/null
++++ b/tests/Reimagined.ReplayHost/Program.cs
+@@ -0,0 +1,86 @@
++// E27 replay-real-host lane (work/e26/plan/replay-real-host.md; STATUS: work/e27/lanes/replay-real-host/STATUS.md).
++// The REAL rules host of the original-client route (Reimagined.OriginalFront.Bridge, the same object Program.Main serves on its socket) run
++// in-process and driven over newline-delimited JSON on stdin/stdout, so an offline replay needs no socket, no listener and no port.
++//
++//   stdin  (harness -> host): every line is one front message, passed to Bridge.Handle exactly as Bridge.Serve does, plus two shim messages:
++//            {"type":"replay-tick","n":N}   run Bridge.Tick() N times (0 <= N <= 6000); ticks happen ONLY here, so a replay is deterministic
++//            {"type":"bye"}                 end (as Serve: "bye" closes the session)
++//   stdout (host -> harness): the Drain() lines of that input, then exactly one {"type":"replay-done","seq":k,"ticks":t} line (k counts inputs).
++//            A Handle exception is printed like Serve ("HANDLE ERROR ...") and also reported as {"type":"replay-error",...} before replay-done.
++//   stderr: everything the bridge prints with Console.WriteLine (Console.Out is redirected), i.e. the lines of a live *-rules.log.
++//
++// Differences from the live process (Program.Main + Bridge.Serve), stated so nobody reads more into a replay than it shows:
++//   * no TcpListener / FRONT connected / FRONT closed lines; ticks are driven by the harness, not by the 60 Hz wall clock;
++//   * Main's start sequence is copied (QuestSwitches line, QuestTrialIds, OpeningNoExit, StationSwitches, Load), same environment reads.
++// Refusals (exit 2): no --state, or a --state inside <project-root>/state (the owner's saves). Engineering check only; never client behaviour.
++using System.Text;
++using System.Text.Json;
++using System.Text.Json.Nodes;
++using Reimagined.OriginalFront;
++using Reimagined.Runs;
++
++namespace Reimagined.ReplayHost;
++
++public static class ReplayProgram
++{
++    public const int MaxTicksPerMessage = 6000;
++
++    public static int Main(string[] argv)
++    {
++        var proto = new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false)) { AutoFlush = true, NewLine = "\n" };
++        var diag = new StreamWriter(Console.OpenStandardError(), new UTF8Encoding(false)) { AutoFlush = true, NewLine = "\n" };
++        Console.SetOut(diag);          // every bridge diagnostic goes to stderr; stdout carries protocol lines only
++        if (Array.IndexOf(argv, "--state") < 0) { diag.WriteLine("REPLAY refused: --state is required (the default is the owner's save)"); return 2; }
++        var a = Args.Parse(argv);
++        var ownState = Path.GetFullPath(Path.Combine(a.ProjectRoot, "state")) + Path.DirectorySeparatorChar;
++        if ((Path.GetFullPath(a.StateDir) + Path.DirectorySeparatorChar).StartsWith(ownState, StringComparison.OrdinalIgnoreCase))
++        { diag.WriteLine("REPLAY refused: --state lies under <project-root>/state: " + a.StateDir); return 2; }
++
++        // the start sequence of Program.Main (src/Reimagined.OriginalFront/Program.cs Main), same environment reads, no Serve()
++        Console.WriteLine(QuestSwitches.Line());
++        using var bridge = new Bridge(a) { QuestTrialIds = QuestTrial.FromEnvironment() };
++        bridge.OpeningNoExit = Environment.GetEnvironmentVariable(Bridge.OpeningNoExitSwitch) == "1";
++        bridge.StationSwitches = StationTrial.FromEnvironment();
++        bridge.Load();
++        Console.WriteLine($"READY replay stdio (no socket) state={a.StateDir}");
++        proto.WriteLine(JsonSerializer.Serialize(new { type = "replay-ready", pid = Environment.ProcessId }));
++
++        long seq = 0, ticks = 0;
++        var stdin = new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false));
++        string? line;
++        while ((line = stdin.ReadLine()) is not null)
++        {
++            if (line.Trim().Length == 0) continue;
++            seq++;
++            JsonObject m;
++            try { m = JsonNode.Parse(line)!.AsObject(); }
++            catch (Exception e) { Done(proto, seq, ticks, "parse: " + e.Message, line); continue; }
++            var type = (string?)m["type"] ?? "";
++            if (type == "bye") { Console.WriteLine("REPLAY bye"); break; }
++            string? error = null;
++            try
++            {
++                if (type == "replay-tick")
++                {
++                    var n = Math.Clamp((int?)m["n"] ?? 1, 0, MaxTicksPerMessage);
++                    for (var i = 0; i < n; i++) { bridge.Tick(); ticks++; }
++                }
++                else bridge.Handle(m);
++            }
++            catch (Exception e)
++            {
++                Console.WriteLine("HANDLE ERROR " + e.Message + " in " + line);   // same text as Bridge.Serve
++                error = e.GetType().Name + ": " + e.Message;
++            }
++            foreach (var outLine in bridge.Drain()) proto.WriteLine(outLine);
++            Done(proto, seq, ticks, error, error is null ? null : line);
++        }
++        return 0;
++    }
++
++    private static void Done(StreamWriter proto, long seq, long ticks, string? error, string? line)
++    {
++        if (error is not null) proto.WriteLine(JsonSerializer.Serialize(new { type = "replay-error", seq, error, line }));
++        proto.WriteLine(JsonSerializer.Serialize(new { type = "replay-done", seq, ticks }));
++    }
++}
+diff --git a/tests/Reimagined.ReplayHost/Reimagined.ReplayHost.csproj b/tests/Reimagined.ReplayHost/Reimagined.ReplayHost.csproj
+new file mode 100644
+index 0000000..8aba332
+--- /dev/null
++++ b/tests/Reimagined.ReplayHost/Reimagined.ReplayHost.csproj
+@@ -0,0 +1,19 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <!-- E27 replay-real-host lane (work/e26/plan/replay-real-host.md, transport D/C hybrid): the REAL rules host (Reimagined.OriginalFront Bridge:
++       Load, Handle, Drain, Tick) driven in-process over newline JSON on stdin/stdout. No socket, no listener, no port. Engineering check only.
++       Only started by work/original-client-run/test_live_replay_host.py when FFXIV_REPLAYHOST_DLL names the built DLL. -->
++  <PropertyGroup>
++    <OutputType>Exe</OutputType>
++    <TargetFramework>net8.0</TargetFramework>
++    <ImplicitUsings>enable</ImplicitUsings>
++    <Nullable>enable</Nullable>
++    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
++    <ServerGarbageCollection>false</ServerGarbageCollection>
++  </PropertyGroup>
++  <ItemGroup>
++    <FrameworkReference Include="Microsoft.AspNetCore.App" />
++  </ItemGroup>
++  <ItemGroup>
++    <ProjectReference Include="../../src/Reimagined.OriginalFront/Reimagined.OriginalFront.csproj" />
++  </ItemGroup>
++</Project>
+diff --git a/work/original-client-run/live_replay_data.py b/work/original-client-run/live_replay_data.py
+new file mode 100644
+index 0000000..95e0a71
+--- /dev/null
++++ b/work/original-client-run/live_replay_data.py
+@@ -0,0 +1,48 @@
++"""E27 replay-real-host lane: the client payloads of the owner's live session of 2026-12-12 (log3 = play-1797094550-front.log, git-ignored,
++NOT read here), COPIED byte for byte with their log lines from test_live_replay.py (which cannot be imported: it runs its checks and exits at
++import). Plan work/e26/plan/replay-real-host.md section 6 item 0. When test_live_replay.py's owner moves its constants here, the copies below
++are the single source; until then any edit to one must be made to the other (test_real_host_kit.py compares them).
++
++Handler ids: 66130 = 0x10252 -> 52020100, 66105 = 0x10239 -> 39020100. Returns: handler u32, scene u16, status u8, count u8, params u32[]."""
++
++LIVE_PLAYER = 0x10000003          # actor id of the second session (EventStart target of the 506 answer, log3:1890)
++JOB = 2                           # acceptJob in the logged UpdateQuest (log3:2535: ...5202ff00 02...) = Pugilist
++
++TALK_66130_ISSUER = '67923c00010000005202010000000000'                       # log3:2082 (op 766) Talk, object 0x3c9267 (NPC 1003987) in 182
++TALK_66130_REPORT = '60923c00010000005202010000000000'                       # log3:3044          Talk, object 0x3c9260 (NPC 1003988) in 182
++RET_66130_S0_DECLINE = '520201000000000300000000000000000000000000000000'    # log3:2104 (op 486) scene 0, params [0,0,0] (Esc at the accept prompt)
++RET_66130_S0_ACCEPT = '520201000000000301000000000000000000000000000000'     # log3:2532 scene 0, params [1,0,0]
++RET_66130_S1 = '520201000100000301000000000000000000000000000000'            # log3:2557 scene 1 [1,0,0]
++RET_66130_S2 = '520201000200000301000000000000000000000000000000'            # log3:2569 scene 2 [1,0,0]
++RET_66130_S4 = '52020100040000020000000000000000'                            # log3:3221 (op 710) scene 4 [0,0] (after the cutscene)
++RET_66130_S5 = '520201000500000401000000000000000000000000000000'            # log3:3235 (op 486) scene 5 [1,0,0,0]
++TALK_66105_ISSUER = '60923c00010000003902010000000000'                       # log3:3612 NPC 1003988 in 182
++RET_66105_S0 = '390201000000000301000000000000000000000000000000'            # log3:3632 scene 0 [1,0,0] (accept)
++RET_66105_S50 = '39020100320000020000000000000000'                           # log3:3740 (op 710) scene 50 [0,0]
++TALK_66105_AETH = 'ed473b00010000003902010000000000'                         # log3:5570 aetheryte 9 (Ul'dah, 130) on the quest handler
++RET_66105_S1 = '39020100010000020000000000000000'                            # log3:5582
++RET_66105_S2 = '39020100020000020000000000000000'                            # log3:5680
++TALK_66105_GUILD = 'f3042400010000003902010000000000'                        # log3:6463 NPC 1001286 in 130
++RET_66105_S3 = '39020100030000020000000000000000'                            # log3:6479
++TALK_66105_MERCH = '09913c00010000003902010000000000'                        # log3:10129 NPC 1003908 in 131
++RET_66105_S4_OK = '390201000400000301000000000000000000000000000000'         # log3:10151 (op 486) scene 4 [1,0,0] = NpcTrade handed over
++RET_66105_S5 = '39020100050000020000000000000000'                            # log3:10190 (op 710) scene 5 [0,0]
++P506 = '0300130000000000'                                                    # log1:265 / log3:1889 (op 506) EnterTerritory? handler 0x130003
++ZONEJUMP_527 = '73452400a13e34c30000604138fa56c1ffffffff00000000'            # log3:7771 (op 527): exit 2377075 = 0x244573, x y z, -1, 0
++# NpcTrade answer without the item: the cancel was NOT done in the live session (enter.md:55), so these two are synthetic (INFERRED)
++RET_66105_S4_EMPTY = '39020100040000000000000000000000'                         # op 710, count 0
++RET_66105_S4_ZERO = '390201000400000300000000000000000000000000000000'          # op 486, params [0,0,0]
++
++NAMES = ('TALK_66130_ISSUER', 'TALK_66130_REPORT', 'RET_66130_S0_DECLINE', 'RET_66130_S0_ACCEPT', 'RET_66130_S1', 'RET_66130_S2', 'RET_66130_S4',
++         'RET_66130_S5', 'TALK_66105_ISSUER', 'RET_66105_S0', 'RET_66105_S50', 'TALK_66105_AETH', 'RET_66105_S1', 'RET_66105_S2', 'TALK_66105_GUILD',
++         'RET_66105_S3', 'TALK_66105_MERCH', 'RET_66105_S4_OK', 'RET_66105_S5', 'P506', 'ZONEJUMP_527', 'RET_66105_S4_EMPTY', 'RET_66105_S4_ZERO')
++
++# host-side facts of the same session (work/original-client-run/logs/play-1797094550-rules.log, git-ignored, NOT read here; quoted in the plan s1)
++LIVE_SWITCHES = dict(OF_QUEST_INTRO='1', OF_OPENING='1', OF_SCENES_NEW='1', OF_QUEST_CUTSCENE_FLAGS='0')     # rules.log:1 (every other token '-')
++LIVE_INTRO_QUESTS = '65621,65644,65659,65660,66104,66105,66106'                                            # rules.log:8
++LIVE_OPENING_START = (182, 40.21, 4.00, -151.39, -1.659)                                                    # rules.log:22-23
++LIVE_OPENING_EXIT = (130, 21.54, 7.00, -80.79)                                                              # rules.log:32-33 (same point as the pos)
++LIVE_ZONEJUMP_2377064 = (131, 100.439, 4.0, -103.41, 0.7527)                                                # rules.log:46-47
++LIVE_AETHERNET_HOME = (130, -144.305, -3.155, -163.06)                                                      # rules.log:58-59
++LIVE_LEVEL_AFTER_66130 = (1, 2, 0, 33)                                                                      # rules.log:30 Lv1->2 exp 0->33
++LIVE_WEAPON = 1680                                                                                          # rules.log:21 weapon item.1680
+diff --git a/work/original-client-run/real_host_kit.py b/work/original-client-run/real_host_kit.py
+new file mode 100644
+index 0000000..4c0c30e
+--- /dev/null
++++ b/work/original-client-run/real_host_kit.py
+@@ -0,0 +1,557 @@
++"""E27 replay-real-host lane: harness that drives the REAL .NET rules host (Reimagined.OriginalFront.Bridge) from the live-replay scenarios.
++Plan: work/e26/plan/replay-real-host.md. Status, evidence and open items: work/e27/lanes/replay-real-host/STATUS.md.
++Engineering check only: a passing replay shows that this tree's Python front (event_flow) and this tree's rules host agree with each other and
++with the bytes the front logged in the live session. It never shows how the client behaves.
++
++Two transports, both inert unless an environment variable names a DLL (nothing here ever builds, and nothing starts by default):
++  * StdioHost (default, FFXIV_REPLAYHOST_DLL = tests/Reimagined.ReplayHost build): the Bridge runs in-process in a child that speaks newline JSON
++    on stdin/stdout. No socket, no listener, no port. Ticks are driven by the harness ({"type":"replay-tick"}), so a replay is deterministic.
++  * SocketHost (plan option A, FFXIV_ORIGINALFRONT_DLL + REPLAY_TRANSPORT=socket + REPLAY_SOCKET_UNTESTED=1): the unchanged host process on an ephemeral 127.0.0.1 port with
++    the plan's guards (reserved ports, identity check on "FRONT connected", --seconds orphan cap). NOT run by the lane that wrote it (STATUS.md).
++    E27 FINAL fence: it opens a loopback listener, so it also needs REPLAY_SOCKET_UNTESTED=1 (an explicit acknowledgement that this code has
++    never been executed) and must never be used while a live session holds the reserved ports.
++Save state: always a fresh tempfile.mkdtemp(prefix='of-replay-') outside <root>/state, removed afterwards (REPLAY_KEEP=1 keeps it).
++Host output is read as BYTES and decoded with errors='replace' (the host console code page is OPEN; plan s1 'Encoding')."""
++import atexit
++import json
++import os
++import queue
++import shutil
++import socket
++import subprocess
++import sys
++import tempfile
++import threading
++import time
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
++# bridge_front.py connect() list + Program.cs Args (17431/54994/54995 refused) + the owner's 17480 listener
++RESERVED = frozenset({54992, 54993, 54994, 54995, 54996, 17431, 17480})
++RESULT_TYPES = ('quest-result', 'aetheryte-result', 'shop-result')
++STALE_PROJECTS = ('Reimagined.OriginalFront', 'Reimagined.Runs', 'Reimagined.Server', 'Reimagined.Combat', 'Reimagined.Domain', 'Reimagined.Geometry')
++
++
++class HarnessError(RuntimeError):
++    """the harness itself failed (no answer, host died, wrong listener): reported as 'harness:' FAIL, never as a rules finding"""
++
++
++# ---------------------------------------------------------------------------------------------------------------- pure helpers (unit-tested)
++def project_root():
++    """the project root the HOST reads (config/, data/, state/conversion-cache); REPLAY_PROJECT_ROOT overrides it (read-only use)"""
++    return os.path.normpath(os.environ.get('REPLAY_PROJECT_ROOT') or ROOT)
++
++
++def under(path, parent):
++    p, q = os.path.normcase(os.path.abspath(path)), os.path.normcase(os.path.abspath(parent))
++    return p == q or p.startswith(q.rstrip('\\/') + os.sep)
++
++
++def state_dir_ok(path, root):
++    """a replay save must never be (inside) the owner's state folder"""
++    return not under(path, os.path.join(root, 'state'))
++
++
++def pick_port(bind=None, tries=50):
++    """an ephemeral 127.0.0.1 port that is not reserved (plan s2 guard 1); bind(127.0.0.1, 0) -> read -> close (race window: guards 2-3)"""
++    for _ in range(tries):
++        if bind is not None:
++            port = bind()
++        else:
++            s = socket.socket()
++            try:
++                s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]
++            finally:
++                s.close()
++        if port not in RESERVED:
++            return port
++    raise HarnessError('no free non-reserved port in %d tries' % tries)
++
++
++def switch_tokens(line):
++    """'QUEST switches: A=1 B=- ...' -> {'A': '1', 'B': '-'}; None when the line is not a switch line"""
++    if not line.startswith('QUEST switches:'):
++        return None
++    out = {}
++    for tok in line[len('QUEST switches:'):].split():
++        if '=' in tok:
++            k, v = tok.split('=', 1); out[k] = v
++    return out
++
++
++def switch_tokens_ok(lines, live):
++    """plan s3 check: the live values are set exactly, every other token is '-' (a new name added later still passes; a leaked shell switch fails)"""
++    toks = next((t for t in (switch_tokens(x) for x in lines) if t is not None), None)
++    if toks is None:
++        return False, 'no QUEST switches line'
++    bad = {k: v for k, v in toks.items() if (live.get(k, '-') != v)}
++    missing = [k for k in live if k not in toks]
++    return (not bad and not missing), dict(bad=bad, missing=missing, tokens=toks)
++
++
++def child_env(host_env, base=None, root=None):
++    """plan s3: the child environment is os.environ minus every OF_* key, plus the host switches only"""
++    base = dict(os.environ if base is None else base)
++    env = {k: v for k, v in base.items() if not k.startswith('OF_')}
++    env.update(host_env)
++    env['DOTNET_CLI_HOME'] = os.path.join(root or project_root(), 'work', 'engine_route', 'dotnet-home')
++    env.setdefault('DOTNET_CLI_TELEMETRY_OPTOUT', '1'); env.setdefault('DOTNET_NOLOGO', '1')
++    return env
++
++
++def newest_source(root):
++    best = 0.0
++    for proj in STALE_PROJECTS:
++        for d, _, files in os.walk(os.path.join(root, 'src', proj)):
++            if os.sep + 'bin' in d or os.sep + 'obj' in d:
++                continue
++            for f in files:
++                if f.endswith('.cs'):
++                    best = max(best, os.path.getmtime(os.path.join(d, f)))
++    return best
++
++
++def find_host(env=None, root=None):
++    """(transport, dll, None) or (None, None, why). Nothing is ever chosen without an explicit variable (run-suites.sh runs every test_*.py)."""
++    env = os.environ if env is None else env
++    root = root or project_root()
++    if env.get('REPLAY_TRANSPORT', 'stdio') == 'socket':
++        dll, transport = env.get('FFXIV_ORIGINALFRONT_DLL'), 'socket'
++        if not dll:
++            return None, None, 'REPLAY_TRANSPORT=socket but FFXIV_ORIGINALFRONT_DLL is not set'
++        if env.get('REPLAY_SOCKET_UNTESTED') != '1':
++            return None, None, 'REPLAY_TRANSPORT=socket is fenced: the socket transport has never been run (set REPLAY_SOCKET_UNTESTED=1 to acknowledge)'
++    else:
++        dll, transport = env.get('FFXIV_REPLAYHOST_DLL'), 'stdio'
++        if not dll:
++            return None, None, 'FFXIV_REPLAYHOST_DLL is not set (build tests/Reimagined.ReplayHost and name its DLL)'
++    if not os.path.isfile(dll):
++        return None, None, 'no DLL at %s' % dll
++    if env.get('REPLAY_ALLOW_STALE') != '1' and os.path.getmtime(dll) < newest_source(root):
++        return None, None, 'DLL %s is older than the newest src/*.cs (REPLAY_ALLOW_STALE=1 to run anyway)' % dll
++    return transport, dll, None
++
++
++def dotnet_exe(root=None):
++    root = root or project_root()
++    for name in ('dotnet.exe', 'dotnet'):
++        p = os.path.join(root, 'work', 'engine_route', 'dotnet', name)
++        if os.path.isfile(p):
++            return p
++    return 'dotnet'
++
++
++# ---------------------------------------------------------------------------------------------------------------- hosts
++class _HostBase:
++    def __init__(self, dll, env, territory=130, extra=(), root=None):
++        self.dll, self.env, self.territory, self.extra = dll, dict(env), territory, list(extra)
++        self.root = root or project_root()
++        self.p = None; self.state = None; self.err = bytearray(); self.transcript = []; self.seq = 0
++        self._lock = threading.Lock()
++
++    @property
++    def ascii_lines(self):
++        """host diagnostics (stderr / stdout of the socket host) as text lines; non-ASCII replaced (encoding OPEN)"""
++        with self._lock:
++            return bytes(self.err).decode('utf-8', errors='replace').splitlines()
++
++    def _drain(self, stream):
++        try:
++            for chunk in iter(lambda: stream.read1(65536) if hasattr(stream, 'read1') else stream.read(4096), b''):
++                with self._lock:
++                    self.err += chunk
++        except (OSError, ValueError):
++            pass
++
++    def _mkstate(self):
++        self.state = tempfile.mkdtemp(prefix='of-replay-')
++        if not state_dir_ok(self.state, self.root):
++            raise HarnessError('refused: temp state %s lies under %s/state' % (self.state, self.root))
++
++    def _log(self, direction, m):
++        self.transcript.append(dict(dir=direction, t=round(time.monotonic(), 4), m=m))
++
++    def stop(self):
++        p, self.p = self.p, None
++        if p is not None and p.poll() is None:
++            try:
++                self._bye()
++            except Exception:
++                pass
++            try:
++                p.wait(10)
++            except subprocess.TimeoutExpired:
++                p.terminate()
++                try:
++                    p.wait(10)
++                except subprocess.TimeoutExpired:
++                    p.kill(); p.wait(10)
++        if self.state:
++            try:
++                with open(os.path.join(self.state, 'host.out'), 'wb') as f:
++                    f.write(bytes(self.err))
++                with open(os.path.join(self.state, 'transcript.jsonl'), 'w', encoding='utf-8') as f:
++                    for row in self.transcript:
++                        f.write(json.dumps(row, ensure_ascii=False) + '\n')
++            except OSError:
++                pass
++            if os.environ.get('REPLAY_KEEP') == '1':
++                print('KEPT replay state %s' % self.state)
++            else:
++                shutil.rmtree(self.state, ignore_errors=True)
++            self.state = None
++
++    def __enter__(self):
++        atexit.register(self.stop)
++        try:
++            self.start()
++        except BaseException:
++            self.stop()          # a failed start leaves no child and no temp save behind
++            raise
++        return self
++
++    def __exit__(self, *exc):
++        self.stop()
++
++
++class StdioHost(_HostBase):
++    """tests/Reimagined.ReplayHost: request() returns exactly the Drain() lines of that input (terminated by replay-done)."""
++    transport = 'stdio'
++
++    def start(self, timeout=240):
++        self._mkstate()
++        cmd = [dotnet_exe(self.root), self.dll, '--project-root', self.root, '--state', self.state, '--territory', str(self.territory)] + self.extra
++        self.p = subprocess.Popen(cmd, env=child_env(self.env, root=self.root), stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
++        self.q = queue.Queue()
++        threading.Thread(target=self._drain, args=(self.p.stderr,), daemon=True, name='replay-stderr').start()
++        threading.Thread(target=self._reader, daemon=True, name='replay-stdout').start()
++        m = self._next(timeout)
++        if m.get('type') != 'replay-ready':
++            raise HarnessError('replay host did not start: %r; stderr tail %r' % (m, self.ascii_lines[-5:]))
++        self.pid = m.get('pid')
++
++    def _reader(self):
++        for raw in iter(self.p.stdout.readline, b''):
++            line = raw.decode('utf-8', errors='replace').strip()
++            if line:
++                try:
++                    self.q.put(json.loads(line))
++                except ValueError:
++                    self.q.put(dict(type='replay-garbage', line=line))
++        self.q.put(None)
++
++    def _next(self, timeout):
++        try:
++            m = self.q.get(timeout=timeout)
++        except queue.Empty:
++            raise HarnessError('host sent nothing within %ss' % timeout)
++        if m is None:
++            raise HarnessError('host exited (rc %s); stderr tail %r' % (self.p.poll(), self.ascii_lines[-5:]))
++        return m
++
++    def _write(self, m):
++        self._log('front>host', m)
++        try:
++            self.p.stdin.write((json.dumps(m, ensure_ascii=False) + '\n').encode('utf-8')); self.p.stdin.flush()
++        except OSError as e:
++            raise HarnessError('host stdin closed: %r' % (e,))
++
++    def request(self, m, expect=None, timeout=30):
++        self._write(m)
++        out = []
++        while True:
++            r = self._next(timeout)
++            if r.get('type') == 'replay-done':
++                return out
++            self._log('host>front', r)
++            out.append(r)
++
++    def tick(self, n):
++        return self.request(dict(type='replay-tick', n=int(n)))
++
++    def _bye(self):
++        self._write(dict(type='bye')); self.p.stdin.close()
++
++
++class SocketHost(_HostBase):
++    """Plan option A: the unchanged Reimagined.OriginalFront process on an ephemeral loopback port (guards of plan s2). Not run by this lane."""
++    transport = 'socket'
++
++    def start(self, timeout=240):
++        self._mkstate()
++        for _attempt in range(3):
++            self.port = pick_port()
++            cmd = [dotnet_exe(self.root), self.dll, '--project-root', self.root, '--state', self.state, '--port', str(self.port),
++                   '--territory', str(self.territory), '--seconds', '900'] + self.extra
++            with self._lock:
++                self.err = bytearray()
++            self.p = subprocess.Popen(cmd, env=child_env(self.env, root=self.root), stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
++            threading.Thread(target=self._drain, args=(self.p.stdout,), daemon=True, name='host-stdout').start()
++            t0 = time.time()
++            while time.time() - t0 < timeout and self.p.poll() is None and not any(x.startswith('READY port=') for x in self.ascii_lines):
++                time.sleep(0.2)
++            if self.p.poll() is None and self._connect():
++                return
++            self.stop_process()
++        raise HarnessError('host did not start on 3 ports')
++
++    def stop_process(self):
++        p, self.p = self.p, None
++        if p is not None and p.poll() is None:
++            p.terminate()
++            try:
++                p.wait(10)
++            except subprocess.TimeoutExpired:
++                p.kill()
++
++    def _connect(self, timeout=15):
++        t0 = time.time()
++        while time.time() - t0 < timeout and self.p.poll() is None:
++            s = socket.socket()
++            try:
++                while True:
++                    s.bind(('127.0.0.1', 0))
++                    if s.getsockname()[1] not in RESERVED:
++                        break
++                    s.close(); s = socket.socket()
++                s.settimeout(5); s.connect(('127.0.0.1', self.port)); s.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
++            except OSError:
++                s.close(); time.sleep(0.3); continue
++            mine = s.getsockname()[1]
++            t1 = time.time()
++            while time.time() - t1 < 5:           # guard 3: the host must report OUR source port
++                if any(x.startswith('FRONT connected 127.0.0.1:%d' % mine) for x in self.ascii_lines):
++                    self.s = s; self.q = queue.Queue(); self.s.settimeout(None)
++                    threading.Thread(target=self._reader, daemon=True, name='rules-link').start()
++                    return True
++                time.sleep(0.1)
++            s.close()
++            raise HarnessError('connected to another listener on port %d (no FRONT connected line for %d)' % (self.port, mine))
++        return False
++
++    def _reader(self):
++        buf = b''
++        try:
++            while True:
++                chunk = self.s.recv(65536)
++                if not chunk:
++                    break
++                buf += chunk
++                while b'\n' in buf:
++                    line, buf = buf.split(b'\n', 1)
++                    if line.strip():
++                        self.q.put(json.loads(line.decode('utf-8', errors='replace')))
++        except OSError:
++            pass
++        self.q.put(None)
++
++    def _write(self, m):
++        self._log('front>host', m)
++        self.s.sendall((json.dumps(m, ensure_ascii=False) + '\n').encode('utf-8'))
++
++    def request(self, m, expect=None, timeout=10, settle=0.3):
++        """no batch terminator on the socket: collect until expect(msgs) is true (then a settle window) or the timeout"""
++        self._write(m)
++        out, t0, done_at = [], time.time(), None
++        while True:
++            now = time.time()
++            if done_at is not None and now - done_at >= settle:
++                return out
++            if done_at is None and now - t0 >= (timeout if expect else settle):
++                if expect:
++                    raise HarnessError('no expected answer within %ss to %s' % (timeout, m.get('type')))
++                return out
++            try:
++                r = self.q.get(timeout=0.05)
++            except queue.Empty:
++                continue
++            if r is None:
++                raise HarnessError('host closed the link')
++            self._log('host>front', r); out.append(r)
++            if expect and done_at is None and expect(out):
++                done_at = time.time()
++
++    def tick(self, n):
++        """real-time host: n ticks of 1/60 s pass by themselves"""
++        return self._wait(n / 60.0)
++
++    def _wait(self, seconds):
++        out, t0 = [], time.time()
++        while time.time() - t0 < seconds:
++            try:
++                r = self.q.get(timeout=0.05)
++            except queue.Empty:
++                continue
++            if r is None:
++                raise HarnessError('host closed the link')
++            self._log('host>front', r); out.append(r)
++        return out
++
++    def _bye(self):
++        try:
++            self._write(dict(type='bye')); self.s.close()
++        except OSError:
++            pass
++
++
++def open_host(transport, dll, env, territory=130, extra=()):
++    return (StdioHost if transport == 'stdio' else SocketHost)(dll, env, territory=territory, extra=extra)
++
++
++# ---------------------------------------------------------------------------------------------------------------- RealWorld (plan s4)
++class RealWorld:
++    """Same shape of answer as test_live_replay.World.send, with the rules answered by the REAL host. One EventFlow per zone connection (a zone
++    message drops the flow of the territory it enters, as BridgeConn rebuilds evflow at zone-in). The mirror is fed only by quest-state."""
++
++    SETTLE_TICKS = 18          # plan s4 item 5: ~300 ms at 60 ticks/s
++
++    def __init__(self, host, F, ep, data_dir, player_id):
++        self.host, self.F, self.ep, self.data = host, F, ep, data_dir
++        import scene_flow as SF
++        self.plans = F.QuestPlans.load(os.path.join(data_dir, 'quests', 'playable.json'), scenes_new=True)
++        self.shops = F.load_shops(os.path.join(data_dir, 'items', 'shops.json'))
++        self.docs = SF.SceneDocs(os.path.join(data_dir, 'quests', 'scenes'))
++        self.player_id = player_id
++        self.mirror = F.QuestMirror(); self.flows = {}; self.logs = []; self.cur = None; self.entered = None; self.seen = []
++        self.ctx = 0x7e000000
++
++    # -- routing
++    def _route(self, msgs, out=None, fl=None, pend=None):
++        for m in msgs:
++            self.seen.append(m)
++            t = m.get('type')
++            if out is not None:
++                out['host'].append(m)
++            if t == 'replay-error':
++                raise HarnessError('host Handle threw: %s' % m.get('error'))
++            if t == 'zone':
++                if out is not None:
++                    out['zones'].append(m)
++                self.cur = int(m['territory']); self.flows.pop(self.cur, None)
++                self.sync(out)
++            elif t == 'quest-update' and fl is not None and pend is not None:
++                pend.append(fl.on_rules(m))
++
++    def sync(self, out=None):
++        msgs = self.host.request(dict(type='quest-sync'), expect=lambda ms: any(x.get('type') == 'quest-state' for x in ms))
++        qs = [m for m in msgs if m.get('type') == 'quest-state']
++        if not qs:
++            raise HarnessError('no quest-state after quest-sync')
++        self.mirror.apply_sync(qs[-1]); self.last_state = qs[-1]
++        if out is not None:
++            out['host'] += msgs
++        self.seen += msgs
++        return qs[-1]
++
++    def flow(self, t):
++        if t not in self.flows:
++            F = self.F
++            fl = F.EventFlow(F.NpcTable.load(os.path.join(self.data, 'npcs', '%d.json' % t)), self.plans, self.mirror, self.shops,
++                             scene_docs=self.docs, log=self.logs.append)
++            fl.player_id = self.player_id
++            self.flows[t] = fl
++        return self.flows[t]
++
++    # -- front messages
++    def hello(self):
++        msgs = self.host.request(dict(type='hello'), expect=lambda ms: any(x.get('type') == 'entered' for x in ms))
++        self.seen += msgs
++        return next((m for m in msgs if m.get('type') == 'entered'), None)
++
++    def select(self, career, job='PGL', class_job=2, opening=182, weapon=1680, start=(130, (-144.305, -3.155, -163.06)), name='Replay'):
++        m = dict(type='select', careerId=career, name=name, job=job, classJob=class_job, startTerritory=start[0], startPos=list(start[1]),
++                 weaponItem=weapon)
++        if opening:
++            m['openingTerritory'] = opening
++        msgs = self.host.request(m, expect=lambda ms: any(x.get('type') in ('entered', 'select-failed') for x in ms))
++        self.seen += msgs
++        failed = next((x for x in msgs if x.get('type') == 'select-failed'), None)
++        if failed is not None:
++            raise HarnessError('select %s refused: %s' % (career, failed.get('reason')))
++        self.entered = next((x for x in msgs if x.get('type') == 'entered'), None)
++        if self.entered is None:
++            raise HarnessError('no entered after select %s' % career)
++        self.mirror = self.F.QuestMirror(); self.flows = {}; self.cur = int(self.entered['territory'])
++        self.sync()
++        return self.entered
++
++    def send(self, t, op, hexs):
++        fl = self.flow(t)
++        out = dict(packets=[], rules=[], finished=[], notes=[], plays=[], host=[], zones=[], answers=[], travel=[])
++        pend = [fl.on_client(op, bytes.fromhex(hexs))]
++        guard = 0
++        while pend:
++            guard += 1
++            if guard > 40:
++                raise HarnessError('rules loop did not end')
++            st = pend.pop(0)
++            out['packets'] += [(n, bytes(p).hex()) for n, o, p in st.packets]
++            out['plays'] += [self.ep.decode_event_play(bytes(p)) for n, o, p in st.packets if n == 'EventPlay']
++            out['rules'] += list(st.rules); out['finished'] += list(st.finished); out['notes'] += list(st.notes)
++            for r in st.rules:
++                ctx = r.get('ctx')
++
++                def match(ms, ctx=ctx):
++                    return any(x.get('type') in RESULT_TYPES and x.get('ctx') == ctx for x in ms)
++                msgs = self.host.request(dict(r), expect=match)
++                ans = next((x for x in msgs if x.get('type') in RESULT_TYPES and x.get('ctx') == ctx), None)
++                if ans is None:
++                    raise HarnessError('no %s answer with ctx %s for %s' % ('/'.join(RESULT_TYPES), ctx, r))
++                local = []
++                self._route(msgs, out, fl, local)
++                out['answers'].append(ans)
++                pend += local
++                pend.append(fl.on_rules(ans))
++                if ans.get('type') == 'quest-result' and ans.get('completeFlag'):
++                    self.sync(out)          # bridge_front.py _events_rules: completion -> quest-sync
++            for tr in getattr(st, 'travel', ()):
++                tr = dict(tr); self.ctx += 1
++                m = dict(type='travel-op', ctx=self.ctx, **tr)
++                msgs = self.host.request(m, expect=lambda ms, c=self.ctx: any(x.get('type') == 'travel-result' and x.get('ctx') == c for x in ms))
++                out['travel'].append(m); self._route(msgs, out)
++        self.settle(out)
++        return out
++
++    def settle(self, out=None):
++        self._route(self.host.tick(self.SETTLE_TICKS), out)
++
++    def pos(self, x, y, z, rot=0.0):
++        self._route(self.host.request(dict(type='pos', x=float(x), y=float(y), z=float(z), rot=float(rot))))
++
++    def ready(self):
++        self._route(self.host.request(dict(type='ready')))
++
++    def zonejump(self, exit_id, ticks=SETTLE_TICKS):
++        """client 527 forwarded as bridge_front.py does ({type: zonejump, exitId}); then a settle of `ticks` (field exit boxes act in Tick)"""
++        out = dict(host=[], zones=[])
++        msgs = self.host.request(dict(type='zonejump', exitId=int(exit_id)),
++                                 expect=lambda ms: any(x.get('type') in ('zone', 'travel-result') for x in ms))
++        self._route(msgs, out)
++        self._route(self.host.tick(ticks), out)
++        out['travel'] = [m for m in out['host'] if m.get('type') == 'travel-result']
++        out['logs'] = [m.get('text') for m in out['host'] if m.get('type') == 'log']
++        return out
++
++
++def names(o):
++    return [n for n, _ in o['packets']]
++
++
++def pre(o, name, nth=0, n=16):
++    xs = [p for nm, p in o['packets'] if nm == name]
++    return xs[nth][:2 * n] if len(xs) > nth else None
++
++
++def near(m, territory, x, y, z, rot=None, tol=0.01):
++    if not m or int(m.get('territory', -1)) != territory:
++        return False
++    ok = abs(float(m['x']) - x) < tol and abs(float(m['y']) - y) < tol and abs(float(m['z']) - z) < tol
++    return ok and (rot is None or abs(float(m.get('rot', 0)) - rot) < tol)
++
++
++def describe(o):
++    """characterization line for a zone-line leg: which path answered (plan R6/R8)"""
++    z = [m['territory'] for m in o.get('zones', [])]
++    tr = [(m.get('accepted'), m.get('reason'), m.get('code')) for m in o.get('travel', [])]
++    via = 'travel-result' if any(t[0] for t in tr) else ('refused' if tr else ('pos/exit-box or town exit' if z else 'nothing'))
++    return 'zone->%s via %s travel=%s logs=%s' % (z or '-', via, tr or '-', [x for x in o.get('logs', []) if x][:2] or '-')
+diff --git a/work/original-client-run/test_live_replay_host.py b/work/original-client-run/test_live_replay_host.py
+new file mode 100644
+index 0000000..c3ed546
+--- /dev/null
++++ b/work/original-client-run/test_live_replay_host.py
+@@ -0,0 +1,315 @@
++"""E27 live replay against the REAL rules host (Reimagined.OriginalFront.Bridge), plan work/e26/plan/replay-real-host.md (scenarios R0-R12).
++The owner's 2026-12-12 client packets (live_replay_data.py, each with its log line) go through this tree's event_flow; every rules message is
++answered by the real .NET host, not by test_live_replay.py's Python model. Engineering check only: front + host agree with the logged bytes;
++nothing here is client behaviour.
++
++Inert by default: SKIP (exit 0) unless FFXIV_REPLAYHOST_DLL names a build of tests/Reimagined.ReplayHost (stdio, no socket), or
++REPLAY_TRANSPORT=socket, REPLAY_SOCKET_UNTESTED=1 and FFXIV_ORIGINALFRONT_DLL name the host process (plan option A, ephemeral loopback port). The test never builds.
++Save state: a fresh temp dir (prefix of-replay-), removed afterwards (REPLAY_KEEP=1 keeps it with host.out and transcript.jsonl).
++Labels: MEASURED-log (front log3 / rules.log line), INFERRED (synthetic input or derived expectation), INFO (characterization, not counted),
++PENDING (payloads or a message shape not hard-coded yet; not counted). A 'harness:' FAIL is a harness break, not a rules finding.
++Not covered: BridgeConn glue (zone_change PrepareZoning/InitZone, Conditions 792, _events_spawn, scene hold, 503 patch, class info refresh),
++SCENE_RETURN_WAIT timers, real-time ticking (stdio ticks are driven here), and whether the client accepts any byte."""
++import os
++import sys
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++sys.path.insert(0, os.environ.get('REPLAY_FRONT_DIR') or HERE)
++sys.path.insert(0, HERE)
++for _k in [k for k in os.environ if k.startswith('OF_')]:
++    os.environ.pop(_k)
++# the front switches of the live session (log3:10, log3:261), exactly as test_live_replay.py:32; set BEFORE event_flow is imported
++os.environ.update(OF_QUEST_INTRO='1', OF_OPENING='1', OF_SCENES_NEW='1', OF_QUEST_CUTSCENE_FLAGS='0', OF_QUEST_SCENE_FLAGS='1', OF_OPENING_ENTER='arg')
++
++import real_host_kit as K          # noqa: E402
++import live_replay_data as P       # noqa: E402
++
++TRANSPORT, DLL, WHY = K.find_host()
++if TRANSPORT is None:
++    print('SKIP real-host replay: %s' % WHY)
++    sys.exit(0)
++
++import event_flow as F             # noqa: E402
++import event_packets as ep         # noqa: E402
++
++# host switches = the live rules.log:1 set and nothing else. NOT OF_FIELD_NONCE (plan s3 proposed 'replay1'): one fixed nonce makes the field-run
++# operation id "field-<territory>-<nonce>" (src/Reimagined.Server/FieldWorld.cs:680) identical for every career of this one host, and the second
++# career entering 140 was refused "An operation ID was reused with another payload" (first lane run, STATUS.md). Live used the random nonce.
++HOST_ENV = dict(P.LIVE_SWITCHES)
++DATA = os.path.join(K.project_root(), 'data', 'original-client')
++R, PENDING = [], []
++
++
++def check(name, ok, info=''):
++    R.append(bool(ok))
++    print(('PASS ' if ok else 'FAIL ') + name + ((' :: ' + str(info)[:600]) if info and not ok else ''))
++
++
++def pending(name, why):
++    PENDING.append(name.split(' ')[0])
++    print('PENDING %s :: %s' % (name, why))
++
++
++def info(name, text):
++    print('INFO %s: %s' % (name, text))
++
++
++def scenario(label, fn):
++    try:
++        fn()
++    except K.HarnessError as e:
++        check('harness: %s %s' % (label, e), False)
++    except Exception as e:  # a front-side exception (event_flow drift) is a failure of this scenario, the others still run
++        import traceback
++        check('harness: %s raised %r' % (label, e), False, traceback.format_exc().replace('\n', ' | ')[-500:])
++
++
++def ops(o):
++    return [(m.get('op'), m.get('questId')) for m in o['rules']]
++
++
++def kinds(o):
++    return [(m.get('op'), m.get('kind'), m.get('npc') or m.get('aetheryte')) for m in o['rules']]
++
++
++def ans(o, typ='quest-result'):
++    return [m for m in o['answers'] if m.get('type') == typ]
++
++
++def model_text():
++    """test_live_replay.py as text (it runs and exits at import); '' when absent"""
++    for d in (HERE, os.environ.get('REPLAY_FRONT_DIR') or HERE):
++        try:
++            with open(os.path.join(d, 'test_live_replay.py'), encoding='utf-8') as f:
++                return f.read()
++        except OSError:
++            pass
++    return ''
++
++
++def active(w, qid):
++    return next((e for e in w.last_state.get('active', []) if int(e.get('quest', -1)) == qid), None)
++
++
++print('== real-host replay over %s (%s); host project root %s; front modules from %s' % (TRANSPORT, DLL, K.project_root(), sys.path[1]))
++print('   engineering only: this tree\'s front + this tree\'s rules host vs the bytes logged live; never client behaviour')
++
++
++def started_host():
++    """yields the started host once (stopped afterwards); a failed start is a 'harness:' FAIL and the summary line still prints"""
++    try:
++        h = K.open_host(TRANSPORT, DLL, HOST_ENV, territory=130, extra=['--no-auto-engage']).__enter__()
++    except K.HarnessError as e:
++        check('harness: host start %s' % e, False)
++        return
++    try:
++        yield h
++    finally:
++        h.stop()
++
++
++for host in started_host():
++    w = K.RealWorld(host, F, ep, DATA, P.LIVE_PLAYER)
++
++    def r0():
++        lines = host.ascii_lines
++        ok, why = K.switch_tokens_ok(lines, P.LIVE_SWITCHES)
++        check('R0.1 [MEASURED-log rules.log:1] host QUEST switches: the four live values set, every other token "-"', ok, why)
++        check('R0.2 [MEASURED-log rules.log:2-4] OPENING lines serve 182, 183 and 181 as their own maps',
++              all(any(x.startswith('OPENING territory %d ' % t) and 'served as its own map' in x for x in lines) for t in (182, 183, 181)), lines[:8])
++        check('R0.3 [MEASURED-log rules.log:8] INTRO line lists %s' % P.LIVE_INTRO_QUESTS,
++              any(x.startswith('INTRO switch on') and P.LIVE_INTRO_QUESTS in x for x in lines), [x for x in lines if 'INTRO' in x])
++        e = w.hello()
++        info('R0.4 hello in an EMPTY state dir (plan s3 OPEN)', 'entered %s' % ({k: e.get(k) for k in ('territory', 'characterId', 'jobId', 'level')} if e else None))
++    scenario('R0', r0)
++
++    def r1():
++        e = w.select('rp-open')
++        t, x, y, z, rot = P.LIVE_OPENING_START
++        check('R1.1 [MEASURED-log rules.log:22-23] a new PGL career with openingTerritory 182 enters 182 at (40.21,4.00,-151.39) facing -1.659',
++              K.near(e, t, x, y, z, rot, tol=0.01), e)
++        check('R1.2 [INFERRED, plan s8 OPEN] the quest-state of the brand-new career: nothing active, nothing completed, nothing attuned',
++              not w.last_state.get('active') and not w.last_state.get('completed') and not w.last_state.get('attuned'), w.last_state)
++        o = w.send(182, 506, P.P506)
++        check('R1.3 [MEASURED-log log3:1890-1891] 506: no rules message; EventStart 0300001000000000030013000f000000 + EventFinish arg 182',
++              not o['rules'] and K.names(o) == ['EventStart', 'EventFinish'] and K.pre(o, 'EventStart') == '0300001000000000030013000f000000'
++              and K.pre(o, 'EventFinish') == '030013000f010000b600000000000000', (K.names(o), o['rules']))
++    scenario('R1', r1)
++
++    def r2():
++        w.select('rp-decl')
++        w.send(182, 766, P.TALK_66130_ISSUER)
++        od = w.send(182, 486, P.RET_66130_S0_DECLINE)
++        sent = list(ops(od)); guard = 0
++        while od['plays'] and guard < 5:       # old front behaviour: scenes 1 and 2 are still played (log3:2161, 2173)
++            od = w.send(182, 486, P.RET_66130_S1 if od['plays'][-1]['scene'] == 1 else P.RET_66130_S2); guard += 1; sent += ops(od)
++        w.sync()
++        check('R2.1 [MEASURED-log log3:2104-2175; real host] decline: no accept op is sent and after quest-sync 66130 is neither active nor completed',
++              ('accept', 66130) not in sent and active(w, 66130) is None and 66130 not in w.last_state.get('completed', []), (sent, w.last_state))
++    scenario('R2', r2)
++
++    def r3_r7():
++        w.select('rp-main')
++        w.send(182, 766, P.TALK_66130_ISSUER)
++        o0 = w.send(182, 486, P.RET_66130_S0_ACCEPT)
++        a0 = ans(o0)
++        check('R3.1 [MEASURED-log log3:2535; FIRST check where the bytes come from Runs] real accept(66130) -> UpdateQuest 000000005202ff0002..., QuestTracker, EventPlay scene 1',
++              ops(o0) == [('accept', 66130)] and a0 and a0[0].get('accepted') is True and K.pre(o0, 'UpdateQuest') == '000000005202ff000200000000000000'
++              and K.names(o0)[:3] == ['UpdateQuest', 'QuestTracker', 'EventPlay'], (K.names(o0), a0, K.pre(o0, 'UpdateQuest')))
++        o1 = w.send(182, 486, P.RET_66130_S1)
++        o2 = w.send(182, 486, P.RET_66130_S2)
++        check('R3.2 [MEASURED-log log3:2559, 2571] scene 1 -> EventPlay scene 2; scene 2 -> EventFinish 52020100010100..., no further rules op',
++              K.names(o1) == ['EventPlay'] and K.names(o2) == ['EventFinish'] and K.pre(o2, 'EventFinish') == '52020100010100000000000000000000'
++              and not o1['rules'] and not o2['rules'], (K.names(o1), K.names(o2)))
++        o = w.send(182, 766, P.TALK_66130_REPORT)
++        check('R3.3 [MEASURED-log log3:3047-3051] report Talk on 1003988: EventPlay scene 4 with flags 0xC02 (front table, OF_QUEST_SCENE_FLAGS=1)',
++              K.names(o) == ['EventStart', 'EventPlay'] and o['plays'] and o['plays'][0]['scene'] == 4 and o['plays'][0]['flags'] == 0xC02, (K.names(o), o['plays']))
++        w.send(182, 710, P.RET_66130_S4)
++        o5 = w.send(182, 486, P.RET_66130_S5)
++        a5 = ans(o5)
++        # log3:3238-3242 (read by this lane): SEND UpdateQuest, QuestCompleteFlag, UpdateInventorySlot (the gil reward), QuestTracker, EventFinish
++        live5 = ['UpdateQuest', 'QuestCompleteFlag', 'UpdateInventorySlot', 'QuestTracker', 'EventFinish']
++        check('R3.4 [MEASURED-log log3:3238-3242; real host] complete(66130): UpdateQuest zero, QuestCompleteFlag 5202010100000000, UpdateInventorySlot, QuestTracker, EventFinish',
++              ops(o5) == [('complete', 66130)] and a5 and a5[0].get('completeFlag') is True and K.names(o5) == live5
++              and K.pre(o5, 'UpdateQuest') == '00000000000000000000000000000000' and K.pre(o5, 'QuestCompleteFlag', n=8) == '5202010100000000', (K.names(o5), a5))
++        model_line = next((x for x in model_text().splitlines() if 'names(o5) ==' in x), '')
++        if model_line and 'UpdateInventorySlot' not in model_line:
++            info('R12 DRIFT 3.4', 'test_live_replay.py 3.4 (Python model, no quest reward) still expects %s; the live log and the real host send %s'
++                 % (model_line.strip(), K.names(o5)))
++        info('R3.4 reward of the real complete answer', (a5[0].get('reward') or {}).get('exp') if a5 else None)
++        lv = [m for m in o5['host'] if m.get('type') == 'level']
++        old, new, e0, e1 = P.LIVE_LEVEL_AFTER_66130
++        check('R3.5 [MEASURED-log rules.log:30 "Lv1->2 exp 0->33"] the host sends level: oldLevel 1, level 2, exp 33 and the quest-state says level 2, 66130 completed',
++              any(m.get('oldLevel') == old and m.get('level') == new and m.get('exp') == e1 for m in lv) and w.mirror.level == new
++              and 66130 in w.mirror.completed, (lv, w.mirror.level, sorted(w.mirror.completed)))
++        info('R3.6 level message shape (plan s8 OPEN)', lv[:1])
++
++        # ---- R4: 66105 accept in 182 -> opening exit to 130 at the reported point
++        w.pos(21.54, 7.00, -80.79, -0.228)
++        w.send(182, 766, P.TALK_66105_ISSUER)
++        w.send(182, 486, P.RET_66105_S0)
++        o = w.send(182, 710, P.RET_66105_S50)
++        a = ans(o)
++        t, x, y, z = P.LIVE_OPENING_EXIT
++        check('R4.1 [MEASURED-log log3:3743-3745] real accept(66105): seq 1, acceptJob 2 -> UpdateQuest 00000000390201000200..., QuestTracker, EventFinish',
++              ops(o) == [('accept', 66105)] and a and a[0].get('accepted') is True and K.names(o) == ['UpdateQuest', 'QuestTracker', 'EventFinish']
++              and K.pre(o, 'UpdateQuest') == '00000000390201000200000000000000' and (a[0].get('entry') or {}).get('acceptJob') == 2, (K.names(o), a))
++        check('R4.2 [MEASURED-log rules.log:32-33] the accept batch carries exactly one zone, to 130 at (21.54,7.00,-80.79), after the quest-result',
++              [m['territory'] for m in o['zones']] == [130] and K.near(o['zones'][0], t, x, y, z, tol=0.01)
++              and o['host'].index(o['zones'][0]) > o['host'].index(a[0]), o['zones'])
++
++        # ---- R5: aetheryte + guild in 130 (real-host counters)
++        o = w.send(130, 766, P.TALK_66105_AETH)
++        ar = ans(o, 'aetheryte-result')
++        check('R5.1 [MEASURED-log log3:5572-5579; real host] the aetheryte attunes first: aetheryte-result accepted, newlyAttuned, id 9; then scene 1',
++              [m.get('op') for m in o['rules']] == ['attune'] and ar and ar[0].get('accepted') is True and ar[0].get('newlyAttuned') is True
++              and ar[0].get('id') == 9 and [p['scene'] for p in o['plays']] == [1], (o['rules'], ar, K.names(o)))
++        w.send(130, 710, P.RET_66105_S1)
++        o = w.send(130, 710, P.RET_66105_S2)
++        check('R5.2 [MEASURED-log log3:5683-5688; real host] intro-todo aetheryte 9 -> UpdateQuest ...0001, vars [0,1,16]',
++              kinds(o) == [('intro-todo', 'aetheryte', 9)] and K.pre(o, 'UpdateQuest') == '00000000390201000200000000000001'
++              and w.mirror.active.get(66105, {}).get('vars', [])[:3] == [0, 1, 16], (K.names(o), ans(o), w.mirror.active.get(66105)))
++        w.send(130, 766, P.TALK_66105_GUILD)
++        o = w.send(130, 710, P.RET_66105_S3)
++        check('R5.3 [MEASURED-log log3:6482-6487; real host] intro-todo guild 1001286 -> UpdateQuest ...0101, vars [1,1,16]',
++              kinds(o) == [('intro-todo', 'guild', 1001286)] and K.pre(o, 'UpdateQuest') == '00000000390201000200000000000101'
++              and w.mirror.active.get(66105, {}).get('vars', [])[:3] == [1, 1, 16], (K.names(o), ans(o), w.mirror.active.get(66105)))
++
++        # ---- R6 (a): the asserted 2377064 leg 130 -> 131
++        z = w.zonejump(2377064)
++        t, x, y, zz, rot = P.LIVE_ZONEJUMP_2377064
++        check('R6.1 [MEASURED-log rules.log:46-47] zonejump 2377064 in 130: travel-result accepted, zone 131 at (100.439,4,-103.41) rot 0.7527',
++              any(m.get('accepted') is True for m in z['travel']) and len(z['zones']) == 1 and K.near(z['zones'][0], t, x, y, zz, rot, tol=0.01), (z['travel'], z['zones']))
++        info('R6 path exit 2377064 variant a', K.describe(z))
++
++        # ---- R7: merchant in 131
++        w.send(131, 766, P.TALK_66105_MERCH)
++        o = w.send(131, 486, P.RET_66105_S4_OK)
++        o2 = w.send(131, 710, P.RET_66105_S5)
++        w.sync()
++        e = active(w, 66105)
++        check('R7.1 [MEASURED-log log3:10154-10199; real host] NpcTrade [1] -> scene 5; its return -> intro-todo merchant 1003908, UpdateQuest 000000003902ff0002..., host seq 255',
++              [p['scene'] for p in o['plays']] == [5] and not o['rules'] and kinds(o2) == [('intro-todo', 'merchant', 1003908)]
++              and K.pre(o2, 'UpdateQuest') == '000000003902ff000200000000000000' and e is not None and int(e.get('seq', -1)) == 255, (K.names(o2), ans(o2), e))
++
++        # ---- R8: 131 <-> 141 lines (characterization only)
++        z = w.zonejump(2376287)
++        info('R8 path exit 2376287 (131->141) variant a', K.describe(z))
++        if w.cur == 141:
++            w.ready(); w.settle()
++            z = w.zonejump(2372279, ticks=60)
++            info('R8 path exit 2372279 (141->131) variant a', K.describe(z))
++        pending('R8.2 aethernet return to 130 (-144.305,-3.155,-163.06) (rules.log:58-59)',
++                'the aethernet from/to shard ids of the live menu return are not hard-coded (event_flow step.travel shape is known: op aethernet, from, to)')
++        pending('R9 66105 report at 1001353 in 130 (log3:12875, Lv3 log3:12923, rules.log:62)', 'client payloads not hard-coded yet')
++    scenario('R3-R8', r3_r7)
++
++    def to_city(name, guild=False, to131=False):
++        w.select(name)
++        for op, hx in ((766, P.TALK_66130_ISSUER), (486, P.RET_66130_S0_ACCEPT), (486, P.RET_66130_S1), (486, P.RET_66130_S2),
++                       (766, P.TALK_66130_REPORT), (710, P.RET_66130_S4), (486, P.RET_66130_S5)):
++            w.send(182, op, hx)
++        w.pos(21.54, 7.00, -80.79, -0.228)
++        for op, hx in ((766, P.TALK_66105_ISSUER), (486, P.RET_66105_S0), (710, P.RET_66105_S50)):
++            w.send(182, op, hx)
++        if w.cur != 130:
++            raise K.HarnessError('%s did not reach 130 (at %s)' % (name, w.cur))
++        if guild:
++            for op, hx in ((766, P.TALK_66105_AETH), (710, P.RET_66105_S1), (710, P.RET_66105_S2), (766, P.TALK_66105_GUILD), (710, P.RET_66105_S3)):
++                w.send(130, op, hx)
++        if to131:
++            w.zonejump(2377064)
++            if w.cur != 131:
++                raise K.HarnessError('%s did not reach 131 (at %s)' % (name, w.cur))
++
++    def r6_char():
++        to_city('rp-z130a')
++        z = w.zonejump(2377075)
++        info('R6 path exit 2377075 (130->140) variant a (zonejump only)', K.describe(z))
++        if w.cur == 140:
++            w.ready(); w.settle()
++            z = w.zonejump(2369965, ticks=60)
++            info('R6 path exit 2369965 (140->130) variant a', K.describe(z))
++        to_city('rp-z130b')
++        w.pos(-180.2446, 14.0, -13.436, 0.0)            # ZONEJUMP_527 point (log3:7771), INFERRED variant b: pos first, then the 527
++        z0 = dict(host=[], zones=[]); w._route(host.tick(120), z0)
++        z0['travel'] = [m for m in z0['host'] if m.get('type') == 'travel-result']; z0['logs'] = [m.get('text') for m in z0['host'] if m.get('type') == 'log']
++        info('R6 exit 2377075 variant b: after pos at the 527 point + 120 ticks', K.describe(z0))
++        z = w.zonejump(2377075)
++        info('R6 exit 2377075 variant b: the 527 that follows', K.describe(z))
++    scenario('R6-char', r6_char)
++
++    def r10():
++        w.select('rp-trap')
++        for ex in (2377075, 2377064):
++            z = w.zonejump(ex)
++            tr = z['travel']
++            check('R10 [INFERRED synthetic; TravelHost.cs:96-100] zonejump %d inside 182 is refused: travel-result accepted false, reason opening-territory, code 4, no zone' % ex,
++                  tr and tr[0].get('accepted') is False and tr[0].get('reason') == 'opening-territory' and tr[0].get('code') == 4 and not z['zones'] and w.cur == 182, (tr, z['zones']))
++    scenario('R10', r10)
++
++    def r11():
++        for lab, op, hx in (('count 0 (710)', 710, P.RET_66105_S4_EMPTY), ('[0,0,0] (486)', 486, P.RET_66105_S4_ZERO)):
++            to_city('rp-trade-%d' % op, guild=True, to131=True)
++            w.send(131, 766, P.TALK_66105_MERCH)
++            o = w.send(131, op, hx)
++            w.sync(); e = active(w, 66105)
++            check('R11.1 [INFERRED synthetic %s; real host] NpcTrade without the item: no merchant op, no UpdateQuest, host keeps 66105 at seq 1' % lab,
++                  not [m for m in o['rules'] if m.get('kind') == 'merchant'] and 'UpdateQuest' not in K.names(o) and e is not None and int(e.get('seq', -1)) == 1,
++                  (K.names(o), o['rules'], e))
++            w.send(131, 766, P.TALK_66105_MERCH)
++            w.send(131, 486, P.RET_66105_S4_OK)
++            o2 = w.send(131, 710, P.RET_66105_S5)
++            w.sync(); e = active(w, 66105)
++            check('R11.2 [INFERRED; real host] after the empty return the merchant credits on [1] exactly as R7 (host seq 255)',
++                  kinds(o2) == [('intro-todo', 'merchant', 1003908)] and e is not None and int(e.get('seq', -1)) == 255, (K.names(o2), e))
++    scenario('R11', r11)
++
++    info('R12', 'drift is checked against the LOGGED prefixes above (R3-R7, R11), not by re-running the Python model; '
++                'a FAIL there with the model passing in test_live_replay.py means the model has drifted from Runs')
++    host_lines = host.ascii_lines
++    errs = [x for x in host_lines if x.startswith('HANDLE ERROR')]
++    check('R13 [harness] the host printed no HANDLE ERROR during the replay', not errs, errs[:3])
++
++print('REAL HOST REPLAY %d/%d%s' % (sum(R), len(R), ('  PENDING %d: %s' % (len(PENDING), ', '.join(PENDING))) if PENDING else ''))
++sys.exit(0 if all(R) else 1)
+diff --git a/work/original-client-run/test_real_host_kit.py b/work/original-client-run/test_real_host_kit.py
+new file mode 100644
+index 0000000..dcb4c19
+--- /dev/null
++++ b/work/original-client-run/test_real_host_kit.py
+@@ -0,0 +1,151 @@
++"""E27 replay-real-host lane: unit checks of real_host_kit.py and live_replay_data.py. No host, no socket, no listener, no game (pure Python;
++RealWorld is driven by a scripted fake host). Run: python -B test_real_host_kit.py (exit 0 when every check passes)."""
++import os
++import re
++import sys
++import tempfile
++import time
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++sys.path.insert(0, os.environ.get('REPLAY_FRONT_DIR') or HERE)
++sys.path.insert(0, HERE)
++for _k in [k for k in os.environ if k.startswith('OF_')]:
++    os.environ.pop(_k)
++os.environ.update(OF_QUEST_INTRO='1', OF_OPENING='1', OF_SCENES_NEW='1', OF_QUEST_CUTSCENE_FLAGS='0', OF_QUEST_SCENE_FLAGS='1', OF_OPENING_ENTER='arg')
++
++import real_host_kit as K          # noqa: E402
++import live_replay_data as P       # noqa: E402
++
++R = []
++
++
++def check(name, ok, info=''):
++    R.append(bool(ok))
++    print(('PASS ' if ok else 'FAIL ') + name + ((' :: ' + str(info)) if info and not ok else ''))
++
++
++LIVE = ('QUEST switches: OF_QUEST_INTRO=1 OF_OPENING=1 OF_SCENES_NEW=1 OF_QUEST_ALLOW_HANDOVER=- OF_QUEST_CUTSCENE_FLAGS=0 '
++        'OF_QUEST_TEST_AID=- OF_QUEST_LOCK_INTERIM=- OF_QUEST_EXP_V0=- OF_NO_QUESTS=- OF_EVENTS=-')        # plan s7 = rules.log:1
++ok, why = K.switch_tokens_ok(['noise', LIVE], P.LIVE_SWITCHES)
++check('K1 the live rules.log:1 switch line passes the switch check', ok, why)
++ok2, _ = K.switch_tokens_ok([LIVE + ' OF_NEW_NAME=-'], P.LIVE_SWITCHES)
++ok3, why3 = K.switch_tokens_ok([LIVE.replace('OF_QUEST_TEST_AID=-', 'OF_QUEST_TEST_AID=1')], P.LIVE_SWITCHES)
++ok4, _ = K.switch_tokens_ok([LIVE.replace('OF_OPENING=1', 'OF_OPENING=-')], P.LIVE_SWITCHES)
++check('K2 a later new switch name set to "-" passes; a leaked shell switch (TEST_AID=1) and a missing live value fail',
++      ok2 and not ok3 and why3['bad'] == {'OF_QUEST_TEST_AID': '1'} and not ok4 and not K.switch_tokens_ok(['x'], P.LIVE_SWITCHES)[0])
++
++root = tempfile.mkdtemp(prefix='kit-root-')
++check('K3 a save inside <root>/state is refused; the system temp dir and a sibling named state2 are allowed',
++      not K.state_dir_ok(os.path.join(root, 'state', 'x'), root) and not K.state_dir_ok(os.path.join(root, 'state'), root)
++      and K.state_dir_ok(tempfile.gettempdir(), root) and K.state_dir_ok(os.path.join(root, 'state2'), root))
++seq = iter([54996, 17480, 17431, 54992, 40001])
++check('K4 the port picker skips every reserved port (54992-54996, 17431, 17480) and returns the first free one',
++      K.pick_port(bind=lambda: next(seq)) == 40001 and {54992, 54993, 54994, 54995, 54996, 17431, 17480} <= K.RESERVED)
++try:
++    K.pick_port(bind=lambda: 54996, tries=3); raised = False
++except K.HarnessError:
++    raised = True
++check('K5 only reserved ports -> HarnessError (never the default 54996)', raised)
++env = K.child_env(dict(OF_OPENING='1'), base=dict(PATH='p', OF_QUEST_TEST_AID='1', OF_EVENTS='0', KEEP='k'), root=root)
++check('K6 the child environment drops every inherited OF_* key and adds only the host switches + DOTNET_CLI_HOME',
++      sorted(k for k in env if k.startswith('OF_')) == ['OF_OPENING'] and env['KEEP'] == 'k'
++      and env['DOTNET_CLI_HOME'] == os.path.join(root, 'work', 'engine_route', 'dotnet-home'))
++
++os.makedirs(os.path.join(root, 'src', 'Reimagined.Runs'))
++src = os.path.join(root, 'src', 'Reimagined.Runs', 'A.cs')
++dll = os.path.join(root, 'x.dll')
++open(dll, 'w').close(); time.sleep(0.05); open(src, 'w').close()
++os.utime(dll, (time.time() - 100, time.time() - 100))
++t0 = K.find_host(env={}, root=root)
++t1 = K.find_host(env=dict(FFXIV_REPLAYHOST_DLL=os.path.join(root, 'none.dll')), root=root)
++t2 = K.find_host(env=dict(FFXIV_REPLAYHOST_DLL=dll), root=root)
++t3 = K.find_host(env=dict(FFXIV_REPLAYHOST_DLL=dll, REPLAY_ALLOW_STALE='1'), root=root)
++t4 = K.find_host(env=dict(FFXIV_ORIGINALFRONT_DLL=dll, REPLAY_ALLOW_STALE='1'), root=root)
++t5 = K.find_host(env=dict(REPLAY_TRANSPORT='socket', FFXIV_ORIGINALFRONT_DLL=dll, REPLAY_ALLOW_STALE='1', REPLAY_SOCKET_UNTESTED='1'), root=root)
++t6 = K.find_host(env=dict(REPLAY_TRANSPORT='socket', FFXIV_ORIGINALFRONT_DLL=dll, REPLAY_ALLOW_STALE='1'), root=root)
++check('K7 inert by default: no variable -> no host; a missing DLL, a stale DLL -> no host; ALLOW_STALE -> stdio; the host process DLL alone '
++      'does NOT start the socket transport (REPLAY_TRANSPORT=socket needed); socket without REPLAY_SOCKET_UNTESTED=1 is fenced',
++      t0[0] is None and t1[0] is None and t2[0] is None and 'older' in t2[2] and t3[:2] == ('stdio', dll) and t4[0] is None and t5[:2] == ('socket', dll)
++      and t6[0] is None and 'fenced' in t6[2],
++      (t0, t1, t2, t3, t4, t5, t6))
++
++# live_replay_data.py == the constants of test_live_replay.py (read as text: that file runs and exits at import)
++with open(os.path.join(HERE if os.path.isfile(os.path.join(HERE, 'test_live_replay.py')) else (os.environ.get('REPLAY_FRONT_DIR') or HERE),
++                       'test_live_replay.py'), encoding='utf-8') as f:
++    text = f.read()
++theirs = dict(re.findall(r"^([A-Z0-9_]+) = '([0-9a-f]+)'", text, re.M))
++diff = {n: (getattr(P, n), theirs.get(n)) for n in P.NAMES if theirs.get(n) != getattr(P, n)}
++check('K8 every payload copied into live_replay_data.py equals the one in test_live_replay.py (%d names)' % len(P.NAMES), not diff, diff)
++
++
++# ---- RealWorld over a scripted fake host (real event_flow, no rules host)
++import event_flow as F             # noqa: E402
++import event_packets as ep         # noqa: E402
++
++
++class Fake:
++    def __init__(self, script):
++        self.script, self.sent = script, []
++
++    def request(self, m, expect=None, timeout=0):
++        self.sent.append(m)
++        return [dict(x, ctx=m.get('ctx')) if x.get('ctx') == '$' else x for x in self.script(m)]
++
++    def tick(self, n):
++        self.sent.append(dict(type='replay-tick', n=n)); return []
++
++
++QS = dict(type='quest-state', active=[], completed=[], attuned=[], level=1, job='PGL', jobId=2)
++
++
++def script(m):
++    t = m['type']
++    if t == 'quest-sync':
++        return [QS]
++    if t == 'select':
++        return [dict(type='entered', territory=182, x=40.211, y=4.0, z=-151.389, rot=-1.6591)]
++    if t == 'quest-op' and m['op'] == 'accept':
++        e = dict(slot=0, quest=66130, seq=255, flags=0, acceptJob=2, vars=[0] * 6)
++        return [dict(type='quest-update', entry=e), dict(type='quest-result', ctx=-1, op='accept', questId=66130, accepted=False, reason='decoy'),
++                dict(type='quest-result', ctx='$', op='accept', questId=66130, accepted=True, slot=0, entry=e),
++                dict(type='zone', territory=130, x=1.0, y=2.0, z=3.0, rot=0.0)]
++    return []
++
++
++DATA = os.path.join(K.project_root(), 'data', 'original-client')
++host = Fake(script)
++w = K.RealWorld(host, F, ep, DATA, P.LIVE_PLAYER)
++w.select('kit')
++check('K9 select: the mirror is fed by quest-state only (apply_sync), current territory from entered',
++      w.cur == 182 and w.mirror.job_id == 2 and [m['type'] for m in host.sent] == ['select', 'quest-sync'])
++w.send(182, 766, P.TALK_66130_ISSUER)
++w.flow(130)
++o = w.send(182, 486, P.RET_66130_S0_ACCEPT)
++qr = [m for m in o['answers'] if m.get('type') == 'quest-result']
++check('K10 the answer is the result with the SAME ctx (a decoy with another ctx is skipped); the zone in the batch moves to 130, drops the old 130 flow '
++      'and is followed by a quest-sync; UpdateQuest comes from the answer',
++      len(qr) == 1 and qr[0]['accepted'] is True and w.cur == 130 and 130 not in w.flows and [z['territory'] for z in o['zones']] == [130]
++      and host.sent[-2]['type'] == 'quest-sync' and host.sent[-1]['type'] == 'replay-tick' and K.pre(o, 'UpdateQuest') == '000000005202ff000200000000000000',
++      (o['answers'], w.cur, [m['type'] for m in host.sent]))
++w2 = K.RealWorld(Fake(lambda m: [QS] if m['type'] == 'quest-sync' else ([dict(type='entered', territory=182, x=0, y=0, z=0, rot=0)] if m['type'] == 'select' else [])),
++                 F, ep, DATA, P.LIVE_PLAYER)
++w2.select('kit2')
++w2.send(182, 766, P.TALK_66130_ISSUER)
++try:
++    w2.send(182, 486, P.RET_66130_S0_ACCEPT); raised = False
++except K.HarnessError:
++    raised = True
++check('K11 no answer with the request ctx -> HarnessError (a harness failure, never a silent pass)', raised)
++w3 = K.RealWorld(Fake(lambda m: [dict(type='replay-error', error='X: y')] if m['type'] == 'select' else []), F, ep, DATA, P.LIVE_PLAYER)
++try:
++    w3.select('kit3'); raised = False
++except K.HarnessError:
++    raised = True
++check('K12 a host Handle exception (replay-error) or a missing entered is a HarnessError', raised)
++check('K13 describe() names the path of a zone-line leg', K.describe(dict(zones=[dict(territory=131)], travel=[dict(accepted=True, reason=None, code=1)], logs=[]))
++      .startswith('zone->[131] via travel-result') and 'refused' in K.describe(dict(zones=[], travel=[dict(accepted=False, reason='opening-territory', code=4)])))
++
++import shutil  # noqa: E402
++shutil.rmtree(root, ignore_errors=True)
++print('REAL HOST KIT CHECKS %d/%d' % (sum(R), len(R)))
++sys.exit(0 if all(R) else 1)

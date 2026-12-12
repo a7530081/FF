@@ -84,7 +84,8 @@ class Positive(Base):
     def test_single_conflict_is_65963(self):
         rows = fresh(LANES)
         conflicts = [r['questId'] for r in rows if any(v != r['laneStatus'] for v in r['otherLanes'].values())]
-        self.assertEqual(conflicts, [65963])
+        # before the merge step 65963 is the single conflict; after msq2x-24-25 drops it from open[] (merge step) there is none
+        self.assertIn(conflicts, ([65963], []))
 
 
 class Negative(Base):
@@ -123,6 +124,12 @@ class Negative(Base):
     def test_decision_text(self):
         self.assertErr(self.mutate(lambda s: self.row(s, 66996).update(decisionVsCodex='接')), 'decisionVsCodex')
 
+    def test_superseded_listing_may_disappear_but_others_may_not(self):
+        if not LANES:
+            self.skipTest('needs E27AP_LANES')
+        self.assertEqual(self.mutate(lambda s: self.row(s, 65963).update(otherLanes={})), [])
+        self.assertErr(self.mutate(lambda s: self.row(s, 65963).update(otherLanes={'msq2x-21-23': 'open'})), 'quest 65963 otherLanes')
+
     def test_two_versions(self):
         self.assertErr(self.mutate(lambda s: self.row(s, 65963).update(otherLanes={'msq2x-24-25': 'registered'})), 'two versions')
 
@@ -135,6 +142,27 @@ class Negative(Base):
     @unittest.skipUnless(LANES, 'needs E27AP_LANES')
     def test_lane_status(self):
         self.assertErr(self.mutate(lambda s: self.row(s, 66979).update(laneStatus='registered')), 'quest 66979 laneStatus')
+
+
+class Schema(unittest.TestCase):
+    def test_tracked_copy_used_without_state_and_hash_pinned(self):
+        d = Path(tempfile.mkdtemp())
+        try:
+            src = A.quest_schema(REPO)
+            tracked = d / A.QUEST_SCHEMA_TRACKED
+            tracked.parent.mkdir(parents=True)
+            shutil.copyfile(src, tracked)
+            self.assertEqual(A.quest_schema(d), tracked, 'clean clone (no state/) falls back to the tracked identical copy')
+            tracked.write_bytes(tracked.read_bytes().replace(b'\r\n', b'\n').replace(b'\n', b'\r\n'))
+            self.assertEqual(A.quest_schema(d), tracked, 'a CRLF checkout (core.autocrlf=true) has the same normalised hash')
+            tracked.write_bytes(tracked.read_bytes() + b'#')
+            with self.assertRaises(ValueError):
+                A.quest_schema(d)
+            tracked.unlink()
+            with self.assertRaises(FileNotFoundError):
+                A.quest_schema(d)
+        finally:
+            shutil.rmtree(d)
 
 
 class Inert(unittest.TestCase):

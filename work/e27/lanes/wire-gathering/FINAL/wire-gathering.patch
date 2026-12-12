@@ -1,0 +1,794 @@
+diff --git a/src/Reimagined.OriginalFront/E27/GatheringWireChecks.cs b/src/Reimagined.OriginalFront/E27/GatheringWireChecks.cs
+new file mode 100644
+index 0000000..548f557
+--- /dev/null
++++ b/src/Reimagined.OriginalFront/E27/GatheringWireChecks.cs
+@@ -0,0 +1,129 @@
++using System.Text.Json;
++using System.Text.Json.Nodes;
++using Reimagined.Runs;
++
++namespace Reimagined.OriginalFront.E27;
++
++/// <summary>
++/// E27 wire-gathering offline replay of the rules side (engineering check only, never run in the client). Feeds GatheringWireHost the
++/// exact gather-op messages e27_gathering_wire.py builds from a client Talk 766 / EventReturn 710 and checks the replies and the saved
++/// inventory. Own RunService on a scratch save under <paramref name="dir"/>; switches are passed as an env function, never read from
++/// the launching shell. RemainingSource / YieldSource below are TEST FIXTURES (no TC source: rates, yields and uses are OPEN).
++/// Hook: Program.cs self-test, after TrialMoveChecks (work/e27/lanes/wire-gathering/HOOKS.md H4).
++/// </summary>
++public static class GatheringWireChecks
++{
++    public static void Run(string projectRoot, string dir, Action<bool, string> check)
++    {
++        var own = Path.Combine(dir, "e27-gather");      // a fresh save every run (a left-over one would already hold the character)
++        try { if (Directory.Exists(own)) Directory.Delete(own, true); RunChecks(projectRoot, own, check); }
++        catch (Exception ex) { check(false, "E27-gather self-test threw " + ex.GetType().Name + ": " + ex.Message); }
++    }
++
++    private static void RunChecks(string root, string dir, Action<bool, string> check)
++    {
++        Directory.CreateDirectory(dir);
++        var on = (Func<string, string?>)(k => k == GatheringGate.EnvName ? "1" : null);
++        var off = (Func<string, string?>)(_ => null);
++        var items = ItemCatalog.Load(Path.Combine(root, GatheringWireHost.ItemsPath));
++        var runs = new RunService(JobData.LoadManifest(Path.Combine(root, "data/jobs")), Path.Combine(dir, "careers.json"));
++        runs.AttachItems(items, StarterData.Load(root));
++        var n = 0;
++        Operation Op(string what) => new($"e27g-{what}-{++n}", "e27g-owner", "e27g-char");
++        runs.CreateCharacter(Op("create"), "THM", "Gather Check");
++        var log = new List<string>();
++        var job = "THM";
++        var territory = 148;
++        int Bag(int item) => runs.GetInventorySnapshot(Op("snap")).Slots.Where(s => s.ItemId == item).Sum(s => s.Quantity);
++        static JsonObject J(object o) => JsonSerializer.SerializeToNode(o)!.AsObject();
++        // the front's messages (e27_gathering_wire.GatherFront): open from 766 {target, handler}, select from 710 params via OF_GATHER_SELECT_MAP
++        const long Target = 0x1_0000_7A3BL;          // TEST FIXTURE instance (a 766 target u64 shape: type byte 1, low dword id)
++        const long Handler = (0xEEL << 16) | 30013;  // TEST FIXTURE handler type 0xEE (the real gathering handler type is OPEN)
++        JsonObject Open(long ctx, int point, long target = Target) => new()
++        { ["type"] = "gather-op", ["op"] = "open", ["ctx"] = ctx, ["target"] = target, ["handler"] = (0xEEL << 16) | (uint)point, ["point"] = point, ["objectType"] = 1 };
++        JsonObject Sel(long ctx, int slot, int row, long target = Target) => new()
++        { ["type"] = "gather-op", ["op"] = "select", ["ctx"] = ctx, ["instance"] = target, ["slot"] = slot, ["gatherRow"] = row };
++        JsonObject Close(long ctx, long target = Target) => new() { ["type"] = "gather-op", ["op"] = "close", ["ctx"] = ctx, ["instance"] = target, ["reason"] = "check" };
++        string R(JsonObject r) => (string?)r["reason"] ?? "ok";
++
++        // ---- off: no host, every message is a refusal with the gate's reason; nothing changes
++        var none = GatheringWireHost.TryAttach(runs, Op, log.Add, () => territory, () => job, root, off);
++        var r0 = J(GatheringWireHost.Handle(none, Open(1, 30013)));
++        check(none is null && (bool?)r0["accepted"] == false && R(r0) == GatheringGate.Disabled && (string?)r0["type"] == GatheringWireHost.ResultType && (long?)r0["ctx"] == 1,
++            "E27-gather off (OF_GATHER unset): no host, open refused gathering-disabled: " + r0.ToJsonString());
++
++        var host = GatheringWireHost.TryAttach(runs, Op, log.Add, () => territory, () => job, root, on)!;
++        check(host is not null && host.PointCount == 3, "E27-gather on: host attached with the 3 sys-gathering points");
++        var h = host!;
++        check(R(J(h.Handle(Open(2, 30013)))) == "job-not-gatherer", "E27-gather THM cannot open a 採伐 node (job-not-gatherer)");
++        job = "MIN";
++        check(R(J(h.Handle(Open(3, 30013)))) == "wrong-node-context", "E27-gather MIN on a 採伐 (type 2) node: wrong-node-context (INFERRED job/type map)");
++        job = "BTN";
++        territory = 134;
++        check(R(J(h.Handle(Open(4, 30013)))) == "wrong-node-context", "E27-gather BTN in territory 134 on a 148 node: wrong-node-context");
++        territory = 148;
++        check(R(J(h.Handle(Open(5, 30012)))) == "special-node-unverified", "E27-gather 30012 (bonus row 5) stays closed");
++        check(R(J(h.Handle(Open(6, 1)))) == "unknown-point", "E27-gather unknown GatheringPoint row refused");
++        check(R(J(h.Handle(Open(7, 30013, 0)))) == "no-instance", "E27-gather open without a 766 target refused");
++        var r8 = J(h.Handle(Open(8, 30013)));
++        check(R(r8) == "remaining-unverified", "E27-gather live default: uses per node OPEN, the open is refused: " + r8.ToJsonString());
++        var r9 = J(h.Handle(Sel(9, 0, 137)));
++        check(R(r9) == "no-visit" && Bag(5509) == 0, "E27-gather select without an open visit refused, bag unchanged");
++
++        h.RemainingSource = _ => 2;                   // TEST FIXTURE
++        var r10 = J(h.Handle(Open(10, 30013)));
++        var mem = r10["members"]!.AsArray().Select(x => x!.AsObject()).ToList();
++        check((bool?)r10["accepted"] == true && (long?)r10["instance"] == Target && (long?)r10["handler"] == Handler && (int?)r10["remaining"] == 2 &&
++              mem.Any(x => (int?)x["slot"] == 0 && (int?)x["gatherRow"] == 137 && (int?)x["item"] == 5509 && (string?)x["name"] == "乳膠") &&
++              mem.Any(x => (int?)x["slot"] == 1 && (int?)x["gatherRow"] == 133 && (int?)x["item"] == 5380 && (string?)x["name"] == "楓木原木"),
++            "E27-gather fixture uses: 30013 opens with the TC members 137 乳膠 / 133 楓木原木: " + r10.ToJsonString());
++        check(R(J(h.Handle(Open(11, 30013)))) == "visit-active", "E27-gather a second open while one is open is refused");
++        var r12 = J(h.Handle(Sel(12, 0, 137)));
++        check(R(r12) == "yield-unverified" && (int?)r12["attempt"] == 0 && Bag(5509) == 0, "E27-gather live default: yield OPEN, select refused, no attempt consumed");
++
++        h.YieldSource = (_, _, _) => new GatherYield(1, 1);   // TEST FIXTURE
++        check(R(J(h.Handle(Sel(13, 0, 5509)))) == "unavailable-member" && R(J(h.Handle(Sel(14, 0, 137, Target + 1)))) == "inactive-or-wrong-instance",
++            "E27-gather select needs the GatheringItem row (not the Item id) and the same 766 instance");
++        var r15 = J(h.Handle(Sel(15, 0, 137)));
++        var loot = r15["loot"]?.AsObject();
++        check((bool?)r15["accepted"] == true && (int?)r15["item"] == 5509 && (int?)r15["qty"] == 1 && (int?)r15["remaining"] == 1 && Bag(5509) == 1 &&
++              h.Journal.DiscoveredGatherRows.SetEquals([137]) && loot is not null && (string?)loot["type"] == "inv-loot" && (string?)loot["source"] == "gather" &&
++              loot["changed"]!.AsArray().Any(c => (int?)c!["item"] == 5509 && (int?)c["qty"] == 1) && loot["drops"]!.AsArray().Count == 1,
++            "E27-gather select delivers 乳膠 x1 into the saved bag, journal row 137, inv-loot for the front: " + r15.ToJsonString());
++        check(R(J(h.Handle(new JsonObject { ["type"] = "gather-op", ["op"] = "retry", ["ctx"] = 16, ["instance"] = Target, ["attempt"] = 1 }))) == "stale-result" && Bag(5509) == 1,
++            "E27-gather a replayed (retry) success is refused, no second item");
++        h.YieldSource = (_, _, _) => new GatherYield(1, 5);   // TEST FIXTURE: more uses than the visit has
++        check(R(J(h.Handle(Sel(17, 1, 133)))) == "invalid-result" && Bag(5380) == 0, "E27-gather a yield with more uses than left is refused before any delivery");
++        h.YieldSource = (_, _, _) => new GatherYield(0, 0);   // TEST FIXTURE: a miss that ends the node
++        var r18 = J(h.Handle(Sel(18, 1, 133)));
++        check((bool?)r18["accepted"] == true && (int?)r18["qty"] == 0 && (string?)r18["phase"] == "depleted" && r18["loot"] is null && Bag(5380) == 0 &&
++              !h.Journal.DiscoveredGatherRows.Contains(133), "E27-gather zero yield: no item, no journal row, node depleted: " + r18.ToJsonString());
++        var r19 = J(h.Handle(Close(19)));
++        check((bool?)r19["accepted"] == true && (string?)r19["phase"] == "closed", "E27-gather close after depletion");
++        check(R(J(h.Handle(Open(20, 30013)))) == "depleted", "E27-gather the depleted instance stays closed (respawn OPEN)");
++        h.YieldSource = (_, _, _) => new GatherYield(2, 1);
++        var r21 = J(h.Handle(Open(21, 30013, Target + 2)));
++        var r22 = J(h.Handle(Sel(22, 1, 133, Target + 2)));
++        var r23 = J(h.Handle(Close(23, Target + 2)));
++        check((bool?)r21["accepted"] == true && (bool?)r22["accepted"] == true && Bag(5380) == 2 && (bool?)r23["accepted"] == true &&
++              R(J(h.Handle(Sel(24, 1, 133, Target + 2)))) == "no-visit", "E27-gather another instance: 楓木原木 x2 delivered, closed, later select refused");
++        check(R(J(h.Handle(new JsonObject { ["type"] = "gather-op", ["op"] = "dance", ["ctx"] = 25 }))) == "unknown-op", "E27-gather unknown op refused");
++
++        // the front's wire text (python json.dumps of GatherFront messages), parsed as Program.cs parses every line
++        h.YieldSource = (_, _, _) => new GatherYield(1, 0);
++        var t1 = J(h.Handle(JsonNode.Parse("{\"type\": \"gather-op\", \"op\": \"open\", \"ctx\": 26, \"target\": 4294998589, \"handler\": 15627581, \"point\": 30013, \"objectType\": 1}")!.AsObject()));
++        var t2 = J(h.Handle(JsonNode.Parse("{\"type\": \"gather-op\", \"op\": \"select\", \"ctx\": 27, \"instance\": 4294998589, \"slot\": 0, \"gatherRow\": 137}")!.AsObject()));
++        var t3 = J(h.Handle(JsonNode.Parse("{\"type\": \"gather-op\", \"op\": \"close\", \"ctx\": 28, \"instance\": 4294998589, \"reason\": \"one attempt per window (v1)\"}")!.AsObject()));
++        check((bool?)t1["accepted"] == true && (long?)t1["ctx"] == 26 && (bool?)t2["accepted"] == true && (string?)t2["phase"] == "depleted" && Bag(5509) == 2 &&
++              (bool?)t3["accepted"] == true, "E27-gather the front's JSON text (u64 target, ints) is read: open/select/close on 0x10000_7A3D: " + t2.ToJsonString());
++
++        // persistence of the delivered items (journal persistence is OPEN): a second RunService on the same save sees them
++        runs.Dispose();
++        using var again = new RunService(JobData.LoadManifest(Path.Combine(root, "data/jobs")), Path.Combine(dir, "careers.json"));
++        again.AttachItems(items, StarterData.Load(root));
++        var snap = again.GetInventorySnapshot(new Operation("e27g-reload", "e27g-owner", "e27g-char"));
++        check(snap.Slots.Where(s => s.ItemId == 5509).Sum(s => s.Quantity) == 2 && snap.Slots.Where(s => s.ItemId == 5380).Sum(s => s.Quantity) == 2,
++            "E27-gather delivered items survive a reload of the save");
++        check(log.Any(l => l.StartsWith("gather: attempt 1 item 5509 x1", StringComparison.Ordinal)), "E27-gather host log line for the delivery");
++    }
++}
+diff --git a/src/Reimagined.OriginalFront/E27/GatheringWireHost.cs b/src/Reimagined.OriginalFront/E27/GatheringWireHost.cs
+new file mode 100644
+index 0000000..4f91d58
+--- /dev/null
++++ b/src/Reimagined.OriginalFront/E27/GatheringWireHost.cs
+@@ -0,0 +1,228 @@
++using System.Text.Json;
++using System.Text.Json.Nodes;
++using Reimagined.Runs;
++
++namespace Reimagined.OriginalFront.E27;
++
++/// <summary>An authoritative gathering outcome for one attempt (quantity delivered, uses left on the node after it).</summary>
++public sealed record GatherYield(int Quantity, int Remaining);
++
++/// <summary>
++/// E27 wire-gathering (採集), rules-side entry point. NEW file (work/e27/lanes/wire-gathering); needs the sys-gathering patch
++/// (work/e27/lanes/sys-gathering: GatheringRules, GatheringGate, data/original-client/systems/gathering/points.json) applied first.
++/// ENGINEERING CHECK ONLY: nothing here was accepted by a running client.
++///
++/// Switch: OF_GATHER=1 (GatheringGate.EnvName, default off). TryAttach returns null when it is off; Handle(null, m) answers every
++/// message with reason "gathering-disabled" and changes nothing.
++///
++/// Message contract (front work/original-client-run/e27_gathering_wire.py):
++///   front -> rules {"type":"gather-op","op":"open","ctx","target":u64,"handler":u32,"point":GatheringPoint row,"objectType"}
++///   front -> rules {"type":"gather-op","op":"select","ctx","instance":u64,"slot":GatheringPointBase slot,"gatherRow":GatheringItem row}
++///   front -> rules {"type":"gather-op","op":"retry","ctx","instance","attempt"}    re-delivers a resolved attempt the bag refused
++///   front -> rules {"type":"gather-op","op":"close","ctx","instance","reason"}
++///   rules -> front {"type":"gather-result","ctx","op","accepted","reason","point","instance","handler","attempt","remaining","phase",
++///                   "members":[{slot,gatherRow,item,name}] (open), "item","qty", "loot": inv-loot message (select/retry, may be null)}
++/// "loot" has exactly the InventoryHost inv-loot shape (source "gather"), so the front hands it to its existing r_inv_loot.
++///
++/// Values with no local source stay OPEN and keep the content closed:
++///   RemainingSource (uses per node) and YieldSource (quantity per attempt, success) are null = every open is refused
++///   "remaining-unverified" and every select "yield-unverified". Only the offline checks set fixtures.
++///   GatheringJournal is kept in memory (SaveStore slot OPEN, sys-gathering hook 4). Respawn is OPEN: a depleted instance stays
++///   depleted for the host's lifetime.
++/// The instance id is the 766 target (u64) exactly as the client sent it; the GatheringPoint row is the handler's low 16 bits
++/// (INFERRED from the handler = (type &lt;&lt; 16) | row rule, docs/original-client-event-packets.md section 4; the type is OPEN).
++/// </summary>
++public sealed class GatheringWireHost
++{
++    public const string MessageType = "gather-op";
++    public const string ResultType = "gather-result";
++    public const string DataPath = "data/original-client/systems/gathering/points.json";
++    public const string ItemsPath = "data/original-client/items/items.json";
++
++    /// <summary>INFERRED: TC ClassJob 16 採掘師 MIN / 17 園藝師 BTN and GatheringType 0 採掘, 1 碎石, 2 採伐, 3 割草 (names MEASURED from the
++    /// local sheets); no local sheet links GatheringType to ClassJob. FSH (漁師) is not covered by this pack.</summary>
++    public static readonly IReadOnlyDictionary<string, int[]> JobGatheringTypes =
++        new Dictionary<string, int[]>(StringComparer.Ordinal) { ["MIN"] = [0, 1], ["BTN"] = [2, 3] };
++
++    private readonly RunService runs;
++    private readonly Func<string, Operation> op;
++    private readonly Action<string> say;
++    private readonly Func<int> territory;
++    private readonly Func<string> jobId;
++    private readonly Func<string, string?>? env;
++    private readonly GatheringRules rules;
++    private readonly IReadOnlyDictionary<int, GatherPoint> points;
++    private readonly Dictionary<(int Point, int Slot), string> names = [];
++    private readonly HashSet<long> depleted = [];
++    private GatherVisit? visit;
++    private long visitHandler;
++    private GatherYield? pending;
++
++    public GatheringJournal Journal { get; } = new();
++    /// <summary>OPEN: no local source for the uses of a node. Null = opens are refused.</summary>
++    public Func<GatherPoint, int?>? RemainingSource { get; set; }
++    /// <summary>OPEN: no local source for success rate or yield. Null = selects are refused. Args: node, member, attempt number.</summary>
++    public Func<GatherPoint, GatherMember, int, GatherYield?>? YieldSource { get; set; }
++    public int PointCount => points.Count;
++
++    private GatheringWireHost(RunService runs, Func<string, Operation> op, Action<string> say, Func<int> territory, Func<string> jobId,
++        string projectRoot, Func<string, string?>? env)
++    {
++        (this.runs, this.op, this.say, this.territory, this.jobId, this.env) = (runs, op, say, territory, jobId, env);
++        using var doc = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(projectRoot, DataPath)));
++        var rows = doc.RootElement.GetProperty("rows");
++        points = rows.Deserialize<List<GatherPoint>>(new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!.ToDictionary(p => p.Id);
++        foreach (var r in rows.EnumerateArray())
++            foreach (var mem in r.GetProperty("members").EnumerateArray())
++                names[(r.GetProperty("id").GetInt32(), mem.GetProperty("slot").GetInt32())] = mem.GetProperty("name").GetString() ?? "";
++        rules = new GatheringRules(points, new InventoryRules(ItemCatalog.Load(Path.Combine(projectRoot, ItemsPath))));
++    }
++
++    /// <summary>Null unless OF_GATHER=1 and the sys-gathering data file exists.</summary>
++    public static GatheringWireHost? TryAttach(RunService runs, Func<string, Operation> op, Action<string> say, Func<int> territory,
++        Func<string> jobId, string projectRoot, Func<string, string?>? env = null)
++    {
++        if (!GatheringGate.Enabled(env)) return null;
++        if (!File.Exists(Path.Combine(projectRoot, DataPath)))
++        {
++            Console.WriteLine($"GATHER not attached: {DataPath} missing (apply work/e27/lanes/sys-gathering first)");
++            return null;
++        }
++        var host = new GatheringWireHost(runs, op, say, territory, jobId, projectRoot, env);
++        Console.WriteLine($"GATHER attached ({GatheringGate.EnvName}=1): {host.PointCount} points; remaining/yield sources OPEN (every open is refused); code only, never run live");
++        return host;
++    }
++
++    /// <summary>The Program.cs dispatch target. A null host (switch off) answers with "gathering-disabled".</summary>
++    public static object Handle(GatheringWireHost? host, JsonObject m)
++    {
++        if (host is not null) return host.Handle(m);
++        return new { type = ResultType, ctx = L(m["ctx"]), op = (string?)m["op"] ?? "", accepted = false, reason = GatheringGate.Disabled };
++    }
++
++    public object Handle(JsonObject m)
++    {
++        var ctx = L(m["ctx"]);
++        var name = (string?)m["op"] ?? "";
++        try
++        {
++            return name switch
++            {
++                "open" => Open(ctx, L(m["target"]), L(m["handler"]), (int)L(m["point"])),
++                "select" => Select(ctx, L(m["instance"]), (int)L(m["slot"], -1), (int)L(m["gatherRow"])),
++                "retry" => Retry(ctx, L(m["instance"]), (int)L(m["attempt"])),
++                "close" => Close(ctx, L(m["instance"]), (string?)m["reason"]),
++                _ => Refused(ctx, name, "unknown-op"),
++            };
++        }
++        catch (RuleException e) { say("gather: " + name + " failed: " + e.Code); return Refused(ctx, name, e.Code); }
++    }
++
++    /// <summary>A JSON integer of any CLR backing (parsed text or an in-process int/long node); anything else = <paramref name="none"/>.</summary>
++    private static long L(JsonNode? n, long none = 0) => n is JsonValue v && long.TryParse(v.ToJsonString(), out var x) ? x : none;
++
++    private object Refused(long ctx, string name, string reason, GatherVisit? v = null, object? loot = null) => new
++    {
++        type = ResultType, ctx, op = name, accepted = false, reason, point = v?.Point ?? 0, instance = v?.Instance ?? 0, handler = v is null ? 0 : visitHandler,
++        attempt = v?.Attempt ?? 0, remaining = v?.Remaining ?? 0, phase = v?.Phase, loot
++    };
++
++    private object Open(long ctx, long target, long handler, int point)
++    {
++        if (visit is { Phase: "open" }) return Refused(ctx, "open", "visit-active", visit);
++        if (target <= 0) return Refused(ctx, "open", "no-instance");
++        if (depleted.Contains(target)) return Refused(ctx, "open", "depleted");
++        var job = jobId();
++        if (!JobGatheringTypes.TryGetValue(job, out var types)) return Refused(ctx, "open", "job-not-gatherer");
++        var tool = points.TryGetValue(point, out var node) && types.Contains(node.Type) ? node.Type : -1;
++        // the context checks run first (unknown point, territory, tool, special node); the 1 below only lets Open reach them and is
++        // discarded with the probe visit: the real uses come from RemainingSource or the open is refused.
++        var probe = new GatherVisit();
++        var why = GatheringGate.Open(rules, probe, point, target, territory(), tool, 1, env);
++        if (why is not null) return Refused(ctx, "open", why);
++        if (RemainingSource?.Invoke(node!) is not int remaining) return Refused(ctx, "open", "remaining-unverified");
++        var v = new GatherVisit();
++        why = rules.Open(v, point, target, territory(), tool, remaining);
++        if (why is not null) return Refused(ctx, "open", why);
++        visit = v; visitHandler = handler; pending = null;
++        say($"gather: open point {point} instance {target:x} ({job}, {remaining} uses)");
++        return new
++        {
++            type = ResultType, ctx, op = "open", accepted = true, reason = (string?)null, point, instance = target, handler, attempt = 0, remaining, phase = v.Phase,
++            members = node!.Members.Where(x => !x.Hidden).Select(x => new { slot = x.Slot, gatherRow = x.GatherRow, item = x.Item, name = names.GetValueOrDefault((point, x.Slot), "") }).ToArray()
++        };
++    }
++
++    private object Select(long ctx, long instance, int slot, int gatherRow)
++    {
++        if (visit is null) return Refused(ctx, "select", "no-visit");
++        if (pending is not null) return Refused(ctx, "select", "attempt-pending", visit);
++        var node = points[visit.Point];
++        var member = node.Members.SingleOrDefault(x => x.Slot == slot);
++        GatherYield? y = null;
++        if (member is not null && visit.Phase == "open" && visit.Instance == instance)
++        {
++            if (YieldSource is null) return Refused(ctx, "select", "yield-unverified", visit);
++            y = YieldSource(node, member, visit.Attempt + 1);
++            if (y is null) return Refused(ctx, "select", "yield-unverified", visit);
++            if (y.Quantity < 0 || y.Remaining < 0 || y.Remaining > visit.Remaining) return Refused(ctx, "select", "invalid-result", visit);
++        }
++        var why = rules.Select(visit, instance, slot, gatherRow);
++        if (why is not null) return Refused(ctx, "select", why, visit);
++        return Deliver(ctx, "select", member!, y!);
++    }
++
++    private object Retry(long ctx, long instance, int attempt)
++    {
++        if (visit is null || pending is null || visit.Instance != instance || visit.Attempt != attempt || visit.PendingSlot is not int slot)
++            return Refused(ctx, "retry", "stale-result", visit);
++        return Deliver(ctx, "retry", points[visit.Point].Members.Single(x => x.Slot == slot), pending);
++    }
++
++    private object Deliver(long ctx, string name, GatherMember member, GatherYield y)
++    {
++        var v = visit!;
++        object? loot = null;
++        if (y.Quantity > 0)
++        {
++            // persisted delivery through the existing inventory operation (store.Mutate), so the item survives a restart
++            var o = runs.GrantItem(op("gather-" + v.Instance.ToString("x") + "-" + v.Attempt), member.Item, y.Quantity);
++            loot = Loot(o, member.Item, y.Quantity);
++            if (!o.Result.Accepted)
++            {
++                pending = y;      // the attempt stays pending: retry the same result or close (sys-gathering rule)
++                say($"gather: attempt {v.Attempt} item {member.Item} x{y.Quantity} refused: {o.Result.Reason}");
++                return Refused(ctx, name, o.Result.Reason ?? "delivery-refused", v, loot);
++            }
++        }
++        // the item is already in the saved bag; Resolve only advances the visit and the journal (its bag argument is a scratch one)
++        var why = rules.Resolve(v, Journal, new ClientInventory(), v.Instance, v.Attempt, y.Quantity, y.Remaining);
++        if (why is not null) { say("gather: resolve after delivery refused: " + why); return Refused(ctx, name, why, v, loot); }
++        pending = null;
++        if (v.Phase == "depleted") depleted.Add(v.Instance);
++        say($"gather: attempt {v.Attempt} item {member.Item} x{y.Quantity}, {v.Remaining} uses left");
++        return new
++        {
++            type = ResultType, ctx, op = name, accepted = true, reason = (string?)null, point = v.Point, instance = v.Instance, handler = visitHandler,
++            attempt = v.Attempt, remaining = v.Remaining, phase = v.Phase, item = member.Item, qty = y.Quantity, loot
++        };
++    }
++
++    private object Close(long ctx, long instance, string? reason)
++    {
++        if (visit is null) return new { type = ResultType, ctx, op = "close", accepted = true, reason = (string?)null, phase = "none" };
++        if (instance != 0 && visit.Instance != instance) return Refused(ctx, "close", "wrong-instance", visit);
++        GatheringRules.Close(visit);
++        var v = visit; visit = null; pending = null;
++        if (reason is not null) say("gather: closed (" + reason + ")");
++        return new { type = ResultType, ctx, op = "close", accepted = true, reason = (string?)null, point = v.Point, instance = v.Instance, phase = v.Phase };
++    }
++
++    private static object Loot(InventoryOutcome o, int item, int qty) => new
++    {
++        type = "inv-loot", source = "gather", bnpcName = 0, accepted = o.Result.Accepted, reason = o.Result.Reason,
++        drops = o.Result.Accepted ? new[] { new { item, qty } } : [],
++        changed = o.Result.Changed.Select(c => new { c = c.Container, s = c.Slot, item = c.ItemId, qty = c.Quantity, hq = c.Hq, cond = c.Condition, primary = c.Primary }).ToArray(),
++        itemLevel = o.Result.ItemLevel, gil = o.Gil
++    };
++}
+diff --git a/work/original-client-run/e27_gathering_test_wire.py b/work/original-client-run/e27_gathering_test_wire.py
+new file mode 100644
+index 0000000..2518e61
+--- /dev/null
++++ b/work/original-client-run/e27_gathering_test_wire.py
+@@ -0,0 +1,192 @@
++"""Offline replay for e27_gathering_wire.py (pure; no sockets, no client, no rules process).
++Run: python -I -B -X utf8 work/original-client-run/e27_gathering_test_wire.py   (exit 0 = all pass)
++
++Client packets are built with the documented layouts (docs/original-client-event-packets.md section 3: Talk 766, EventReturn 710 via
++event_packets.encode_client); host answers are the exact gather-result shapes GatheringWireHost.cs returns (its own replay,
++GatheringWireChecks.cs, feeds the host the messages asserted here). Loot goes through the real inventory_flow.loot_packets_from.
++TEST FIXTURES (not TC values, not claims): handler type 0xEE, scene 7, select map slot=0,row=1, target 0x100007A3B.
++"""
++import json
++import os
++import struct
++import sys
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++sys.path.insert(0, HERE)
++import e27_gathering_wire as gw      # noqa: E402
++import event_packets as ep           # noqa: E402
++import inventory_flow as invf        # noqa: E402
++
++FAILS, PASSES = [], []
++HT = 0xEE                                       # TEST FIXTURE handler type
++TARGET = (1 << 32) | 0x7A3B                     # TEST FIXTURE 766 target (type byte 1, low dword id)
++HANDLER = (HT << 16) | 30013                    # GatheringPoint 30013 (sys-gathering points.json)
++ON = {'OF_GATHER': '1', 'OF_GATHER_HANDLER_TYPE': '0xEE'}
++FULL = dict(ON, OF_GATHER_SCENE='7', OF_GATHER_SELECT_MAP='slot=0,row=1')
++OPEN_KEYS = {'type', 'op', 'ctx', 'target', 'handler', 'point', 'objectType'}      # read by GatheringWireHost.Handle
++SELECT_KEYS = {'type', 'op', 'ctx', 'instance', 'slot', 'gatherRow'}
++CLOSE_KEYS = {'type', 'op', 'ctx', 'instance', 'reason'}
++
++
++def check(ok, name):
++    (PASSES if ok else FAILS).append(name)
++    print(('PASS ' if ok else 'FAIL ') + name)
++
++
++def talk(handler=HANDLER, target=TARGET):
++    return struct.pack('<QII', target, handler, 0)                  # 766, 16 B (MEASURED layout)
++
++
++def ret(params, handler=HANDLER, scene=7):
++    return ep.encode_client(710, (handler, scene, 0, params))        # 710, 16 B (MEASURED layout)
++
++
++def names(out):
++    return [s.name for s in out.packets]
++
++
++class FakeLink:
++    def __init__(self):
++        self.sent = []
++
++    def send(self, **m):
++        json.dumps(m)                                                # must be JSON-line serialisable as the real Link does
++        self.sent.append(m)
++
++
++class FakeConn:
++    def __init__(self):
++        self.ipc_log = []
++
++    def ipc(self, name, payload, opcode=None):
++        self.ipc_log.append((name, opcode, payload))
++
++
++class FakeBridge:
++    def __init__(self, link=True):
++        self.c, self.link, self.lines, self.released, self.loots = FakeConn(), FakeLink() if link else None, [], [], []
++        self.in_world, self.zoning = True, False
++
++    def L(self, s):
++        self.lines.append(s)
++
++    def _conditions_release(self, why):
++        self.released.append(why)
++
++    def r_inv_loot(self, m):                                         # the real bridge method calls the same builder
++        self.loots.append(m)
++        for name, op, payload in invf.loot_packets_from(m, self.L):
++            self.c.ipc(name, payload, opcode=op)
++
++
++def host_open(ctx, accepted=True, reason=None):
++    return {'type': 'gather-result', 'ctx': ctx, 'op': 'open', 'accepted': accepted, 'reason': reason, 'point': 30013, 'instance': TARGET,
++            'handler': HANDLER, 'attempt': 0, 'remaining': 2, 'phase': 'open' if accepted else None,
++            'members': [{'slot': 0, 'gatherRow': 137, 'item': 5509, 'name': '乳膠'}, {'slot': 1, 'gatherRow': 133, 'item': 5380, 'name': '楓木原木'}]}
++
++
++LOOT = {'type': 'inv-loot', 'source': 'gather', 'bnpcName': 0, 'accepted': True, 'reason': None, 'drops': [{'item': 5509, 'qty': 1}],
++        'changed': [{'c': 0, 's': 0, 'item': 5509, 'qty': 1, 'hq': False, 'cond': 30000, 'primary': True}], 'itemLevel': 1, 'gil': 0}
++
++
++def main():
++    # ---- switches: default off; handler type unset / owned by another flow = never consumed
++    for env, why in (({}, 'all unset'), ({'OF_GATHER': '1'}, 'handler type unset'), ({'OF_GATHER_HANDLER_TYPE': '0xEE'}, 'OF_GATHER unset'),
++                     ({'OF_GATHER': '1', 'OF_GATHER_HANDLER_TYPE': '1'}, 'type 1 = Quest'), ({'OF_GATHER': '1', 'OF_GATHER_HANDLER_TYPE': '0x1F'}, 'type 0x1F = SwitchTalk'),
++                     ({'OF_GATHER': '1', 'OF_GATHER_HANDLER_TYPE': 'x'}, 'unparsable')):
++        br = FakeBridge()
++        check(gw.bridge_client(br, 766, talk(), env) is False and gw.ATTR not in br.__dict__ and not br.c.ipc_log and not br.link.sent,
++              'inert (%s): 766 untouched, no state, nothing sent' % why)
++    check(gw.select_map({'OF_GATHER_SELECT_MAP': 'slot=0,row=0'}) is None and gw.select_map({}) is None and gw.select_map({'OF_GATHER_SELECT_MAP': 'slot=2,row=3'}) == (2, 3),
++          'select map parse: unset / same index refused, slot=2,row=3 -> (2, 3)')
++
++    # ---- not ours: other handler types, other packets, out of world
++    br = FakeBridge()
++    check(gw.bridge_client(br, 766, talk(handler=ep.handler_id('DefaultTalk', 7)), ON) is False and not br.c.ipc_log, 'a DefaultTalk 766 is left to the existing event flow')
++    check(gw.bridge_client(br, 710, ret([0, 137]), ON) is False, 'a 710 with no gathering event open is left alone')
++    check(gw.bridge_client(br, 766, talk()[:8], ON) is False, 'a short 766 is left alone')
++    br.zoning = True
++    check(gw.bridge_client(br, 766, talk(), ON) is False and not br.c.ipc_log, 'zoning: nothing consumed')
++
++    # ---- open -> host refuses (the live default: uses OPEN) -> start then finish echo, release, no close sent
++    br = FakeBridge()
++    check(gw.bridge_client(br, 766, talk(), ON) is True, 'gathering 766 consumed')
++    st = [x for x in br.c.ipc_log if x[0] == 'EventStart']
++    d = ep.decode_event_start(st[0][2]) if st else {}
++    m = br.link.sent[0] if br.link.sent else {}
++    check(len(st) == 1 and st[0][1] == 721 and d.get('target') == TARGET and d.get('handler') == HANDLER and d.get('type') == 1 and d.get('arg') == 0,
++          '721 EventStart echoes the 766 target and handler, type 1 Talk: %s' % d)
++    check(set(m) == OPEN_KEYS and m['op'] == 'open' and m['target'] == TARGET and m['handler'] == HANDLER and m['point'] == 30013 and m['objectType'] == 1,
++          'host open message (keys read by GatheringWireHost): %s' % m)
++    gw.bridge_host(br, host_open(m['ctx'], False, 'remaining-unverified'), ON)
++    fin = [x for x in br.c.ipc_log if x[0] == 'EventFinish']
++    check(len(fin) == 1 and fin[0][1] == 177 and fin[0][2] == ep.event_finish(HANDLER, 1, 1, 0)[1] and br.released == ['gather finish'] and len(br.link.sent) == 1
++          and br.__dict__[gw.ATTR].active is None, 'refused open: 177 echoes handler/type/arg, conditions released, no close (host has no visit)')
++
++    # ---- accepted open without a measured window scene -> finished at once, host visit closed
++    br = FakeBridge()
++    gw.bridge_client(br, 766, talk(), ON)
++    gw.bridge_host(br, host_open(br.link.sent[0]['ctx']), ON)
++    c = br.link.sent[-1]
++    check(names_of(br) == ['EventStart', 'EventFinish'] and set(c) == CLOSE_KEYS and c['op'] == 'close' and c['reason'] == 'window-unverified' and c['instance'] == TARGET,
++          'accepted open, scene OPEN: start + finish, close(window-unverified) to the host')
++
++    # ---- the full fixture path: open -> EventPlay -> 710 select -> loot -> finish + close
++    br = FakeBridge()
++    gw.bridge_client(br, 766, talk(), FULL)
++    gw.bridge_host(br, host_open(br.link.sent[0]['ctx']), FULL)
++    play = [x for x in br.c.ipc_log if x[0] == 'EventPlay']
++    pd = ep.decode_event_play(play[0][2]) if play else {}
++    check(len(play) == 1 and play[0][1] == 502 and pd.get('target') == TARGET and pd.get('handler') == HANDLER and pd.get('scene') == 7 and pd.get('params') == [],
++          'fixture scene: EventPlay 502 for the started handler, no params (window params OPEN): %s' % pd)
++    check(gw.bridge_client(br, 710, ret([9, 9], handler=HANDLER + 1), FULL) is False, 'a 710 for another handler is not ours')
++    check(gw.bridge_client(br, 710, ret([0, 137]), FULL) is True, 'the 710 of the open gathering event is consumed')
++    s = br.link.sent[-1]
++    check(set(s) == SELECT_KEYS and s['op'] == 'select' and s['instance'] == TARGET and s['slot'] == 0 and s['gatherRow'] == 137,
++          'select message from params via the map: %s' % s)
++    check(gw.bridge_client(br, 710, ret([1, 133]), FULL) is True and br.link.sent[-1] is s, 'a second return while selecting is consumed and ignored')
++    res = {'type': 'gather-result', 'ctx': s['ctx'], 'op': 'select', 'accepted': True, 'reason': None, 'point': 30013, 'instance': TARGET, 'handler': HANDLER,
++           'attempt': 1, 'remaining': 1, 'phase': 'open', 'item': 5509, 'qty': 1, 'loot': LOOT}
++    n0 = len(br.c.ipc_log)
++    gw.bridge_host(br, res, FULL)
++    tail = [x[0] for x in br.c.ipc_log[n0:]]
++    check(tail == ['UpdateInventorySlot', 'SystemLogMessage', 'EventFinish'] and br.loots == [LOOT] and br.link.sent[-1]['op'] == 'close'
++          and br.released == ['gather finish'], 'select result: 835 slot + 488 obtain line (existing r_inv_loot), then 177, close, release: %s' % tail)
++    want = [(n, op, pl) for n, op, pl in invf.loot_packets_from(LOOT)]
++    check(br.c.ipc_log[n0:n0 + 2] == want and want[0][1] == 835, '835 / 488 payloads are byte-identical to the existing loot builder output')
++    gw.bridge_host(br, res, FULL)
++    check([x[0] for x in br.c.ipc_log[-2:]] == ['UpdateInventorySlot', 'SystemLogMessage'] and len([x for x in br.c.ipc_log if x[0] == 'EventFinish']) == 1,
++          'a late/replayed result after the finish: its (host-persisted) loot is still shown (835 is absolute), no second finish (stale ctx)')
++
++    # ---- select layout unmeasured: a return closes the event; short params too
++    for env, why in ((dict(ON, OF_GATHER_SCENE='7'), 'select-layout-unverified'), (dict(FULL, OF_GATHER_SELECT_MAP='slot=0,row=5'), 'select-params-short')):
++        br = FakeBridge()
++        gw.bridge_client(br, 766, talk(), env)
++        gw.bridge_host(br, host_open(br.link.sent[0]['ctx']), env)
++        gw.bridge_client(br, 710, ret([0, 137]), env)
++        check(br.link.sent[-1]['op'] == 'close' and br.link.sent[-1]['reason'].startswith(why) and names_of(br)[-1] == 'EventFinish' and br.released,
++              'return with %s: finish + close' % why)
++
++    # ---- never stuck: second click while open; no rules link; zone change closes the host visit
++    br = FakeBridge()
++    gw.bridge_client(br, 766, talk(), FULL)
++    gw.bridge_client(br, 766, talk(handler=(HT << 16) | 30012, target=TARGET + 1), FULL)
++    check(names_of(br) == ['EventStart', 'EventStart', 'EventFinish'] and len(br.link.sent) == 1 and br.__dict__[gw.ATTR].active['handler'] == HANDLER,
++          'second node click while one is open: started and finished at once, the first stays')
++    br.zoning = True
++    gw.bridge_client(br, 0x1FF, b'\0' * 8, FULL)
++    check(br.link.sent[-1]['op'] == 'close' and br.link.sent[-1]['reason'] == 'zoning' and br.__dict__[gw.ATTR].active is None, 'zone change: host visit closed, front state dropped')
++    br = FakeBridge(link=False)
++    check(gw.bridge_client(br, 766, talk(), ON) is True and names_of(br) == ['EventStart', 'EventFinish'] and br.released and br.__dict__[gw.ATTR].active is None,
++          'no rules link: started and finished at once')
++
++    print('E27-GATHER FRONT %d/%d' % (len(PASSES), len(PASSES) + len(FAILS)))
++    return 1 if FAILS else 0
++
++
++def names_of(br):
++    return [x[0] for x in br.c.ipc_log]
++
++
++if __name__ == '__main__':
++    sys.exit(main())
+diff --git a/work/original-client-run/e27_gathering_wire.py b/work/original-client-run/e27_gathering_wire.py
+new file mode 100644
+index 0000000..cf3befb
+--- /dev/null
++++ b/work/original-client-run/e27_gathering_wire.py
+@@ -0,0 +1,221 @@
++"""E27 wire-gathering (採集), front side. NEW file (work/e27/lanes/wire-gathering); rules side src/Reimagined.OriginalFront/E27/GatheringWireHost.cs.
++ENGINEERING CHECK ONLY: nothing here was accepted by a running client.
++
++Packets used (all layouts from docs/original-client-event-packets.md, built/decoded by the existing event_packets.py):
++  C->S Talk 766 {u64 target, u32 handler, u32 0}                     MEASURED layout (section 3)
++  C->S EventReturn 710 family {handler, scene u16, status u8, count, params}   MEASURED layout (section 3)
++  S->C EventStart 721 / EventPlay 502 family / EventFinish 177       MEASURED layouts (section 2); finish echoes the start (section 0)
++  S->C item delivery: the host's inv-loot message goes to the bridge's existing r_inv_loot (835 UpdateInventorySlot + 488 log rows 750/751)
++What is NOT documented locally, so it stays OPEN and the path stays closed until a live measurement supplies it:
++  OF_GATHER_HANDLER_TYPE  the event handler type (handler >> 16) of a gathering node's Talk 766. Unset = this module never consumes a packet.
++                          A value equal to a known type (event_packets.HANDLER_TYPE: Quest, Warp, shops, ...) is refused.
++  OF_GATHER_SCENE         the scene that opens the gathering window. Unset = an accepted open is finished at once ("window-unverified").
++  OF_GATHER_SELECT_MAP    "slot=<i>,row=<j>": which EventReturn params carry the GatheringPointBase slot and the GatheringItem row.
++                          Unset = a return in the gathering event closes it ("select-layout-unverified").
++  The window's EventPlay params, multi-attempt windows, the order of the item update vs EventFinish (here: item first, implementation
++  choice), whether nodes are client-placed or need ObjectSpawn kind 6, and node visibility per class are all OPEN.
++Master switch OF_GATHER=1 (same name as the host's GatheringGate, default off). Every switch is read at call time; no import side effects.
++
++GatherFront is pure (no sockets): on_client / on_host return Out(consumed, packets, host, notes, release). bridge_client / bridge_host
++apply an Out to the live bridge (HOOKS.md P2 / P3): packets via br.c.ipc, host messages via br.link.send, loot via br.r_inv_loot,
++release via br._conditions_release (the E15 never-stuck Conditions 792 after an EventFinish).
++"""
++import os
++import sys
++from collections import namedtuple
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++if HERE not in sys.path:
++    sys.path.insert(0, HERE)
++import event_packets as ep   # noqa: E402
++
++SWITCH = 'OF_GATHER'
++HANDLER_TYPE_SWITCH = 'OF_GATHER_HANDLER_TYPE'
++SCENE_SWITCH = 'OF_GATHER_SCENE'
++SELECT_MAP_SWITCH = 'OF_GATHER_SELECT_MAP'
++MESSAGE = 'gather-op'
++RESULT = 'gather-result'
++ATTR = 'e27_gather'                   # GatherFront instance on the bridge object
++EV_TALK = ep.EVENT_TYPE['Talk']
++FINISH_RESULT = 1                     # as event_flow.FINISH_RESULT (doc 6a uses 1; meaning open U4)
++
++Step = namedtuple('Step', 'name opcode payload')
++Out = namedtuple('Out', 'consumed packets host notes release')
++NOT_OURS = Out(False, [], [], [], False)
++
++
++def _env(env):
++    return os.environ if env is None else env
++
++
++def enabled(env=None):
++    return _env(env).get(SWITCH, '0') == '1'
++
++
++def _int(text):
++    try:
++        return int(str(text).strip(), 0)
++    except (TypeError, ValueError):
++        return None
++
++
++def handler_type(env=None):
++    """The measured gathering handler type, or None (unset, unparsable, out of range, or a type another flow owns)."""
++    t = _int(_env(env).get(HANDLER_TYPE_SWITCH, ''))
++    if t is None or not 0 < t <= 0xFFFF or t in ep.HANDLER_TYPE.values():
++        return None
++    return t
++
++
++def scene(env=None):
++    s = _int(_env(env).get(SCENE_SWITCH, ''))
++    return s if s is not None and 0 <= s <= 0xFFFF else None
++
++
++def select_map(env=None):
++    """'slot=<i>,row=<j>' -> (i, j) param indices, or None."""
++    raw = _env(env).get(SELECT_MAP_SWITCH, '')
++    parts = dict(p.split('=', 1) for p in raw.replace(' ', '').split(',') if '=' in p)
++    i, j = _int(parts.get('slot')), _int(parts.get('row'))
++    if i is None or j is None or i < 0 or j < 0 or i == j:
++        return None
++    return i, j
++
++
++class GatherFront:
++    """One open gathering event at a time (the player can only be in one event)."""
++
++    def __init__(self):
++        self.active = None            # {ctx, handler, target, phase: opening|open|selecting}
++        self.ctx = 0
++
++    def _next_ctx(self):
++        self.ctx += 1
++        return self.ctx
++
++    @staticmethod
++    def _start(target, handler):
++        return Step('EventStart', *ep.event_start(target, handler, EV_TALK, 0, 0))
++
++    @staticmethod
++    def _finish(handler):
++        return Step('EventFinish', *ep.event_finish(handler, EV_TALK, FINISH_RESULT, 0))
++
++    def _end(self, why, close=True):
++        a, self.active = self.active, None
++        host = [dict(type=MESSAGE, op='close', ctx=self._next_ctx(), instance=a['target'], reason=why)] if close else []
++        return Out(True, [self._finish(a['handler'])], host, ['finish handler %#x (%s)' % (a['handler'], why)], True)
++
++    # ------------------------------------------------------------ client -> server
++    def on_client(self, opcode, payload, env=None):
++        ht = handler_type(env)
++        if ht is None or not enabled(env):
++            return NOT_OURS
++        try:
++            d = ep.decode_client(opcode, payload)
++        except Exception:      # a short or foreign packet is not ours; the existing paths see it unchanged
++            return NOT_OURS
++        if d is None:
++            return NOT_OURS
++        if d['kind'] == 'Talk' and (d['handler'] >> 16) == ht:
++            target, handler = d['target'], d['handler']
++            if self.active is not None:
++                # never stuck: a second node click while one event is open is started and finished at once; the first stays open
++                return Out(True, [self._start(target, handler), self._finish(handler)], [],
++                           ['second gather click %#x while %#x is open: started and finished' % (handler, self.active['handler'])], True)
++            ctx = self._next_ctx()
++            self.active = dict(ctx=ctx, handler=handler, target=target, phase='opening')
++            msg = dict(type=MESSAGE, op='open', ctx=ctx, target=target, handler=handler, point=handler & 0xFFFF,
++                       objectType=d['object_type'])
++            return Out(True, [self._start(target, handler)], [msg],
++                       ['open handler %#x target %#x point %d (row = handler low 16 bits, INFERRED)' % (handler, target, handler & 0xFFFF)], False)
++        if d['kind'] == 'return' and self.active is not None and d['handler'] == self.active['handler']:
++            if self.active['phase'] != 'open':
++                return Out(True, [], [], ['return for %#x in phase %s ignored' % (d['handler'], self.active['phase'])], False)
++            sm = select_map(env)
++            if sm is None:
++                return self._end('select-layout-unverified')
++            params = d['params']
++            if max(sm) >= len(params):
++                return self._end('select-params-short (%d params)' % len(params))
++            ctx = self._next_ctx()
++            self.active.update(ctx=ctx, phase='selecting')
++            msg = dict(type=MESSAGE, op='select', ctx=ctx, instance=self.active['target'], slot=params[sm[0]], gatherRow=params[sm[1]])
++            return Out(True, [], [msg], ['select slot %d row %d (params %s)' % (msg['slot'], msg['gatherRow'], params)], False)
++        return NOT_OURS
++
++    # ------------------------------------------------------------ rules host -> front
++    def on_host(self, m, env=None):
++        a = self.active
++        op = m.get('op')
++        if op == 'close':
++            return Out(True, [], [], ['host closed %s' % m.get('instance')], False)
++        if a is None or m.get('ctx') != a['ctx']:
++            return Out(True, [], [], ['stale gather-result %s ctx %s ignored' % (op, m.get('ctx'))], False)
++        if op == 'open':
++            if not m.get('accepted'):
++                return self._end('open refused: %s' % m.get('reason'), close=False)
++            sc = scene(env)
++            if sc is None:
++                return self._end('window-unverified')
++            a['phase'] = 'open'
++            return Out(True, [Step('EventPlay', *ep.event_play(a['target'], a['handler'], sc, ()))], [],
++                       ['window scene %d, members %s (EventPlay params OPEN: none sent)' %
++                        (sc, [(x.get('slot'), x.get('gatherRow'), x.get('name')) for x in m.get('members', [])])], False)
++        if op in ('select', 'retry'):
++            why = 'one attempt per window (v1)' if m.get('accepted') else 'select refused: %s' % m.get('reason')
++            return self._end(why)
++        return Out(True, [], [], ['unknown gather-result op %r' % op], False)
++
++
++# ---------------------------------------------------------------- live bridge adapter (HOOKS.md P2 / P3)
++def _front(br):
++    return br.__dict__.get(ATTR) or br.__dict__.setdefault(ATTR, GatherFront())
++
++
++def _apply(br, out):
++    for s in out.packets:
++        br.c.ipc(s.name, s.payload, opcode=s.opcode)
++    for n in out.notes:
++        br.L('GATHER %s' % n)
++    link = getattr(br, 'link', None)
++    for h in out.host:
++        if link is not None:
++            link.send(**h)
++        else:
++            br.L('GATHER no rules link: %s not sent' % h.get('op'))
++    if out.release:
++        br._conditions_release('gather finish')
++
++
++def bridge_client(br, op, p, env=None):
++    """P2: True = a gathering packet, consumed. False (switch off, no handler type, not in world, not ours) = untouched."""
++    if not enabled(env) or handler_type(env) is None:
++        return False
++    if not getattr(br, 'in_world', False) or getattr(br, 'zoning', False):
++        gf = br.__dict__.get(ATTR)
++        if gf is not None and gf.active is not None:     # the client dropped the event with the zone: close the host visit, send nothing
++            a, gf.active = gf.active, None
++            _apply(br, Out(True, [], [dict(type=MESSAGE, op='close', ctx=gf._next_ctx(), instance=a['target'], reason='zoning')],
++                           ['zone change: visit %#x closed' % a['target']], False))
++        return False
++    gf = _front(br)
++    out = gf.on_client(op, p, env)
++    if not out.consumed:
++        return False
++    if out.host and getattr(br, 'link', None) is None and gf.active is not None and gf.active.get('phase') == 'opening':
++        out = Out(True, out.packets + gf._end('no rules link', close=False).packets, [], out.notes + ['no rules link: finished'], True)
++    _apply(br, out)
++    return True
++
++
++def bridge_host(br, m, env=None):
++    """P3 (r_gather_result): the host's answer. Loot first (existing r_inv_loot), then the event packets."""
++    gf = br.__dict__.get(ATTR)
++    if gf is None:
++        br.L('GATHER result without a front session ignored: %s' % m)
++        return
++    loot = m.get('loot')
++    if loot:
++        br.r_inv_loot(loot)
++    _apply(br, gf.on_host(m, env))

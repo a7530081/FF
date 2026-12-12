@@ -110,7 +110,14 @@ def build():
             'status': 'DATA ONLY - inert; nothing reads it until the integrator registers it (see STATUS.md)',
             'rule': 'MEASURED sheets only. Which condition unlocks flight (all quest currents + all field currents attuned in the zone, a milestone quest, or the InitZone flag) is OPEN for the original client; Codex proposes per-zone all-of.',
             'exVersion': EXV, 'bitBase': BIT_BASE, 'sheetHeaders': heads,
-            'mountFlyingConditionQuestByRow': {str(k): v for k, v in sorted(mfc.items())}, 'zones': zones}
+            'mountFlyingConditionQuestByRow': {str(k): v for k, v in sorted(mfc.items())},
+            # FINAL fix (WAVE5-SUMMARY 0.4, c5-hw-currents H1): the sheet's only mount quest 66060 is a retired version
+            # (WAVE3: never offered, successor 70058); the ARR set-19 current 2818308 names 70058. Proposal only, owner confirms.
+            'mountGateProposal': {'sheetRowQuest': mfc[2], 'sheetRowQuestInMsqChain': mfc[2] in chain,
+                                  'proposedQuest': cur[2818308], 'proposedQuestInMsqChain': cur[2818308] in chain,
+                                  'proposedQuestName': quest[cur[2818308]], 'source': 'AetherCurrent 2818308 Quest (ARR set 19)',
+                                  'label': 'INFERRED: use 70058 as the flying-mount gate instead of retired 66060 (same displayed name); OPEN for the client'},
+            'zones': zones}
 
 def main():
     ap = argparse.ArgumentParser()

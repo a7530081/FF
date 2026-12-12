@@ -47,3 +47,6 @@ Skill grants by quest (MEASURED, Quest reward column): 中毀滅 172 (65997), �
 ## Ran / could not run
 Ran: `build_job_sch.py` (read-only sources); `check_job_sch.py` against a scratch overlay (copy of the five source JSONs + scenes + ClientQuests.cs + the staged files): OK; `git apply --check` from repo root: OK. Could not run: .NET build/tests (no C# changed), client or server (forbidden), any live check.
 Questions only a live session can answer: whether 66633 offers at the 巴術士 guild for a character that did 65997 + 66049; the quest-battle 83 entry scene (3 vs 2/4/5/9 speaker-join set); whether the 學者 job change prompt appears after the 66633 report.
+
+## FINAL pass
+FINAL pass 2026-12-12: see FINAL/READY.md. build_job_sch.py and check_job_sch.py now read the served set from ClientQuests.cs AND event_flow.py instead of a hardcoded snapshot. The checker fails when the set changes until the builder is rerun. The "served-capability snapshot" description above is superseded. Data is unchanged.

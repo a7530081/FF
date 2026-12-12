@@ -341,8 +341,9 @@ def main():
     ap.add_argument('--defs', default=str(Path(__file__).resolve().parent))
     ap.add_argument('--repo-root', required=True)
     ap.add_argument('--json', action='store_true')
+    ap.add_argument('--exd', default=str(INSTALL_EXD), help='named_tables/exd folder of the installed TC client (read-only)')
     a = ap.parse_args()
-    errs, info = check(a.defs, a.repo_root)
+    errs, info = check(a.defs, a.repo_root, sheets=Sheets(a.repo_root, a.exd))
     if a.json:
         print(json.dumps(dict(errors=errs, info=info), ensure_ascii=False, indent=1))
     else:

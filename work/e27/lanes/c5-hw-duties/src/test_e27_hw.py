@@ -36,32 +36,41 @@ class E27Hw(unittest.TestCase):
         for fn, d in self.docs.items():
             r = d["boss"]["deathCreditRule"]
             t = d["territoryType"]
-            start = {s["quest"]: s["completesSeq"] - 1 for s in d["completion"]["clearSequence"]}
+            # the clear is accepted while the quest is AT completesSeq (the seq whose 5010000 todo is active)
+            start = {s["quest"]: s["completesSeq"] for s in d["completion"]["clearSequence"]}
+            after = {s["quest"]: C.next_seq(d, s) for s in d["completion"]["clearSequence"]}
+            for s in d["completion"]["clearSequence"]:
+                self.assertEqual(after[s["quest"]], s["completesSeq"] + 1, fn)  # HW data: the 5020000 todo follows directly
             ev = [("death", t, x["bnpcNameId"], x["bnpcBase"]) for x in d["boss"]["midBosses"] + d["boss"]["helperBodiesWithBossNames"]]
             ev.append(("death", t, r["requireNameId"], 434))          # same name on a helper base
             ev.append(("death", t + 1, r["requireNameId"], r["requireBaseId"]))  # wrong territory
             seq, cr = C.replay(d, ev, start)
             self.assertEqual(cr, [], fn)
+            self.assertEqual(seq, start, fn)
             seq, cr = C.replay(d, ev + [("death", t, r["requireNameId"], r["requireBaseId"])] * 2, start)
             self.assertEqual(cr, [(s["quest"], s["completesSeq"]) for s in d["completion"]["clearSequence"]], fn)
+            self.assertEqual(seq, after, fn)
             # after leaving, a late death record never credits
             seq, cr = C.replay(d, [("leave", t, 0, 0), ("death", t, r["requireNameId"], r["requireBaseId"])], start)
             self.assertEqual(cr, [], fn)
-            # wrong stage: no credit
-            seq, cr = C.replay(d, [("death", t, r["requireNameId"], r["requireBaseId"])], {q: v - 1 for q, v in start.items()})
-            self.assertEqual(cr, [], fn)
+            # wrong stage (one before, one after): no credit
+            for off in (-1, 1):
+                seq, cr = C.replay(d, [("death", t, r["requireNameId"], r["requireBaseId"])], {q: v + off for q, v in start.items()})
+                self.assertEqual(cr, [], (fn, off))
 
     def test_two_duties_one_quest_do_not_cross_credit(self):
+        # 67205: CFC 38 clears at seq 3 (-> 4), CFC 90 clears at seq 5 (-> 6), MEASURED objectives.sequences
         a, b = self.docs["cfc-38.json"], self.docs["cfc-90.json"]
         q = 67205
         ra = a["boss"]["deathCreditRule"]
-        # at stage 4 (waiting for CFC 90) a CFC 38 boss death changes nothing
-        seq, cr = C.replay(a, [("death", a["territoryType"], ra["requireNameId"], ra["requireBaseId"])], {q: 4})
-        self.assertEqual(cr, [])
         rb = b["boss"]["deathCreditRule"]
-        seq, cr = C.replay(b, [("death", b["territoryType"], rb["requireNameId"], rb["requireBaseId"])], {q: 4})
-        self.assertEqual(cr, [(q, 5)])
-
+        da = ("death", a["territoryType"], ra["requireNameId"], ra["requireBaseId"])
+        db = ("death", b["territoryType"], rb["requireNameId"], rb["requireBaseId"])
+        self.assertEqual(C.replay(a, [da], {q: 5}), ({q: 5}, []))
+        self.assertEqual(C.replay(b, [db], {q: 3}), ({q: 3}, []))
+        self.assertEqual(C.replay(a, [da], {q: 3}), ({q: 4}, [(q, 3)]))
+        self.assertEqual(C.replay(b, [db], {q: 5}), ({q: 6}, [(q, 5)]))
+        self.assertEqual(C.replay(b, [db], {q: 4}), ({q: 4}, []))  # stage 4 is the 5020000 report after CFC 38
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)

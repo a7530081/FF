@@ -87,7 +87,7 @@ Inert until registered: none of the 4 files has a caller until the HOOKS.md part
 
 ## What I ran
 - `git apply --check` from the repo root (read-only).
-- In scratch `C:/Users/a7530081/AppData/Local/Temp/claude/s/190163945200/scratchpad/wc`:
+- In scratch `<scratchpad>/wc` (session scratch, outside the repo):
   1. A git copy of src/{Runs,Server,Combat,Geometry,OriginalFront} (no bin/obj), plus every top-level work/original-client-run/*.py, items.json and tools/job_audit/local_excel.py.
   2. `git apply` of the patch.
   3. `work/engine_route/dotnet/dotnet.exe build` of OriginalFront, with `DOTNET_CLI_HOME` / `NUGET_PACKAGES` / `MSBuildEnableWorkloadResolver=false` and a private `--artifacts-path`.

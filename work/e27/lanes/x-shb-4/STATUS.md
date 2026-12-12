@@ -4,7 +4,7 @@ Engineering data only. Nothing was played in the original client. No game, serve
 
 ## Result
 
-- Slice 4 = **39 quests, 69299 萊楠的委託 (position 119) to 69602 死鬥至黎明 (position 157)** of the 157-quest Shadowbringers main story (all Lv80, journal 末日序曲 = JournalGenre 10).
+- Slice 4 = **39 quests, 69299 萊楠的委託 (position 119) to 69602 死鬥至黎明 (position 157)** of the 157-quest Shadowbringers main story (all Lv80; journals: positions 119-138 = 拂曉回歸, JournalGenre 9, 20 quests; positions 139-157 = 末日序曲, JournalGenre 10, 19 quests; no genre 8 in this slice).
 - **3 quests resolved (static criteria only): 69546 找回你的心, 69549 代理首領希卡爾多, 69550 子彈穿透激浪**. **36 OPEN**, each with an exact blocker in `register.json` `notRegistered`, re-derived by the checker.
 - The 3 resolved quests have NPC data for every territory (128, 129, 135, 198, 351), no closed capability, and a complete non-inferred (speaker-join) scene map. Only served capability needed: cutscene. They carry **caveats** (register.json `caveats`): script kinds beyond the served set (69546 `menu`, 69549 `spawn` plus one step mapped to 5 scenes, 69550 `yes_no`). They are **not reachable through the normal chain**: previous quests 69545 / 69548 are blocked; only 69550 follows a resolved quest (69549). Test grants needed.
 - Definition files are in the **e27 draft schema, not the definitions-e25d schema** (same convention as x-hw-3 / x-sb-4 / x-shb-2). The e25d builder is ARR-specific; nothing here was converted to playable.json shape. All flags `registered/enabled/live = false`.
