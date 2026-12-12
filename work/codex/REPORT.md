@@ -927,3 +927,5 @@ CFC 656、676 依本機文字定位候選。47 場缺唯一對應，實機勝利
 [曉月物件與選單](ew-base/object-routes/STATUS.md)　27,052 項檢查、16,473 次拒絕，109 組合成路徑各結算一次。
 
 [曉月分支物件](ew-base/object-branches/STATUS.md)　72,507 項檢查、45,108 次拒絕，254 組合成路徑各結算一次。
+
+[黃金物件](dt-base/object-routes/STATUS.md)　8,895 項檢查、5,396 次拒絕，31 組合成路徑各結算一次。

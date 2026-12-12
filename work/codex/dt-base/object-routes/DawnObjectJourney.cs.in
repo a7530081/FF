@@ -1,0 +1,92 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    public sealed record DawnObjectStep(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
+        int[] Made,int[] Movies,bool Has,int[] Menu,bool Gate);
+    public sealed record DawnObjectOption(int Id,int Count,bool Hq);
+    public sealed record DawnObjectPath(int Id,int Level,int Factor,int[] Fixed,int[] Prior,int Gil,DawnObjectOption[] Options,DawnObjectStep[] Steps);
+    private static DawnObjectPath? DawnObject(int n)=>n switch {
+        __ROWS__
+        _=>null
+    };
+    public sealed record DawnObjectObservation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
+        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? Counter,bool? Confirmed,bool? Flag,int? Answer,int? Choice,
+        bool? Completed,bool? Reward,bool? Used,int? Instance,bool? Active,int? Item,bool? ListenerConfirmed,int[]? Visible,int[] Answers);
+    private Func<RouteKey,int,DawnObjectObservation?>? dawnobjectHost;
+    public void AttachDawnObject(Func<RouteKey,int,DawnObjectObservation?> source)=>dawnobjectHost=source;
+    private static int? DawnUse(int q,int s)=>(q,s) switch {
+        (70423,2 or 3)=>2003484,(70439,5)=>2003487,(70451,1)=>2003507,_=>null
+    };
+    private static bool DawnMatch(int q,int stage,SceneActor expected,SceneActor seen)=>
+        expected==seen || DawnUse(q,stage)!=null && seen==expected with {Slot=expected.Slot+1};
+    public QuestOutcome DawnObjectVisit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)
+    {
+        if(!enabled || k==null || DawnObject(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
+           v==null || path.Steps.SingleOrDefault(s=>s.Stage==stage && DawnMatch(k.Quest,stage,s.Actor,v.Target)) is not { } s || v.SeqZero!=(path.Steps[0].Has?0:(int?)null) ||
+           !SeenAt(v,k,v.Target,new(s.Scenes.LastOrDefault(-1),s.Bound,s.Made,s.Movies)) ||
+           dawnobjectHost?.Invoke(k,stage) is not {Eligible:true,Success:true,Cancelled:false,Arrived:true,
+             Scenes:not null,Films:not null} r ||
+           r.Key!=k || r.Stage!=stage || r.Actor!=v.Target || !r.Scenes.SequenceEqual(s.Scenes) ||
+           !r.Films.SequenceEqual(s.Movies) ||
+           (stage!=255 && (s.Has || s.Kind=="interact-eobj") ? r.Flag!=false || (s.Kind=="interact-eobj" || k.Quest==70485 && stage==4?r.Counter is null or <0:r.Counter!=0) : r is not {Counter:null,Flag:null}) ||
+           r.Confirmed!=(s.Gate?true:(bool?)null) ||
+           r.Answer!=answer || r.Answers==null || r.Answers.Length!=s.Menu.Length ||
+           (s.Menu.Length==0?answer!=null:answer!=r.Answers[0]) ||
+           r.Answers.Where((a,i)=>a<1 || a>s.Menu[i]).Any() ||
+           (s.Kind=="interact-eobj" ? r.Used!=true || r.Instance!=s.Actor.Level : r.Used!=null || r.Instance!=null) ||
+           r.Active!=(s.Kind=="interact-eobj"?true:(bool?)null) ||
+           r.Item!=DawnUse(k.Quest,stage) || r.ListenerConfirmed!=(r.Item!=null?true:(bool?)null) ||
+           ((k.Quest,stage) is (70485,3) or (70841,2) ?
+             r.Visible==null || r.Visible.Distinct().Count()!=r.Visible.Length ||
+             r.Visible.Any(i=>i<1 || i>s.Menu[0]) || !r.Visible.Contains(answer!.Value) : r.Visible!=null) ||
+           r.Choice!=choice || (stage==255 ? r is not {Reward:true,Completed:true} || choice==null ||
+              (path.Options.Length==0?choice!=-1:choice<0 || choice>=path.Options.Length)
+             : r is not {Reward:null,Completed:null,Choice:null}) ||
+           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all"} q ||
+           q.Rewards.ExpFactor!=path.Factor || !q.Rewards.Items.SequenceEqual(path.Fixed.Select(x=>new QuestRewardItemDef(x,1))) ||
+           path.Fixed.Any(x=>ItemRules().Items.Find(x)==null) || q.Level!=path.Level || !q.Previous.SequenceEqual(path.Prior) || q.Rewards.Gil!=path.Gil ||
+           !q.Rewards.OptionalItems.SequenceEqual(path.Options.Select(x=>new QuestRewardItemDef(x.Id,x.Count))) ||
+           path.Options.Any(x=>ItemRules().Items.Find(x.Id)==null))
+            return Refuse("talk",k?.Quest??0,"unconfirmed-dawnobject");
+        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
+        if(stage==255)return DawnObjectPay(op,k,v,path,s.Actor,choice!.Value);
+        return store.Mutate(op,new {kind="dawnobject-talk",op.CharacterId,k,stage,v,r.Counter,answer,r.Answers},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
+               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
+               q.Step(stage) is not { } st || st.Type!=s.Kind || q.NextSeq(stage)!=path.Steps.First(x=>x.Stage>stage).Stage)
+                return Refuse("talk",k.Quest,"wrong-sequence");
+            var targets=path.Steps.Where(x=>x.Stage==stage).Select(x=>x.Actor.Npc).Order().ToArray();
+            if(s.Kind=="interact-eobj"){
+                if(!st.TargetEobjs.Order().SequenceEqual(targets) || (st.Qty!=0 && st.Qty!=targets.Length) ||
+                    r.Counter!=(p.Credited?.Count??0))
+                    return Refuse("interact",k.Quest,"wrong-object-count");
+                string counter="UI8AL";
+                if(st.TodoCounter!=null && st.TodoCounter!=counter ||
+                   p.Counters.GetValueOrDefault(counter)!=(p.Credited?.Count??0))
+                    return Refuse("interact",k.Quest,"counter-conflict");
+                var projected=q with {Steps=q.Steps.Select(x=>x.Seq==stage
+                    ? x with {Qty=targets.Length,TodoCounter=counter} : x).ToArray()};
+                var response=QRules().Interact(log,projected,s.Actor.Npc,s.Actor.Level);
+                return response.Ok?new QuestOutcome("interact",k.Quest,true,null,response.Entry,false,false,null,[],response.Entry!.Slot)
+                     :Refuse("interact",k.Quest,response.Reason??"rejected");
+            }
+            if(st.Type!="talk" || !st.TargetNpcs.Order().SequenceEqual(targets))
+                return Refuse("talk",k.Quest,"wrong-person");
+            if(k.Quest==70485 && stage==4){
+                if(r.Counter!=(p.Credited?.Count??0) || p.Counters.GetValueOrDefault("UI8AH")!=r.Counter ||
+                   targets.Length!=3 || st.Qty is not (0 or 3) || st.TodoCounter is not (null or "UI8AH"))
+                    return Refuse("talk",k.Quest,"wrong-group-progress");
+                q=q with {Steps=q.Steps.Select(x=>x.Seq==4?x with {Qty=3,TodoCounter="UI8AH"}:x).ToArray()};
+            }
+            var (ok,reason,entry)=QRules().Talk(log,q,s.Actor.Npc);
+            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
+                :Refuse("talk",k.Quest,reason??"refused");
+        });
+    }
+    private QuestOutcome DawnObjectPay(Operation op,RouteKey k,SceneVisit v,DawnObjectPath p,SceneActor receiver,int choice)
+    {
+        return QuestComplete(op,p.Id,receiver.Npc,-1);
+    }
+}

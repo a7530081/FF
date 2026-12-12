@@ -2,7 +2,7 @@
 
 依據 handbook 5ddf4a1。[本輪 R10 來源、14 份修補的重播與實機優先順序](reference/r10-task25-replay/STATUS.md)・[5,239 筆相容重播](expansion-handoff/stable-books/STATUS.md)・[前次 R10 索引](reference/task25.md)。
 
-**下一項**　續做黃金 12 件物件任務。五版副本主線維持 46 件條件式整段、5 件末段、11 件缺證。其餘 675 站有 211 件核到條件式領獎、23 件待補證、441 件已分類待重播。所有提案預設關閉，原版實機另驗。
+**下一項**　彙整五版 64 件物件任務，統一核對缺口後處理 429 件仍有 unresolved 階段的任務。所有提案預設關閉，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
@@ -280,3 +280,4 @@
 |漆黑搬運與雙計數|已交靜態核對，實機 OPEN|[漆黑特殊物件](shb-base/object-conditions/STATUS.md)|
 |曉月五件物件與複數選單|已交離線重播，實機 OPEN|[曉月物件與選單](ew-base/object-routes/STATUS.md)|
 |曉月分支物件與雙目標|已交離線重播，實機 OPEN|[曉月分支物件](ew-base/object-branches/STATUS.md)|
+|黃金十二件物件與事件道具|已交離線重播，實機 OPEN|[黃金物件](dt-base/object-routes/STATUS.md)|
