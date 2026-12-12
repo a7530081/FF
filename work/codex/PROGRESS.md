@@ -2,7 +2,7 @@
 
 依據 handbook 5ddf4a1。[本輪 R10 來源、14 份修補的重播與實機優先順序](reference/r10-task25-replay/STATUS.md)・[5,239 筆相容重播](expansion-handoff/stable-books/STATUS.md)・[前次 R10 索引](reference/task25.md)。
 
-**下一項**　銜接 68089 第 1 至 5 階段的副本結果與區域條件，再驗第 6 階段的四人對話。多人對話的 [10 份修補合併交接](expansion-handoff/multi-talk-handoff/STATUS.md) 已驗 14 組，4 組保留拒絕。所有交付均預設關閉，原版實機另驗。
+**下一項**　將 [68089 原生回呼](sb-base/68089-route/STATUS.md) 串進隔離服務並驗至風脈與後續任務。多人對話的 [10 份修補合併交接](expansion-handoff/multi-talk-handoff/STATUS.md) 已驗 14 組，4 組保留拒絕。所有交付均預設關閉，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
