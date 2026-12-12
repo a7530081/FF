@@ -1,0 +1,36 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    public sealed record EntryObservation(string Owner,string Actor,int Attempt,string Operation,
+        int Quest,int Before,int After,int Zone,int Slot,int Target,int Placement,int Scene,
+        int Bound1,int Bound2,bool Active,bool Dispatched,bool Successful,bool Cancelled,
+        bool Arrived,bool WaitStarted,bool WaitFinished,bool InRange,int Counter,bool Flag);
+
+    // An independent host observation is required. No admission or reward is granted here.
+    public int ObserveEntryStep(Operation op,EntryObservation e,
+        Func<string,string,int,EntryObservation?>? current,bool enabled=false)
+    {
+        if(!enabled || current is null || e.Owner!=op.OwnerId || e.Actor!=op.CharacterId ||
+           e.Attempt<=0 || e.Operation!=op.Id || !e.Active || !e.Dispatched ||
+           !e.Successful || e.Cancelled || !e.Arrived || e.After!=e.Before+1 ||
+           e.Counter!=0 || e.Flag)return -1;
+        bool valid=(e.Quest,e.Before,e.Zone,e.Slot,e.Target,e.Placement,e.Scene,e.Bound1,e.Bound2) switch {
+            (69931,3,958,20,2012112,8951668,24,0,0)=>e.WaitStarted && e.WaitFinished,
+            (70272,2,963,5,1045401,9836195,7,9836196,9836197)=>true,
+            (70272,5,956,17,1045412,9842558,21,10011076,0)=>e.InRange,
+            _=>false
+        };
+        if(!valid)return -1;
+        return store.Mutate(op,new{kind="observed-entry-step",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(e.Quest) || !log.Active.TryGetValue(e.Quest,out var p) ||
+               p.Seq!=e.Before || QRules().Catalog.Find(e.Quest) is not {} q ||
+               current(op.OwnerId,op.CharacterId,e.Quest)!=e)return -1;
+            QuestRules.Advance(q,p);
+            if(p.Seq!=e.After)throw new InvalidOperationException("unexpected entry transition");
+            return p.Seq;
+        });
+    }
+}
