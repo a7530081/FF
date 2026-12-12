@@ -1269,3 +1269,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [曉月七戰](ew-base/moon-receipts/STATUS.md)　842 項檢查，14 個領獎分支，含 4 次 HQ。7 件過期拒付。
 
 [黃金五戰](dt-base/sun-receipts/STATUS.md)　五件條件式推進，九個領獎分支，五次過期拒付。70478、70785 仍需現場核對。
+
+[五版戰鬥合編](expansion-handoff/battle-coverage/STATUS.md)　修正三處同名遮蔽，214 份合編，45 筆映射相符。38 筆條件式領獎，7 筆缺證。

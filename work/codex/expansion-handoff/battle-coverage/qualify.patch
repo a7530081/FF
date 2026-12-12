@@ -1,0 +1,24 @@
+diff --git a/src/Reimagined.Runs/DuskReceipts.cs b/src/Reimagined.Runs/DuskReceipts.cs
+--- a/src/Reimagined.Runs/DuskReceipts.cs
++++ b/src/Reimagined.Runs/DuskReceipts.cs
+@@ -45,5 +45,5 @@
+     {
+         if(!enabled || !DuskActor(op,w.Key) || op.Id!=w.Result ||
+-            DuskReturn.Find(w.Key.Quest,w.Stage+1)==null)return -1;
++            global::Reimagined.Runs.DuskReturn.Find(w.Key.Quest,w.Stage+1)==null)return -1;
+         return store.Mutate(op,DuskWinPayload(w),state=>{
+             var c=Own(state,op);
+@@ -62,5 +62,5 @@
+             RequireOutsideRunOrField(state,c);
+             if(authority(v.Key)!=l || !DuskSaved(state,v.Key,v.ResultId,DuskWinPayload(l.Victory),v.Stage))return -1;
+-            return DuskReturn.Apply(QRules(),LogOf(c),v.Key,v,_=>l,true)?.Seq ?? -1;
++            return global::Reimagined.Runs.DuskReturn.Apply(QRules(),LogOf(c),v.Key,v,_=>l,true)?.Seq ?? -1;
+         });
+     }
+@@ -74,5 +74,5 @@
+         if(!enabled || !DuskActor(op,v.Key) || claim.ClaimId!=op.Id || op.Id==v.EventId ||
+             op.Id==v.ResultId || claim.Confirmed!=true || claim.Cancelled!=false ||
+-            DuskReturn.Find(id,v.Stage)?.Next!=255)return No();
++            global::Reimagined.Runs.DuskReturn.Find(id,v.Stage)?.Next!=255)return No();
+         return store.Mutate(op,new{kind="dusk-claim",claim},state=>{
+             var c=Own(state,op);
