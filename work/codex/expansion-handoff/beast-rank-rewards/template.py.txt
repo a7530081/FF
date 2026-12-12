@@ -1,0 +1,27 @@
+"""Read-only native type-7 item preview. Rank must be from this character's current tribe record."""
+from dataclasses import dataclass
+
+QUESTS=frozenset(QUEST_IDS)
+COUNTS=RANK_COUNTS
+
+@dataclass(frozen=True)
+class CurrentRank:
+    character: str
+    tribe: int
+    rank: int
+
+@dataclass(frozen=True)
+class FixedItem:
+    item_id: int
+    count: int
+    high_quality: bool=False
+    stain: int=0
+
+def preview(character,quest,current,*,enabled=False):
+    if enabled is not True or not isinstance(character,str) or not character or not isinstance(current,CurrentRank):
+        return None
+    if type(quest) is not int or quest not in QUESTS or current.character!=character:
+        return None
+    if type(current.tribe) is not int or current.tribe!=8 or type(current.rank) is not int or not 1<=current.rank<=len(COUNTS):
+        return None
+    return FixedItem(21080,COUNTS[current.rank-1])
