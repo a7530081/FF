@@ -1,0 +1,99 @@
+diff --git a/src/Reimagined.Runs/EventRelayProof.cs b/src/Reimagined.Runs/EventRelayProof.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventRelayProof.cs
+@@ -0,0 +1,94 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool relayproofEnabled;
++    public void AttachRelayProof(bool enabled=false)=>relayproofEnabled=enabled;
++    private bool RelayProofManaged(int id)=>relayproofEnabled && id is 69908 or 69909 or 69910;
++    public sealed record RelayProofRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
++    private static readonly RelayProofRow[] RelayProofRows=[
++        new(69908,1,0,1,1038620,8952228,8952248,0,0,957),
++        new(69908,2,15,1,1038631,8951244,8951244,0,0,957),
++        new(69908,3,19,1,1038635,8952244,8952244,0,0,957),
++        new(69908,4,22,1,1038636,8952245,8952245,1,0,957),
++        new(69908,4,24,10,5000000,9006489,9006489,1,0,957),
++        new(69908,4,23,1,1041219,9006830,9006830,1,0,957),
++        new(69908,5,27,1,1041219,9006830,9006830,2,0,957),
++        new(69908,5,29,10,5000000,9006490,9006490,2,0,957),
++        new(69908,5,28,1,1041220,9006832,9006832,2,0,957),
++        new(69908,6,32,1,1041220,9006832,9006832,3,0,957),
++        new(69908,6,34,10,5000000,9006491,9006491,3,0,957),
++        new(69908,6,33,1,1041221,9006833,9006833,3,0,957),
++        new(69908,7,37,1,1041221,9006833,9006833,4,0,957),
++        new(69908,7,39,10,5000000,9008927,9008927,4,0,957),
++        new(69908,7,38,1,1038637,8952246,8952246,4,0,957),
++        new(69908,8,42,1,1038637,8952246,8952246,0,0,957),
++        new(69908,255,44,1,1038635,8952244,8952244,0,48,957),
++        new(69909,1,0,1,1038638,8931810,8931810,0,0,957),
++        new(69909,1,1,5,14004,8946094,8931810,0,0,957),
++        new(69909,1,2,5,14005,8946095,8931810,0,0,957),
++        new(69909,1,3,5,14003,8946103,8931810,0,0,957),
++        new(69909,2,4,1,1038638,8931810,8931810,0,0,957),
++        new(69909,3,5,1,1038639,8931811,8931811,0,0,957),
++        new(69909,4,6,1,2011954,8951236,8951236,0,0,957),
++        new(69909,5,8,1,1038641,8931814,8931814,0,0,957),
++        new(69909,255,9,1,1038631,8951244,8951244,0,12,957),
++        new(69910,1,0,1,1038642,8931863,8931863,0,0,957),
++        new(69910,2,4,1,1038642,8931863,8931863,0,0,957),
++        new(69910,3,8,1,1037646,8866625,8866625,0,0,957),
++        new(69910,3,9,1,1037647,8866626,8866626,0,0,957),
++        new(69910,3,10,1,1037648,8866627,8866627,0,0,957),
++        new(69910,4,17,1,1038645,8931866,8931866,0,0,957),
++        new(69910,5,26,1,1038648,8931869,8931869,0,0,957),
++        new(69910,6,35,10,5000000,8931918,8931920,0,0,957),
++        new(69910,255,45,1,1037649,8866628,8866628,0,52,957),
++    ];
++    public sealed record RelayProofReceipt(RouteKey Key,string Event,RelayProofRow Row,int Area,int Count,bool? Prior,
++        bool? Confirmed,bool? Cancelled,bool? StageComplete=null,int? Effect=null,int? Menu=null,int? Film=null,int? Item=null,int? Qty=null,bool? Defeated=null,int? Choice=null);
++    public QuestOutcome VisitRelayProof(Operation op,RelayProofReceipt e,Func<RouteKey,RelayProofReceipt?>? current,bool enabled=false)
++    {
++        var k=e.Key;var x=e.Row;
++        QuestOutcome No()=>Refuse("relayproof",k.Quest,"missing-proof");
++        bool claim=x.Stage==255;
++        bool trade=x.Id==69908 && claim;
++        int? film=trade?2607:x.Id==69909 && claim?2608:null;
++        if(e.Film!=film || (trade?e.Menu is not (1 or 2 or 3) || e.Item!=2003181 || e.Qty!=1:
++           e.Menu!=null || e.Item!=null || e.Qty!=null) ||
++           (x.Bit>0?e.Effect!=x.Bit-1:e.Effect!=null))return No();
++        if(!enabled || !RelayProofManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
++           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
++           e.Area!=x.Territory || x.Id!=k.Quest || !RelayProofRows.Contains(x) ||
++           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
++           (x.Kind==5?e.Defeated!=true:e.Defeated!=null) ||
++           e.StageComplete==null)return No();
++        return store.Mutate(op,new{kind="relayproof",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
++            if(claim){
++                if(e.StageComplete!=true || e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
++                return PayRelayProof(c,k.Quest,x.Actor,e.Choice!.Value,true);
++            }
++            var group=RelayProofRows.Where(v=>v.Id==x.Id && v.Stage==x.Stage).ToArray();
++            if(e.Count!=seen.Count(i=>i>0) || seen.Contains(x.Slot+1))return No();
++            if(x.Kind==5 && !seen.Contains(group[0].Slot+1))return No();
++            if(x.Bit>0 && (e.Count<0 || e.Count>=group.Length || group[e.Count]!=x))return No();
++            bool done=e.Count+1==group.Length;
++            if(done!=e.StageComplete)return No();
++            if(!done){
++                seen.Add(-k.Attempt);seen.Add(x.Slot+1);p.Credited=seen;
++                if(x.Bit==0 && !group.Any(v=>v.Kind==5))p.Counters["UI8AL"]=e.Count+1;
++                return new QuestOutcome("relayproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++            }
++            QuestRules.Advance(q,p);
++            p.Credited=[-k.Attempt];
++
++            return new QuestOutcome("relayproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}
