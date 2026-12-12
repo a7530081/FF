@@ -1,0 +1,29 @@
+diff --git a/src/Reimagined.Runs/ReturnListener.cs b/src/Reimagined.Runs/ReturnListener.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/ReturnListener.cs
+@@ -0,0 +1,24 @@
++#nullable enable
++namespace Reimagined.Runs;
++
++// Listener eligibility only. Never treat this as proof of a quest transition.
++public static class ReturnListener
++{
++    public sealed record Observation(RunService.RouteKey Key,int Stage,int Slot,int Target,int Territory,
++        int Row,int? AL,string EventId,bool? Active,bool? Cancelled);
++    public static bool Eligible(Observation e,Func<RunService.RouteKey,Observation?>? current,bool enabled=false){
++        if(!enabled || e.Key.Attempt<=0 || string.IsNullOrWhiteSpace(e.Key.Owner) ||
++           string.IsNullOrWhiteSpace(e.Key.Actor) || string.IsNullOrWhiteSpace(e.EventId) ||
++           e.Active!=true || e.Cancelled!=false)return false;
++        bool valid=(e.Key.Quest,e.Stage,e.Slot,e.Target,e.Territory,e.Row) switch {
++            (68508,4,11,1024065,621,7074874) or
++            (68721,2,4,1026845,829,7739239) or
++            (68721,2,5,1026804,621,7722044)=>e.AL==0,
++            (68508,4,10,5020000,737,7081922) or
++            (68721,2,3,5020000,418,9940107) or
++            (68721,3,6,5020000,351,7775332)=>e.AL==null,
++            _=>false
++        };
++        return valid && current?.Invoke(e.Key)==e;
++    }
++}
