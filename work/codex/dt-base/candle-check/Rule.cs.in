@@ -1,0 +1,60 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    private bool candlecheckproofEnabled;
+    public void AttachCandleCheckProof(bool enabled=false)=>candlecheckproofEnabled=enabled;
+    private bool CandleCheckProofManaged(int id)=>candlecheckproofEnabled && id is 70488 or 70490 or 70491;
+    public sealed record CandleCheckProofRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
+    private static readonly CandleCheckProofRow[] CandleCheckProofRows=[
+__ROWS__
+    ];
+    public sealed record CandleCheckProofReceipt(RouteKey Key,string Event,CandleCheckProofRow Row,int Area,int Count,bool? Prior,
+        bool? Confirmed,bool? Cancelled,bool? StageComplete=null,bool? Phase=null,bool? Costume=null,int? Candles=null,int? Answers=null,string? Film=null,int? Choice=null);
+    public QuestOutcome VisitCandleCheckProof(Operation op,CandleCheckProofReceipt e,Func<RouteKey,CandleCheckProofReceipt?>? current,bool enabled=false)
+    {
+        var k=e.Key;var x=e.Row;
+        QuestOutcome No()=>Refuse("candlecheckproof",k.Quest,"missing-proof");
+        bool claim=x.Stage==255;
+        string? film=claim?x.Id switch {70488=>"3392,3393",70490=>"3396",_=>"3397,3398"}:null;
+        bool phase=x.Id==70488 && x.Stage==1 || x.Id==70490 && x.Stage==6 || x.Id==70491 && x.Stage==6;
+        int options=x.Id switch {70488=>4,70490=>2,_=>5};
+        // Bits 0..3 correspond to SEQ3_OBJECT1..4. Scene 13 compares 1,0,1,0 before ProgressTodo.
+        if((phase?e.Phase!=true:e.Phase!=null) ||
+           (x.Id==70488 && x.Stage==3?e.Costume!=true:e.Costume!=null) ||
+           (x.Id==70491 && x.Stage==3?e.Candles!=0b0101:e.Candles!=null) ||
+           (claim?e.Answers==null || e.Answers<0 || e.Answers>=options:e.Answers!=null))return No();
+        if(!enabled || !CandleCheckProofManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
+           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
+           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
+           e.Area!=x.Territory || x.Id!=k.Quest || !CandleCheckProofRows.Contains(x) ||
+           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
+           e.Film!=film || e.StageComplete==null)return No();
+        return store.Mutate(op,new{kind="candlecheckproof",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
+               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
+               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
+            var seen=p.Credited??[];
+            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
+            if(claim){
+                if(e.StageComplete!=true || e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
+                return PayCandleCheckProof(c,k.Quest,x.Actor,e.Choice!.Value,true);
+            }
+            var group=CandleCheckProofRows.Where(v=>v.Id==x.Id && v.Stage==x.Stage).ToArray();
+            if(e.Count!=seen.Count(i=>i>0) || seen.Contains(x.Slot+1))return No();
+            bool done=e.Count+1==group.Length;
+            if(done!=e.StageComplete)return No();
+            if(!done){
+                seen.Add(-k.Attempt);seen.Add(x.Slot+1);p.Credited=seen;
+                p.Counters["UI8AL"]=e.Count+1;
+                return new QuestOutcome("candlecheckproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+            }
+            QuestRules.Advance(q,p);
+            p.Credited=[-k.Attempt];
+
+            return new QuestOutcome("candlecheckproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+        });
+    }
+}

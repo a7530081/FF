@@ -1,0 +1,92 @@
+diff --git a/src/Reimagined.Runs/EventCandleCheckProof.cs b/src/Reimagined.Runs/EventCandleCheckProof.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventCandleCheckProof.cs
+@@ -0,0 +1,87 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool candlecheckproofEnabled;
++    public void AttachCandleCheckProof(bool enabled=false)=>candlecheckproofEnabled=enabled;
++    private bool CandleCheckProofManaged(int id)=>candlecheckproofEnabled && id is 70488 or 70490 or 70491;
++    public sealed record CandleCheckProofRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
++    private static readonly CandleCheckProofRow[] CandleCheckProofRows=[
++        new(70488,1,0,1,1047899,10398020,10398022,0,0,1192),
++        new(70488,2,1,1,1047900,10398031,10398031,0,0,1192),
++        new(70488,3,3,1,1047901,10398035,10398035,1,0,1192),
++        new(70488,3,4,1,1047902,10398044,10398044,2,0,1192),
++        new(70488,3,5,1,1047903,10398045,10398045,3,0,1192),
++        new(70488,3,6,1,1047904,10398050,10398050,4,0,1192),
++        new(70488,3,7,1,1047905,10398055,10398055,5,0,1192),
++        new(70488,4,13,1,1047900,10398031,10398031,0,0,1192),
++        new(70488,5,16,1,2013778,10398070,10398070,0,0,1192),
++        new(70488,6,18,1,1047911,10398098,10398098,0,0,1192),
++        new(70488,255,24,1,1047911,10398098,10398098,0,29,1192),
++        new(70490,1,2,1,1047932,10398399,10398399,0,0,1192),
++        new(70490,2,7,1,1047937,10398417,10398417,0,0,1192),
++        new(70490,3,12,1,1047942,10398458,10398464,0,0,1192),
++        new(70490,3,13,1,1047943,10398460,10398464,0,0,1192),
++        new(70490,3,14,1,1047944,10398461,10398464,0,0,1192),
++        new(70490,4,18,1,1047945,10398462,10398462,0,0,1192),
++        new(70490,5,26,1,1047946,10398463,10398463,0,0,1192),
++        new(70490,6,30,1,1047939,10398454,10398454,0,0,1192),
++        new(70490,255,34,1,1047947,10398466,10398466,0,40,1192),
++        new(70491,1,2,1,2013779,10398473,10398473,0,0,1192),
++        new(70491,2,6,1,1047955,10398478,10398478,0,0,1192),
++        new(70491,3,10,1,1047955,10398478,10398478,0,0,1192),
++        new(70491,4,22,1,1047959,10398490,10398490,0,0,1192),
++        new(70491,5,26,1,1047959,10398490,10398490,0,0,1192),
++        new(70491,6,30,1,1047633,10791722,10791722,0,0,1192),
++        new(70491,7,31,1,1047965,10398497,10398497,0,0,1192),
++        new(70491,255,35,1,1047966,10398498,10398498,0,40,1192),
++    ];
++    public sealed record CandleCheckProofReceipt(RouteKey Key,string Event,CandleCheckProofRow Row,int Area,int Count,bool? Prior,
++        bool? Confirmed,bool? Cancelled,bool? StageComplete=null,bool? Phase=null,bool? Costume=null,int? Candles=null,int? Answers=null,string? Film=null,int? Choice=null);
++    public QuestOutcome VisitCandleCheckProof(Operation op,CandleCheckProofReceipt e,Func<RouteKey,CandleCheckProofReceipt?>? current,bool enabled=false)
++    {
++        var k=e.Key;var x=e.Row;
++        QuestOutcome No()=>Refuse("candlecheckproof",k.Quest,"missing-proof");
++        bool claim=x.Stage==255;
++        string? film=claim?x.Id switch {70488=>"3392,3393",70490=>"3396",_=>"3397,3398"}:null;
++        bool phase=x.Id==70488 && x.Stage==1 || x.Id==70490 && x.Stage==6 || x.Id==70491 && x.Stage==6;
++        int options=x.Id switch {70488=>4,70490=>2,_=>5};
++        // Bits 0..3 correspond to SEQ3_OBJECT1..4. Scene 13 compares 1,0,1,0 before ProgressTodo.
++        if((phase?e.Phase!=true:e.Phase!=null) ||
++           (x.Id==70488 && x.Stage==3?e.Costume!=true:e.Costume!=null) ||
++           (x.Id==70491 && x.Stage==3?e.Candles!=0b0101:e.Candles!=null) ||
++           (claim?e.Answers==null || e.Answers<0 || e.Answers>=options:e.Answers!=null))return No();
++        if(!enabled || !CandleCheckProofManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
++           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
++           e.Area!=x.Territory || x.Id!=k.Quest || !CandleCheckProofRows.Contains(x) ||
++           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
++           e.Film!=film || e.StageComplete==null)return No();
++        return store.Mutate(op,new{kind="candlecheckproof",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
++            if(claim){
++                if(e.StageComplete!=true || e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
++                return PayCandleCheckProof(c,k.Quest,x.Actor,e.Choice!.Value,true);
++            }
++            var group=CandleCheckProofRows.Where(v=>v.Id==x.Id && v.Stage==x.Stage).ToArray();
++            if(e.Count!=seen.Count(i=>i>0) || seen.Contains(x.Slot+1))return No();
++            bool done=e.Count+1==group.Length;
++            if(done!=e.StageComplete)return No();
++            if(!done){
++                seen.Add(-k.Attempt);seen.Add(x.Slot+1);p.Credited=seen;
++                p.Counters["UI8AL"]=e.Count+1;
++                return new QuestOutcome("candlecheckproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++            }
++            QuestRules.Advance(q,p);
++            p.Credited=[-k.Attempt];
++
++            return new QuestOutcome("candlecheckproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}
