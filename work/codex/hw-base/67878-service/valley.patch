@@ -1,0 +1,56 @@
+diff --git a/src/Reimagined.Runs/ValleyJourney.cs b/src/Reimagined.Runs/ValleyJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/ValleyJourney.cs
+@@ -0,0 +1,51 @@
++using P=Reimagined.Runs.PhysicalDuty;
++using S=Reimagined.Runs.StoryDuty;
++using T=Reimagined.Runs.DutyTurnIn;
++namespace Reimagined.Runs;
++
++public sealed partial class RunService
++{
++    public sealed partial class WalkPlan
++    {
++        internal static WalkPlan Valley {get;}=new(67878,67877,67879,
++            new(new(1017721,6432926,433,null),new(1,[new(1017720,6432928,433,0),new(1017722,6432927,433,1)],
++                [1017696,1017696],[]),[],[1017696,1017696],null,false,true,null),
++            [
++                new(new(1017723,6432930,155,2),new(4,[],[],[]),[],[],null,false,true,null),
++                new(new(1017725,6432932,155,4),new(6,[new(1017724,6432931,155,5)],[],[]),
++                    [],[],null,false,true,new(6,"LogMessageContentOpen",46,442))
++            ],12,[1256],
++            new(new(1017724,6432931,155,15),new(16,[],[],[]),[],[],null,false,false,null),
++            new(new(1017724,6432931,155,null),new(1,[new(1017725,6432932,155,0),new(1017726,6432933,155,1),
++                new(1044904,9616932,155,null)],[],[]),[],[],null,false,true,null));
++    }
++
++    // Correlate the two distinct creations with the observed binding references.
++    // The offsets are script arguments, not measured actor coordinates.
++    public sealed record ValleyCreation(RouteKey Key,int Npc,long RuntimeId,SceneActor Anchor,
++                                         string Arrangement,decimal Argument,bool? Hidden);
++    public QuestOutcome ValleyOffer(Operation op,RouteKey k,WalkOffer? offer,ValleyCreation[]? created,bool enabled=false)
++    {
++        if(!enabled || k==null || created==null ||
++           (k.Quest==67878 ?
++              created is not [{RuntimeId:>0} x,{RuntimeId:>0} y] || x.RuntimeId==y.RuntimeId ||
++              x!=new ValleyCreation(k,1017696,x.RuntimeId,new(1017720,6432928,433,0),"BASE_BACK",5m,true) ||
++              y!=new ValleyCreation(k,1017696,y.RuntimeId,new(1017722,6432927,433,1),"BASE_RIGHT",0.4m,true)
++            : k.Quest!=67879 || created.Length!=0))
++            return Refuse("accept",k?.Quest??0,"valley-cast");
++        return BeginWalk(op,WalkPlan.Valley,k,offer,true);
++    }
++
++    public QuestOutcome ValleyContact(Operation op,RouteKey k,int stage,WalkVisit? visit,bool enabled=false)=>
++        AdvanceWalk(op,WalkPlan.Valley,k,stage,visit,enabled);
++
++    public S.Ack ValleyWon(Operation op,RouteKey k,P.Entry? entry,P.Display? message,S.Result? result,bool enabled=false)=>
++        WalkWon(op,WalkPlan.Valley,k,entry,message,result,null,enabled);
++
++    public S.Ack ValleyBack(Operation op,RouteKey k,DirectBack? back,bool enabled=false)=>
++        WalkBack(op,WalkPlan.Valley,k,back,enabled);
++
++    public QuestOutcome ValleyReport(Operation op,RouteKey k,DirectBack? back,string returned,
++                                      WalkVisit? visit,T.Proof? proof,bool enabled=false)=>
++        FinishWalk(op,WalkPlan.Valley,k,back,returned,visit,proof,null,enabled);
++}
