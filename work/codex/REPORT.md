@@ -486,3 +486,5 @@ R10 的六個對話階段共 98 筆場景檔案列，沒有一筆同時對上目
 [67159 莫古靈的答覆](hw-base/mog-dialogues/STATUS.md) 原生五個欄位與 R10 第六位元組遮罩不同。120 種順序、重開與單次 485 Gil 合計 11,693 項離線檢查通過。場景與過場收據為合成。
 
 [蒼天與其他版本的多人對話擺位](hw-base/multi-talk-placements/STATUS.md) 12 任務 36 人均在原生 Level、LGB 與 ENpcBase 核對。67248 四個搜尋標點另有四個實例，2,308 項合成檢查通過。
+
+[多人交談的物品條件](expansion-handoff/multi-talk-items/STATUS.md) 核對 67189 和 68816 合計五個事件物品。255 會重用計數欄，265 項反例均拒絕，實際取得和扣除時機 OPEN。
