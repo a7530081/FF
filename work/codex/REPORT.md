@@ -1311,3 +1311,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [新兵與交件](sb-base/recruit-contacts/STATUS.md)　五人 120 種排列及傷員交件，11,125 項離線檢查通過，實機 OPEN。
 
 [港口五次交付](sb-base/port-trades/STATUS.md)　12 次領獎，兩種初始件數均為假設，實機 OPEN。
+
+[接待室與等待](sb-base/room-arrivals/STATUS.md)　八名模擬角色連跑兩站，1,216 項檢查，實機 OPEN。

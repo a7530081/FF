@@ -1,0 +1,62 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    private bool roomContacts;
+    public void AttachRoomContacts(bool enabled=false)=>roomContacts=enabled;
+    private sealed record RoomRow(int Id,int Stage,int Npc,int Level,int Area,int Slot,int Marker,
+        int Origin,int Bit,int Action,int Scene);
+    private static readonly RoomRow[] RoomRows=[
+__ROWS__
+    ];
+    private bool RoomManaged(int id)=>roomContacts && RoomRows.Any(r=>r.Id==id);
+    public sealed record RoomProof(RouteKey Key,string Token,int Stage,int Npc,int Level,int Area,int Slot,
+        int Marker,int Origin,int Bit,int Action,int Scene,int Before,bool? Prior,bool? Confirmed,bool? Cancelled,
+        int? Zero=null,int? Choice=null,int? Menu=null,bool? Ended=null,bool? Waited=null);
+    public QuestOutcome RoomContact(Operation op,RoomProof e,Func<RouteKey,RoomProof?>? current,
+        bool enabled=false)
+    {
+        var k=e.Key;
+        QuestOutcome No()=>Refuse("room",k.Quest,"unconfirmed-contact");
+        if(!enabled || !RoomManaged(k.Quest) || k.Attempt<=0 || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
+           string.IsNullOrWhiteSpace(k.Owner) || string.IsNullOrWhiteSpace(k.Actor) ||
+           string.IsNullOrWhiteSpace(op.Id) || e.Token!=op.Id || e.Confirmed!=true || e.Cancelled!=false)return No();
+        var group=RoomRows.Where(r=>r.Id==k.Quest && r.Stage==e.Stage).ToArray();
+        if(!group.Contains(new(k.Quest,e.Stage,e.Npc,e.Level,e.Area,e.Slot,e.Marker,e.Origin,e.Bit,e.Action,e.Scene)) ||
+           (e.Bit==0 ? e.Prior!=null : e.Prior!=false) ||
+           (k.Quest==68012 && e.Stage==2 ? e.Menu is not (1 or 2) : e.Menu!=null) ||
+           (e.Npc is 2007910 or 2008333 ? e.Waited!=true : e.Waited!=null) ||
+           (e.Action!=0 ? e.Ended!=true : e.Ended!=null))return No();
+        if(e.Npc==5020000){
+            var d=new TerritoryDispatch.Witness(k.Owner,k.Quest,e.Stage,k.Attempt,e.Slot,e.Zero,true,5020000,1,e.Area,null,null);
+            if(TerritoryDispatch.Query(k.Owner,k.Quest,e.Stage,k.Attempt,d,true)!=true)return No();
+        }else if(e.Zero!=null)return No();
+        return store.Mutate(op,new{kind="room-contact",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
+               p.Seq!=e.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
+               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
+            var seen=p.Credited??[];
+            if((e.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
+            if(e.Stage==255){
+                if(e.Choice is not int choice || e.Before!=0 || !seen.SetEquals([-k.Attempt]))return No();
+                return PayRoom(c,k.Quest,e.Npc,choice,true);
+            }
+            if(e.Choice!=null || step.Type is not ("talk" or "unresolved" or "interact-eobj") ||
+               (step.Type=="interact-eobj" ? !step.TargetEobjPlacements.Contains((e.Npc,e.Level)) :
+                !step.TargetNpcs.ToHashSet().SetEquals(group.Where(x=>x.Npc!=5020000).Select(x=>x.Npc))) ||
+               p.Counters.GetValueOrDefault("UI8AL")!=e.Before || e.Before!=seen.Count(x=>x>0) ||
+               seen.Any(x=>x!=-k.Attempt && !group.Any(g=>g.Npc==x)) || !seen.Add(e.Npc))return No();
+            seen.Add(-k.Attempt);
+            if(e.Before+1==group.Length){
+                QuestRules.Advance(q,p);
+                p.Credited=[-k.Attempt];
+            }else{
+                p.Credited=seen;
+                p.Counters["UI8AL"]=e.Before+1;
+            }
+            return new QuestOutcome("room",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+        });
+    }
+}
