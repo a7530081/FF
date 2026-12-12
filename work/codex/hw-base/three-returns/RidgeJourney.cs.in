@@ -1,0 +1,79 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    public sealed record RidgeTrace(RouteKey Key,int Stage,int[] Scenes,int[] Movies,bool? Dispatched,
+        bool? Success,bool? Cancelled,int? AL,bool? Bit,bool? Reward,bool? Cleared);
+    private Func<RouteKey,int,RidgeTrace?>? ridge;
+    public void AttachRidge(Func<RouteKey,int,RidgeTrace?> read)=>ridge=read;
+    public QuestOutcome RidgeContact(Operation op,RouteKey k,int stage,SceneVisit? v,bool enabled=false)
+    {
+        if(!enabled || k is not {Quest:67154 or 67184 or 67197} || !SameRoute(op,k,stage) ||
+           v?.SeqZero!=0 || ridge?.Invoke(k,stage) is not {Dispatched:true,Success:true,Cancelled:false,
+               Scenes:not null,Movies:not null} r || r.Key!=k || r.Stage!=stage ||
+           (stage==255?r is not {Reward:true,Cleared:true,AL:null,Bit:null}:
+             r is not {Reward:null,Cleared:null,AL:0,Bit:false}))
+            return Refuse("talk",k?.Quest??0,"missing-ridge-observation");
+        bool Match(SceneActor a,Appearance p,int[] scenes,int[] films)=>
+            SeenAt(v,k,a,p) && r.Scenes.SequenceEqual(scenes) && r.Movies.SequenceEqual(films);
+        bool ok=(k.Quest,stage) switch {
+            (67154,0)=>Match(new(1012661,5857905,400,null),new(1,[new(1012662,5857906,400,0),
+                new(1012663,5857907,400,1)],[1012446,1012446],[]),[0,1],[]),
+            (67154,1)=>Match(new(1013195,5864414,400,2),new(4,[],[],[]),[4],[]),
+            (67154,255)=>Match(new(1012664,5858217,400,11),new(16,[],[],[]),[16],[]),
+            (67184,0)=>Match(new(1014575,5932917,401,null),new(1,[],[],[]),[0,1],[]),
+            (67184,1)=>Match(new(1013100,5859449,401,3),new(6,[],[],[]),[2,6],[871]),
+            (67184,255)=>Match(new(1012195,5938118,401,10),new(13,[new(1014573,5931576,401,11),
+                new(1014564,5920875,401,12)],[1011887,1008193,1012494],[]),[13],[]),
+            (67197,0)=>Match(new(1012138,5851082,463,null),new(2,[],[],[]),[0,1,2],[886]),
+            (67197,1)=>Match(new(1012422,5860123,399,2),new(5,[new(1012423,5860124,399,3)],[],[]),[5],[]),
+            (67197,2)=>Match(new(1012380,5853388,418,4),new(7,[new(1013167,5860710,418,5)],[1011887,1011889],[]),[7],[]),
+            (67197,255)=>Match(new(1013163,5860592,419,6),new(9,[],[],[887]),[9],[887]),
+            _=>false
+        };
+        if(!ok || QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all",Rewards:{ExpFactor:400,OptionalItems.Count:0}} q ||
+           !q.Previous.SequenceEqual([k.Quest-1]) || q.NextSeq(0)!=1 || q.Step(255)?.Type!="report" ||
+           q.Rewards.Gil!=(k.Quest==67154?449:k.Quest==67184?658:737) ||
+           (k.Quest==67184 ? !q.Rewards.Items.SequenceEqual([new QuestRewardItemDef(12048,1)]) ||
+              ItemRules().Items.Find(12048)==null : q.Rewards.Items.Count!=0))
+            return Refuse("talk",k.Quest,"wrong-ridge-visit");
+        return stage switch {
+            0=>QuestAccept(op,k.Quest,v.Target.Npc),
+            255=>QuestComplete(op,k.Quest,v.Target.Npc,-1),
+            _=>QuestTalk(op,k.Quest,v.Target.Npc)
+        };
+    }
+
+    public sealed record Lookout(RouteKey Key,int Eobj,int Level,int Area,int Slot,int Action,string Field,int Bit,
+        bool? PriorFlag,int Prior,int After,int AHBefore,int AHAfter,bool? Confirmed,bool? Cancelled);
+    private Func<RouteKey,string,Lookout?>? lookout;
+    public void AttachLookout(Func<RouteKey,string,Lookout?> source)=>lookout=source;
+    public QuestOutcome RidgeLook(Operation op,RouteKey k,Lookout? e,bool enabled=false)
+    {
+        if(!enabled || k?.Quest!=67154 || !SameRoute(op,k,2) ||
+           e is not {Eobj:>=2005450 and <=2005452,Area:400,Action:50,PriorFlag:false,Prior:0,After:1,
+             AHBefore:>=0 and <3,Confirmed:true,Cancelled:false} || e.Key!=k || e.AHAfter!=e.AHBefore+1 ||
+           lookout?.Invoke(k,op.Id)!=e)
+            return Refuse("interact",67154,"missing-lookout");
+        int i=e.Eobj-2005450;
+        if(e.Level!=5858214+i || e.Slot!=5+i || e.Bit!=1+i || e.Field!=(i==0?"UI8BL":i==1?"UI8AL":"UI8BH"))
+            return Refuse("interact",67154,"wrong-lookout");
+        return store.Mutate(op,new {kind="ridge-look",op.CharacterId,e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            if(QRules().Catalog.Find(67154) is not { } q || q.NextSeq(2)!=255 ||
+               q.Step(2) is not {Type:"interact-eobj"} step || !step.TargetEobjs.SequenceEqual([2005450,2005451,2005452]) ||
+               c.ClientQuests is not { } log || !log.Active.TryGetValue(67154,out var p) || p.Seq!=2 ||
+               (p.Credited?.Count??0)!=e.AHBefore || p.Credited?.Contains(e.Level)==true ||
+               p.Counters.GetValueOrDefault("UI8AH")!=e.AHBefore || p.Counters.Count!=(e.AHBefore==0?0:e.AHBefore+1))
+                return Refuse("interact",67154,"stale-lookout");
+            for(int j=0;j<3;j++){
+                var field=j==0?"UI8BL":j==1?"UI8AL":"UI8BH";
+                if(p.Counters.GetValueOrDefault(field)!=(p.Credited?.Contains(5858214+j)==true?1:0))
+                    return Refuse("interact",67154,"inconsistent-lookout");
+            }
+            if(e.AHAfter==3){p.Counters.Clear();p.Credited=null;p.Seq=255;}
+            else{(p.Credited??=[]).Add(e.Level);p.Counters[e.Field]=1;p.Counters["UI8AH"]=e.AHAfter;}
+            return new QuestOutcome("interact",67154,true,null,QuestRules.View(67154,p),false,false,null,[],p.Slot);
+        });
+    }
+}
