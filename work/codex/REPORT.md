@@ -1201,3 +1201,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [wire-teleport](takeover2/wire-teleport/STATUS.md)　可選匯入及空值保護，重驗兩種換行。
 
 [x-hw-2](takeover2/x-hw-2/STATUS.md)　替代修補使用 E27_EXD，未新增登記。
+
+[x-hw-4](takeover2/x-hw-4/STATUS.md)　組別待確認，不代處理追蹤檔。
