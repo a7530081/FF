@@ -1455,3 +1455,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [曉月跨區與事件擊倒](ew-base/splitroute-proof/STATUS.md)　4,944 項檢查含 3,972 次預期拒絕，36 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
 
 [曉月物件交付與同種敵人](ew-base/twins-proof/STATUS.md)　9,696 項檢查含 7,752 次預期拒絕，72 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
+
+[曉月範圍與分項計數](ew-base/rangegate-proof/STATUS.md)　10,656 項檢查含 8,712 次預期拒絕，72 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。

@@ -1,0 +1,89 @@
+diff --git a/src/Reimagined.Runs/EventRangeGateProof.cs b/src/Reimagined.Runs/EventRangeGateProof.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventRangeGateProof.cs
+@@ -0,0 +1,84 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool rangegateproofEnabled;
++    public void AttachRangeGateProof(bool enabled=false)=>rangegateproofEnabled=enabled;
++    private bool RangeGateProofManaged(int id)=>rangegateproofEnabled && id is 69998 or 69999 or 70063;
++    public sealed record RangeGateProofRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
++    private static readonly RangeGateProofRow[] RangeGateProofRows=[
++        new(69998,1,1,1,1041163,8961187,8961187,0,0,960),
++        new(69998,2,3,1,1041165,8961189,8961189,0,0,960),
++        new(69998,3,6,1,1041166,8961190,8961190,0,0,960),
++        new(69998,4,9,1,1041165,8961189,8961189,1,0,960),
++        new(69998,4,10,10,5000000,8961200,8961207,2,0,960),
++        new(69998,255,24,1,1041167,8961227,8961227,0,27,960),
++        new(69999,1,1,1,2012364,8961233,8961240,1,0,960),
++        new(69999,1,2,1,2012365,8961234,8961240,2,0,960),
++        new(69999,1,3,1,2012366,8961235,8961240,3,0,960),
++        new(69999,1,4,1,2012367,8961236,8961240,4,0,960),
++        new(69999,1,5,1,2012368,8961238,8961240,5,0,960),
++        new(69999,1,6,1,2012369,8961239,8961240,6,0,960),
++        new(69999,2,9,1,1041171,8961231,8961231,0,0,960),
++        new(69999,3,11,1,1041170,8961230,8961230,0,0,960),
++        new(69999,4,12,10,5000000,8958790,8977220,1,0,1027),
++        new(69999,4,44,1,1041190,8958789,8977220,2,0,1027),
++        new(69999,255,45,1,1041173,8961284,8961284,0,49,960),
++        new(70063,1,0,1,1037318,8861124,8861124,0,0,963),
++        new(70063,2,2,1,1039571,9159104,9159104,0,0,963),
++        new(70063,3,4,1,1039572,9159106,9159277,1,0,963),
++        new(70063,3,5,1,1039573,9159107,9159281,2,0,963),
++        new(70063,3,6,1,1039574,9159108,9159283,3,0,963),
++        new(70063,4,13,1,1039577,9159114,9159114,0,0,963),
++        new(70063,255,15,1,1039578,9159053,9159053,0,21,957),
++    ];
++    public sealed record RangeGateProofReceipt(RouteKey Key,string Event,RangeGateProofRow Row,int Area,int Count,bool? Prior,
++        bool? Confirmed,bool? Cancelled,bool? StageComplete=null,int? Source=null,string? Counter=null,bool? Effect=null,int? Film=null,int? Choice=null,bool? Phase=null);
++    public QuestOutcome VisitRangeGateProof(Operation op,RangeGateProofReceipt e,Func<RouteKey,RangeGateProofReceipt?>? current,bool enabled=false)
++    {
++        var k=e.Key;var x=e.Row;
++        QuestOutcome No()=>Refuse("rangegateproof",k.Quest,"missing-proof");
++        bool claim=x.Stage==255;
++        int? film=x.Id==70063 && x.Stage==3?2813:null;
++        int? src=(x.Id,x.Stage) switch {(69999,4) when e.Count==0=>960,(69999,255)=>1027,(70063,1)=>156,(70063,255)=>963,_=>null};
++        string? counter=(x.Id,x.Stage) switch {
++            (69999,1)=>x.Bit switch {1=>"UI8DH",2=>"UI8CL",3=>"UI8AL",4=>"UI8BH",5=>"UI8BL",6=>"UI8CH",_=>null},
++            (70063,3)=>x.Bit switch {1=>"UI8BL",2=>"UI8AL",3=>"UI8BH",_=>null},
++            (69998 or 69999,4)=>x.Kind==10?"UI8BH":"UI8AL",_=>null};
++        bool effect=film!=null || (x.Id==69998 && x.Kind==10);
++        if(e.Counter!=counter || e.Source!=src || (effect?e.Effect!=true:e.Effect!=null) ||
++           (x.Id==69999 && x.Stage==3?e.Phase!=true:e.Phase!=null))return No();
++        if(!enabled || !RangeGateProofManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
++           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
++           e.Area!=x.Territory || x.Id!=k.Quest || !RangeGateProofRows.Contains(x) ||
++           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
++           e.Film!=film || e.StageComplete==null)return No();
++        return store.Mutate(op,new{kind="rangegateproof",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
++            if(claim){
++                if(e.StageComplete!=true || e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
++                return PayRangeGateProof(c,k.Quest,x.Actor,e.Choice!.Value,true);
++            }
++            var group=RangeGateProofRows.Where(v=>v.Id==x.Id && v.Stage==x.Stage).ToArray();
++            if(e.Count!=seen.Count(i=>i>0) || seen.Contains(x.Slot+1))return No();
++            bool done=e.Count+1==group.Length;
++            if(done!=e.StageComplete)return No();
++            if(!done){
++                seen.Add(-k.Attempt);seen.Add(x.Slot+1);p.Credited=seen;
++                p.Counters[counter!]=1;
++                return new QuestOutcome("rangegateproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++            }
++            QuestRules.Advance(q,p);
++            p.Credited=[-k.Attempt];
++
++            return new QuestOutcome("rangegateproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}
