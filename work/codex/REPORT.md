@@ -933,3 +933,5 @@ CFC 656、676 依本機文字定位候選。47 場缺唯一對應，實機勝利
 [五版物件總表](expansion-handoff/object-coverage/STATUS.md)　53 件條件式結算、11 件待補證。新增 68829、68852、69971、69996 四件待補證。
 
 [蒼天抵達與交易](hw-base/arrival-routes/STATUS.md)　1,557 項檢查、904 次拒絕，四件移動與一件交付共九次合成領獎。
+
+[移動段核對](expansion-handoff/arrival-coverage/STATUS.md)　18 段有單一同區標記且無其他已知歧義，29 段尚有其他條件。
