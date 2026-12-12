@@ -1,0 +1,60 @@
+diff --git a/rematch_combo.py b/rematch_combo.py
+new file mode 100644
+--- /dev/null
++++ b/rematch_combo.py
+@@ -0,0 +1,55 @@
++"""Opt-in isolated Triple Triad rules; unresolved combination and chain depth fail closed."""
++from collections import Counter
++from cards_tickets import SpecialMatch
++from saucer import BasicMatch, paired_flips
++
++class SingleComboMatch(SpecialMatch):
++    def __init__(self, cards, decks, starter, rule, *, enabled=False):
++        if rule not in (4, 6):
++            raise ValueError("one of Same or Plus required")
++        super().__init__(cards, decks, starter, {rule}, enabled=enabled)
++        self.rule = rule
++
++    def waves(self, card, cell):
++        adjacent = list(self.neighbors(card, cell))
++        roots = paired_flips(self.rule, adjacent)
++        ordinary = {n for n,a,b,enemy in adjacent if enemy and a > b}
++        first = ordinary | roots
++        def lower_neighbors(sources, excluded):
++            return {n for p in sources for n,a,b,enemy in self.neighbors(self.board[p][1],p)
++                    if enemy and a > b and n not in excluded}
++        combo = lower_neighbors(roots, first)
++        if lower_neighbors(combo, first | combo):
++            raise ValueError("unresolved combo depth")
++        return first, combo
++
++    def _captures(self, card, cell):
++        first, combo = self.waves(card, cell)
++        return sorted(first | combo)
++
++class SuddenDeath:
++    def __init__(self, cards, decks, starter, *, enabled=False):
++        if not enabled:
++            raise ValueError("sudden death disabled")
++        self.original = tuple(tuple(deck) for deck in decks)
++        self.match = BasicMatch(cards, decks, starter)
++        self.rematches = 0
++
++    def next_decks(self):
++        score,winner = self.match.result()
++        if winner is not None or self.rematches == 5:
++            return None
++        assert score == (5,5)
++        decks = [list(hand) for hand in self.match.hands]
++        for owner, card in self.match.board:
++            decks[owner].append(card)
++        return decks
++
++    def restart(self, decks, starter):
++        expected = self.next_decks()
++        if expected is None or len(decks) != 2 or any(Counter(given) != Counter(owned)
++                 for given,owned in zip(decks,expected)):
++            raise ValueError("unavailable rematch or wrong current ownership")
++        game = BasicMatch(self.match.cards, decks, starter)
++        self.match = game
++        self.rematches += 1
