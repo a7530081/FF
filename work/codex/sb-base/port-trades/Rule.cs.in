@@ -1,0 +1,57 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    private bool portEnabled;
+    public void AttachPort(bool enabled=false)=>portEnabled=enabled;
+    private bool PortManaged(int id)=>portEnabled && id==68009;
+    public sealed record PortRow(int Stage,int Slot,int Actor,int Level,int Scene);
+    private static readonly PortRow[] PortRows=[
+__ROWS__
+    ];
+    public sealed record PortEvent(RouteKey Key,string Token,PortRow Row,int Area,int Item,int Before,int After,
+        int Count,bool? Prior,bool? Confirmed,bool? Cancelled,int? Range=null);
+    public QuestOutcome PortVisit(Operation op,PortEvent e,Func<RouteKey,PortEvent?>? current,bool enabled=false)
+    {
+        var k=e.Key;var x=e.Row;
+        QuestOutcome No()=>Refuse("port",k.Quest,"unconfirmed-delivery");
+        if(!enabled || !PortManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
+           string.IsNullOrWhiteSpace(k.Owner) || string.IsNullOrWhiteSpace(k.Actor) || k.Attempt<=0 ||
+           string.IsNullOrWhiteSpace(op.Id) || op.Id!=e.Token || e.Confirmed!=true || e.Cancelled!=false ||
+           !PortRows.Contains(x) || e.Area!=628 || e.Item!=2002099 ||
+           (x.Stage==2?e.Range!=7005899:e.Range!=null) ||
+           (x.Stage is 5 or 255?e.Prior!=null:e.Prior!=false))return No();
+        return store.Mutate(op,new{kind="port",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
+               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
+               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
+            var seen=p.Credited??[];
+            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
+            var field=x.Stage==5?"UI8CH":"UI8BH";
+            if(e.Before!=p.Counters.GetValueOrDefault(field) || e.Count!=seen.Count(i=>i>0) ||
+               e.Count!=p.Counters.GetValueOrDefault("UI8AH"))return No();
+            if(x.Stage==255){
+                if(e.Before!=0 || e.After!=0 || !seen.SetEquals([-k.Attempt]))return No();
+                return PayPort(c,k.Quest,x.Actor,-1,true);
+            }
+            if(x.Stage!=2 && !step.TargetNpcs.Contains(x.Actor))return No();
+            if(x.Stage==1){
+                if(e.Before!=0 || e.After is not (5 or 6))return No();
+            }else if(x.Stage==2){
+                if(e.Before is not (5 or 6) || e.After!=5)return No();
+            }else if(e.Before<1 || e.After!=e.Before-1)return No();
+            if(!seen.Add(x.Actor))return No();
+            seen.Add(-k.Attempt);
+            if(x.Stage==5 && e.Count<2){
+                p.Counters[field]=e.After;p.Counters["UI8AH"]=e.Count+1;p.Credited=seen;
+            }else{
+                QuestRules.Advance(q,p);
+                p.Credited=[-k.Attempt];
+                p.Counters[p.Seq==5?"UI8CH":"UI8BH"]=e.After;
+            }
+            return new QuestOutcome("port",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+        });
+    }
+}
