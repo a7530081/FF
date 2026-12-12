@@ -143,3 +143,4 @@
 |黃金 70427 接取|已交靜態核對，實機 OPEN|[祭司長固伏魯](dt-base/70427-intro/STATUS.md)|
 |蒼天 67153 接取與等待|已交靜態核對，實機 OPEN|[翻越靈峰](hw-base/67153-intro/STATUS.md)|
 |曉月、黃金直接進場|已交離線重播，實機 OPEN|[兩件直接進場](expansion-handoff/direct-start/STATUS.md)|
+|蒼天 67183 對話|已交靜態核對，實機 OPEN|[魔大陸的鑰匙](hw-base/67183-intro/STATUS.md)|
