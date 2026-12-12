@@ -211,3 +211,4 @@
 |漆黑 69547 至 69548|已交離線重播，實機 OPEN|[師徒情深重播](shb-base/69547-service/STATUS.md)|
 |五版 36 件副本主線|已交離線重播，實機 OPEN|[36 件共用副本](expansion-handoff/thirty-six-journeys/STATUS.md)|
 |曉月 70128 與 70129|已交靜態核對，實機 OPEN|[追尋阿珠達雅的蹤跡](ew-base/70128-intro/STATUS.md)|
+|曉月 69945 與 69946|已交靜態核對，實機 OPEN|[燃燒的天空](ew-base/69945-intro/STATUS.md)|
