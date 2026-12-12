@@ -128,3 +128,4 @@
 |69985 圖層進場核對|已交提案，實機 OPEN|[僅核對已發生的 69985 進場](ew-base/69985-layout/STATUS.md)|
 |69313 與 70481 交件|已交離線驗證，實機 OPEN|[第二事件與收件](expansion-handoff/contact-sequel/STATUS.md)|
 |黃金 70415 第 5 段|已交提案，實機 OPEN|[為了圖拉爾的人民](dt-base/70415-contact/STATUS.md)|
+|蒼天 67176 場景歧義|已交提案，實機 OPEN|[為了盟友](hw-base/67176-contact/STATUS.md)|
