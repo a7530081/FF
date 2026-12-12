@@ -6,6 +6,11 @@ def reject(fn):
     try:fn()
     except ValueError:return
     raise AssertionError("operation was accepted")
+if len(sys.argv)>1:
+    selected=(ROOT.parent/sys.argv[1]).resolve()
+    if selected.parent!=ROOT.parent or not selected.name.startswith("solo-round"):
+        raise ValueError("unknown package directory")
+    ROOT=selected
 for path in sorted(ROOT.glob("*/sample.json")):
     directory=path.parent
     name=directory.name
@@ -19,6 +24,6 @@ for path in sorted(ROOT.glob("*/sample.json")):
         module=importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         rows=json.loads(path.read_bytes())["examples"]
-        scope=dict(mod=module,r=rows[0],rows=rows,reject=reject)
+        scope=dict(mod=module,r=rows[0],rows=rows,reject=reject,directory=directory)
         exec(compile((directory/"checks.py").read_bytes(),str(directory/"checks.py"),"exec"),scope)
         print(name,"PASS")

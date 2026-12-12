@@ -19,3 +19,19 @@ class Forecast:
                 if not weather:raise ValueError("empty weather")
                 self.current[zone]=(period,weather)
                 return weather
+
+    def from_clock(self,zone,unix_seconds,front,table):
+        """Reuse the project's pure forecast functions; start no timers or front services."""
+        if not self.enabled or type(unix_seconds) is not int or unix_seconds<0:
+            raise ValueError("invalid clock")
+        period=front.period_start(unix_seconds)
+        previous=self.current.get(zone)
+        if previous and period<previous[0]:
+            raise ValueError("expired period")
+        if previous and period==previous[0]:
+            return previous[1]
+        weather=front.weather_for(zone,unix_seconds,tbl=table)
+        if weather is None:
+            raise ValueError("territory has no weather rate")
+        self.current[zone]=(period,weather[0])
+        return weather[0]
