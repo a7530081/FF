@@ -2,7 +2,7 @@
 
 依據 handbook 5ddf4a1。[本輪 R10 來源、14 份修補的重播與實機優先順序](reference/r10-task25-replay/STATUS.md)・[5,239 筆相容重播](expansion-handoff/stable-books/STATUS.md)・[前次 R10 索引](reference/task25.md)。
 
-**下一項**　併跑 20 件後續做 67878 險峻溪谷。62 件中 20 件有條件式離線前後段，31 件有交件待補前段，11 件仍缺依據。所有提案預設關閉，原版實機另驗。
+**下一項**　先補 67878 險峻溪谷，再做 67881 及 67890。五版 62 件副本主線已有 20 件條件式離線整段，31 件已驗末段，11 件缺證。其餘 675 站另計。所有提案預設關閉，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
@@ -165,3 +165,4 @@
 |737 站證據盤點|已交靜態核對，實機 OPEN|[五版剩餘量](expansion-handoff/remaining-coverage/STATUS.md)|
 |蒼天 67781 交件及 67782 接取|已交靜態核對，實機 OPEN|[詩的終章返區](hw-base/67781-report/STATUS.md)|
 |蒼天 67780 至 67782|已交離線重播，實機 OPEN|[聖龍至詩的終章](hw-base/67780-service/STATUS.md)|
+|五版副本主線 20 件合併|已交離線重播，實機 OPEN|[五版副本逐件清單](expansion-handoff/twenty-journeys/STATUS.md)|
