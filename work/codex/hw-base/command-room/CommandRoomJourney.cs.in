@@ -1,0 +1,71 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    public sealed record CommandRoomStep(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
+        int[] Made,int[] Movies,bool Has,int Menu,bool Gate);
+    public sealed record CommandRoomOption(int Id,int Count,bool Hq);
+    public sealed record CommandRoomPath(int Id,int Level,int Factor,int[] Fixed,int[] Prior,int Gil,CommandRoomOption[] Options,CommandRoomStep[] Steps);
+    private static CommandRoomPath? CommandRoom(int n)=>n switch {
+        __ROWS__
+        _=>null
+    };
+    public sealed record CommandRoomProof(RouteKey Key,string Op,int Stage,SceneActor Trigger,long Event,
+        int Prompt,int MovieScene,int Film,bool? Agreed,bool? Dispatched,bool? Played,bool? RoomArrived,
+        int? BeforeAL,bool? Flag1,int? AfterAH);
+    public sealed record CommandRoomObservation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
+        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? Counter,bool? Confirmed,bool? Flag,int? Answer,int? Choice,
+        bool? Completed,bool? Reward,string Op,CommandRoomProof? Evidence);
+    private Func<RouteKey,int,CommandRoomObservation?>? commandroomHost;
+    public void AttachCommandRoom(Func<RouteKey,int,CommandRoomObservation?> source)=>commandroomHost=source;
+    private Func<string,CommandRoomProof?>? commandroomLedger;
+    public void AttachCommandRoomLedger(Func<string,CommandRoomProof?> source)=>commandroomLedger=source;
+    private bool CommandRoomVerified(CommandRoomStep s,Operation op,CommandRoomObservation r){
+        if(r.Op!=op.Id || string.IsNullOrWhiteSpace(op.Id))return false;
+        if(!s.Gate)return r.Evidence==null;
+        // AL and flag 1 guard interaction. The objective reads AH independently.
+        return r.Evidence is {Event:>0,Agreed:true,Dispatched:true,Played:true,RoomArrived:true,
+            BeforeAL:0,Flag1:false,AfterAH:>=1 and <=15} e &&
+            e.Key==r.Key && e.Op==op.Id && e.Stage==s.Stage && e.Trigger==s.Actor &&
+            e.Prompt==s.Scenes[0] && e.MovieScene==s.Scenes[1] && e.Film==s.Movies.Single() &&
+            commandroomLedger?.Invoke(op.Id)==e;
+    }
+    public QuestOutcome CommandRoomVisit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)
+    {
+        if(!enabled || k==null || CommandRoom(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
+           v==null || path.Steps.SingleOrDefault(s=>s.Stage==stage && s.Actor==v.Target) is not { } s || v.SeqZero!=(path.Steps[0].Has?0:(int?)null) ||
+           !SeenAt(v,k,s.Actor,new(s.Scenes[^1],s.Bound,s.Made,s.Movies)) ||
+           commandroomHost?.Invoke(k,stage) is not {Eligible:true,Success:true,Cancelled:false,Arrived:true,
+             Scenes:not null,Films:not null} r ||
+           r.Key!=k || r.Stage!=stage || r.Actor!=s.Actor || !r.Scenes.SequenceEqual(s.Scenes) ||
+           !r.Films.SequenceEqual(s.Movies) ||
+           (stage!=255 && s.Has ? r.Flag!=false || r.Counter!=0 : r is not {Counter:null,Flag:null}) ||
+           r.Confirmed!=(s.Gate?true:(bool?)null) ||
+           r.Answer!=answer || (s.Menu==0?answer!=null:answer==null || answer<1 || answer>s.Menu) ||
+           !CommandRoomVerified(s,op,r) ||
+           r.Choice!=choice || (stage==255 ? r is not {Reward:true,Completed:true} || choice==null ||
+              (path.Options.Length==0?choice!=-1:choice<0 || choice>=path.Options.Length)
+             : r is not {Reward:null,Completed:null,Choice:null}) ||
+           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all"} q ||
+           q.Rewards.ExpFactor!=path.Factor || !q.Rewards.Items.SequenceEqual(path.Fixed.Select(x=>new QuestRewardItemDef(x,1))) ||
+           path.Fixed.Any(x=>ItemRules().Items.Find(x)==null) || q.Level!=path.Level || !q.Previous.SequenceEqual(path.Prior) || q.Rewards.Gil!=path.Gil ||
+           !q.Rewards.OptionalItems.SequenceEqual(path.Options.Select(x=>new QuestRewardItemDef(x.Id,x.Count))) ||
+           path.Options.Any(x=>ItemRules().Items.Find(x.Id)==null))
+            return Refuse("talk",k?.Quest??0,"unconfirmed-commandroom");
+        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
+        if(stage==255)return QuestComplete(op,k.Quest,s.Actor.Npc,-1);
+        return store.Mutate(op,new {kind="commandroom-talk",op.CharacterId,k,stage,v,r.Counter,answer,r.Evidence},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
+               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
+               q.Step(stage) is not {} st || st.Type!=s.Kind || st.Type!=(s.Gate?"unresolved":"talk") || q.NextSeq(stage)!=path.Steps.First(x=>x.Stage>stage).Stage ||
+               !st.TargetNpcs.Order().SequenceEqual(path.Steps.Where(x=>x.Stage==stage).Select(x=>x.Actor.Npc).Order()))
+                return Refuse("talk",k.Quest,"wrong-sequence");
+            var route=s.Gate?q with {Steps=q.Steps.Select(x=>x.Seq==stage?
+                x with {Type="talk",Qty=1,TodoCounter="UI8AH"}:x).ToArray()}:q;
+            var (ok,reason,entry)=QRules().Talk(log,route,s.Actor.Npc);
+            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
+                :Refuse("talk",k.Quest,reason??"refused");
+        });
+    }
+}
