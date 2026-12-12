@@ -2,7 +2,7 @@
 
 依據 handbook 5ddf4a1。[本輪 R10 來源、14 份修補的重播與實機優先順序](reference/r10-task25-replay/STATUS.md)・[5,239 筆相容重播](expansion-handoff/stable-books/STATUS.md)・[前次 R10 索引](reference/task25.md)。
 
-**下一項**　查 [12 個新發現的獨立對話目標階段](expansion-handoff/multi-talk-audit/STATUS.md) 的本機腳本、順序與場景，先看 65855 第 2 階段。[66614 的選場衝突](arr-post/scene-dispatch-audit/STATUS.md)已確認，待實機。所有交付均預設關閉，原版實機另驗。Claude Code 可優先驗 66711、66245、66433 的首人對話，以及 58、61、830 第一次進入的落點。
+**下一項**　驗 65855 第 2 階段的兩人計數與第 7 階段共存。[12 個新發現的階段](expansion-handoff/multi-talk-audit/STATUS.md) 共 36 人已核對[本機計數與選場缺口](expansion-handoff/multi-talk-evidence/STATUS.md)。[66614 的選場衝突](arr-post/scene-dispatch-audit/STATUS.md)已確認，待實機。所有交付均預設關閉，原版實機另驗。Claude Code 可優先驗 66711、66245、66433 的首人對話，以及 58、61、830 第一次進入的落點。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
