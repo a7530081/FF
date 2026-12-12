@@ -229,3 +229,4 @@
 |五版 42 件副本主線|已交離線重播，實機 OPEN|[42 件共用副本](expansion-handoff/forty-two-journeys/STATUS.md)|
 |黃金 70430 與 70431|已交靜態核對，實機 OPEN|[最強威爪](dt-base/70430-intro/STATUS.md)|
 |黃金 70430 至 70431|已交離線重播，實機 OPEN|[最強威爪重播](dt-base/70430-service/STATUS.md)|
+|黃金 70462 與 70463|已交靜態核對，實機 OPEN|[黃金晨輝](dt-base/70462-intro/STATUS.md)|
