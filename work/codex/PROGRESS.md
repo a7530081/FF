@@ -206,3 +206,4 @@
 |漆黑 69210 與 69211|已交靜態核對，實機 OPEN|[住在宮殿的隱者](shb-base/69210-contact/STATUS.md)|
 |2.0 實機 30 站修正|已核對正式及試驗物件分支，實機 OPEN|[修正與依據](live-support/cities-review/STATUS.md)|
 |漆黑 69547 與 69548|已交靜態核對，實機 OPEN|[師徒情深](shb-base/69547-intro/STATUS.md)|
+|漆黑 69598 與 69599|已交靜態核對，實機 OPEN|[戰火燎原](shb-base/69598-intro/STATUS.md)|
