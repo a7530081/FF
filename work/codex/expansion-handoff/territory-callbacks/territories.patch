@@ -1,0 +1,42 @@
+diff --git a/tools/quest-territory-observation/rule.py b/tools/quest-territory-observation/rule.py
+new file mode 100644
+--- /dev/null
++++ b/tools/quest-territory-observation/rule.py
+@@ -0,0 +1,31 @@
++"""Observe a player's territory IsAcceptEvent. None means the rule cannot answer."""
++import json
++from functools import lru_cache
++from pathlib import Path
++
++
++@lru_cache(maxsize=1)
++def rules():
++    rows = json.loads(Path(__file__).with_name("territories.json").read_bytes())
++    return {(q, seq): (territory, bit) for q, seq, territory, bit in rows}
++
++
++def player_accept(quest, stage, source_base, kind, territory=None, flags=None, *, enabled=False):
++    """Flags must come from the same player's quest. This function never awards progress."""
++    if enabled is not True or any(type(x) is not int for x in (quest,stage,source_base,kind)):
++        return None
++    if source_base != 5020000 or kind != 1:
++        return None
++    rule = rules().get((quest,stage))
++    if rule is None:
++        return None
++    required, bit = rule
++    if required is None:
++        return True
++    if type(territory) is not int or territory <= 0:
++        return None
++    if territory != required:
++        return False
++    if not isinstance(flags,dict) or type(flags.get(bit)) is not bool:
++        return None
++    return not flags[bit]
+diff --git a/tools/quest-territory-observation/territories.json b/tools/quest-territory-observation/territories.json
+new file mode 100644
+--- /dev/null
++++ b/tools/quest-territory-observation/territories.json
+@@ -0,0 +1,1 @@
++[[65611,5,null,null],[65620,5,155,1],[65632,4,146,1],[65681,2,null,null],[65905,2,null,null],[65905,4,351,1],[66050,3,153,1],[66053,2,null,null],[66488,4,132,1],[69421,6,152,1],[70057,4,140,1],[70058,3,1053,1],[70058,5,1053,1],[70058,7,212,1],[70127,2,155,1],[67116,3,null,null],[67119,2,null,null],[67131,4,null,null],[67152,1,462,1],[67152,4,398,1],[67168,1,null,null],[67170,3,400,1],[67179,3,null,null],[67205,4,507,1],[67205,6,433,1],[67782,2,null,null],[67877,2,null,null],[67885,3,null,null],[67982,4,null,null],[67991,2,null,null],[68005,2,680,1],[68005,5,628,1],[68010,5,null,null],[68558,2,null,null],[68563,4,null,null],[68721,2,null,null],[68721,3,null,null],[68815,3,null,null],[68815,5,null,null],[68818,3,null,null],[68827,3,null,null],[68836,5,813,1],[68838,1,null,null],[68856,3,816,1],[68858,1,null,null],[69142,5,null,null],[69166,1,null,null],[69211,1,null,null],[69218,3,null,null],[69313,4,813,1],[69893,2,962,1],[69897,4,956,1],[69913,4,957,1],[69934,3,959,1],[69945,1,987,1],[69945,2,957,1],[69945,5,963,1],[69956,2,1031,1],[69956,5,961,1],[69968,3,961,1],[69974,2,844,1],[69988,3,960,1],[70128,5,1089,1],[70213,3,1125,1],[70213,5,957,1],[70396,3,1206,1],[70396,6,1185,1],[70401,2,1188,1],[70407,2,1187,1],[70415,4,1188,1],[70419,3,1185,1],[70420,2,1188,1],[70433,2,1189,1],[70438,2,1189,1],[70448,2,1190,1],[70780,4,1170,1],[70835,2,1268,1],[70903,4,1186,1]]
