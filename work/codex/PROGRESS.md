@@ -51,3 +51,4 @@
 |2.3 幻化、染色與投影|已交規則提案|[驗收與 OPEN](systems/solo-round1/glamour/README.md)|
 |2.3 理符|已交規則提案|[驗收與 OPEN](systems/solo-round1/leves/README.md)|
 |2.2 金碟 arcade|已交離線提案|[規則、重播及驗收](systems/gold-saucer/activities/arcade/)|
+|2.2 金碟 gates|已交離線提案|[規則、重播及驗收](systems/gold-saucer/activities/gates/)|

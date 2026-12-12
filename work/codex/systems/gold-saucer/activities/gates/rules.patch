@@ -1,0 +1,58 @@
+diff --git a/gates.py b/gates.py
+new file mode 100644
+--- /dev/null
++++ b/gates.py
+@@ -0,0 +1,53 @@
++"""Partial GATE rules for validated game inputs; geometry and live schedule are supplied by the host."""
++from collections import Counter
++
++POOLS = {36:("搶救小雛鳥大作戰","空軍裝甲駕駛員","登高跳跳樂大挑戰（尼姆浮游遺跡風格）"),
++         37:("必中一閃快刀斬魔","暴風倖存者","登高跳跳樂大挑戰（貝拉哈迪亞遺跡風格）"),
++         38:("空軍裝甲駕駛員","必中一閃快刀斬魔","登高跳跳樂大挑戰（風精靈領風格）")}
++
++def dance(patterns,responses):
++    if len(patterns)!=4 or len(responses)!=4 or any(len(p)!=4 for p in (*patterns,*responses)):
++        raise ValueError("four rounds of four actions")
++    successes=sum(a==b and a is not None for p,r in zip(patterns,responses) for a,b in zip(p,r))
++    return successes,successes>=10
++
++def courier(required,markers,deliveries):
++    if required not in (1,2,3) or len(set(markers))<required:raise ValueError("route")
++    visited=set()
++    for kind,who in deliveries:
++        if kind=="spotted":return False
++        if kind!="deliver" or who not in markers:raise ValueError("destination")
++        visited.add(who)
++        if len(visited)==required:return True
++    return False
++
++def stage_survival(rounds):
++    """Preserve authoritative stage-exit events; later rounds cannot revive an eliminated player."""
++    for i,event in enumerate(rounds):
++        if event=="out":return i,False
++        if event!="safe":raise ValueError("unknown round")
++    return len(rounds),True
++
++def leap(finish_within_time,pickups):
++    found={}
++    for instance,grade in pickups:
++        if grade not in ("金仙人掌怪","銀仙人掌怪","銅仙人掌怪"):raise ValueError("totem")
++        if instance in found and found[instance]!=grade:raise ValueError("conflicting totem identity")
++        found[instance]=grade
++    return finish_within_time,dict(Counter(found.values()))
++
++def shooting(hits,targets,scores):
++    seen=set()
++    total=0
++    for instance in hits:
++        if instance not in targets:raise ValueError("unknown instance")
++        if instance not in seen:
++            total+=scores[targets[instance]]
++            seen.add(instance)
++    return total
++
++def rescue(reached_summit,interacted_chick):
++    return reached_summit and interacted_chick
++
++def identify(hunter_appearance,target_appearance,used_smoke):
++    return used_smoke and hunter_appearance==target_appearance
