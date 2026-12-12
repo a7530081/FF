@@ -1,0 +1,1644 @@
+diff --git a/tools/hw-jobs-and-flight/rules.py b/tools/hw-jobs-and-flight/rules.py
+new file mode 100644
+--- /dev/null
++++ b/tools/hw-jobs-and-flight/rules.py
+@@ -0,0 +1,17 @@
++"""HW first-unlock checks; caller provides authoritative quest completion or same-zone object interaction."""
++def grant_job(rule, quest, completed, existing):
++    if not rule['enabled'] or rule['job'] in existing or quest!=rule['unlockQuest'] or quest not in completed:
++        return None
++    if not set(rule['previous']).issubset(completed):return None
++    return rule['job'], rule['crystal']
++
++def ground_current(rule,territory,base,placement,attuned):
++    if not rule['enabled'] or rule['territory']!=territory:return None
++    rows=[s for s in rule['slots'] if s['kind']=='ground' and s['eObjId']==base and s['levelId']==placement]
++    if len(rows)!=1 or rows[0]['id'] in attuned:return None
++    return rows[0]['id']
++
++def may_fly(rule,territory,completed,attuned):
++    if not rule['enabled'] or territory!=rule['territory']:return False
++    used=[s for s in rule['slots'] if s['kind'] in ('ground','quest')]
++    return bool(used) and all(s['questId'] in completed if s['kind']=='quest' else s['id'] in attuned for s in used)
+diff --git a/tools/hw-jobs-and-flight/catalog.json b/tools/hw-jobs-and-flight/catalog.json
+new file mode 100644
+--- /dev/null
++++ b/tools/hw-jobs-and-flight/catalog.json
+@@ -0,0 +1,1617 @@
++{
++ "jobs": [
++  {
++   "enabled": false,
++   "job": 31,
++   "abbr": "MCH",
++   "name": "機工士",
++   "unlockQuest": 67232,
++   "crystal": 8574,
++   "previous": [
++    67645
++   ],
++   "chain": [
++    {
++     "id": 67232,
++     "name": "工坊救星",
++     "level": 50,
++     "previous": [
++      67645
++     ],
++     "join": "all",
++     "issuer": 1014577,
++     "receiver": 1014736,
++     "category": {
++      "id": 34,
++      "name": "戰鬥精英 魔法導師"
++     },
++     "rewardItems": [
++      {
++       "itemId": 8574,
++       "name": "機工士之證",
++       "count": 1,
++       "stain": 0
++      },
++      {
++       "itemId": 10462,
++       "name": "白鋼步槍",
++       "count": 1,
++       "stain": 0
++      },
++      {
++       "itemId": 3100,
++       "name": "巨蟾蜍革皮甲",
++       "count": 1,
++       "stain": 0
++      },
++      {
++       "itemId": 3367,
++       "name": "巨蟾蜍革襯褲",
++       "count": 1,
++       "stain": 0
++      }
++     ]
++    },
++    {
++     "id": 67233,
++     "name": "教官的考驗",
++     "level": 30,
++     "previous": [
++      67232
++     ],
++     "join": "all",
++     "issuer": 1014739,
++     "receiver": 1014577,
++     "category": {
++      "id": 96,
++      "name": "機工士"
++     },
++     "rewardItems": []
++    },
++    {
++     "id": 67234,
++     "name": "兵器研發",
++     "level": 35,
++     "previous": [
++      67233
++     ],
++     "join": "all",
++     "issuer": 1014577,
++     "receiver": 1014577,
++     "category": {
++      "id": 96,
++      "name": "機工士"
++     },
++     "rewardItems": []
++    },
++    {
++     "id": 67235,
++     "name": "機械夥伴",
++     "level": 40,
++     "previous": [
++      67234
++     ],
++     "join": "all",
++     "issuer": 1014577,
++     "receiver": 1014577,
++     "category": {
++      "id": 96,
++      "name": "機工士"
++     },
++     "rewardItems": []
++    },
++    {
++     "id": 67236,
++     "name": "決戰黃龍",
++     "level": 40,
++     "previous": [
++      67235
++     ],
++     "join": "all",
++     "issuer": 1014577,
++     "receiver": 1014577,
++     "category": {
++      "id": 96,
++      "name": "機工士"
++     },
++     "rewardItems": []
++    },
++    {
++     "id": 67237,
++     "name": "劣勢",
++     "level": 45,
++     "previous": [
++      67236
++     ],
++     "join": "all",
++     "issuer": 1014577,
++     "receiver": 1014577,
++     "category": {
++      "id": 96,
++      "name": "機工士"
++     },
++     "rewardItems": []
++    },
++    {
++     "id": 67238,
++     "name": "血染沙灘",
++     "level": 45,
++     "previous": [
++      67237
++     ],
++     "join": "all",
++     "issuer": 1014577,
++     "receiver": 1014577,
++     "category": {
++      "id": 96,
++      "name": "機工士"
++     },
++     "rewardItems": []
++    },
++    {
++     "id": 67239,
++     "name": "逆境",
++     "level": 50,
++     "previous": [
++      67238
++     ],
++     "join": "all",
++     "issuer": 1014577,
++     "receiver": 1014577,
++     "category": {
++      "id": 96,
++      "name": "機工士"
++     },
++     "rewardItems": []
++    },
++    {
++     "id": 67240,
++     "name": "賭上名譽的戰鬥",
++     "level": 50,
++     "previous": [
++      67239
++     ],
++     "join": "all",
++     "issuer": 1014577,
++     "receiver": 1014577,
++     "category": {
++      "id": 96,
++      "name": "機工士"
++     },
++     "rewardItems": [
++      {
++       "itemId": 20653,
++       "name": "機工士裝備箱（品級90）",
++       "count": 1,
++       "stain": 0
++      }
++     ]
++    },
++    {
++     "id": 67241,
++     "name": "急轉！意外的打擊",
++     "level": 50,
++     "previous": [
++      67240
++     ],
++     "join": "all",
++     "issuer": 1014577,
++     "receiver": 1014796,
++     "category": {
++      "id": 96,
++      "name": "機工士"
++     },
++     "rewardItems": []
++    },
++    {
++     "id": 67242,
++     "name": "崩壞！青年的理想",
++     "level": 52,
++     "previous": [
++      67241
++     ],
++     "join": "all",
++     "issuer": 1014577,
++     "receiver": 1014577,
++     "category": {
++      "id": 96,
++      "name": "機工士"
++     },
++     "rewardItems": []
++    },
++    {
++     "id": 67243,
++     "name": "漂泊！槍手的真心",
++     "level": 54,
++     "previous": [
++      67242
++     ],
++     "join": "all",
++     "issuer": 1014577,
++     "receiver": 1014577,
++     "category": {
++      "id": 96,
++      "name": "機工士"
++     },
++     "rewardItems": []
++    },
++    {
++     "id": 67244,
++     "name": "挽回！敗者的真相",
++     "level": 56,
++     "previous": [
++      67243
++     ],
++     "join": "all",
++     "issuer": 1014577,
++     "receiver": 1014577,
++     "category": {
++      "id": 96,
++      "name": "機工士"
++     },
++     "rewardItems": []
++    },
++    {
++     "id": 67246,
++     "name": "包圍！縝密的謀略",
++     "level": 58,
++     "previous": [
++      67244
++     ],
++     "join": "all",
++     "issuer": 1014577,
++     "receiver": 1014577,
++     "category": {
++      "id": 96,
++      "name": "機工士"
++     },
++     "rewardItems": []
++    },
++    {
++     "id": 67247,
++     "name": "慚愧！鏽鐵的罪孽",
++     "level": 58,
++     "previous": [
++      67246
++     ],
++     "join": "all",
++     "issuer": 1014577,
++     "receiver": 1014577,
++     "category": {
++      "id": 96,
++      "name": "機工士"
++     },
++     "rewardItems": []
++    },
++    {
++     "id": 67248,
++     "name": "瞄準！我們的未來",
++     "level": 60,
++     "previous": [
++      67247
++     ],
++     "join": "all",
++     "issuer": 1014577,
++     "receiver": 1014577,
++     "category": {
++      "id": 96,
++      "name": "機工士"
++     },
++     "rewardItems": [
++      {
++       "itemId": 20666,
++       "name": "機工裝備箱（品級210）",
++       "count": 1,
++       "stain": 0
++      }
++     ]
++    }
++   ]
++  },
++  {
++   "enabled": false,
++   "job": 32,
++   "abbr": "DRK",
++   "name": "暗黑騎士",
++   "unlockQuest": 67589,
++   "crystal": 8839,
++   "previous": [
++    67646
++   ],
++   "chain": [
++    {
++     "id": 67589,
++     "name": "來自深淵",
++     "level": 50,
++     "previous": [
++      67646
++     ],
++     "join": "all",
++     "issuer": 1014873,
++     "receiver": 1014875,
++     "category": {
++      "id": 34,
++      "name": "戰鬥精英 魔法導師"
++     },
++     "rewardItems": [
++      {
++       "itemId": 8839,
++       "name": "暗黑騎士之證",
++       "count": 1,
++       "stain": 0
++      },
++      {
++       "itemId": 10400,
++       "name": "白鋼大劍",
++       "count": 1,
++       "stain": 0
++      },
++      {
++       "itemId": 3102,
++       "name": "白鋼胸甲",
++       "count": 1,
++       "stain": 6
++      },
++      {
++       "itemId": 3370,
++       "name": "內襯棉絨軟甲褲",
++       "count": 1,
++       "stain": 6
++      }
++     ]
++    },
++    {
++     "id": 67590,
++     "name": "暗黑湧動",
++     "level": 30,
++     "previous": [
++      67589
++     ],
++     "join": "all",
++     "issuer": 1014875,
++     "receiver": 1014889,
++     "category": {
++      "id": 98,
++      "name": "暗黑騎士"
++     },
++     "rewardItems": []
++    },
++    {
++     "id": 67591,
++     "name": "悲鳴之聲",
++     "level": 35,
++     "previous": [
++      67590
++     ],
++     "join": "all",
++     "issuer": 1014890,
++     "receiver": 1014893,
++     "category": {
++      "id": 98,
++      "name": "暗黑騎士"
++     },
++     "rewardItems": []
++    },
++    {
++     "id": 67592,
++     "name": "英雄所向",
++     "level": 40,
++     "previous": [
++      67591
++     ],
++     "join": "all",
++     "issuer": 1014890,
++     "receiver": 1014895,
++     "category": {
++      "id": 98,
++      "name": "暗黑騎士"
++     },
++     "rewardItems": []
++    },
++    {
++     "id": 67593,
++     "name": "與世為敵",
++     "level": 45,
++     "previous": [
++      67592
++     ],
++     "join": "all",
++     "issuer": 1014890,
++     "receiver": 1014901,
++     "category": {
++      "id": 98,
++      "name": "暗黑騎士"
++     },
++     "rewardItems": []
++    },
++    {
++     "id": 67594,
++     "name": "英雄的幻影",
++     "level": 50,
++     "previous": [
++      67593
++     ],
++     "join": "all",
++     "issuer": 1014890,
++     "receiver": 1014908,
++     "category": {
++      "id": 98,
++      "name": "暗黑騎士"
++     },
++     "rewardItems": [
++      {
++       "itemId": 20652,
++       "name": "暗黑騎士裝備箱（品級90）",
++       "count": 1,
++       "stain": 0
++      }
++     ]
++    },
++    {
++     "id": 67595,
++     "name": "真正的暗黑騎士",
++     "level": 50,
++     "previous": [
++      67594
++     ],
++     "join": "all",
++     "issuer": 1014909,
++     "receiver": 1013969,
++     "category": {
++      "id": 98,
++      "name": "暗黑騎士"
++     },
++     "rewardItems": []
++    },
++    {
++     "id": 67596,
++     "name": "騎士與少女",
++     "level": 52,
++     "previous": [
++      67595
++     ],
++     "join": "all",
++     "issuer": 1013969,
++     "receiver": 1013969,
++     "category": {
++      "id": 98,
++      "name": "暗黑騎士"
++     },
++     "rewardItems": []
++    },
++    {
++     "id": 67597,
++     "name": "巨大的靈魂",
++     "level": 54,
++     "previous": [
++      67596
++     ],
++     "join": "all",
++     "issuer": 1013969,
++     "receiver": 1013969,
++     "category": {
++      "id": 98,
++      "name": "暗黑騎士"
++     },
++     "rewardItems": []
++    },
++    {
++     "id": 67598,
++     "name": "真相大白",
++     "level": 56,
++     "previous": [
++      67597
++     ],
++     "join": "all",
++     "issuer": 1013969,
++     "receiver": 1013969,
++     "category": {
++      "id": 98,
++      "name": "暗黑騎士"
++     },
++     "rewardItems": []
++    },
++    {
++     "id": 67599,
++     "name": "奧義的答案",
++     "level": 58,
++     "previous": [
++      67598
++     ],
++     "join": "all",
++     "issuer": 1013969,
++     "receiver": 1013969,
++     "category": {
++      "id": 98,
++      "name": "暗黑騎士"
++     },
++     "rewardItems": []
++    },
++    {
++     "id": 67600,
++     "name": "消逝於雲海間",
++     "level": 60,
++     "previous": [
++      67599
++     ],
++     "join": "all",
++     "issuer": 1013969,
++     "receiver": 1013969,
++     "category": {
++      "id": 98,
++      "name": "暗黑騎士"
++     },
++     "rewardItems": [
++      {
++       "itemId": 20665,
++       "name": "混沌裝備箱（品級210）",
++       "count": 1,
++       "stain": 0
++      }
++     ]
++    }
++   ]
++  },
++  {
++   "enabled": false,
++   "job": 33,
++   "abbr": "AST",
++   "name": "占星術師",
++   "unlockQuest": 67548,
++   "crystal": 8840,
++   "previous": [
++    67659
++   ],
++   "chain": [
++    {
++     "id": 67548,
++     "name": "通往天界之路",
++     "level": 50,
++     "previous": [
++      67659
++     ],
++     "join": "all",
++     "issuer": 1012222,
++     "receiver": 1014925,
++     "category": {
++      "id": 34,
++      "name": "戰鬥精英 魔法導師"
++     },
++     "rewardItems": [
++      {
++       "itemId": 8840,
++       "name": "占星術師之證",
++       "count": 1,
++       "stain": 0
++      },
++      {
++       "itemId": 10524,
++       "name": "天球儀",
++       "count": 1,
++       "stain": 0
++      },
++      {
++       "itemId": 3090,
++       "name": "棉絨僧袍",
++       "count": 1,
++       "stain": 0
++      },
++      {
++       "itemId": 3355,
++       "name": "棉絨緊身褲",
++       "count": 1,
++       "stain": 0
++      }
++     ]
++    },
++    {
++     "id": 67549,
++     "name": "起於累土",
++     "level": 30,
++     "previous": [
++      67548
++     ],
++     "join": "all",
++     "issuer": 1014981,
++     "receiver": 1012222,
++     "category": {
++      "id": 99,
++      "name": "占星術師"
++     },
++     "rewardItems": []
++    },
++    {
++     "id": 67550,
++     "name": "未卜的前程",
++     "level": 35,
++     "previous": [
++      67549
++     ],
++     "join": "all",
++     "issuer": 1012222,
++     "receiver": 1012222,
++     "category": {
++      "id": 99,
++      "name": "占星術師"
++     },
++     "rewardItems": []
++    },
++    {
++     "id": 67551,
++     "name": "蕾薇瓦老師的特別授課",
++     "level": 40,
++     "previous": [
++      67550
++     ],
++     "join": "all",
++     "issuer": 1012222,
++     "receiver": 1014944,
++     "category": {
++      "id": 99,
++      "name": "占星術師"
++     },
++     "rewardItems": []
++    },
++    {
++     "id": 67552,
++     "name": "隨波逐流",
++     "level": 40,
++     "previous": [
++      67551
++     ],
++     "join": "all",
++     "issuer": 1014944,
++     "receiver": 1012222,
++     "category": {
++      "id": 99,
++      "name": "占星術師"
++     },
++     "rewardItems": []
++    },
++    {
++     "id": 67553,
++     "name": "智慧之水瓶",
++     "level": 45,
++     "previous": [
++      67552
++     ],
++     "join": "all",
++     "issuer": 1012222,
++     "receiver": 1012222,
++     "category": {
++      "id": 99,
++      "name": "占星術師"
++     },
++     "rewardItems": []
++    },
++    {
++     "id": 67554,
++     "name": "蕾薇瓦老師的特別指導",
++     "level": 50,
++     "previous": [
++      67553
++     ],
++     "join": "all",
++     "issuer": 1012222,
++     "receiver": 1014944,
++     "category": {
++      "id": 99,
++      "name": "占星術師"
++     },
++     "rewardItems": []
++    },
++    {
++     "id": 67555,
++     "name": "冰槍的試煉",
++     "level": 50,
++     "previous": [
++      67554
++     ],
++     "join": "all",
++     "issuer": 1014944,
++     "receiver": 2006367,
++     "category": {
++      "id": 99,
++      "name": "占星術師"
++     },
++     "rewardItems": [
++      {
++       "itemId": 20654,
++       "name": "占星術師裝備箱（品級90）",
++       "count": 1,
++       "stain": 0
++      }
++     ]
++    },
++    {
++     "id": 67556,
++     "name": "陰謀湧動",
++     "level": 50,
++     "previous": [
++      67555
++     ],
++     "join": "all",
++     "issuer": 1015127,
++     "receiver": 1012222,
++     "category": {
++      "id": 99,
++      "name": "占星術師"
++     },
++     "rewardItems": []
++    },
++    {
++     "id": 67557,
++     "name": "守護宿命之人",
++     "level": 52,
++     "previous": [
++      67556
++     ],
++     "join": "all",
++     "issuer": 1012222,
++     "receiver": 1012222,
++     "category": {
++      "id": 99,
++      "name": "占星術師"
++     },
++     "rewardItems": []
++    },
++    {
++     "id": 67558,
++     "name": "交織的命運",
++     "level": 54,
++     "previous": [
++      67557
++     ],
++     "join": "all",
++     "issuer": 1012222,
++     "receiver": 1012222,
++     "category": {
++      "id": 99,
++      "name": "占星術師"
++     },
++     "rewardItems": []
++    },
++    {
++     "id": 67559,
++     "name": "傳承夢想與挑戰",
++     "level": 56,
++     "previous": [
++      67558
++     ],
++     "join": "all",
++     "issuer": 1012222,
++     "receiver": 1012222,
++     "category": {
++      "id": 99,
++      "name": "占星術師"
++     },
++     "rewardItems": []
++    },
++    {
++     "id": 67560,
++     "name": "守護睿智之人",
++     "level": 58,
++     "previous": [
++      67559
++     ],
++     "join": "all",
++     "issuer": 1012222,
++     "receiver": 1012222,
++     "category": {
++      "id": 99,
++      "name": "占星術師"
++     },
++     "rewardItems": []
++    },
++    {
++     "id": 67561,
++     "name": "命運之手",
++     "level": 60,
++     "previous": [
++      67560
++     ],
++     "join": "all",
++     "issuer": 1012222,
++     "receiver": 1012222,
++     "category": {
++      "id": 99,
++      "name": "占星術師"
++     },
++     "rewardItems": [
++      {
++       "itemId": 20667,
++       "name": "司天裝備箱（品級210）",
++       "count": 1,
++       "stain": 0
++      }
++     ]
++    }
++   ]
++  }
++ ],
++ "flight": [
++  {
++   "enabled": false,
++   "territory": 397,
++   "name": "庫爾札斯西部高地",
++   "placeName": 2200,
++   "set": 1,
++   "slotKinds": {
++    "quest": 5,
++    "ground": 4,
++    "empty": 6
++   },
++   "slots": [
++    {
++     "slot": 1,
++     "id": 2818048,
++     "questId": 67144,
++     "kind": "quest",
++     "questName": "千年的背叛",
++     "scenario": true
++    },
++    {
++     "slot": 2,
++     "id": 2818049,
++     "questId": 67280,
++     "kind": "quest",
++     "questName": "石匠的煩惱",
++     "scenario": false
++    },
++    {
++     "slot": 3,
++     "id": 2818050,
++     "questId": 67295,
++     "kind": "quest",
++     "questName": "露營地食材守衛戰",
++     "scenario": false
++    },
++    {
++     "slot": 4,
++     "id": 2818051,
++     "questId": 67296,
++     "kind": "quest",
++     "questName": "小試牛刀的眷屬狩獵",
++     "scenario": false
++    },
++    {
++     "slot": 5,
++     "id": 2818052,
++     "questId": 67647,
++     "kind": "quest",
++     "questName": "冰雪廢堡暮衛塔",
++     "scenario": false
++    },
++    {
++     "slot": 6,
++     "id": 2818053,
++     "questId": 0,
++     "kind": "ground",
++     "eObjId": 2005536,
++     "levelId": 5915109,
++     "position": [
++      402.02899169921875,
++      191.53599548339844,
++      561.4249877929688
++     ]
++    },
++    {
++     "slot": 7,
++     "id": 0,
++     "kind": "empty"
++    },
++    {
++     "slot": 8,
++     "id": 2818055,
++     "questId": 0,
++     "kind": "ground",
++     "eObjId": 2006187,
++     "levelId": 5915357,
++     "position": [
++      424.9580078125,
++      164.30799865722656,
++      -536.905029296875
++     ]
++    },
++    {
++     "slot": 9,
++     "id": 0,
++     "kind": "empty"
++    },
++    {
++     "slot": 10,
++     "id": 2818057,
++     "questId": 0,
++     "kind": "ground",
++     "eObjId": 2006189,
++     "levelId": 5915375,
++     "position": [
++      -332.88800048828125,
++      126.84400177001953,
++      -29.952199935913086
++     ]
++    },
++    {
++     "slot": 11,
++     "id": 2818058,
++     "questId": 0,
++     "kind": "ground",
++     "eObjId": 2006190,
++     "levelId": 5915392,
++     "position": [
++      -660.1439819335938,
++      135.54600524902344,
++      -376.6300048828125
++     ]
++    },
++    {
++     "slot": 12,
++     "id": 0,
++     "kind": "empty"
++    },
++    {
++     "slot": 13,
++     "id": 0,
++     "kind": "empty"
++    },
++    {
++     "slot": 14,
++     "id": 0,
++     "kind": "empty"
++    },
++    {
++     "slot": 15,
++     "id": 0,
++     "kind": "empty"
++    }
++   ]
++  },
++  {
++   "enabled": false,
++   "territory": 398,
++   "name": "德拉瓦尼亞山麓地",
++   "placeName": 2000,
++   "set": 2,
++   "slotKinds": {
++    "quest": 5,
++    "ground": 4,
++    "empty": 6
++   },
++   "slots": [
++    {
++     "slot": 1,
++     "id": 2818063,
++     "questId": 67153,
++     "kind": "quest",
++     "questName": "翻越靈峰",
++     "scenario": true
++    },
++    {
++     "slot": 2,
++     "id": 2818064,
++     "questId": 67307,
++     "kind": "quest",
++     "questName": "巡迴調查",
++     "scenario": false
++    },
++    {
++     "slot": 3,
++     "id": 2818065,
++     "questId": 67328,
++     "kind": "quest",
++     "questName": "天然驅龍香",
++     "scenario": false
++    },
++    {
++     "slot": 4,
++     "id": 2818066,
++     "questId": 67334,
++     "kind": "quest",
++     "questName": "驅逐巨鳥",
++     "scenario": false
++    },
++    {
++     "slot": 5,
++     "id": 2818067,
++     "questId": 67338,
++     "kind": "quest",
++     "questName": "龍眼看人低",
++     "scenario": false
++    },
++    {
++     "slot": 6,
++     "id": 2818068,
++     "questId": 0,
++     "kind": "ground",
++     "eObjId": 2006195,
++     "levelId": 5915503,
++     "position": [
++      765.010986328125,
++      -15.851799964904785,
++      289.0820007324219
++     ]
++    },
++    {
++     "slot": 7,
++     "id": 0,
++     "kind": "empty"
++    },
++    {
++     "slot": 8,
++     "id": 2818070,
++     "questId": 0,
++     "kind": "ground",
++     "eObjId": 2006197,
++     "levelId": 5915515,
++     "position": [
++      433.5539855957031,
++      -47.76570129394531,
++      -286.2439880371094
++     ]
++    },
++    {
++     "slot": 9,
++     "id": 0,
++     "kind": "empty"
++    },
++    {
++     "slot": 10,
++     "id": 0,
++     "kind": "empty"
++    },
++    {
++     "slot": 11,
++     "id": 0,
++     "kind": "empty"
++    },
++    {
++     "slot": 12,
++     "id": 2818074,
++     "questId": 0,
++     "kind": "ground",
++     "eObjId": 2006201,
++     "levelId": 5915557,
++     "position": [
++      -480.27801513671875,
++      -5.968609809875488,
++      -425.28399658203125
++     ]
++    },
++    {
++     "slot": 13,
++     "id": 0,
++     "kind": "empty"
++    },
++    {
++     "slot": 14,
++     "id": 0,
++     "kind": "empty"
++    },
++    {
++     "slot": 15,
++     "id": 2818077,
++     "questId": 0,
++     "kind": "ground",
++     "eObjId": 2006204,
++     "levelId": 5915573,
++     "position": [
++      406.760009765625,
++      -89.79389953613281,
++      686.6099853515625
++     ]
++    }
++   ]
++  },
++  {
++   "enabled": false,
++   "territory": 399,
++   "name": "德拉瓦尼亞河谷地",
++   "placeName": 2001,
++   "set": 3,
++   "slotKinds": {
++    "quest": 5,
++    "ground": 4,
++    "empty": 6
++   },
++   "slots": [
++    {
++     "slot": 1,
++     "id": 2818078,
++     "questId": 67196,
++     "kind": "quest",
++     "questName": "沉睡在禁書庫的論文",
++     "scenario": true
++    },
++    {
++     "slot": 2,
++     "id": 2818079,
++     "questId": 67472,
++     "kind": "quest",
++     "questName": "冒險者是同伴哥布！",
++     "scenario": false
++    },
++    {
++     "slot": 3,
++     "id": 2818080,
++     "questId": 67481,
++     "kind": "quest",
++     "questName": "維護乙太之光",
++     "scenario": false
++    },
++    {
++     "slot": 4,
++     "id": 2818081,
++     "questId": 67499,
++     "kind": "quest",
++     "questName": "人類的罪孽",
++     "scenario": false
++    },
++    {
++     "slot": 5,
++     "id": 2818082,
++     "questId": 67502,
++     "kind": "quest",
++     "questName": "使魔智蛙",
++     "scenario": false
++    },
++    {
++     "slot": 6,
++     "id": 2818083,
++     "questId": 0,
++     "kind": "ground",
++     "eObjId": 2006205,
++     "levelId": 5915602,
++     "position": [
++      729.22802734375,
++      134.96600341796875,
++      150.9080047607422
++     ]
++    },
++    {
++     "slot": 7,
++     "id": 0,
++     "kind": "empty"
++    },
++    {
++     "slot": 8,
++     "id": 0,
++     "kind": "empty"
++    },
++    {
++     "slot": 9,
++     "id": 2818086,
++     "questId": 0,
++     "kind": "ground",
++     "eObjId": 2006208,
++     "levelId": 5915608,
++     "position": [
++      98.90950012207031,
++      73.09380340576172,
++      -174.36099243164062
++     ]
++    },
++    {
++     "slot": 10,
++     "id": 0,
++     "kind": "empty"
++    },
++    {
++     "slot": 11,
++     "id": 2818088,
++     "questId": 0,
++     "kind": "ground",
++     "eObjId": 2006210,
++     "levelId": 5915612,
++     "position": [
++      -487.47100830078125,
++      144.66700744628906,
++      -285.3349914550781
++     ]
++    },
++    {
++     "slot": 12,
++     "id": 0,
++     "kind": "empty"
++    },
++    {
++     "slot": 13,
++     "id": 0,
++     "kind": "empty"
++    },
++    {
++     "slot": 14,
++     "id": 0,
++     "kind": "empty"
++    },
++    {
++     "slot": 15,
++     "id": 2818092,
++     "questId": 0,
++     "kind": "ground",
++     "eObjId": 2006214,
++     "levelId": 5915621,
++     "position": [
++      -452.37799072265625,
++      138.125,
++      678.2150268554688
++     ]
++    }
++   ]
++  },
++  {
++   "enabled": false,
++   "territory": 400,
++   "name": "德拉瓦尼亞雲海",
++   "placeName": 2002,
++   "set": 4,
++   "slotKinds": {
++    "quest": 5,
++    "empty": 6,
++    "ground": 4
++   },
++   "slots": [
++    {
++     "slot": 1,
++     "id": 2818093,
++     "questId": 67170,
++     "kind": "quest",
++     "questName": "狩獵邪龍",
++     "scenario": true
++    },
++    {
++     "slot": 2,
++     "id": 2818094,
++     "questId": 67355,
++     "kind": "quest",
++     "questName": "莫古噗的弱點",
++     "scenario": false
++    },
++    {
++     "slot": 3,
++     "id": 2818095,
++     "questId": 67359,
++     "kind": "quest",
++     "questName": "路霸",
++     "scenario": false
++    },
++    {
++     "slot": 4,
++     "id": 2818096,
++     "questId": 67365,
++     "kind": "quest",
++     "questName": "忙碌的園藝家們",
++     "scenario": false
++    },
++    {
++     "slot": 5,
++     "id": 2818097,
++     "questId": 67371,
++     "kind": "quest",
++     "questName": "餓到不行",
++     "scenario": false
++    },
++    {
++     "slot": 6,
++     "id": 0,
++     "kind": "empty"
++    },
++    {
++     "slot": 7,
++     "id": 2818099,
++     "questId": 0,
++     "kind": "ground",
++     "eObjId": 2006216,
++     "levelId": 5915755,
++     "position": [
++      421.16400146484375,
++      -43.05860137939453,
++      661.7680053710938
++     ]
++    },
++    {
++     "slot": 8,
++     "id": 2818100,
++     "questId": 0,
++     "kind": "ground",
++     "eObjId": 2006217,
++     "levelId": 5915756,
++     "position": [
++      -93.79440307617188,
++      -6.754059791564941,
++      223.8419952392578
++     ]
++    },
++    {
++     "slot": 9,
++     "id": 2818101,
++     "questId": 0,
++     "kind": "ground",
++     "eObjId": 2006218,
++     "levelId": 5915757,
++     "position": [
++      -775.2650146484375,
++      123.76300048828125,
++      243.70199584960938
++     ]
++    },
++    {
++     "slot": 10,
++     "id": 0,
++     "kind": "empty"
++    },
++    {
++     "slot": 11,
++     "id": 0,
++     "kind": "empty"
++    },
++    {
++     "slot": 12,
++     "id": 0,
++     "kind": "empty"
++    },
++    {
++     "slot": 13,
++     "id": 0,
++     "kind": "empty"
++    },
++    {
++     "slot": 14,
++     "id": 0,
++     "kind": "empty"
++    },
++    {
++     "slot": 15,
++     "id": 2818107,
++     "questId": 0,
++     "kind": "ground",
++     "eObjId": 2006224,
++     "levelId": 5915949,
++     "position": [
++      340.02099609375,
++      -25.36750030517578,
++      -130.53500366210938
++     ]
++    }
++   ]
++  },
++  {
++   "enabled": false,
++   "territory": 401,
++   "name": "阿巴拉提亞雲海",
++   "placeName": 2100,
++   "set": 5,
++   "slotKinds": {
++    "quest": 5,
++    "empty": 6,
++    "ground": 4
++   },
++   "slots": [
++    {
++     "slot": 1,
++     "id": 2818108,
++     "questId": 67183,
++     "kind": "quest",
++     "questName": "魔大陸的鑰匙",
++     "scenario": true
++    },
++    {
++     "slot": 2,
++     "id": 2818109,
++     "questId": 67284,
++     "kind": "quest",
++     "questName": "保存完好的飛膜",
++     "scenario": false
++    },
++    {
++     "slot": 3,
++     "id": 2818110,
++     "questId": 67437,
++     "kind": "quest",
++     "questName": "在廢村等待的人",
++     "scenario": false
++    },
++    {
++     "slot": 4,
++     "id": 2818111,
++     "questId": 67445,
++     "kind": "quest",
++     "questName": "驅蟲植物",
++     "scenario": false
++    },
++    {
++     "slot": 5,
++     "id": 2818112,
++     "questId": 67446,
++     "kind": "quest",
++     "questName": "不思進取的古努瓦努",
++     "scenario": false
++    },
++    {
++     "slot": 6,
++     "id": 0,
++     "kind": "empty"
++    },
++    {
++     "slot": 7,
++     "id": 0,
++     "kind": "empty"
++    },
++    {
++     "slot": 8,
++     "id": 0,
++     "kind": "empty"
++    },
++    {
++     "slot": 9,
++     "id": 2818116,
++     "questId": 0,
++     "kind": "ground",
++     "eObjId": 2006228,
++     "levelId": 5916030,
++     "position": [
++      -747.0969848632812,
++      -57.097900390625,
++      163.83599853515625
++     ]
++    },
++    {
++     "slot": 10,
++     "id": 2818117,
++     "questId": 0,
++     "kind": "ground",
++     "eObjId": 2006229,
++     "levelId": 5916032,
++     "position": [
++      -759.426025390625,
++      -9.197019577026367,
++      -110.85700225830078
++     ]
++    },
++    {
++     "slot": 11,
++     "id": 0,
++     "kind": "empty"
++    },
++    {
++     "slot": 12,
++     "id": 2818119,
++     "questId": 0,
++     "kind": "ground",
++     "eObjId": 2006231,
++     "levelId": 5916039,
++     "position": [
++      -180.31500244140625,
++      -14.915900230407715,
++      -543.114013671875
++     ]
++    },
++    {
++     "slot": 13,
++     "id": 0,
++     "kind": "empty"
++    },
++    {
++     "slot": 14,
++     "id": 0,
++     "kind": "empty"
++    },
++    {
++     "slot": 15,
++     "id": 2818122,
++     "questId": 0,
++     "kind": "ground",
++     "eObjId": 2006234,
++     "levelId": 5916045,
++     "position": [
++      -564.81298828125,
++      -36.68470001220703,
++      -349.08099365234375
++     ]
++    }
++   ]
++  },
++  {
++   "enabled": false,
++   "territory": 402,
++   "name": "魔大陸阿濟茲拉",
++   "placeName": 2101,
++   "set": 6,
++   "slotKinds": {
++    "quest": 5,
++    "empty": 10
++   },
++   "slots": [
++    {
++     "slot": 1,
++     "id": 2818123,
++     "questId": 67204,
++     "kind": "quest",
++     "questName": "振翅高飛",
++     "scenario": true
++    },
++    {
++     "slot": 2,
++     "id": 2818124,
++     "questId": 67200,
++     "kind": "quest",
++     "questName": "亞拉戈的遺產",
++     "scenario": true
++    },
++    {
++     "slot": 3,
++     "id": 2818125,
++     "questId": 67201,
++     "kind": "quest",
++     "questName": "信賴導航",
++     "scenario": true
++    },
++    {
++     "slot": 4,
++     "id": 2818126,
++     "questId": 67202,
++     "kind": "quest",
++     "questName": "合成獸之島",
++     "scenario": true
++    },
++    {
++     "slot": 5,
++     "id": 2818127,
++     "questId": 67203,
++     "kind": "quest",
++     "questName": "藍色鎧甲的猛將",
++     "scenario": true
++    },
++    {
++     "slot": 6,
++     "id": 0,
++     "kind": "empty"
++    },
++    {
++     "slot": 7,
++     "id": 0,
++     "kind": "empty"
++    },
++    {
++     "slot": 8,
++     "id": 0,
++     "kind": "empty"
++    },
++    {
++     "slot": 9,
++     "id": 0,
++     "kind": "empty"
++    },
++    {
++     "slot": 10,
++     "id": 0,
++     "kind": "empty"
++    },
++    {
++     "slot": 11,
++     "id": 0,
++     "kind": "empty"
++    },
++    {
++     "slot": 12,
++     "id": 0,
++     "kind": "empty"
++    },
++    {
++     "slot": 13,
++     "id": 0,
++     "kind": "empty"
++    },
++    {
++     "slot": 14,
++     "id": 0,
++     "kind": "empty"
++    },
++    {
++     "slot": 15,
++     "id": 0,
++     "kind": "empty"
++    }
++   ]
++  }
++ ]
++}
