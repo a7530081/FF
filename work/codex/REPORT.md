@@ -967,3 +967,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [第二場後移動與交件合驗](expansion-handoff/live2-transfers/STATUS.md)　12 組提案、32 件任務，123,878 項檢查、70,169 次拒絕，335 組合成結算。
 
 [事件圖層核對](expansion-handoff/event-layouts/STATUS.md)　110 筆物件引用中 49 筆已對上，59 筆新增候選，兩筆為跨區。
+
+[黃金物件跨區](dt-base/70835-transfer/STATUS.md)　1,250 項檢查、700 次拒絕，五個獎品各驗一次合成結算。
