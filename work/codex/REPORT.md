@@ -1165,3 +1165,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [70127-return](takeover2/70127-return/STATUS.md)　核實 70127 返程區域 155 與第 1 位旗標，保留場景派送缺口。
 
 [gap-data-6](takeover2/gap-data-6/STATUS.md)　8 份停用定義，排除 3 退役，65684 敵名仍缺證。
+
+[gap-cap-4](takeover2/gap-cap-4/STATUS.md)　25 份來源排除 17 重疊或已登記，餘 8 份待複查。
