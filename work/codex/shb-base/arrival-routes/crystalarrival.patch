@@ -1,0 +1,134 @@
+diff --git a/src/Reimagined.Runs/CrystalArrivalJourney.cs b/src/Reimagined.Runs/CrystalArrivalJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/CrystalArrivalJourney.cs
+@@ -0,0 +1,129 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record CrystalArrivalStep(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
++        int[] Made,int[] Movies,bool Has,int Menu,bool Gate);
++    public sealed record CrystalArrivalOption(int Id,int Count,bool Hq);
++    public sealed record CrystalArrivalPath(int Id,int Level,int Factor,int[] Fixed,int[] Prior,int Gil,CrystalArrivalOption[] Options,CrystalArrivalStep[] Steps);
++    private static CrystalArrivalPath? CrystalArrival(int n)=>n switch {
++        69145=>new(69145,76,400,[26858],[69144],1217,[],[new(0,"accept",new(1029853,7931477,819,null),[0,1],[new(1029609,7931484,819,0)],[],[],true,0,false),new(1,"talk",new(1028923,7919070,844,1),[3,4],[],[],[2023],false,2,false),new(2,"talk",new(1029597,7929626,844,2),[5],[],[],[],true,0,false),new(3,"interact-eobj",new(2009903,7931485,819,9),[],[],[],[],true,0,false),new(4,"talk",new(1029611,7931486,813,16),[20],[new(1029612,7931487,813,17),new(1029613,7931488,813,18)],[],[],true,0,false),new(5,"talk",new(1028305,7944371,813,20),[24],[],[],[],true,0,false),new(6,"unresolved",new(1028305,7944371,813,26),[30,29],[],[],[2024],true,0,true),new(255,"report",new(1029614,7931493,815,31),[35],[new(1029615,7931494,815,32),new(1029616,7931495,815,33)],[],[],true,0,false)]),
++        69183=>new(69183,79,400,[27882],[69182],1396,[],[new(0,"accept",new(1030327,7936337,819,null),[0,1],[new(1030322,7936331,819,0),new(1030323,7936332,819,1),new(1030324,7936333,819,2),new(1030325,7936334,819,3),new(1030326,7936336,819,4)],[],[],true,0,false),new(1,"talk",new(1030346,7950473,813,5),[7],[],[],[],false,0,false),new(2,"interact-eobj",new(2010137,7950474,813,6),[],[],[],[],true,0,false),new(2,"interact-eobj",new(2010138,7950477,813,7),[],[],[],[],true,0,false),new(3,"talk",new(1030333,7937220,813,14),[18],[],[],[],true,3,false),new(4,"unresolved",new(1030333,7937220,813,26),[24],[],[],[2058,2059,2060],true,0,false),new(255,"report",new(1030339,7935538,818,27),[30,31],[],[],[],true,3,false)]),
++        _=>null
++    };
++    public sealed record CrystalArrivalObservation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
++        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? Counter,bool? Confirmed,bool? Flag,int? Answer,int? Choice,
++        bool? Completed,bool? Reward,bool? Used,int? Instance,bool? Active,int? Destination,int? TransferSlot,bool? Dispatched,bool? ActiveSource);
++    private Func<RouteKey,int,CrystalArrivalObservation?>? crystalarrivalHost;
++    public void AttachCrystalArrival(Func<RouteKey,int,CrystalArrivalObservation?> source)=>crystalarrivalHost=source;
++    private static bool CrystalMatch(int q,int stage,SceneActor expected,SceneActor seen)
++    {
++        if(expected==seen)return true;
++        return false;
++    }
++    private static (int area,int slot)? CrystalTarget(int id,int stage)=>(id,stage) switch {
++        (69145,6)=>(815,25),(69183,4)=>(818,20),_=>null
++    };
++    public QuestOutcome CrystalArrivalVisit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)
++    {
++        if(!enabled || k==null || CrystalArrival(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
++           v==null || path.Steps.SingleOrDefault(s=>s.Stage==stage && CrystalMatch(k.Quest,stage,s.Actor,v.Target)) is not { } s || v.SeqZero!=(path.Steps[0].Has?0:(int?)null) ||
++           !SeenAt(v,k,v.Target,new(s.Scenes.LastOrDefault(-1),s.Bound,s.Made,s.Movies)) ||
++           crystalarrivalHost?.Invoke(k,stage) is not {Eligible:true,Success:true,Cancelled:false,Arrived:true,
++             Scenes:not null,Films:not null} r ||
++           r.Key!=k || r.Stage!=stage || r.Actor!=v.Target || !r.Scenes.SequenceEqual(s.Scenes) ||
++           !r.Films.SequenceEqual(s.Movies) ||
++           (stage!=255 && (s.Has || s.Kind=="interact-eobj") ? r.Flag!=false || (s.Kind=="interact-eobj"?r.Counter is null or <0:r.Counter!=0) : r is not {Counter:null,Flag:null}) ||
++           r.Confirmed!=(s.Gate?true:(bool?)null) ||
++           r.Answer!=answer || (s.Menu==0?answer!=null:answer==null || answer<1 || answer>s.Menu) ||
++           (s.Kind=="interact-eobj" ? r.Used!=true || r.Instance!=s.Actor.Level || r.Active!=true : r is not {Used:null,Instance:null,Active:null}) ||
++           (CrystalTarget(k.Quest,stage) is {} dest ?
++                r.Destination!=dest.area || r.TransferSlot!=dest.slot || r.Dispatched!=true ||
++                r.ActiveSource!=true || r.Destination==v.Target.Area
++             : r is not {Destination:null,TransferSlot:null,Dispatched:null,ActiveSource:null}) ||
++           r.Choice!=choice || (stage==255 ? r is not {Reward:true,Completed:true} || choice==null ||
++              (path.Options.Length==0?choice!=-1:choice<0 || choice>=path.Options.Length)
++             : r is not {Reward:null,Completed:null,Choice:null}) ||
++           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all"} q ||
++           q.Rewards.ExpFactor!=path.Factor || !q.Rewards.Items.SequenceEqual(path.Fixed.Select(x=>new QuestRewardItemDef(x,path.Id==69183?2:1))) ||
++           path.Fixed.Any(x=>ItemRules().Items.Find(x)==null) || q.Level!=path.Level || !q.Previous.SequenceEqual(path.Prior) || q.Rewards.Gil!=path.Gil ||
++           !q.Rewards.OptionalItems.SequenceEqual(path.Options.Select(x=>new QuestRewardItemDef(x.Id,x.Count))) ||
++           path.Options.Any(x=>ItemRules().Items.Find(x.Id)==null))
++            return Refuse("talk",k?.Quest??0,"unconfirmed-crystalarrival");
++        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
++        if(stage==255)return CrystalArrivalPay(op,k,v,path,s.Actor,choice!.Value);
++        return store.Mutate(op,new {kind="crystalarrival-talk",op.CharacterId,k,stage,v,r.Counter,answer,r.Destination,r.TransferSlot},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
++               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
++               q.Step(stage) is not { } st || st.Type!=s.Kind || q.NextSeq(stage)!=path.Steps.First(x=>x.Stage>stage).Stage)
++                return Refuse("talk",k.Quest,"wrong-sequence");
++            var targets=path.Steps.Where(x=>x.Stage==stage).Select(x=>x.Actor.Npc).Order().ToArray();
++            if(s.Kind=="interact-eobj"){
++                if(!st.TargetEobjs.Order().SequenceEqual(targets) || (st.Qty!=0 && st.Qty!=targets.Length) ||
++                    r.Counter!=(p.Credited?.Count??0))
++                    return Refuse("interact",k.Quest,"wrong-object-count");
++                string counter=k.Quest==69183?"UI8AH":"UI8AL";
++                if(st.TodoCounter!=null && st.TodoCounter!=counter ||
++                   p.Counters.GetValueOrDefault(counter)!=(p.Credited?.Count??0))
++                    return Refuse("interact",k.Quest,"counter-conflict");
++                var projected=q with {Steps=q.Steps.Select(x=>x.Seq==stage
++                    ? x with {Qty=targets.Length,TodoCounter=counter} : x).ToArray()};
++                var response=QRules().Interact(log,projected,s.Actor.Npc,s.Actor.Level);
++                return response.Ok?new QuestOutcome("interact",k.Quest,true,null,response.Entry,false,false,null,[],response.Entry!.Slot)
++                     :Refuse("interact",k.Quest,response.Reason??"rejected");
++            }
++            if(st.Type=="unresolved"){
++                if((CrystalTarget(k.Quest,stage)==null) ||
++                   p.Credited is {Count:>0} || p.Counters.Values.Any(value=>value!=0) ||
++                   targets.Length!=1 || st.TargetEobjs.Count!=0)
++                    return Refuse("talk",k.Quest,"invalid-transfer");
++                st=st with {Type="talk",Qty=1};
++                q=q with {Steps=q.Steps.Select(x=>x.Seq==stage?st:x).ToArray()};
++            }
++            if(st.Type!="talk" || !st.TargetNpcs.Order().SequenceEqual(targets))
++                return Refuse("talk",k.Quest,"wrong-person");
++            var (ok,reason,entry)=QRules().Talk(log,q,s.Actor.Npc);
++            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
++                :Refuse("talk",k.Quest,reason??"refused");
++        });
++    }
++    private QuestOutcome CrystalArrivalPay(Operation op,RouteKey k,SceneVisit v,CrystalArrivalPath p,SceneActor receiver,int choice)
++    {
++        if(p.Options.Length==0)return QuestComplete(op,p.Id,receiver.Npc,-1);
++        return store.Mutate(op,new {kind="crystalarrival-payment",op.CharacterId,k,v,choice},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var rules=QRules();
++            if(rules.Catalog.Find(p.Id) is not { } q || c.ClientQuests is not { } log ||
++               log.Completed.Contains(p.Id) || c.RewardedQuestIds.Contains(p.Id) ||
++               !log.Active.TryGetValue(p.Id,out var progress) || progress.Seq!=255 ||
++               rules.CompleteBlock(log,q,receiver.Npc)!=null)
++                return Refuse("complete",p.Id,"no-pending-report");
++            var pick=p.Options[choice];
++            var items=ItemRules();
++            if(items.Items.Find(pick.Id) is not { } item || pick.Hq && !item.CanHq)
++                return Refuse("complete",p.Id,"quality-unknown");
++            var notes=new List<string>();
++            var inv=InventoryOf(c,items,notes).Clone();
++            var credit=items.ChangeGil(inv,p.Gil);
++            if(!credit.Accepted)return Refuse("complete",p.Id,"gil-limit");
++            var add=items.Add(inv,pick.Id,pick.Count,pick.Hq);
++            if(!add.Accepted || !add.Changed.Any(s=>s.ItemId==pick.Id && s.Hq==pick.Hq) ||
++               add.Changed.Any(s=>s.ItemId==pick.Id && s.Hq!=pick.Hq))
++                return Refuse("complete",p.Id,"reward-failed");
++            var lvl=Level(c,c.SelectedJobId);
++            var needed=CareerExperienceToNext(lvl);
++            long exp=rules.Catalog.QuestExp is { } table && Environment.GetEnvironmentVariable("OF_QUEST_EXP_V0")!="1"
++                ?table.Career(q.Rewards.ExpFactor,q.Level,lvl,needed):needed*q.Rewards.ExpFactor/1000;
++            if(exp>0)AddExperienceToTrack(c,catalog.ProgressionTrack(c.SelectedJobId),exp);
++            c.ClientInventory=inv;c.Gil=inv.Gil;
++            c.RewardedQuestIds.Add(p.Id);
++            log.Active.Remove(p.Id);log.Completed.Add(p.Id);
++            var changed=credit.Changed.Concat(add.Changed).GroupBy(s=>(s.Container,s.Slot)).Select(g=>g.Last()).ToList();
++            var reward=new QuestRewardOutcome(exp,p.Gil,[new QuestRewardItemDef(pick.Id,pick.Count)],changed,c.Gil,notes);
++            return new QuestOutcome("complete",p.Id,true,null,null,true,true,reward,[],progress.Slot);
++        });
++    }
++}
