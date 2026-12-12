@@ -1615,3 +1615,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [21 條返區回報](expansion-handoff/job-return-report/STATUS.md)　21 條返區到回報、17 段擺位動作，3 段擺位待核。
 
 [24 條返區與 20 段動作](expansion-handoff/job-return-complete/STATUS.md)　含先前 21 條，補 3 條特殊返區及 7 個擺位。
+
+[47 條戰後共用副本](expansion-handoff/job-battle-sweep/STATUS.md)　37 份修補、47 條不重複路線，合成回報通過。
