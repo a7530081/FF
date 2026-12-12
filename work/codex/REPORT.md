@@ -1397,3 +1397,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [出口與三人情報](shb-base/depth-69187/STATUS.md)　20,928 項檢查含 16,032 次預期拒絕，192 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
 
 [兩次等待與兩份物品](shb-base/desks-69189/STATUS.md)　432 項檢查含 336 次預期拒絕，4 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
+
+[患者、話題與選單](shb-base/patients-69211/STATUS.md)　11,280 項檢查含 8,544 次預期拒絕，144 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。

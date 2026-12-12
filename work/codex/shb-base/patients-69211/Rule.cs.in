@@ -1,0 +1,67 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    private bool patientvisitEnabled;
+    public void AttachPatientVisit(bool enabled=false)=>patientvisitEnabled=enabled;
+    private bool PatientVisitManaged(int id)=>patientvisitEnabled && id is 69211 or 69214 or 69215;
+    public sealed record PatientVisitRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
+    private static readonly PatientVisitRow[] PatientVisitRows=[
+__ROWS__
+    ];
+    public sealed record PatientReceipt(RouteKey Key,string Event,PatientVisitRow Row,int Area,int Count,bool? Prior,
+        bool? Confirmed,bool? Cancelled,int? Menu=null,int? Source=null,bool? Arrived=null,bool? Dispatch=null,bool? Located=null,
+        int? Film=null,int? Item=null,int? Qty=null,bool? Used=null,int? Industry=null,int? Security=null,int? Living=null,int? Choice=null);
+    public QuestOutcome VisitPatientVisit(Operation op,PatientReceipt e,Func<RouteKey,PatientReceipt?>? current,bool enabled=false)
+    {
+        var k=e.Key;var x=e.Row;
+        QuestOutcome No()=>Refuse("patientvisit",k.Quest,"missing-proof");
+        bool claim=x.Stage==255;
+        bool topic=x.Id==69214 && !claim,trade=x.Id==69214 && claim,use=x.Kind==8,travel=x.Kind==15;
+        int? item=x.Actor switch {1027544=>2002917,1029990=>2002918,1027602=>2002919,_=>use?2002904:null};
+        if(!enabled || !PatientVisitManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
+           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
+           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
+           e.Area!=x.Territory || x.Id!=k.Quest || !PatientVisitRows.Contains(x) ||
+           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
+           (travel?e.Source!=813 || e.Arrived!=true:e.Source!=null || e.Arrived!=null) ||
+           (travel?e.Film!=2188:x.Id==69215 && x.Stage==5?e.Film!=2191:e.Film!=null) ||
+           (x.Id==69215 && x.Stage==3?e.Dispatch!=true:e.Dispatch!=null) ||
+           (x.Actor==1027602?e.Located!=true:e.Located!=null) ||
+           (trade?e.Industry!=1 || e.Security!=1 || e.Living!=1:e.Industry!=null || e.Security!=null || e.Living!=null) ||
+           (x.Id==69215 && claim?e.Menu is not (1 or 2):e.Menu!=null) ||
+           e.Item!=item || (topic?e.Qty!=1:e.Qty!=null) || (use?e.Used!=true:e.Used!=null))return No();
+        return store.Mutate(op,new{kind="patientvisit",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
+               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
+               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
+            var seen=p.Credited??[];
+            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
+            string[] flags=["UI8BH","UI8BL","UI8CH"];
+            if(trade && flags.Any(f=>p.Counters.GetValueOrDefault(f)!=1))return No();
+            if(claim){
+                if(e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
+                return PayPatientVisit(c,k.Quest,x.Actor,e.Choice!.Value,true);
+            }
+            if(!travel && !step.TargetNpcs.Contains(x.Actor))return No();
+            if(use || topic){
+                if(e.Count!=seen.Count(i=>i>0) || !seen.Add(x.Actor))return No();
+                if(topic){
+                    int j=e.Item!.Value-2002917;
+                    string[] todo=["UI8BL","UI8AL","UI8BH"],items=["UI8CH","UI8CL","UI8DH"];
+                    p.Counters[todo[j]]=p.Counters[items[j]]=1;
+                }else p.Counters["UI8AL"]=e.Count+1;
+                if(e.Count<2){
+                    seen.Add(-k.Attempt);p.Credited=seen;
+                    return new QuestOutcome("patientvisit",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+                }
+            }else if(e.Count!=0)return No();
+            QuestRules.Advance(q,p);
+            p.Credited=[-k.Attempt];
+            if(topic)foreach(var key in flags)p.Counters[key]=1;
+            return new QuestOutcome("patientvisit",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+        });
+    }
+}
