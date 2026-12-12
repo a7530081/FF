@@ -172,3 +172,4 @@
 |紅蓮 68005 至 68006|已交離線重播，實機 OPEN|[乘風破浪重播](sb-base/68005-service/STATUS.md)|
 |紅蓮 68060 與 68061|已交靜態核對，實機 OPEN|[多瑪王城回呼](sb-base/68060-intro/STATUS.md)|
 |紅蓮 68060 至 68061|已交離線重播，實機 OPEN|[多瑪王城重播](sb-base/68060-service/STATUS.md)|
+|紅蓮 68068 與 68069|已交靜態核對，實機 OPEN|[地下祭壇與共鳴](sb-base/68068-intro/STATUS.md)|
