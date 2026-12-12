@@ -1,0 +1,76 @@
+diff --git a/solo_hand.py b/solo_hand.py
+new file mode 100644
+--- /dev/null
++++ b/solo_hand.py
+@@ -0,0 +1,71 @@
++"""Offline four-seat closed-hand round. No player points or stakes are settled."""
++
++from random import Random
++from mahjong import shapes,solo_table,abort_reason
++
++def face(tile):return tile//4
++def discard_choice(hand):
++    """Inferred NPC policy: retain duplicates and suit neighbours. Never inspect hidden hands or wall."""
++    def keep(tile):
++        kind=face(tile)
++        copies=sum(face(other)==kind for other in hand)-1
++        neighbours=sum((3-abs(face(other)-kind)) for other in hand
++                       if kind<27 and face(other)//9==kind//9 and 0<abs(face(other)-kind)<=2)
++        return 4*copies+neighbours
++    return min(hand,key=lambda tile:(keep(tile),tile))
++
++class SoloHand:
++    def __init__(self,completed,eobj,accepted,wall,enabled=False):
++        if not enabled:raise PermissionError("solo proposal is off")
++        self.table=solo_table(68737 in completed,eobj,accepted)
++        if self.table is None:raise ValueError("table refused")
++        if len(wall)!=136 or any(type(i) is not int for i in wall) or set(wall)!=set(range(136)):
++            raise ValueError("each physical tile must occur exactly once")
++        self.hands=[[] for _ in range(4)]
++        self.discards=[[] for _ in range(4)]
++        for start in (0,16,32):
++            for seat in range(4):
++                i=start+4*seat
++                self.hands[seat].extend(wall[i:i+4])
++        for seat in range(4):self.hands[seat].append(wall[48+seat])
++        self.live=list(wall[52:-14])
++        self.dead=tuple(wall[-14:])
++        self.turn=0
++        self.phase="draw"
++        self.outcome=None
++        self.actions=[]
++        self.conserved()
++    @classmethod
++    def seeded(cls,completed,eobj,accepted,seed,enabled=False):
++        wall=list(range(136))
++        Random(seed).shuffle(wall)
++        return cls(completed,eobj,accepted,wall,enabled)
++    def conserved(self):
++        ids=[t for sets in (self.hands,self.discards) for s in sets for t in s]+self.live+list(self.dead)
++        if len(ids)!=136 or len(set(ids))!=136:raise RuntimeError("tile conservation")
++    def draw(self,seat):
++        if self.turn!=seat or self.phase!="draw":raise ValueError("wrong seat or phase")
++        if not self.live:
++            self.phase="ended";self.outcome={"kind":"exhaustive-draw"};return None
++        tile=self.live.pop(0)
++        self.hands[seat].append(tile)
++        self.actions.append(("draw",seat,tile));self.phase="discard";self.conserved()
++        return tile
++    def tsumo(self,seat):
++        if self.turn!=seat or self.phase!="discard":raise ValueError("must have just drawn")
++        forms=shapes([face(i) for i in self.hands[seat]])
++        if not forms:return False
++        self.phase="ended";self.outcome={"kind":"closed-self-draw","winner":seat,"shapes":sorted(forms),"yaku":"門前清自摸"}
++        self.actions.append(("tsumo",seat,self.hands[seat][-1]));self.conserved()
++        return True
++    def discard(self,seat,tile):
++        if self.turn!=seat or self.phase!="discard" or tile not in self.hands[seat]:raise ValueError("illegal discard")
++        self.hands[seat].remove(tile);self.discards[seat].append(tile)
++        self.actions.append(("discard",seat,tile));self.turn=(seat+1)%4;self.phase="draw";self.conserved()
++        if all(len(pile)==1 for pile in self.discards):
++            reason=abort_reason([], [face(pile[0]) for pile in self.discards])
++            if reason:self.phase="ended";self.outcome={"kind":reason}
++    def npc(self):
++        if self.turn==0 or self.phase!="draw":raise ValueError("not a computer draw")
++        seat=self.turn
++        if self.draw(seat) is not None and not self.tsumo(seat):self.discard(seat,discard_choice(self.hands[seat]))
