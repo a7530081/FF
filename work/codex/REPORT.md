@@ -371,3 +371,4 @@ R10 的 303 個風脈條件與台服表逐筆相符；五版 30 區使用 302 �
 已補 66053、66280、66282 三筆，正式 QuestCatalog.Load 一次載入 521 筆。原有 518 筆順序與所有欄位均相同，三個未證特殊步驟已驗不誤推進。見 expansion-handoff/arr-catalog-521/report.md。
 七個整檔、1,258 個任務的獎勵物品編號、數量、順序均已由正式模型比對。4 個原生欄位矛盾與品質／染色正式承載仍 OPEN。見 expansion-handoff/reward-catalog/。
 1,258 個任務已在同一個正式目錄載入。保留現行 187 筆與全部 16 個別名鍵，33 場來源的提早推進由 30 變成 0。附可在 work/codex 產出未註冊候選 JSON 的重跑指令。見 expansion-handoff/combined-quest-catalog/。
+70058 第 7 段原生回呼確認玩家在砂之家 212、任務旗標 1 為 false 時才接受區域事件；目標位置 10107838 與第 255 段回報者敏菲利亞的 4259227 為兩列。288 組離線對照通過，6→7 與 7→255 仍待實機。見 expansion-handoff/ultima-return/STATUS.md。

@@ -1,10 +1,10 @@
 # 任務 25 進度
 
-依據 handbook 5ddf4a1。參考來源見 [R10 核對摘要](reference/task25.md)。下一項：核對 70058 第 7 段的原生監聽與回報 NPC，縮小勝敗到返場的實機觀察範圍；其後續查新職鏈剩餘 305 個未解階段。70058 的階段 6 已確認辨識 InstanceContent 5061，仍待同場觀察入口到返場。Claude Code 可同步驗 ARR 58、61、830 首次入場及尾王勝利事件。所有交付均為預設關閉提案，原版實機另驗。
+依據 handbook 5ddf4a1。參考來源見 [R10 核對摘要](reference/task25.md)。下一項：核對 70058 由正式交件到下一個主線的獎勵與飛行，再補新職鏈未解階段。70058 的階段 6 已確認辨識 InstanceContent 5061，仍待同場觀察入口到返場。Claude Code 可同步驗 ARR 58、61、830 首次入場及尾王勝利事件。所有交付均為預設關閉提案，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
-|1.1 ARR 交接包|已交|[完整套用與驗證](arr-base/round2-handoff/README.md)、[95 場副本身分、時限與 Gil](expansion-handoff/r10-roundcheck/duty-terms/README.md)，25 份修補一次重播；[第七星曆到蒼天的 80 站](arr-post/README.md)、[70058 第 6 段](arr-post/ultima/README.md)、[CFC 867 單人場次](arr-post/duty-867/README.md)、[單人編隊驗收](arr-post/solo-party/README.md)|
+|1.1 ARR 交接包|已交|[完整套用與驗證](arr-base/round2-handoff/README.md)、[95 場副本身分、時限與 Gil](expansion-handoff/r10-roundcheck/duty-terms/README.md)，25 份修補一次重播；[第七星曆到蒼天的 80 站](arr-post/README.md)、[70058 第 6 段](arr-post/ultima/README.md)、[第 7 段返回砂之家](expansion-handoff/ultima-return/STATUS.md)、[CFC 867 單人場次](arr-post/duty-867/README.md)、[單人編隊驗收](arr-post/solo-party/README.md)|
 |1.2 三場入口|已交，入口 OPEN|[三場首次入場觀察](arr-base/round2-duties/entrance-audit/README.md)|
 |1.3 職業與其他|已交|[184 個 OPEN 與 19 條鏈前五站](arr-base/round3-jobs/)、[518 筆載入修正](expansion-handoff/arr-catalog/report.md)、[521 筆整本載入](expansion-handoff/arr-catalog-521/report.md)|
 |1.4 三城實機清單|已交|[三城開場與逐步開關](arr-base/live-batch.md)|
