@@ -2,6 +2,10 @@
 
 - ARR 八人討伐戰 66、72、77、79、59、60、61、84 的本機資料允許解除人數限制，未列 Duty Support NPC 隊伍。建議先驗原規則下單人入場；若確遇分攤或同步機關卡死，再逐場決定保留原限制或另訂單人改編。改編前保持原規則。逐場證據見 work/codex/arr-base/15-duty-coverage/coverage.json。
 
+## 任務 24 基準差異
+
+磁碟有 work/e26/apply-stack-log.json，c7c326c 的 Git 樹未收錄該檔。15 層套用狀態應以提交的差異及獨立重播核對。八份規格的檔案與開關見 arr-base/overlap.md。
+
 <!-- task16-start -->
 ## 任務16：快取清理唯讀清單
 可刪候選18項、39.31 GiB；主線逐檔保留1.13 GiB，另104.31 GiB待決。
