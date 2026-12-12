@@ -418,3 +418,4 @@
 |26 第四波 x-shb-1|靜態通過，實機 OPEN|[x-shb-1](takeover2/x-shb-1/STATUS.md)|
 |26 第四波 x-shb-4|靜態通過，實機 OPEN|[x-shb-4](takeover2/x-shb-4/STATUS.md)|
 |五版服務 183 份與蒼天六路|合編與合成通過，實機 OPEN|[六路合驗](expansion-handoff/snow-coverage/STATUS.md)|
+|26 第四波 side-north|靜態通過，實機 OPEN|[side-north](takeover2/side-north/STATUS.md)|

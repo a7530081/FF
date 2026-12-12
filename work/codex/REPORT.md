@@ -1209,3 +1209,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [x-shb-4](takeover2/x-shb-4/STATUS.md)　依原表重算兩個分類，未放行前置。
 
 [六路合驗](expansion-handoff/snow-coverage/STATUS.md)　共用組件重播 1900 項檢查、1452 次拒絕，更新全部 737 筆狀態表。
+
+[side-north](takeover2/side-north/STATUS.md)　21 筆候選，14 筆缺前置，純資料版不自動登記。
