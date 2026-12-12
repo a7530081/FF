@@ -1225,3 +1225,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [c5-sys-weather-time](takeover2/c5-sys-weather-time/STATUS.md)　依欄 0 與 43 核對千列，保留 201 空名。
 
 [c5-sys-chocobo-companion](takeover2/c5-sys-chocobo-companion/STATUS.md)　補快照查詢失敗的拒絕範例，僅文件。
+
+[c5-sys-market](takeover2/c5-sys-market/STATUS.md)　僅核對替代決策，使用 adapt-market，未接線。

@@ -426,3 +426,4 @@
 |26 第五波 c5-hw-optional|靜態通過，實機 OPEN|[c5-hw-optional](takeover2/c5-hw-optional/STATUS.md)|
 |26 第五波 c5-sys-weather-time|靜態通過，實機 OPEN|[c5-sys-weather-time](takeover2/c5-sys-weather-time/STATUS.md)|
 |26 第五波 c5-sys-chocobo-companion|靜態通過，實機 OPEN|[c5-sys-chocobo-companion](takeover2/c5-sys-chocobo-companion/STATUS.md)|
+|26 第五波 c5-sys-market|HOLD，實機 OPEN|[c5-sys-market](takeover2/c5-sys-market/STATUS.md)|
