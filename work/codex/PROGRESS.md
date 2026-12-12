@@ -422,3 +422,4 @@
 |26 第四波 fate-1|靜態通過，實機 OPEN|[fate-1](takeover2/fate-1/STATUS.md)|
 |26 第四波 leve|靜態通過，實機 OPEN|[leve](takeover2/leve/STATUS.md)|
 |26 第四波 duty2x-a|靜態通過，實機 OPEN|[duty2x-a](takeover2/duty2x-a/STATUS.md)|
+|26 第四波 wire-gathering|靜態通過，實機 OPEN|[wire-gathering](takeover2/wire-gathering/STATUS.md)|
