@@ -1,0 +1,91 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    public sealed record Tide68819Enemy(int Level,int Base,int Slot);
+    public sealed record Tide68819Group(int Bit,string Field,int Limit,Tide68819Enemy[] Enemies);
+    public sealed record Tide68819RouteStep(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
+        int[] Made,int[] Movies,bool Has,int Menu,bool Gate,Tide68819Group? Group);
+    public sealed record Tide68819RouteOption(int Id,int Count,bool Hq);
+    public sealed record Tide68819RoutePath(int Id,int Level,int Factor,int[] Fixed,int[] Prior,int Gil,Tide68819RouteOption[] Options,Tide68819RouteStep[] Steps);
+    private static Tide68819RoutePath? Tide68819Route(int n)=>n switch {
+        __ROWS__
+        _=>null
+    };
+    public sealed record Tide68819RouteObservation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
+        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? Counter,bool? Confirmed,bool? Flag,int? Answer,int? Choice,
+        bool? Completed,bool? Reward,bool? Used,int? Instance,bool? Active,bool? ConfirmedGroup,int? Bit,string? Field,int? FinalCount,Tide68819Enemy[]? Defeated,bool? AllDead,bool? ActiveNpc,int? Knock,int? Item,int? Amount,string? ItemCounter,bool? Traded,bool? ItemReceived,bool? TradeCancelled);
+    private Func<RouteKey,int,Tide68819RouteObservation?>? tide68819routeHost;
+    public void AttachTide68819Route(Func<RouteKey,int,Tide68819RouteObservation?> source)=>tide68819routeHost=source;
+    private static bool Tide68819Match(int q,int stage,SceneActor expected,SceneActor seen)
+    {
+        if(expected==seen)return true;
+        return false;
+    }
+    private static bool Tide68819GroupMatches(Tide68819Group? g,Tide68819RouteObservation r)
+    {
+        if(g==null)return r is {ConfirmedGroup:null,Bit:null,Field:null,FinalCount:null,Defeated:null,AllDead:null};
+        return r.ConfirmedGroup==true && r.Bit==g.Bit && r.Field==g.Field && r.FinalCount==g.Limit &&
+            r.AllDead==(g.Enemies.Length>0?true:(bool?)null) && r.Defeated is {} a && a.All(x=>x!=null) &&
+            a.OrderBy(x=>x.Level).SequenceEqual(g.Enemies.OrderBy(x=>x.Level));
+    }
+    public QuestOutcome Tide68819RouteVisit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)
+    {
+        if(!enabled || k==null || Tide68819Route(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
+           v==null || path.Steps.SingleOrDefault(s=>s.Stage==stage && Tide68819Match(k.Quest,stage,s.Actor,v.Target)) is not { } s || v.SeqZero!=(path.Steps[0].Has?0:(int?)null) ||
+           !SeenAt(v,k,v.Target,new(s.Scenes.LastOrDefault(-1),s.Bound,s.Made,s.Movies)) ||
+           tide68819routeHost?.Invoke(k,stage) is not {Eligible:true,Success:true,Cancelled:false,Arrived:true,
+             Scenes:not null,Films:not null} r ||
+           r.Key!=k || r.Stage!=stage || r.Actor!=v.Target || !r.Scenes.SequenceEqual(s.Scenes) ||
+           !r.Films.SequenceEqual(s.Movies) ||
+           (stage!=255 && (s.Has || s.Group!=null) ? r.Flag!=false || (s.Group!=null?r.Counter is null or <0:r.Counter!=0) : r is not {Counter:null,Flag:null}) ||
+           r.Confirmed!=(s.Gate?true:(bool?)null) ||
+           !Tide68819GroupMatches(s.Group,r) || r.ActiveNpc!=(stage is 0 or 1 or 255?true:(bool?)null) ||
+           r.Knock!=(stage is 4 or 5 or 6?stage-3:(int?)null) ||
+           (stage switch {
+               0=>r is not {Item:2002574,Amount:1,ItemCounter:"BH",Traded:null,ItemReceived:true,TradeCancelled:null},
+               1=>r is not {Item:2002574,Amount:1,ItemCounter:"BH",Traded:true,ItemReceived:null,TradeCancelled:false},
+               _=>r is not {Item:null,Amount:null,ItemCounter:null,Traded:null,ItemReceived:null,TradeCancelled:null}}) ||
+           r.Answer!=answer || (s.Menu==0?answer!=null:answer==null || answer<1 || answer>s.Menu) ||
+           (stage is >=2 and <=6 ? r.Used!=true || r.Instance!=s.Actor.Level || r.Active!=true : r is not {Used:null,Instance:null,Active:null}) ||
+           r.Choice!=choice || (stage==255 ? r is not {Reward:true,Completed:true} || choice==null ||
+              (path.Options.Length==0?choice!=-1:choice<0 || choice>=path.Options.Length)
+             : r is not {Reward:null,Completed:null,Choice:null}) ||
+           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all"} q ||
+           q.Rewards.ExpFactor!=path.Factor || !q.Rewards.Items.SequenceEqual(path.Fixed.Select(x=>new QuestRewardItemDef(x,1))) ||
+           path.Fixed.Any(x=>ItemRules().Items.Find(x)==null) || q.Level!=path.Level || !q.Previous.SequenceEqual(path.Prior) || q.Rewards.Gil!=path.Gil ||
+           !q.Rewards.OptionalItems.SequenceEqual(path.Options.Select(x=>new QuestRewardItemDef(x.Id,x.Count))) ||
+           path.Options.Any(x=>ItemRules().Items.Find(x.Id)==null))
+            return Refuse("talk",k?.Quest??0,"unconfirmed-tide68819route");
+        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
+        if(stage==255)return QuestComplete(op,k.Quest,s.Actor.Npc,-1);
+        return store.Mutate(op,new {kind="tide68819route-talk",op.CharacterId,k,stage,v,r.Counter,answer,r.Bit,r.FinalCount,r.Knock,r.Traded},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
+               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
+               q.Step(stage) is not { } st || st.Type!=s.Kind || q.NextSeq(stage)!=path.Steps.First(x=>x.Stage>stage).Stage)
+                return Refuse("talk",k.Quest,"wrong-sequence");
+            var targets=path.Steps.Where(x=>x.Stage==stage).Select(x=>x.Actor.Npc).Order().ToArray();
+            if(stage is >=2 and <=6){
+                if(st.Type!=(stage==3?"unresolved":"interact-eobj") || !st.TargetEobjs.Order().SequenceEqual(targets) || (st.Qty!=0 && st.Qty!=targets.Length) ||
+                    p.Credited?.Any(id=>!targets.Any(t=>t==id))==true || r.Counter!=(p.Credited?.Count??0))
+                    return Refuse("interact",k.Quest,"wrong-object-count");
+                string counter=targets.Length>1?"UI8AH":"UI8AL";
+                if(st.TodoCounter!=null && st.TodoCounter!=counter ||
+                   p.Counters.GetValueOrDefault(counter)!=(p.Credited?.Count??0))
+                    return Refuse("interact",k.Quest,"counter-conflict");
+                var projected=q with {Steps=q.Steps.Select(x=>x.Seq==stage
+                    ? x with {Type="interact-eobj",Qty=targets.Length,TodoCounter=counter} : x).ToArray()};
+                var response=QRules().Interact(log,projected,s.Actor.Npc,s.Actor.Level);
+                return response.Ok?new QuestOutcome("interact",k.Quest,true,null,response.Entry,false,false,null,[],response.Entry!.Slot)
+                     :Refuse("interact",k.Quest,response.Reason??"rejected");
+            }
+            if(stage!=1 || st.Type!="unresolved" || targets.Length!=1 || st.TargetEobjs.Count!=0 || !st.TargetNpcs.Order().SequenceEqual(targets))
+                return Refuse("talk",k.Quest,"wrong-person");
+            var local=q with {Steps=q.Steps.Select(x=>x.Seq==stage?x with {Type="talk",Qty=1,TodoCounter="UI8AL"}:x).ToArray()};
+            var (ok,reason,entry)=QRules().Talk(log,local,s.Actor.Npc);
+            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
+                :Refuse("talk",k.Quest,reason??"refused");
+        });
+    }
+}
