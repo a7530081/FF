@@ -2,7 +2,7 @@
 
 依據 handbook 5ddf4a1。[本輪 R10 來源、14 份修補的重播與實機優先順序](reference/r10-task25-replay/STATUS.md)・[5,239 筆相容重播](expansion-handoff/stable-books/STATUS.md)・[前次 R10 索引](reference/task25.md)。
 
-**下一項**　接續 67152、68025、68719、70907 的對話後交件與下一站，69985 保留缺結束分支的拒絕測試。所有提案預設關閉，原版實機另驗。
+**下一項**　補接 67152、68025、68719、70907 的接取、前段和實體入場，交件後另驗下一站。所有提案預設關閉，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
@@ -112,3 +112,4 @@
 |角色及下一站|已交提案，實機 OPEN|[交談後的五個收件者](expansion-handoff/contact-receivers/STATUS.md)|
 |67152、68025、68719|已交提案，實機 OPEN|[三場首次進入前的實體](expansion-handoff/contact-duty-intro/STATUS.md)|
 |約定之刻|已交提案，實機 OPEN|[70907 的雙場入口](dt-base/70907-start/STATUS.md)|
+|四件交件及 69985 拒絕|已交離線驗證，實機 OPEN|[對話後交件與下一站](expansion-handoff/contact-settlement/STATUS.md)|

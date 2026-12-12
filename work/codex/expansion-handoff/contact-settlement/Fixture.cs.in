@@ -1,0 +1,27 @@
+using System.Text.Json;
+using System.Security.Cryptography;
+namespace Reimagined.Runs;
+
+// Test character helpers and in-memory history. Not part of the proposal.
+public sealed partial class RunService
+{
+    public void TestReport(Operation op,int id,int stage) =>
+        store.Mutate(op,new {kind="test-report",id,stage,op.CharacterId},state=>
+        {
+            var c=Own(state,op);
+            var log=LogOf(c);
+            if(log.Active.Count+log.Completed.Count!=0)throw new InvalidOperationException();
+            c.Progress[catalog.ProgressionTrack(c.SelectedJobId)]=new JobProgress{Level=100};
+            log.Active[id]=new QuestProgress{Seq=stage,Slot=0,AcceptJob=1};
+            return true;
+        });
+
+    public void TestHistory(Operation op,StoryDuty.Active active,DutyContact.Talk t,QuestOutcome reply)
+    {
+        var request=new {kind="story-duty-talk",op.CharacterId,active,t};
+        var hash=Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(request,Json.Options)));
+        var text=JsonSerializer.Serialize(reply,Json.Options);
+        AttachAfterContactHistory((owner,actor,key,digest)=>owner==op.OwnerId && actor==op.CharacterId &&
+            key==op.Id && hash==digest ? text : null);
+    }
+}

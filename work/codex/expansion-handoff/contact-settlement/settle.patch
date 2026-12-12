@@ -1,0 +1,63 @@
+diff --git a/src/Reimagined.Runs/ContactSettlement.cs b/src/Reimagined.Runs/ContactSettlement.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/ContactSettlement.cs
+@@ -0,0 +1,58 @@
++using D=Reimagined.Runs.DutyContact;
++using S=Reimagined.Runs.StoryDuty;
++namespace Reimagined.Runs;
++
++public sealed partial class RunService
++{
++    private sealed record ContactEnd(int Npc,int Level,int Area,int Slot,int Scene,bool NeedsZero,
++                                     int Options,int Next,int Issuer,int IssuerLevel,int IssuerArea);
++    private static readonly Dictionary<int,ContactEnd> ContactEnds=new()
++    {
++        [67152]=new(1014544,5911057,398,24,27,false,0,67153,1013584,5887960,398),
++        [68025]=new(1019988,6836864,613,8,10,true,5,68026,1019988,6836864,613),
++        [68719]=new(1026846,7722004,351,9,12,true,0,68720,1026846,7722004,351),
++        [70907]=new(1054604,11860945,1191,43,43,true,0,70908,1054604,11860945,1191),
++    };
++
++    public sealed record ContactClaim(S.Active Session,int Stage,int Npc,int Level,int Area,int Slot,int Scene,
++        int? SeqZero,bool? Arrived,bool? Dispatched,bool? RewardAccepted,bool? Completed,int Pick);
++    public sealed record Following(string Owner,string Actor,int Previous,int Quest,int Npc,int Level,int Area,
++        bool? Arrived,bool? Offered,bool? Accepted);
++
++    // One transaction validates the actual reply to the earlier successful talk and grants rewards.
++    // ContactCommitted rechecks the original evidence and requires a matching request hash.
++    public QuestOutcome SettleContact(Operation op,S.Active a,string receipt,D.Talk? seen,ContactClaim? p,bool enabled=false)
++    {
++        int id=a?.Quest??0;
++        if(!enabled || a is null || p is null || seen?.Guests is not {Length:0 or 6} ||
++           !ContactEnds.TryGetValue(id,out var g) || op.OwnerId!=a.Owner || op.CharacterId!=a.Actor ||
++           string.IsNullOrWhiteSpace(op.OwnerId) || string.IsNullOrWhiteSpace(op.CharacterId) ||
++           string.IsNullOrWhiteSpace(op.Id) || op.Id.Contains('\0') || op.OwnerId.Contains('\0') ||
++           a.Attempt<=0 || a.Instance<=0 || seen.Last?.Session!=a ||
++           p!=new ContactClaim(a,255,g.Npc,g.Level,g.Area,g.Slot,g.Scene,p.SeqZero,true,true,true,true,p.Pick) ||
++           (g.NeedsZero && p.SeqZero is not (>=0 and <255)) ||
++           (g.Options==0 ? p.Pick!=-1 : p.Pick<0 || p.Pick>=g.Options))
++            return Refuse("complete",id,"unconfirmed-report");
++        var talk=seen with {Guests=seen.Guests.ToArray()};
++        return store.Mutate(op,new {kind="settle-contact",op.CharacterId,a,receipt,talk,p},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(QRules().Catalog.Find(id) is not { } q || q.ReceiverTerritory!=g.Area ||
++               !ContactCommitted(state,op,q,a,receipt,talk,255))
++                return Refuse("complete",id,"no-committed-talk");
++            return PayObservedDuty(c,id,p.Npc,p.Pick);
++        });
++    }
++
++    // Same NPC is not consent to start another quest. Require a distinct offer and acceptance.
++    public QuestOutcome AcceptFollowingContact(Operation op,Following? f,bool enabled=false)
++    {
++        int id=f?.Quest??0;
++        if(!enabled || f is null || !ContactEnds.TryGetValue(f.Previous,out var g) ||
++           f!=new Following(op.OwnerId,op.CharacterId,f.Previous,g.Next,g.Issuer,g.IssuerLevel,g.IssuerArea,true,true,true) ||
++           QRules().Catalog.Find(id) is not { } q || q.IssuerNpc!=g.Issuer || q.IssuerTerritory!=g.IssuerArea ||
++           !q.Previous.SequenceEqual([f.Previous]))return Refuse("accept",id,"missing-new-offer");
++        return QuestAccept(op,id,g.Issuer);
++    }
++}
