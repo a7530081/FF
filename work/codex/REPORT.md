@@ -1337,3 +1337,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [交易與搜尋](sb-base/courier-68482/STATUS.md)　1,854 項檢查含 1,404 次預期拒絕，18 次領獎含 9 次 HQ，2 次檔案操作重試。實機 OPEN。
 
 [雙範圍與轉區](sb-base/range-pairs-68065/STATUS.md)　808 項檢查含 600 次預期拒絕，12 次領獎含 3 次 HQ，1 次檔案操作重試。實機 OPEN。
+
+[傷兵救援與選單](sb-base/aid-68073/STATUS.md)　1,350 項檢查含 1,020 次預期拒絕，18 次領獎含 5 次 HQ，2 次檔案操作重試。實機 OPEN。

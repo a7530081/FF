@@ -1,0 +1,75 @@
+diff --git a/src/Reimagined.Runs/EventFieldAid.cs b/src/Reimagined.Runs/EventFieldAid.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventFieldAid.cs
+@@ -0,0 +1,70 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool fieldaidEnabled;
++    public void AttachFieldAid(bool enabled=false)=>fieldaidEnabled=enabled;
++    private bool FieldAidManaged(int id)=>fieldaidEnabled && id is 68073 or 68074 or 68079;
++    public sealed record FieldAidRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
++    private static readonly FieldAidRow[] FieldAidRows=[
++        new(68073,1,2,1,1020609,6858337,6858337,1,0,620),
++        new(68073,2,5,1,1020610,6858338,6858338,1,0,620),
++        new(68073,3,13,1,1020617,6858346,6858361,0,0,620),
++        new(68073,3,14,1,1020618,6858347,6858361,0,0,620),
++        new(68073,3,15,1,1020619,6858351,6858361,0,0,620),
++        new(68073,4,20,1,1022335,6904991,6904991,1,0,620),
++        new(68073,5,27,1,1020613,6858341,6858341,1,0,620),
++        new(68073,255,34,1,1020611,6858339,6858339,0,43,620),
++        new(68074,1,3,1,1019945,6953828,6953828,1,0,620),
++        new(68074,2,10,1,1020623,6858773,6869916,0,0,620),
++        new(68074,2,11,1,1023834,7021967,6869916,0,0,620),
++        new(68074,2,12,1,1023835,7021968,7021971,0,0,620),
++        new(68074,255,15,1,1020601,6858137,6858137,0,23,620),
++        new(68079,1,6,1,1020642,6858932,6858938,1,0,620),
++        new(68079,255,14,1,1020645,6858935,6858935,0,17,620),
++    ];
++    public sealed record FieldAidVisit(RouteKey Key,string Event,FieldAidRow Row,int Area,int Count,bool? Prior,
++        bool? Confirmed,bool? Cancelled,int? Movie=null,int? Second=null,int? Menu=null,
++        bool? Rescued=null,int? Choice=null);
++    public QuestOutcome VisitFieldAid(Operation op,FieldAidVisit e,Func<RouteKey,FieldAidVisit?>? current,bool enabled=false)
++    {
++        var k=e.Key;var x=e.Row;
++        QuestOutcome No()=>Refuse("fieldaid",k.Quest,"missing-proof");
++        bool claim=x.Stage==255;
++        bool group=x.Id==68073 && x.Stage==3 || x.Id==68074 && x.Stage==2;
++        bool knight=x.Id==68073 && x.Stage==4;
++        if(!enabled || !FieldAidManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
++           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
++           e.Area!=x.Territory || x.Id!=k.Quest || !FieldAidRows.Contains(x) ||
++           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
++           (group || knight?e.Rescued!=true:e.Rescued!=null) ||
++           (knight?e.Movie!=1473 || e.Second!=1474:e.Movie!=null || e.Second!=null) ||
++           (x.Id==68079 && x.Stage==1?e.Menu!=2:e.Menu!=null))return No();
++        return store.Mutate(op,new{kind="fieldaid",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
++            if(claim){
++                if(e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
++                return PayFieldAid(c,k.Quest,x.Actor,e.Choice!.Value,true);
++            }
++            if(e.Count!=seen.Count(i=>i>0) || p.Counters.GetValueOrDefault("UI8AL")!=e.Count)return No();
++            if(!(x.Id==68073 && x.Stage==3) && !step.TargetNpcs.Contains(x.Actor))return No();
++            if(!seen.Add(x.Level))return No();
++            seen.Add(-k.Attempt);
++            if(group && e.Count<2){
++                p.Credited=seen;
++                p.Counters["UI8AL"]=e.Count+1;
++            }else{
++                QuestRules.Advance(q,p);
++                p.Credited=[-k.Attempt];
++            }
++            return new QuestOutcome("fieldaid",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}
