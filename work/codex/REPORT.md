@@ -1661,3 +1661,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [多人交談與救援](expansion-handoff/job-interview-reports/STATUS.md)　新增五件，934 項含 12 種排列。
 
 [分支與交付](expansion-handoff/job-branch-reports/STATUS.md)　新增三件，792 項含回歸。
+
+[物品前段](expansion-handoff/job-item-chains/STATUS.md)　新增三件，838 項含回歸。
