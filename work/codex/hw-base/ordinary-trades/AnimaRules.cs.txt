@@ -1,0 +1,143 @@
+using System.Collections.Frozen;
+using System.Collections.Immutable;
+
+namespace Reimagined.Runs;
+
+// Host-supplied, authenticated observations only. No client message is an acceptance or a receipt.
+public sealed record AnimaPoint(int Npc, int LevelRow, int Territory);
+public sealed record AnimaAcceptance(Operation Op, int Quest, int Job);
+public sealed record AnimaSlot(int Container, int Slot, int Item, int Count);
+public sealed record AnimaTrade(AnimaAcceptance Attempt, string Id, AnimaPoint At, int Scene,
+    bool NormalInventory, int Result, ImmutableArray<AnimaSlot> Cost);
+public sealed record AnimaReply(AnimaAcceptance Attempt, string TradeId, int Scene, bool Confirmed);
+public sealed record AnimaPlan(AnimaJournal Next, ClientInventory Candidate, int Quest);
+public sealed record SandPrice(int Row, int Order, int Category, int Receive, ImmutableArray<(int Item,int Count)> Cost);
+
+/// <summary>Unregistered first-completion preview. Commit all changes in one serialized host transaction or discard.</summary>
+public sealed class AnimaJournal
+{
+    private sealed record Pair(int Main, int Off);
+    private sealed record Upgrade(Pair Old, Pair New);
+    private static readonly FrozenDictionary<int,Upgrade> Gear = new Dictionary<int,Upgrade>
+    {
+{{GEAR}}
+    }.ToFrozenDictionary();
+    private static readonly FrozenSet<int> CrystalJobs = new int[] { {{JOBS}} }.ToFrozenSet();
+    private static readonly FrozenDictionary<string,int> JobIds = new Dictionary<string,int>
+    {
+{{CODES}}
+    }.ToFrozenDictionary();
+    private static readonly FrozenSet<Pair> Knight = new Pair[] { {{KNIGHT}} }.ToFrozenSet();
+    private static readonly FrozenSet<int> Other = new int[] { {{OTHER}} }.ToFrozenSet();
+    private static readonly ImmutableArray<SandPrice> Sand =
+    [
+{{RECIPES}}
+    ];
+    private readonly ImmutableHashSet<string> used;
+    public AnimaJournal() : this(ImmutableHashSet<string>.Empty) { }
+    private AnimaJournal(ImmutableHashSet<string> used) { this.used = used; }
+
+    private static bool Own(Career actor, Operation op) =>
+        !string.IsNullOrWhiteSpace(op.Id) && !string.IsNullOrWhiteSpace(op.OwnerId) &&
+        !string.IsNullOrWhiteSpace(op.CharacterId) && actor.OwnerId==op.OwnerId && actor.CharacterId==op.CharacterId;
+
+    // Menu 1 allows zero sand. A decrease after the UI is not proof of a quest hand-in.
+    // Menu 2 supplies read-only prices. Neither path mutates the character or opens an actual UI.
+    public static (int? Sand, ImmutableArray<SandPrice> Prices)? Query(Career actor, Operation who,
+        AnimaPoint at, int level, int scene, int firstMenu, int selection, bool enabled=false)
+    {
+        if (!enabled || !Own(actor,who) || actor.ClientInventory is not { } inv || actor.ClientQuests is not { } log ||
+            !log.Completed.Contains(67864) || at != new AnimaPoint(1017108,6323247,478) || level<60 ||
+            scene!=0 || firstMenu!=2 || !JobIds.TryGetValue(actor.SelectedJobId,out var job) ||
+            inv.Get(InvContainers.Equipped,0) is not { Hq:false, Quantity:1 } main)
+            return null;
+        var off = inv.Get(InvContainers.Equipped,1);
+        if (job==19 ? off is not { Hq:false, Quantity:1 } || !Knight.Contains(new Pair(main.ItemId,off.ItemId)) :
+            !Other.Contains(main.ItemId))
+            return null;
+        if (selection==2) return (null,Sand);
+        if (selection!=1) return null;
+        int count=0;
+        foreach (var (bag,slot,stack) in inv.All().Where(x=>x.Stack.ItemId==15841))
+        {
+            if (!InvContainers.IsBag(bag) || slot<0 || slot>=InvContainers.Capacity(bag) ||
+                stack.Hq || stack.Quantity is <1 or >999) return null;
+            count+=stack.Quantity;
+        }
+        return (count,ImmutableArray<SandPrice>.Empty);
+    }
+
+    private static bool Valid(AnimaTrade receipt, AnimaAcceptance active, AnimaPoint at) =>
+        receipt.Attempt==active && receipt.At==at && receipt.Scene==2 && receipt.NormalInventory &&
+        receipt.Result==1 && !receipt.Cost.IsDefaultOrEmpty;
+
+    // Check exactly the selected bag/armoury slots on a private copy. Never choose a replacement stack.
+    private static bool Spend(ClientInventory inv, ItemCatalog items, AnimaTrade receipt, int item, int count, int off=0)
+    {
+        var expected = new Dictionary<int,int> { [item]=count };
+        if (off!=0) expected.Add(off,1);
+        var seen = new HashSet<(int,int)>();
+        foreach (var pick in receipt.Cost)
+        {
+            int c = pick.Container, s = pick.Slot;
+            if (!seen.Add((c,s)) || !expected.TryGetValue(pick.Item,out int remaining) ||
+                pick.Count<=0 || pick.Count>remaining || s<0 || s>=InvContainers.Capacity(c) ||
+                inv.Get(c,s) is not { Hq:false } stack || stack.ItemId!=pick.Item || stack.Quantity<pick.Count ||
+                items.Find(pick.Item) is not { } row || row.CanHq || stack.Quantity>row.Stack ||
+                (!InvContainers.IsBag(c) && !(row.IsEquipment && c==InvContainers.ArmouryForSlot(row.Slots[0]))) ||
+                (row.IsEquipment && (!row.Unique || inv.Count(pick.Item)!=1)))
+                return false;
+            expected[pick.Item]-=pick.Count;
+            stack.Quantity-=pick.Count;
+            if (stack.Quantity==0) inv.Set(c,s,null);
+        }
+        return expected.Values.All(n=>n==0);
+    }
+
+    // The caller must read active and every receipt from current host state after any cancellation.
+    // Returned candidate already contains the award. Do not call the ordinary reward path again.
+    public AnimaPlan? Propose(QuestRules quests, InventoryRules items, Career actor, AnimaAcceptance active,
+        Operation submit, AnimaPoint at, int? sequenceZero, AnimaTrade? gear, AnimaTrade? material,
+        AnimaReply? reply, bool enabled=false)
+    {
+        int q=active.Quest;
+        if (!enabled || q is not (67820 or 67933) || !Own(actor,active.Op) || !Own(actor,submit) ||
+            sequenceZero is null or <0 or >=255 || actor.ClientInventory is not { } current ||
+            actor.ClientQuests is not { } log || actor.RewardedQuestIds.Contains(q) || log.Completed.Contains(q) ||
+            !log.Active.TryGetValue(q,out var step) || step.Seq!=255 || step.AcceptJob!=active.Job ||
+            !log.Completed.Contains(q==67820 ? 67750 : 67932) ||
+            at!=(q==67820 ? new AnimaPoint(1016135,6084431,402) : new AnimaPoint(1018340,6532860,402)) ||
+            quests.Catalog.Find(q) is not { } definition || definition.ReceiverNpc!=at.Npc ||
+            definition.Step(255)?.Type!="unresolved" || material==null || !Valid(material,active,at) ||
+            reply==null || reply.Attempt!=active || reply.TradeId!=material.Id || reply.Scene!=3 || !reply.Confirmed)
+            return null;
+        var report = definition with
+        {
+            Steps = definition.Steps.Select(s=>s.Seq==255 ? s with { Type="report" } : s).ToArray()
+        };
+        if (quests.CompleteBlock(log,report,at.Npc)!=null) return null;
+        List<string> ids=[active.Op.Id,material.Id,submit.Id];
+        if (gear!=null) ids.Add(gear.Id);
+        if (ids.Any(string.IsNullOrWhiteSpace) || ids.Distinct(StringComparer.Ordinal).Count()!=ids.Count ||
+            ids.Any(used.Contains)) return null;
+        var inv = current.Clone();
+        inv.Gil=actor.Gil;
+        if (q==67820)
+        {
+            if (gear==null || !Valid(gear,active,at) || !Gear.TryGetValue(step.AcceptJob,out var pair)) return null;
+            int main=inv.Get(InvContainers.Equipped,0)?.ItemId ?? 0;
+            int off=inv.Get(InvContainers.Equipped,1)?.ItemId ?? 0;
+            if (Gear.Values.Any(v=>v.Old.Main==main && (v.Old.Off==0 || v.Old.Off==off)) ||
+                !Spend(inv,items.Items,gear,pair.Old.Main,1,pair.Old.Off) ||
+                !Spend(inv,items.Items,material,14899,5) ||
+                !items.Add(inv,pair.New.Main,1).Accepted ||
+                (pair.New.Off!=0 && !items.Add(inv,pair.New.Off,1).Accepted) ||
+                !items.ChangeGil(inv,518).Accepted)
+                return null;
+        }
+        else if (gear!=null || !CrystalJobs.Contains(step.AcceptJob) ||
+                 !Spend(inv,items.Items,material,16933,15) || !items.Add(inv,16932,1).Accepted)
+            return null;
+        return new(new AnimaJournal(used.Union(ids)), inv, q);
+    }
+}
