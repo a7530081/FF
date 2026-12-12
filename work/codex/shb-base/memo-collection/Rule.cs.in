@@ -1,0 +1,72 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    private bool memocollectionEnabled;
+    public void AttachMemoCollection(bool enabled=false)=>memocollectionEnabled=enabled;
+    private bool MemoCollectionManaged(int id)=>memocollectionEnabled && id is 68829 or 68852;
+    public sealed record MemoCollectionRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
+    private static readonly MemoCollectionRow[] MemoCollectionRows=[
+__ROWS__
+    ];
+    public sealed record MemoCollectionReceipt(RouteKey Key,string Event,MemoCollectionRow Row,int Area,int Count,bool? Prior,
+        bool? Confirmed,bool? Cancelled,bool? StageComplete=null,bool? Active=null,int? Binding=null,int? Before=null,int? Change=null,int? After=null,
+        int? Item=null,int? Note=null,int? NoteTarget=null,int? NoteScene=null,int? Answer=null,string? Film=null,int? Choice=null);
+    public QuestOutcome VisitMemoCollection(Operation op,MemoCollectionReceipt e,Func<RouteKey,MemoCollectionReceipt?>? current,bool enabled=false)
+    {
+        var k=e.Key;var x=e.Row;
+        QuestOutcome No()=>Refuse("memocollection",k.Quest,"missing-proof");
+        bool claim=x.Stage==255;
+        bool first=x.Id==68829;
+        bool collect=x.Bit>0;
+        string? film=!first && claim?"1995":null;
+        int target=first?3:6;
+        int? binding=x.Scene switch {3=>7943702,5=>7943706,7=>7943707,_=>null};
+        bool memo=first && collect && e.Note!=null;
+        if(e.Active!=true || e.Binding!=binding ||
+           (memo?e.Note!=2002717 || e.NoteTarget!=5010000 || e.NoteScene!=19:
+                 e.Note!=null || e.NoteTarget!=null || e.NoteScene!=null) ||
+           (x.Scene==5?e.Answer!=2:e.Answer!=null) ||
+           e.Item!=(first?2002618:2002538) || e.Before is null or <0 || e.Before>target ||
+           e.After is null or <0 || e.After>target || e.Change!=e.After-e.Before ||
+           (collect?e.Change<=0:claim?e.Before!=target || e.After!=0:e.Change!=0))return No();
+        if(!enabled || !MemoCollectionManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
+           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
+           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
+           e.Area!=x.Territory || x.Id!=k.Quest || !MemoCollectionRows.Contains(x) ||
+           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
+           e.Film!=film || e.StageComplete==null)return No();
+        return store.Mutate(op,new{kind="memocollection",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
+               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
+               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
+            var seen=p.Credited??[];
+            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
+            string stock=!first && x.Stage==2?"UI8CH":"UI8BH";
+            if(p.Counters.GetValueOrDefault(stock)!=e.Before)return No();
+            if(claim){
+                if(e.StageComplete!=true || e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
+                return PayMemoCollection(c,k.Quest,x.Actor,e.Choice!.Value,true);
+            }
+            var group=MemoCollectionRows.Where(v=>v.Id==x.Id && v.Stage==x.Stage).ToArray();
+            if(e.Count!=seen.Count(i=>i>0) || seen.Contains(x.Slot+1))return No();
+            bool done=e.Count+1==group.Length;
+            if(done!=e.StageComplete)return No();
+            if(collect && (done?e.After!=target:e.After>target-(group.Length-e.Count-1)))return No();
+            if(!done){
+                seen.Add(-k.Attempt);seen.Add(x.Slot+1);p.Credited=seen;
+                p.Counters[stock]=e.After!.Value;
+                p.Counters[first?"UI8AL":"UI8AH"]=e.Count+1;
+                if(!first)p.Counters[x.Bit switch {1=>"UI8BL",2=>"UI8AL",_=>"UI8BH"}]=1;
+                return new QuestOutcome("memocollection",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+            }
+            QuestRules.Advance(q,p);
+            p.Credited=[-k.Attempt];
+            p.Counters[!first && p.Seq==2?"UI8CH":"UI8BH"]=e.After!.Value;
+
+            return new QuestOutcome("memocollection",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+        });
+    }
+}

@@ -1519,3 +1519,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [紅蓮交件位置、數量與品質](sb-base/port-ledger/STATUS.md)　8,969 項檢查，41 次合成結算。68014 增列條件式領獎，68483 取得量及 68069 固定品質仍 OPEN。
 
 [紅蓮返區監聽核對](sb-base/return-actors/STATUS.md)　6 次接受，825 次拒絕。核對跨區角色與 AL 上限。實際派送順序仍缺證。
+
+[漆黑筆記與收集量](shb-base/memo-collection/STATUS.md)　8,052 項檢查，66 次合成結算。筆記派送與每次取得量仍待證，不提高總數。
