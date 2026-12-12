@@ -1,0 +1,76 @@
+diff --git a/src/Reimagined.Runs/SummitJourney.cs b/src/Reimagined.Runs/SummitJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/SummitJourney.cs
+@@ -0,0 +1,71 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record SummitStep(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
++        int[] Made,int[] Movies,bool HasBranch,bool Arrival,bool Gate,bool Menu);
++    public sealed record SummitPath(int Id,int Prior,int Gil,int[] Options,SummitStep[] Steps);
++    private static SummitPath? Summit(int n)=>n switch {
++        67692=>new(67692,67205,745,[12844,12848,12852,12857],[new(0,"accept",new(1012857,5912493,433,null),[0,1],[new(1012858,5912494,433,null)],[],[],false,false,false,false),new(1,"unresolved",new(1011223,5820725,418,0),[2,3],[],[],[1044,1045,1046],true,false,true,false),new(2,"talk",new(1015978,6080405,418,3),[6],[new(1015979,6080492,418,5)],[],[],true,false,false,false),new(3,"talk",new(1012326,5853051,418,10),[13],[new(1013128,5859640,418,11)],[],[],true,false,false,false),new(255,"report",new(1015978,6080405,418,17),[20],[],[],[],true,false,false,false)]),
++        67769=>new(67769,67768,1194,[],[new(0,"accept",new(1016560,6184557,463,null),[0,1],[],[],[],false,false,false,false),new(1,"unresolved",new(1011223,5820725,418,0),[2,3],[],[],[1144],true,false,true,false),new(255,"report",new(1016564,6184571,397,3),[6],[],[],[],true,false,false,false)]),
++        67782=>new(67782,67781,583,[],[new(0,"accept",new(1016589,6197371,418,null),[0,1],[],[],[],false,false,false,false),new(1,"talk",new(1017024,6276586,418,0),[2],[new(1016818,6273615,418,1)],[],[],true,false,false,false),new(2,"unresolved",new(5020000,6274446,433,2),[4],[],[],[1181],true,true,false,false),new(255,"report",new(1012380,5853388,418,4),[6],[],[],[],true,false,false,false)]),
++        67879=>new(67879,67878,1912,[],[new(0,"accept",new(1017724,6432931,155,null),[0,1],[new(1017725,6432932,155,0),new(1017726,6432933,155,1),new(1044904,9616932,155,null)],[],[],true,false,false,false),new(1,"talk",new(1012380,5853388,418,2),[4,5],[],[],[1257],true,false,false,false),new(2,"talk",new(1016818,6273615,418,4),[7],[],[1017687,1017687],[],false,false,false,true),new(3,"unresolved",new(5020000,6433933,212,5),[8],[],[1008180,1011887,1011887,1017687,1011887],[],true,true,false,false),new(255,"report",new(1006325,4260378,180,6),[9],[],[],[],true,false,false,false)]),
++        67882=>new(67882,67881,1670,[],[new(0,"accept",new(1017744,6433133,180,null),[0,1],[],[],[],true,false,false,false),new(1,"talk",new(1006325,4260378,180,2),[4,5],[],[],[1259,1260],true,false,false,false),new(2,"talk",new(1017728,6433061,180,6),[9],[],[],[],true,false,false,false),new(3,"unresolved",new(1017747,6433744,180,8),[11],[],[1017689,1011887,1017698,1011887],[],true,false,false,false),new(4,"unresolved",new(5020000,6446152,212,12),[15],[],[1011887,1008180,1008180,1011887,1017687,1015842],[],true,true,false,false),new(5,"talk",new(1018368,6546619,212,14),[17],[],[],[],true,false,false,false),new(255,"report",new(1017751,6433796,146,17),[20],[],[],[],true,false,false,false)]),
++        _=>null
++    };
++    public sealed record SummitObservation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
++        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? AL,bool? Flag,bool? Yes,int? Answer,int? Choice,
++        bool? Completed,bool? Reward,int[] History,int[] Parameters);
++    private Func<RouteKey,int,SummitObservation?>? summitHost;
++    public void AttachSummit(Func<RouteKey,int,SummitObservation?> source)=>summitHost=source;
++    private static bool SummitHistory(SummitObservation r)
++    {
++        if(r.History.Distinct().Count()!=r.History.Length)return false;
++        bool Has(int q)=>r.History.Contains(q);
++        if(r.Key.Quest==67879 && r.Stage==2)
++            return r.History.All(x=>x is 65580 or 66849 or 66695) &&
++                r.Parameters.SequenceEqual([Has(65580)?3:Has(66849)?2:Has(66695)?1:0]);
++        if(r.Key.Quest==67882 && r.Stage==1)
++            return r.History.All(x=>x is 65580 or 66850) &&
++                r.Parameters.SequenceEqual([Has(65580)?1:0,Has(66850)?1:0]);
++        return r.History.Length==0 && r.Parameters.Length==0;
++    }
++    public QuestOutcome SummitVisit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)
++    {
++        if(!enabled || k==null || Summit(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
++           path.Steps.SingleOrDefault(s=>s.Stage==stage) is not { } s ||
++           v==null || v.SeqZero!=(path.Steps[0].HasBranch?0:(int?)null) ||
++           !SeenAt(v,k,s.Actor,new(s.Scenes[^1],s.Bound,s.Made,s.Movies)) ||
++           summitHost?.Invoke(k,stage) is not {Eligible:true,Success:true,Cancelled:false,Arrived:true,
++             Scenes:not null,Films:not null,History:not null,Parameters:not null} r ||
++           r.Key!=k || r.Stage!=stage || r.Actor!=s.Actor || !r.Scenes.SequenceEqual(s.Scenes) ||
++           !r.Films.SequenceEqual(s.Movies) || !SummitHistory(r) ||
++           (s.HasBranch && !s.Arrival && stage!=255 ? r is not {AL:0,Flag:false} : r is not {AL:null,Flag:null}) ||
++           r.Yes!=(s.Gate?true:(bool?)null) || r.Answer!=answer || (s.Menu?answer is not (1 or 2 or 3):answer!=null) ||
++           r.Choice!=choice || (stage==255 ? r is not {Reward:true,Completed:true} || choice==null ||
++              (path.Options.Length==0?choice!=-1:choice<0 || choice>=path.Options.Length)
++             : r is not {Reward:null,Completed:null,Choice:null}) ||
++           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all",Level:60,Rewards:{ExpFactor:20,Items.Count:0}} q ||
++           !q.Previous.SequenceEqual([path.Prior]) || q.Rewards.Gil!=path.Gil ||
++           !q.Rewards.OptionalItems.SequenceEqual(path.Options.Select(x=>new QuestRewardItemDef(x,1))) ||
++           path.Options.Any(x=>ItemRules().Items.Find(x)==null))
++            return Refuse("talk",k?.Quest??0,"unconfirmed-summit");
++        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
++        if(stage==255)return QuestComplete(op,k.Quest,s.Actor.Npc,choice!.Value);
++        if(s.Kind=="talk")return QuestTalk(op,k.Quest,s.Actor.Npc);
++        // Gate consent, independent arrival, or a confirmed physical interaction on a type-51 marker.
++        if(s.Kind!="unresolved" || !(s.Arrival || s.Gate || k.Quest==67882 && stage==3))
++            return Refuse("talk",k.Quest,"unexpected-stage");
++        return store.Mutate(op,new {kind="summit-transition",op.CharacterId,k,stage,v,r},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            int next=path.Steps[Array.IndexOf(path.Steps,s)+1].Stage;
++            if(c.ClientQuests is not { } log || log.Completed.Contains(k.Quest) ||
++               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage || p.Counters.Count!=0 || p.Credited!=null ||
++               q.Step(stage) is not {Type:"unresolved",QuestBattleId:0,Qty:<=1,Kills.Count:0} step ||
++               (!s.Arrival && !step.TargetNpcs.Contains(s.Actor.Npc)) || q.NextSeq(stage)!=next)
++                return Refuse("talk",k.Quest,"stale-summit");
++            p.Seq=next;
++            return new QuestOutcome("talk",k.Quest,true,null,QuestRules.View(k.Quest,p),false,false,null,[],p.Slot);
++        });
++    }
++}
