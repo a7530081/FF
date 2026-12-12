@@ -356,3 +356,4 @@ GetTodoArgs 的 5,480 個分支已核對兩個回傳參數；31 個畫面計數�
 正式任務紀錄的六 bytes 已逐欄核對。70058 的目標 5 讀 AH、6 讀 AL、7 固定未勾選，已遍歷 A 的 256 個值。未知 SEQ_0 僅在兩種分支都同值時可顯示結果。見 expansion-handoff/objective-work/。
 153 個新職任務原有 325 個待解階段，已核實其中 20 個階段、28 個指定動作目標。40 次重播通過，305 個階段仍待其他證據。見 expansion-handoff/job-objectives/。
 最後 31 個勾選分支使用 26 個旗標與 5 個組合計數。已核實的 1,249 個任務合計 5,480 個目標分支；另有 31 個目標顯示物品數。62 個目標已用同一角色快照配對重播。見 expansion-handoff/objective-items/。
+95 場必要副本已核對身分、時限與兩個 Gil 欄；R10 驗收列只涵蓋 13 場，實機通關數均為零。原生靜態數值與可給獎資格分開記錄。見 expansion-handoff/r10-roundcheck/duty-terms/。

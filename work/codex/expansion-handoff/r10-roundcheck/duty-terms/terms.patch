@@ -1,0 +1,699 @@
+diff --git a/tools/quest-duty-terms/duty_terms.py b/tools/quest-duty-terms/duty_terms.py
+new file mode 100644
+--- /dev/null
++++ b/tools/quest-duty-terms/duty_terms.py
+@@ -0,0 +1,22 @@
++"""Project native duty terms for an exact host-supplied identity."""
++import json
++from pathlib import Path
++from typing import NamedTuple
++
++
++class DutyTerms(NamedTuple):
++    time_limit_minutes: int
++    instance_clear_gil: int
++    new_player_bonus_gil: int
++
++
++_ROWS = json.loads(Path(__file__).with_name("terms.json").read_bytes())
++
++
++def duty_terms(cfc, territory, instance, *, enabled=False):
++    if enabled is not True or any(type(value) is not int for value in (cfc, territory, instance)):
++        return None
++    row = _ROWS.get(str(cfc))
++    if row is None or (territory, instance) != (row["territory"], row["instance"]):
++        return None
++    return DutyTerms(row["TimeLimitmin"], row["InstanceClearGil"], row["NewPlayerBonusGil"])
+diff --git a/tools/quest-duty-terms/terms.json b/tools/quest-duty-terms/terms.json
+new file mode 100644
+--- /dev/null
++++ b/tools/quest-duty-terms/terms.json
+@@ -0,0 +1,667 @@
++{
++ "1": {
++  "territory": 1039,
++  "instance": 1,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 550,
++  "NewPlayerBonusGil": 3400
++ },
++ "2": {
++  "territory": 1037,
++  "instance": 2,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 400,
++  "NewPlayerBonusGil": 2600
++ },
++ "3": {
++  "territory": 1038,
++  "instance": 3,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 400,
++  "NewPlayerBonusGil": 2700
++ },
++ "4": {
++  "territory": 1036,
++  "instance": 4,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 400,
++  "NewPlayerBonusGil": 2500
++ },
++ "6": {
++  "territory": 1040,
++  "instance": 6,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 700,
++  "NewPlayerBonusGil": 3800
++ },
++ "8": {
++  "territory": 1041,
++  "instance": 8,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 900,
++  "NewPlayerBonusGil": 4200
++ },
++ "11": {
++  "territory": 1042,
++  "instance": 11,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 1800,
++  "NewPlayerBonusGil": 5100
++ },
++ "15": {
++  "territory": 1043,
++  "instance": 15,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 3000,
++  "NewPlayerBonusGil": 0
++ },
++ "16": {
++  "territory": 1044,
++  "instance": 86,
++  "TimeLimitmin": 120,
++  "InstanceClearGil": 3000,
++  "NewPlayerBonusGil": 0
++ },
++ "27": {
++  "territory": 1062,
++  "instance": 27,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 3000,
++  "NewPlayerBonusGil": 0
++ },
++ "31": {
++  "territory": 1109,
++  "instance": 31,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 3600,
++  "NewPlayerBonusGil": 6000
++ },
++ "32": {
++  "territory": 1063,
++  "instance": 32,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 3000,
++  "NewPlayerBonusGil": 0
++ },
++ "34": {
++  "territory": 1066,
++  "instance": 34,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 3480,
++  "NewPlayerBonusGil": 6000
++ },
++ "37": {
++  "territory": 1064,
++  "instance": 37,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 3240,
++  "NewPlayerBonusGil": 6000
++ },
++ "38": {
++  "territory": 1110,
++  "instance": 38,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 3600,
++  "NewPlayerBonusGil": 0
++ },
++ "39": {
++  "territory": 1065,
++  "instance": 39,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 3360,
++  "NewPlayerBonusGil": 6000
++ },
++ "56": {
++  "territory": 1045,
++  "instance": 20001,
++  "TimeLimitmin": 60,
++  "InstanceClearGil": 0,
++  "NewPlayerBonusGil": 1500
++ },
++ "57": {
++  "territory": 1046,
++  "instance": 20002,
++  "TimeLimitmin": 60,
++  "InstanceClearGil": 0,
++  "NewPlayerBonusGil": 2200
++ },
++ "58": {
++  "territory": 1047,
++  "instance": 20003,
++  "TimeLimitmin": 60,
++  "InstanceClearGil": 0,
++  "NewPlayerBonusGil": 2700
++ },
++ "59": {
++  "territory": 292,
++  "instance": 20004,
++  "TimeLimitmin": 60,
++  "InstanceClearGil": 0,
++  "NewPlayerBonusGil": 0
++ },
++ "60": {
++  "territory": 293,
++  "instance": 20005,
++  "TimeLimitmin": 60,
++  "InstanceClearGil": 0,
++  "NewPlayerBonusGil": 0
++ },
++ "61": {
++  "territory": 294,
++  "instance": 20006,
++  "TimeLimitmin": 60,
++  "InstanceClearGil": 0,
++  "NewPlayerBonusGil": 0
++ },
++ "66": {
++  "territory": 1067,
++  "instance": 20011,
++  "TimeLimitmin": 60,
++  "InstanceClearGil": 0,
++  "NewPlayerBonusGil": 0
++ },
++ "72": {
++  "territory": 281,
++  "instance": 20017,
++  "TimeLimitmin": 60,
++  "InstanceClearGil": 0,
++  "NewPlayerBonusGil": 0
++ },
++ "77": {
++  "territory": 374,
++  "instance": 20022,
++  "TimeLimitmin": 60,
++  "InstanceClearGil": 0,
++  "NewPlayerBonusGil": 0
++ },
++ "79": {
++  "territory": 377,
++  "instance": 20024,
++  "TimeLimitmin": 60,
++  "InstanceClearGil": 0,
++  "NewPlayerBonusGil": 0
++ },
++ "84": {
++  "territory": 426,
++  "instance": 20029,
++  "TimeLimitmin": 60,
++  "InstanceClearGil": 0,
++  "NewPlayerBonusGil": 0
++ },
++ "86": {
++  "territory": 432,
++  "instance": 20031,
++  "TimeLimitmin": 60,
++  "InstanceClearGil": 0,
++  "NewPlayerBonusGil": 3000
++ },
++ "88": {
++  "territory": 436,
++  "instance": 20033,
++  "TimeLimitmin": 60,
++  "InstanceClearGil": 0,
++  "NewPlayerBonusGil": 3000
++ },
++ "90": {
++  "territory": 437,
++  "instance": 20035,
++  "TimeLimitmin": 60,
++  "InstanceClearGil": 0,
++  "NewPlayerBonusGil": 0
++ },
++ "141": {
++  "territory": 1111,
++  "instance": 43,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 3600,
++  "NewPlayerBonusGil": 0
++ },
++ "169": {
++  "territory": 559,
++  "instance": 20039,
++  "TimeLimitmin": 60,
++  "InstanceClearGil": 0,
++  "NewPlayerBonusGil": 0
++ },
++ "171": {
++  "territory": 1112,
++  "instance": 44,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 3600,
++  "NewPlayerBonusGil": 0
++ },
++ "182": {
++  "territory": 1113,
++  "instance": 46,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 3600,
++  "NewPlayerBonusGil": 0
++ },
++ "219": {
++  "territory": 1114,
++  "instance": 48,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 3600,
++  "NewPlayerBonusGil": 0
++ },
++ "238": {
++  "territory": 1142,
++  "instance": 52,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 3720,
++  "NewPlayerBonusGil": 6000
++ },
++ "239": {
++  "territory": 679,
++  "instance": 20045,
++  "TimeLimitmin": 60,
++  "InstanceClearGil": 0,
++  "NewPlayerBonusGil": 0
++ },
++ "240": {
++  "territory": 1143,
++  "instance": 53,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 3960,
++  "NewPlayerBonusGil": 6000
++ },
++ "241": {
++  "territory": 1144,
++  "instance": 54,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 4080,
++  "NewPlayerBonusGil": 6000
++ },
++ "242": {
++  "territory": 1145,
++  "instance": 55,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 4200,
++  "NewPlayerBonusGil": 6000
++ },
++ "243": {
++  "territory": 674,
++  "instance": 20046,
++  "TimeLimitmin": 60,
++  "InstanceClearGil": 0,
++  "NewPlayerBonusGil": 3000
++ },
++ "247": {
++  "territory": 1146,
++  "instance": 56,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 4200,
++  "NewPlayerBonusGil": 0
++ },
++ "263": {
++  "territory": 719,
++  "instance": 20048,
++  "TimeLimitmin": 60,
++  "InstanceClearGil": 0,
++  "NewPlayerBonusGil": 3000
++ },
++ "279": {
++  "territory": 1172,
++  "instance": 58,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 4200,
++  "NewPlayerBonusGil": 0
++ },
++ "537": {
++  "territory": 778,
++  "instance": 20055,
++  "TimeLimitmin": 60,
++  "InstanceClearGil": 0,
++  "NewPlayerBonusGil": 0
++ },
++ "585": {
++  "territory": 1173,
++  "instance": 63,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 4200,
++  "NewPlayerBonusGil": 0
++ },
++ "611": {
++  "territory": 1174,
++  "instance": 64,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 4200,
++  "NewPlayerBonusGil": 0
++ },
++ "649": {
++  "territory": 821,
++  "instance": 65,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 4380,
++  "NewPlayerBonusGil": 6000
++ },
++ "651": {
++  "territory": 823,
++  "instance": 66,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 4500,
++  "NewPlayerBonusGil": 6000
++ },
++ "652": {
++  "territory": 838,
++  "instance": 67,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 4800,
++  "NewPlayerBonusGil": 0
++ },
++ "656": {
++  "territory": 836,
++  "instance": 69,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 4620,
++  "NewPlayerBonusGil": 6000
++ },
++ "657": {
++  "territory": 845,
++  "instance": 20062,
++  "TimeLimitmin": 60,
++  "InstanceClearGil": 0,
++  "NewPlayerBonusGil": 3000
++ },
++ "659": {
++  "territory": 822,
++  "instance": 70,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 4740,
++  "NewPlayerBonusGil": 6000
++ },
++ "666": {
++  "territory": 846,
++  "instance": 20064,
++  "TimeLimitmin": 60,
++  "InstanceClearGil": 0,
++  "NewPlayerBonusGil": 3000
++ },
++ "676": {
++  "territory": 837,
++  "instance": 72,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 4260,
++  "NewPlayerBonusGil": 6000
++ },
++ "687": {
++  "territory": 847,
++  "instance": 20066,
++  "TimeLimitmin": 60,
++  "InstanceClearGil": 0,
++  "NewPlayerBonusGil": 0
++ },
++ "692": {
++  "territory": 884,
++  "instance": 73,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 4800,
++  "NewPlayerBonusGil": 0
++ },
++ "714": {
++  "territory": 898,
++  "instance": 74,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 4800,
++  "NewPlayerBonusGil": 0
++ },
++ "737": {
++  "territory": 916,
++  "instance": 75,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 4800,
++  "NewPlayerBonusGil": 0
++ },
++ "738": {
++  "territory": 922,
++  "instance": 20071,
++  "TimeLimitmin": 60,
++  "InstanceClearGil": 0,
++  "NewPlayerBonusGil": 0
++ },
++ "746": {
++  "territory": 933,
++  "instance": 76,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 4800,
++  "NewPlayerBonusGil": 0
++ },
++ "777": {
++  "territory": 938,
++  "instance": 77,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 4800,
++  "NewPlayerBonusGil": 0
++ },
++ "783": {
++  "territory": 952,
++  "instance": 78,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 4800,
++  "NewPlayerBonusGil": 6000
++ },
++ "785": {
++  "territory": 969,
++  "instance": 80,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 4800,
++  "NewPlayerBonusGil": 6000
++ },
++ "786": {
++  "territory": 978,
++  "instance": 81,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 4800,
++  "NewPlayerBonusGil": 6000
++ },
++ "787": {
++  "territory": 974,
++  "instance": 82,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 4800,
++  "NewPlayerBonusGil": 6000
++ },
++ "789": {
++  "territory": 970,
++  "instance": 83,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 4800,
++  "NewPlayerBonusGil": 6000
++ },
++ "790": {
++  "territory": 995,
++  "instance": 20077,
++  "TimeLimitmin": 60,
++  "InstanceClearGil": 0,
++  "NewPlayerBonusGil": 3000
++ },
++ "792": {
++  "territory": 973,
++  "instance": 84,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 4800,
++  "NewPlayerBonusGil": 0
++ },
++ "796": {
++  "territory": 997,
++  "instance": 20079,
++  "TimeLimitmin": 60,
++  "InstanceClearGil": 0,
++  "NewPlayerBonusGil": 0
++ },
++ "802": {
++  "territory": 992,
++  "instance": 20080,
++  "TimeLimitmin": 60,
++  "InstanceClearGil": 0,
++  "NewPlayerBonusGil": 3000
++ },
++ "822": {
++  "territory": 1126,
++  "instance": 90,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 4800,
++  "NewPlayerBonusGil": 0
++ },
++ "823": {
++  "territory": 1164,
++  "instance": 91,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 4800,
++  "NewPlayerBonusGil": 0
++ },
++ "824": {
++  "territory": 1193,
++  "instance": 92,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 4800,
++  "NewPlayerBonusGil": 6000
++ },
++ "825": {
++  "territory": 1208,
++  "instance": 93,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 4800,
++  "NewPlayerBonusGil": 6000
++ },
++ "826": {
++  "territory": 1167,
++  "instance": 94,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 4800,
++  "NewPlayerBonusGil": 6000
++ },
++ "827": {
++  "territory": 1199,
++  "instance": 95,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 4800,
++  "NewPlayerBonusGil": 0
++ },
++ "829": {
++  "territory": 1194,
++  "instance": 96,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 4800,
++  "NewPlayerBonusGil": 6000
++ },
++ "830": {
++  "territory": 1048,
++  "instance": 20082,
++  "TimeLimitmin": 60,
++  "InstanceClearGil": 3000,
++  "NewPlayerBonusGil": 0
++ },
++ "831": {
++  "territory": 1198,
++  "instance": 97,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 4800,
++  "NewPlayerBonusGil": 6000
++ },
++ "832": {
++  "territory": 1195,
++  "instance": 20093,
++  "TimeLimitmin": 60,
++  "InstanceClearGil": 0,
++  "NewPlayerBonusGil": 3000
++ },
++ "844": {
++  "territory": 1050,
++  "instance": 87,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 4800,
++  "NewPlayerBonusGil": 0
++ },
++ "869": {
++  "territory": 1070,
++  "instance": 88,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 4800,
++  "NewPlayerBonusGil": 0
++ },
++ "870": {
++  "territory": 1071,
++  "instance": 20084,
++  "TimeLimitmin": 60,
++  "InstanceClearGil": 0,
++  "NewPlayerBonusGil": 0
++ },
++ "886": {
++  "territory": 1095,
++  "instance": 20086,
++  "TimeLimitmin": 60,
++  "InstanceClearGil": 0,
++  "NewPlayerBonusGil": 0
++ },
++ "896": {
++  "territory": 1097,
++  "instance": 89,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 4800,
++  "NewPlayerBonusGil": 0
++ },
++ "949": {
++  "territory": 1140,
++  "instance": 20089,
++  "TimeLimitmin": 60,
++  "InstanceClearGil": 0,
++  "NewPlayerBonusGil": 0
++ },
++ "964": {
++  "territory": 1168,
++  "instance": 20091,
++  "TimeLimitmin": 60,
++  "InstanceClearGil": 0,
++  "NewPlayerBonusGil": 0
++ },
++ "984": {
++  "territory": 1202,
++  "instance": 20095,
++  "TimeLimitmin": 60,
++  "InstanceClearGil": 0,
++  "NewPlayerBonusGil": 0
++ },
++ "995": {
++  "territory": 1200,
++  "instance": 20096,
++  "TimeLimitmin": 60,
++  "InstanceClearGil": 0,
++  "NewPlayerBonusGil": 3000
++ },
++ "1008": {
++  "territory": 1242,
++  "instance": 100,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 4800,
++  "NewPlayerBonusGil": 0
++ },
++ "1027": {
++  "territory": 1266,
++  "instance": 101,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 4800,
++  "NewPlayerBonusGil": 0
++ },
++ "1028": {
++  "territory": 1292,
++  "instance": 102,
++  "TimeLimitmin": 90,
++  "InstanceClearGil": 4800,
++  "NewPlayerBonusGil": 0
++ },
++ "1030": {
++  "territory": 1270,
++  "instance": 20100,
++  "TimeLimitmin": 60,
++  "InstanceClearGil": 0,
++  "NewPlayerBonusGil": 0
++ },
++ "1061": {
++  "territory": 1295,
++  "instance": 20104,
++  "TimeLimitmin": 60,
++  "InstanceClearGil": 0,
++  "NewPlayerBonusGil": 0
++ }
++}
