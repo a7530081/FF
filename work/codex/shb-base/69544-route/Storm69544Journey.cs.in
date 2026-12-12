@@ -1,0 +1,137 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    public sealed record Storm69544Step(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
+        int[] Made,int[] Movies,bool Has,int Menu,bool Gate);
+    public sealed record Storm69544Option(int Id,int Count,bool Hq);
+    public sealed record Storm69544Path(int Id,int Level,int Factor,int[] Fixed,int[] Prior,int Gil,Storm69544Option[] Options,Storm69544Step[] Steps);
+    private static Storm69544Path? Storm69544(int n)=>n switch {
+        __ROWS__
+        _=>null
+    };
+    public sealed record Storm69544Observation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
+        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? Counter,bool? Confirmed,bool? Flag,int? Answer,int? Choice,
+        bool? Completed,bool? Reward,Storm69544Combat? Combat,Storm69544Pickup? Pickup,Storm69544Receipt? Trade,bool? ResultAL1);
+    public sealed record Storm69544Kill(int Level,int Base,int Slot,int BeforeAL,int AfterAL,bool? Owned,bool? Defeated,bool? Synced);
+    public sealed record Storm69544Combat(bool? Triggered,bool? TriggerOwner,Storm69544Kill[] Results);
+    public sealed record Storm69544Pickup(int Item,string Field,int Count,bool? Obtained);
+    // Only the host observes the event inventory. The service validates the debit without consuming it twice.
+    public enum Storm69544Phase { BeforeOffer, AfterCommit }
+    public sealed record Storm69544Stock(long Transaction,Storm69544Phase Phase,int Item,string Field,int Count);
+    public sealed record Storm69544Receipt(RouteKey Key,long Transaction,SceneActor Recipient,int OfferedItem,int Quantity,
+        Storm69544Stock? Before,Storm69544Stock? After,int? TradeResult,bool? Committed,bool? Cancelled);
+    private static bool Storm69544Confirmed(Storm69544Step s,Storm69544Observation r)
+    {
+        if(s.Stage!=3 && r.Combat!=null || s.Stage!=4 && r.Pickup!=null ||
+           s.Stage!=255 && r.Trade!=null || r.ResultAL1!=(s.Stage is 1 or 2 or 4?true:(bool?)null))
+            return false;
+        if(s.Stage==3){
+            // Validate the ordered host ledger as one batch. Owner scenes alone never count.
+            if(r.Combat is not {Triggered:true,TriggerOwner:true,Results:{Length:3}} batch)return false;
+            var used=new HashSet<int>();
+            for(int i=0;i<3;i++){
+                var h=batch.Results[i];
+                if(h is not {Level:>=8537813 and <=8537815,Base:12661,Owned:true,Defeated:true,Synced:true} ||
+                   h.Slot!=7+h.Level-8537813 || !used.Add(h.Level) || h.BeforeAL!=i || h.AfterAL!=i+1)return false;
+            }
+            return true;
+        }
+        if(s.Stage==4)return r.Pickup==new Storm69544Pickup(2003056,"BH",1,true);
+        if(s.Stage!=255)return true;
+        return r.Trade is {Transaction:>0,OfferedItem:2003056,Quantity:1,TradeResult:1,Committed:true,Cancelled:false} receipt &&
+            receipt.Key==r.Key && receipt.Recipient==s.Actor &&
+            receipt.Before is {Phase:Storm69544Phase.BeforeOffer,Item:2003056,Field:"BH",Count:>=1 and <=15} before &&
+            receipt.After is {Phase:Storm69544Phase.AfterCommit,Item:2003056,Field:"BH",Count:>=0 and <=14} after &&
+            before.Transaction==receipt.Transaction && after.Transaction==receipt.Transaction && after.Count==before.Count-1;
+    }
+    private Func<RouteKey,int,Storm69544Observation?>? storm69544Host;
+    public void AttachStorm69544(Func<RouteKey,int,Storm69544Observation?> source)=>storm69544Host=source;
+    public QuestOutcome Storm69544Visit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)
+    {
+        if(!enabled || k==null || Storm69544(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
+           v==null || path.Steps.SingleOrDefault(s=>s.Stage==stage && s.Actor==v.Target) is not { } s || v.SeqZero!=(path.Steps[0].Has?0:(int?)null) ||
+           !SeenAt(v,k,s.Actor,new(s.Scenes[^1],s.Bound,s.Made,s.Movies)) ||
+           storm69544Host?.Invoke(k,stage) is not {Eligible:true,Success:true,Cancelled:false,Arrived:true,
+             Scenes:not null,Films:not null} r ||
+           r.Key!=k || r.Stage!=stage || r.Actor!=s.Actor || !r.Scenes.SequenceEqual(s.Scenes) ||
+           !r.Films.SequenceEqual(s.Movies) ||
+           (stage!=255 && s.Has ? r.Flag!=false || r.Counter!=0 : r is not {Counter:null,Flag:null}) ||
+           r.Confirmed!=(s.Gate?true:(bool?)null) ||
+           r.Answer!=answer || (s.Menu==0?answer!=null:answer==null || answer<1 || answer>s.Menu) ||
+           !Storm69544Confirmed(s,r) ||
+           r.Choice!=choice || (stage==255 ? r is not {Reward:true,Completed:true} || choice==null ||
+              (path.Options.Length==0?choice!=-1:choice<0 || choice>=path.Options.Length)
+             : r is not {Reward:null,Completed:null,Choice:null}) ||
+           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all"} q ||
+           q.Rewards.ExpFactor!=path.Factor || q.Rewards.Items.Count!=0 || q.Level!=path.Level || !q.Previous.SequenceEqual(path.Prior) || q.Rewards.Gil!=path.Gil ||
+           !q.Rewards.OptionalItems.SequenceEqual(path.Options.Select(x=>new QuestRewardItemDef(x.Id,x.Count))) ||
+           path.Options.Any(x=>ItemRules().Items.Find(x.Id)==null))
+            return Refuse("talk",k?.Quest??0,"unconfirmed-storm69544");
+        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
+        if(stage==255)return Storm69544Pay(op,k,v,path,s.Actor,choice!.Value,r.Trade!);
+        return store.Mutate(op,new {kind="storm69544-talk",op.CharacterId,k,stage,v,r,answer},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
+               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
+               p.Counters.Count!=0 || p.Credited!=null ||
+               q.Step(stage) is not {QuestBattleId:0,Kills.Count:0} st || st.Type!=s.Kind ||
+               q.NextSeq(stage)!=path.Steps.First(x=>x.Stage>stage).Stage)
+                return Refuse("talk",k.Quest,"wrong-sequence");
+            if(stage==3){
+                if(st.Type!="unresolved" || !st.TargetEobjs.SequenceEqual([s.Actor.Npc]))
+                    return Refuse("interact",k.Quest,"trigger-mismatch");
+                p.Seq=4;
+                return new QuestOutcome("interact",k.Quest,true,null,QuestRules.View(k.Quest,p),false,false,null,[],p.Slot);
+            }
+            if(stage==4){
+                var result=QRules().Interact(log,q,s.Actor.Npc,s.Actor.Level);
+                return result.Ok?new QuestOutcome("interact",k.Quest,true,null,result.Entry,false,false,null,[],result.Entry!.Slot)
+                     :Refuse("interact",k.Quest,result.Reason??"rejected");
+            }
+            if(st.Type!=(stage==1?"talk":"unresolved") || !st.TargetNpcs.SequenceEqual([s.Actor.Npc]))
+                return Refuse("talk",k.Quest,"wrong-person");
+            var local=q with {Steps=q.Steps.Select(x=>x.Seq==stage?x with {Type="talk",Qty=1,TodoCounter="UI8AL"}:x).ToArray()};
+            var (ok,reason,entry)=QRules().Talk(log,local,s.Actor.Npc);
+            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
+                :Refuse("talk",k.Quest,reason??"refused");
+        });
+    }
+    private QuestOutcome Storm69544Pay(Operation op,RouteKey k,SceneVisit v,Storm69544Path p,SceneActor receiver,int choice,Storm69544Receipt receipt)
+    {
+        return store.Mutate(op,new {kind="storm69544-payment",op.CharacterId,k,v,choice,receipt},state=>
+        {
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var rules=QRules();
+            if(rules.Catalog.Find(p.Id) is not { } q || c.ClientQuests is not { } log ||
+               log.Completed.Contains(p.Id) || c.RewardedQuestIds.Contains(p.Id) ||
+               !log.Active.TryGetValue(p.Id,out var progress) || progress.Seq!=255 ||
+               rules.CompleteBlock(log,q,receiver.Npc)!=null)
+                return Refuse("complete",p.Id,"no-pending-report");
+            var pick=p.Options[choice];
+            var items=ItemRules();
+            if(items.Items.Find(pick.Id) is not { } item || pick.Hq && !item.CanHq)
+                return Refuse("complete",p.Id,"quality-unknown");
+            var notes=new List<string>();
+            var inv=InventoryOf(c,items,notes).Clone();
+            var credit=items.ChangeGil(inv,p.Gil);
+            if(!credit.Accepted)return Refuse("complete",p.Id,"gil-limit");
+            var add=items.Add(inv,pick.Id,pick.Count,pick.Hq);
+            if(!add.Accepted || !add.Changed.Any(s=>s.ItemId==pick.Id && s.Hq==pick.Hq) ||
+               add.Changed.Any(s=>s.ItemId==pick.Id && s.Hq!=pick.Hq))
+                return Refuse("complete",p.Id,"reward-failed");
+            var lvl=Level(c,c.SelectedJobId);
+            var needed=CareerExperienceToNext(lvl);
+            long exp=rules.Catalog.QuestExp is { } table && Environment.GetEnvironmentVariable("OF_QUEST_EXP_V0")!="1"
+                ?table.Career(q.Rewards.ExpFactor,q.Level,lvl,needed):needed*q.Rewards.ExpFactor/1000;
+            if(exp>0)AddExperienceToTrack(c,catalog.ProgressionTrack(c.SelectedJobId),exp);
+            c.ClientInventory=inv;c.Gil=inv.Gil;
+            c.RewardedQuestIds.Add(p.Id);
+            log.Active.Remove(p.Id);log.Completed.Add(p.Id);
+            var changed=credit.Changed.Concat(add.Changed).GroupBy(s=>(s.Container,s.Slot)).Select(g=>g.Last()).ToList();
+            var reward=new QuestRewardOutcome(exp,p.Gil,[new QuestRewardItemDef(pick.Id,pick.Count)],changed,c.Gil,notes);
+            return new QuestOutcome("complete",p.Id,true,null,null,true,true,reward,[],progress.Slot);
+        });
+    }
+}
