@@ -2,6 +2,10 @@
 
 **範圍 A。** Claude Code 是主程式、測試與實機的寫入者。Codex 只交 work/codex 提案，這批整合數為零。任務 25 接續點見 [PROGRESS](PROGRESS.md)。
 
+## 交接補記　b7304c6e
+
+[飛行門檻核對](takeover2/flight-identity/STATUS.md) 已從三城現行路線核實 70058。原表第 2 列保留 66060。Claude 在 [交接文件](../../docs/claude/handover-2026-12-12.md) 記下五項決定，涵蓋解鎖待生效、片尾、NPC 郵件與市場、製作採集釣魚手動，以及範圍至 7.3。以下舊待決項目以該記錄為準，未替主線套用。
+
 ## MEASURED　範圍 A 續記
 
 Claude Code 已提交 7105b612 [第三場紀錄](../e28/live3.md)。66069 第三次擊殺升到 4 級，後續完成計數有輔助生成。66079 提示卡住，雖見 CT 9003，應答仍 OPEN。下次先核對 [現場清單](../e27/lanes/live-checklist/next-session.md) 與 [三城清單](takeover2/cities/STATUS.md)，舊版升級估算只供追溯。

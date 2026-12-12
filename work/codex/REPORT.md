@@ -1,6 +1,6 @@
 ## 等擁有者決定
 
-- 郵件：只收系統信或允許同機角色互寄；市場：只陳列撤回或另設 NPC 買方。兩項均等擁有者決定，維持停用。詳見 systems/solo-round3/{mail,market}/README.md。
+- 郵件與市場方向已由 Claude 在 b7304c6e 交接附記第 4 項記為 NPC 模擬，製作採集釣魚維持手動。先前待決清單保留作歷史，Codex 未啟用。
 
 - ARR 八人討伐戰 66、72、77、79、59、60、61、84 的本機資料允許解除人數限制，未列 Duty Support NPC 隊伍。建議先驗原規則下單人入場；若確遇分攤或同步機關卡死，再逐場決定保留原限制或另訂單人改編。改編前保持原規則。逐場證據見 work/codex/arr-base/15-duty-coverage/coverage.json。
 
@@ -1313,3 +1313,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [港口五次交付](sb-base/port-trades/STATUS.md)　12 次領獎，兩種初始件數均為假設，實機 OPEN。
 
 [接待室與等待](sb-base/room-arrivals/STATUS.md)　八名模擬角色連跑兩站，1,216 項檢查，實機 OPEN。
+
+[飛行門檻對照](takeover2/flight-identity/STATUS.md)　三城現行路線採 70058，原表 66060 保留，未整合。

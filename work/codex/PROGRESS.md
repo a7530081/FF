@@ -469,3 +469,4 @@
 |25 紅蓮 67996、68173、68000|離線通過，實機 OPEN|[新兵與交件](sb-base/recruit-contacts/STATUS.md)|
 |25 紅蓮 68009|離線通過，實機 OPEN|[港口五次交付](sb-base/port-trades/STATUS.md)|
 |25 紅蓮 68011、68012|離線通過，實機 OPEN|[接待室與等待](sb-base/room-arrivals/STATUS.md)|
+|26 補記 飛行門檻|靜態核對，實機 OPEN|[三城](takeover2/flight-identity/STATUS.md)|
