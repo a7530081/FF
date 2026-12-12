@@ -881,3 +881,5 @@ CFC 656、676 依本機文字定位候選。47 場缺唯一對應，實機勝利
 [山路與妖精驅散](shb-base/mountain-pass/STATUS.md)　588 項檢查，480 次拒絕。三種回答均驗至領獎，狀態取得與山路實機 OPEN。
 
 [曉月四件交談](ew-base/four-returns/STATUS.md)　824 項檢查、672 次拒絕。七條路線核對交件，含兩次選單、十一次確認。
+
+[兩件同行](ew-base/companions/STATUS.md)　6,514 項檢查，5,810 次拒絕，25 條條件式路線交件。

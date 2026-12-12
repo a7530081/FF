@@ -1,0 +1,80 @@
+diff --git a/src/Reimagined.Runs/TravelPartyJourney.cs b/src/Reimagined.Runs/TravelPartyJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/TravelPartyJourney.cs
+@@ -0,0 +1,75 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record TravelPartyStep(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
++        int[] Made,int[] Movies,bool HasBranch,bool Gate,bool Menu,int Choices,SceneActor? Friend,SceneActor[] Team);
++    public sealed record TravelPartyPath(int Id,int Level,int Factor,int Prior,int Gil,int[] Fixed,int[] Options,TravelPartyStep[] Steps);
++    private static TravelPartyPath? TravelParty(int n)=>n switch {
++        69914=>new(69914,81,400,69913,1184,[],[],[new(0,"accept",new(1040252,8932756,957,null),[0,1],[new(1040253,8932757,957,0)],[],[],true,false,false,0,null,[]),new(1,"talk",new(1040283,8957079,957,1),[3],[],[],[],true,false,false,0,null,[]),new(2,"talk",new(1040255,8933558,963,4),[6],[],[],[],false,false,false,0,new(1040255,8933558,963,4),[]),new(3,"unresolved",new(1040256,8933560,963,5),[7],[new(1040255,8933558,963,6),new(1040255,8933558,963,6)],[],[],true,false,false,0,new(1040255,8933558,963,6),[]),new(4,"unresolved",new(1040257,8933562,963,7),[9],[new(1040255,8933558,963,8),new(1040255,8933558,963,8)],[],[],true,false,false,0,new(1040255,8933558,963,8),[]),new(5,"unresolved",new(1040258,8933563,963,12),[14],[new(1040255,8933558,963,13),new(1040255,8933558,963,13)],[],[],true,false,false,0,new(1040255,8933558,963,13),[]),new(6,"unresolved",new(1040259,8933565,963,18),[20,21],[new(1040255,8933558,963,19),new(1040255,8933558,963,19)],[],[2619],true,false,false,0,new(1040255,8933558,963,19),[]),new(255,"report",new(1040260,8933566,963,26),[29],[new(1040261,8933567,963,27)],[],[],true,false,false,0,null,[])]),
++        69946=>new(69946,85,400,69945,1053,[],[],[new(0,"accept",new(1038992,8951510,963,null),[0,1],[new(1038993,8951511,963,0),new(1038994,8951512,963,1),new(1038995,8951513,963,2),new(1038996,8951514,963,3),new(1038997,8951515,963,4),new(1038998,8951516,963,5),new(1038999,8951517,963,6)],[],[],true,false,false,0,null,[]),new(1,"talk",new(1038997,8951515,963,7),[9],[],[],[],false,false,false,0,new(1038997,8951515,963,7),[]),new(2,"unresolved",new(1037313,8861096,963,8),[10],[new(1038997,8951515,963,9)],[],[],true,false,false,0,new(1038997,8951515,963,9),[]),new(3,"unresolved",new(1038997,8951515,963,13),[12,14,16],[new(1038997,8951515,963,13),new(1038997,8951515,963,13),new(1038997,8951515,963,13),new(1038997,8951515,963,13),new(1038997,8951515,963,13),new(1038997,8951515,963,13)],[],[],true,false,false,0,new(1038997,8951515,963,13),[new(1037314,8861109,963,10),new(1037315,8861120,963,11),new(1037316,8861121,963,12)]),new(4,"unresolved",new(1038997,8951515,963,17),[22],[],[],[],true,false,false,0,new(1038997,8951515,963,17),[]),new(5,"unresolved",new(1038997,8951515,963,25),[28,30],[new(1038997,8951515,963,25),new(1038997,8951515,963,25)],[],[],true,false,false,0,new(1038997,8951515,963,25),[new(1037317,8861123,963,23),new(1039001,8951557,963,24)]),new(255,"report",new(1037318,8861124,963,26),[33,34],[new(1038997,8951515,963,27)],[1032779,1032779],[],true,false,true,2,new(1038997,8951515,963,27),[])]),
++        _=>null
++    };
++    public sealed record TravelPartyObservation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
++        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? AL,bool? Flag,bool? Yes,int? Answer,int? Choice,
++        bool? Completed,bool? Reward);
++    public sealed record PartyProof(RouteKey Key,int Stage,SceneActor Friend,bool? Active,bool? Present,
++        bool? Finished,int? AreaEvent,SceneActor[] People,int[] Totals);
++    private Func<RouteKey,int,PartyProof?>? partyProof;
++    public void AttachPartyProof(Func<RouteKey,int,PartyProof?> source)=>partyProof=source;
++    private Func<RouteKey,int,TravelPartyObservation?>? travelpartyHost;
++    public void AttachTravelParty(Func<RouteKey,int,TravelPartyObservation?> source)=>travelpartyHost=source;
++    public QuestOutcome TravelPartyVisit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)
++    {
++        if(!enabled || k==null || TravelParty(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
++           path.Steps.SingleOrDefault(s=>s.Stage==stage) is not { } s ||
++           v==null || v.SeqZero!=(path.Steps[0].HasBranch?0:(int?)null) ||
++           !SeenAt(v,k,s.Actor,new(s.Scenes[^1],s.Bound,s.Made,s.Movies)) ||
++           travelpartyHost?.Invoke(k,stage) is not {Eligible:true,Success:true,Cancelled:false,Arrived:true,
++             Scenes:not null,Films:not null} r ||
++           r.Key!=k || r.Stage!=stage || r.Actor!=s.Actor || !r.Scenes.SequenceEqual(s.Scenes) ||
++           !r.Films.SequenceEqual(s.Movies) ||
++           (s.HasBranch && stage!=255 ? r is not {AL:0,Flag:false} : r is not {AL:null,Flag:null}) ||
++           r.Yes!=(s.Gate?true:(bool?)null) || r.Answer!=answer || (s.Menu?answer==null || answer<1 || answer>s.Choices:answer!=null) ||
++           r.Choice!=choice || (stage==255 ? r is not {Reward:true,Completed:true} || choice==null || (path.Options.Length==0?choice!=-1:choice<0 || choice>=path.Options.Length)
++             : r is not {Reward:null,Completed:null,Choice:null}) ||
++           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all"} q ||
++           q.Level!=path.Level || q.Rewards.ExpFactor!=path.Factor || !q.Previous.SequenceEqual([path.Prior]) || q.Rewards.Gil!=path.Gil ||
++           !q.Rewards.Items.SequenceEqual(path.Fixed.Select(x=>new QuestRewardItemDef(x,1))) ||
++           !q.Rewards.OptionalItems.SequenceEqual(path.Options.Select(x=>new QuestRewardItemDef(x,1))) ||
++           path.Fixed.Any(x=>ItemRules().Items.Find(x) is not {CanHq:false}))
++            return Refuse("talk",k?.Quest??0,"unconfirmed-travelparty");
++        var proof=s.Friend==null?null:partyProof?.Invoke(k,stage);
++        if(s.Friend!=null && (proof is not {Active:true,Present:true,Finished:true,People:not null,Totals:not null} ||
++           proof.Key!=k || proof.Stage!=stage || proof.Friend!=s.Friend ||
++           proof.AreaEvent!=(k.Quest==69946 && stage==4?8951545:(int?)null) ||
++           proof.People.Length!=s.Team.Length || !proof.People.ToHashSet().SetEquals(s.Team) ||
++           !proof.Totals.SequenceEqual(Enumerable.Range(1,s.Team.Length))))
++            return Refuse("talk",k.Quest,"missing-party-proof");
++        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
++        if(stage==255)return QuestComplete(op,k.Quest,s.Actor.Npc,choice!.Value);
++        if(s.Kind=="talk")return store.Mutate(op,new {kind="party-talk",op.CharacterId,k,stage,v,answer},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
++               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
++               q.NextSeq(stage)!=path.Steps[Array.IndexOf(path.Steps,s)+1].Stage)
++                return Refuse("talk",k.Quest,"wrong-sequence");
++            var (ok,reason,entry)=QRules().Talk(log,q,s.Actor.Npc);
++            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
++                :Refuse("talk",k.Quest,reason??"refused");
++        });
++        if(s.Kind!="unresolved" || proof==null)return Refuse("talk",k.Quest,"unexpected-stage");
++        return store.Mutate(op,new {kind="party-stage",op.CharacterId,k,stage,v,proof},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var next=path.Steps[Array.IndexOf(path.Steps,s)+1].Stage;
++            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
++               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage || p.Counters.Count!=0 || p.Credited!=null ||
++               q.Step(stage) is not {Type:"unresolved",QuestBattleId:0,Kills.Count:0} st ||
++               !st.TargetNpcs.Contains(s.Actor.Npc) || !st.TargetNpcs.Contains(proof.Friend.Npc) || q.NextSeq(stage)!=next)
++                return Refuse("talk",k.Quest,"wrong-party-stage");
++            p.Seq=next;
++            return new QuestOutcome("talk",k.Quest,true,null,QuestRules.View(k.Quest,p),false,false,null,[],p.Slot);
++        });
++    }
++}
