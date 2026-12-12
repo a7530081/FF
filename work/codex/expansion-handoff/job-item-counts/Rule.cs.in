@@ -1,0 +1,53 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    public sealed record ItemCountEvent(string Owner,string Actor,string Token,int Attempt,int Quest,int Stage,
+        int Slot,int Target,int Zone,int Place,int Item,int Condition,int Source,int Before,int After,
+        int Offered,bool Active,bool Successful,bool Cancelled,bool Trade);
+    private static readonly (int Q,int Stage,int Slot,int Target,int Zone,int Place,int Item,int Qty,int Condition)[] CountTargets=[
+{{ROWS}}
+    ];
+    public int ObserveJobItemCount(Operation op,ItemCountEvent e,Func<string,string,string,ItemCountEvent?>? host,bool enabled=false)
+    {
+        if(!enabled || host is null || e.Owner!=op.OwnerId || e.Actor!=op.CharacterId || e.Token!=op.Id ||
+           e.Attempt<=0 || !e.Active || !e.Successful || e.Cancelled)return -1;
+        var t=CountTargets.SingleOrDefault(x=>x.Q==e.Quest && x.Stage==e.Stage);
+        if(t.Q==0 || (e.Slot,e.Target,e.Zone,e.Place,e.Item,e.Condition)!=(t.Slot,t.Target,t.Zone,t.Place,t.Item,t.Condition))return -1;
+        bool drop=e.Quest==67596 && e.Stage==3, read=e.Quest==68757 && e.Stage==1;
+        if(e.Trade!=(!drop && !read) || e.Offered!=(e.Trade?t.Qty:0))return -1;
+        if(drop){
+            if(e.Source<=0 || e.Before<0 || e.Before>=t.Qty || e.After!=e.Before+1)return -1;
+        }else if(e.Source!=0 || (read ? e.Before is <0 or >1 || e.After!=1 :
+                 e.Before!=t.Qty || e.After!=(e.Quest==67596?0:1)))return -1;
+        if(host(e.Owner,e.Actor,e.Token)!=e)return -1;
+        return store.Mutate(op,new{kind="job-item-count",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(e.Quest) || !log.Active.TryGetValue(e.Quest,out var p) ||
+               p.Seq!=e.Stage || QRules().Catalog.Find(e.Quest) is not {} q ||
+               q.Step(p.Seq)?.Type!="unresolved" || q.NextSeq(p.Seq)!=e.Stage+1)return -1;
+            long Key(int id)=>((long)e.Attempt<<32)|(uint)id;
+            var seen=p.Credited??new SortedSet<long>();
+            int count=p.Counters.GetValueOrDefault("UI8BH");
+            if(drop){
+                if(count!=e.Before || seen.Count!=count || seen.Any(x=>x>>32!=e.Attempt) ||
+                   seen.Contains(Key(e.Source)))return -1;
+                if(e.After<t.Qty){
+                    seen.Add(Key(e.Source));p.Credited=seen;
+                    p.Counters["UI8BH"]=e.After;
+                    return p.Seq;
+                }
+            }else if(read){
+                if(seen.Count!=0 || (count!=0 && count!=e.Before))return -1;
+            }else if(count!=e.Before || seen.Count!=1 || !seen.Contains(Key(e.Item)))return -1;
+            p.Counters.Remove("UI8BH");
+            QuestRules.Advance(q,p);
+            if(e.After>0){
+                p.Counters["UI8BH"]=e.After;
+                if(e.Stage!=5)p.Credited=[Key(e.Item)];
+            }
+            return p.Seq;
+        });
+    }
+}
