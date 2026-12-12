@@ -43,6 +43,7 @@ def main():
         if slug == 'housing':
             patches.append(HERE / 'housing/storage-evidence/storage-rule.patch')
             patches.append(HERE / 'housing/lottery/lottery.patch')
+            patches.append(HERE / 'housing/staff-shops/staff-shops.patch')
             patches.append(HERE / 'housing/combined-estate/combined.patch')
         if slug == 'jumbo':
             patches.append(directory / 'weekly-claims/counter.patch')
