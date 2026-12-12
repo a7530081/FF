@@ -342,3 +342,4 @@
 |黃金 70432、70441、70464 再次對話|已交離線重播，實機 OPEN|[黃金再次對話](dt-base/repeat-talk/STATUS.md)|
 |漆黑 69308 牙齒數量|已交靜態核對，實機 OPEN|[69308 數量](shb-base/69308-count/STATUS.md)|
 |曉月 70207 分段回執|已交離線重播，實機 OPEN|[70207 再次對話](ew-base/70207-repeat/STATUS.md)|
+|漆黑 69172 問答|已交靜態核對，實機 OPEN|[69172 問答](shb-base/69172-score/STATUS.md)|
