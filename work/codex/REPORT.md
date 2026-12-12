@@ -378,3 +378,5 @@ R10 的 303 個風脈條件與台服表逐筆相符；五版 30 區使用 302 �
 新職道具層重播 153 個任務。30 段中 28 段可在宿主確認效果後完成，2 段只有使用條件。見 [交付](expansion-handoff/job-item-steps/STATUS.md)。
 
 新職指定地點重播 17 段、21 個擺位與 294 個反例，確認 68454/9 默哀 140；都是互動條件。見 [證據與 OPEN](expansion-handoff/job-emote-locations/STATUS.md)。
+
+十二條新職鏈 153 任務 948 站：325 個原未解階段中，47 可由確認事件推進、37 只有允入條件、1 有兩種證據待釐清、240 無規則。[415 筆事件與連續四站重播](expansion-handoff/job-stage-catalog/STATUS.md)。
