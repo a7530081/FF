@@ -1,0 +1,94 @@
+diff --git a/src/Reimagined.Runs/EventGuidePairProof.cs b/src/Reimagined.Runs/EventGuidePairProof.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventGuidePairProof.cs
+@@ -0,0 +1,89 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool guidepairproofEnabled;
++    public void AttachGuidePairProof(bool enabled=false)=>guidepairproofEnabled=enabled;
++    private bool GuidePairProofManaged(int id)=>guidepairproofEnabled && id is 70131 or 70132 or 70135;
++    public sealed record GuidePairProofRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
++    private static readonly GuidePairProofRow[] GuidePairProofRows=[
++        new(70131,1,3,1,1043790,9328482,9328482,0,0,1089),
++        new(70131,1,4,1,1043791,9328486,9328486,0,0,1089),
++        new(70131,1,5,1,1043792,9328498,9328498,0,0,1089),
++        new(70131,2,10,1,1043814,9329984,9329984,1,0,1089),
++        new(70131,3,17,1,1043816,9330004,9330004,1,0,1089),
++        new(70131,255,21,1,1043822,9330157,9330157,0,27,1077),
++        new(70132,1,3,1,1043822,9330157,9330157,1,0,1077),
++        new(70132,2,7,1,1043829,9330261,9330261,0,0,1077),
++        new(70132,2,8,1,1043830,9330262,9330262,0,0,1077),
++        new(70132,2,9,1,1043831,9330263,9330263,0,0,1077),
++        new(70132,3,18,1,1043822,9330157,9330157,1,0,1077),
++        new(70132,4,24,1,1043822,9330157,9330157,1,0,1077),
++        new(70132,5,30,1,1043832,9330400,9441798,1,0,1077),
++        new(70132,6,37,1,1043833,9330403,9330403,1,0,1077),
++        new(70132,7,42,1,1043834,9330404,9330404,1,0,1077),
++        new(70132,8,47,1,1043835,9330405,9330405,1,0,1077),
++        new(70132,255,52,1,1043836,9330409,9330409,0,60,1077),
++        new(70135,1,6,1,1037381,8862069,8862069,1,0,963),
++        new(70135,2,10,1,1043847,9332113,9332113,1,0,963),
++        new(70135,3,12,1,1043852,9333408,9333408,1,0,963),
++        new(70135,4,17,1,1037318,8861124,8861124,1,0,963),
++        new(70135,5,25,1,1043852,9333408,9333408,1,0,963),
++        new(70135,6,33,1,1037354,8862024,8862024,1,0,963),
++        new(70135,7,38,1,1043852,9333408,9333408,1,0,963),
++        new(70135,255,45,1,1043857,9333434,9333434,0,49,963),
++    ];
++    public sealed record GuidePairProofReceipt(RouteKey Key,string Event,GuidePairProofRow Row,int Area,int Count,bool? Prior,
++        bool? Confirmed,bool? Cancelled,bool? StageComplete=null,int? Source=null,int? Range=null,bool? Effect=null,int? Scene=null,int? Menu=null,string? Film=null,int? Choice=null);
++    public QuestOutcome VisitGuidePairProof(Operation op,GuidePairProofReceipt e,Func<RouteKey,GuidePairProofReceipt?>? current,bool enabled=false)
++    {
++        var k=e.Key;var x=e.Row;
++        QuestOutcome No()=>Refuse("guidepairproof",k.Quest,"missing-proof");
++        bool claim=x.Stage==255;
++        string? film=claim?x.Id switch {70131=>"2895,2958",70132=>"2896,2897",_=>"2902"}:null;
++        int? src=(x.Id,x.Stage) switch {(70131,255)=>1089,(70135,1)=>1078,_=>null};
++        int? range=(x.Id,x.Stage) switch {(70132,3)=>9330379,(70132,4)=>9330396,(70132,5)=>9330398,
++            (70135,4)=>9333410,(70135,5)=>9333420,(70135,7)=>9333427,_=>null};
++        if(x.Id==70132 && x.Stage==2 && e.Count==2){
++            if(e.Range is not (9330329 or 9330391))return No();
++            range=e.Range;
++        }
++        if(e.Range!=range || e.Source!=src || (range.HasValue?e.Effect!=true:e.Effect!=null))return No();
++        if(claim){
++            int limit=(x.Id,e.Scene) switch {(70131,1)=>2,(70132,36)=>2,(70135,8)=>4,_=>0};
++            if(!e.Menu.HasValue || e.Menu<1 || e.Menu>limit)return No();
++        }else if(e.Menu!=null || e.Scene!=null)return No();
++        if(!enabled || !GuidePairProofManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
++           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
++           e.Area!=x.Territory || x.Id!=k.Quest || !GuidePairProofRows.Contains(x) ||
++           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
++           e.Film!=film || e.StageComplete==null)return No();
++        return store.Mutate(op,new{kind="guidepairproof",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
++            if(claim){
++                if(e.StageComplete!=true || e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
++                return PayGuidePairProof(c,k.Quest,x.Actor,e.Choice!.Value,true);
++            }
++            var group=GuidePairProofRows.Where(v=>v.Id==x.Id && v.Stage==x.Stage).ToArray();
++            if(e.Count!=seen.Count(i=>i>0) || seen.Contains(x.Slot+1))return No();
++            bool done=e.Count+1==group.Length;
++            if(done!=e.StageComplete)return No();
++            if(!done){
++                seen.Add(-k.Attempt);seen.Add(x.Slot+1);p.Credited=seen;
++                p.Counters["UI8AL"]=e.Count+1;
++                return new QuestOutcome("guidepairproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++            }
++            QuestRules.Advance(q,p);
++            p.Credited=[-k.Attempt];
++
++            return new QuestOutcome("guidepairproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}

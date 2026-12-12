@@ -1459,3 +1459,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [曉月範圍與分項計數](ew-base/rangegate-proof/STATUS.md)　10,656 項檢查含 8,712 次預期拒絕，72 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
 
 [曉月跨區與取消交易](ew-base/crossings-proof/STATUS.md)　7,008 項檢查含 5,568 次預期拒絕，72 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
+
+[曉月同行範圍與人物辨識](ew-base/guidepair-proof/STATUS.md)　10,488 項檢查含 8,472 次預期拒絕，72 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
