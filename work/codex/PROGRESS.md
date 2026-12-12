@@ -55,3 +55,4 @@
 |2.2 金碟 racing|已交離線提案|[規則、重播及驗收](systems/gold-saucer/activities/racing/)|
 |2.2 金碟 minions|已交離線提案|[規則、重播及驗收](systems/gold-saucer/activities/minions/)|
 |2.2 金碟 fashion|已交離線提案|[規則、重播及驗收](systems/gold-saucer/activities/fashion/)|
+|2.2 金碟 mahjong|已交離線提案|[規則、重播及驗收](systems/gold-saucer/activities/mahjong/)|
