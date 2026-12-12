@@ -1,0 +1,35 @@
+diff --git a/retainers.py b/retainers.py
+new file mode 100644
+--- /dev/null
++++ b/retainers.py
+@@ -0,0 +1,30 @@
++class Retainer:
++    def __init__(self,owner,enabled=False):
++        self.owner,self.enabled=owner,enabled
++        self.stock={}
++        self.active=None
++    def authorize(self,actor):
++        if not self.enabled or actor!=self.owner:raise PermissionError("retainer owner")
++    def transfer(self,actor,bag,item,amount,deposit,room):
++        self.authorize(actor)
++        src,dst=(bag,self.stock) if deposit else (self.stock,bag)
++        if amount<=0 or src.get(item,0)<amount or room<amount:raise ValueError("stock or capacity")
++        src[item]-=amount
++        if not src[item]:del src[item]
++        dst[item]=dst.get(item,0)+amount
++    def send(self,actor,task,eligible_categories,level,itemlevel,gathering,tokens,now,duration_minutes):
++        self.authorize(actor)
++        if (self.active or task["IsRandom"] or task["ClassJobCategory"] not in eligible_categories
++            or level<task["RetainerLevel"] or itemlevel<task["RequiredItemLevel"] or gathering<task["RequiredGathering"]
++            or tokens<task["VentureCost"] or not 0<duration_minutes<=task["MaxTimemin"]):raise ValueError("ineligible")
++        self.active=(task["Task"],now+60*duration_minutes)
++        return tokens-task["VentureCost"]
++    def collect(self,actor,now,normal_rows,quantity_tier,bag,room):
++        self.authorize(actor)
++        if self.active is None or self.active[1]>now or quantity_tier not in range(5):raise ValueError("unavailable")
++        reward=normal_rows[self.active[0]]
++        item,qty=reward["Item"],reward[f"Quantity[{quantity_tier}]"]
++        if item<=0 or qty<=0 or room<qty:raise ValueError("reward or capacity")
++        bag[item]=bag.get(item,0)+qty
++        self.active=None
++        return item,qty
