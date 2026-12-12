@@ -104,3 +104,4 @@
 |購地後持證建屋|已交提案，實機 OPEN|[房產證書與室內目的地](systems/housing/round25-transition/STATUS.md)|
 |接取到月龍歸來|已交提案，實機 OPEN|[70284 兩場連續重播](ew-base/70284-service/STATUS.md)|
 |圓月後段|已交提案，實機 OPEN|[68610 三個身分和門衛](sb-base/68610-follow/STATUS.md)|
+|圓月開場|已交提案，實機 OPEN|[68610 接取與船夫](sb-base/68610-start/STATUS.md)|
