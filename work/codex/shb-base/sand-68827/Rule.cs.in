@@ -1,0 +1,52 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    private bool sandstepsEnabled;
+    public void AttachSandSteps(bool enabled=false)=>sandstepsEnabled=enabled;
+    private bool SandStepsManaged(int id)=>sandstepsEnabled && id is 68827 or 68833;
+    public sealed record SandStepsRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
+    private static readonly SandStepsRow[] SandStepsRows=[
+__ROWS__
+    ];
+    public sealed record SandReceipt(RouteKey Key,string Event,SandStepsRow Row,int Area,int Count,bool? Prior,
+        bool? Confirmed,bool? Cancelled,int? Movie=null,int? Wipe=null,bool? Warp=null,
+        int? Item=null,bool? Dispatched=null,int? Choice=null);
+    public QuestOutcome VisitSandSteps(Operation op,SandReceipt e,Func<RouteKey,SandReceipt?>? current,bool enabled=false)
+    {
+        var k=e.Key;var x=e.Row;
+        QuestOutcome No()=>Refuse("sandsteps",k.Quest,"missing-proof");
+        bool claim=x.Stage==255;
+        bool dispatch=x.Id==68827 && x.Stage<=2 || x.Id==68833 && x.Stage==7;
+        int? item=(x.Id,x.Stage) switch{(68827,1)=>2002542,(68833,5) or (68833,255)=>2002452,_=>null};
+        int? movie=(x.Id,x.Stage) switch{(68827,3)=>1969,(68833,7)=>1972,_=>null};
+        if(!enabled || !SandStepsManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
+           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
+           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
+           e.Area!=x.Territory || x.Id!=k.Quest || !SandStepsRows.Contains(x) ||
+           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
+           e.Movie!=movie || e.Item!=item ||
+           (x.Id==68833 && x.Stage<=3?e.Wipe!=32:e.Wipe!=null) ||
+           (dispatch?e.Dispatched!=true:e.Dispatched!=null) ||
+           (x.Kind==15?e.Warp!=true:e.Warp!=null))return No();
+        return store.Mutate(op,new{kind="sandsteps",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
+               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
+               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
+            var seen=p.Credited??[];
+            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
+            if(x.Id==68833 && x.Stage>=6 && p.Counters.GetValueOrDefault("UI8BH")!=1)return No();
+            if(claim){
+                if(e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
+                return PaySandSteps(c,k.Quest,x.Actor,e.Choice!.Value,true);
+            }
+            if(e.Count!=0 || x.Kind==1 && !(x.Actor>=2000000?step.TargetEobjs:step.TargetNpcs).Contains(x.Actor))return No();
+            QuestRules.Advance(q,p);
+            p.Credited=[-k.Attempt];
+            if(x.Id==68833 && x.Stage>=5)p.Counters["UI8BH"]=1;
+            return new QuestOutcome("sandsteps",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+        });
+    }
+}
