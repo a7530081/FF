@@ -1,0 +1,20 @@
+diff --git a/src/Reimagined.Runs/WorkshopTalk.cs b/src/Reimagined.Runs/WorkshopTalk.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/WorkshopTalk.cs
+@@ -0,0 +1,15 @@
++namespace Reimagined.Runs;
++
++public sealed partial class RunService
++{
++    // Require independent evidence for the second scene. Do not choose the dispatch order.
++    public QuestOutcome WorkshopTalk(Operation op,RouteKey k,int stage,WalkVisit? e,
++                                    SceneVisit? cutscene,bool? inOrder,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=69547 || e?.Visit==null || !WalkPlan.Workshop.Step(k,stage,e) ||
++           (stage==1 ? inOrder is not true || cutscene is not {SeqZero:0} ||
++              !SeenAt(cutscene,k,e.Visit.Target,new(6,[],[],[2432])) : cutscene!=null || inOrder!=null))
++            return Refuse("talk",k?.Quest??0,"workshop-scene");
++        return AdvanceWalk(op,WalkPlan.Workshop,k,stage,e,true);
++    }
++}
