@@ -1259,3 +1259,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [紅蓮物件入口](sb-base/tail-receipts/STATUS.md)　物件入口與雙返區 200 項檢查，68721 停在第 2 段。
 
 [漆黑五戰](shb-base/dark-receipts/STATUS.md)　358 項檢查，4 件條件式領獎。69167 同段目標分在 814 和 820，待實測。
+
+[68841 道具交付](shb-base/trade-68841/STATUS.md)　1660 項檢查，24 種順序與逐次重開。第 5 段仍待補證。

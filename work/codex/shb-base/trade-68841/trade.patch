@@ -1,0 +1,52 @@
+diff --git a/src/Reimagined.Runs/FeedCredit.cs b/src/Reimagined.Runs/FeedCredit.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/FeedCredit.cs
+@@ -0,0 +1,47 @@
++#nullable enable
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    // An independent host must confirm the event inventory delta, including the first CL read.
++    public sealed record Feed(RouteKey Key,string Token,int Area,int Npc,int Level,int Scene,
++        int EventItem,int Before,int After,int TotalBefore,string Counter,int Bit,bool? Already,
++        int Result,bool? Committed,bool? Cancelled,bool? Finished);
++    private static readonly (int Npc,int Level,int Scene,string Field,int Bit)[] FeedTargets=[
++        (1028951,7921460,13,"UI8CH",1),(1028952,7921461,16,"UI8AL",2),
++        (1028953,7921463,19,"UI8BH",3),(1028954,7921465,22,"UI8BL",4)];
++    public static int FeedCredit(QuestDef q,QuestProgress p,Feed e,bool enabled=false)
++    {
++        if(!enabled || q.Id!=68841 || e.Key.Quest!=q.Id || e.Key.Attempt<1 || p.Seq!=2 ||
++            q.Step(2) is not {Type:"unresolved"} step || q.NextSeq(2)!=3 || e.Area!=813 ||
++            !step.TargetNpcs.ToHashSet().SetEquals(FeedTargets.Select(x=>x.Npc)) ||
++            !FeedTargets.Contains((e.Npc,e.Level,e.Scene,e.Counter,e.Bit)) ||
++            string.IsNullOrWhiteSpace(e.Token) || e.EventItem!=2002532 || e.Before is <1 or >15 ||
++            e.After!=e.Before-1 || e.Result!=1 || e.Committed!=true || e.Already!=false ||
++            e.Cancelled!=false || e.Finished!=true)return -1;
++        var seen=p.Credited??[];
++        if(seen.Count>=4 || seen.Count!=e.TotalBefore || seen.Contains(e.Npc) ||
++            seen.Any(x=>!FeedTargets.Any(t=>t.Npc==x)) ||
++            p.Counters.GetValueOrDefault("UI8AH")!=seen.Count ||
++            (seen.Count>0 && p.Counters.GetValueOrDefault("UI8CL")!=e.Before) ||
++            p.Counters.Keys.Any(k=>k!="UI8AH" && k!="UI8CL" && !FeedTargets.Any(t=>t.Field==k)) ||
++            FeedTargets.Any(t=>p.Counters.GetValueOrDefault(t.Field)!=(seen.Contains(t.Npc)?1:0)))return -1;
++        if(seen.Count==3)QuestRules.Advance(q,p);
++        else{
++            seen.Add(e.Npc);p.Credited=seen;
++            p.Counters[e.Counter]=1;p.Counters["UI8AH"]=seen.Count;p.Counters["UI8CL"]=e.After;
++        }
++        return p.Seq;
++    }
++    public int ObserveFeed(Operation op,Feed e,Func<RouteKey,Feed?> current,bool enabled=false)
++    {
++        if(!enabled || op.OwnerId!=e.Key.Owner || op.CharacterId!=e.Key.Actor || op.Id!=e.Token)return -1;
++        return store.Mutate(op,new{kind="feed-observed",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(current(e.Key)!=e || log.Completed.Contains(68841) ||
++                !log.Active.TryGetValue(68841,out var p) || QRules().Catalog.Find(68841) is not {} q)return -1;
++            return FeedCredit(q,p,e,true);
++        });
++    }
++}
