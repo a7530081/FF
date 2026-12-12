@@ -1305,3 +1305,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [蒼天末六包](expansion-handoff/summit-coverage/STATUS.md)　合編 247 份，重播 23 站，18,469 項通過，實機 OPEN。
 
 [紅蓮兩次跨區](sb-base/river-crossings/STATUS.md)　兩種跨區判定，220 項檢查通過，實機 OPEN。
+
+[紅蓮戰鬥與交件](sb-base/spire-events/STATUS.md)　兩種掉落順序、十二種戰鬥排列，1,760 項檢查通過，實機 OPEN。

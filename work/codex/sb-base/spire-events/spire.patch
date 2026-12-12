@@ -1,0 +1,85 @@
+diff --git a/src/Reimagined.Runs/EventSpire.cs b/src/Reimagined.Runs/EventSpire.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventSpire.cs
+@@ -0,0 +1,80 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool spireEnabled;
++    public void AttachSpire(bool enabled=false)=>spireEnabled=enabled;
++    private bool SpireManaged(int id)=>spireEnabled && id is 68490 or 67994;
++    public sealed record SpireRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Condition,int Item);
++    private static readonly SpireRow[] SpireRows=[
++        new(68490,1,0,9,7447,7018281,5700,2002391),
++        new(68490,1,1,9,7450,7018282,5703,2002392),
++        new(68490,255,3,1,1020842,6794598,0,0),
++        new(67994,1,4,1,2008681,7020642,0,0),
++        new(67994,2,9,10,5000000,6840940,6840940,0),
++        new(67994,2,10,5,7514,7021915,7021915,0),
++        new(67994,2,11,5,7514,7021917,7021917,0),
++        new(67994,3,24,10,5000000,6875129,6875129,0),
++        new(67994,3,25,5,8047,7022968,7022968,0),
++        new(67994,3,26,5,7555,7005944,7005944,0),
++        new(67994,3,27,5,8047,7022969,7022969,0),
++        new(67994,4,39,1,1020380,6840340,0,0),
++        new(67994,255,46,1,1020382,6840349,0,0),
++    ];
++    public sealed record SpireVisit(RouteKey Key,string Event,SpireRow Row,int Area,int Before,int Scene,
++        bool? Confirmed,bool? Cancelled,int? Range=null,int? After=null,int? Other=null);
++    public QuestOutcome VisitSpire(Operation op,SpireVisit e,Func<RouteKey,SpireVisit?>? current,bool enabled=false)
++    {
++        var k=e.Key;var x=e.Row;
++        QuestOutcome No()=>Refuse("spire",k.Quest,"missing-proof");
++        if(!enabled || !SpireManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
++           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
++           e.Area!=620 || x.Id!=k.Quest || !SpireRows.Contains(x))return No();
++        return store.Mutate(op,new{kind="spire",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(p.Seq) is not {} || current?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if((p.Seq!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
++            bool drops=k.Quest==68490;
++            if(x.Stage==255){
++                if(e.Range!=null)return No();
++                if(drops && e.Scene==3){
++                    if(!seen.SetEquals([-k.Attempt]) || e.Before!=1 || e.Other!=1 || e.After!=0 ||
++                       p.Counters.GetValueOrDefault("UI8BH")!=1 || p.Counters.GetValueOrDefault("UI8BL")!=1)return No();
++                    p.Counters["UI8BH"]=p.Counters["UI8BL"]=0;
++                    seen.Add(0);
++                }else{
++                    if(e.Before!=0 || e.Other!=null || e.After!=null || e.Scene!=(drops?4:49) ||
++                       !(drops?seen.SetEquals([-k.Attempt,0]):seen.SetEquals([-k.Attempt])))return No();
++                    return PaySpire(c,k.Quest,x.Actor,-1,true);
++                }
++            }else{
++                if(e.Scene!=0 || e.Other!=null || (drops?e.After!=1:e.After!=null))return No();
++                var range=SpireRows.SingleOrDefault(r=>r.Id==x.Id && r.Stage==x.Stage && r.Kind==10);
++                if(e.Range!=range?.Level)return No();
++                if(x.Kind==10){
++                    if(e.Before!=0 || !seen.SetEquals([-k.Attempt]))return No();
++                    seen.Add(0);
++                }else{
++                    if(range!=null && !seen.Contains(0))return No();
++                    string field=drops?(x.Slot==0?"UI8BL":"UI8CH"):"UI8AL";
++                    if(p.Counters.GetValueOrDefault(field)!=e.Before || (drops?e.Before!=0:e.Before!=seen.Count(i=>i>0)) ||
++                       !seen.Add(x.Level))return No();
++                    seen.Add(-k.Attempt);
++                    p.Counters[field]=e.Before+1;
++                    if(seen.Count(i=>i>0)==SpireRows.Count(r=>r.Id==x.Id && r.Stage==x.Stage && r.Kind!=10)){
++                        QuestRules.Advance(q,p);
++                        seen=[-k.Attempt];
++                        if(drops)p.Counters["UI8BH"]=p.Counters["UI8BL"]=1;
++                    }
++                }
++            }
++            p.Credited=seen;
++            return new QuestOutcome("spire",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}
