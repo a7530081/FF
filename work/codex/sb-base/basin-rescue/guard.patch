@@ -1,0 +1,19 @@
+diff --git a/src/Reimagined.Runs/RunService.Quests.cs b/src/Reimagined.Runs/RunService.Quests.cs
+--- a/src/Reimagined.Runs/RunService.Quests.cs
++++ b/src/Reimagined.Runs/RunService.Quests.cs
+@@ -83,2 +83,3 @@
+         if (PlainManaged(questId)) return Refuse("talk",questId,"plain-proof-required");
++        if (BasinManaged(questId)) return Refuse("talk",questId,"basin-proof-required");
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("talk", questId, "unknown-quest");
+@@ -96,2 +97,3 @@
+         if (PlainManaged(questId)) return Refuse("interact",questId,"plain-proof-required");
++        if (BasinManaged(questId)) return Refuse("interact",questId,"basin-proof-required");
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("interact", questId, "unknown-quest");
+@@ -111,2 +113,3 @@
+         if (PlainManaged(questId)) return Refuse("event-enemy-kill",questId,"plain-proof-required");
++        if (BasinManaged(questId)) return Refuse("event-enemy-kill",questId,"basin-proof-required");
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("event-enemy-kill", questId, "unknown-quest");
+@@ -188,2 +191,3 @@
+         if (PlainManaged(questId)) return Refuse("complete",questId,"plain-proof-required");
++        if (BasinManaged(questId)) return Refuse("complete",questId,"basin-proof-required");
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("complete", questId, "unknown-quest");

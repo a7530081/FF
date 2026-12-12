@@ -1331,3 +1331,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [紅蓮十四站合驗](sb-base/delta-coverage/STATUS.md)　更正同名衝突，delivery.patch 取代 tide-deliveries/tide.patch。25,261 項檢查含 18,889 次預期拒絕，253 次領獎含 161 次 HQ，26 次檔案操作重試。實機 OPEN。
 
 [草原訪談與交件](sb-base/plain-interviews/STATUS.md)　2,712 項檢查含 1,920 次預期拒絕，48 次領獎含 27 次 HQ，3 次檔案操作重試。實機 OPEN。
+
+[八處收集與救援](sb-base/basin-rescue/STATUS.md)　10,014 項檢查含 7,718 次預期拒絕，73 次領獎含 38 次 HQ，1 次檔案操作重試。實機 OPEN。

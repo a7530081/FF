@@ -1,0 +1,72 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    private bool basinEnabled;
+    public void AttachBasin(bool enabled=false)=>basinEnabled=enabled;
+    private bool BasinManaged(int id)=>basinEnabled && id is 68045 or 68046 or 68047 or 68052;
+    public sealed record BasinRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene);
+    private static readonly BasinRow[] BasinRows=[
+__ROWS__
+    ];
+    public sealed record BasinVisit(RouteKey Key,string Event,BasinRow Row,int Area,int Count,bool? Prior,
+        bool? Confirmed,bool? Cancelled,int? Item=null,int? After=null,bool? Yes=null,bool? Dispatched=null,
+        int? Menu=null,int? Emote=null,int? Range=null,bool? Defeated=null,int? Choice=null);
+    public QuestOutcome VisitBasin(Operation op,BasinVisit e,Func<RouteKey,BasinVisit?>? current,bool enabled=false)
+    {
+        var k=e.Key;var x=e.Row;
+        QuestOutcome No()=>Refuse("basin",k.Quest,"missing-proof");
+        bool claim=x.Stage==255;
+        bool gather=x.Id==68045 && x.Stage==3,trade=x.Id==68045 && x.Stage==4;
+        bool rescue=x.Id==68047 && x.Stage==3;
+        if(!enabled || !BasinManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
+           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
+           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
+           e.Area!=622 || x.Id!=k.Quest || !BasinRows.Contains(x) ||
+           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
+           (x.Id==68045 && !claim && !gather?e.Dispatched!=true:e.Dispatched!=null) ||
+           (x.Id==68045 && x.Stage is 2 or 4?e.Yes!=true:e.Yes!=null) ||
+           (gather || trade ? e.Item!=2002207 || e.After!=(trade?0:e.Count+1):e.Item!=null || e.After!=null) ||
+           (x.Id==68046 && claim?e.Menu is not (1 or 2):e.Menu!=null) ||
+           (x.Kind==2?e.Emote!=(x.Id==68052?122:22):e.Emote!=null) ||
+           (x.Kind==5?e.Defeated!=true:e.Defeated!=null) ||
+           (rescue?e.Range!=6875161:x.Kind==2?e.Range!=x.Level:e.Range!=null))return No();
+        return store.Mutate(op,new{kind="basin",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
+               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
+               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
+            var seen=p.Credited??[];
+            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
+            if(claim){
+                if(e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
+                return PayBasin(c,k.Quest,x.Actor,e.Choice!.Value,true);
+            }
+            if(trade){
+                if(e.Count!=8 || p.Counters.GetValueOrDefault("UI8BH")!=8 || !seen.SetEquals([-k.Attempt]))return No();
+            }else if(e.Count!=seen.Count(i=>i>0) || p.Counters.GetValueOrDefault("UI8AL")!=e.Count)return No();
+            if(gather && e.Count!=p.Counters.GetValueOrDefault("UI8BH"))return No();
+            if(x.Kind==1 && !(gather?step.TargetEobjs:step.TargetNpcs).Contains(x.Actor))return No();
+            if(x.Kind==10){
+                if(!seen.SetEquals([-k.Attempt]))return No();
+                seen.Add(0);
+            }else{
+                if(rescue && (!seen.Contains(0) || (x.Kind==1?e.Count!=3:e.Count>=3)))return No();
+                if(!seen.Add(x.Level))return No();
+                seen.Add(-k.Attempt);
+                int need=gather?8:rescue?4:x.Id==68046 && x.Stage==2?4:1;
+                if(!trade && e.Count+1<need){
+                    p.Credited=seen;
+                    p.Counters["UI8AL"]=e.Count+1;
+                    if(gather)p.Counters["UI8BH"]=e.Count+1;
+                }else{
+                    QuestRules.Advance(q,p);
+                    p.Credited=[-k.Attempt];
+                    if(gather)p.Counters["UI8BH"]=8;
+                }
+            }
+            return new QuestOutcome("basin",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+        });
+    }
+}
