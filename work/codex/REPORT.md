@@ -589,3 +589,5 @@ CFC 656、676 依本機文字定位候選。47 場缺唯一對應，實機勝利
 [交談後的五個收件者](expansion-handoff/contact-receivers/STATUS.md)　4 件可接合成驗證，2 件須跨區，3 件由同一位置接下一站。69985 無第 255 段接受與提示，維持 OPEN。
 
 [三場首次進入前的實體](expansion-handoff/contact-duty-intro/STATUS.md)　8 個原生物件與 9 個任務階段交叉核對。68025 的場景 4 所示 20004 是另一場，排除。
+
+[70907 的雙場入口](dt-base/70907-start/STATUS.md)　兩個原生入口、12 個繫結角色、14 個可選支援互動已核對。開放訊息與勝利分開驗收。

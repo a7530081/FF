@@ -111,3 +111,4 @@
 |副本選擇獎勵品質|已交離線驗證，實機 OPEN|[品質修補與對照](expansion-handoff/duty-reward-quality/STATUS.md)|
 |角色及下一站|已交提案，實機 OPEN|[交談後的五個收件者](expansion-handoff/contact-receivers/STATUS.md)|
 |67152、68025、68719|已交提案，實機 OPEN|[三場首次進入前的實體](expansion-handoff/contact-duty-intro/STATUS.md)|
+|約定之刻|已交提案，實機 OPEN|[70907 的雙場入口](dt-base/70907-start/STATUS.md)|
