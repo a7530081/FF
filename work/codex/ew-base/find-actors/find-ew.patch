@@ -1,0 +1,71 @@
+diff --git a/src/Reimagined.Runs/FindEWJourney.cs b/src/Reimagined.Runs/FindEWJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/FindEWJourney.cs
+@@ -0,0 +1,66 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record FindEWStep(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
++        int[] Made,int[] Movies,bool Has,int Menu,bool Gate);
++    public sealed record FindEWPath(int Id,int Level,int Factor,int[] Prior,int Gil,FindEWStep[] Steps);
++    private static FindEWPath? FindEW(int n)=>n switch {
++        69902=>new(69902,80,400,[69901],975,[new(0,"accept",new(1038741,8912045,956,null),[0,1],[new(1038740,8912044,956,0)],[],[],true,0,false),new(1,"talk",new(1038736,8912027,956,2),[4],[new(1038734,8912025,956,3),new(1038735,8912026,956,4)],[],[],true,0,false),new(2,"unresolved",new(1038744,8912071,956,5),[7],[],[],[2602,2603],false,0,false),new(255,"report",new(1038747,8912334,962,6),[8],[],[],[],true,0,false)]),
++        69958=>new(69958,86,400,[69957],977,[new(0,"accept",new(1039998,8960221,961,null),[0,1],[new(1039999,8960222,961,0)],[],[],true,0,false),new(1,"talk",new(1040000,8960237,961,1),[3],[new(1040001,8960238,961,2),new(1040002,8960239,961,3)],[1038060],[],true,0,false),new(2,"unresolved",new(1040003,8960250,961,4),[6],[],[],[2669],true,0,false),new(255,"report",new(1040009,8960264,961,7),[9,10],[new(1040010,8960265,961,8),new(1040011,8960266,961,9),new(1040010,8960265,961,8),new(1040011,8960266,961,9)],[1038060,1038060,1038060],[],true,2,false)]),
++        _=>null
++    };
++    public sealed record FindEWObservation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
++        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? Counter,bool? Confirmed,bool? Flag,int? Answer,int? Choice,
++        bool? Completed,bool? Reward,long EventId);
++    // Separate host confirmation is mandatory, including stages absent from IsAcceptEvent.
++    public sealed record FindEWReceipt(RouteKey Key,int Stage,SceneActor Actor,long EventId,
++        int Scene,int? Answer,bool? Dispatched,bool? Fresh,bool? Cancelled,int? AfterAL,bool? Synced,bool? Active,int? ArrivalArea,int? PriorScene);
++    private Func<RouteKey,int,FindEWReceipt?>? findEWReceipts;
++    public void AttachFindEWReceipt(Func<RouteKey,int,FindEWReceipt?> source)=>findEWReceipts=source;
++    private Func<RouteKey,int,FindEWObservation?>? findEWHost;
++    public void AttachFindEW(Func<RouteKey,int,FindEWObservation?> source)=>findEWHost=source;
++    public QuestOutcome FindEWVisit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)
++    {
++        if(!enabled || k==null || FindEW(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
++           v==null || path.Steps.SingleOrDefault(s=>s.Stage==stage && s.Actor==v.Target) is not { } s || v.SeqZero!=(path.Steps[0].Has?0:(int?)null) ||
++           !SeenAt(v,k,s.Actor,new(s.Scenes[^1],s.Bound,s.Made,s.Movies)) ||
++           findEWHost?.Invoke(k,stage) is not {Eligible:true,Success:true,Cancelled:false,Arrived:true,
++             Scenes:not null,Films:not null} r ||
++           r.Key!=k || r.Stage!=stage || r.Actor!=s.Actor || !r.Scenes.SequenceEqual(s.Scenes) ||
++           !r.Films.SequenceEqual(s.Movies) ||
++           (stage!=255 && s.Has ? r.Flag!=false || r.Counter!=0 : r is not {Counter:null,Flag:null}) ||
++           r.Confirmed!=(s.Gate?true:(bool?)null) ||
++           r.Answer!=answer || (s.Menu==0?answer!=null:answer==null || answer<1 || answer>s.Menu) ||
++           r.Choice!=choice || (stage==255 ? r is not {Reward:true,Completed:true} || choice!=-1
++             : r is not {Reward:null,Completed:null,Choice:null}) ||
++           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all"} q ||
++           q.Rewards.ExpFactor!=path.Factor || q.Level!=path.Level || !q.Previous.SequenceEqual(path.Prior) ||
++           q.Rewards.Gil!=path.Gil || q.Rewards.Items.Count!=0 || q.Rewards.OptionalItems.Count!=0)
++            return Refuse("talk",k?.Quest??0,"unconfirmed-find-ew");
++        if(r.EventId<=0 || findEWReceipts?.Invoke(k,stage) is not {Dispatched:true,Fresh:true,Cancelled:false} proof ||
++           proof.Key!=k || proof.Stage!=stage || proof.Actor!=s.Actor || proof.EventId!=r.EventId ||
++           proof.Active!=true || proof.ArrivalArea!=s.Actor.Area ||
++           proof.PriorScene!=(s.Scenes.Length==2?s.Scenes[0]:(int?)null) || proof.Scene!=s.Scenes[^1] || proof.Answer!=answer ||
++           (stage is 0 or 255 ? proof is not {AfterAL:null,Synced:null} : proof is not {AfterAL:1,Synced:true}))
++            return Refuse("talk",k.Quest,"missing-find-receipt");
++        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
++        if(stage==255)return QuestComplete(op,k.Quest,s.Actor.Npc,choice!.Value);
++        return store.Mutate(op,new {kind="find-ew-talk",op.CharacterId,k,stage,v,r.Counter,proof},state=>{
++            if(!SameRoute(op,k,stage) || findEWReceipts?.Invoke(k,stage)!=proof)return Refuse("talk",k.Quest,"expired-event");
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
++               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
++               p.Counters.Count!=0 || p.Credited!=null ||
++               q.Step(stage) is not {QuestBattleId:0,Kills.Count:0,TargetEobjs.Count:0} st ||
++               st.Type!=s.Kind || st.Type is not ("talk" or "unresolved") || !st.TargetNpcs.SequenceEqual([s.Actor.Npc]) ||
++               q.NextSeq(stage)!=path.Steps.First(x=>x.Stage>stage).Stage)
++                return Refuse("talk",k.Quest,"wrong-sequence");
++            var local=s.Kind=="talk"?q:q with {Steps=q.Steps.Select(x=>x.Seq==stage?
++                x with {Type="talk",Qty=1,TodoCounter="UI8AL"}:x).ToArray()};
++            var (ok,reason,entry)=QRules().Talk(log,local,s.Actor.Npc);
++            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
++                :Refuse("talk",k.Quest,reason??"refused");
++        });
++    }
++}
