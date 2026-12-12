@@ -1,0 +1,268 @@
+diff --git a/tools/shb-jobs-systems/rules.py b/tools/shb-jobs-systems/rules.py
+new file mode 100644
+--- /dev/null
++++ b/tools/shb-jobs-systems/rules.py
+@@ -0,0 +1,9 @@
++def rules_job(rule,completed,held):
++    return (rule['job'],rule['crystal']) if (rule['enabled'] and rule['job'] not in held and rule['unlock'] in completed
++           and (not rule['previous'] or (any if rule['join']=='any' else all)(q in completed for q in rule['previous']))) else None
++
++def system_observation(rule,ev):
++    if not rule['enabled'] or not ev.get('session'):return False
++    if rule['kind']=='dive':
++        return ev.get('quest')==68020 and ev.get('howTo')==238 and ev.get('waterVolumeConfirmed') is True and ev.get('underwater') is True
++    return any(all(ev.get(key)==v for key,v in row.items()) for row in rule['keys'])
+diff --git a/tools/shb-jobs-systems/jobs.json b/tools/shb-jobs-systems/jobs.json
+new file mode 100644
+--- /dev/null
++++ b/tools/shb-jobs-systems/jobs.json
+@@ -0,0 +1,166 @@
++[
++ {
++  "enabled": false,
++  "abbr": "GNB",
++  "job": 37,
++  "name": "絕槍戰士",
++  "startingLevel": 60,
++  "unlock": 68797,
++  "previous": [],
++  "join": "all",
++  "entryLevel": 60,
++  "crystal": 25216,
++  "observedRewardItems": [
++   25216,
++   27357,
++   27266
++  ],
++  "chain": [
++   {
++    "id": 68797,
++    "name": "成為絕槍戰士",
++    "level": 60,
++    "previous": [],
++    "kind": "unlock"
++   },
++   {
++    "id": 68798,
++    "name": "殺人預告？保護當紅演奏家！",
++    "level": 60,
++    "previous": [
++     68797
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 68799,
++    "name": "夫妻矛盾？保護害怕的母子！",
++    "level": 63,
++    "previous": [
++     68798
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 68800,
++    "name": "惡因惡果？保護犯罪組織的頭目！",
++    "level": 65,
++    "previous": [
++     68799
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 68801,
++    "name": "強敵來襲？保護流亡的魔導技師！",
++    "level": 68,
++    "previous": [
++     68800
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 68802,
++    "name": "真正的絕槍戰士",
++    "level": 70,
++    "previous": [
++     68801
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 68761,
++    "name": "另一位絕槍戰士",
++    "level": 80,
++    "previous": [
++     68802,
++     68784,
++     69190
++    ],
++    "kind": "class"
++   }
++  ]
++ },
++ {
++  "enabled": false,
++  "abbr": "DNC",
++  "job": 38,
++  "name": "舞者",
++  "startingLevel": 60,
++  "unlock": 68785,
++  "previous": [],
++  "join": "all",
++  "entryLevel": 60,
++  "crystal": 25217,
++  "observedRewardItems": [
++   25217,
++   27358,
++   27267
++  ],
++  "chain": [
++   {
++    "id": 68785,
++    "name": "舞者降臨",
++    "level": 60,
++    "previous": [],
++    "kind": "unlock"
++   },
++   {
++    "id": 68786,
++    "name": "初次登臺",
++    "level": 60,
++    "previous": [
++     68785
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 68787,
++    "name": "薩納蘭的詭異舞蹈",
++    "level": 63,
++    "previous": [
++     68786
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 68788,
++    "name": "彌漫在黑衣森林的不安",
++    "level": 65,
++    "previous": [
++     68787
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 68789,
++    "name": "老師的信賴",
++    "level": 68,
++    "previous": [
++     68788
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 68790,
++    "name": "最精彩的演出",
++    "level": 70,
++    "previous": [
++     68789
++    ],
++    "kind": "class"
++   },
++   {
++    "id": 68762,
++    "name": "向新天地邁進",
++    "level": 80,
++    "previous": [
++     68790,
++     68814,
++     69190
++    ],
++    "kind": "class"
++   }
++  ]
++ }
++]
+diff --git a/tools/shb-jobs-systems/systems.json b/tools/shb-jobs-systems/systems.json
+new file mode 100644
+--- /dev/null
++++ b/tools/shb-jobs-systems/systems.json
+@@ -0,0 +1,78 @@
++[
++ {
++  "enabled": false,
++  "name": "天佑女王",
++  "kind": "native-keys",
++  "keys": [
++   {
++    "cfc": 735,
++    "territory": 920
++   },
++   {
++    "cfc": 760,
++    "territory": 936
++   },
++   {
++    "cfc": 761,
++    "territory": 937
++   },
++   {
++    "cfc": 778,
++    "territory": 975
++   }
++  ],
++  "sourceRows": 4
++ },
++ {
++  "enabled": false,
++  "name": "DawnContent 同版迷宮",
++  "kind": "native-keys",
++  "keys": [
++   {
++    "cfc": 676,
++    "territory": 837
++   },
++   {
++    "cfc": 649,
++    "territory": 821
++   },
++   {
++    "cfc": 651,
++    "territory": 823
++   },
++   {
++    "cfc": 656,
++    "territory": 836
++   },
++   {
++    "cfc": 659,
++    "territory": 822
++   },
++   {
++    "cfc": 652,
++    "territory": 838
++   },
++   {
++    "cfc": 692,
++    "territory": 884
++   },
++   {
++    "cfc": 714,
++    "territory": 898
++   },
++   {
++    "cfc": 737,
++    "territory": 916
++   },
++   {
++    "cfc": 746,
++    "territory": 933
++   },
++   {
++    "cfc": 777,
++    "territory": 938
++   }
++  ],
++  "sourceRows": 11
++ }
++]
