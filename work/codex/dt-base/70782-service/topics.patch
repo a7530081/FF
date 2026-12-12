@@ -1,0 +1,246 @@
+diff --git a/src/Reimagined.Runs/TopicJourney.cs b/src/Reimagined.Runs/TopicJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/TopicJourney.cs
+@@ -0,0 +1,241 @@
++using S=Reimagined.Runs.StoryDuty;
++using P=Reimagined.Runs.PhysicalDuty;
++using E=Reimagined.Runs.DutyObjective;
++using T=Reimagined.Runs.DutyTurnIn;
++namespace Reimagined.Runs;
++
++public sealed partial class RunService
++{
++    // Read a stable snapshot of independent host receipts. Neither method issues event items.
++    // Grants are in observed order. Debits are in trade slot order, which need not match.
++    public sealed record TopicGrant(RouteKey Key,string Id,SceneActor Actor,int Scene,int TextRow,
++        int Before,int After,int Bit,bool? FlagSet,int Item,int Count,string Field,bool? Credited);
++    public sealed record TopicDebit(int Slot,int Item,int Count,string SourceId);
++    public sealed record TopicTrade(RouteKey Key,string Id,SceneActor Actor,int Scene,string Mode,
++        TopicDebit[] Slots,int Result,bool? Committed,bool? Cancelled,int MovieScene,int Movie,bool? Ended);
++    public sealed record TopicLedger(TopicGrant[] Grants,TopicTrade? Trade);
++    private Func<RouteKey,TopicLedger?>? topicRead;
++    public void AttachTopicLedger(Func<RouteKey,TopicLedger?> source)=>
++        topicRead=source??throw new ArgumentNullException(nameof(source));
++
++    public QuestOutcome TopicOffer(Operation op,RouteKey k,WalkOffer? e,bool enabled=false)
++    {
++        if(!enabled || k==null || k.Quest is not (70782 or 70783) || !SameRoute(op,k,0) ||
++           e is not {OfferScene:0,Eligible:true,Offered:true,Accepted:true,
++             Event:{Visit.SeqZero:0,AL:0,Flag:false,Markers:[],Hidden:[],Action:null,ActionSucceeded:null,Yes:null,Prompt:null}} ||
++           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all",Level:100} q ||
++           !q.Previous.SequenceEqual([k.Quest-1]) || q.NextSeq(0)!=1)
++            return Refuse("accept",k?.Quest??0,"missing-offer");
++        bool start=k.Quest==70782;
++        SceneActor npc=start?new(1052202,11040241,1186,null):new(1052217,11041023,1254,null);
++        Appearance cast=start?new(1,[new(1052198,11040229,1186,0),new(1052199,11040230,1186,1),
++            new(1052200,11040232,1186,2),new(1052201,11040239,1186,3),new(1052203,11040243,1186,4)],[],[])
++            :new(1,[new(1052213,11041018,1254,0),new(1052214,11041020,1254,1),new(1052215,11041021,1254,2),
++            new(1052216,11041022,1254,3),new(1052218,11041024,1254,4)],[],[]);
++        if(!SeenAt(e.Event.Visit,k,npc,cast) || q.IssuerNpc!=npc.Npc || q.IssuerTerritory!=npc.Area)
++            return Refuse("accept",k.Quest,"unconfirmed-offer");
++        return QuestAccept(op,k.Quest,npc.Npc);
++    }
++
++    private static bool TopicRows(RouteKey k,TopicGrant[] rows)
++    {
++        if(rows.Length is <1 or >3)return false;
++        var ids=new HashSet<string>();
++        var actors=new HashSet<int>();
++        for(int i=0;i<rows.Length;i++)
++        {
++            var g=rows[i];
++            if(g is not {Actor:not null,FlagSet:true,Count:1,Credited:true} || g.Key!=k ||
++               g.Before!=i || g.After!=i+1 || string.IsNullOrWhiteSpace(g.Id) || g.Id.Length>128 ||
++               g.Id.Contains('\0') || !ids.Add(g.Id) || !actors.Add(g.Actor.Npc))return false;
++            if((g.Actor,g.Scene,g.TextRow,g.Bit,g.Item,g.Field) switch
++            {
++                ({Npc:1052204,Level:11040491,Area:1191,Slot:5},7,59,1,2003712,"BH")=>false,
++                ({Npc:1052205,Level:11040563,Area:1191,Slot:6},9,64,2,2003713,"BL")=>false,
++                ({Npc:1052206,Level:11040623,Area:1191,Slot:7},10,70,3,2003714,"CH")=>false,
++                _=>true
++            })return false;
++        }
++        return true;
++    }
++
++    private static bool TopicDebits(RouteKey k,TopicGrant[] rows,TopicTrade? t)
++    {
++        if(rows.Length!=3 || !TopicRows(k,rows) ||
++           t is not {Actor:{Npc:1048161,Level:10414091,Area:1207,Slot:8},Scene:12,
++                     Mode:"event",Slots:{Length:3},Result:1,Committed:true,Cancelled:false,
++                     MovieScene:14,Movie:3523,Ended:true} || t.Key!=k || string.IsNullOrWhiteSpace(t.Id) ||
++           t.Id.Length>128 || t.Id.Contains('\0') || rows.Any(g=>g.Id==t.Id))return false;
++        for(int j=0;j<3;j++)
++        {
++            int item=2003712+j;
++            if(t.Slots[j]!=new TopicDebit(j+1,item,1,rows.Single(g=>g.Item==item).Id))return false;
++        }
++        return true;
++    }
++
++    private static object TopicRequest(Operation op,TopicGrant g)=>new {kind="topic-grant-70782",op.CharacterId,g};
++    private static object ExchangeRequest70782(Operation op,TopicTrade t)=>new {kind="topic-trade-70782",op.CharacterId,t};
++
++    private bool TopicHistory(SaveState state,Operation op,TopicGrant[] rows,int count)
++    {
++        for(int j=0;j<count;j++)
++        {
++            var g=rows[j];
++            var saved=AfterContactRecord<QuestOutcome>(state,op,g.Id,TopicRequest(op,g));
++            if(saved is not {Accepted:true,QuestId:70782,Cleared:false,Reward:null,Entry:{Quest:70782} prior} ||
++               prior.Seq!=(j==2?2:1) || prior.Counters.GetValueOrDefault("UI8AL")!=(j==2?0:j+1))return false;
++        }
++        return true;
++    }
++
++    // Untrusted histories must not evict good receipts from the eight-operation window.
++    // Recheck after acquiring the mutation lock as well. Missing archived history is a refusal.
++    public QuestOutcome TopicFound(Operation op,RouteKey k,WalkVisit? e,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=70782 || !SameRoute(op,k,1) ||
++           e is not {Visit.SeqZero:0,Markers:[],Hidden:[],Flag:false,Action:null,ActionSucceeded:null,Yes:null,Prompt:null} ||
++           topicRead?.Invoke(k) is not {Grants:{ } rows,Trade:null} || !TopicRows(k,rows))
++            return Refuse("talk",70782,"missing-item-history");
++        var g=rows[^1];
++        if(g.Id!=op.Id || e.AL!=g.Before || !SeenAt(e.Visit,k,g.Actor,new(g.Scene,[],[],[])) ||
++           !store.Read(state=>TopicHistory(state,op,rows,g.Before)))
++            return Refuse("talk",70782,"missing-observation");
++        return store.Mutate(op,TopicRequest(op,g),state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(QRules().Catalog.Find(70782) is not { } q || c.ClientQuests is not { } log ||
++               log.Completed.Contains(q.Id) || !log.Active.TryGetValue(q.Id,out var p) || p.Seq!=1 ||
++               q.Step(1) is not {Type:"unresolved",Kills.Count:0} st || q.NextSeq(1)!=2 ||
++               !st.TargetNpcs.Order().SequenceEqual([1052204,1052205,1052206]) ||
++               q.Step(2) is not {Type:"unresolved",Kills.Count:0} ||
++               p.Counters.Count!=(g.Before==0?0:1) || p.Counters.GetValueOrDefault("UI8AL")!=g.Before ||
++               (g.Before==0 ? p.Credited!=null : p.Credited==null ||
++                    !p.Credited.SetEquals(rows.Take(g.Before).Select(r=>(long)r.Actor.Npc))) ||
++               !TopicHistory(state,op,rows,g.Before))
++                return Refuse("talk",70782,"unconfirmed-prior");
++            // Mirror AL only for partial progress. Never infer BH/BL/CH or set real inventory flags.
++            if(g.After<3)
++            {
++                (p.Credited??=[]).Add(g.Actor.Npc);
++                p.Counters["UI8AL"]=g.After;
++            }
++            else { p.Credited=null; p.Counters.Clear(); p.Seq=2; }
++            return new QuestOutcome("talk",70782,true,null,QuestRules.View(70782,p),false,false,null,[],p.Slot);
++        });
++    }
++
++    public QuestOutcome TopicExchange(Operation op,RouteKey k,WalkVisit? e,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=70782 || !SameRoute(op,k,2) ||
++           e is not {Visit.SeqZero:0,Markers:[],Hidden:[],AL:0,Flag:false,Action:null,ActionSucceeded:null,Yes:null,Prompt:null} ||
++           topicRead?.Invoke(k) is not {Grants:{ } rows,Trade:{ } t} || !TopicDebits(k,rows,t) ||
++           t.Id!=op.Id || !SeenAt(e.Visit,k,t.Actor,new(12,[],[],[])) ||
++           !store.Read(state=>TopicHistory(state,op,rows,3)))
++            return Refuse("talk",70782,"missing-debit");
++        return store.Mutate(op,ExchangeRequest70782(op,t),state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(QRules().Catalog.Find(70782) is not { } q || c.ClientQuests is not { } log ||
++               log.Completed.Contains(q.Id) || !log.Active.TryGetValue(q.Id,out var p) || p.Seq!=2 ||
++               p.Credited!=null || p.Counters.Count!=0 || q.NextSeq(2)!=3 ||
++               q.Step(2) is not {Type:"unresolved",Kills.Count:0} st || !st.TargetNpcs.SequenceEqual([1048161]) ||
++               q.Step(3) is not {Type:"talk",Qty:<=1,Kills.Count:0} || !TopicHistory(state,op,rows,3))
++                return Refuse("talk",70782,"unconfirmed-trade");
++            p.Seq=3;
++            return new QuestOutcome("talk",70782,true,null,QuestRules.View(70782,p),false,false,null,[],p.Slot);
++        });
++    }
++
++    public QuestOutcome TopicTalk(Operation op,RouteKey k,WalkVisit? e,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=70782 || !SameRoute(op,k,3) ||
++           e is not {Visit.SeqZero:0,Markers:[],Hidden:[1052240],AL:0,Flag:false,
++                     Action:null,ActionSucceeded:null,Yes:null} ||
++           e.Prompt!=new P.Open(23,"InstanceDungeonOpenDisplay",100,1358) ||
++           !SeenAt(e.Visit,k,new(1052207,11040793,1191,17),new(23,[new(1052208,11040805,1191,18),
++               new(1052209,11040818,1191,19),new(1052210,11040822,1191,20),new(1052211,11040828,1191,21),
++               new(1052212,11040830,1191,22)],[1047302],[])) ||
++           topicRead?.Invoke(k) is not {Grants:{ } rows,Trade:{ } t} || !TopicDebits(k,rows,t) ||
++           !store.Read(state=>TopicHistory(state,op,rows,3) &&
++               AfterContactRecord<QuestOutcome>(state,op,t.Id,ExchangeRequest70782(op,t))
++                    is {Accepted:true,Entry:{Quest:70782,Seq:3}}))
++            return Refuse("talk",70782,"missing-contact");
++        return store.Mutate(op,new {kind="topic-contact-70782",op.CharacterId,k,t,e},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var rules=QRules();
++            if(rules.Catalog.Find(70782) is not { } q || c.ClientQuests is not { } log ||
++               log.Completed.Contains(q.Id) || !log.Active.TryGetValue(q.Id,out var p) || p.Seq!=3 ||
++               p.Counters.Count!=0 || p.Credited!=null || q.NextSeq(3)!=4 ||
++               q.Step(3) is not {Type:"talk",Qty:<=1,Kills.Count:0} ||
++               q.Step(4) is not {Type:"unresolved",Qty:<=1,Kills.Count:0} ||
++               !TopicHistory(state,op,rows,3) ||
++               AfterContactRecord<QuestOutcome>(state,op,t.Id,ExchangeRequest70782(op,t))
++                     is not {Accepted:true,Entry:{Quest:70782,Seq:3}})
++                return Refuse("talk",70782,"missing-trade-receipt");
++            var (ok,why,entry)=rules.Talk(log,q,1052207);
++            return ok?new QuestOutcome("talk",70782,true,null,entry,false,false,null,[],entry!.Slot)
++                :Refuse("talk",70782,why??"failed");
++        });
++    }
++
++    public S.Ack TopicWon(Operation op,RouteKey k,P.Entry? e,P.Display? shown,E.Evidence? proof,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=70782 || e?.Registered is not {Stage:4,Cfc:1008,Content:100,Zone:1242} t ||
++           !SameRoute(op,k,4,t) || !P.SameVictory(t.Session,4,e,proof?.Verdict,true) ||
++           P.MatchesDisplay(t.Session,4,shown,true) is not true ||
++           E.Consistent(t.Session,4,proof,true) is not true)
++            return S.Refused("unconfirmed-victory");
++        return StoryDutyVerified(op,t.Session,proof,true);
++    }
++
++    // Match the committed objective trace as well as the checkpoint. A bare victory receipt is insufficient.
++    private bool TopicHistory(Operation op,RouteKey k,DirectBack? b,E.Evidence? proof,int stage,string? returned)
++    {
++        if(k?.Quest!=70782 || b is not {Victory:{ArriveAt:5,Evidence.Registered:{Stage:4,Cfc:1008} t},
++             Arrival:{Stage:5} a,BeforeScene:38,Movies:[3524],MovieEnded:true} ||
++           !SameRoute(op,k,stage,t,b.Victory,returned) || proof?.Verdict!=b.Victory.Evidence ||
++           E.Consistent(t.Session,4,proof,true) is not true ||
++           a!=new S.Arrival(t.Session,5,33,1,5020000,1254,1,false,true,0))return false;
++        var active=t.Session;
++        return store.Read(state=>
++        {
++            var row=AfterContactRecord<S.Ack>(state,op,b.Victory.ReceiptId,
++                new {kind="verified-story-duty",op.CharacterId,active,proof});
++            return row is {Accepted:true,Entry:{Seq:5,Quest:70782}} && row.Checkpoint==b.Victory;
++        });
++    }
++
++    public S.Ack TopicBack(Operation op,RouteKey k,DirectBack? b,E.Evidence? proof,bool enabled=false)
++    {
++        if(!enabled || b==null || !TopicHistory(op,k,b,proof,5,null))return S.Refused("unconfirmed-return");
++        return StoryDutyReturned(op,b.Arrival.Session,b.Victory,b.Arrival,true);
++    }
++
++    public QuestOutcome TopicReport(Operation op,RouteKey k,DirectBack? b,string id,E.Evidence? proof,
++                                   SceneVisit? report,T.Proof? p,bool enabled=false)
++    {
++        if(!enabled || k==null || b==null || string.IsNullOrWhiteSpace(id) || !TopicHistory(op,k,b,proof,255,id) ||
++           p is not {SeqZero:0,Choice:>=0 and <4} || p.Last!=b.Victory.Evidence.Registered || report is not {SeqZero:0} ||
++           !SeenAt(report,k,new(1052213,11041018,1254,35),new(40,[new(1052214,11041020,1254,36),
++               new(1052215,11041021,1254,37),new(1052216,11041022,1254,38),new(1052217,11041023,1254,39),
++               new(1052218,11041024,1254,40)],[],[])) ||
++           !T.Allows(op,b.Arrival.Session,QRules().Catalog.Find(k.Quest)!,p,true))
++            return Refuse("complete",k?.Quest??0,"unconfirmed-reward");
++        var active=b.Arrival.Session;
++        var arrival=b.Arrival;
++        var checkpoint=b.Victory;
++        return store.Mutate(op,new {kind="topic-report-70782",op.CharacterId,active,id,arrival,checkpoint,p},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(!CommittedArrival(state,op,active,id,checkpoint,arrival,255))
++                return Refuse("complete",k.Quest,"unknown-arrival");
++            return PayObservedDuty(c,k.Quest,p.Npc,p.Choice);
++        });
++    }
++}
