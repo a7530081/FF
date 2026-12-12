@@ -1,0 +1,64 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    private bool rangevisitEnabled;
+    public void AttachRangeVisit(bool enabled=false)=>rangevisitEnabled=enabled;
+    private bool RangeVisitManaged(int id)=>rangevisitEnabled && id is 69148 or 69150;
+    public sealed record RangeVisitRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
+    private static readonly RangeVisitRow[] RangeVisitRows=[
+__ROWS__
+    ];
+    public sealed record RangeReceipt(RouteKey Key,string Event,RangeVisitRow Row,int Area,int Count,bool? Prior,
+        bool? Confirmed,bool? Cancelled,int? Position=null,int? Enemy=null,bool? Owner=null,bool? Complete=null,
+        int? Action=null,bool? Dispatch=null,int? Item=null,int? Qty=null,long? Drop=null,int? Choice=null);
+    public QuestOutcome VisitRangeVisit(Operation op,RangeReceipt e,Func<RouteKey,RangeReceipt?>? current,bool enabled=false)
+    {
+        var k=e.Key;var x=e.Row;
+        QuestOutcome No()=>Refuse("rangevisit",k.Quest,"missing-proof");
+        bool claim=x.Stage==255;
+        bool battle=x.Id==69148 && x.Stage is 2 or 3,drop=x.Kind==9;
+        bool hand=x.Id==69150 && claim;
+        if(!enabled || !RangeVisitManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
+           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
+           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
+           e.Area!=x.Territory || x.Id!=k.Quest || !RangeVisitRows.Contains(x) ||
+           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
+           (battle?e.Owner!=true || e.Complete!=true ||
+                (x.Stage==2?e.Position!=8009712 || e.Enemy!=11137:
+                 e.Position is not (8009714 or 8009716) || e.Enemy!=11138):
+                e.Owner!=null || e.Complete!=null || e.Position!=null || e.Enemy!=null) ||
+           (x.Stage==4?e.Dispatch!=true:e.Dispatch!=null) ||
+           (x.Actor==1029645?e.Action!=53:e.Action!=null) ||
+           (drop?e.Drop is null or <=0:e.Drop!=null) ||
+           (drop || hand?e.Item!=2002560 || (hand?e.Qty!=3:e.Qty is not (1 or 2 or 3)):e.Item!=null || e.Qty!=null))return No();
+        return store.Mutate(op,new{kind="rangevisit",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
+               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
+               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
+            var seen=p.Credited??[];
+            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
+            int held=p.Counters.GetValueOrDefault("UI8BH");
+            if(hand && held!=3)return No();
+            if(claim){
+                if(e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
+                return PayRangeVisit(c,k.Quest,x.Actor,e.Choice!.Value,true);
+            }
+            if(x.Kind==1 && !step.TargetNpcs.Contains(x.Actor))return No();
+            if(drop){
+                if(e.Count!=held || held+e.Qty!.Value>3 || !seen.Add(e.Drop!.Value))return No();
+                p.Counters["UI8BH"]=held+e.Qty.Value;
+                if(held+e.Qty.Value<3){
+                    p.Credited=seen;
+                    return new QuestOutcome("rangevisit",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+                }
+            }else if(e.Count!=0)return No();
+            QuestRules.Advance(q,p);
+            p.Credited=[-k.Attempt];
+            if(drop)p.Counters["UI8BH"]=3;
+            return new QuestOutcome("rangevisit",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+        });
+    }
+}
