@@ -1,0 +1,47 @@
+diff --git a/tools/quest-trials/event_npc.py b/tools/quest-trials/event_npc.py
+new file mode 100644
+--- /dev/null
++++ b/tools/quest-trials/event_npc.py
+@@ -0,0 +1,11 @@
++"""Match a visible original-client instance to the quest listener's unique native Level."""
++def evaluate(rule, event):
++    if not rule['enabled'] or event.get('quest') != rule['quest'] or event.get('seq') != rule['seq']:
++        return None
++    if event.get('territory') != rule['territory'] or not event.get('targetInstance'):
++        return None
++    matches = [e for e in event['visibleInstances'] if e['kind'] == 'ENpc' and
++               e['territory'] == rule['territory'] and e['base'] == rule['actor'] and e['level'] == rule['level']]
++    if len(matches) != 1 or matches[0]['instance'] != event['targetInstance']:
++        return None
++    return rule['actor']
+diff --git a/tools/quest-trials/event_npc.json b/tools/quest-trials/event_npc.json
+new file mode 100644
+--- /dev/null
++++ b/tools/quest-trials/event_npc.json
+@@ -0,0 +1,26 @@
++[
++  {
++    "enabled": false,
++    "quest": 65883,
++    "seq": 4,
++    "territory": 140,
++    "actor": 1002027,
++    "level": 2826866
++  },
++  {
++    "enabled": false,
++    "quest": 66391,
++    "seq": 0,
++    "territory": 137,
++    "actor": 1006676,
++    "level": 4258769
++  },
++  {
++    "enabled": false,
++    "quest": 66391,
++    "seq": 255,
++    "territory": 137,
++    "actor": 1006676,
++    "level": 4258769
++  }
++]

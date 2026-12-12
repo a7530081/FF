@@ -34,3 +34,31 @@ B6 只交證據，scene-coverage/index-scenes.py 逐互動分級；check-observa
 B7 不新增正式修補。以 data-coverage/verify.py 比對 63 個資料缺口；三個無定義的階段保留給原生回報驗收。
 
 B8 是逐任務核對，jobs-other/audit.py 驗證 223 個非主線任務的前置、入門、轉職與其他解鎖。
+
+## 任務 24 候選層
+
+17 個副本以 333027d 獨立重播。各層未套入正式服務；先執行 round2-duties/apply.py <獨立副本> <CFC>，對照同目錄的 result.json 與 live-checklist.md。結算只接受有實例與階段依據的事件。
+
+* round2-duties/cfc-6/cfc-6.patch — 未套用，尾王死亡或正式完成事件待驗。
+* round2-duties/cfc-8/cfc-8.patch — 未套用，尾王死亡或正式完成事件待驗。
+* round2-duties/cfc-57/cfc-57.patch — 未套用，尾王死亡或正式完成事件待驗。
+* round2-duties/cfc-11/cfc-11.patch — 未套用，尾王死亡或正式完成事件待驗。
+* round2-duties/cfc-58/cfc-58.patch — 未套用，尾王死亡或正式完成事件待驗。
+* round2-duties/cfc-15/cfc-15.patch — 未套用，尾王死亡或正式完成事件待驗。
+* round2-duties/cfc-16/cfc-16.patch — 未套用，尾王死亡或正式完成事件待驗。
+* round2-duties/cfc-830/cfc-830.patch — 未套用，尾王死亡或正式完成事件待驗。
+* round2-duties/cfc-27/cfc-27.patch — 未套用，尾王死亡或正式完成事件待驗。
+* round2-duties/cfc-32/cfc-32.patch — 未套用，尾王死亡或正式完成事件待驗。
+* round2-duties/cfc-72/cfc-72.patch — 未套用，尾王死亡或正式完成事件待驗。
+* round2-duties/cfc-77/cfc-77.patch — 未套用，尾王死亡或正式完成事件待驗。
+* round2-duties/cfc-79/cfc-79.patch — 未套用，尾王死亡或正式完成事件待驗。
+* round2-duties/cfc-59/cfc-59.patch — 未套用，尾王死亡或正式完成事件待驗。
+* round2-duties/cfc-60/cfc-60.patch — 未套用，尾王死亡或正式完成事件待驗。
+* round2-duties/cfc-61/cfc-61.patch — 未套用，尾王死亡或正式完成事件待驗。
+* round2-duties/cfc-84/cfc-84.patch — 未套用，尾王死亡或正式完成事件待驗。
+
+第 12–14 層的單欄規則未套用。基準 333027d，使用 round2-trials/verify.py 分層驗證。以下欄位控制離線規則，正式入口仍待整合。
+
+* round2-trials/k2.patch
+* round2-trials/emote.patch
+* round2-trials/event_npc.patch

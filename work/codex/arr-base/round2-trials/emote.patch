@@ -1,0 +1,178 @@
+diff --git a/tools/quest-trials/emote.py b/tools/quest-trials/emote.py
+new file mode 100644
+--- /dev/null
++++ b/tools/quest-trials/emote.py
+@@ -0,0 +1,14 @@
++"""Map the observed emote target to one allowed ENpcBase, counting each base once."""
++def evaluate(rule, event, seen):
++    if not rule['enabled'] or event.get('quest') != rule['quest'] or event.get('seq') != rule['seq']:
++        return None
++    if event.get('emote') not in rule['emotes'] or not event.get('targetInstance'):
++        return None
++    matches = [e for e in event['visibleInstances'] if e['instance'] == event['targetInstance']
++               and e['territory'] == event['territory'] and e['kind'] == 'ENpc']
++    if len(matches) != 1:
++        return None
++    actor = matches[0]['base']
++    if actor not in rule['targets'] or actor in seen:
++        return None
++    return actor
+diff --git a/tools/quest-trials/emote.json b/tools/quest-trials/emote.json
+new file mode 100644
+--- /dev/null
++++ b/tools/quest-trials/emote.json
+@@ -0,0 +1,154 @@
++[
++  {
++    "enabled": false,
++    "quest": 65792,
++    "seq": 1,
++    "emotes": [
++      23
++    ],
++    "targets": [
++      1003984,
++      1003990,
++      1003992,
++      1003994
++    ]
++  },
++  {
++    "enabled": false,
++    "quest": 65792,
++    "seq": 2,
++    "emotes": [
++      23
++    ],
++    "targets": [
++      1004222
++    ]
++  },
++  {
++    "enabled": false,
++    "quest": 65996,
++    "seq": 8,
++    "emotes": [
++      11
++    ],
++    "targets": [
++      1005249
++    ]
++  },
++  {
++    "enabled": false,
++    "quest": 65996,
++    "seq": 9,
++    "emotes": [
++      11
++    ],
++    "targets": [
++      1005228
++    ]
++  },
++  {
++    "enabled": false,
++    "quest": 66002,
++    "seq": 1,
++    "emotes": [
++      12
++    ],
++    "targets": [
++      1002640
++    ]
++  },
++  {
++    "enabled": false,
++    "quest": 66057,
++    "seq": 2,
++    "emotes": [
++      59
++    ],
++    "targets": [
++      1006567,
++      1006568,
++      1006569
++    ]
++  },
++  {
++    "enabled": false,
++    "quest": 66057,
++    "seq": 3,
++    "emotes": [
++      59
++    ],
++    "targets": [
++      1007611
++    ]
++  },
++  {
++    "enabled": false,
++    "quest": 66251,
++    "seq": 3,
++    "emotes": [
++      11
++    ],
++    "targets": [
++      1000580
++    ]
++  },
++  {
++    "enabled": false,
++    "quest": 66476,
++    "seq": 3,
++    "emotes": [
++      12
++    ],
++    "targets": [
++      1006468
++    ]
++  },
++  {
++    "enabled": false,
++    "quest": 66540,
++    "seq": 1,
++    "emotes": [
++      59
++    ],
++    "targets": [
++      1006709
++    ]
++  },
++  {
++    "enabled": false,
++    "quest": 66541,
++    "seq": 9,
++    "emotes": [
++      41
++    ],
++    "targets": [
++      1006561
++    ]
++  },
++  {
++    "enabled": false,
++    "quest": 69393,
++    "seq": 1,
++    "emotes": [
++      11
++    ],
++    "targets": [
++      1000563,
++      1000576,
++      1000587
++    ]
++  },
++  {
++    "enabled": false,
++    "quest": 69408,
++    "seq": 2,
++    "emotes": [
++      30
++    ],
++    "targets": [
++      1006648,
++      1006649,
++      1006650
++    ]
++  }
++]

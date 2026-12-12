@@ -1,0 +1,97 @@
+diff --git a/tools/quest-trials/k2.py b/tools/quest-trials/k2.py
+new file mode 100644
+--- /dev/null
++++ b/tools/quest-trials/k2.py
+@@ -0,0 +1,17 @@
++"""Evaluate one native IsAcceptEvent predicate using the observed variables of this quest."""
++def evaluate(rule, event):
++    if not rule['enabled'] or event.get('quest') != rule['quest'] or event.get('seq') != rule['seq']:
++        return None
++    for target in rule['targets']:
++        if target['actor'] != event.get('actor'):
++            continue
++        value = event.get('variables', {}).get(target['counter'])
++        if type(value) is not int or not 0 <= value <= 255:
++            return None
++        if value >= target['minimum']:
++            return target['atOrAboveReturns']
++        flag = event.get('bits', {}).get(str(target['belowRequiresBitFalse']))
++        if type(flag) is not bool:
++            return None
++        return target['belowBitTrueReturns'] if flag else target['belowBitFalseReturns']
++    return None
+diff --git a/tools/quest-trials/k2.json b/tools/quest-trials/k2.json
+new file mode 100644
+--- /dev/null
++++ b/tools/quest-trials/k2.json
+@@ -0,0 +1,70 @@
++[
++  {
++    "enabled": false,
++    "quest": 66002,
++    "seq": 2,
++    "targets": [
++      {
++        "actor": 1002641,
++        "counter": "UI8AL",
++        "minimum": 3,
++        "atOrAboveReturns": false,
++        "belowRequiresBitFalse": 1,
++        "belowBitTrueReturns": false,
++        "belowBitFalseReturns": true
++      },
++      {
++        "actor": 1002642,
++        "counter": "UI8AL",
++        "minimum": 3,
++        "atOrAboveReturns": false,
++        "belowRequiresBitFalse": 2,
++        "belowBitTrueReturns": false,
++        "belowBitFalseReturns": true
++      },
++      {
++        "actor": 1002643,
++        "counter": "UI8AL",
++        "minimum": 3,
++        "atOrAboveReturns": false,
++        "belowRequiresBitFalse": 3,
++        "belowBitTrueReturns": false,
++        "belowBitFalseReturns": true
++      }
++    ]
++  },
++  {
++    "enabled": false,
++    "quest": 66154,
++    "seq": 1,
++    "targets": [
++      {
++        "actor": 1003942,
++        "counter": "UI8BL",
++        "minimum": 1,
++        "atOrAboveReturns": false,
++        "belowRequiresBitFalse": 1,
++        "belowBitTrueReturns": false,
++        "belowBitFalseReturns": true
++      },
++      {
++        "actor": 1003943,
++        "counter": "UI8AL",
++        "minimum": 1,
++        "atOrAboveReturns": false,
++        "belowRequiresBitFalse": 2,
++        "belowBitTrueReturns": false,
++        "belowBitFalseReturns": true
++      },
++      {
++        "actor": 1003944,
++        "counter": "UI8BH",
++        "minimum": 1,
++        "atOrAboveReturns": false,
++        "belowRequiresBitFalse": 3,
++        "belowBitTrueReturns": false,
++        "belowBitFalseReturns": true
++      }
++    ]
++  }
++]
