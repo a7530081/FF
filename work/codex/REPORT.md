@@ -1093,3 +1093,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [曉月尋人](ew-base/find-actors/STATUS.md)　三條路線、906 項檢查、499 次拒絕。三個原生 NPC 實例均另測錯把提示點當目標。
 
 [漆黑抵達及搜尋](shb-base/arrival-talks/STATUS.md)　九次到達及領獎、八次拒答，1325 項檢查、1149 次拒絕。
+
+[三人詢問](expansion-handoff/three-inquiries/STATUS.md)　每件六種順序，30 次結算、90 筆採計、8634 項檢查、5550 次拒絕。

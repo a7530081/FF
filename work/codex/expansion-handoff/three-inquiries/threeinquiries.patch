@@ -1,0 +1,124 @@
+diff --git a/src/Reimagined.Runs/ThreeInquiriesJourney.cs b/src/Reimagined.Runs/ThreeInquiriesJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/ThreeInquiriesJourney.cs
+@@ -0,0 +1,119 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record ThreeInquiriesStep(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
++        int[] Made,int[] Movies,bool Has,int Bit,string? Hint);
++    public sealed record ThreeInquiriesOption(int Id,int Count,bool Hq);
++    public sealed record ThreeInquiriesPath(int Id,int Level,int Factor,int[] Prior,int Gil,ThreeInquiriesOption[] Options,
++        int Group,string Field,ThreeInquiriesStep[] Steps);
++    private static ThreeInquiriesPath? ThreeInquiries(int n)=>n switch {
++        67143=>new(67143,51,400,[67142],438,[],1,"UI8AL",[new(0,"accept",new(1012765,5864330,397,null),[0,1],[],[],[],true,0,null),new(1,"unresolved",new(1011910,5795837,397,3),[5],[],[],[],true,1,"UI8AL"),new(1,"unresolved",new(1013435,5881595,397,4),[7],[],[],[],true,2,"UI8AL"),new(1,"unresolved",new(1013436,5881596,397,5),[9],[],[],[],true,3,"UI8AL"),new(255,"report",new(1012283,5871970,397,9),[14],[],[1011887,1012443,1012443,1011887],[],true,0,null)]),
++        67174=>new(67174,56,400,[67173],465,[new(10827,1,true),new(10911,1,true),new(10953,1,true),new(5825,5,false)],2,"UI8AL",[new(0,"accept",new(1012751,5864598,433,null),[0,1],[new(1012752,5864612,433,3),new(1012753,5864600,433,0),new(1012754,5864601,433,1),new(1012755,5864602,433,2)],[],[],true,0,null),new(1,"talk",new(1013381,5888434,418,4),[6],[new(1013128,5859640,418,5)],[],[],true,0,null),new(2,"unresolved",new(1013340,5871986,418,8),[10],[],[],[],true,1,"UI8AL"),new(2,"unresolved",new(1013341,5871987,418,9),[12],[],[],[],true,2,"UI8AL"),new(2,"unresolved",new(1013342,5871988,418,10),[14],[],[],[],true,3,"UI8AL"),new(255,"report",new(1013332,5871965,418,13),[18],[],[],[],true,0,null)]),
++        67772=>new(67772,60,20,[67771],810,[],2,"UI8AH",[new(0,"accept",new(1016566,6184575,397,null),[0,1,2],[new(1016567,6184576,397,0),new(1016077,6200079,397,4)],[],[1145,1146,1147],true,0,null),new(1,"talk",new(1016579,6184804,397,7),[10],[],[],[],true,0,null),new(2,"unresolved",new(1016569,6184578,397,19),[22],[],[],[],true,1,"UI8BL"),new(2,"unresolved",new(1016570,6184579,397,20),[24],[],[],[],true,2,"UI8AL"),new(2,"unresolved",new(1011235,5787378,397,21),[26],[],[],[],true,3,"UI8BH"),new(255,"report",new(1016580,6184805,397,32),[38],[],[],[],true,0,null)]),
++        68004=>new(68004,61,400,[68003],1066,[new(18052,1,true),new(18058,1,true),new(18064,1,true),new(18076,1,true),new(5633,3,false)],2,"UI8AL",[new(0,"accept",new(1020434,6844566,128,null),[0,1],[new(1020394,6847817,128,0),new(1020435,6844567,128,1),new(1020530,6881458,128,2)],[],[],true,0,null),new(1,"talk",new(1020436,6847898,156,3),[5],[],[],[],false,0,null),new(2,"unresolved",new(1020499,6847856,351,4),[6],[],[],[],true,1,"UI8AL"),new(2,"unresolved",new(1020528,6847861,351,5),[8],[],[],[],true,2,"UI8AL"),new(2,"unresolved",new(1020529,6847858,351,6),[10],[],[],[],true,3,"UI8AL"),new(255,"report",new(1020436,6847898,156,7),[12],[],[],[],true,0,null)]),
++        68048=>new(68048,66,400,[68047],865,[new(18521,1,true),new(18527,1,true),new(18533,1,true),new(18545,1,true),new(5633,3,false)],3,"UI8AL",[new(0,"accept",new(1021625,6865947,622,null),[0,1],[],[],[],true,0,null),new(1,"talk",new(1021611,6865969,622,2),[4],[],[],[1442],true,0,null),new(2,"talk",new(1021613,6865970,622,6),[8],[],[],[],false,0,null),new(3,"unresolved",new(1019321,6841542,622,7),[9],[],[],[],true,1,"UI8AL"),new(3,"unresolved",new(1019320,6841541,622,8),[11],[],[],[],true,2,"UI8AL"),new(3,"unresolved",new(1019322,6841543,622,9),[13],[],[],[],true,3,"UI8AL"),new(255,"report",new(1021615,6866083,622,12),[17],[new(1021626,6866108,622,13)],[],[],true,0,null)]),
++        _=>null
++    };
++    public sealed record ThreeInquiriesObservation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
++        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? EntryAL,bool? Flag1,int? Choice,
++        bool? Completed,bool? Reward,long EventId);
++    // A prompt does not prove progress. The host must attest the actual synchronized increment.
++    public sealed record ThreeInquiriesCredit(RouteKey Key,int Stage,SceneActor Actor,long EventId,int Scene,
++        string Field,int Before,int After,bool? Synced,bool? Active,bool? Fresh,bool? Cancelled,
++        int Bit,string? Hint,int? HintBefore,bool? AlreadyFlagged);
++    private Func<RouteKey,int,ThreeInquiriesObservation?>? inquiriesHost;
++    private Func<RouteKey,int,ThreeInquiriesCredit?>? inquiriesLedger;
++    public void AttachThreeInquiries(Func<RouteKey,int,ThreeInquiriesObservation?> source)=>inquiriesHost=source;
++    public void AttachThreeInquiriesLedger(Func<RouteKey,int,ThreeInquiriesCredit?> source)=>inquiriesLedger=source;
++    public QuestOutcome ThreeInquiriesVisit(Operation op,RouteKey k,int stage,SceneVisit? v,int? choice=null,bool enabled=false)
++    {
++        if(!enabled || k==null || ThreeInquiries(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
++           v==null || path.Steps.SingleOrDefault(s=>s.Stage==stage && s.Actor==v.Target) is not { } s ||
++           v.SeqZero!=0 || !SeenAt(v,k,s.Actor,new(s.Scenes[^1],s.Bound,s.Made,s.Movies)) ||
++           inquiriesHost?.Invoke(k,stage) is not {EventId:>0,Eligible:true,Success:true,Cancelled:false,Arrived:true,
++             Scenes:not null,Films:not null} r ||
++           r.Key!=k || r.Stage!=stage || r.Actor!=s.Actor || !r.Scenes.SequenceEqual(s.Scenes) ||
++           !r.Films.SequenceEqual(s.Movies) ||
++           (s.Has && stage!=255 && stage!=path.Group ? r is not {EntryAL:0,Flag1:false} : r is not {EntryAL:null,Flag1:null}) ||
++           r.Choice!=choice || (stage==255 ? r is not {Reward:true,Completed:true} || choice==null ||
++              (path.Options.Length==0?choice!=-1:choice<0 || choice>=path.Options.Length)
++             : r is not {Reward:null,Completed:null,Choice:null}) ||
++           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all"} q ||
++           q.Rewards.ExpFactor!=path.Factor || q.Rewards.Items.Count!=0 || q.Level!=path.Level ||
++           !q.Previous.SequenceEqual(path.Prior) || q.Rewards.Gil!=path.Gil ||
++           !q.Rewards.OptionalItems.SequenceEqual(path.Options.Select(x=>new QuestRewardItemDef(x.Id,x.Count))) ||
++           path.Options.Any(x=>ItemRules().Items.Find(x.Id)==null))
++            return Refuse("talk",k?.Quest??0,"unconfirmed-inquiry");
++        var receipt=inquiriesLedger?.Invoke(k,stage);
++        if(stage!=path.Group && receipt!=null)return Refuse("talk",k.Quest,"unrelated-credit");
++        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
++        if(stage==255)return ThreeInquiriesPay(op,k,v,path,s.Actor,choice!.Value);
++        if(stage==path.Group && (receipt is not {Before:>=0 and <3,Synced:true,Active:true,Fresh:true,Cancelled:false,
++               AlreadyFlagged:false} || receipt.Key!=k || receipt.Actor!=s.Actor || receipt.EventId!=r.EventId ||
++               receipt.Stage!=stage || receipt.Scene!=s.Scenes[^1] || receipt.After!=receipt.Before+1 ||
++               receipt.Field!=path.Field || receipt.Bit!=s.Bit || receipt.Hint!=s.Hint ||
++               receipt.HintBefore!=(k.Quest==67772?0:receipt.Before)))
++            return Refuse("talk",k.Quest,"unconfirmed-credit");
++        return store.Mutate(op,new {kind="three-inquiries",op.CharacterId,k,stage,v,r.EventId,receipt},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
++               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
++               q.Step(stage) is not {QuestBattleId:0,Kills.Count:0,TargetEobjs.Count:0} st || st.Type!=s.Kind ||
++               q.NextSeq(stage)!=path.Steps.First(x=>x.Stage>stage).Stage ||
++               !st.TargetNpcs.Order().SequenceEqual(path.Steps.Where(x=>x.Stage==stage).Select(x=>x.Actor.Npc).Order()))
++                return Refuse("talk",k.Quest,"wrong-sequence");
++            if(stage==path.Group){
++                if(receipt==null || inquiriesLedger?.Invoke(k,stage)!=receipt || st.Type!="unresolved" ||
++                    st.TargetNpcs.Count!=3 || (st.Qty!=0 && st.Qty!=3) || (st.TodoCounter!=null && st.TodoCounter!=path.Field) ||
++                    receipt.Before!=(p.Credited?.Count??0) || p.Counters.Keys.Any(x=>x!=path.Field) ||
++                    p.Counters.GetValueOrDefault(path.Field)!=receipt.Before ||
++                    p.Credited?.Any(x=>x==s.Actor.Npc || !st.TargetNpcs.Any(y=>y==x))==true)
++                    return Refuse("talk",k.Quest,"stale-inquiry");
++            }
++            var local=stage==path.Group?q with {Steps=q.Steps.Select(x=>x.Seq==stage?
++                x with {Type="talk",Qty=3,TodoCounter=path.Field}:x).ToArray()}:q;
++            var (ok,reason,entry)=QRules().Talk(log,local,s.Actor.Npc);
++            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
++                :Refuse("talk",k.Quest,reason??"refused");
++        });
++    }
++    private QuestOutcome ThreeInquiriesPay(Operation op,RouteKey k,SceneVisit v,ThreeInquiriesPath p,SceneActor receiver,int choice)
++    {
++        if(p.Options.Length==0)return QuestComplete(op,p.Id,receiver.Npc,-1);
++        return store.Mutate(op,new {kind="threeinquiries-payment",op.CharacterId,k,v,choice},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var rules=QRules();
++            if(rules.Catalog.Find(p.Id) is not { } q || c.ClientQuests is not { } log ||
++               log.Completed.Contains(p.Id) || c.RewardedQuestIds.Contains(p.Id) ||
++               !log.Active.TryGetValue(p.Id,out var progress) || progress.Seq!=255 ||
++               rules.CompleteBlock(log,q,receiver.Npc)!=null)
++                return Refuse("complete",p.Id,"no-pending-report");
++            var pick=p.Options[choice];
++            var items=ItemRules();
++            if(items.Items.Find(pick.Id) is not { } item || pick.Hq && !item.CanHq)
++                return Refuse("complete",p.Id,"quality-unknown");
++            var notes=new List<string>();
++            var inv=InventoryOf(c,items,notes).Clone();
++            var credit=items.ChangeGil(inv,p.Gil);
++            if(!credit.Accepted)return Refuse("complete",p.Id,"gil-limit");
++            var add=items.Add(inv,pick.Id,pick.Count,pick.Hq);
++            if(!add.Accepted || !add.Changed.Any(s=>s.ItemId==pick.Id && s.Hq==pick.Hq) ||
++               add.Changed.Any(s=>s.ItemId==pick.Id && s.Hq!=pick.Hq))
++                return Refuse("complete",p.Id,"reward-failed");
++            var lvl=Level(c,c.SelectedJobId);
++            var needed=CareerExperienceToNext(lvl);
++            long exp=rules.Catalog.QuestExp is { } table && Environment.GetEnvironmentVariable("OF_QUEST_EXP_V0")!="1"
++                ?table.Career(q.Rewards.ExpFactor,q.Level,lvl,needed):needed*q.Rewards.ExpFactor/1000;
++            if(exp>0)AddExperienceToTrack(c,catalog.ProgressionTrack(c.SelectedJobId),exp);
++            c.ClientInventory=inv;c.Gil=inv.Gil;
++            c.RewardedQuestIds.Add(p.Id);
++            log.Active.Remove(p.Id);log.Completed.Add(p.Id);
++            var changed=credit.Changed.Concat(add.Changed).GroupBy(s=>(s.Container,s.Slot)).Select(g=>g.Last()).ToList();
++            var reward=new QuestRewardOutcome(exp,p.Gil,[new QuestRewardItemDef(pick.Id,pick.Count)],changed,c.Gil,notes);
++            return new QuestOutcome("complete",p.Id,true,null,null,true,true,reward,[],progress.Slot);
++        });
++    }
++}

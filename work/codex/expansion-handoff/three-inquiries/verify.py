@@ -1,0 +1,143 @@
+"""Candidate scene chains. The host must attest every dispatch and objective credit."""
+from pathlib import Path
+import sys,json,hashlib
+sys.dont_write_bytecode=True
+HERE=Path(__file__).resolve().parent
+HAND=HERE.parent
+WORK=HAND.parent
+sys.path.insert(0,str(HAND/"duty-batch"))
+import verify as b
+from verify import scope,read,driver
+BASE="23b93da"
+routes={67143:[[0,1],[5],[7],[9],[14]],67174:[[0,1],[6],[10],[12],[14],[18]],
+        67772:[[0,1,2],[10],[22],[24],[26],[38]],68004:[[0,1],[5],[6],[8],[10],[12]],
+        68048:[[0,1],[4],[8],[9],[11],[13],[17]]}
+def collect():
+    short=b.module(HAND/"short-main")
+    u=short.u
+    extra={}
+    plans=[]
+    people={1020499,1020528,1020529,1019321,1019320,1019322}
+    lookup={i:[] for i in people}
+    for lv,point in u.native("Level",None,{"Type","Object","Territory"}).items():
+        if point["Object"] in people and point["Type"]==8:lookup[point["Object"]].append((lv,point["Territory"]))
+    for n,t,k,line,ref,ops,tab,seqs,digest in short.sources(list(routes)):
+        prior=k["requirements"]["previous"]
+        assert prior==[n-1] and k["requirements"]["previousJoin"]=="all"
+        assert t["ExpFactor"]==(20 if n==67772 else 400) and not k["enabled"] and not k["rewards"]["systemRewards"]
+        assert not k["rewards"]["items"] and all(not x["targetEobj"] and not x["kills"] for x in k["steps"])
+        opts=[dict(Id=a['itemId'],Count=a['count'],Hq=a['hq']) for a in k["rewards"]["optionalItems"]]
+        assert len(opts)=={67174:4,68004:5,68048:5}.get(n,0)
+        for i,item in enumerate(opts):
+            assert list(item.values())==[t[f"{f}[{i}]"] for f in ("OptionalItemReward","OptionalItemCountReward","OptionalItemIsHQReward")]
+            assert t[f"OptionalItemStainReward[{i}]"]==0
+        def slots(actor,stage):
+            return [i for i in range(64) if t.get(f"QuestListenerParams[{i}].Listener")==actor and t[f"QuestListenerParams[{i}].ActorSpawnSeq"]==stage]
+        ev=ops["IsAcceptEvent"]
+        ann=ops["IsAnnounce"]
+        group,=[s for s in k["steps"]if s["type"]=="unresolved"]
+        seq=group["seq"]
+        todo,=group["todos"]
+        assert todo["qty"]==3 and todo["index"]==seq-1 and len(group["targetEnpc"])==3
+        field="UI8AH" if n==67772 else "UI8AL"
+        raw=(short.m.ARCH/read(HAND/"objective-args/sources.json")[str(n)]["raw"]).read_bytes()
+        assert hashlib.sha256(raw).hexdigest()==digest
+        checked=short.m.registered(raw)["IsTodoChecked"]
+        pc=12+11*(seq-1)
+        r=ops["IsTodoChecked"]
+        assert r[pc-2]==("EQ",0,2,seq-1) and r[pc][3]=="GetQuest"+field
+        assert r[pc+3][:2]==("LE",1) and r[pc+3][2]>=256 and checked.consts[r[pc+3][2]-256]==3
+        assert ops["GetTodoArgs"][13+8*(seq-1)][3]=="GetQuest"+field
+        extra[n]=dict(stage=seq,objective=field,checkedPC=pc,targets=[],missingBranches=[])
+        start=next(i for i,x in enumerate(ev) if x[3]==f"SEQ_{seq}")+3
+        hint=next(i for i,x in enumerate(ann) if x[3]==f"SEQ_{seq}")+3
+        stages=[]
+        contacts=[(s,a) for s in k["steps"] for a in s["targetEnpc"]]
+        for (step,a),scenes in zip(contacts,routes[n],strict=True):
+            stage=step["seq"]
+            actor,level,z=a["enpcBaseId"],a["levelRow"],a["territoryId"]
+            if not level:
+                assert stage==seq and actor in people
+                (level,z),=lookup[actor]
+            bit=0
+            indicator=None
+            if stage==seq:
+                j=group["targetEnpc"].index(a)
+                bit=j+1
+                i=start+6*j
+                h=hint+21*j
+                assert tab[ev[i][3]]==actor==tab[ann[h][3]]
+                assert ev[i+3:i+5]==[("LOADBOOL",7,1,0),("RETURN",7,2,0)]
+                indicator=("UI8BL","UI8AL","UI8BH")[j]if n==67772 else field
+                assert ann[h+3][2]==(1 if n==67772 else 3) and ann[h+4][3]=="GetQuest"+indicator
+                assert ann[h+11][3]=="GetQuestBitFlag8" and ann[h+13][2]==bit
+                extra[n]["targets"].append(dict(actor=actor,level=level,area=z,entryPC=i,hintPC=h,indicator=indicator,flag=bit))
+            l=u.native("Level",{level})[level]
+            assert (l["Object"],l["Territory"],l["Type"])==(actor,z,8)
+            indices=slots(actor,stage)
+            assert len(indices)==(0 if stage==0 else 1)
+            bound=[];made=[];movies=[];calls=[]
+            for scene in scenes:
+                r=ops[f"OnScene{scene:05d}"]
+                for i,v in enumerate(r[:-1]):
+                    if v[0]!="SELF":continue
+                    method=v[3]
+                    if method in ["QuestReward","QuestCompleted","QuestOffer","QuestAccepted","YesNo","YesNoQuestBattle","CancelEventScene","Menu"]:
+                        calls.append([scene,i,method])
+                    if method not in ("BindCharacter","CreateCharacter","PlayCutScene"):continue
+                    symbol=r[i+1][3]
+                    key=tab[symbol]
+                    if method=="BindCharacter":
+                        bnd=u.native("Level",{key})[key]
+                        assert bnd["Type"]==8
+                        matches=slots(bnd["Object"],stage)
+                        assert len(matches)<=1
+                        bound.append(dict(Npc=bnd["Object"],Level=key,Area=bnd["Territory"],Slot=matches[0] if matches else None))
+                    elif method=="CreateCharacter":made.append(key)
+                    else:movies.append(key)
+            if stage==0:assert [x[2] for x in calls if x[2]!="Menu"]==["QuestOffer","QuestAccepted"]
+            if stage==255:assert [x[2] for x in calls][-2:]==["QuestReward","QuestCompleted"]
+            assert not any(x[2] in ("Menu","YesNo","YesNoQuestBattle")for x in calls)
+            sym="SEQ_FINISH" if stage==255 else f"SEQ_{stage}"
+            has=any(v[3]==sym for v in ev)
+            if not has:extra[n]["missingBranches"].append(stage)
+            stages.append(dict(Stage=stage,Kind=step["type"],Actor=dict(Npc=actor,Level=level,Area=z,Slot=indices[0] if indices else None),
+                Scenes=scenes,Bound=bound,Made=made,Movies=movies,Has=has,Bit=bit,Hint=indicator,Calls=calls))
+        assert extra[n]["missingBranches"]=={68004:[1],68048:[2]}.get(n,[])
+        assert len({x["actor"] for x in extra[n]["targets"]})==3
+        plans.append(dict(Id=n,Level=k["level"],Factor=t["ExpFactor"],Prior=prior,Gil=t["GilReward"],Options=opts,
+            Group=seq,Field=field,Steps=stages,Line=line,Sha=digest))
+    return plans,extra
+
+def run():
+    scope.BASE=scope.full.BASE=BASE
+    plans,extra=collect()
+    def emit(v):
+        if isinstance(v,dict):return "new("+",".join(emit(val) for key,val in v.items() if key not in ("Calls","Line","Sha"))+")"
+        if isinstance(v,list):return "["+",".join(map(emit,v))+"]"
+        return json.dumps(v)
+    rows=",\n        ".join(str(p["Id"])+"=>"+emit(p) for p in plans)+","
+    sys.path.insert(0,str(WORK/"hw-base/67153-service"))
+    import walking
+    patch=walking.write_patch(HERE/"threeinquiries.patch","ThreeInquiriesJourney",(HERE/"ThreeInquiriesJourney.cs.in").read_text(encoding="utf8").replace("__ROWS__",rows))
+    stack=[WORK/p for p in read(HAND/"direct-start/verified.json")["patches"]]+[patch]
+    def setup(tree):
+        assert scope.extract(tree)==read(HAND/"duty-service/scope.json")
+        book={q["questId"]:q for q in read(tree/driver.BOOK/"complete.json")["quests"]}
+        for p in plans:
+            q=book[p["Id"]]
+            assert not q["enabled"] and [s["seq"] for s in q["steps"]]==sorted(set(s["Stage"] for s in p["Steps"]))
+        (tree/"threeinquiries.json").write_text(json.dumps(plans),encoding="utf8")
+        fixture=(WORK/"ew-base/70284-service/BeforeChain.cs.in").read_text(encoding="utf8")
+        fixture=fixture.replace("int prior,int level","int[] prior,int level").replace("QRules().Catalog.Find(prior)==null","prior.Any(x=>QRules().Catalog.Find(x)==null)").replace("log.Completed.Add(prior);","foreach(var id in prior)log.Completed.Add(id);").replace("single immediate prerequisite","immediate prerequisites")
+        (tree/"src/Reimagined.Runs/BeforeChain.cs").write_text(fixture,encoding="utf8")
+    result=driver.replay(HERE,BASE,stack,setup,b.module(HAND/"contact-settlement").extra())
+    assert result["checks"]>result["denied"]>0 and [result[k] for k in ("paid","routes")]==[30,5] and result["orders"]==30 and result["credited"]==90,result
+    record=dict(base=BASE,live=False,registered=False,synthetic=True,plans=plans,placements=extra,
+                open=["scene-dispatch","active-placements","counter-sync","hint-visibility","actual-choice","live"],
+                patches=[p.relative_to(WORK).as_posix() for p in stack],result=result)
+    (HERE/"verified.json").write_text(json.dumps(record,indent=1)+"\n",encoding="utf8",newline="\n")
+    print(result)
+if __name__=="__main__":
+    if not __debug__:raise RuntimeError("assertions required")
+    run()
