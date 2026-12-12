@@ -1,0 +1,37 @@
+using P=Reimagined.Runs.PhysicalDuty;
+using S=Reimagined.Runs.StoryDuty;
+using T=Reimagined.Runs.DutyTurnIn;
+namespace Reimagined.Runs;
+
+public sealed partial class RunService
+{
+    public sealed partial class WalkPlan
+    {
+        internal static WalkPlan Burn {get;}=new(68680,68679,68681,
+            new(new(1025597,7350474,744,null),new(1,[new(1025545,7343652,744,0),new(1026259,7592104,744,1),
+                new(1026260,7592105,744,2)],[],[]),[],[],null,false,true,null),
+            [new(new(1026261,7592853,614,4),new(6,[],[],[]),[],[],null,false,true,
+                 new(6,"LogMessageContentOpen",63,637))],
+            20,[1808],
+            new(new(1026268,7592887,759,20),new(21,[],[],[]),[],[],null,false,false,null),
+            new(new(1026268,7592887,759,null),new(1,[new(1026269,7592889,759,0),new(1026270,7592895,759,1),
+                new(1026271,7592906,759,2),new(1026272,7592908,759,3)],[],[]),[],[],null,false,true,null));
+    }
+
+    // Input must describe a host-confirmed encounter. The gatekeeper's yes/no is not a quest offer.
+    public QuestOutcome BurnOffer(Operation op,RouteKey k,WalkOffer? offer,bool enabled=false)=>
+        BeginWalk(op,WalkPlan.Burn,k,offer,enabled);
+
+    public QuestOutcome BurnContact(Operation op,RouteKey k,WalkVisit? visit,bool enabled=false)=>
+        AdvanceWalk(op,WalkPlan.Burn,k,1,visit,enabled);
+
+    public S.Ack BurnWon(Operation op,RouteKey k,P.Entry? entry,P.Display? message,S.Result? result,bool enabled=false)=>
+        WalkWon(op,WalkPlan.Burn,k,entry,message,result,null,enabled);
+
+    public S.Ack BurnBack(Operation op,RouteKey k,DirectBack? back,bool enabled=false)=>
+        WalkBack(op,WalkPlan.Burn,k,back,enabled);
+
+    public QuestOutcome BurnReport(Operation op,RouteKey k,DirectBack? back,string returned,
+                                      WalkVisit? visit,T.Proof? proof,bool enabled=false)=>
+        FinishWalk(op,WalkPlan.Burn,k,back,returned,visit,proof,null,enabled);
+}
