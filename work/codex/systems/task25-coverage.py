@@ -37,6 +37,7 @@ def main():
             guide = directory / 'solo-tutorial/README.md'
         if slug == 'triad':
             patches.append(directory / 'deal-rules/deal.patch')
+            patches.append(directory / 'type-rules/types.patch')
             patches.append(directory / 'rematch-combo/rules.patch')
         if slug == 'housing':
             patches.append(HERE / 'housing/storage-evidence/storage-rule.patch')

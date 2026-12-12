@@ -12,7 +12,7 @@
 |5|修理與魔晶石|[驗收](repair/README.md)，[rules.patch](repair/rules.patch)|
 |4|成就與稱號|[驗收](solo-round1/achievement/README.md)，[achievement.patch](solo-round1/achievement/achievement.patch)|
 |4|房屋與庭具|[驗收](housing/estate-services/README.md)，[estate-services.patch](housing/estate-services/estate-services.patch)、[storage-rule.patch](housing/storage-evidence/storage-rule.patch)|
-|4|金碟・九宮幻卡|[驗收](gold-saucer/cards-tickets/README.md)，[cards-tickets.patch](gold-saucer/cards-tickets/cards-tickets.patch)、[deal.patch](gold-saucer/cards-tickets/deal-rules/deal.patch)、[rules.patch](gold-saucer/cards-tickets/rematch-combo/rules.patch)|
+|4|金碟・九宮幻卡|[驗收](gold-saucer/cards-tickets/README.md)，[cards-tickets.patch](gold-saucer/cards-tickets/cards-tickets.patch)、[deal.patch](gold-saucer/cards-tickets/deal-rules/deal.patch)、[types.patch](gold-saucer/cards-tickets/type-rules/types.patch)、[rules.patch](gold-saucer/cards-tickets/rematch-combo/rules.patch)|
 |4|天氣與時間|[驗收](solo-round1/weather/README.md)，[weather.patch](solo-round1/weather/weather.patch)|
 |4|陸行鳥夥伴與運輸|[驗收](solo-round1/buddy/README.md)，[buddy.patch](solo-round1/buddy/buddy.patch)|
 |4|大國防聯軍與軍票|[驗收](solo-round1/company/README.md)，[company.patch](solo-round1/company/company.patch)|
