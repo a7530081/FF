@@ -1,0 +1,18 @@
+diff --git a/src/Reimagined.Runs/BlueEligibility.cs b/src/Reimagined.Runs/BlueEligibility.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/BlueEligibility.cs
+@@ -0,0 +1,13 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    // Read-only precondition for a trusted limited-job host. Never infers learning from quest completion.
++    public sealed record BlueEvidence(string Owner,string Actor,int SelectedJob,int Level,int Action,
++        int Target,int Zone,int Placement,long Instance,bool Learned,bool Equipped,bool Resolved,bool Cancelled);
++    public static bool EligibleBlueAction(ClientQuestLog log,Operation op,BlueEvidence? e,bool enabled=false)
++        => enabled && e is {SelectedJob:36,Level:>=1,Action:11385,Target:1026934,Zone:135,
++               Placement:7780599,Instance:>0,Learned:true,Equipped:true,Resolved:true,Cancelled:false} &&
++           e.Owner==op.OwnerId && e.Actor==op.CharacterId && log.Completed.Contains(68728) &&
++           !log.Completed.Contains(68729) && log.Active.TryGetValue(68729,out var p) &&
++           p.Seq==1 && p.AcceptJob==36;
++}
