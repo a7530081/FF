@@ -2,7 +2,7 @@
 
 依據 handbook 5ddf4a1。[本輪 R10 來源、14 份修補的重播與實機優先順序](reference/r10-task25-replay/STATUS.md)・[5,239 筆相容重播](expansion-handoff/stable-books/STATUS.md)・[前次 R10 索引](reference/task25.md)。
 
-**下一項**　合併五版 85 件多段交談的重播索引，核對 64 件物件交談的擺位候選。五版副本主線維持 46 件條件式整段、5 件末段、11 件缺證。其餘 675 站有 166 件核到條件式領獎、16 件待補證、493 件已分類待重播。所有提案預設關閉，原版實機另驗。
+**下一項**　續做 64 件物件交談。依 expansion-handoff/multi-coverage/objects.md 先驗蒼天 67130、67141、67156、67163、67175，再驗其餘六件。五版副本主線維持 46 件條件式整段、5 件末段、11 件缺證。其餘 675 站有 166 件核到條件式領獎、16 件待補證、493 件已分類待重播。所有提案預設關閉，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
@@ -271,3 +271,4 @@
 |漆黑十六件多段交談|已交離線重播，實機 OPEN|[漆黑多段交談](shb-base/multi-talk/STATUS.md)|
 |曉月十一件多段交談|已交離線重播，實機 OPEN|[曉月多段交談](ew-base/multi-talk/STATUS.md)|
 |黃金十四件多段交談|已交離線重播，實機 OPEN|[黃金多段交談](dt-base/multi-talk/STATUS.md)|
+|五版多段交談與物件候選|已交靜態核對，實機 OPEN|[多段交談總表](expansion-handoff/multi-coverage/STATUS.md)|
