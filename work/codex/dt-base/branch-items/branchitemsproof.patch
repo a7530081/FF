@@ -1,0 +1,86 @@
+diff --git a/src/Reimagined.Runs/EventBranchItemsProof.cs b/src/Reimagined.Runs/EventBranchItemsProof.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventBranchItemsProof.cs
+@@ -0,0 +1,81 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool branchitemsproofEnabled;
++    public void AttachBranchItemsProof(bool enabled=false)=>branchitemsproofEnabled=enabled;
++    private bool BranchItemsProofManaged(int id)=>branchitemsproofEnabled && id is 70402 or 70403 or 70404;
++    public sealed record BranchItemsProofRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
++    private static readonly BranchItemsProofRow[] BranchItemsProofRows=[
++        new(70402,1,4,1,1046699,10312803,10312803,1,0,1188),
++        new(70402,1,5,1,2013621,10312806,10312806,2,0,1188),
++        new(70402,2,7,1,1046700,10312804,10312804,0,0,1188),
++        new(70402,3,9,1,2013622,10312807,10312807,1,0,1188),
++        new(70402,3,12,1,2013623,10312808,10312808,2,0,1188),
++        new(70402,255,13,1,1046701,10312805,10312805,0,19,1188),
++        new(70403,1,4,1,1046707,10312816,10312816,0,0,1188),
++        new(70403,2,9,1,2013624,10312836,10312836,1,0,1188),
++        new(70403,2,10,1,2013625,10312837,10312837,2,0,1188),
++        new(70403,2,11,1,2013626,10312838,10312838,3,0,1188),
++        new(70403,2,12,1,1046712,10312826,10312826,4,0,1188),
++        new(70403,3,18,1,1046713,10312821,10312821,0,0,1188),
++        new(70403,4,23,1,1046718,10312827,10312827,0,0,1188),
++        new(70403,255,28,1,1046723,10312833,10312833,0,37,1188),
++        new(70404,1,2,1,1046840,10852140,10852140,0,0,1188),
++        new(70404,2,5,1,1046741,10313053,10313053,0,0,1188),
++        new(70404,3,9,1,1046729,10313059,10313059,0,0,1188),
++        new(70404,4,11,1,1046731,10313061,10313061,0,0,1188),
++        new(70404,5,13,1,1046733,10313063,10313063,0,0,1188),
++        new(70404,6,15,1,2013627,10313068,10313071,1,0,1188),
++        new(70404,7,21,1,1046733,10313063,10313063,0,0,1188),
++        new(70404,8,23,1,1046741,10313053,10313053,0,0,1188),
++        new(70404,255,27,1,1046735,10313066,10313066,0,37,1188),
++    ];
++    public sealed record BranchItemsProofReceipt(RouteKey Key,string Event,BranchItemsProofRow Row,int Area,int Count,bool? Prior,
++        bool? Confirmed,bool? Cancelled,bool? StageComplete=null,int? Item=null,bool? Obtained=null,int? AnswerA=null,int? AnswerB=null,string? Film=null,int? Choice=null);
++    public QuestOutcome VisitBranchItemsProof(Operation op,BranchItemsProofReceipt e,Func<RouteKey,BranchItemsProofReceipt?>? current,bool enabled=false)
++    {
++        var k=e.Key;var x=e.Row;
++        QuestOutcome No()=>Refuse("branchitemsproof",k.Quest,"missing-proof");
++        bool claim=x.Stage==255;
++        string? film=claim?x.Id switch {70402=>"3275",70404=>"3276",_=>null}:null;
++        int? item=x.Id==70404 && x.Stage is 6 or 7 or 8?2003491:null;
++        if(e.Item!=item || (x.Id==70404 && x.Stage==6?e.Obtained!=true:e.Obtained!=null))return No();
++        if(claim && x.Id==70403){
++            if(e.AnswerA is not (1 or 2) || e.AnswerB is not (1 or 2 or 3))return No();
++        }else if(e.AnswerA!=null || e.AnswerB!=null)return No();
++        if(!enabled || !BranchItemsProofManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
++           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
++           e.Area!=x.Territory || x.Id!=k.Quest || !BranchItemsProofRows.Contains(x) ||
++           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
++           e.Film!=film || e.StageComplete==null)return No();
++        return store.Mutate(op,new{kind="branchitemsproof",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
++            if(claim){
++                if(e.StageComplete!=true || e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
++                return PayBranchItemsProof(c,k.Quest,x.Actor,e.Choice!.Value,true);
++            }
++            var group=BranchItemsProofRows.Where(v=>v.Id==x.Id && v.Stage==x.Stage).ToArray();
++            if(e.Count!=seen.Count(i=>i>0) || seen.Contains(x.Slot+1))return No();
++            bool done=e.Count+1==group.Length;
++            if(done!=e.StageComplete)return No();
++            if(!done){
++                seen.Add(-k.Attempt);seen.Add(x.Slot+1);p.Credited=seen;
++                if(x.Id==70402)p.Counters[x.Slot is 5 or 9?"UI8BH":"UI8AL"]=1;
++                else p.Counters["UI8AL"]=e.Count+1;
++                return new QuestOutcome("branchitemsproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++            }
++            QuestRules.Advance(q,p);
++            p.Credited=[-k.Attempt];
++
++            return new QuestOutcome("branchitemsproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}
