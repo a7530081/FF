@@ -1,0 +1,3 @@
+# Review doh-CUL
+Verdict: integrate. Patch applies (git apply --check OK); 16 new files only (13 quest JSON, register.json, 2 tools); all enabled/registered false, 0 registered, inert.
+Checked: no network/process code; only absolute paths are the install-folder read-only defaults (same as tools/job_audit convention); quest/NPC names (林格薩斯總廚師長, 梅乾, 山羊肉排, 甘菊茶, 澤梅爾家風味焗菜, 水蜥肉排, 血紅奇異果塔, 楓糖漿, 渡渡鳥烤肉, 鹽烤公主鱒, 香燴時蔬) found in data/story; 7 dish names (e.g. 盜龍燻肉, 魚糕) come from the Item sheet only, not spot-checked. STATUS honest (no client/server run, checker/tests are data checks). Suites not rerun (read-only).

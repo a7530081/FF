@@ -9,12 +9,12 @@ original client or on the host. No client behaviour is claimed.
 | file | what |
 |---|---|
 | `01-arc-brd-spec-overlay.patch` | NEW files only (inert on its own): overlay data, the overlay class, the generator and a new test project |
-| `02-jobdata-hook.patch` | the one-line hook H1 that activates the overlay (src/Reimagined.Runs/JobData.cs line 56) |
+| `02-ACTIVATE-jobdata-hook.patch` | the one-line hook H1 in shared src/Reimagined.Runs/JobData.cs line 56. **Applying it switches the overlay on.** Do not batch-apply it with patch 01 unless activation is intended |
 | `arc_spec_overlay.py` | generator (the same file is `tools/job_audit/arc_spec_overlay.py` in patch 01) |
 | `mkpatch.py` | the script that wrote patch 01 from the staged files (not part of the product) |
-| `checks-output.txt` | output of the final test run (17/17) |
+| `checks-output.txt` | output of the final test run (21/21) |
 
-`git apply --check 01-arc-brd-spec-overlay.patch 02-jobdata-hook.patch` passes from the repo root against the tree of 2026-12-12
+`git apply --check 01-arc-brd-spec-overlay.patch 02-ACTIVATE-jobdata-hook.patch` passes, and so does patch 01 alone, from the repo root against the tree of 2026-12-12
 (JobData.cs and data/jobs/spec-rotations had no uncommitted edits when checked; patch 01 only adds files).
 
 Files added by patch 01:
@@ -24,10 +24,18 @@ Files added by patch 01:
 - `tests/Reimagined.ArcRotation.Checks/`: a new console check project: `dotnet run -- <project-root>`, exit 0 when everything passes.
 
 ## Switches
-- Patch 01 alone changes nothing at runtime. No loader reads `overlays/`.
-- H1 (patch 02) makes JobData.Apply merge the overlay. It then affects only ARC/BRD and only when `CombatRules.SpecRotations` is on (the host default, docs/original-client-play.md:2609-2620). BRD's live planner does not read the spec (see "BRD route"), so H1 changes the ARC live rotation only.
+- Patch 01 alone changes nothing at runtime. Nothing else reads `spec-rotations/overlays/`. Checked: the only readers of `spec-rotations` are JobData.cs, Strategy.cs, SpecRotation.cs, Contracts.cs, FieldWorld.cs, OriginalFront/Program.cs, PacingChecks.cs:400 (reads `<job>.json` oracle fields only) and tools/job_audit/spec_rotations.py. The generator writes `<job>.json` per job, has no override input and deletes nothing.
+- H1 (patch 02) makes JobData.Apply merge the overlay. It then affects only ARC/BRD and only when `CombatRules.SpecRotations` is on (the host default: src/Reimagined.OriginalFront/Program.cs:295 `SpecRotations = OF_SPEC_ROTATION != "0"`). BRD's live planner does not read the spec (see "BRD route"), so H1 changes the ARC live rotation only.
 - H2 (described, not patched; shared code): `Planning.cs` `case "charged-arrow"` switches to the area arrow at `>= 3` enemies and fires before the spec weave on the outline path. The overlay's 死亡箭雨 entry at 2 targets (E4) only decides once that literal becomes 2 or the selector leaves arrows to the spec. Suggested one-line change: `>= 3` -> `>= 2` in that selector, a sheet-derived breakpoint (E4). Needs a decision because it also changes the legacy BRD strategy path.
-- H3 (decision, not patched): BRD has no `autoRotation` block (`data/jobs/curated/brd.kit.json`; BRD is absent from `data/jobs/curated/auto-rotation-models.json`). The BRD spec, base and overlay alike, is dead at runtime. BRD plans through `data/jobs/strategies/brd.json` (legacy selectors). Moving BRD to the spec path needs an `autoRotation` block in brd.kit.json plus a `"BRD": "outline-v1"` row in the shared models file. The checks run BRD through that path with a test-only injection to show what the overlay would do.
+- H3 (decision, not patched; recommendation: keep BRD on the legacy path for now): BRD has no `autoRotation` block (`data/jobs/curated/brd.kit.json`; BRD is absent from `data/jobs/curated/auto-rotation-models.json`). The BRD spec, base and overlay alike, is dead at runtime. BRD plans through `data/jobs/strategies/brd.json` (legacy selectors). Moving BRD to the spec path needs an `autoRotation` block in brd.kit.json plus a `"BRD": "outline-v1"` row in the shared models file. The checks run BRD through that path with a test-only injection to show what the overlay would do. Measured (scratch, 120 s, attack-free dummies), legacy live path vs forced spec+overlay:
+
+  | BRD | boss legacy | boss spec+overlay | pack(4) legacy | pack(4) spec+overlay |
+  |---|---|---|---|---|
+  | Lv30 | 11984 | 11870 | 26059 | 26351 |
+  | Lv40 | 13570 | 13426 | 29962 | 30482 |
+  | Lv50 | 13674 | 13474 | 34624 | 34824 |
+
+  The difference is within ±2%. That gives no damage reason to move BRD now, so no BRD activation patch is shipped. The overlay keeps the BRD spec correct (no song cut, 死亡箭雨 present) for when H3 is decided.
 
 ## What the original grants vs what the server does (Lv1-50)
 
@@ -42,12 +50,12 @@ Sheet = `data/original-client/progression/ARC.json` `actions` (TC 7.3 Action/Cla
 | 毒咬箭 100 L6 | 100 + DoT 15, 45 s | absent-check only, no TTK gate before 30 | E12: `target.ttk>=15` (rotations/arc.json:222, breakeven 100+15n>160) |
 | 失血箭 110 L12 | 130, 2 charges, 15 s | yes (charged-arrow selector + spec) | same |
 | 後躍射擊 112 L15, quest 65604 | no potency in the 7.3 text (射擊目標，同時後跳10米距離) | not in the catalog | unchanged: owned-but-unused utility (OPEN, below) |
-| 連珠箭 106 L18 | 110 per target (12 m cone; engine 12 m circle, adaptation in curated/arc.json) | AoE at 3 | E7: AoE at 2 (220 > 160) |
+| 連珠箭 106 L18 | 110 per target (12 m cone; engine 12 m circle around the archer, adaptation in curated/arc.json) | AoE at 3 near the target | E7: at 2 enemies within 12 m of the archer (`enemies.near.self(12)>=2`; 220 > 160) |
 | 廣域群射 36974 L25 | 140 per target, needs 鷹眼; under 紛亂箭 220 | AoE at 3 | E7: at 2 (280 > 200) |
 | 風蝕箭 113 L30, quest 65612 | 60 + DoT 20, 45 s | **no status condition at 30-37 and 40-51: recast every GCD** | E1: `status.target:arc.windbite\|風屬性持續傷害 remaining<=3` (+ `target.ttk>=18` where missing) |
 | 紛亂箭 107 L38 | 10 s; 直線射擊 ×3 hits, 廣域群射 220 | **missing at 38-39**; its 直線射擊 entry sat below both DoTs | E2: added at 38-39; E10: 紛亂箭 spender first (aoe: 廣域群射 at >=3, else 直線射擊) |
 | 賢者的敘事謠 114 L30, quest 66621 (BRD) | 45 s, recast 120 s | spec: cooldown.ready | E5 with 軍神 |
-| 光陰神的禮讚凱歌 3561 L35, quest 66622 (BRD) | cleanse/ward, 45 s | role path (Planning.cs PlanCleanse / RoleRotation cleanse) | unchanged |
+| 光陰神的禮讚凱歌 3561 L35, quest 66622 (BRD) | cleanse/ward 30 s, recast 45 s | role path (Planning.cs PlanCleanse / RoleRotation cleanse) | unchanged |
 | 軍神的讚美歌 116 L40, quest 66623 (BRD) | 45 s, recast 120 s | **spec casts it right after 敘事謠 and cuts it** | E5: each song waits until the other song's recast is <= 75 s (120-45) |
 | 死亡箭雨 117 L45, quest 66624 (BRD) | 100 per target in 8 m, shares 失血箭 charges | **not in the BRD spec** | E4: before 失血箭 at >=2 targets in 8 m (H2 pending) |
 | 戰鬥之聲 118 L50, quest 66626 (BRD) | 20 s, recast 120 s | on cooldown | same |
@@ -63,16 +71,17 @@ Traits: 強力射擊效果提高 17 (L2, value 0 in the extract; it is the 鷹�
 - E3 solo 直線射擊 on 鷹眼: INFERRED from potencies (200 > 160, no cost; Action 97/98). The derived oracle's solo lists have `basis: null`, so they give no reason to skip it.
 - E4 死亡箭雨: breakpoint 2 INFERRED from potencies (2×100 > 130; Action 117/110 text; shared recast per Action 117 text 與失血箭共用複唱時間).
 - E5 song exclusivity: MEASURED values (Action 114/116 Recast100ms 1200, 45 s in their text). The rule that a new song replaces the current one is the engine's (Casting.cs:426-430). INFERRED to match the original.
-- E7 area breakpoint 2: INFERRED from potencies (連珠箭 110, 廣域群射 140 per target, no falloff written in the 7.3 text). 連珠箭's cone is checked as a 5 m count around the target (existing proxy).
+- E7 area breakpoint 2: INFERRED from potencies (連珠箭 110, 廣域群射 140 per target, no falloff written in the 7.3 text). 連珠箭 counts enemies within the engine's 12 m circle around the archer, so it never fires for one reachable enemy; 廣域群射 counts 5 m around the target. The AoE list itself is chosen at `aoeMinTargets` 2 (5 m around the target).
 - E10 紛亂箭 order: INFERRED from Action 107 text (3 hits of 200 = 600 > every other GCD; 廣域群射 220×n wins at n>=3).
-- E12/E14 TTK gates: taken from data/jobs/rotations/arc.json (sourced S2/S3 in that file). The thresholds are INFERRED, not sheet values.
+- E12/E14 TTK gates: taken from data/jobs/rotations/arc.json (sourced S2/S3 in that file). The thresholds are INFERRED, not sheet values. What they really do (MEASURED in the chain simulation): TimeToKill reads 999 s on a fresh non-boss until it has 3 s of samples, so the opener always passes. On field monsters the gates only withhold a re-application late in a kill. On a boss they never bind. The field-chain runs show identical kill counts with and without the overlay.
 - E13 solo oGCD = party list: INFERRED. Raging Strikes is pure gain, and the derived soloOgcd lists were inconsistent across brackets.
 
 ## What was run (scratch copy outside the repo)
 Scratch: `%TEMP%/claude/s/190163945200/scratchpad/arcw`, with copies of src/Reimagined.{Runs,Combat,Geometry} and data/jobs, the working-tree state of 2026-12-12. Built with work/engine_route/dotnet, private `--artifacts-path`, `-m:1`, the given env. 0 warnings, 0 errors (Runs has TreatWarningsAsErrors).
-- `Reimagined.ArcRotation.Checks` without H1: 17 passed, 0 failed (checks-output.txt). The overlay is applied inside the test.
-- The same with H1 applied to the scratch JobData.cs: 17 passed, 0 failed. The test detects the hook and keeps a base-spec catalog for comparison.
-- Bands: Lv1-15 (5 checks: 1, 6, 6 solo, 7/11 solo, 15 with and without quests), Lv16-30 (4: 18 pair, 25 pack, 30 boss, 30 without 65612), Lv31-50 (5: 38, 40/45/50 ARC, BRD songs, BRD arrows and quest gates, BRD live path unchanged), data (3).
+- `Reimagined.ArcRotation.Checks` without H1: 21 passed, 0 failed (checks-output.txt). The overlay is applied inside the test.
+- The same with H1 applied to the scratch JobData.cs: 21 passed, 0 failed. The test detects the hook and keeps a base-spec catalog for comparison.
+- Bands: data (3); Lv1-15 (6: Lv1, Lv6 boss, Lv6 solo, Lv7/11 solo, Lv15 with and without quests, field chain Lv6/11/15); Lv16-30 (6: Lv18 pair, Lv18 split pair with the second enemy out of reach, Lv30 field chain, Lv25 pack, Lv30 boss, Lv30 without 65612); Lv31-50 (6: Lv38, ARC Lv40/45/50, BRD songs, BRD arrows and quest gates, BRD legacy vs spec info, BRD live path unchanged).
+- Field chain (one monster at a time, respawned on death, 120 s; HP 800/900/1000/1200 at Lv6/11/15/30 as test inputs for about 12-15 s kills): kills 9/8/8/7 with the overlay and 9/8/8/7 without. With the overlay the chain adds 猛者強擊 at Lv6/11 (1 vs 0) and 直線射擊 on 鷹眼 at Lv6/11 (6 vs 0, 5 vs 0). 毒咬箭/風蝕箭 counts match the base (the solo lists at 6-9, 15-17 and 30-31 carry no or only one DoT, as derived).
 - Measured in the simulation (120 s, attack-free 50M-HP boss dummy, solo actor, engineering only):
 
   | ARC level | damage after | damage before | 風蝕箭 casts after / before |
@@ -88,8 +97,8 @@ Scratch: `%TEMP%/claude/s/190163945200/scratchpad/arcw`, with copies of src/Reim
 Not run: the repo's existing suites (Reimagined.Server.Checks PacingChecks E22 spec checks, Combat.Checks, JobSim). Server.Checks needs host data and state outside this lane. With H1, the PacingChecks ARC traces may change and need a rerun by the integrator. Also not run: work/e14/run-suites.sh (forbidden), any server or client, tools/job_audit/check_enemy_names.py (no encounter change).
 
 ## Integrator steps
-1. `git apply 01-arc-brd-spec-overlay.patch`. Optionally add the test project to whatever suite list runs check projects. `dotnet run --project tests/Reimagined.ArcRotation.Checks -- .` should print `17 passed, 0 failed`.
-2. To activate: `git apply 02-jobdata-hook.patch` (line 56 of JobData.cs: `kit.Spec = ArcherSpecOverlay.Apply(jobsDirectory, job.Id, StrategyConditions.ReadSpec(specPath));`). Rerun the Server.Checks pacing/E22 checks.
+1. `git apply 01-arc-brd-spec-overlay.patch`. Optionally add the test project to whatever suite list runs check projects. `dotnet run --project tests/Reimagined.ArcRotation.Checks -- .` should print `21 passed, 0 failed`.
+2. To activate: `git apply 02-ACTIVATE-jobdata-hook.patch` (line 56 of JobData.cs: `kit.Spec = ArcherSpecOverlay.Apply(jobsDirectory, job.Id, StrategyConditions.ReadSpec(specPath));`). Rerun the Server.Checks pacing/E22 checks.
 3. Decide H2 (charged-arrow 3 -> 2) and H3 (BRD onto the spec path).
 4. After any `spec_rotations.py` regeneration, rerun `tools/job_audit/arc_spec_overlay.py`. The loader refuses to start if the bracket boundaries moved.
 

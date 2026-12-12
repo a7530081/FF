@@ -1,0 +1,3767 @@
+diff --git a/data/original-client/quests/e27-gap-order-2/build_gap_order_2.py b/data/original-client/quests/e27-gap-order-2/build_gap_order_2.py
+new file mode 100644
+index 0000000..d4b1b41
+--- /dev/null
++++ b/data/original-client/quests/e27-gap-order-2/build_gap_order_2.py
+@@ -0,0 +1,342 @@
++"""E27 lane gap-order-2: static scene findings for order-dp scene mappings.  Writes only to --out.
++
++Input (read-only): data/original-client/quests/scenes/<id>.json (scene map), data/story/scenes/<id>.json (decoded client Lua),
++work/quest-data/cache/records.json (untracked cache: step target lists; they are copied into each output file so the checker
++does not need the cache), work/codex/arr-base/quest-status.json (the work list).
++
++Rules.  A pin never changes a head scene: it only raises an order-dp interaction to 'order-exact' when the rule agrees with the
++scene the DP already chose.
++  SOLE     the script has exactly one scene and the map has exactly one interaction (and no noScene).         MEASURED-static (counts)
++  NAMEORD  per actor NAME: events (distinct seq, actor id; no two events share a seq; each event one talk/other scene) and the
++           scenes whose non-system speakers all belong to that name are equally many; pair them in seq order.  Applied only when
++           every already-confident event of the group agrees.  Speaker key -> name = the decoded script's own `speakers` join or,
++           for one unresolved key whose candidate list leaves exactly one name, elimination.  INFERRED; `--validate` reproduces the
++           out-of-sample check over all scene maps.
++  NOOP     NOT a pin.  Every scene of the interaction is a return-only handler in the decoded script and every unclaimed scene
++           strictly between the nearest earlier-seq and later-seq (not 255) confident anchors is return-only as well.  The
++           interaction keeps order-dp; the file records `scene immaterial (INFERRED), head OPEN` with the candidate scenes.
++"""
++import argparse, collections, json, os, re, sys
++
++SYSTEM = re.compile(r'(SYSTEM|POP_MESSAGE|ACCESS_MESSAGE|Q\d+$)')
++RANK = {'structure': 4, 'join': 3, 'reference': 2, 'order-exact': 2, 'order-dp': 1, 'none': 0}
++NEED = ('accept', 'talk', 'report', 'deliver-item', 'accept-and-complete', 'interact-eobj', 'investigate', 'guild-join-dialogue')
++COMPLETING_TYPES = ('talk', 'deliver-item', 'report', 'accept-and-complete', 'interact-eobj', 'investigate')
++COMPLETING_ROLES = ('target', 'issuer', 'area-target')
++LANE = 'gap-order-2'
++HERE = os.path.dirname(os.path.abspath(__file__))
++TOOL = 'data/original-client/quests/e27-gap-order-2/build_gap_order_2.py'
++# Lanes whose patches already carry a definition record for the quest (checked against work/e27/lanes on 2026-12-12): skipped, noted only.
++COVERED = {65607: 'job-BRD', 65855: 'class-MRD, job-WAR', 65974: 'class-LNC', 66090: 'class-PGL (blocker record)', 66591: 'job-PLD',
++           66601: 'job-MNK', 66612: 'job-BLM, duty-2', 66621: 'job-BRD', 66655: 'job-WAR', 66661: 'job-BRD', 67207: 'job-SCH'}
++
++
++def jl(p):
++    with open(p, encoding='utf8') as f:
++        return json.load(f)
++
++
++def scene_speakers(script):
++    out = {}
++    for sc in script['scenes']:
++        ks = []
++        for st in sc['steps']:
++            k = st.get('speakerKey')
++            if k and k not in ks and not SYSTEM.match(k):
++                ks.append(k)
++        out[sc['scene']] = ks
++    return out
++
++
++def is_empty_scene(script, n):
++    sc = next(s for s in script['scenes'] if s['scene'] == n)
++    return all(st['kind'] in ('return', 'wait') for st in sc['steps'])
++
++
++def key_names(script):
++    sp = script['speakers']
++    res = {k: v.get('name') for k, v in sp.items()}
++    how = {k: 'sheet' for k, v in res.items() if v}
++    named = {n for n in res.values() if n}
++    un = [k for k, v in res.items() if not v]
++    if un:
++        cand = None
++        for k in un:
++            c = set(sp[k].get('candidates') or [])
++            cand = c if cand is None else cand & c
++        rest = sorted((cand or set()) - named)
++        if len(un) == 1 and len(rest) == 1:
++            res[un[0]] = rest[0]
++            how[un[0]] = 'elimination'
++    return res, how
++
++
++def pk(i):
++    return (i['sequence'], i['actor']['id'], i['headScene'])
++
++
++def role_map(m):
++    roles = {}
++    for i in m['interactions']:
++        for sc in i['scenes']:
++            roles[sc['scene']] = sc['role']
++    for u in m['unusedScenes']:
++        roles[u['scene']] = u['role']
++    return roles
++
++
++def nameord_groups(m, script):
++    """structural groups of the NAMEORD rule: (name, sorted event keys, events, scene list, speaker keys, how); no anchor test here"""
++    roles = role_map(m)
++    ss = scene_speakers(script)
++    kn, how = key_names(script)
++    byname = collections.defaultdict(dict)
++    for i in m['interactions']:
++        a = i['actor']
++        if a.get('listenerKind') == 'npc' and a.get('name'):
++            byname[a['name']][(i['sequence'], a['id'])] = i
++    out = []
++    for N, ev in byname.items():
++        keys = sorted(ev)
++        if len({k[0] for k in keys}) != len(keys):
++            continue
++        if any(not (len(ev[k]['scenes']) == 1 and ev[k]['scenes'][0]['role'] in ('talk', 'other')) for k in keys):
++            continue
++        K = {k for k, n in kn.items() if n == N}
++        S = sorted(sc for sc, ks in ss.items() if ks and set(ks) <= K and roles.get(sc) in ('talk', 'other'))
++        if len(S) != len(keys) or not S:
++            continue
++        out.append((N, keys, ev, S, K, how))
++    return out
++
++
++def solve(m, script):
++    """-> (pins, noops): pins {pk: {rule, detail}} (SOLE, NAMEORD), noops {pk: {rule, detail, candidateScenes}}"""
++    inter = m['interactions']
++    roles = role_map(m)
++    pins, noops = {}, {}
++    if len(script['scenes']) == 1 and len(inter) == 1 and not m.get('noScene') and inter[0]['confidence'] == 'order-dp':
++        pins[pk(inter[0])] = dict(rule='SOLE', detail='script has 1 scene (%d) and the map 1 interaction' % script['scenes'][0]['scene'])
++    for N, keys, ev, S, K, how in nameord_groups(m, script):
++        pred = dict(zip(keys, S))
++        conf = [k for k in keys if ev[k]['confidence'] != 'order-dp']
++        if not all(pred[k] == ev[k]['headScene'] for k in conf):
++            continue
++        for k in keys:
++            if ev[k]['confidence'] == 'order-dp' and pred[k] == ev[k]['headScene']:
++                pins[pk(ev[k])] = dict(rule='NAMEORD', detail='name %s: %d event(s) <-> scenes %s (speaker keys %s via %s), %d confident anchor(s) agree' % (
++                    N, len(keys), S, sorted(K), sorted({how.get(x, '?') for x in K}), len(conf)))
++    claimed = set()
++    for i in inter:
++        if i['confidence'] != 'order-dp' or pk(i) in pins:
++            for sc in i['scenes']:
++                claimed.add(sc['scene'])
++    anchors = [i for i in inter if i['confidence'] != 'order-dp' or pk(i) in pins]
++    allsc = lambda i: [sc['scene'] for sc in i['scenes']]
++    for i in inter:
++        if i['confidence'] != 'order-dp' or pk(i) in pins:
++            continue
++        if not all(sc['role'] == 'empty-handler' and is_empty_scene(script, sc['scene']) for sc in i['scenes']):
++            continue
++        s = i['sequence']
++        lo = max([max(allsc(a)) for a in anchors if a['sequence'] < s] + [-1])
++        hi = min([min(allsc(a)) for a in anchors if s < a['sequence'] < 255] + [10 ** 9])
++        pool = [sc for sc in sorted(roles) if lo < sc < hi and sc not in claimed]
++        if all(roles[sc] == 'empty-handler' and is_empty_scene(script, sc) for sc in pool):
++            noops[pk(i)] = dict(rule='NOOP', candidateScenes=pool, window=[lo, hi if hi < 10 ** 9 else None],
++                                detail='all %d candidate handler(s) %s are return-only in the decoded script' % (len(pool), pool))
++    return pins, noops
++
++
++def completing_targets(st):
++    if not st or st['type'] not in COMPLETING_TYPES:
++        return set()
++    return {x.get('id') for x in st.get('actors', []) if x.get('role') in COMPLETING_ROLES and x.get('kind') in ('ENpcResident', 'EObj')}
++
++
++def weak_steps(steps, inter):
++    """same gate as work/e25c/tools/scene_event_order.py (quest-battle steps excluded: not touched by this lane)"""
++    weak = []
++    for st in steps:
++        if st.get('seq') is None or st['type'] not in NEED:
++            continue
++        ms = [i for i in inter if i['sequence'] == st['seq'] and i.get('completesStep')]
++        tg = completing_targets(st) if st['seq'] != 0 else set()
++        have = {i['actor']['id'] for i in ms}
++        if not ms or (tg - have and st['seq'] != 0):
++            continue            # 'unmapped' is a different blocker, kept as the original map says
++        want = have if st['seq'] == 0 else tg
++        if min(max(RANK.get(i['confidence'], 0) for i in ms if i['actor']['id'] == a) for a in want) < 2:
++            weak.append(st['seq'])
++    return weak
++
++
++def refine(m, script, steps):
++    pins, noops = solve(m, script)
++    out = json.loads(json.dumps(m))
++    n = 0
++    for i in out['interactions']:
++        p = pins.get(pk(i))
++        if not p:
++            continue
++        i['e27GapOrder2Previous'] = dict(confidence=i['confidence'], basis=i['basis'])
++        i['confidence'] = 'order-exact'
++        i['basis'] = list(i['basis']) + ['e27gap2:' + p['rule']]
++        i['e27GapOrder2'] = dict(rule=p['rule'], evidence=p['detail'], label='INFERRED' if p['rule'] != 'SOLE' else 'MEASURED-static (counts)')
++        n += 1
++    weak = weak_steps(steps, out['interactions'])
++    out['readiness'] = dict(m['readiness'])
++    out['readiness']['stepsWithOrderDpOnly'] = weak
++    out['readiness']['mappedForPlay'] = not out['readiness']['stepsWithoutMapping'] and not weak
++    out['readiness']['mappedButUnconfirmed'] = not out['readiness']['stepsWithoutMapping'] and bool(weak)
++    out['e27GapOrder2'] = dict(lane=LANE, tool=TOOL, pinned=n, readinessBefore=m['readiness']['stepsWithOrderDpOnly'], readinessAfter=weak,
++                               steps=[dict(seq=s['seq'], type=s['type'], targets=sorted(completing_targets(s))) for s in steps if s.get('seq') is not None],
++                               note='head scenes unchanged; confidence order-dp -> order-exact only where SOLE/NAMEORD agree with the DP head. NOOP findings are not applied. No client run.')
++    return out, pins, noops, n
++
++
++def gist(script, n):
++    sc = next(s for s in script['scenes'] if s['scene'] == n)
++    for st in sc['steps']:
++        if st.get('text'):
++            return 'first line: ' + st['text'].replace('\n', ' / ')[:40]
++    ks = [st['method'] for st in sc['steps'] if st['kind'] not in ('return', 'wait', 'turn', 'animation', 'position')]
++    return 'no dialogue; calls: ' + (', '.join(ks[:4]) or 'none')
++
++
++def speaker_check(script, n, actor_name, kn, ss):
++    """True / False / None: do the scene's non-system speakers resolve to the actor's name?"""
++    ks = ss.get(n, [])
++    names = {kn.get(k) for k in ks}
++    if not ks or not actor_name or None in names:
++        return None
++    return actor_name in names
++
++
++def measure(m, script, steps, pins, noops, weak):
++    kn, _ = key_names(script)
++    ss = scene_speakers(script)
++    out = []
++    for st in steps:
++        if st['seq'] not in weak:
++            continue
++        tg = completing_targets(st) if st['seq'] != 0 else None
++        rows = []
++        for i in m['interactions']:
++            if i['sequence'] != st['seq'] or i['confidence'] != 'order-dp' or pk(i) in pins or not i.get('completesStep'):
++                continue
++            if tg is not None and i['actor']['id'] not in tg:
++                continue
++            nm = i['actor'].get('name')
++            heads = [sc['scene'] for sc in i['scenes']]
++            sm = [speaker_check(script, h, nm, kn, ss) for h in heads]
++            row = dict(actor=i['actor']['id'], name=nm, kind=i['actor'].get('listenerKind'), dpScenes=heads,
++                       dpGist=[gist(script, h) for h in heads][:3], speakerMatchesActor=sm)
++            if pk(i) in noops:
++                row['immaterial'] = noops[pk(i)]
++                row['watch'] = 'use the object once: no text or cutscene should appear and the ToDo count should tick'
++            elif False in sm:
++                row['watch'] = 'the DP scene is spoken by a different name than the actor (speaker does not match actor): do not take the DP scene as the expectation, record what plays'
++            else:
++                row['watch'] = 'talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)'
++            rows.append(row)
++        if not rows:
++            rows.append(dict(note='no completing order-dp interaction row left for this step in the map; reach the step and record which scene plays for each target',
++                             targets=sorted(completing_targets(st))))
++        out.append(dict(seq=st['seq'], type=st['type'], rows=rows))
++    return out
++
++
++def validate(repo):
++    """NAMEORD out-of-sample check over every scene map: the rule never looks at the anchors; they are compared afterwards."""
++    sc_dir = os.path.join(repo, 'data/original-client/quests/scenes')
++    agree = dis = fix = 0
++    for f in sorted(os.listdir(sc_dir)):
++        if not f[:-5].isdigit():
++            continue
++        m = jl(os.path.join(sc_dir, f))
++        script = jl(os.path.join(repo, 'data/story/scenes', f))
++        for N, keys, ev, S, K, how in nameord_groups(m, script):
++            pred = dict(zip(keys, S))
++            conf = [k for k in keys if ev[k]['confidence'] != 'order-dp']
++            ok = all(pred[k] == ev[k]['headScene'] for k in conf)
++            if conf:
++                if ok:
++                    agree += 1
++                else:
++                    dis += 1
++                    print('disagree', f, N)
++            if ok:
++                fix += sum(1 for k in keys if ev[k]['confidence'] == 'order-dp')
++    print('NAMEORD groups with >=1 confident anchor: %d agree, %d disagree; order-dp events in agreeing groups: %d' % (agree, dis, fix))
++
++
++def main():
++    ap = argparse.ArgumentParser()
++    ap.add_argument('--repo', default=os.path.abspath(os.path.join(HERE, '..', '..', '..', '..')))
++    ap.add_argument('--out', default=None)
++    ap.add_argument('--records', default=None)
++    ap.add_argument('--status', default=None, help='work list (quest-status.json); only the slice is taken')
++    ap.add_argument('--ids', default=None, help='comma separated quest ids (default: slice 2 of 6 of the order-dp group)')
++    ap.add_argument('--validate', action='store_true', help='print the NAMEORD out-of-sample check over all scene maps and exit')
++    a = ap.parse_args()
++    if a.validate:
++        validate(a.repo)
++        return
++    if not a.out:
++        ap.error('--out is required')
++    recs = jl(a.records or os.path.join(a.repo, 'work/quest-data/cache/records.json'))
++    status = {x['id']: x for x in jl(a.status or os.path.join(a.repo, 'work/codex/arr-base/quest-status.json'))}
++    if a.ids:
++        ids = [int(x) for x in a.ids.split(',')]
++    else:
++        g = sorted(x['id'] for x in status.values() if 'order-dp' in str(x.get('reason')) or 'order alone' in str(x.get('reason')))
++        ids = g[1::6]
++    sc_dir = os.path.join(a.repo, 'data/original-client/quests/scenes')
++    base = os.path.join(a.out, 'data/original-client/quests/e27-gap-order-2')
++    os.makedirs(os.path.join(base, 'scenes'), exist_ok=True)
++    reg = []
++    for q in ids:
++        m = jl('%s/%d.json' % (sc_dir, q))
++        script = jl(os.path.join(a.repo, 'data/story/scenes/%d.json' % q))
++        steps = recs[str(q)]['steps']
++        out, pins, noops, n = refine(m, script, steps)
++        weak = out['readiness']['stepsWithOrderDpOnly']
++        covered = COVERED.get(q)
++        e = dict(questId=q, name=m['name'], pinned=n, orderDpStepsBefore=m['readiness']['stepsWithOrderDpOnly'], orderDpStepsAfter=weak,
++                 stepsWithoutMapping=m['readiness']['stepsWithoutMapping'], questBattles=m.get('questBattleIds'),
++                 otherBlockersFromWorkList=status[q]['reason'], coveredBy=covered)
++        findings = [dict(seq=k[0], actor=k[1], headScene=k[2], rule=v['rule'], evidence=v['detail'], label='INFERRED' if v['rule'] != 'SOLE' else 'MEASURED-static (counts)')
++                    for k, v in sorted(pins.items())]
++        immaterial = [dict(seq=k[0], actor=k[1], headScene=k[2], rule='NOOP', candidateScenes=v['candidateScenes'], evidence=v['detail'],
++                           label='scene immaterial (INFERRED), head OPEN') for k, v in sorted(noops.items())]
++        if covered:
++            e['result'] = 'covered-skipped'
++            e['note'] = 'a definition record exists in lane %s: no scene file is shipped; the findings below are notes for that lane / the integrator' % covered
++            e['findings'] = findings
++            e['immaterial'] = immaterial
++        else:
++            if n:
++                e['file'] = 'data/original-client/quests/e27-gap-order-2/scenes/%d.json' % q
++                with open(os.path.join(base, 'scenes', '%d.json' % q), 'w', encoding='utf8', newline='\n') as f:
++                    json.dump(out, f, ensure_ascii=False, indent=1)
++                    f.write('\n')
++            e['findings'] = findings
++            e['immaterial'] = immaterial
++            e['result'] = ('scene-gate-cleared' if n and not weak and not e['stepsWithoutMapping'] else 'partial' if n and weak else
++                           'scene-immaterial-head-open' if immaterial else 'open')
++        e['liveMeasurement'] = measure(m, script, steps, pins, noops, weak)
++        reg.append(e)
++    doc = dict(schema='e27-gap-order-2/1', lane=LANE, slice='order-dp group (reason has order-dp / order alone) sorted by quest id, index %% 6 == 1 (%d quests)' % len(ids), quests=reg,
++               merge=['Replace data/original-client/quests/scenes/<id>.json with the file named in an entry only if you accept the INFERRED rule (NAMEORD) or the counts rule (SOLE).',
++                      'The file keeps every head scene; only confidence order-dp -> order-exact on pinned interactions and readiness change. Nothing is registered in playable.json by this lane.',
++                      'NOOP findings are not applied: the scene is immaterial (all candidates return-only) but the head is OPEN.',
++                      'Other blockers (capabilities, kill names, quest battles) are listed per quest and are NOT cleared by this lane.'])
++    with open(os.path.join(base, 'register.json'), 'w', encoding='utf8', newline='\n') as f:
++        json.dump(doc, f, ensure_ascii=False, indent=1)
++        f.write('\n')
++    print(json.dumps([(e['questId'], e['result'], e['pinned'], e['orderDpStepsAfter']) for e in reg], ensure_ascii=False))
++
++
++if __name__ == '__main__':
++    main()
+diff --git a/data/original-client/quests/e27-gap-order-2/check_gap_order_2.py b/data/original-client/quests/e27-gap-order-2/check_gap_order_2.py
+new file mode 100644
+index 0000000..826372b
+--- /dev/null
++++ b/data/original-client/quests/e27-gap-order-2/check_gap_order_2.py
+@@ -0,0 +1,186 @@
++"""Checker for lane gap-order-2.  Read-only.  Usage (venv python, -I -B -X utf8):
++  check_gap_order_2.py [--repo <repo root>] [--defs <root holding data/original-client/quests/e27-gap-order-2>] [--no-sheets]
++Checks:
++  1. every scenes/<id>.json equals the repo scene map except the e27 fields (heads, actors, scenes, roles unchanged);
++  2. every pin is re-derived from the decoded script by build_gap_order_2.solve and its head equals the DP head;
++  3. readiness recomputed from the embedded step targets equals the stored one;
++  4. register.json: every entry (all 29, also the open ones) has its quest name equal to the installed TC Quest sheet Name, every actor id
++     in findings / immaterial / liveMeasurement has the name of the ENpcResident (Singular) or EObjName sheet, NOOP candidates are
++     return-only in the decoded script, files and pin counts agree with register, results agree with the data
++     (cleared only when no order-dp step is left), every non-cleared quest with open order-dp steps has >= 1 measurement row.
++  5. all actor / EObj names inside the scene files equal the sheets.
++Exit 1 on any error."""
++import argparse, json, os, sys
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++sys.path.insert(0, HERE)
++import build_gap_order_2 as B  # noqa: E402
++
++EXD = 'D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd'
++ALLOWED_I_KEYS = {'e27GapOrder2', 'e27GapOrder2Previous', 'confidence', 'basis'}
++RESULTS = ('scene-gate-cleared', 'partial', 'scene-immaterial-head-open', 'open', 'covered-skipped')
++
++
++def jl(p):
++    with open(p, encoding='utf8') as f:
++        return json.load(f)
++
++
++def sheets(repo, qids, enpc_ids, eobj_ids):
++    sys.path.insert(0, os.path.join(repo, 'tools/story'))
++    import _msq_schema as S
++    from pathlib import Path
++    exd = Path(EXD)
++    qs = Path(repo) / 'state/test-work/story-schemas/04c6c0831280e8ece7442cbd10b13e6715f9cd24.Quest.yml'
++    quest = {k: v['Name'] for k, v in S.read(exd, 'Quest', qs, rows=set(qids), want={'Name'}).items()}
++    e = S.read(exd, 'ENpcResident', Path(repo) / 'tools/engine_route/town_schemas/ENpcResident.yml', rows=set(enpc_ids), want={'Singular'}) if enpc_ids else {}
++    eo = S.read(exd, 'EObjName', None, want={'Column0'})
++    return quest, {k: v['Singular'] for k, v in e.items()}, {k: eo[k]['Column0'] for k in eobj_ids if k in eo}
++
++
++def actor_ids(reg):
++    """(id, name or None, where) for every actor mentioned in the register"""
++    out = []
++    for e in reg['quests']:
++        for f in e.get('findings', []) + e.get('immaterial', []):
++            out.append((f['actor'], None, 'q%d finding' % e['questId']))
++        for m in e.get('liveMeasurement', []):
++            for r in m['rows']:
++                if 'actor' in r:
++                    out.append((r['actor'], r.get('name'), 'q%d measurement' % e['questId']))
++    return out
++
++
++def check_file(repo, path, errs, names, use_sheets):
++    d = jl(path)
++    q = d['questId']
++    tag = 'scenes %d' % q
++    base = jl(os.path.join(repo, 'data/original-client/quests/scenes/%d.json' % q))
++    script = jl(os.path.join(repo, 'data/story/scenes/%d.json' % q))
++    if len(d['interactions']) != len(base['interactions']):
++        errs.append('%s: interaction count changed' % tag)
++        return d
++    for a, b in zip(d['interactions'], base['interactions']):
++        if {k: v for k, v in a.items() if k not in ALLOWED_I_KEYS} != {k: v for k, v in b.items() if k not in ALLOWED_I_KEYS}:
++            errs.append('%s: interaction seq %s actor %s changed beyond e27 fields' % (tag, a['sequence'], a['actor'].get('id')))
++        if 'e27GapOrder2' in a:
++            if a['e27GapOrder2Previous']['confidence'] != b['confidence'] or b['confidence'] != 'order-dp':
++                errs.append('%s: pin on an interaction that was not order-dp' % tag)
++            if a['confidence'] != 'order-exact' or ('e27gap2:' + a['e27GapOrder2']['rule']) not in a['basis'] or a['e27GapOrder2']['rule'] == 'NOOP':
++                errs.append('%s: pin label wrong' % tag)
++        elif a != b:
++            errs.append('%s: unpinned interaction differs' % tag)
++    for k in set(d) | set(base):
++        if k not in ('interactions', 'readiness', 'e27GapOrder2') and d.get(k) != base.get(k):
++            errs.append('%s: top-level field %s differs from repo map' % (tag, k))
++    pins, _ = B.solve(base, script)
++    mine = {B.pk(i): i['e27GapOrder2']['rule'] for i in d['interactions'] if 'e27GapOrder2' in i}
++    if mine != {k: v['rule'] for k, v in pins.items()}:
++        errs.append('%s: pinned set differs from re-derivation' % tag)
++    for i in d['interactions']:
++        e = i.get('e27GapOrder2')
++        if e and e['rule'] == 'SOLE' and len(script['scenes']) != 1:
++            errs.append('%s: SOLE but script has %d scenes' % (tag, len(script['scenes'])))
++        if e and e['rule'] == 'NAMEORD':
++            kn, _h = B.key_names(script)
++            sp = B.scene_speakers(script)
++            for sc in i['scenes']:
++                ks = sp.get(sc['scene'], [])
++                if not ks or any(kn.get(k) != i['actor'].get('name') for k in ks):
++                    errs.append('%s: NAMEORD scene %d speakers %s do not all resolve to %s' % (tag, sc['scene'], ks, i['actor'].get('name')))
++    steps = [dict(seq=s['seq'], type=s['type'], actors=[dict(id=t, role='target', kind='ENpcResident' if t < 2000000 else 'EObj') for t in s['targets']])
++             for s in d['e27GapOrder2']['steps']]
++    weak = B.weak_steps(steps, d['interactions'])
++    if weak != d['readiness']['stepsWithOrderDpOnly'] or weak != d['e27GapOrder2']['readinessAfter']:
++        errs.append('%s: readiness recompute %s vs stored %s' % (tag, weak, d['readiness']['stepsWithOrderDpOnly']))
++    if d['readiness']['mappedForPlay'] and (weak or d['readiness']['stepsWithoutMapping']):
++        errs.append('%s: mappedForPlay with open steps' % tag)
++    for i in d['interactions']:
++        a = i['actor']
++        if a.get('name') and a['id'] in names and names[a['id']] != a['name']:
++            errs.append('%s: name of %s is %r, sheet says %r' % (tag, a['id'], a['name'], names[a['id']]))
++        elif a.get('name') and use_sheets and a['listenerKind'] in ('npc', 'eobj') and a['id'] not in names:
++            errs.append('%s: no sheet row for %s %s' % (tag, a['listenerKind'], a['id']))
++    return d
++
++
++def main():
++    ap = argparse.ArgumentParser()
++    ap.add_argument('--repo', default=os.path.abspath(os.path.join(HERE, '..', '..', '..', '..')))
++    ap.add_argument('--defs', default=None)
++    ap.add_argument('--no-sheets', action='store_true')
++    a = ap.parse_args()
++    lane = os.path.join(a.defs, 'data/original-client/quests/e27-gap-order-2') if a.defs else HERE
++    reg = jl(os.path.join(lane, 'register.json'))
++    errs = []
++    files = []
++    sd = os.path.join(lane, 'scenes')
++    if os.path.isdir(sd):
++        files = [os.path.join(sd, f) for f in sorted(os.listdir(sd)) if f.endswith('.json')]
++    docs = [jl(f) for f in files]
++    use = not a.no_sheets
++    quest, enpc, eobj = {}, {}, {}
++    ids = actor_ids(reg)
++    if use:
++        e_ids = {x[0] for x in ids if 1000000 <= x[0] < 2000000} | {i['actor']['id'] for d in docs for i in d['interactions'] if i['actor'].get('listenerKind') == 'npc'}
++        o_ids = {x[0] for x in ids if 2000000 <= x[0] < 3000000} | {i['actor']['id'] for d in docs for i in d['interactions'] if i['actor'].get('listenerKind') == 'eobj'}
++        quest, enpc, eobj = sheets(a.repo, [e['questId'] for e in reg['quests']], e_ids, o_ids)
++    else:
++        print('NOTE: --no-sheets: names were NOT checked against the TC sheets')
++    names = {**enpc, **eobj}
++    got = {}
++    for f in files:
++        d = check_file(a.repo, f, errs, names, use)
++        got[d['questId']] = d
++        print('%d %s: pinned %d, order-dp steps %s -> %s' % (d['questId'], d['name'], d['e27GapOrder2']['pinned'], d['e27GapOrder2']['readinessBefore'],
++                                                                d['readiness']['stepsWithOrderDpOnly']))
++    # register
++    if len(reg['quests']) != len({e['questId'] for e in reg['quests']}):
++        errs.append('register: duplicate quest ids')
++    for e in reg['quests']:
++        q = e['questId']
++        t = 'register %d' % q
++        if e['result'] not in RESULTS:
++            errs.append('%s: unknown result %s' % (t, e['result']))
++        if use and quest.get(q) != e['name']:
++            errs.append('%s: name %r, Quest sheet says %r' % (t, e['name'], quest.get(q)))
++        if e.get('file'):
++            d = got.get(q)
++            if not d:
++                errs.append('%s: file listed but not found' % t)
++            elif d['e27GapOrder2']['pinned'] != e['pinned'] or d['readiness']['stepsWithOrderDpOnly'] != e['orderDpStepsAfter']:
++                errs.append('%s: disagrees with its file' % t)
++        elif e['pinned'] and not e['coveredBy']:
++            errs.append('%s: pins without a file' % t)
++        if e['result'] == 'scene-gate-cleared' and (e['orderDpStepsAfter'] or e['stepsWithoutMapping']):
++            errs.append('%s: cleared with open steps' % t)
++        if e['result'] in ('open', 'partial', 'scene-immaterial-head-open', 'covered-skipped') and e['orderDpStepsAfter'] and not any(
++                m['rows'] for m in e['liveMeasurement']):
++            errs.append('%s: open order-dp steps %s but no measurement row' % (t, e['orderDpStepsAfter']))
++        if e['orderDpStepsAfter'] and {m['seq'] for m in e['liveMeasurement']} != set(e['orderDpStepsAfter']):
++            errs.append('%s: measurement steps %s != open steps %s' % (t, sorted(m['seq'] for m in e['liveMeasurement']), e['orderDpStepsAfter']))
++        script = jl(os.path.join(a.repo, 'data/story/scenes/%d.json' % q))
++        for f in e.get('immaterial', []):
++            for sc in f['candidateScenes']:
++                if not B.is_empty_scene(script, sc):
++                    errs.append('%s: NOOP candidate scene %d is not return-only' % (t, sc))
++    if use:
++        for aid, nm, where in ids:
++            if aid < 1000000 or aid >= 3000000:
++                continue
++            sheet = names.get(aid)
++            if sheet is None:
++                errs.append('%s: actor %s has no sheet row' % (where, aid))
++            elif nm is not None and nm != sheet:
++                errs.append('%s: actor %s named %r, sheet says %r' % (where, aid, nm, sheet))
++    for q in got:
++        if q not in {e['questId'] for e in reg['quests'] if e.get('file')}:
++            errs.append('file %d not in register' % q)
++    for e in errs:
++        print('ERROR', e)
++    print('%d scene file(s), %d register entries, %d error(s)' % (len(files), len(reg['quests']), len(errs)))
++    sys.exit(1 if errs else 0)
++
++
++if __name__ == '__main__':
++    main()
+diff --git a/data/original-client/quests/e27-gap-order-2/register.json b/data/original-client/quests/e27-gap-order-2/register.json
+new file mode 100644
+index 0000000..16bd5ea
+--- /dev/null
++++ b/data/original-client/quests/e27-gap-order-2/register.json
+@@ -0,0 +1,2568 @@
++{
++ "schema": "e27-gap-order-2/1",
++ "lane": "gap-order-2",
++ "slice": "order-dp group (reason has order-dp / order alone) sorted by quest id, index % 6 == 1 (29 quests)",
++ "quests": [
++  {
++   "questId": 65589,
++   "name": "第四分隊的危機",
++   "pinned": 0,
++   "orderDpStepsBefore": [
++    5
++   ],
++   "orderDpStepsAfter": [
++    5
++   ],
++   "stepsWithoutMapping": [
++    2
++   ],
++   "questBattles": [],
++   "otherBlockersFromWorkList": "steps [2] have no scene mapping；steps [5] are mapped by order alone (order-dp): measure in the client first；kill: event enemies + talk target (K2): kill requirement OPEN；kill target BNpcBase 3566 has no BNpcName",
++   "coveredBy": null,
++   "findings": [],
++   "immaterial": [],
++   "result": "open",
++   "liveMeasurement": [
++    {
++     "seq": 5,
++     "type": "talk",
++     "rows": [
++      {
++       "actor": 1009112,
++       "name": "阿麗亞娜",
++       "kind": "npc",
++       "dpScenes": [
++        39
++       ],
++       "dpGist": [
++        "first line: 等你好久了！ / 負傷的同伴已經平安撤離了， / 真是太感謝你了……"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      }
++     ]
++    }
++   ]
++  },
++  {
++   "questId": 65607,
++   "name": "霧中的歧路",
++   "pinned": 0,
++   "orderDpStepsBefore": [
++    4
++   ],
++   "orderDpStepsAfter": [
++    4
++   ],
++   "stepsWithoutMapping": [],
++   "questBattles": [
++    4
++   ],
++   "otherBlockersFromWorkList": "quest battle 4: entry only at order-dp (owner check)；steps [4] are mapped by order alone (order-dp): measure in the client first",
++   "coveredBy": "job-BRD",
++   "result": "covered-skipped",
++   "note": "a definition record exists in lane job-BRD: no scene file is shipped; the findings below are notes for that lane / the integrator",
++   "findings": [],
++   "immaterial": [],
++   "liveMeasurement": [
++    {
++     "seq": 4,
++     "type": "talk",
++     "rows": [
++      {
++       "actor": 1000534,
++       "name": "蕾伊・阿里亞珀",
++       "kind": "npc",
++       "dpScenes": [
++        5,
++        7
++       ],
++       "dpGist": [
++        "first line: 等一下！這個冒險者不是敵人！",
++        "first line: <29>，你準備好了嗎？"
++       ],
++       "speakerMatchesActor": [
++        true,
++        true
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      }
++     ]
++    }
++   ]
++  },
++  {
++   "questId": 65637,
++   "name": "如何加入雙劍士行會",
++   "pinned": 1,
++   "orderDpStepsBefore": [
++    0
++   ],
++   "orderDpStepsAfter": [],
++   "stepsWithoutMapping": [],
++   "questBattles": [],
++   "otherBlockersFromWorkList": "steps [0] are mapped by order alone (order-dp): measure in the client first",
++   "coveredBy": null,
++   "file": "data/original-client/quests/e27-gap-order-2/scenes/65637.json",
++   "findings": [
++    {
++     "seq": 0,
++     "actor": 1009944,
++     "headScene": 0,
++     "rule": "SOLE",
++     "evidence": "script has 1 scene (0) and the map 1 interaction",
++     "label": "MEASURED-static (counts)"
++    }
++   ],
++   "immaterial": [],
++   "result": "scene-gate-cleared",
++   "liveMeasurement": []
++  },
++  {
++   "questId": 65684,
++   "name": "不動搖的決意",
++   "pinned": 0,
++   "orderDpStepsBefore": [
++    2,
++    4
++   ],
++   "orderDpStepsAfter": [
++    2,
++    4
++   ],
++   "stepsWithoutMapping": [
++    5
++   ],
++   "questBattles": [
++    94
++   ],
++   "otherBlockersFromWorkList": "steps [5] have no scene mapping；steps [2, 4] are mapped by order alone (order-dp): measure in the client first；kill target BNpcBase 2864 has no BNpcName；kill target BNpcBase 2865 has no BNpcName；kill target BNpcBase 2866 has no BNpcName",
++   "coveredBy": null,
++   "findings": [],
++   "immaterial": [],
++   "result": "open",
++   "liveMeasurement": [
++    {
++     "seq": 2,
++     "type": "deliver-item",
++     "rows": [
++      {
++       "actor": 1010252,
++       "name": "黑市商人",
++       "kind": "npc",
++       "dpScenes": [
++        18,
++        19
++       ],
++       "dpGist": [
++        "first line: 這不是盜賊<08>嗎？ / 我的護衛有所冒犯，還請見諒…… / 你想要的情報我已",
++        "first line: 啊哈哈哈哈…… / 不愧是盜賊，準備周到…… / 那麼，關於激進派和秘寶的情報，"
++       ],
++       "speakerMatchesActor": [
++        null,
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      }
++     ]
++    },
++    {
++     "seq": 4,
++     "type": "talk",
++     "rows": [
++      {
++       "actor": 1010251,
++       "name": "維・凱碧",
++       "kind": "npc",
++       "dpScenes": [
++        38
++       ],
++       "dpGist": [
++        "first line: 你是來幫我的？我一個人也能…… / 不……還是要謝謝你來幫我， / 那麼任性地跑"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      }
++     ]
++    }
++   ]
++  },
++  {
++   "questId": 65751,
++   "name": "朧與鴉",
++   "pinned": 0,
++   "orderDpStepsBefore": [
++    1,
++    3
++   ],
++   "orderDpStepsAfter": [
++    1,
++    3
++   ],
++   "stepsWithoutMapping": [
++    5
++   ],
++   "questBattles": [
++    97
++   ],
++   "otherBlockersFromWorkList": "quest battle 97: entry only at order-dp (owner check)；steps [5] have no scene mapping；steps [1, 3] are mapped by order alone (order-dp): measure in the client first",
++   "coveredBy": null,
++   "findings": [],
++   "immaterial": [],
++   "result": "open",
++   "liveMeasurement": [
++    {
++     "seq": 1,
++     "type": "interact-eobj",
++     "rows": [
++      {
++       "actor": 2004928,
++       "name": "東方木人",
++       "kind": "eobj",
++       "dpScenes": [
++        3
++       ],
++       "dpGist": [
++        "first line: 立著東方風的木人……"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      },
++      {
++       "actor": 2004928,
++       "name": "東方木人",
++       "kind": "eobj",
++       "dpScenes": [
++        4
++       ],
++       "dpGist": [
++        "no dialogue; calls: none"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      }
++     ]
++    },
++    {
++     "seq": 3,
++     "type": "interact-eobj",
++     "rows": [
++      {
++       "actor": 2004929,
++       "name": "東方木人",
++       "kind": "eobj",
++       "dpScenes": [
++        13
++       ],
++       "dpGist": [
++        "first line: 立著東方風的木人……"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      },
++      {
++       "actor": 2004929,
++       "name": "東方木人",
++       "kind": "eobj",
++       "dpScenes": [
++        14
++       ],
++       "dpGist": [
++        "no dialogue; calls: none"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      }
++     ]
++    }
++   ]
++  },
++  {
++   "questId": 65798,
++   "name": "箭雨中的勝機",
++   "pinned": 0,
++   "orderDpStepsBefore": [
++    2
++   ],
++   "orderDpStepsAfter": [
++    2
++   ],
++   "stepsWithoutMapping": [
++    4
++   ],
++   "questBattles": [
++    20
++   ],
++   "otherBlockersFromWorkList": "quest battle 20: entry only at order-dp (owner check)；steps [4] have no scene mapping；steps [2] are mapped by order alone (order-dp): measure in the client first",
++   "coveredBy": null,
++   "findings": [],
++   "immaterial": [],
++   "result": "open",
++   "liveMeasurement": [
++    {
++     "seq": 2,
++     "type": "talk",
++     "rows": [
++      {
++       "actor": 1004224,
++       "name": "負傷的劍術士",
++       "kind": "npc",
++       "dpScenes": [
++        15
++       ],
++       "dpGist": [
++        "first line: 謝謝你救了我。 / 看來我的劍術還差得遠呢…… / 我這樣是不會讓密拉滿意的。"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      }
++     ]
++    }
++   ]
++  },
++  {
++   "questId": 65855,
++   "name": "斬斷宿怨之日",
++   "pinned": 0,
++   "orderDpStepsBefore": [
++    1,
++    2,
++    6
++   ],
++   "orderDpStepsAfter": [
++    1,
++    2,
++    6
++   ],
++   "stepsWithoutMapping": [],
++   "questBattles": [
++    28
++   ],
++   "otherBlockersFromWorkList": "quest battle 28: entry only at order-dp (owner check)；steps [1, 2, 6] are mapped by order alone (order-dp): measure in the client first；kill target BNpcBase 9 has no BNpcName",
++   "coveredBy": "class-MRD, job-WAR",
++   "result": "covered-skipped",
++   "note": "a definition record exists in lane class-MRD, job-WAR: no scene file is shipped; the findings below are notes for that lane / the integrator",
++   "findings": [],
++   "immaterial": [],
++   "liveMeasurement": [
++    {
++     "seq": 1,
++     "type": "talk",
++     "rows": [
++      {
++       "actor": 1002115,
++       "name": "西蓋爾德",
++       "kind": "npc",
++       "dpScenes": [
++        2
++       ],
++       "dpGist": [
++        "first line: 啊……<08>……你來啦…… / 離家出走的事……對不起。"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      }
++     ]
++    },
++    {
++     "seq": 2,
++     "type": "talk",
++     "rows": [
++      {
++       "actor": 1002686,
++       "name": "索爾克維布",
++       "kind": "npc",
++       "dpScenes": [
++        3
++       ],
++       "dpGist": [
++        "first line: 聽說庫加塔出現了。 / 我可不能看你去和它決戰，自己卻袖手旁觀。"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      },
++      {
++       "actor": 1002713,
++       "name": "布倫巴爾",
++       "kind": "npc",
++       "dpScenes": [
++        4
++       ],
++       "dpGist": [
++        "first line: 或許你覺得有點多管閒事吧…… / 不過身為前輩怎麼能看你孤身犯險呢？ / 就讓我"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      }
++     ]
++    },
++    {
++     "seq": 6,
++     "type": "interact-eobj",
++     "rows": [
++      {
++       "actor": 2000299,
++       "name": "翻倒的貨車",
++       "kind": "eobj",
++       "dpScenes": [
++        15
++       ],
++       "dpGist": [
++        "first line: 察覺到了敵人的氣息！"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      }
++     ]
++    }
++   ]
++  },
++  {
++   "questId": 65886,
++   "name": "狂猛之危",
++   "pinned": 0,
++   "orderDpStepsBefore": [
++    2,
++    3
++   ],
++   "orderDpStepsAfter": [
++    2,
++    3
++   ],
++   "stepsWithoutMapping": [],
++   "questBattles": [
++    40
++   ],
++   "otherBlockersFromWorkList": "quest battle 40: no entry interaction aligned；steps [2, 3] are mapped by order alone (order-dp): measure in the client first",
++   "coveredBy": null,
++   "findings": [],
++   "immaterial": [],
++   "result": "open",
++   "liveMeasurement": [
++    {
++     "seq": 2,
++     "type": "talk",
++     "rows": [
++      {
++       "actor": 1002300,
++       "name": "生氣的商人",
++       "kind": "npc",
++       "dpScenes": [
++        3
++       ],
++       "dpGist": [
++        "first line: 我、我知道你沒幹什麼壞事啦…… / 是你討伐了蜥蜴人吧。 / 算了，今天看在你的"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      },
++      {
++       "actor": 1002300,
++       "name": "生氣的商人",
++       "kind": "npc",
++       "dpScenes": [
++        4
++       ],
++       "dpGist": [
++        "first line: 喂！乙太藥小偷！ / 打算什麼時候把乙太藥還回來！"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      },
++      {
++       "actor": 1002301,
++       "name": "憤怒的商人",
++       "kind": "npc",
++       "dpScenes": [
++        5
++       ],
++       "dpGist": [
++        "first line: 喂！你若不是趁火打劫的小偷， / 就快點把我們的乙太藥還回來！"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      },
++      {
++       "actor": 1002301,
++       "name": "憤怒的商人",
++       "kind": "npc",
++       "dpScenes": [
++        6
++       ],
++       "dpGist": [
++        "first line: ……我也不想對你發火啊。 / 都怪那喜愛乙太藥的五兄弟。 / 下一次絕對要他們付"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      },
++      {
++       "actor": 1002302,
++       "name": "情緒激動的商人",
++       "kind": "npc",
++       "dpScenes": [
++        7
++       ],
++       "dpGist": [
++        "first line: 喂！你若不是趁火打劫的小偷， / 就快點把我們的乙太藥還回來！"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      },
++      {
++       "actor": 1002302,
++       "name": "情緒激動的商人",
++       "kind": "npc",
++       "dpScenes": [
++        8
++       ],
++       "dpGist": [
++        "first line: 噢，這位咒術士啊！ / 難道你母親沒告訴過你， / 「收貨付款，天經地義」嗎？！"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      }
++     ]
++    },
++    {
++     "seq": 3,
++     "type": "talk",
++     "rows": [
++      {
++       "actor": 1001711,
++       "name": "可可貝吉",
++       "kind": "npc",
++       "dpScenes": [
++        9
++       ],
++       "dpGist": [
++        "first line: ……這、這樣。想喝乙太藥想到哭嗎。 / 我年輕的時候也很窮……吃了不少苦。 / "
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      }
++     ]
++    }
++   ]
++  },
++  {
++   "questId": 65939,
++   "name": "燈塔異狀",
++   "pinned": 0,
++   "orderDpStepsBefore": [
++    1,
++    2
++   ],
++   "orderDpStepsAfter": [
++    1,
++    2
++   ],
++   "stepsWithoutMapping": [],
++   "questBattles": [],
++   "otherBlockersFromWorkList": "steps [1, 2] are mapped by order alone (order-dp): measure in the client first",
++   "coveredBy": null,
++   "findings": [],
++   "immaterial": [],
++   "result": "open",
++   "liveMeasurement": [
++    {
++     "seq": 1,
++     "type": "talk",
++     "rows": [
++      {
++       "actor": 1003246,
++       "name": "康希斯",
++       "kind": "npc",
++       "dpScenes": [
++        1
++       ],
++       "dpGist": [
++        "first line: ……是黃衫隊讓你來的？ / 哼，是想問燈塔燈火變暗的事情吧？"
++       ],
++       "speakerMatchesActor": [
++        true
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      }
++     ]
++    },
++    {
++     "seq": 2,
++     "type": "interact-eobj",
++     "rows": [
++      {
++       "actor": 2001260,
++       "name": "指定地點",
++       "kind": "eobj",
++       "dpScenes": [
++        2
++       ],
++       "dpGist": [
++        "no dialogue; calls: Inventory"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      },
++      {
++       "actor": 2001260,
++       "name": "指定地點",
++       "kind": "eobj",
++       "dpScenes": [
++        6
++       ],
++       "dpGist": [
++        "first line: 察覺到了敵人的氣息！"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      }
++     ]
++    }
++   ]
++  },
++  {
++   "questId": 65974,
++   "name": "功勳卓越之人",
++   "pinned": 0,
++   "orderDpStepsBefore": [
++    1,
++    3,
++    5,
++    7,
++    10
++   ],
++   "orderDpStepsAfter": [
++    1,
++    3,
++    5,
++    7,
++    10
++   ],
++   "stepsWithoutMapping": [],
++   "questBattles": [],
++   "otherBlockersFromWorkList": "steps [1, 3, 5, 7, 10] are mapped by order alone (order-dp): measure in the client first",
++   "coveredBy": "class-LNC",
++   "result": "covered-skipped",
++   "note": "a definition record exists in lane class-LNC: no scene file is shipped; the findings below are notes for that lane / the integrator",
++   "findings": [],
++   "immaterial": [],
++   "liveMeasurement": [
++    {
++     "seq": 1,
++     "type": "talk",
++     "rows": [
++      {
++       "actor": 1000756,
++       "name": "馬泰奧米",
++       "kind": "npc",
++       "dpScenes": [
++        1
++       ],
++       "dpGist": [
++        "first line: 你就是傳聞中的那個槍術士吧。 / 我是雙蛇黨的衛兵，馬泰奧米。 / 負責監督阿馬"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      }
++     ]
++    },
++    {
++     "seq": 3,
++     "type": "talk",
++     "rows": [
++      {
++       "actor": 1000756,
++       "name": "馬泰奧米",
++       "kind": "npc",
++       "dpScenes": [
++        14
++       ],
++       "dpGist": [
++        "first line: 你回來了啊。 / 我見識到了你出色的表現。"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      }
++     ]
++    },
++    {
++     "seq": 5,
++     "type": "interact-eobj",
++     "rows": [
++      {
++       "actor": 2000921,
++       "name": "米斯塔爾之槍",
++       "kind": "eobj",
++       "dpScenes": [
++        16
++       ],
++       "dpGist": [
++        "no dialogue; calls: Inventory"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      },
++      {
++       "actor": 2000921,
++       "name": "米斯塔爾之槍",
++       "kind": "eobj",
++       "dpScenes": [
++        18
++       ],
++       "dpGist": [
++        "no dialogue; calls: none"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      }
++     ]
++    },
++    {
++     "seq": 7,
++     "type": "talk",
++     "rows": [
++      {
++       "actor": 1002815,
++       "name": "沃克萊爾",
++       "kind": "npc",
++       "dpScenes": [
++        20
++       ],
++       "dpGist": [
++        "first line: 你就是那個冒險者啊。 / 我叫沃克萊爾，以前和你一樣，也是個冒險者， / 現在在"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      }
++     ]
++    },
++    {
++     "seq": 10,
++     "type": "talk",
++     "rows": [
++      {
++       "actor": 1002815,
++       "name": "沃克萊爾",
++       "kind": "npc",
++       "dpScenes": [
++        29
++       ],
++       "dpGist": [
++        "first line: 你毫不動搖地面對紅氣球怪的火炎，並戰勝了它。 / 哼。身為一名槍術士，這也是理所"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      }
++     ]
++    }
++   ]
++  },
++  {
++   "questId": 65994,
++   "name": "淒慘的臨檢戰術",
++   "pinned": 0,
++   "orderDpStepsBefore": [
++    1,
++    3
++   ],
++   "orderDpStepsAfter": [
++    1,
++    3
++   ],
++   "stepsWithoutMapping": [],
++   "questBattles": [
++    51
++   ],
++   "otherBlockersFromWorkList": "quest battle 51: entry only at order-dp (owner check)；steps [1, 3] are mapped by order alone (order-dp): measure in the client first；kill target BNpcBase 317 has no BNpcName；kill target BNpcBase 318 has no BNpcName；kill: event enemies + talk target (K2): kill requirement OPEN",
++   "coveredBy": null,
++   "findings": [],
++   "immaterial": [],
++   "result": "open",
++   "liveMeasurement": [
++    {
++     "seq": 1,
++     "type": "talk",
++     "rows": [
++      {
++       "actor": 1005208,
++       "name": "克・莉霞",
++       "kind": "npc",
++       "dpScenes": [
++        2
++       ],
++       "dpGist": [
++        "first line: 現在開始執行作戰行動。 / 你去找碼頭的臨檢小艇的艇長， / 告訴他我們臨檢部隊"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      }
++     ]
++    },
++    {
++     "seq": 3,
++     "type": "talk",
++     "rows": [
++      {
++       "actor": 1005211,
++       "name": "臨檢小艇的艇長",
++       "kind": "npc",
++       "dpScenes": [
++        12
++       ],
++       "dpGist": [
++        "first line: ……看來已經沒有可疑的傢伙了。 / 臨檢小艇就在前面。 / 你們快去吧，不然又有"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      }
++     ]
++    }
++   ]
++  },
++  {
++   "questId": 66043,
++   "name": "海都與沙都",
++   "pinned": 0,
++   "orderDpStepsBefore": [
++    1,
++    2,
++    4,
++    5,
++    6,
++    8
++   ],
++   "orderDpStepsAfter": [
++    1,
++    2,
++    4,
++    5,
++    6,
++    8
++   ],
++   "stepsWithoutMapping": [],
++   "questBattles": [],
++   "otherBlockersFromWorkList": "steps [1, 2, 4, 5, 6, 8] are mapped by order alone (order-dp): measure in the client first",
++   "coveredBy": null,
++   "findings": [],
++   "immaterial": [],
++   "result": "open",
++   "liveMeasurement": [
++    {
++     "seq": 1,
++     "type": "talk",
++     "rows": [
++      {
++       "actor": 1000100,
++       "name": "繆恩",
++       "kind": "npc",
++       "dpScenes": [
++        3
++       ],
++       "dpGist": [
++        "no dialogue; calls: CloseHowTo, BeginCutScene, PlayCutScene, EndCutScene"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      }
++     ]
++    },
++    {
++     "seq": 2,
++     "type": "talk",
++     "rows": [
++      {
++       "actor": 1000106,
++       "name": "利翁內萊",
++       "kind": "npc",
++       "dpScenes": [
++        4
++       ],
++       "dpGist": [
++        "first line: 這裡是高風飛行社， / 此處是搭乘前往利姆薩・羅敏薩的環線航空的接待窗口。"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      }
++     ]
++    },
++    {
++     "seq": 4,
++     "type": "talk",
++     "rows": [
++      {
++       "actor": 1002693,
++       "name": "黑渦團儀仗兵",
++       "kind": "npc",
++       "dpScenes": [
++        14
++       ],
++       "dpGist": [
++        "first line: <29>大人！ / 您做好準備了嗎？ / 前往利姆薩・羅敏薩的環線航空馬上就要起"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      }
++     ]
++    },
++    {
++     "seq": 5,
++     "type": "investigate",
++     "rows": [
++      {
++       "actor": 1001029,
++       "name": "贊特海爾",
++       "kind": "npc",
++       "dpScenes": [
++        22
++       ],
++       "dpGist": [
++        "first line: <29>大人！ / 您做好準備了嗎？ / 前往利姆薩・羅敏薩的環線航空馬上就要起"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      }
++     ]
++    },
++    {
++     "seq": 6,
++     "type": "talk",
++     "rows": [
++      {
++       "actor": 1002695,
++       "name": "黎・諾芙蘿",
++       "kind": "npc",
++       "dpScenes": [
++        27
++       ],
++       "dpGist": [
++        "no dialogue; calls: CloseHowTo, BeginCutScene, PlayCutScene, EndCutScene"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      }
++     ]
++    },
++    {
++     "seq": 8,
++     "type": "talk",
++     "rows": [
++      {
++       "actor": 1004336,
++       "name": "不滅隊儀仗兵",
++       "kind": "npc",
++       "dpScenes": [
++        36
++       ],
++       "dpGist": [
++        "first line: 您是來自格里達尼亞的使者吧！ / 歡迎來到沙漠之都烏爾達哈！ / 勞班局長正等著"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      }
++     ]
++    }
++   ]
++  },
++  {
++   "questId": 66090,
++   "name": "堅若磐石",
++   "pinned": 0,
++   "orderDpStepsBefore": [
++    1
++   ],
++   "orderDpStepsAfter": [
++    1
++   ],
++   "stepsWithoutMapping": [],
++   "questBattles": [],
++   "otherBlockersFromWorkList": "steps [1] are mapped by order alone (order-dp): measure in the client first",
++   "coveredBy": "class-PGL (blocker record)",
++   "result": "covered-skipped",
++   "note": "a definition record exists in lane class-PGL (blocker record): no scene file is shipped; the findings below are notes for that lane / the integrator",
++   "findings": [],
++   "immaterial": [
++    {
++     "seq": 1,
++     "actor": 2001280,
++     "headScene": 1,
++     "rule": "NOOP",
++     "candidateScenes": [
++      1,
++      2,
++      3,
++      4,
++      5,
++      6,
++      7,
++      8,
++      9,
++      10
++     ],
++     "evidence": "all 10 candidate handler(s) [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] are return-only in the decoded script",
++     "label": "scene immaterial (INFERRED), head OPEN"
++    },
++    {
++     "seq": 1,
++     "actor": 2001281,
++     "headScene": 2,
++     "rule": "NOOP",
++     "candidateScenes": [
++      1,
++      2,
++      3,
++      4,
++      5,
++      6,
++      7,
++      8,
++      9,
++      10
++     ],
++     "evidence": "all 10 candidate handler(s) [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] are return-only in the decoded script",
++     "label": "scene immaterial (INFERRED), head OPEN"
++    },
++    {
++     "seq": 1,
++     "actor": 2001282,
++     "headScene": 8,
++     "rule": "NOOP",
++     "candidateScenes": [
++      1,
++      2,
++      3,
++      4,
++      5,
++      6,
++      7,
++      8,
++      9,
++      10
++     ],
++     "evidence": "all 10 candidate handler(s) [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] are return-only in the decoded script",
++     "label": "scene immaterial (INFERRED), head OPEN"
++    },
++    {
++     "seq": 1,
++     "actor": 2001283,
++     "headScene": 9,
++     "rule": "NOOP",
++     "candidateScenes": [
++      1,
++      2,
++      3,
++      4,
++      5,
++      6,
++      7,
++      8,
++      9,
++      10
++     ],
++     "evidence": "all 10 candidate handler(s) [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] are return-only in the decoded script",
++     "label": "scene immaterial (INFERRED), head OPEN"
++    },
++    {
++     "seq": 1,
++     "actor": 2001285,
++     "headScene": 10,
++     "rule": "NOOP",
++     "candidateScenes": [
++      1,
++      2,
++      3,
++      4,
++      5,
++      6,
++      7,
++      8,
++      9,
++      10
++     ],
++     "evidence": "all 10 candidate handler(s) [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] are return-only in the decoded script",
++     "label": "scene immaterial (INFERRED), head OPEN"
++    }
++   ],
++   "liveMeasurement": [
++    {
++     "seq": 1,
++     "type": "interact-eobj",
++     "rows": [
++      {
++       "actor": 2001280,
++       "name": "古舊金幣",
++       "kind": "eobj",
++       "dpScenes": [
++        1
++       ],
++       "dpGist": [
++        "no dialogue; calls: none"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "immaterial": {
++        "rule": "NOOP",
++        "candidateScenes": [
++         1,
++         2,
++         3,
++         4,
++         5,
++         6,
++         7,
++         8,
++         9,
++         10
++        ],
++        "window": [
++         0,
++         11
++        ],
++        "detail": "all 10 candidate handler(s) [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] are return-only in the decoded script"
++       },
++       "watch": "use the object once: no text or cutscene should appear and the ToDo count should tick"
++      },
++      {
++       "actor": 2001281,
++       "name": "古舊金幣",
++       "kind": "eobj",
++       "dpScenes": [
++        2
++       ],
++       "dpGist": [
++        "no dialogue; calls: none"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "immaterial": {
++        "rule": "NOOP",
++        "candidateScenes": [
++         1,
++         2,
++         3,
++         4,
++         5,
++         6,
++         7,
++         8,
++         9,
++         10
++        ],
++        "window": [
++         0,
++         11
++        ],
++        "detail": "all 10 candidate handler(s) [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] are return-only in the decoded script"
++       },
++       "watch": "use the object once: no text or cutscene should appear and the ToDo count should tick"
++      },
++      {
++       "actor": 2001282,
++       "name": "古舊金幣",
++       "kind": "eobj",
++       "dpScenes": [
++        8
++       ],
++       "dpGist": [
++        "no dialogue; calls: none"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "immaterial": {
++        "rule": "NOOP",
++        "candidateScenes": [
++         1,
++         2,
++         3,
++         4,
++         5,
++         6,
++         7,
++         8,
++         9,
++         10
++        ],
++        "window": [
++         0,
++         11
++        ],
++        "detail": "all 10 candidate handler(s) [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] are return-only in the decoded script"
++       },
++       "watch": "use the object once: no text or cutscene should appear and the ToDo count should tick"
++      },
++      {
++       "actor": 2001283,
++       "name": "古舊金幣",
++       "kind": "eobj",
++       "dpScenes": [
++        9
++       ],
++       "dpGist": [
++        "no dialogue; calls: none"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "immaterial": {
++        "rule": "NOOP",
++        "candidateScenes": [
++         1,
++         2,
++         3,
++         4,
++         5,
++         6,
++         7,
++         8,
++         9,
++         10
++        ],
++        "window": [
++         0,
++         11
++        ],
++        "detail": "all 10 candidate handler(s) [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] are return-only in the decoded script"
++       },
++       "watch": "use the object once: no text or cutscene should appear and the ToDo count should tick"
++      },
++      {
++       "actor": 2001285,
++       "name": "古舊金幣",
++       "kind": "eobj",
++       "dpScenes": [
++        10
++       ],
++       "dpGist": [
++        "no dialogue; calls: none"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "immaterial": {
++        "rule": "NOOP",
++        "candidateScenes": [
++         1,
++         2,
++         3,
++         4,
++         5,
++         6,
++         7,
++         8,
++         9,
++         10
++        ],
++        "window": [
++         0,
++         11
++        ],
++        "detail": "all 10 candidate handler(s) [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] are return-only in the decoded script"
++       },
++       "watch": "use the object once: no text or cutscene should appear and the ToDo count should tick"
++      }
++     ]
++    }
++   ]
++  },
++  {
++   "questId": 66157,
++   "name": "同謀之影",
++   "pinned": 0,
++   "orderDpStepsBefore": [
++    1
++   ],
++   "orderDpStepsAfter": [
++    1
++   ],
++   "stepsWithoutMapping": [],
++   "questBattles": [],
++   "otherBlockersFromWorkList": "steps [1] are mapped by order alone (order-dp): measure in the client first；kill: event enemies + talk target (K2): kill requirement OPEN",
++   "coveredBy": null,
++   "findings": [],
++   "immaterial": [],
++   "result": "open",
++   "liveMeasurement": [
++    {
++     "seq": 1,
++     "type": "talk",
++     "rows": [
++      {
++       "actor": 1003976,
++       "name": "衣衫襤褸的少年",
++       "kind": "npc",
++       "dpScenes": [
++        2
++       ],
++       "dpGist": [
++        "first line: ……你、你是冒險者對不對？拜託你救人啊！ / 奧爾森姐姐一個人外出， / 卻一直"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      }
++     ]
++    }
++   ]
++  },
++  {
++   "questId": 66237,
++   "name": "我的專屬陸行鳥（黑渦團）",
++   "pinned": 0,
++   "orderDpStepsBefore": [
++    2
++   ],
++   "orderDpStepsAfter": [
++    2
++   ],
++   "stepsWithoutMapping": [],
++   "questBattles": [],
++   "otherBlockersFromWorkList": "not an MSQ or class/job quest (groups ['unlock:mounts'])；grand company requirement；steps [2] are mapped by order alone (order-dp): measure in the client first",
++   "coveredBy": null,
++   "findings": [],
++   "immaterial": [],
++   "result": "open",
++   "liveMeasurement": [
++    {
++     "seq": 2,
++     "type": "talk",
++     "rows": [
++      {
++       "actor": 1006002,
++       "name": "陸行鳥",
++       "kind": "npc",
++       "dpScenes": [
++        4
++       ],
++       "dpGist": [
++        "first line: 咕哎！"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      }
++     ]
++    }
++   ]
++  },
++  {
++   "questId": 66337,
++   "name": "達爾坦庫爾家的悲劇",
++   "pinned": 1,
++   "orderDpStepsBefore": [
++    1,
++    4
++   ],
++   "orderDpStepsAfter": [
++    1
++   ],
++   "stepsWithoutMapping": [],
++   "questBattles": [],
++   "otherBlockersFromWorkList": "steps [1, 4] are mapped by order alone (order-dp): measure in the client first",
++   "coveredBy": null,
++   "file": "data/original-client/quests/e27-gap-order-2/scenes/66337.json",
++   "findings": [
++    {
++     "seq": 4,
++     "actor": 1006263,
++     "headScene": 5,
++     "rule": "NAMEORD",
++     "evidence": "name 于爾桑代爾: 1 event(s) <-> scenes [5] (speaker keys ['URSANDEL'] via ['elimination']), 0 confident anchor(s) agree",
++     "label": "INFERRED"
++    }
++   ],
++   "immaterial": [],
++   "result": "partial",
++   "liveMeasurement": [
++    {
++     "seq": 1,
++     "type": "interact-eobj",
++     "rows": [
++      {
++       "actor": 2001999,
++       "name": "莊園大門",
++       "kind": "eobj",
++       "dpScenes": [
++        3
++       ],
++       "dpGist": [
++        "no dialogue; calls: ScreenImage, LogMessageContentOpen"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      }
++     ]
++    }
++   ]
++  },
++  {
++   "questId": 66392,
++   "name": "口哨隨風",
++   "pinned": 0,
++   "orderDpStepsBefore": [
++    1
++   ],
++   "orderDpStepsAfter": [
++    1
++   ],
++   "stepsWithoutMapping": [],
++   "questBattles": [],
++   "otherBlockersFromWorkList": "steps [1] are mapped by order alone (order-dp): measure in the client first",
++   "coveredBy": null,
++   "findings": [],
++   "immaterial": [
++    {
++     "seq": 1,
++     "actor": 2002083,
++     "headScene": 2,
++     "rule": "NOOP",
++     "candidateScenes": [
++      2,
++      3,
++      4,
++      5,
++      6,
++      7
++     ],
++     "evidence": "all 6 candidate handler(s) [2, 3, 4, 5, 6, 7] are return-only in the decoded script",
++     "label": "scene immaterial (INFERRED), head OPEN"
++    },
++    {
++     "seq": 1,
++     "actor": 2002084,
++     "headScene": 3,
++     "rule": "NOOP",
++     "candidateScenes": [
++      2,
++      3,
++      4,
++      5,
++      6,
++      7
++     ],
++     "evidence": "all 6 candidate handler(s) [2, 3, 4, 5, 6, 7] are return-only in the decoded script",
++     "label": "scene immaterial (INFERRED), head OPEN"
++    },
++    {
++     "seq": 1,
++     "actor": 2002085,
++     "headScene": 7,
++     "rule": "NOOP",
++     "candidateScenes": [
++      2,
++      3,
++      4,
++      5,
++      6,
++      7
++     ],
++     "evidence": "all 6 candidate handler(s) [2, 3, 4, 5, 6, 7] are return-only in the decoded script",
++     "label": "scene immaterial (INFERRED), head OPEN"
++    }
++   ],
++   "result": "scene-immaterial-head-open",
++   "liveMeasurement": [
++    {
++     "seq": 1,
++     "type": "interact-eobj",
++     "rows": [
++      {
++       "actor": 2002083,
++       "name": "指定地點",
++       "kind": "eobj",
++       "dpScenes": [
++        2
++       ],
++       "dpGist": [
++        "no dialogue; calls: none"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "immaterial": {
++        "rule": "NOOP",
++        "candidateScenes": [
++         2,
++         3,
++         4,
++         5,
++         6,
++         7
++        ],
++        "window": [
++         1,
++         null
++        ],
++        "detail": "all 6 candidate handler(s) [2, 3, 4, 5, 6, 7] are return-only in the decoded script"
++       },
++       "watch": "use the object once: no text or cutscene should appear and the ToDo count should tick"
++      },
++      {
++       "actor": 2002084,
++       "name": "指定地點",
++       "kind": "eobj",
++       "dpScenes": [
++        3
++       ],
++       "dpGist": [
++        "no dialogue; calls: none"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "immaterial": {
++        "rule": "NOOP",
++        "candidateScenes": [
++         2,
++         3,
++         4,
++         5,
++         6,
++         7
++        ],
++        "window": [
++         1,
++         null
++        ],
++        "detail": "all 6 candidate handler(s) [2, 3, 4, 5, 6, 7] are return-only in the decoded script"
++       },
++       "watch": "use the object once: no text or cutscene should appear and the ToDo count should tick"
++      },
++      {
++       "actor": 2002085,
++       "name": "指定地點",
++       "kind": "eobj",
++       "dpScenes": [
++        7
++       ],
++       "dpGist": [
++        "no dialogue; calls: none"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "immaterial": {
++        "rule": "NOOP",
++        "candidateScenes": [
++         2,
++         3,
++         4,
++         5,
++         6,
++         7
++        ],
++        "window": [
++         1,
++         null
++        ],
++        "detail": "all 6 candidate handler(s) [2, 3, 4, 5, 6, 7] are return-only in the decoded script"
++       },
++       "watch": "use the object once: no text or cutscene should appear and the ToDo count should tick"
++      }
++     ]
++    }
++   ]
++  },
++  {
++   "questId": 66457,
++   "name": "獻給親愛的戰友",
++   "pinned": 0,
++   "orderDpStepsBefore": [
++    1
++   ],
++   "orderDpStepsAfter": [
++    1
++   ],
++   "stepsWithoutMapping": [],
++   "questBattles": [],
++   "otherBlockersFromWorkList": "not an MSQ or class/job quest (groups ['unlock:dungeon-unlock'])；steps [1] are mapped by order alone (order-dp): measure in the client first",
++   "coveredBy": null,
++   "findings": [],
++   "immaterial": [],
++   "result": "open",
++   "liveMeasurement": [
++    {
++     "seq": 1,
++     "type": "interact-eobj",
++     "rows": [
++      {
++       "actor": 2001019,
++       "name": "指定地點",
++       "kind": "eobj",
++       "dpScenes": [
++        2
++       ],
++       "dpGist": [
++        "no dialogue; calls: Inventory"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      },
++      {
++       "actor": 2001019,
++       "name": "指定地點",
++       "kind": "eobj",
++       "dpScenes": [
++        5
++       ],
++       "dpGist": [
++        "no dialogue; calls: none"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      }
++     ]
++    }
++   ]
++  },
++  {
++   "questId": 66503,
++   "name": "瘋狂的歌聲",
++   "pinned": 0,
++   "orderDpStepsBefore": [
++    1,
++    2,
++    4
++   ],
++   "orderDpStepsAfter": [
++    1,
++    2,
++    4
++   ],
++   "stepsWithoutMapping": [],
++   "questBattles": [
++    86
++   ],
++   "otherBlockersFromWorkList": "quest battle 86: entry only at order-dp (owner check)；steps [1, 2, 4] are mapped by order alone (order-dp): measure in the client first",
++   "coveredBy": null,
++   "findings": [],
++   "immaterial": [],
++   "result": "open",
++   "liveMeasurement": [
++    {
++     "seq": 1,
++     "type": "talk",
++     "rows": [
++      {
++       "actor": 1006507,
++       "name": "彌彌德亞",
++       "kind": "npc",
++       "dpScenes": [
++        2
++       ],
++       "dpGist": [
++        "first line: 是<29>啊。 / 島上的情況如何？"
++       ],
++       "speakerMatchesActor": [
++        true
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      }
++     ]
++    },
++    {
++     "seq": 2,
++     "type": "talk",
++     "rows": [
++      {
++       "actor": 1007716,
++       "name": "彌彌德亞",
++       "kind": "npc",
++       "dpScenes": [
++        3,
++        9
++       ],
++       "dpGist": [
++        "first line: 我在海岸上準備了篝火，你在那裡稍稍觀望一陣， / 要是運氣好的話，應該就能碰到賽",
++        "no dialogue; calls: YesNoQuestBattle, Skip, FadeOut"
++       ],
++       "speakerMatchesActor": [
++        true,
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      }
++     ]
++    },
++    {
++     "seq": 4,
++     "type": "talk",
++     "rows": [
++      {
++       "actor": 1007716,
++       "name": "彌彌德亞",
++       "kind": "npc",
++       "dpScenes": [
++        15
++       ],
++       "dpGist": [
++        "first line: 幹得漂亮，<29>！ / 但讓那傢伙逃跑了確實有些遺憾呢……"
++       ],
++       "speakerMatchesActor": [
++        true
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      }
++     ]
++    }
++   ]
++  },
++  {
++   "questId": 66541,
++   "name": "魔導兵器所見之夢",
++   "pinned": 0,
++   "orderDpStepsBefore": [
++    10
++   ],
++   "orderDpStepsAfter": [
++    10
++   ],
++   "stepsWithoutMapping": [],
++   "questBattles": [
++    64
++   ],
++   "otherBlockersFromWorkList": "quest battle 64: entry only at order-dp (owner check)；steps [10] are mapped by order alone (order-dp): measure in the client first",
++   "coveredBy": null,
++   "findings": [],
++   "immaterial": [],
++   "result": "open",
++   "liveMeasurement": [
++    {
++     "seq": 10,
++     "type": "talk",
++     "rows": [
++      {
++       "actor": 1006560,
++       "name": "畢格斯",
++       "kind": "npc",
++       "dpScenes": [
++        43,
++        44
++       ],
++       "dpGist": [
++        "first line: ……",
++        "no dialogue; calls: YesNoQuestBattle, Skip, FadeOut"
++       ],
++       "speakerMatchesActor": [
++        null,
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      }
++     ]
++    }
++   ]
++  },
++  {
++   "questId": 66591,
++   "name": "自由騎士的誓約",
++   "pinned": 0,
++   "orderDpStepsBefore": [
++    3
++   ],
++   "orderDpStepsAfter": [
++    3
++   ],
++   "stepsWithoutMapping": [],
++   "questBattles": [],
++   "otherBlockersFromWorkList": "steps [3] are mapped by order alone (order-dp): measure in the client first；event enemy BNpcBase 18: name inferred, spawn membership and trigger unverified；event enemy BNpcBase 19: name inferred, spawn membership and trigger unverified",
++   "coveredBy": "job-PLD",
++   "result": "covered-skipped",
++   "note": "a definition record exists in lane job-PLD: no scene file is shipped; the findings below are notes for that lane / the integrator",
++   "findings": [],
++   "immaterial": [],
++   "liveMeasurement": [
++    {
++     "seq": 3,
++     "type": "interact-eobj",
++     "rows": [
++      {
++       "actor": 2002345,
++       "name": "篝火鐵籠",
++       "kind": "eobj",
++       "dpScenes": [
++        5
++       ],
++       "dpGist": [
++        "no dialogue; calls: Inventory"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      },
++      {
++       "actor": 2002345,
++       "name": "篝火鐵籠",
++       "kind": "eobj",
++       "dpScenes": [
++        6
++       ],
++       "dpGist": [
++        "no dialogue; calls: Inventory"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      }
++     ]
++    }
++   ]
++  },
++  {
++   "questId": 66601,
++   "name": "無明的內地",
++   "pinned": 1,
++   "orderDpStepsBefore": [
++    2,
++    5
++   ],
++   "orderDpStepsAfter": [
++    2
++   ],
++   "stepsWithoutMapping": [],
++   "questBattles": [],
++   "otherBlockersFromWorkList": "steps [2, 5] are mapped by order alone (order-dp): measure in the client first；kill target BNpcBase 348 has no BNpcName；kill target BNpcBase 81 has no BNpcName；kill target BNpcBase 345 has no BNpcName；kill: event enemies + talk target (K2): kill requirement OPEN",
++   "coveredBy": "job-MNK",
++   "result": "covered-skipped",
++   "note": "a definition record exists in lane job-MNK: no scene file is shipped; the findings below are notes for that lane / the integrator",
++   "findings": [
++    {
++     "seq": 5,
++     "actor": 1007877,
++     "headScene": 18,
++     "rule": "NAMEORD",
++     "evidence": "name 盧恩族商人: 3 event(s) <-> scenes [11, 18, 24] (speaker keys ['KIKIOROON'] via ['elimination']), 2 confident anchor(s) agree",
++     "label": "INFERRED"
++    }
++   ],
++   "immaterial": [
++    {
++     "seq": 2,
++     "actor": 2002447,
++     "headScene": 4,
++     "rule": "NOOP",
++     "candidateScenes": [
++      3,
++      4,
++      5,
++      6,
++      7,
++      8
++     ],
++     "evidence": "all 6 candidate handler(s) [3, 4, 5, 6, 7, 8] are return-only in the decoded script",
++     "label": "scene immaterial (INFERRED), head OPEN"
++    },
++    {
++     "seq": 2,
++     "actor": 2002448,
++     "headScene": 5,
++     "rule": "NOOP",
++     "candidateScenes": [
++      3,
++      4,
++      5,
++      6,
++      7,
++      8
++     ],
++     "evidence": "all 6 candidate handler(s) [3, 4, 5, 6, 7, 8] are return-only in the decoded script",
++     "label": "scene immaterial (INFERRED), head OPEN"
++    },
++    {
++     "seq": 2,
++     "actor": 2002548,
++     "headScene": 3,
++     "rule": "NOOP",
++     "candidateScenes": [
++      3,
++      4,
++      5,
++      6,
++      7,
++      8
++     ],
++     "evidence": "all 6 candidate handler(s) [3, 4, 5, 6, 7, 8] are return-only in the decoded script",
++     "label": "scene immaterial (INFERRED), head OPEN"
++    },
++    {
++     "seq": 4,
++     "actor": 2002559,
++     "headScene": 17,
++     "rule": "NOOP",
++     "candidateScenes": [
++      12,
++      13,
++      14,
++      16,
++      17
++     ],
++     "evidence": "all 5 candidate handler(s) [12, 13, 14, 16, 17] are return-only in the decoded script",
++     "label": "scene immaterial (INFERRED), head OPEN"
++    }
++   ],
++   "liveMeasurement": [
++    {
++     "seq": 2,
++     "type": "interact-eobj",
++     "rows": [
++      {
++       "actor": 2002548,
++       "name": "贓物木箱",
++       "kind": "eobj",
++       "dpScenes": [
++        3
++       ],
++       "dpGist": [
++        "no dialogue; calls: none"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "immaterial": {
++        "rule": "NOOP",
++        "candidateScenes": [
++         3,
++         4,
++         5,
++         6,
++         7,
++         8
++        ],
++        "window": [
++         2,
++         10
++        ],
++        "detail": "all 6 candidate handler(s) [3, 4, 5, 6, 7, 8] are return-only in the decoded script"
++       },
++       "watch": "use the object once: no text or cutscene should appear and the ToDo count should tick"
++      },
++      {
++       "actor": 2002447,
++       "name": "贓物木箱",
++       "kind": "eobj",
++       "dpScenes": [
++        4
++       ],
++       "dpGist": [
++        "no dialogue; calls: none"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "immaterial": {
++        "rule": "NOOP",
++        "candidateScenes": [
++         3,
++         4,
++         5,
++         6,
++         7,
++         8
++        ],
++        "window": [
++         2,
++         10
++        ],
++        "detail": "all 6 candidate handler(s) [3, 4, 5, 6, 7, 8] are return-only in the decoded script"
++       },
++       "watch": "use the object once: no text or cutscene should appear and the ToDo count should tick"
++      },
++      {
++       "actor": 2002448,
++       "name": "贓物木箱",
++       "kind": "eobj",
++       "dpScenes": [
++        5
++       ],
++       "dpGist": [
++        "no dialogue; calls: none"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "immaterial": {
++        "rule": "NOOP",
++        "candidateScenes": [
++         3,
++         4,
++         5,
++         6,
++         7,
++         8
++        ],
++        "window": [
++         2,
++         10
++        ],
++        "detail": "all 6 candidate handler(s) [3, 4, 5, 6, 7, 8] are return-only in the decoded script"
++       },
++       "watch": "use the object once: no text or cutscene should appear and the ToDo count should tick"
++      }
++     ]
++    }
++   ]
++  },
++  {
++   "questId": 66612,
++   "name": "勸誘的迷霧，陰沉的門扉",
++   "pinned": 0,
++   "orderDpStepsBefore": [
++    1,
++    2,
++    3
++   ],
++   "orderDpStepsAfter": [
++    1,
++    2,
++    3
++   ],
++   "stepsWithoutMapping": [],
++   "questBattles": [
++    73
++   ],
++   "otherBlockersFromWorkList": "quest battle 73: entry only at order-dp (owner check)；steps [1, 2, 3] are mapped by order alone (order-dp): measure in the client first",
++   "coveredBy": "job-BLM, duty-2",
++   "result": "covered-skipped",
++   "note": "a definition record exists in lane job-BLM, duty-2: no scene file is shipped; the findings below are notes for that lane / the integrator",
++   "findings": [],
++   "immaterial": [],
++   "liveMeasurement": [
++    {
++     "seq": 1,
++     "type": "interact-eobj",
++     "rows": [
++      {
++       "actor": 2002433,
++       "name": "長滿苔蘚的石碑",
++       "kind": "eobj",
++       "dpScenes": [
++        3
++       ],
++       "dpGist": [
++        "first line: 佇立著長滿苔蘚的石塔。"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      }
++     ]
++    },
++    {
++     "seq": 2,
++     "type": "talk",
++     "rows": [
++      {
++       "actor": 1007866,
++       "name": "第269團募緣修士 韃札",
++       "kind": "npc",
++       "dpScenes": [
++        4
++       ],
++       "dpGist": [
++        "first line: 成功啦 <29>！ / 成功驅散 妖霧了！ 好厲害！"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      }
++     ]
++    },
++    {
++     "seq": 3,
++     "type": "talk",
++     "rows": [
++      {
++       "actor": 1007867,
++       "name": "德佐爾・梅羅克",
++       "kind": "npc",
++       "dpScenes": [
++        5
++       ],
++       "dpGist": [
++        "first line: 成功了啊！ / 你身上的妖霧已經完全消失了！ / 現在沒什麼好擔心的了！"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      }
++     ]
++    }
++   ]
++  },
++  {
++   "questId": 66621,
++   "name": "詩與弓交織的旋律",
++   "pinned": 0,
++   "orderDpStepsBefore": [
++    2,
++    3,
++    4
++   ],
++   "orderDpStepsAfter": [
++    2,
++    3,
++    4
++   ],
++   "stepsWithoutMapping": [],
++   "questBattles": [],
++   "otherBlockersFromWorkList": "steps [2, 3, 4] are mapped by order alone (order-dp): measure in the client first",
++   "coveredBy": "job-BRD",
++   "result": "covered-skipped",
++   "note": "a definition record exists in lane job-BRD: no scene file is shipped; the findings below are notes for that lane / the integrator",
++   "findings": [],
++   "immaterial": [],
++   "liveMeasurement": [
++    {
++     "seq": 2,
++     "type": "talk",
++     "rows": [
++      {
++       "actor": 1007834,
++       "name": "普庫諾・珀奇",
++       "kind": "npc",
++       "dpScenes": [
++        3
++       ],
++       "dpGist": [
++        "first line: 咕波！ / 咕波、咕波、咕波、咕波、咕波！！ / 不得了了咕波！普庫諾・珀奇這輩"
++       ],
++       "speakerMatchesActor": [
++        true
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      }
++     ]
++    },
++    {
++     "seq": 3,
++     "type": "interact-eobj",
++     "rows": [
++      {
++       "actor": 2002364,
++       "name": "被盜的貨箱",
++       "kind": "eobj",
++       "dpScenes": [
++        6
++       ],
++       "dpGist": [
++        "first line: 盜賊逃到枯葉堆了咕波， / 請你去那裡把<28>奪回來咕波！"
++       ],
++       "speakerMatchesActor": [
++        false
++       ],
++       "watch": "the DP scene is spoken by a different name than the actor (speaker does not match actor): do not take the DP scene as the expectation, record what plays"
++      }
++     ]
++    },
++    {
++     "seq": 4,
++     "type": "investigate",
++     "rows": [
++      {
++       "actor": 1007834,
++       "name": "普庫諾・珀奇",
++       "kind": "npc",
++       "dpScenes": [
++        11
++       ],
++       "dpGist": [
++        "first line: 學會了新職業！ / 透過裝備領取的靈魂水晶， / 可以轉換職業。"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      }
++     ]
++    }
++   ]
++  },
++  {
++   "questId": 66655,
++   "name": "復甦的上古武器（勇悍斧）",
++   "pinned": 0,
++   "orderDpStepsBefore": [
++    1
++   ],
++   "orderDpStepsAfter": [
++    1
++   ],
++   "stepsWithoutMapping": [],
++   "questBattles": [],
++   "otherBlockersFromWorkList": "steps [1] are mapped by order alone (order-dp): measure in the client first",
++   "coveredBy": "job-WAR",
++   "result": "covered-skipped",
++   "note": "a definition record exists in lane job-WAR: no scene file is shipped; the findings below are notes for that lane / the integrator",
++   "findings": [],
++   "immaterial": [
++    {
++     "seq": 1,
++     "actor": 2002491,
++     "headScene": 3,
++     "rule": "NOOP",
++     "candidateScenes": [
++      2,
++      3
++     ],
++     "evidence": "all 2 candidate handler(s) [2, 3] are return-only in the decoded script",
++     "label": "scene immaterial (INFERRED), head OPEN"
++    }
++   ],
++   "liveMeasurement": [
++    {
++     "seq": 1,
++     "type": "interact-eobj",
++     "rows": [
++      {
++       "actor": 2002491,
++       "name": "寶箱",
++       "kind": "eobj",
++       "dpScenes": [
++        3
++       ],
++       "dpGist": [
++        "no dialogue; calls: none"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "immaterial": {
++        "rule": "NOOP",
++        "candidateScenes": [
++         2,
++         3
++        ],
++        "window": [
++         1,
++         4
++        ],
++        "detail": "all 2 candidate handler(s) [2, 3] are return-only in the decoded script"
++       },
++       "watch": "use the object once: no text or cutscene should appear and the ToDo count should tick"
++      }
++     ]
++    }
++   ]
++  },
++  {
++   "questId": 66661,
++   "name": "復甦的上古武器（月神之弓）",
++   "pinned": 0,
++   "orderDpStepsBefore": [
++    1
++   ],
++   "orderDpStepsAfter": [
++    1
++   ],
++   "stepsWithoutMapping": [],
++   "questBattles": [],
++   "otherBlockersFromWorkList": "steps [1] are mapped by order alone (order-dp): measure in the client first",
++   "coveredBy": "job-BRD",
++   "result": "covered-skipped",
++   "note": "a definition record exists in lane job-BRD: no scene file is shipped; the findings below are notes for that lane / the integrator",
++   "findings": [],
++   "immaterial": [
++    {
++     "seq": 1,
++     "actor": 2002497,
++     "headScene": 3,
++     "rule": "NOOP",
++     "candidateScenes": [
++      2,
++      3
++     ],
++     "evidence": "all 2 candidate handler(s) [2, 3] are return-only in the decoded script",
++     "label": "scene immaterial (INFERRED), head OPEN"
++    }
++   ],
++   "liveMeasurement": [
++    {
++     "seq": 1,
++     "type": "interact-eobj",
++     "rows": [
++      {
++       "actor": 2002497,
++       "name": "寶箱",
++       "kind": "eobj",
++       "dpScenes": [
++        3
++       ],
++       "dpGist": [
++        "no dialogue; calls: none"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "immaterial": {
++        "rule": "NOOP",
++        "candidateScenes": [
++         2,
++         3
++        ],
++        "window": [
++         1,
++         4
++        ],
++        "detail": "all 2 candidate handler(s) [2, 3] are return-only in the decoded script"
++       },
++       "watch": "use the object once: no text or cutscene should appear and the ToDo count should tick"
++      }
++     ]
++    }
++   ]
++  },
++  {
++   "questId": 66894,
++   "name": "逝於海中的生命",
++   "pinned": 0,
++   "orderDpStepsBefore": [
++    1
++   ],
++   "orderDpStepsAfter": [
++    1
++   ],
++   "stepsWithoutMapping": [
++    3
++   ],
++   "questBattles": [],
++   "otherBlockersFromWorkList": "steps [3] have no scene mapping；steps [1] are mapped by order alone (order-dp): measure in the client first",
++   "coveredBy": null,
++   "findings": [],
++   "immaterial": [],
++   "result": "open",
++   "liveMeasurement": [
++    {
++     "seq": 1,
++     "type": "talk",
++     "rows": [
++      {
++       "actor": 1008683,
++       "name": "黑渦團二等甲兵",
++       "kind": "npc",
++       "dpScenes": [
++        2
++       ],
++       "dpGist": [
++        "first line: 呃……誰……誰來救救我…… / 我被魚人族的戰士所傷…… / 如果有<28>的話"
++       ],
++       "speakerMatchesActor": [
++        false
++       ],
++       "watch": "the DP scene is spoken by a different name than the actor (speaker does not match actor): do not take the DP scene as the expectation, record what plays"
++      },
++      {
++       "actor": 1008683,
++       "name": "黑渦團二等甲兵",
++       "kind": "npc",
++       "dpScenes": [
++        3
++       ],
++       "dpGist": [
++        "first line: 啊……得救了，謝謝你。 / 法爾克布瑞達中甲佐派了搜索隊來找我們？ / 太好了…"
++       ],
++       "speakerMatchesActor": [
++        false
++       ],
++       "watch": "the DP scene is spoken by a different name than the actor (speaker does not match actor): do not take the DP scene as the expectation, record what plays"
++      }
++     ]
++    }
++   ]
++  },
++  {
++   "questId": 67207,
++   "name": "再會石綠湖",
++   "pinned": 0,
++   "orderDpStepsBefore": [
++    3
++   ],
++   "orderDpStepsAfter": [
++    3
++   ],
++   "stepsWithoutMapping": [],
++   "questBattles": [],
++   "otherBlockersFromWorkList": "steps [3] are mapped by order alone (order-dp): measure in the client first",
++   "coveredBy": "job-SCH",
++   "result": "covered-skipped",
++   "note": "a definition record exists in lane job-SCH: no scene file is shipped; the findings below are notes for that lane / the integrator",
++   "findings": [],
++   "immaterial": [
++    {
++     "seq": 3,
++     "actor": 2005519,
++     "headScene": 11,
++     "rule": "NOOP",
++     "candidateScenes": [
++      10,
++      11
++     ],
++     "evidence": "all 2 candidate handler(s) [10, 11] are return-only in the decoded script",
++     "label": "scene immaterial (INFERRED), head OPEN"
++    }
++   ],
++   "liveMeasurement": [
++    {
++     "seq": 3,
++     "type": "interact-eobj",
++     "rows": [
++      {
++       "actor": 2005519,
++       "name": "封印楔石",
++       "kind": "eobj",
++       "dpScenes": [
++        11
++       ],
++       "dpGist": [
++        "no dialogue; calls: none"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "immaterial": {
++        "rule": "NOOP",
++        "candidateScenes": [
++         10,
++         11
++        ],
++        "window": [
++         9,
++         null
++        ],
++        "detail": "all 2 candidate handler(s) [10, 11] are return-only in the decoded script"
++       },
++       "watch": "use the object once: no text or cutscene should appear and the ToDo count should tick"
++      }
++     ]
++    }
++   ]
++  },
++  {
++   "questId": 69419,
++   "name": "手握武器的人們",
++   "pinned": 0,
++   "orderDpStepsBefore": [
++    2
++   ],
++   "orderDpStepsAfter": [
++    2
++   ],
++   "stepsWithoutMapping": [],
++   "questBattles": [],
++   "otherBlockersFromWorkList": "steps [2] are mapped by order alone (order-dp): measure in the client first；kill: event enemies + talk target (K2): kill requirement OPEN",
++   "coveredBy": null,
++   "findings": [],
++   "immaterial": [],
++   "result": "open",
++   "liveMeasurement": [
++    {
++     "seq": 2,
++     "type": "talk",
++     "rows": [
++      {
++       "actor": 1009050,
++       "name": "難民風貌的男人",
++       "kind": "npc",
++       "dpScenes": [
++        9
++       ],
++       "dpGist": [
++        "no dialogue; calls: LogMessage"
++       ],
++       "speakerMatchesActor": [
++        null
++       ],
++       "watch": "talk to the actor once and record which scene plays (first line / cutscene / system message); the DP expects the listed scene(s)"
++      }
++     ]
++    }
++   ]
++  }
++ ],
++ "merge": [
++  "Replace data/original-client/quests/scenes/<id>.json with the file named in an entry only if you accept the INFERRED rule (NAMEORD) or the counts rule (SOLE).",
++  "The file keeps every head scene; only confidence order-dp -> order-exact on pinned interactions and readiness change. Nothing is registered in playable.json by this lane.",
++  "NOOP findings are not applied: the scene is immaterial (all candidates return-only) but the head is OPEN.",
++  "Other blockers (capabilities, kill names, quest battles) are listed per quest and are NOT cleared by this lane."
++ ]
++}
+diff --git a/data/original-client/quests/e27-gap-order-2/scenes/65637.json b/data/original-client/quests/e27-gap-order-2/scenes/65637.json
+new file mode 100644
+index 0000000..d61f8c2
+--- /dev/null
++++ b/data/original-client/quests/e27-gap-order-2/scenes/65637.json
+@@ -0,0 +1,125 @@
++{
++ "schema": "original-client-quest-scenes/1",
++ "questId": 65637,
++ "nativeId": "ClsRog001_00101",
++ "name": "如何加入雙劍士行會",
++ "level": 1,
++ "method": "work/lane-scenes/scene_mapper.py (slot/unit monotone alignment); see PATCH.md",
++ "evidence": {
++  "slots": "client-sheet",
++  "scenes": "client-lua-static",
++  "alignment": "INFERRED",
++  "validationKeys": "SapphireServer 3.3 (reference tier) and previous build map; neither is TC 7.3 truth"
++ },
++ "sequences": [
++  0
++ ],
++ "interactions": [
++  {
++   "sequence": 0,
++   "actor": {
++    "id": 1009944,
++    "define": null,
++    "name": "隆沃爾德",
++    "listenerKind": "offer",
++    "listenerRow": null,
++    "condition": null
++   },
++   "trigger": "talk-issuer",
++   "stepType": "guild-join-dialogue",
++   "headScene": 0,
++   "scenes": [
++    {
++     "scene": 0,
++     "role": "talk",
++     "returns": [
++      {
++       "cond": null,
++       "args": "[{\"select\": {\"if\": \"p1:IsQuestAcceptQualified(p0:GetQuestId()) == true\", \"then\": {\"result\": 43}, \"else\": false}}]"
++      },
++      {
++       "cond": null,
++       "args": "[]"
++      }
++     ],
++     "isCutscene": false,
++     "cutscenes": [],
++     "fadeOutWithoutFadeIn": false,
++     "hasFade": false,
++     "handsOverItems": false,
++     "startsQuestBattle": null,
++     "speakers": [
++      "LONWOERD",
++      "Q1"
++     ],
++     "talkLines": 20,
++     "offer": false,
++     "accepted": false,
++     "reward": false,
++     "completed": false,
++     "empty": false
++    }
++   ],
++   "confidence": "order-exact",
++   "basis": [
++    "e27gap2:SOLE"
++   ],
++   "alignCost": 6.0,
++   "completesStep": true,
++   "nextSequenceOnComplete": null,
++   "playPlan": [
++    {
++     "scene": 0,
++     "playAfter": null,
++     "when": null
++    }
++   ],
++   "hasCutscene": false,
++   "needsFadeOrZoneMove": false,
++   "handsOverItems": false,
++   "tradeItems": [],
++   "startsQuestBattle": null,
++   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)",
++   "e27GapOrder2Previous": {
++    "confidence": "order-dp",
++    "basis": []
++   },
++   "e27GapOrder2": {
++    "rule": "SOLE",
++    "evidence": "script has 1 scene (0) and the map 1 interaction",
++    "label": "MEASURED-static (counts)"
++   }
++  }
++ ],
++ "noScene": [],
++ "unusedScenes": [],
++ "readiness": {
++  "stepsWithoutMapping": [],
++  "stepsWithOrderDpOnly": [],
++  "mappedForPlay": true,
++  "mappedButUnconfirmed": false
++ },
++ "alignCost": 6.0,
++ "previousBuildDisagreements": [],
++ "override": null,
++ "sapphireReferenceChain": {},
++ "questBattleIds": [],
++ "eventItemVars": [],
++ "e27GapOrder2": {
++  "lane": "gap-order-2",
++  "tool": "data/original-client/quests/e27-gap-order-2/build_gap_order_2.py",
++  "pinned": 1,
++  "readinessBefore": [
++   0
++  ],
++  "readinessAfter": [],
++  "steps": [
++   {
++    "seq": 0,
++    "type": "guild-join-dialogue",
++    "targets": []
++   }
++  ],
++  "note": "head scenes unchanged; confidence order-dp -> order-exact only where SOLE/NAMEORD agree with the DP head. NOOP findings are not applied. No client run."
++ }
++}
+diff --git a/data/original-client/quests/e27-gap-order-2/scenes/66337.json b/data/original-client/quests/e27-gap-order-2/scenes/66337.json
+new file mode 100644
+index 0000000..f4ed657
+--- /dev/null
++++ b/data/original-client/quests/e27-gap-order-2/scenes/66337.json
+@@ -0,0 +1,516 @@
++{
++ "schema": "original-client-quest-scenes/1",
++ "questId": 66337,
++ "nativeId": "GaiUsa906_00801",
++ "name": "達爾坦庫爾家的悲劇",
++ "level": 28,
++ "method": "work/lane-scenes/scene_mapper.py (slot/unit monotone alignment); see PATCH.md",
++ "evidence": {
++  "slots": "client-sheet",
++  "scenes": "client-lua-static",
++  "alignment": "INFERRED",
++  "validationKeys": "SapphireServer 3.3 (reference tier) and previous build map; neither is TC 7.3 truth"
++ },
++ "sequences": [
++  0,
++  1,
++  3,
++  4,
++  255
++ ],
++ "interactions": [
++  {
++   "sequence": 0,
++   "actor": {
++    "id": 1006263,
++    "define": "ACTOR0",
++    "name": "于爾桑代爾",
++    "listenerKind": "offer",
++    "listenerRow": null,
++    "condition": null
++   },
++   "trigger": "talk-issuer",
++   "stepType": "accept",
++   "headScene": 0,
++   "scenes": [
++    {
++     "scene": 0,
++     "role": "offer",
++     "returns": [
++      {
++       "cond": "ret#1",
++       "args": "[1]"
++      },
++      {
++       "cond": "not (ret#1)",
++       "args": "[0]"
++      },
++      {
++       "cond": null,
++       "args": "[]"
++      }
++     ],
++     "isCutscene": false,
++     "cutscenes": [],
++     "fadeOutWithoutFadeIn": false,
++     "hasFade": false,
++     "handsOverItems": false,
++     "startsQuestBattle": null,
++     "speakers": [],
++     "talkLines": 0,
++     "offer": true,
++     "accepted": false,
++     "reward": false,
++     "completed": false,
++     "empty": false
++    },
++    {
++     "scene": 1,
++     "role": "accepted",
++     "returns": [
++      {
++       "cond": null,
++       "args": "[]"
++      }
++     ],
++     "isCutscene": false,
++     "cutscenes": [],
++     "fadeOutWithoutFadeIn": false,
++     "hasFade": true,
++     "handsOverItems": false,
++     "startsQuestBattle": null,
++     "speakers": [
++      "URSANDEL"
++     ],
++     "talkLines": 7,
++     "offer": false,
++     "accepted": true,
++     "reward": false,
++     "completed": false,
++     "empty": false,
++     "suggestedSceneFlags": {
++      "value": 0,
++      "label": "REFERENCE (Kawari SceneFlags); not measured on TC"
++     }
++    }
++   ],
++   "confidence": "structure",
++   "basis": [
++    "structure:offer"
++   ],
++   "alignCost": 0.0,
++   "completesStep": true,
++   "nextSequenceOnComplete": 1,
++   "playPlan": [
++    {
++     "scene": 0,
++     "playAfter": null,
++     "when": null
++    },
++    {
++     "scene": 1,
++     "playAfter": 0,
++     "when": {
++      "returnIndex": 0,
++      "op": "==",
++      "value": 1,
++      "meaning": "offer accepted"
++     }
++    }
++   ],
++   "hasCutscene": false,
++   "needsFadeOrZoneMove": false,
++   "handsOverItems": false,
++   "tradeItems": [],
++   "startsQuestBattle": null,
++   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
++  },
++  {
++   "sequence": 1,
++   "actor": {
++    "id": 2001999,
++    "define": "EOBJECT0",
++    "name": "莊園大門",
++    "listenerKind": "eobj",
++    "listenerRow": 0,
++    "condition": [
++     0,
++     0
++    ]
++   },
++   "trigger": "interact-eobj",
++   "stepType": "interact-eobj",
++   "headScene": 3,
++   "scenes": [
++    {
++     "scene": 3,
++     "role": "other",
++     "returns": [
++      {
++       "cond": null,
++       "args": "[]"
++      }
++     ],
++     "isCutscene": false,
++     "cutscenes": [],
++     "fadeOutWithoutFadeIn": false,
++     "hasFade": false,
++     "handsOverItems": false,
++     "startsQuestBattle": null,
++     "speakers": [],
++     "talkLines": 0,
++     "offer": false,
++     "accepted": false,
++     "reward": false,
++     "completed": false,
++     "empty": false
++    }
++   ],
++   "confidence": "order-dp",
++   "basis": [],
++   "alignCost": -0.5,
++   "completesStep": true,
++   "nextSequenceOnComplete": 2,
++   "playPlan": [
++    {
++     "scene": 3,
++     "playAfter": null,
++     "when": null
++    }
++   ],
++   "hasCutscene": false,
++   "needsFadeOrZoneMove": false,
++   "handsOverItems": false,
++   "tradeItems": [],
++   "startsQuestBattle": null,
++   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
++  },
++  {
++   "sequence": 3,
++   "actor": {
++    "id": 5020000,
++    "define": null,
++    "name": null,
++    "listenerKind": "duty",
++    "listenerRow": 2,
++    "condition": [
++     0,
++     0
++    ]
++   },
++   "trigger": "duty-entry",
++   "stepType": "instance-entry",
++   "headScene": 4,
++   "scenes": [
++    {
++     "scene": 4,
++     "role": "cutscene",
++     "returns": [
++      {
++       "cond": null,
++       "args": "[]"
++      }
++     ],
++     "isCutscene": true,
++     "cutscenes": [
++      {
++       "define": "CUT_SCENE_01",
++       "id": 370
++      }
++     ],
++     "fadeOutWithoutFadeIn": false,
++     "hasFade": false,
++     "handsOverItems": false,
++     "startsQuestBattle": null,
++     "speakers": [],
++     "talkLines": 0,
++     "offer": false,
++     "accepted": false,
++     "reward": false,
++     "completed": false,
++     "empty": false,
++     "suggestedSceneFlags": {
++      "value": 3073,
++      "label": "REFERENCE (Kawari SceneFlags); not measured on TC"
++     }
++    }
++   ],
++   "confidence": "order-dp",
++   "basis": [],
++   "alignCost": 0.0,
++   "completesStep": false,
++   "nextSequenceOnComplete": null,
++   "playPlan": [
++    {
++     "scene": 4,
++     "playAfter": null,
++     "when": null
++    }
++   ],
++   "hasCutscene": true,
++   "needsFadeOrZoneMove": false,
++   "handsOverItems": false,
++   "tradeItems": [],
++   "startsQuestBattle": null,
++   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
++  },
++  {
++   "sequence": 4,
++   "actor": {
++    "id": 1006263,
++    "define": "ACTOR0",
++    "name": "于爾桑代爾",
++    "listenerKind": "npc",
++    "listenerRow": 3,
++    "condition": [
++     0,
++     0
++    ]
++   },
++   "trigger": "talk",
++   "stepType": "talk",
++   "headScene": 5,
++   "scenes": [
++    {
++     "scene": 5,
++     "role": "talk",
++     "returns": [
++      {
++       "cond": null,
++       "args": "[]"
++      }
++     ],
++     "isCutscene": false,
++     "cutscenes": [],
++     "fadeOutWithoutFadeIn": false,
++     "hasFade": false,
++     "handsOverItems": false,
++     "startsQuestBattle": null,
++     "speakers": [
++      "URSANDEL"
++     ],
++     "talkLines": 4,
++     "offer": false,
++     "accepted": false,
++     "reward": false,
++     "completed": false,
++     "empty": false
++    }
++   ],
++   "confidence": "order-exact",
++   "basis": [
++    "e27gap2:NAMEORD"
++   ],
++   "alignCost": 0.0,
++   "completesStep": true,
++   "nextSequenceOnComplete": 255,
++   "playPlan": [
++    {
++     "scene": 5,
++     "playAfter": null,
++     "when": null
++    }
++   ],
++   "hasCutscene": false,
++   "needsFadeOrZoneMove": false,
++   "handsOverItems": false,
++   "tradeItems": [],
++   "startsQuestBattle": null,
++   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)",
++   "e27GapOrder2Previous": {
++    "confidence": "order-dp",
++    "basis": []
++   },
++   "e27GapOrder2": {
++    "rule": "NAMEORD",
++    "evidence": "name 于爾桑代爾: 1 event(s) <-> scenes [5] (speaker keys ['URSANDEL'] via ['elimination']), 0 confident anchor(s) agree",
++    "label": "INFERRED"
++   }
++  },
++  {
++   "sequence": 255,
++   "actor": {
++    "id": 1006688,
++    "define": "ACTOR2",
++    "name": "敏菲利亞",
++    "listenerKind": "npc",
++    "listenerRow": 4,
++    "condition": [
++     0,
++     0
++    ]
++   },
++   "trigger": "talk",
++   "stepType": "report",
++   "headScene": 6,
++   "scenes": [
++    {
++     "scene": 6,
++     "role": "reward",
++     "returns": [
++      {
++       "cond": null,
++       "args": "[{\"result\": 71}, {\"expr\": \"ret#71[1]\"}]"
++      },
++      {
++       "cond": null,
++       "args": "[]"
++      }
++     ],
++     "isCutscene": false,
++     "cutscenes": [],
++     "fadeOutWithoutFadeIn": false,
++     "hasFade": true,
++     "handsOverItems": false,
++     "startsQuestBattle": null,
++     "speakers": [
++      "MINFILIA"
++     ],
++     "talkLines": 10,
++     "offer": false,
++     "accepted": false,
++     "reward": true,
++     "completed": true,
++     "empty": false,
++     "suggestedSceneFlags": {
++      "value": 0,
++      "label": "REFERENCE (Kawari SceneFlags); not measured on TC"
++     }
++    }
++   ],
++   "confidence": "structure",
++   "basis": [
++    "structure:reward",
++    "join:speaker-name"
++   ],
++   "alignCost": -1.5,
++   "completesStep": true,
++   "nextSequenceOnComplete": null,
++   "playPlan": [
++    {
++     "scene": 6,
++     "playAfter": null,
++     "when": null
++    }
++   ],
++   "hasCutscene": false,
++   "needsFadeOrZoneMove": false,
++   "handsOverItems": false,
++   "tradeItems": [],
++   "startsQuestBattle": null,
++   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
++  }
++ ],
++ "noScene": [
++  {
++   "sequence": 2,
++   "actor": {
++    "id": 5010000,
++    "define": null,
++    "name": null,
++    "listenerKind": "duty"
++   },
++   "stepType": "instance-entry",
++   "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
++  }
++ ],
++ "unusedScenes": [
++  {
++   "scene": 2,
++   "role": "empty-handler"
++  }
++ ],
++ "readiness": {
++  "stepsWithoutMapping": [],
++  "stepsWithOrderDpOnly": [
++   1
++  ],
++  "mappedForPlay": false,
++  "mappedButUnconfirmed": true
++ },
++ "alignCost": -0.25,
++ "previousBuildDisagreements": [],
++ "override": null,
++ "sapphireReferenceChain": {
++  "0": [
++   1
++  ]
++ },
++ "questBattleIds": [],
++ "eventItemVars": [],
++ "e25cStaticRefinement": {
++  "tool": "work/e25c/tools/scene_event_order.py",
++  "refined": 0,
++  "created": 0,
++  "completesStepByAreaTarget": 0,
++  "readinessBefore": {
++   "stepsWithoutMapping": [],
++   "stepsWithOrderDpOnly": [
++    1,
++    2,
++    3,
++    4
++   ],
++   "mappedForPlay": false,
++   "mappedButUnconfirmed": true
++  },
++  "rules": [
++   "scene defines SEQ_<s>_<ACTOR|EOBJECT>k (MEASURED-static)",
++   "event order: IsAcceptEvent chain, listener rows where the chain omits a sequence (INFERRED, leave-one-out 99.4%)",
++   "instance-entry steps outside the scene gate (IC-E25C-SCENE-1)",
++   "completesStep also for role area-target"
++  ],
++  "note": "see e25cPrevious / e25cCreated per interaction"
++ },
++ "e27GapOrder2": {
++  "lane": "gap-order-2",
++  "tool": "data/original-client/quests/e27-gap-order-2/build_gap_order_2.py",
++  "pinned": 1,
++  "readinessBefore": [
++   1,
++   4
++  ],
++  "readinessAfter": [
++   1
++  ],
++  "steps": [
++   {
++    "seq": 0,
++    "type": "accept",
++    "targets": []
++   },
++   {
++    "seq": 1,
++    "type": "interact-eobj",
++    "targets": [
++     2001999
++    ]
++   },
++   {
++    "seq": 2,
++    "type": "instance-entry",
++    "targets": []
++   },
++   {
++    "seq": 3,
++    "type": "instance-entry",
++    "targets": []
++   },
++   {
++    "seq": 4,
++    "type": "talk",
++    "targets": [
++     1006263
++    ]
++   },
++   {
++    "seq": 255,
++    "type": "report",
++    "targets": [
++     1006688
++    ]
++   }
++  ],
++  "note": "head scenes unchanged; confidence order-dp -> order-exact only where SOLE/NAMEORD agree with the DP head. NOOP findings are not applied. No client run."
++ }
++}

@@ -32,8 +32,10 @@ def edit_bracket(b, job, log):
             if e["do"] == "arc.raging_strikes" and not has(e, "target.ttk"):
                 e["when"].append("target.ttk>=20"); tag(e, "E14"); log.add("E14 raging ttk>=20 (" + name + ")")
             for i, w in enumerate(e["when"]):
-                if e["do"] in ("arc.quick_nock", "arc.wide_volley") and w == "enemies.near.target(5)>=3":
-                    e["when"][i] = "enemies.near.target(5)>=2"; tag(e, "E7"); log.add("E7 area breakpoint 2 (" + e["do"] + ")")
+                # 廣域群射 hits around the target (5 m); the engine's 連珠箭 hits 12 m around the archer (curated/arc.json adaptation).
+                if w == "enemies.near.target(5)>=3" and e["do"] in ("arc.quick_nock", "arc.wide_volley"):
+                    e["when"][i] = "enemies.near.self(12)>=2" if e["do"] == "arc.quick_nock" else "enemies.near.target(5)>=2"
+                    tag(e, "E7"); log.add("E7 area breakpoint 2 (" + e["do"] + ")")
     if b.get("aoeMinTargets") == 3:
         b["aoeMinTargets"] = 2; log.add("E7 aoeMinTargets 3->2")
     # E3: solo list without the proc spender

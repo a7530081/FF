@@ -1,0 +1,2173 @@
+diff --git b/src/Reimagined.Runs/SpecOverlay.cs b/src/Reimagined.Runs/SpecOverlay.cs
+new file mode 100644
+index 0000000..de4c271
+--- /dev/null
++++ b/src/Reimagined.Runs/SpecOverlay.cs
+@@ -0,0 +1,58 @@
++namespace Reimagined.Runs;
++
++/// <summary>
++/// E27 rotation-THM lane: hand-authored per-class spec overlay (data/jobs/spec-rotations/overlays/&lt;job&gt;.json, same schema as the
++/// generated spec file). The generated file (tools/job_audit/spec_rotations.py) gives a class its job's brackets from Lv30 and drops the
++/// job-only entries; for THM that left no way back to Umbral Ice and no MP recovery at Lv35-50 (the class owns neither 大暴雪 154 nor
++/// 魔泉 158). An overlay bracket replaces the generated levels it covers; a generated bracket that is only partly covered keeps its
++/// uncovered levels. Inert until JobData.LoadManifest calls <see cref="Apply"/> (one-line hook, see work/e27/lanes/rotation-THM/STATUS.md);
++/// a job without an overlay file is unchanged. The result is validated by StrategyConditions.ValidateSpec like the generated file.
++/// </summary>
++public static class SpecOverlay
++{
++    public static string PathFor(string jobsDirectory, string abbr) =>
++        Path.Combine(jobsDirectory, "spec-rotations", "overlays", abbr.ToLowerInvariant() + ".json");
++
++    /// <summary>Applies the job's overlay file when it exists. Returns load errors (empty when there is no overlay).</summary>
++    public static List<string> Apply(SpecRotationFile spec, string jobsDirectory, string abbr)
++    {
++        var path = PathFor(jobsDirectory, abbr);
++        return File.Exists(path) ? Apply(spec, StrategyConditions.ReadSpec(path)) : [];
++    }
++
++    public static List<string> Apply(SpecRotationFile spec, SpecRotationFile overlay)
++    {
++        var errors = new List<string>();
++        if (overlay.Job != spec.Job) { errors.Add($"E-spec-overlay-job {overlay.Job} != {spec.Job}"); return errors; }
++        var added = overlay.Brackets.OrderBy(b => b.FromLevel).ToList();
++        for (var i = 0; i < added.Count; i++)
++        {
++            if (added[i].ToLevel < added[i].FromLevel) errors.Add($"E-spec-overlay-bracket {added[i].FromLevel}-{added[i].ToLevel}");
++            if (i > 0 && added[i].FromLevel <= added[i - 1].ToLevel)
++                errors.Add($"E-spec-overlay-overlap {added[i - 1].FromLevel}-{added[i - 1].ToLevel} / {added[i].FromLevel}-{added[i].ToLevel}");
++        }
++        if (errors.Count > 0) return errors;
++        bool Covered(int level) => added.Any(b => b.FromLevel <= level && level <= b.ToLevel);
++        var kept = new List<SpecBracket>();
++        foreach (var bracket in spec.Brackets)
++        {
++            // keep each maximal run of uncovered levels of a generated bracket (same lists, narrower range)
++            var from = -1;
++            for (var level = bracket.FromLevel; level <= bracket.ToLevel + 1; level++)
++            {
++                var free = level <= bracket.ToLevel && !Covered(level);
++                if (free && from < 0) from = level;
++                if (!free && from >= 0) { kept.Add(Narrow(bracket, from, level - 1)); from = -1; }
++            }
++        }
++        spec.Brackets.Clear();
++        spec.Brackets.AddRange(kept.Concat(added).OrderBy(b => b.FromLevel));
++        return errors;
++    }
++
++    static SpecBracket Narrow(SpecBracket b, int from, int to) => from == b.FromLevel && to == b.ToLevel ? b : new SpecBracket
++    {
++        FromLevel = from, ToLevel = to, Source = b.Source, Fidelity = b.Fidelity, AoeMinTargets = b.AoeMinTargets,
++        St = b.St, Solo = b.Solo, Ogcd = b.Ogcd, SoloOgcd = b.SoloOgcd, Aoe = b.Aoe
++    };
++}
+diff --git b/data/jobs/spec-rotations/overlays/thm.json b/data/jobs/spec-rotations/overlays/thm.json
+new file mode 100644
+index 0000000..66f010b
+--- /dev/null
++++ b/data/jobs/spec-rotations/overlays/thm.json
+@@ -0,0 +1,760 @@
++{
++ "schemaVersion": 1,
++ "job": "THM",
++ "rule": "e27-thm-class-overlay-v1",
++ "note": "Hand-authored overlay (work/e27/lanes/rotation-THM/make_overlays.py); replaces the generated THM levels it covers (SpecOverlay.cs).",
++ "brackets": [
++  {
++   "fromLevel": 35,
++   "toLevel": 41,
++   "source": "work/e27/lanes/rotation-THM",
++   "fidelity": "hand-authored (rotation-THM lane): generated THM Lv35+ brackets are BLM brackets with the job-only 大暴雪/魔泉 entries dropped, which left no way back to ice (scratch harness: 66-69 s of 90 s idle). Order chosen by scratch harness damage, INFERRED.",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:astralFire>=1",
++      "proc:firestarter"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 152
++    },
++    {
++     "do": "thm.fire",
++     "when": [
++      "gauge:astralFire>=1",
++      "afford:thm.fire"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 141
++    },
++    {
++     "do": "thm.thunder",
++     "when": [
++      "proc:thunderhead",
++      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
++      "target.ttk>=12"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 144
++    },
++    {
++     "do": "thm.blizzard",
++     "when": [
++      "gauge:umbralIce>=1",
++      "mp<9600"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 142
++    },
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:umbralIce>=1",
++      "mp>=9600"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 152
++    },
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:astralFire==0",
++      "gauge:umbralIce==0",
++      "mp>=9600"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 152
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "thm.transpose",
++     "when": [
++      "gauge:astralFire>=1",
++      "not afford:thm.fire",
++      "not proc:firestarter",
++      "cooldown.ready:thm.transpose"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 149
++    },
++    {
++     "do": "caster.lucid_dreaming",
++     "when": [
++      "gauge:umbralIce>=1",
++      "mp<6000",
++      "in_combat"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 7562
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "thm.fire_ii",
++     "when": [
++      "gauge:umbralIce>=1",
++      "mp>=9000",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 147
++    },
++    {
++     "do": "thm.thunder_ii",
++     "when": [
++      "proc:thunderhead",
++      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
++      "target.ttk>=9",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 7447
++    },
++    {
++     "do": "thm.fire_ii",
++     "when": [
++      "gauge:astralFire>=1",
++      "afford:thm.fire_ii",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 147
++    },
++    {
++     "do": "thm.blizzard_ii",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 25793
++    },
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:astralFire>=1",
++      "proc:firestarter"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 152
++    },
++    {
++     "do": "thm.fire",
++     "when": [
++      "gauge:astralFire>=1",
++      "afford:thm.fire"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 141
++    },
++    {
++     "do": "thm.thunder",
++     "when": [
++      "proc:thunderhead",
++      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
++      "target.ttk>=12"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 144
++    },
++    {
++     "do": "thm.blizzard",
++     "when": [
++      "gauge:umbralIce>=1",
++      "mp<9600"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 142
++    },
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:umbralIce>=1",
++      "mp>=9600"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 152
++    },
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:astralFire==0",
++      "gauge:umbralIce==0",
++      "mp>=9600"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 152
++    }
++   ]
++  },
++  {
++   "fromLevel": 42,
++   "toLevel": 44,
++   "source": "work/e27/lanes/rotation-THM",
++   "fidelity": "hand-authored (rotation-THM lane): generated THM Lv35+ brackets are BLM brackets with the job-only 大暴雪/魔泉 entries dropped, which left no way back to ice (scratch harness: 66-69 s of 90 s idle). Order chosen by scratch harness damage, INFERRED.",
++   "fidelityGaps": [],
++   "aoeMinTargets": 3,
++   "st": [
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:astralFire>=1",
++      "proc:firestarter"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 152
++    },
++    {
++     "do": "thm.fire",
++     "when": [
++      "gauge:astralFire>=1",
++      "afford:thm.fire"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 141
++    },
++    {
++     "do": "thm.thunder",
++     "when": [
++      "proc:thunderhead",
++      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
++      "target.ttk>=12"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 144
++    },
++    {
++     "do": "thm.blizzard",
++     "when": [
++      "gauge:umbralIce>=1",
++      "mp<9600"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 142
++    },
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:umbralIce>=1",
++      "mp>=9600"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 152
++    },
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:astralFire==0",
++      "gauge:umbralIce==0",
++      "mp>=9600"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 152
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "thm.transpose",
++     "when": [
++      "gauge:astralFire>=1",
++      "not afford:thm.fire",
++      "not proc:firestarter",
++      "cooldown.ready:thm.transpose"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 149
++    },
++    {
++     "do": "caster.lucid_dreaming",
++     "when": [
++      "gauge:umbralIce>=1",
++      "mp<6000",
++      "in_combat"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 7562
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "thm.fire_ii",
++     "when": [
++      "gauge:umbralIce>=1",
++      "mp>=9000",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 147
++    },
++    {
++     "do": "thm.thunder_ii",
++     "when": [
++      "proc:thunderhead",
++      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
++      "target.ttk>=9",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 7447
++    },
++    {
++     "do": "thm.fire_ii",
++     "when": [
++      "gauge:astralFire>=1",
++      "afford:thm.fire_ii",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 147
++    },
++    {
++     "do": "thm.blizzard_ii",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 25793
++    },
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:astralFire>=1",
++      "proc:firestarter"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 152
++    },
++    {
++     "do": "thm.fire",
++     "when": [
++      "gauge:astralFire>=1",
++      "afford:thm.fire"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 141
++    },
++    {
++     "do": "thm.thunder",
++     "when": [
++      "proc:thunderhead",
++      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
++      "target.ttk>=12"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 144
++    },
++    {
++     "do": "thm.blizzard",
++     "when": [
++      "gauge:umbralIce>=1",
++      "mp<9600"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 142
++    },
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:umbralIce>=1",
++      "mp>=9600"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 152
++    },
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:astralFire==0",
++      "gauge:umbralIce==0",
++      "mp>=9600"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 152
++    }
++   ]
++  },
++  {
++   "fromLevel": 45,
++   "toLevel": 49,
++   "source": "work/e27/lanes/rotation-THM",
++   "fidelity": "hand-authored (rotation-THM lane): generated THM Lv35+ brackets are BLM brackets with the job-only 大暴雪/魔泉 entries dropped, which left no way back to ice (scratch harness: 66-69 s of 90 s idle). Order chosen by scratch harness damage, INFERRED.",
++   "fidelityGaps": [],
++   "aoeMinTargets": 3,
++   "st": [
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:astralFire>=1",
++      "proc:firestarter"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 152
++    },
++    {
++     "do": "thm.fire",
++     "when": [
++      "gauge:astralFire>=1",
++      "afford:thm.fire"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 141
++    },
++    {
++     "do": "thm.thunder",
++     "when": [
++      "proc:thunderhead",
++      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
++      "target.ttk>=12"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 144
++    },
++    {
++     "do": "thm.blizzard",
++     "when": [
++      "gauge:umbralIce>=1",
++      "mp<9600"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 142
++    },
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:umbralIce>=1",
++      "mp>=9600"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 152
++    },
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:astralFire==0",
++      "gauge:umbralIce==0",
++      "mp>=9600"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 152
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "thm.transpose",
++     "when": [
++      "gauge:astralFire>=1",
++      "not afford:thm.fire",
++      "not proc:firestarter",
++      "cooldown.ready:thm.transpose"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 149
++    },
++    {
++     "do": "caster.lucid_dreaming",
++     "when": [
++      "gauge:umbralIce>=1",
++      "mp<6000",
++      "in_combat"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 7562
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "thm.fire_ii",
++     "when": [
++      "gauge:umbralIce>=1",
++      "mp>=9000",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 147
++    },
++    {
++     "do": "thm.thunder_ii",
++     "when": [
++      "proc:thunderhead",
++      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
++      "target.ttk>=9",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 7447
++    },
++    {
++     "do": "thm.fire_ii",
++     "when": [
++      "gauge:astralFire>=1",
++      "afford:thm.fire_ii",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 147
++    },
++    {
++     "do": "thm.blizzard_ii",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 25793
++    },
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:astralFire>=1",
++      "proc:firestarter"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 152
++    },
++    {
++     "do": "thm.fire",
++     "when": [
++      "gauge:astralFire>=1",
++      "afford:thm.fire"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 141
++    },
++    {
++     "do": "thm.thunder",
++     "when": [
++      "proc:thunderhead",
++      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
++      "target.ttk>=12"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 144
++    },
++    {
++     "do": "thm.blizzard",
++     "when": [
++      "gauge:umbralIce>=1",
++      "mp<9600"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 142
++    },
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:umbralIce>=1",
++      "mp>=9600"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 152
++    },
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:astralFire==0",
++      "gauge:umbralIce==0",
++      "mp>=9600"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 152
++    }
++   ]
++  },
++  {
++   "fromLevel": 50,
++   "toLevel": 51,
++   "source": "work/e27/lanes/rotation-THM",
++   "fidelity": "hand-authored (rotation-THM lane): generated THM Lv35+ brackets are BLM brackets with the job-only 大暴雪/魔泉 entries dropped, which left no way back to ice (scratch harness: 66-69 s of 90 s idle). Order chosen by scratch harness damage, INFERRED.",
++   "fidelityGaps": [],
++   "aoeMinTargets": 3,
++   "st": [
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:astralFire>=1",
++      "proc:firestarter"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 152
++    },
++    {
++     "do": "thm.fire",
++     "when": [
++      "gauge:astralFire>=1",
++      "afford:thm.fire"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 141
++    },
++    {
++     "do": "thm.thunder",
++     "when": [
++      "proc:thunderhead",
++      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
++      "target.ttk>=12"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 144
++    },
++    {
++     "do": "thm.blizzard",
++     "when": [
++      "gauge:umbralIce>=1",
++      "mp<9600"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 142
++    },
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:umbralIce>=1",
++      "mp>=9600"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 152
++    },
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:astralFire==0",
++      "gauge:umbralIce==0",
++      "mp>=9600"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 152
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "thm.transpose",
++     "when": [
++      "gauge:astralFire>=1",
++      "not afford:thm.fire",
++      "not proc:firestarter",
++      "cooldown.ready:thm.transpose"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 149
++    },
++    {
++     "do": "caster.lucid_dreaming",
++     "when": [
++      "gauge:umbralIce>=1",
++      "mp<6000",
++      "in_combat"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 7562
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "thm.fire_ii",
++     "when": [
++      "gauge:umbralIce>=1",
++      "mp>=9000",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 147
++    },
++    {
++     "do": "thm.thunder_ii",
++     "when": [
++      "proc:thunderhead",
++      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
++      "target.ttk>=9",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 7447
++    },
++    {
++     "do": "thm.fire_ii",
++     "when": [
++      "gauge:astralFire>=1",
++      "afford:thm.fire_ii",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 147
++    },
++    {
++     "do": "thm.blizzard_ii",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 25793
++    },
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:astralFire>=1",
++      "proc:firestarter"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 152
++    },
++    {
++     "do": "thm.fire",
++     "when": [
++      "gauge:astralFire>=1",
++      "afford:thm.fire"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 141
++    },
++    {
++     "do": "thm.thunder",
++     "when": [
++      "proc:thunderhead",
++      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
++      "target.ttk>=12"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 144
++    },
++    {
++     "do": "thm.blizzard",
++     "when": [
++      "gauge:umbralIce>=1",
++      "mp<9600"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 142
++    },
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:umbralIce>=1",
++      "mp>=9600"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 152
++    },
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:astralFire==0",
++      "gauge:umbralIce==0",
++      "mp>=9600"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 152
++    }
++   ]
++  }
++ ]
++}
+diff --git b/data/jobs/spec-rotations/overlays/blm.json b/data/jobs/spec-rotations/overlays/blm.json
+new file mode 100644
+index 0000000..1a274e6
+--- /dev/null
++++ b/data/jobs/spec-rotations/overlays/blm.json
+@@ -0,0 +1,899 @@
++{
++ "schemaVersion": 1,
++ "job": "BLM",
++ "rule": "e27-blm-aoe-overlay-v1",
++ "note": "Copy of generated blm.json sha256 33ea808a1e3604f75af7ec37773ed902765e7b2953ac000a3379ce1ff3f9c799 brackets 40-49 with one AoE entry (中火焰 from Umbral Ice) inserted; regenerate when blm.json changes.",
++ "brackets": [
++  {
++   "fromLevel": 40,
++   "toLevel": 41,
++   "source": "derived-rotations.json#BLM.L40 + work/e27/lanes/rotation-THM (one AoE entry inserted)",
++   "fidelity": "simulated (aspect module; list chosen to be robust to the UI MP-restore INF: score = worse of the two orderings)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 2,
++   "st": [
++    {
++     "do": "thm.fire",
++     "when": [
++      "gauge:astralFire>=1",
++      "afford:thm.fire"
++     ],
++     "basis": "derived",
++     "action": 141
++    },
++    {
++     "do": "thm.thunder",
++     "when": [
++      "proc:thunderhead",
++      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
++      "target.ttk>=12"
++     ],
++     "basis": "derived",
++     "action": 144
++    },
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:umbralIce>=1",
++      "mp>=9600"
++     ],
++     "basis": "derived",
++     "action": 152
++    },
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:astralFire==0",
++      "gauge:umbralIce==0",
++      "mp>=9600"
++     ],
++     "basis": "derived",
++     "action": 152
++    },
++    {
++     "do": "blm.ice_shift",
++     "when": [],
++     "basis": "derived",
++     "action": 154,
++     "questLock": 66610
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "blm.manafont",
++     "when": [
++      "gauge:astralFire>=1",
++      "not afford:thm.fire",
++      "cooldown.ready:blm.manafont",
++      "target.ttk>=15"
++     ],
++     "basis": "derived",
++     "action": 158,
++     "questLock": 66609
++    }
++   ],
++   "soloOgcd": null,
++   "aoe": [
++    {
++     "do": "blm.freeze",
++     "when": [
++      "gauge:umbralIce>=1",
++      "gauge:umbralHearts<3",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 159,
++     "questLock": 66611
++    },
++    {
++     "do": "thm.fire_ii",
++     "when": [
++      "gauge:umbralIce>=1",
++      "mp>=9000",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 147
++    },
++    {
++     "do": "thm.fire_ii",
++     "when": [
++      "gauge:astralFire>=1",
++      "afford:thm.fire_ii",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 147
++    },
++    {
++     "do": "thm.thunder_ii",
++     "when": [
++      "proc:thunderhead",
++      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
++      "target.ttk>=9",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 7447
++    },
++    {
++     "do": "thm.blizzard_ii",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 25793
++    },
++    {
++     "do": "thm.fire",
++     "when": [
++      "gauge:astralFire>=1",
++      "afford:thm.fire"
++     ],
++     "basis": "derived",
++     "action": 141
++    },
++    {
++     "do": "thm.thunder",
++     "when": [
++      "proc:thunderhead",
++      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
++      "target.ttk>=12"
++     ],
++     "basis": "derived",
++     "action": 144
++    },
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:umbralIce>=1",
++      "mp>=9600"
++     ],
++     "basis": "derived",
++     "action": 152
++    },
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:astralFire==0",
++      "gauge:umbralIce==0",
++      "mp>=9600"
++     ],
++     "basis": "derived",
++     "action": 152
++    },
++    {
++     "do": "blm.ice_shift",
++     "when": [],
++     "basis": "derived",
++     "action": 154,
++     "questLock": 66610
++    }
++   ]
++  },
++  {
++   "fromLevel": 42,
++   "toLevel": 43,
++   "source": "derived-rotations.json#BLM.L42 + work/e27/lanes/rotation-THM (one AoE entry inserted)",
++   "fidelity": "simulated (aspect module; list chosen to be robust to the UI MP-restore INF: score = worse of the two orderings)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 3,
++   "st": [
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:astralFire>=1",
++      "proc:firestarter"
++     ],
++     "basis": "derived",
++     "action": 152
++    },
++    {
++     "do": "thm.fire",
++     "when": [
++      "gauge:astralFire>=1",
++      "afford:thm.fire"
++     ],
++     "basis": "derived",
++     "action": 141
++    },
++    {
++     "do": "thm.thunder",
++     "when": [
++      "proc:thunderhead",
++      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
++      "target.ttk>=12"
++     ],
++     "basis": "derived",
++     "action": 144
++    },
++    {
++     "do": "blm.ice_shift",
++     "when": [
++      "gauge:astralFire>=1",
++      "not afford:thm.fire"
++     ],
++     "basis": "derived",
++     "action": 154,
++     "questLock": 66610
++    },
++    {
++     "do": "thm.blizzard",
++     "when": [
++      "gauge:umbralIce>=1",
++      "mp<9600"
++     ],
++     "basis": "derived",
++     "action": 142
++    },
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:umbralIce>=1",
++      "mp>=9600"
++     ],
++     "basis": "derived",
++     "action": 152
++    },
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:astralFire==0",
++      "gauge:umbralIce==0",
++      "mp>=9600"
++     ],
++     "basis": "derived",
++     "action": 152
++    }
++   ],
++   "solo": [
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:astralFire>=1",
++      "proc:firestarter"
++     ],
++     "basis": null,
++     "action": 152
++    },
++    {
++     "do": "thm.thunder",
++     "when": [
++      "proc:thunderhead",
++      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
++      "target.ttk>=12"
++     ],
++     "basis": null,
++     "action": 144
++    },
++    {
++     "do": "thm.fire",
++     "when": [
++      "gauge:astralFire>=1",
++      "afford:thm.fire"
++     ],
++     "basis": null,
++     "action": 141
++    },
++    {
++     "do": "blm.ice_shift",
++     "when": [
++      "gauge:astralFire>=1",
++      "not afford:thm.fire"
++     ],
++     "basis": null,
++     "action": 154,
++     "questLock": 66610
++    },
++    {
++     "do": "thm.blizzard",
++     "when": [
++      "gauge:umbralIce>=1",
++      "mp<9600"
++     ],
++     "basis": null,
++     "action": 142
++    },
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:umbralIce>=1",
++      "mp>=9600"
++     ],
++     "basis": null,
++     "action": 152
++    },
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:astralFire==0",
++      "gauge:umbralIce==0",
++      "mp>=9600"
++     ],
++     "basis": null,
++     "action": 152
++    }
++   ],
++   "ogcd": [
++    {
++     "do": "blm.manafont",
++     "when": [
++      "gauge:astralFire>=1",
++      "not afford:thm.fire",
++      "cooldown.ready:blm.manafont",
++      "target.ttk>=15"
++     ],
++     "basis": "derived",
++     "action": 158,
++     "questLock": 66609
++    }
++   ],
++   "soloOgcd": [],
++   "aoe": [
++    {
++     "do": "blm.freeze",
++     "when": [
++      "gauge:umbralIce>=1",
++      "gauge:umbralHearts<3",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 159,
++     "questLock": 66611
++    },
++    {
++     "do": "thm.fire_ii",
++     "when": [
++      "gauge:umbralIce>=1",
++      "mp>=9000",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 147
++    },
++    {
++     "do": "thm.fire_ii",
++     "when": [
++      "gauge:astralFire>=1",
++      "afford:thm.fire_ii",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 147
++    },
++    {
++     "do": "thm.thunder_ii",
++     "when": [
++      "proc:thunderhead",
++      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
++      "target.ttk>=9",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 7447
++    },
++    {
++     "do": "thm.blizzard_ii",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 25793
++    },
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:astralFire>=1",
++      "proc:firestarter"
++     ],
++     "basis": "derived",
++     "action": 152
++    },
++    {
++     "do": "thm.fire",
++     "when": [
++      "gauge:astralFire>=1",
++      "afford:thm.fire"
++     ],
++     "basis": "derived",
++     "action": 141
++    },
++    {
++     "do": "thm.thunder",
++     "when": [
++      "proc:thunderhead",
++      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
++      "target.ttk>=12"
++     ],
++     "basis": "derived",
++     "action": 144
++    },
++    {
++     "do": "thm.blizzard",
++     "when": [
++      "gauge:umbralIce>=1",
++      "mp<9600"
++     ],
++     "basis": "derived",
++     "action": 142
++    },
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:umbralIce>=1",
++      "mp>=9600"
++     ],
++     "basis": "derived",
++     "action": 152
++    },
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:astralFire==0",
++      "gauge:umbralIce==0",
++      "mp>=9600"
++     ],
++     "basis": "derived",
++     "action": 152
++    }
++   ]
++  },
++  {
++   "fromLevel": 44,
++   "toLevel": 44,
++   "source": "derived-rotations.json#BLM.L44 + work/e27/lanes/rotation-THM (one AoE entry inserted)",
++   "fidelity": "simulated (aspect module; list chosen to be robust to the UI MP-restore INF: score = worse of the two orderings)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 3,
++   "st": [
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:astralFire>=1",
++      "proc:firestarter"
++     ],
++     "basis": "derived",
++     "action": 152
++    },
++    {
++     "do": "thm.fire",
++     "when": [
++      "gauge:astralFire>=1",
++      "afford:thm.fire"
++     ],
++     "basis": "derived",
++     "action": 141
++    },
++    {
++     "do": "thm.thunder",
++     "when": [
++      "proc:thunderhead",
++      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
++      "target.ttk>=12"
++     ],
++     "basis": "derived",
++     "action": 144
++    },
++    {
++     "do": "blm.ice_shift",
++     "when": [
++      "gauge:astralFire>=1",
++      "not afford:thm.fire"
++     ],
++     "basis": "derived",
++     "action": 154,
++     "questLock": 66610
++    },
++    {
++     "do": "thm.blizzard",
++     "when": [
++      "gauge:umbralIce>=1",
++      "mp<9600"
++     ],
++     "basis": "derived",
++     "action": 142
++    },
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:umbralIce>=1",
++      "mp>=9600"
++     ],
++     "basis": "derived",
++     "action": 152
++    },
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:astralFire==0",
++      "gauge:umbralIce==0",
++      "mp>=9600"
++     ],
++     "basis": "derived",
++     "action": 152
++    }
++   ],
++   "solo": [
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:astralFire>=1",
++      "proc:firestarter"
++     ],
++     "basis": null,
++     "action": 152
++    },
++    {
++     "do": "thm.thunder",
++     "when": [
++      "proc:thunderhead",
++      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
++      "target.ttk>=12"
++     ],
++     "basis": null,
++     "action": 144
++    },
++    {
++     "do": "thm.fire",
++     "when": [
++      "gauge:astralFire>=1",
++      "afford:thm.fire"
++     ],
++     "basis": null,
++     "action": 141
++    },
++    {
++     "do": "blm.ice_shift",
++     "when": [
++      "gauge:astralFire>=1",
++      "not afford:thm.fire"
++     ],
++     "basis": null,
++     "action": 154,
++     "questLock": 66610
++    },
++    {
++     "do": "thm.blizzard",
++     "when": [
++      "gauge:umbralIce>=1",
++      "mp<9600"
++     ],
++     "basis": null,
++     "action": 142
++    },
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:umbralIce>=1",
++      "mp>=9600"
++     ],
++     "basis": null,
++     "action": 152
++    },
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:astralFire==0",
++      "gauge:umbralIce==0",
++      "mp>=9600"
++     ],
++     "basis": null,
++     "action": 152
++    }
++   ],
++   "ogcd": [
++    {
++     "do": "blm.manafont",
++     "when": [
++      "gauge:astralFire>=1",
++      "not afford:thm.fire",
++      "cooldown.ready:blm.manafont",
++      "target.ttk>=15"
++     ],
++     "basis": "derived",
++     "action": 158,
++     "questLock": 66609
++    }
++   ],
++   "soloOgcd": [],
++   "aoe": [
++    {
++     "do": "blm.freeze",
++     "when": [
++      "gauge:umbralIce>=1",
++      "gauge:umbralHearts<3",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 159,
++     "questLock": 66611
++    },
++    {
++     "do": "thm.fire_ii",
++     "when": [
++      "gauge:umbralIce>=1",
++      "mp>=9000",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 147
++    },
++    {
++     "do": "thm.fire_ii",
++     "when": [
++      "gauge:astralFire>=1",
++      "afford:thm.fire_ii",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 147
++    },
++    {
++     "do": "thm.thunder_ii",
++     "when": [
++      "proc:thunderhead",
++      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
++      "target.ttk>=9",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 7447
++    },
++    {
++     "do": "thm.blizzard_ii",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 25793
++    },
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:astralFire>=1",
++      "proc:firestarter"
++     ],
++     "basis": "derived",
++     "action": 152
++    },
++    {
++     "do": "thm.fire",
++     "when": [
++      "gauge:astralFire>=1",
++      "afford:thm.fire"
++     ],
++     "basis": "derived",
++     "action": 141
++    },
++    {
++     "do": "thm.thunder",
++     "when": [
++      "proc:thunderhead",
++      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
++      "target.ttk>=12"
++     ],
++     "basis": "derived",
++     "action": 144
++    },
++    {
++     "do": "thm.blizzard",
++     "when": [
++      "gauge:umbralIce>=1",
++      "mp<9600"
++     ],
++     "basis": "derived",
++     "action": 142
++    },
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:umbralIce>=1",
++      "mp>=9600"
++     ],
++     "basis": "derived",
++     "action": 152
++    },
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:astralFire==0",
++      "gauge:umbralIce==0",
++      "mp>=9600"
++     ],
++     "basis": "derived",
++     "action": 152
++    }
++   ]
++  },
++  {
++   "fromLevel": 45,
++   "toLevel": 49,
++   "source": "derived-rotations.json#BLM.L45 + work/e27/lanes/rotation-THM (one AoE entry inserted)",
++   "fidelity": "simulated (aspect module; list chosen to be robust to the UI MP-restore INF: score = worse of the two orderings)",
++   "fidelityGaps": [],
++   "aoeMinTargets": 3,
++   "st": [
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:astralFire>=1",
++      "proc:firestarter"
++     ],
++     "basis": "derived",
++     "action": 152
++    },
++    {
++     "do": "blm.thunder_iii",
++     "when": [
++      "proc:thunderhead",
++      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
++      "target.ttk>=12"
++     ],
++     "basis": "derived",
++     "action": 153,
++     "questLock": 66612
++    },
++    {
++     "do": "thm.fire",
++     "when": [
++      "gauge:astralFire>=1",
++      "afford:thm.fire"
++     ],
++     "basis": "derived",
++     "action": 141
++    },
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:umbralIce>=1",
++      "mp>=9600"
++     ],
++     "basis": "derived",
++     "action": 152
++    },
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:astralFire==0",
++      "gauge:umbralIce==0",
++      "mp>=9600"
++     ],
++     "basis": "derived",
++     "action": 152
++    },
++    {
++     "do": "blm.ice_shift",
++     "when": [],
++     "basis": "derived",
++     "action": 154,
++     "questLock": 66610
++    }
++   ],
++   "solo": null,
++   "ogcd": [
++    {
++     "do": "blm.manafont",
++     "when": [
++      "gauge:astralFire>=1",
++      "not afford:thm.fire",
++      "cooldown.ready:blm.manafont",
++      "target.ttk>=15"
++     ],
++     "basis": "derived",
++     "action": 158,
++     "questLock": 66609
++    },
++    {
++     "do": "thm.transpose",
++     "when": [
++      "gauge:astralFire>=1",
++      "not afford:thm.fire",
++      "cooldown.ready:thm.transpose"
++     ],
++     "basis": "derived",
++     "action": 149
++    }
++   ],
++   "soloOgcd": [],
++   "aoe": [
++    {
++     "do": "blm.freeze",
++     "when": [
++      "gauge:umbralIce>=1",
++      "gauge:umbralHearts<3",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 159,
++     "questLock": 66611
++    },
++    {
++     "do": "thm.fire_ii",
++     "when": [
++      "gauge:umbralIce>=1",
++      "mp>=9000",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "e27-rotation-thm",
++     "action": 147
++    },
++    {
++     "do": "thm.fire_ii",
++     "when": [
++      "gauge:astralFire>=1",
++      "afford:thm.fire_ii",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 147
++    },
++    {
++     "do": "thm.thunder_ii",
++     "when": [
++      "proc:thunderhead",
++      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
++      "target.ttk>=9",
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 7447
++    },
++    {
++     "do": "thm.blizzard_ii",
++     "when": [
++      "enemies.near.target(5)>=3"
++     ],
++     "basis": "derived",
++     "action": 25793
++    },
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:astralFire>=1",
++      "proc:firestarter"
++     ],
++     "basis": "derived",
++     "action": 152
++    },
++    {
++     "do": "blm.thunder_iii",
++     "when": [
++      "proc:thunderhead",
++      "status.target:blm.high_thunder|blm.high_thunder_ii|blm.thunder_iii|blm.thunder_iv|thm.thunder|thm.thunder_ii remaining<=3",
++      "target.ttk>=12"
++     ],
++     "basis": "derived",
++     "action": 153,
++     "questLock": 66612
++    },
++    {
++     "do": "thm.fire",
++     "when": [
++      "gauge:astralFire>=1",
++      "afford:thm.fire"
++     ],
++     "basis": "derived",
++     "action": 141
++    },
++    {
++     "do": "blm.fire_shift",
++     "when": [
++      "gauge:astralFire==0",
++      "gauge:umbralIce==0",
++      "mp>=9600"
++     ],
++     "basis": "derived",
++     "action": 152
++    },
++    {
++     "do": "blm.ice_shift",
++     "when": [],
++     "basis": "derived",
++     "action": 154,
++     "questLock": 66610
++    }
++   ]
++  }
++ ]
++}
+diff --git b/tests/Reimagined.ThmRotation.Checks/Reimagined.ThmRotation.Checks.csproj b/tests/Reimagined.ThmRotation.Checks/Reimagined.ThmRotation.Checks.csproj
+new file mode 100644
+index 0000000..e5bf044
+--- /dev/null
++++ b/tests/Reimagined.ThmRotation.Checks/Reimagined.ThmRotation.Checks.csproj
+@@ -0,0 +1,9 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <OutputType>Exe</OutputType>
++    <TargetFramework>net8.0</TargetFramework>
++    <ImplicitUsings>enable</ImplicitUsings>
++    <Nullable>enable</Nullable>
++  </PropertyGroup>
++  <ItemGroup><ProjectReference Include="../../src/Reimagined.Combat/Reimagined.Combat.csproj" /></ItemGroup>
++</Project>
+diff --git b/tests/Reimagined.ThmRotation.Checks/Program.cs b/tests/Reimagined.ThmRotation.Checks/Program.cs
+new file mode 100644
+index 0000000..b5dd4b9
+--- /dev/null
++++ b/tests/Reimagined.ThmRotation.Checks/Program.cs
+@@ -0,0 +1,8 @@
++using Reimagined.Runs;
++
++// rotation-THM lane checks. Usage: <project-root> [--with-0002] | <project-root> probe JOB LEVEL all|none|q1,q2 SECONDS [still|move|wander] [ENEMIES]
++//                                  | <project-root> variants LEVELS overlay.json|base ... (env THM_JOB, THM_QUESTS=none, THM_SECONDS)
++var project = Path.GetFullPath(args.Length > 0 ? args[0] : ".");
++if (args.Length > 1 && args[1] == "variants") return Variants.Run(project, args);
++if (args.Length > 1 && args[1] == "probe") return Probe.Run(Overlays.Load(project), args);
++return Checks.RunAll(null!, project, args.Contains("--with-0002"));
+diff --git b/tests/Reimagined.ThmRotation.Checks/Harness.cs b/tests/Reimagined.ThmRotation.Checks/Harness.cs
+new file mode 100644
+index 0000000..d7a9c0b
+--- /dev/null
++++ b/tests/Reimagined.ThmRotation.Checks/Harness.cs
+@@ -0,0 +1,66 @@
++using Reimagined.Combat;
++using Reimagined.Runs;
++
++/// <summary>
++/// rotation-THM lane harness: an original-kit THM (or BLM) actor at a level, with a chosen set of completed class/job quests, fighting
++/// inert dummies under the original-client rules (spec rotations on, movement interrupts hard casts). Headless engineering check only:
++/// no client behaviour is claimed from it.
++/// </summary>
++internal static class Harness
++{
++    public sealed record Step(long Tick, string Rule, string Ability);
++    public sealed record Result(IReadOnlyList<string> Kit, IReadOnlyList<Step> Rules, double IdleSeconds, long Damage,
++        IReadOnlyList<CombatEvent> Events);
++
++    /// <summary>THM/BLM class and job quests that gate an action at Lv1-50 (TC Action.UnlockLink, data/original-client/progression/THM.json clientGates).</summary>
++    public static readonly int[] GateQuests = [65886, 65889, 66609, 66610, 66611, 66612, 66614];
++
++    static int counter;
++
++    /// <param name="quests">null = every gate quest complete; otherwise exactly these (BLM always needs 66609, the job quest).</param>
++    public static Result Drive(SkillCatalog catalog, string job, int level, int[]? quests, int seconds, bool moving = false, int enemies = 1,
++        Action<CombatWorld>? setup = null, bool wander = false)   // wander: 2 s walking (alternating direction) then 4 s standing, repeated
++    {
++        var done = (quests ?? GateQuests).ToHashSet();
++        var dir = Directory.CreateTempSubdirectory("thm-rot-");
++        try
++        {
++            var runs = new RunService(catalog, Path.Combine(dir.FullName, "careers.json"), saveMode: SaveMode.Deferred)
++                { OriginalKitRuns = true, QuestLockInterim = false };
++            var n = 0; var tag = "t" + Interlocked.Increment(ref counter);
++            var id = runs.CreateCharacter(new Operation(tag + "-c", "owner-" + tag, "pending-" + tag), "THM", "測試").Career.CharacterId;
++            Operation Op() => new(tag + "-" + ++n, "owner-" + tag, id);
++            long need = 0;
++            for (var l = 1; l < level; l++) need += RunService.CareerExperienceToNext(l);
++            if (need > 0) runs.GrantCareerExperience(Op(), "THM", need);
++            foreach (var q in done) runs.GrantUnlockFlag(Op(), "jobquest." + q);
++            if (job == "BLM") { runs.UnlockJob(Op(), "BLM"); runs.SelectJob(Op(), "BLM"); }
++            var build = catalog.Builds.First(b => b.JobIds.Contains(job)).Id;
++            var run = runs.EnterFieldRun(Op(), "thm-rotation-field", build, 0x5eedUL + (ulong)level).Run!;
++            var world = new CombatWorld(catalog, rules: new CombatRules(MovementInterruptsHardcasts: true, SpecRotations: true));
++            world.AddActor("p", run, new CombatPoint(0, 0), false, 0, 0, 0, 0, true);
++            world.SetAutoCast("p", true);
++            for (var i = 0; i < enemies; i++)
++            {
++                var mob = new EnemyDefinition("mob" + i, "rotation dummy", new CombatPoint(0.8 * i, 16), 50_000_000, false, 0, "", [], "rotation dummy (inert)") { Level = level };
++                world.AddEnemy(mob, "p");
++            }
++            world.SetTarget("p", "mob0");
++            setup?.Invoke(world);
++            if (moving) world.SetMoveInput("p", 1, 0, true);
++            long idle = 0;
++            for (var t = 0; t < seconds * CombatWorld.TicksPerSecond; t++)
++            {
++                if (wander) { var phase = t % (6 * CombatWorld.TicksPerSecond); world.SetMoveInput("p", phase < 2 * CombatWorld.TicksPerSecond ? (t / (6 * CombatWorld.TicksPerSecond) % 2 == 0 ? 1 : -1) : 0, 0, true); }
++                world.Advance();
++                if (t % 6 == 0) { var me = world.Snapshot().Actors.First(a => a.Id == "p"); if (me.Cast is null && me.NextCastAt <= world.Tick) idle += 6; }
++            }
++            var events = new List<CombatEvent>(); world.EventsSince(0, events);
++            var rules = events.Where(e => e.Kind == "strategy-rule" && e.ActorId == "p").Select(e => new Step(e.Tick, e.Detail, e.AbilityId ?? "")).ToList();
++            var damage = events.Where(e => e.Kind == "damage" && e.ActorId == "p").Sum(e => (long)e.Amount);
++            runs.Dispose();
++            return new Result(run.Abilities.Keys.OrderBy(k => k, StringComparer.Ordinal).ToList(), rules, idle / (double)CombatWorld.TicksPerSecond, damage, events);
++        }
++        finally { try { dir.Delete(true); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
++    }
++}
+diff --git b/tests/Reimagined.ThmRotation.Checks/Checks.cs b/tests/Reimagined.ThmRotation.Checks/Checks.cs
+new file mode 100644
+index 0000000..7a290e9
+--- /dev/null
++++ b/tests/Reimagined.ThmRotation.Checks/Checks.cs
+@@ -0,0 +1,262 @@
++using System.Text.Json;
++using Reimagined.Combat;
++using Reimagined.Runs;
++
++/// <summary>
++/// rotation-THM lane checks (THM 咒術士 Lv1-50 and BLM 黑魔道士 Lv30-50, original kit, automatic rotation). Headless engineering checks on
++/// the rules engine with inert dummies; they say nothing about the client. Bands: 1-15, 16-30, 31-50, each with gate quests absent and
++/// complete. Run: Reimagined.ThmRotation.Checks &lt;project-root&gt; [--with-0002].
++/// </summary>
++internal static class Checks
++{
++    const int Seconds = 90;
++    const double IdleLimit = 4.0;   // seconds without a GCD in 90 s (planner latency and oGCD clips; the Lv35 stall measured 66-69 s)
++
++    static readonly string[] BlmOnly = ["blm.ice_shift", "blm.manafont", "blm.freeze", "blm.thunder_iii", "blm.flare", "blm.umbral_soul"];
++
++    public static int RunAll(SkillCatalog _, string project, bool with0002)
++    {
++        var failed = 0;
++        void Check(string name, Action test)
++        {
++            try { test(); Console.WriteLine("PASS " + name); }
++            catch (Exception error) { failed++; Console.WriteLine("FAIL " + name + ": " + error.Message); }
++        }
++        static void Require(bool condition, string message) { if (!condition) throw new InvalidOperationException(message); }
++
++        var generated = JobData.LoadManifest(Path.Combine(project, "data/jobs"));
++        var catalog = Overlays.Load(project);
++        string Trace(Harness.Result r) => string.Join(" ", r.Rules.Select(s => s.Ability.Replace("thm.", "").Replace("blm.", "B.")));
++        Harness.Result Drive(string job, int level, bool quests, int enemies = 1, bool wander = false) =>
++            Harness.Drive(catalog, job, level, quests ? null : job == "BLM" ? [66609] : [], Seconds, false, enemies, wander: wander);
++        // area lists start at the bracket's aoeMinTargets (derived spec choice, e.g. 4 at THM Lv12-13 and Lv20-25)
++        int Pack(string job, int level) => Math.Max(3, catalog.Kits[job].Spec!.For(level)!.AoeMinTargets ?? 3);
++        void Legal(Harness.Result r, string job, int level, bool quests)
++        {
++            foreach (var used in r.Rules.Select(s => s.Ability).Distinct())
++            {
++                var a = catalog.Ability(used);
++                Require(r.Kit.Contains(used), $"{job} Lv{level}: used {used} outside the original kit");
++                Require(a.MinPermanentLevel <= level, $"{job} Lv{level}: used {used} (Lv{a.MinPermanentLevel})");
++                Require(catalog.Job(job).CanUseClassSkill(a), $"{job} Lv{level}: {used} not usable by {job}");
++                Require(quests || a.RequiredQuestId == 0 || job == "BLM" && a.RequiredQuestId == 66609,
++                    $"{job} Lv{level} without gate quests used {used} (quest {a.RequiredQuestId})");
++            }
++        }
++
++        Check("overlay_loads_validates_and_keeps_thm_coverage_contiguous_1_to_100", () =>
++        {
++            foreach (var job in new[] { "THM", "BLM" })
++            {
++                var spec = catalog.Kits[job].Spec!;
++                var expect = spec.Brackets[0].FromLevel;
++                foreach (var b in spec.Brackets)
++                {
++                    Require(b.FromLevel == expect && b.ToLevel >= b.FromLevel, $"{job}: bracket {b.FromLevel}-{b.ToLevel} after Lv{expect - 1}");
++                    expect = b.ToLevel + 1;
++                }
++                Require(expect == 101, $"{job}: brackets end at Lv{expect - 1}");
++            }
++            var thm = catalog.Kits["THM"].Spec!;
++            foreach (var level in new[] { 35, 41, 42, 44, 45, 49, 50, 51 })
++                Require(thm.For(level)!.Source?.Contains("rotation-THM") == true, $"THM Lv{level} is not the overlay bracket");
++            Require(thm.For(34)!.Source == generated.Kits["THM"].Spec!.For(34)!.Source && thm.For(52)!.Source == generated.Kits["THM"].Spec!.For(52)!.Source,
++                "THM brackets outside 35-51 changed");
++            Require(thm.Brackets.SelectMany(b => b.Lists()).SelectMany(l => l.Item2).All(e => !BlmOnly.Contains(e.Do)), "THM overlay names a BLM-only action");
++            var blm = catalog.Kits["BLM"].Spec!;
++            foreach (var level in new[] { 40, 41, 42, 44, 45, 49 })
++                Require(blm.For(level)!.Aoe.Any(e => e.Do == "thm.fire_ii" && e.When.Contains("gauge:umbralIce>=1")), $"BLM Lv{level} AoE lacks Fire II from ice");
++            var count = thm.Brackets.Count;
++            // a second Apply (hook registered and the checks applying again) gives the same brackets; the new entries must be re-validated
++            // (ValidateSpec parses conditions in place: an unparsed entry would fire unconditionally), so the hook goes before ValidateSpec
++            Require(SpecOverlay.Apply(thm, Path.Combine(project, "data/jobs"), "thm").Count == 0 && thm.Brackets.Count == count, "overlay is not idempotent");
++            Require(StrategyConditions.ValidateSpec(catalog, catalog.Job("THM"), thm).Count == 0, "THM spec invalid after a second Apply");
++        });
++
++        Check("band_1_15_thm_uses_only_owned_actions_never_idles_and_scathe_needs_65886", () =>
++        {
++            foreach (var level in new[] { 1, 2, 4, 6, 8, 10, 12, 14, 15 })
++            foreach (var quests in new[] { false, true })
++            {
++                var r = Drive("THM", level, quests);
++                Legal(r, "THM", level, quests);
++                Require(r.IdleSeconds <= IdleLimit, $"THM Lv{level} q={quests}: idle {r.IdleSeconds:F1} s: {Trace(r)}");
++                var used = r.Rules.Select(s => s.Ability).ToHashSet();
++                Require(level != 1 || used.SetEquals(["thm.blizzard"]), "THM Lv1 (only 暴雪 142 is learnt) used " + string.Join(",", used));
++                Require(level < 2 || used.Contains("thm.fire"), $"THM Lv{level} never cast 火焰 141");
++                Require(level < 6 || used.Contains("thm.thunder"), $"THM Lv{level} never cast 雷電 144");
++                if (level >= 12)
++                {
++                    var aoe = Drive("THM", level, quests, enemies: Pack("THM", level));
++                    Require(aoe.Rules.Any(s => s.Ability == "thm.blizzard_ii"), $"THM Lv{level} three targets never cast 中暴雪 25793: {Trace(aoe)}");
++                }
++            }
++            var withQuest = Drive("THM", 15, true, wander: true);
++            var without = Drive("THM", 15, false, wander: true);
++            Require(withQuest.Kit.Contains("thm.scathe") && withQuest.Rules.Any(s => s.Ability == "thm.scathe"), "THM Lv15 with 65886 never cast 崩潰 156 while moving");
++            Require(withQuest.Rules.Where(s => s.Ability == "thm.scathe").All(s => s.Rule == "elemental.move.scathe"), "崩潰 used outside the moving rule");
++            Require(!without.Kit.Contains("thm.scathe") && without.Rules.All(s => s.Ability != "thm.scathe"), "THM Lv15 without 65886 owns or casts 崩潰");
++            Require(Drive("THM", 14, true, wander: true).Rules.All(s => s.Ability != "thm.scathe"), "THM Lv14 cast 崩潰 (Lv15 action)");
++        });
++
++        Check("band_16_30_thm_area_spells_by_level_and_quest_gated_manaward", () =>
++        {
++            foreach (var level in new[] { 18, 20, 26, 30 })
++            foreach (var quests in new[] { false, true })
++            {
++                var r = Drive("THM", level, quests);
++                Legal(r, "THM", level, quests);
++                Require(r.IdleSeconds <= IdleLimit, $"THM Lv{level} q={quests}: idle {r.IdleSeconds:F1} s: {Trace(r)}");
++                var aoe = Drive("THM", level, quests, enemies: Pack("THM", level));
++                Legal(aoe, "THM", level, quests);
++                Require(aoe.Rules.Any(s => s.Ability == "thm.fire_ii"), $"THM Lv{level} three targets never cast 中火焰 147: {Trace(aoe)}");
++                Require(level < 26 || aoe.Rules.Any(s => s.Ability == "thm.thunder_ii"), $"THM Lv{level} three targets never cast 中雷電 7447");
++                Require(level < 18 || r.Kit.Contains("caster.swiftcast"), $"THM Lv{level} kit lacks 即刻詠唱 7561");
++                Require(level < 30 || r.Kit.Contains("thm.manaward") == quests, $"THM Lv30 魔法護盾 157 owned={r.Kit.Contains("thm.manaward")} with 65889={quests}");
++            }
++        });
++
++        Check("band_31_50_thm_class_returns_to_ice_and_keeps_casting", () =>
++        {
++            foreach (var level in new[] { 35, 38, 42, 45, 50 })
++            foreach (var quests in new[] { false, true })
++            {
++                var r = Drive("THM", level, quests);
++                Legal(r, "THM", level, quests);
++                Require(r.IdleSeconds <= IdleLimit, $"THM Lv{level} q={quests}: idle {r.IdleSeconds:F1} s: {Trace(r)}");
++                Require(r.Rules.Count(s => s.Ability == "blm.fire_shift") >= 2 && r.Rules.Any(s => s.Ability == "thm.transpose") &&
++                        r.Rules.Any(s => s.Ability == "thm.blizzard") && r.Rules.Any(s => s.Ability == "thm.thunder"),
++                    $"THM Lv{level}: expected 大火焰 152 cycles with 星靈移位 149, 暴雪 142 and 雷電 144: {Trace(r)}");
++                var aoe = Drive("THM", level, quests, enemies: Pack("THM", level));
++                Legal(aoe, "THM", level, quests);
++                var gcds = aoe.Rules.Count(s => s.Ability is not ("thm.transpose" or "caster.lucid_dreaming"));
++                Require(aoe.Rules.Count(s => s.Ability == "thm.fire_ii") * 3 >= gcds, $"THM Lv{level} three targets stays in ice: {Trace(aoe)}");
++            }
++            var gap = Harness.Drive(generated, "THM", 35, null, Seconds);
++            Console.WriteLine($"  info: JobData.LoadManifest catalog (overlay only if the hook is registered), THM Lv35: idle {gap.IdleSeconds:F1} s of {Seconds} s");
++        });
++
++        Check("band_31_50_blm_job_quest_gates_and_area_without_freeze", () =>
++        {
++            foreach (var level in new[] { 30, 35, 40, 42, 45, 50 })
++            foreach (var quests in new[] { false, true })
++            {
++                var r = Drive("BLM", level, quests);
++                Legal(r, "BLM", level, quests);
++                Require(r.IdleSeconds <= IdleLimit, $"BLM Lv{level} q={quests}: idle {r.IdleSeconds:F1} s: {Trace(r)}");
++                Require(!quests || level < 35 || r.Rules.Any(s => s.Ability == "blm.ice_shift"), $"BLM Lv{level} with 66610 never cast 大暴雪 154");
++                Require(!quests || level < 45 || r.Rules.Any(s => s.Ability == "blm.thunder_iii"), $"BLM Lv{level} with 66612 never cast 大雷電 153");
++                var aoe = Drive("BLM", level, quests, enemies: Pack("BLM", level));
++                Legal(aoe, "BLM", level, quests);
++                Require(!quests || level < 40 || level >= 50 || aoe.Rules.Any(s => s.Ability == "blm.freeze"), $"BLM Lv{level} with 66611 never cast 冰寒 159");
++                Require(!quests || level < 50 || aoe.Rules.Any(s => s.Ability == "blm.flare"), $"BLM Lv{level} with 66614 never cast 火光 162");
++                if (!quests && level >= 35)
++                    Require(aoe.Rules.Any(s => s.Ability == "thm.fire_ii"), $"BLM Lv{level} without 冰寒 stays in ice on three targets: {Trace(aoe)}");
++            }
++        });
++
++        Check("value_parity_thm_blm_lv1_50_against_tc_sheet_extract", () =>
++        {
++            var problems = Parity.Compare(catalog, project);
++            Require(problems.Count == 0, string.Join(" | ", problems));
++        });
++
++        if (with0002)
++            Check("patch_0002_spec_fire_iii_entry_is_aimed_at_the_enemy", () =>
++            {
++                var r = Harness.Drive(catalog, "THM", 35, null, 8);
++                Require(r.Rules.FirstOrDefault()?.Rule == "spec.st" && r.Rules[0].Ability == "blm.fire_shift",
++                    "THM Lv35 at full MP: first rule " + r.Rules.FirstOrDefault());
++            });
++        else Console.WriteLine("SKIP patch_0002_spec_fire_iii_entry_is_aimed_at_the_enemy (run with --with-0002 after applying 0002)");
++
++        Console.WriteLine(failed == 0 ? "ALL PASS" : failed + " FAILED");
++        return failed;
++    }
++}
++
++/// <summary>Loads the catalog and applies the THM/BLM overlays exactly as the JobData hook would (idempotent if the hook is registered).</summary>
++internal static class Overlays
++{
++    public static SkillCatalog Load(string project)
++    {
++        var jobs = Path.Combine(project, "data/jobs");
++        var catalog = JobData.LoadManifest(jobs);
++        var errors = new List<string>();
++        foreach (var job in new[] { "THM", "BLM" })
++        {
++            var spec = catalog.Kits[job].Spec!;
++            errors.AddRange(SpecOverlay.Apply(spec, jobs, job));
++            errors.AddRange(StrategyConditions.ValidateSpec(catalog, catalog.Job(job), spec));
++        }
++        if (errors.Count > 0) throw new InvalidOperationException("overlay: " + string.Join("; ", errors));
++        return catalog;
++    }
++}
++
++/// <summary>
++/// Numbers the engine uses for THM/BLM actions learnt by Lv50 against data/jobs/generated/{thm,blm}/actions.json (read from the local TC
++/// Action sheet and the SeString-evaluated description at each level bracket): potency, damage-over-time potency and seconds, cast seconds,
++/// MP cost (PrimaryCostType 3), recast of off-GCD actions.
++/// </summary>
++internal static class Parity
++{
++    static double? Num(AbilityDefinition a, string key) => a.Gameplay.ValueKind == JsonValueKind.Object && a.Gameplay.TryGetProperty(key, out var v) &&
++        v.ValueKind == JsonValueKind.Number ? v.GetDouble() : null;
++    static bool Transition(AbilityDefinition a) => a.Category == AbilityCategory.Innate && ((Num(a, "grantsAstralFire") ?? 0) > 0 || (Num(a, "grantsUmbralIce") ?? 0) > 0);
++
++    public static List<string> Compare(SkillCatalog catalog, string project)
++    {
++        var problems = new List<string>();
++        foreach (var job in new[] { "thm", "blm" })
++        {
++            using var doc = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(project, "data/jobs/generated", job, "actions.json")));
++            foreach (var action in doc.RootElement.GetProperty("actions").EnumerateArray())
++            {
++                var sheet = action.GetProperty("sheet");
++                var unlock = sheet.GetProperty("unlockLevel").ValueKind == JsonValueKind.Number ? sheet.GetProperty("unlockLevel").GetInt32() : 0;
++                if (unlock is < 1 or > 50) continue;
++                var id = action.GetProperty("id").GetInt32();
++                foreach (var a in catalog.Abilities.Where(a => a.SourceActionIds.Contains(id) && a.JobIds.Contains(job.ToUpperInvariant())))
++                {
++                    var tag = $"{job.ToUpperInvariant()} {id} {action.GetProperty("name").GetString()} ({a.Id})";
++                    var gcd = sheet.GetProperty("gcd").GetBoolean();
++                    // utilities (no potency, not a transition: 靈極魂 16506, 催眠 25880) take the engine's utility path, which has no cast
++                    if (gcd && (Num(a, "potency") > 0 || Transition(a) || catalog.TryLevelValue(job.ToUpperInvariant(), a.Id, "potency", unlock, out _)))
++                    {
++                        var cast = Num(a, "castSeconds") ?? (Transition(a) ? 3.5 : 2);   // engine defaults, Casting.cs CastDuration
++                        if (Math.Abs(cast - sheet.GetProperty("castSeconds").GetDouble()) > 1e-6) problems.Add($"{tag} cast {cast} != sheet {sheet.GetProperty("castSeconds").GetDouble()}");
++                    }
++                    else if (sheet.GetProperty("recastSeconds").GetDouble() > 0)
++                    {
++                        var recast = Num(a, "cooldownSeconds");
++                        if (a.Gameplay.TryGetProperty("cooldownByPermanentLevel", out var byLevel))
++                            foreach (var p in byLevel.EnumerateObject().Where(p => int.Parse(p.Name) <= 50)) recast = p.Value.GetDouble();
++                        if (recast is { } r && Math.Abs(r - sheet.GetProperty("recastSeconds").GetDouble()) > 1e-6)
++                            problems.Add($"{tag} recast {r} != sheet {sheet.GetProperty("recastSeconds").GetDouble()}");
++                    }
++                    if (sheet.GetProperty("primaryCost") is { ValueKind: JsonValueKind.Object } cost && cost.GetProperty("type").GetInt32() == 3)
++                    {
++                        var mp = cost.GetProperty("value").GetInt32() * 100;
++                        if ((Num(a, "manaCost") ?? 0) != mp) problems.Add($"{tag} MP {Num(a, "manaCost")} != sheet {mp}");
++                    }
++                    foreach (var bracket in action.GetProperty("parsed").GetProperty("levelBrackets").EnumerateArray())
++                    {
++                        var from = bracket.GetProperty("fromLevel").GetInt32();
++                        if (from > 50) continue;
++                        var values = bracket.GetProperty("values");
++                        double? Engine(string key, double? fallback) =>
++                            catalog.TryLevelValue(job.ToUpperInvariant(), a.Id, key, from, out var v) ? v : Num(a, key) ?? fallback;
++                        foreach (var (key, fallback) in new[] { ("potency", Transition(a) ? 290.0 : (double?)null), ("dotPotency", null) })
++                            if (values.TryGetProperty(key, out var sv) && sv.GetProperty("value").ValueKind == JsonValueKind.Number &&
++                                Engine(key, fallback) is var ev && ev != sv.GetProperty("value").GetDouble())
++                                problems.Add($"{tag} Lv{from} {key} {ev} != sheet {sv.GetProperty("value").GetDouble()}");
++                        if (values.TryGetProperty("duration.雷屬性持續傷害", out var dot) && Num(a, "dotSeconds") is { } ds && ds != dot.GetProperty("value").GetDouble())
++                            problems.Add($"{tag} Lv{from} dotSeconds {ds} != sheet {dot.GetProperty("value").GetDouble()}");
++                    }
++                }
++            }
++        }
++        return problems;
++    }
++}
+diff --git b/tests/Reimagined.ThmRotation.Checks/Probe.cs b/tests/Reimagined.ThmRotation.Checks/Probe.cs
+new file mode 100644
+index 0000000..a0654af
+--- /dev/null
++++ b/tests/Reimagined.ThmRotation.Checks/Probe.cs
+@@ -0,0 +1,18 @@
++using Reimagined.Combat;
++using Reimagined.Runs;
++
++/// <summary>Manual probe: &lt;project&gt; probe JOB LEVEL all|none|q1,q2 SECONDS [move|still|wander] [ENEMIES]. Prints the rule trace.</summary>
++static class Probe
++{
++    public static int Run(SkillCatalog catalog, string[] args)
++    {
++        var job = args[2]; var level = int.Parse(args[3]); var quests = args[4]; var seconds = int.Parse(args[5]);
++        var mode = args.Length > 6 ? args[6] : "still"; var count = args.Length > 7 ? int.Parse(args[7]) : 1;
++        var r = Harness.Drive(catalog, job, level, quests == "all" ? null : quests == "none" ? [] : quests.Split(',').Select(int.Parse).ToArray(),
++            seconds, mode == "move", count, wander: mode == "wander");
++        Console.WriteLine("kit: " + string.Join(",", r.Kit));
++        foreach (var e in r.Rules) Console.WriteLine($"{e.Tick / 60.0,7:F2} {e.Rule,-40} {e.Ability}");
++        Console.WriteLine("idle gcd s: " + r.IdleSeconds.ToString("F2") + "  damage: " + r.Damage);
++        return 0;
++    }
++}
+diff --git b/tests/Reimagined.ThmRotation.Checks/Variants.cs b/tests/Reimagined.ThmRotation.Checks/Variants.cs
+new file mode 100644
+index 0000000..8816464
+--- /dev/null
++++ b/tests/Reimagined.ThmRotation.Checks/Variants.cs
+@@ -0,0 +1,39 @@
++using Reimagined.Runs;
++
++/// <summary>
++/// Variant comparison used to choose the overlay order (STATUS.md): &lt;project&gt; variants LEVELS file.json|base ... Each file is an overlay
++/// for its own job, applied to the generated spec only (not the repository overlay). Prints idle seconds and dummy damage per level for a
++/// single target and three targets. Env: THM_JOB (default THM), THM_QUESTS=none (gate quests absent), THM_SECONDS (default 90).
++/// </summary>
++static class Variants
++{
++    public static SkillCatalog WithOverlay(string project, string? overlayPath)
++    {
++        var catalog = JobData.LoadManifest(Path.Combine(project, "data/jobs"));
++        if (overlayPath is null) return catalog;
++        var overlay = StrategyConditions.ReadSpec(overlayPath);
++        var spec = catalog.Kits[overlay.Job].Spec!;
++        var errors = SpecOverlay.Apply(spec, overlay);
++        errors.AddRange(StrategyConditions.ValidateSpec(catalog, catalog.Job(overlay.Job), spec));
++        if (errors.Count > 0) throw new InvalidOperationException(string.Join("; ", errors));
++        return catalog;
++    }
++
++    public static int Run(string project, string[] args)
++    {
++        foreach (var file in args.Skip(3))
++        {
++            var catalog = WithOverlay(project, file == "base" ? null : file);
++            foreach (var level in args[2].Split(',').Select(int.Parse))
++            foreach (var (mode, n) in new[] { ("st", 1), ("aoe", 3) })
++            {
++                var job = Environment.GetEnvironmentVariable("THM_JOB") ?? "THM";
++                int[]? quests = Environment.GetEnvironmentVariable("THM_QUESTS") == "none" ? job == "BLM" ? [66609] : [] : null;
++                var r = Harness.Drive(catalog, job, level, quests, int.Parse(Environment.GetEnvironmentVariable("THM_SECONDS") ?? "90"), false, n);
++                var used = r.Rules.GroupBy(s => s.Ability).Select(g => g.Key.Replace("thm.", "").Replace("blm.", "B.").Replace("caster.", "c.") + "x" + g.Count());
++                Console.WriteLine($"{Path.GetFileNameWithoutExtension(file),-5} L{level} {mode,-6} idle={r.IdleSeconds,5:F1}s dmg={r.Damage,6} | {string.Join(" ", used)}");
++            }
++        }
++        return 0;
++    }
++}

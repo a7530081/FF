@@ -271,6 +271,25 @@ def build_66993():
     return q, smap
 
 
+STALLS = {66725: 'zone 198/205 warp entry has no handler', 66727: 'zone 198/205 warp entry', 66892: 'zone 198/205 warp entry',
+          66896: 'zone 198/205 warp entry', 66984: 'zone 198/205 warp entry', 69418: 'scene 17 fade-out/zone-move stall',
+          66989: 'scene 14 fade-out/zone-move stall', 66899: 'scene 4 trigger actor is not the step target',
+          66978: 'scene 6 trigger actor is not the step target'}
+
+
+def target(st):
+    if st['kills']:
+        names = []
+        for k in st['kills']:
+            if k['name'] not in names:
+                names.append(k['name'])
+        cnt = {n: sum(1 for k in st['kills'] if k['name'] == n) for n in names}
+        return '[' + ','.join(n + (' x%d' % cnt[n] if cnt[n] > 1 else '') for n in names) + ']'
+    if st['targetEnpc']:
+        return '[%s%s]' % (st['targetEnpc'][0]['name'], '+%d' % (len(st['targetEnpc']) - 1) if len(st['targetEnpc']) > 1 else '')
+    return ''
+
+
 REGISTERED = {69415: 'seq 2 order-dp scene 4 confirmed by speaker key FUFULUPA (named 弗弗魯帕); scenes 5/6 (cutscene 460) unassigned OPEN',
               66993: 'seq 2/5/8 remapped by speaker key (generated map contradicted it); needs questgrant 66992; scene 36 (cutscene 538) unassigned OPEN'}
 
@@ -283,8 +302,7 @@ def inv_row(s, qid):
         who += ' -> %s@%s' % (rec['name'], rec.get('territoryName'))
     elif rec and rec.get('territoryId') != iss.get('territoryId'):
         who += ' -> %s@%s' % (rec['name'], rec.get('territoryName'))
-    steps = '; '.join('%s:%s%s' % ('R' if st['seq'] == 255 else st['seq'], st['type'], '[%s%s]' % (st['targetEnpc'][0]['name'], '+%d' % (len(st['targetEnpc']) - 1) if len(st['targetEnpc']) > 1 else '')
-                                   if st['targetEnpc'] else '') for st in d['steps'] if st['seq'] != 0) if d else '-'
+    steps = '; '.join('%s:%s%s' % ('R' if st['seq'] == 255 else st['seq'], st['type'], target(st)) for st in d['steps'] if st['seq'] != 0) if d else '-'
     caps = ','.join(c + ('*' if c not in SERVED else '') for c in d['capabilities']) if d else '-'
     content = []
     for qb in m.get('questBattles') or []:
@@ -295,7 +313,14 @@ def inv_row(s, qid):
     if cs:
         content.append('cutscenes %d' % cs)
     if qid in PL:
-        b = 'installed; no static blocker' if not (d and d.get('gates')) else 'installed'
+        notes = []
+        if d and 'hand-over' in d['capabilities']:
+            notes.append('hand-over needs OF_QUEST_ALLOW_HANDOVER=1')
+        if d and d['requirements']['previous'] and any(x not in PL for x in d['requirements']['previous']):
+            notes.append('previous %s not installed (needsTestGrant)' % [x for x in d['requirements']['previous'] if x not in PL])
+        if qid in STALLS:
+            notes.append('known partial stall (msq-c.md row %d, secondary citation): %s' % (s, STALLS[qid]))
+        b = 'installed; ' + ('; '.join(notes) if notes else 'no static blocker (never played)')
         state = 'Y'
     elif qid in REGISTERED:
         b = 'REGISTERED by this lane: ' + REGISTERED[qid]

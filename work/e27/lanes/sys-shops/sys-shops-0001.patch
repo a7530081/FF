@@ -1,0 +1,171 @@
+diff --git a/data/original-client/e27-sys-shops/register.json b/data/original-client/e27-sys-shops/register.json
+new file mode 100644
+index 0000000..8f513b1
+--- /dev/null
++++ b/data/original-client/e27-sys-shops/register.json
+@@ -0,0 +1,9 @@
++{
++  "lane": "sys-shops",
++  "status": "default-off, not queued for integration",
++  "switches": [{ "env": "OF_SHOP_BUYBACK_VALIDATE", "default": "unset (off)", "readBy": "src/Reimagined.OriginalFront/ShopSwitch.cs", "effect": "buy-back refuses unknown-shop / shops-unavailable before touching gil or the list" }],
++  "newFiles": ["src/Reimagined.Runs/RunService.ShopGuard.cs", "src/Reimagined.OriginalFront/ShopSwitch.cs", "tests/Reimagined.ShopGuard.Checks/"],
++  "hostHook": "sys-shops-0002-hook-reference.patch (edits QuestHost.cs, one call)",
++  "suiteRunner": "tests/Reimagined.ShopGuard.Checks must be added to the suite runner by the integrator",
++  "open": ["special-shop (exchange) columns", "questGate enforcement", "39 unresolved GilShopItem prices", "buy-back list shared across shops", "client EventReturn indices for buyback [3,index] unmeasured"]
++}
+diff --git a/src/Reimagined.OriginalFront/ShopSwitch.cs b/src/Reimagined.OriginalFront/ShopSwitch.cs
+new file mode 100644
+index 0000000..6768d1c
+--- /dev/null
++++ b/src/Reimagined.OriginalFront/ShopSwitch.cs
+@@ -0,0 +1,8 @@
++namespace Reimagined.OriginalFront;
++
++/// <summary>E27 lane sys-shops: host-owned switch (never read from client data). Unset = legacy behaviour.</summary>
++public static class ShopSwitch
++{
++    public const string BuybackValidateVar = "OF_SHOP_BUYBACK_VALIDATE";
++    public static bool BuybackValidate => Environment.GetEnvironmentVariable(BuybackValidateVar) == "1";
++}
+diff --git a/src/Reimagined.Runs/RunService.ShopGuard.cs b/src/Reimagined.Runs/RunService.ShopGuard.cs
+new file mode 100644
+index 0000000..9dc4da1
+--- /dev/null
++++ b/src/Reimagined.Runs/RunService.ShopGuard.cs
+@@ -0,0 +1,23 @@
++namespace Reimagined.Runs;
++
++// E27 lane sys-shops: default-off hardening of the gil-shop buy-back entry (work/codex/systems/shops, handoff/default-off/shops.patch idea).
++// New file, no existing method changes. Nothing calls this until the host opts in (see ShopSwitch.cs and STATUS.md).
++public sealed partial class RunService
++{
++    /// <summary>
++    /// Buy-back with an optional shop check. validateShop=false is exactly <see cref="ShopBuyback(Operation,int,int)"/>.
++    /// validateShop=true first refuses a missing catalog ("shops-unavailable") or an unknown shop id ("unknown-shop"),
++    /// leaving gil and the buy-back list untouched, then runs the unchanged buy-back. Distinct op kind so a replayed id cannot cross modes.
++    /// </summary>
++    public ShopOutcome ShopBuybackChecked(Operation operation, int shopId, int index, bool validateShop)
++    {
++        if (!validateShop) return ShopBuyback(operation, shopId, index);
++        var reason = shopCatalog is null ? "shops-unavailable" : shopCatalog.Find(shopId) is null ? "unknown-shop" : null;
++        if (reason is null) return ShopBuyback(operation, shopId, index);
++        return store.Mutate(operation, new { kind = "shop-buyback-validated", operation.CharacterId, shopId, index }, state =>
++        {
++            var career = Own(state, operation);
++            return new ShopOutcome("buyback", false, reason, shopId, 0, 0, 0, [], career.Gil, []);
++        });
++    }
++}
+diff --git a/tests/Reimagined.ShopGuard.Checks/Program.cs b/tests/Reimagined.ShopGuard.Checks/Program.cs
+new file mode 100644
+index 0000000..8ec968b
+--- /dev/null
++++ b/tests/Reimagined.ShopGuard.Checks/Program.cs
+@@ -0,0 +1,90 @@
++// E27 sys-shops engineering checks: default-off buy-back shop validation. Engineering only; nothing here ran in the original client.
++// Reads project data read-only (REIMAGINED_PROJECT or found upward); saves go to a temp dir (REIMAGINED_SHOPGUARD_TMP or the system temp).
++using Reimagined.OriginalFront;
++using Reimagined.Runs;
++
++var project = Environment.GetEnvironmentVariable("REIMAGINED_PROJECT") ?? FindUp("docs/MASTER-SPEC-V3.1.md");
++var tmpRoot = Environment.GetEnvironmentVariable("REIMAGINED_SHOPGUARD_TMP") ?? Path.Combine(Path.GetTempPath(), "shopguard-checks");
++Directory.CreateDirectory(tmpRoot);
++var itemsJson = Path.Combine(project, "data/original-client/items/items.json");
++var cat = ItemCatalog.Load(itemsJson);
++var starters = StarterData.Load(project);
++var quests = QuestCatalog.Load(Path.Combine(project, "data/original-client/quests/playable.json"));
++var shops = ShopCatalog.Load(Path.Combine(project, "data/original-client/items/shops.json"), itemsJson);
++var failed = 0; var total = 0;
++void Check(string name, Action body) { total++; try { body(); Console.WriteLine("PASS " + name); } catch (Exception e) { failed++; Console.WriteLine("FAIL " + name + ": " + e.Message); } }
++void True(bool c, string w) { if (!c) throw new Exception("expected true: " + w); }
++void Eq<T>(T e, T a, string w) { if (!EqualityComparer<T>.Default.Equals(e, a)) throw new Exception($"{w} expected {e} got {a}"); }
++var seq = 0;
++Operation Op() => new("sg-" + ++seq, "owner", "character");
++RunService Fresh(string tag)
++{
++    var d = Path.Combine(tmpRoot, tag + "-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(d);
++    var s = new RunService(JobData.LoadManifest(Path.Combine(project, "data/jobs")), Path.Combine(d, "careers.json"));
++    s.AttachItems(cat, starters); s.AttachQuests(quests, shops); s.CreateCharacter(Op(), "THM"); return s;
++}
++int PickShop() { foreach (var id in new[] { 262144, 262145, 262146, 262147, 262148, 262149 }) if (shops.Find(id) is { Items.Count: > 0 }) return id; throw new Exception("no shop"); }
++(RunService s, int shop, int unit) Sold(string tag)
++{
++    var s = Fresh(tag); var shop = PickShop();
++    var it = cat.Rows.Values.First(r => !r.IsEquipment && r.Stack >= 3 && !r.Untradable && r.Id > 100 && shops.SellPrice(r.Id) is > 0);
++    True(s.GrantItem(Op(), it.Id, 3).Result.Accepted, "grant");
++    var slot = s.GetInventorySnapshot(Op()).Slots.First(x => x.ItemId == it.Id && InvContainers.IsBag(x.Container));
++    True(s.ShopSell(Op(), shop, slot.Container, slot.Slot).Accepted, "sell");
++    return (s, shop, shops.SellPrice(it.Id)!.Value);
++}
++
++Check("switch_defaults_off_and_reads_only_the_exact_value_1", () =>
++{
++    var prev = Environment.GetEnvironmentVariable(ShopSwitch.BuybackValidateVar);
++    try
++    {
++        Environment.SetEnvironmentVariable(ShopSwitch.BuybackValidateVar, null); True(!ShopSwitch.BuybackValidate, "unset is off");
++        Environment.SetEnvironmentVariable(ShopSwitch.BuybackValidateVar, "true"); True(!ShopSwitch.BuybackValidate, "'true' is off");
++        Environment.SetEnvironmentVariable(ShopSwitch.BuybackValidateVar, "1"); True(ShopSwitch.BuybackValidate, "1 is on");
++    }
++    finally { Environment.SetEnvironmentVariable(ShopSwitch.BuybackValidateVar, prev); }
++});
++Check("off_keeps_legacy_behaviour_for_an_unknown_shop", () =>
++{
++    var (s, _, _) = Sold("off");
++    Eq("bad-index", s.ShopBuybackChecked(Op(), -1, 5, false).Reason, "legacy index check wins");
++    var r = s.ShopBuybackChecked(Op(), -1, 0, false); True(r.Accepted, "legacy ignores the shop id: " + r.Reason);
++});
++Check("on_refuses_unknown_shop_without_touching_gil_or_list_then_valid_shop_completes", () =>
++{
++    var (s, shop, unit) = Sold("on");
++    var gil = s.GetCharacter("owner", "character").Career.Gil;
++    var r = s.ShopBuybackChecked(Op(), -1, 0, true);
++    True(!r.Accepted && r.Reason == "unknown-shop", "unknown " + r.Reason); Eq(gil, r.GilAfter, "gil reported");
++    Eq(gil, s.GetCharacter("owner", "character").Career.Gil, "gil kept"); Eq(1, s.Buyback("character").Count, "row kept");
++    var ok = s.ShopBuybackChecked(Op(), shop, 0, true);
++    True(ok.Accepted, "valid " + ok.Reason); Eq(gil - unit * 3L, ok.GilAfter, "paid sold price"); Eq(0, s.Buyback("character").Count, "row consumed");
++});
++Check("on_with_valid_shop_and_bad_index_still_reports_bad_index", () =>
++{
++    var (s, shop, _) = Sold("idx");
++    Eq("bad-index", s.ShopBuybackChecked(Op(), shop, 9, true).Reason, "bad-index");
++});
++Check("on_without_a_catalog_reports_shops_unavailable", () =>
++{
++    var d = Path.Combine(tmpRoot, "nocat-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(d);
++    var s = new RunService(JobData.LoadManifest(Path.Combine(project, "data/jobs")), Path.Combine(d, "careers.json"));
++    s.AttachItems(cat, starters); s.AttachQuests(quests); s.CreateCharacter(Op(), "THM");
++    Eq("shops-unavailable", s.ShopBuybackChecked(Op(), PickShop(), 0, true).Reason, "no catalog");
++});
++Check("refusal_is_idempotent_per_operation_id", () =>
++{
++    var (s, _, _) = Sold("idem"); var op = Op();
++    var a = s.ShopBuybackChecked(op, -1, 0, true); var b = s.ShopBuybackChecked(op, -1, 0, true);
++    Eq(a.Reason, b.Reason, "same answer"); Eq(1, s.Buyback("character").Count, "row kept");
++});
++Console.WriteLine($"{total - failed}/{total} passed");
++return failed == 0 ? 0 : 1;
++
++static string FindUp(string relative)
++{
++    for (var d = new DirectoryInfo(Directory.GetCurrentDirectory()); d is not null; d = d.Parent)
++        if (File.Exists(Path.Combine(d.FullName, relative))) return d.FullName;
++    throw new Exception("project root not found");
++}
+diff --git a/tests/Reimagined.ShopGuard.Checks/Reimagined.ShopGuard.Checks.csproj b/tests/Reimagined.ShopGuard.Checks/Reimagined.ShopGuard.Checks.csproj
+new file mode 100644
+index 0000000..70fd5be
+--- /dev/null
++++ b/tests/Reimagined.ShopGuard.Checks/Reimagined.ShopGuard.Checks.csproj
+@@ -0,0 +1,11 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <OutputType>Exe</OutputType>
++    <TargetFramework>net8.0</TargetFramework>
++    <ImplicitUsings>enable</ImplicitUsings>
++    <Nullable>enable</Nullable>
++    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
++  </PropertyGroup>
++  <ItemGroup><ProjectReference Include="../../src/Reimagined.Runs/Reimagined.Runs.csproj" /></ItemGroup>
++  <ItemGroup><Compile Include="../../src/Reimagined.OriginalFront/ShopSwitch.cs" /></ItemGroup>
++</Project>

@@ -1,0 +1,4758 @@
+diff --git a/data/original-client/quests/e27-gap-data-2/65645.json b/data/original-client/quests/e27-gap-data-2/65645.json
+new file mode 100644
+--- /dev/null
++++ b/data/original-client/quests/e27-gap-data-2/65645.json
+@@ -0,0 +1,424 @@
++{
++ "schema": "e27-gap-data-2/1",
++ "lane": "gap-data-2",
++ "questId": 65645,
++ "name": "冒險者入門",
++ "nativeId": "ManSea003_00109",
++ "closed": true,
++ "result": "RESOLVED",
++ "introTourRow": {
++  "questId": 65645,
++  "nativeId": "ManSea003_00109",
++  "name": "冒險者入門",
++  "city": "limsa",
++  "startClassJobId": 26,
++  "issuer": {
++   "enpcBaseId": 1002697,
++   "name": "巴德龍",
++   "territoryId": 181
++  },
++  "receiver": {
++   "enpcBaseId": 1000972,
++   "name": "巴德龍",
++   "territoryId": 128
++  },
++  "aetheryte": {
++   "aetheryteId": 8,
++   "instanceId": 3693860,
++   "territoryId": 129,
++   "counter": "UI8BL",
++   "define": "AETHERYTE0"
++  },
++  "guild": {
++   "enpcBaseId": 1000895,
++   "name": "繆里",
++   "territoryId": 129,
++   "counter": "UI8AL"
++  },
++  "merchant": {
++   "enpcBaseId": 1001217,
++   "name": "斯沃茲佈雷特",
++   "territoryId": 129,
++   "counter": "UI8BH"
++  },
++  "item": {
++   "eventItemId": 2000105,
++   "counter": "UI8CH"
++  },
++  "scenes": {
++   "offer": 0,
++   "accept": 1,
++   "aetheryte": [
++    2,
++    3
++   ],
++   "guild": [
++    6
++   ],
++   "trade": 4,
++   "tradeOk": [
++    5
++   ],
++   "tradeCancel": [],
++   "report": 7
++  },
++  "sceneLabel": "INFERRED from scene content (the Lua has no SEQ_n defines); same plan as 65644 (work/e26/tools/build_intro_tour.py SCENES limsa)",
++  "lastFadeIsFadeOut": [
++   1,
++   3,
++   5,
++   7
++  ]
++ },
++ "missingDatum": {
++  "gate": "deliver-item target 8 not placed",
++  "label": "MEASURED",
++  "resolution": "target 8 is not an ENpc: it is Aetheryte row 8 (AETHERYTE0), the Limsa lower-decks aetheryte at Level 3693860 (territory 129). The generator looked it up in the ENpc placement table only. The seq-1 step is the same three-ToDo attunement tour as 65644 (aetheryte / merchant hand-over / guild), counters from IsAcceptEvent.",
++  "evidence": [
++   "Quest 65645 QuestListenerParams[0].Listener = 8, ActorSpawnSeq 1 (sheet Quest)",
++   "Level 3693860: Object 8, Type 12, Territory 129, (-84.001, 20.777, 0.034) (sheet Level)",
++   "data/story/scenes/65645.json defines AETHERYTE0 = 8, ITEM0 = 2000105; IsAcceptEvent SEQ_1: AETHERYTE0 UI8BL, ACTOR1 1001217 UI8BH, ACTOR2 1000895 UI8AL; GetEventItems SEQ_1 UI8CH",
++   "reference only: Sapphire ManSea003.cpp Countable listener 8 / Aetheryte0 = 8 (registerAetheryte)"
++  ]
++ },
++ "closedBecause": [
++  "not in playable.json and no intro-tour.json row yet: the integrator appends introTourRow to intro-tour.json (OF_QUEST_INTRO) and the definition to playable.json",
++  "scene numbers INFERRED from content exactly as 65644; live checks as 65644 (work/e26/live/intro.md)"
++ ],
++ "live": "65645 seq 1 with OF_QUEST_INTRO=1 (ACN start): touch the lower-decks aetheryte, hand 陳舊的八分儀 to 斯沃茲佈雷特, talk to 繆里; watch the three ToDo ticks (UI8BL/UI8BH/UI8AL) and seq 255.",
++ "definition": {
++  "questId": 65645,
++  "name": "冒險者入門",
++  "nativeId": "ManSea003_00109",
++  "level": 1,
++  "genre": "新生艾奧傑亞",
++  "groups": [
++   "msq:limsa",
++   "unlock:aetheryte-tutorial"
++  ],
++  "requirements": {
++   "categoryName": "所有（除設限特職）",
++   "categoryId": 130,
++   "startClassJobId": 26,
++   "previous": [
++    65643
++   ],
++   "previousJoin": "all",
++   "evidence": "client-sheet"
++  },
++  "issuer": {
++   "enpcBaseId": 1002697,
++   "name": "巴德龍",
++   "territoryId": 181,
++   "levelRow": 4102072,
++   "position": [
++    20.298,
++    40.2,
++    -6.102
++   ],
++   "evidence": "client-sheet"
++  },
++  "receiver": {
++   "enpcBaseId": 1000972,
++   "name": "巴德龍",
++   "territoryId": 128,
++   "levelRow": 1673081,
++   "position": [
++    20.298,
++    40.2,
++    -6.102
++   ],
++   "evidence": "client-sheet"
++  },
++  "steps": [
++   {
++    "seq": 0,
++    "type": "accept",
++    "targetEnpc": [
++     {
++      "enpcBaseId": 1002697,
++      "name": "巴德龍",
++      "territoryId": 181,
++      "levelRow": 4102072,
++      "position": [
++       20.298,
++       40.2,
++       -6.102
++      ],
++      "evidence": "client-sheet"
++     }
++    ],
++    "todos": [],
++    "kills": [],
++    "scenes": [
++     {
++      "scene": 0,
++      "offer": true,
++      "accepted": false,
++      "reward": false,
++      "completed": false
++     },
++     {
++      "scene": 1,
++      "offer": false,
++      "accepted": true,
++      "reward": false,
++      "completed": false
++     }
++    ],
++    "interactions": [
++     {
++      "actorId": 1002697,
++      "actorName": "巴德龍",
++      "trigger": "talk-issuer",
++      "headScene": 0,
++      "confidence": "structure",
++      "playPlan": [
++       {
++        "scene": 0,
++        "playAfter": null,
++        "when": null
++       },
++       {
++        "scene": 1,
++        "playAfter": 0,
++        "when": {
++         "returnIndex": 0,
++         "op": "==",
++         "value": 1,
++         "meaning": "offer accepted"
++        }
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": true
++     }
++    ],
++    "targetEobj": [],
++    "areaRows": [],
++    "journalText": "沉溺海豚亭的巴德龍，為了讓〔…〕學會冒險者的基礎知識，將介紹3處設施。"
++   },
++   {
++    "seq": 1,
++    "type": "attune-aetheryte",
++    "targetEnpc": [
++     {
++      "enpcBaseId": 1001217,
++      "name": "斯沃茲佈雷特",
++      "territoryId": 129,
++      "levelRow": 2093197,
++      "position": [
++       -140.856,
++       18.173,
++       17.014
++      ],
++      "evidence": "client-sheet"
++     },
++     {
++      "enpcBaseId": 1000895,
++      "name": "繆里",
++      "territoryId": 129,
++      "levelRow": 1673275,
++      "position": [
++       -335.744,
++       12.894,
++       1.388
++      ],
++      "evidence": "client-sheet"
++     }
++    ],
++    "todos": [
++     {
++      "index": 0,
++      "text": "接觸城內下層甲板的乙太之光",
++      "qty": 1,
++      "counter": "UI8BL",
++      "counterMax": 0
++     },
++     {
++      "index": 1,
++      "text": "將陳舊的八分儀交給斯沃茲佈雷特 ",
++      "qty": 1,
++      "counter": "UI8BH",
++      "counterMax": 0
++     },
++     {
++      "index": 2,
++      "text": "拜訪巴術士行會",
++      "qty": 1,
++      "counter": "UI8AL",
++      "counterMax": 0
++     }
++    ],
++    "kills": [],
++    "scenes": [],
++    "interactions": [
++     {
++      "actorId": 1001217,
++      "actorName": "斯沃茲佈雷特",
++      "trigger": "talk",
++      "headScene": 4,
++      "confidence": "structure",
++      "playPlan": [
++       {
++        "scene": 4,
++        "playAfter": null,
++        "when": null
++       },
++       {
++        "scene": 5,
++        "playAfter": 4,
++        "when": {
++         "returnIndex": 0,
++         "op": "==",
++         "value": 1,
++         "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
++        }
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": true,
++      "tradeItems": [
++       {
++        "define": "ITEM0",
++        "eventItemId": 2000105,
++        "name": "陳舊的八分儀"
++       }
++      ],
++      "startsQuestBattle": null,
++      "completesStep": true
++     },
++     {
++      "actorId": 1000895,
++      "actorName": "繆里",
++      "trigger": "talk",
++      "headScene": 6,
++      "confidence": "order-exact",
++      "playPlan": [
++       {
++        "scene": 6,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": true
++     }
++    ],
++    "targetEobj": [],
++    "areaRows": [],
++    "journalText": "巴德龍介紹了3處設施。在巡遊利姆薩・羅敏薩的同時，試著積極地與有困難的市民進行對話。",
++    "targetAetheryte": [
++     {
++      "aetheryteId": 8,
++      "define": "AETHERYTE0",
++      "levelRow": 3693860,
++      "territoryId": 129,
++      "position": [
++       -84.001,
++       20.777,
++       0.034
++      ],
++      "radius": 1.0,
++      "levelType": 12,
++      "todoIndex": 0,
++      "counter": "UI8BL",
++      "evidence": "client-sheet (Quest listener 0 = 8, Level 3693860 Object 8 Type 12) + client-lua-static (AETHERYTE0 = 8)"
++     }
++    ]
++   },
++   {
++    "seq": 255,
++    "type": "report",
++    "targetEnpc": [
++     {
++      "enpcBaseId": 1000972,
++      "name": "巴德龍",
++      "territoryId": 128,
++      "levelRow": 1673081,
++      "position": [
++       20.298,
++       40.2,
++       -6.102
++      ],
++      "evidence": "client-sheet"
++     }
++    ],
++    "todos": [
++     {
++      "index": 3,
++      "text": "向沉溺海豚亭的巴德龍報告",
++      "qty": 0,
++      "counter": null,
++      "counterMax": null
++     }
++    ],
++    "kills": [],
++    "scenes": [
++     {
++      "scene": 7,
++      "offer": false,
++      "accepted": false,
++      "reward": true,
++      "completed": true
++     }
++    ],
++    "interactions": [
++     {
++      "actorId": 1000972,
++      "actorName": "巴德龍",
++      "trigger": "talk",
++      "headScene": 7,
++      "confidence": "structure",
++      "playPlan": [
++       {
++        "scene": 7,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": true
++     }
++    ],
++    "targetEobj": [],
++    "areaRows": [],
++    "journalText": "拜訪完了3處設施。回到沉溺海豚亭，向巴德龍報告。"
++   }
++  ],
++  "rewards": {
++   "gil": 107,
++   "expFactor": 400,
++   "expAmount": null,
++   "items": [],
++   "optionalItems": [],
++   "systemRewards": [],
++   "evidence": "client-sheet"
++  },
++  "sceneDispatch": "inferred",
++  "clientEvidenceComplete": false,
++  "routeOrder": 2,
++  "questBattles": [],
++  "instances": [],
++  "capabilities": [
++   "attune"
++  ],
++  "tier": "A",
++  "sceneMapFile": "scenes/65645.json",
++  "sceneSchema": 2,
++  "gates": [],
++  "needsTestGrant": [
++   65643
++  ],
++  "prerequisitesInList": false
++ }
++}
+diff --git a/data/original-client/quests/e27-gap-data-2/65697.json b/data/original-client/quests/e27-gap-data-2/65697.json
+new file mode 100644
+--- /dev/null
++++ b/data/original-client/quests/e27-gap-data-2/65697.json
+@@ -0,0 +1,749 @@
++{
++ "schema": "e27-gap-data-2/1",
++ "lane": "gap-data-2",
++ "questId": 65697,
++ "name": "蕾亞的遺物",
++ "nativeId": "SubFst055_00161",
++ "closed": true,
++ "result": "RESOLVED",
++ "missingDatum": {
++  "gate": "steps [3] have no scene mapping",
++  "label": "INFERRED",
++  "resolution": "seq 3 庫普魯・叩波 (1003002) plays scene 5, the quest-battle 14 prompt; scene 5 was wrongly attached to seq 2 呂凱洛.",
++  "evidence": [
++   "data/story/scenes/65697.json scene 5 methods YesNoQuestBattle + return; no other scene calls YesNoQuestBattle; defines QUESTBATTLE0 = 14",
++   "IsAcceptEvent true branch SEQ_3 p3 == ACTOR4 (1003002)",
++   "Quest 65697 QuestListenerParams[4] = 1003002 seq 3, [7] = 1003002 seq 4 (sheet Quest)",
++   "reference only (Sapphire 3.3): SubFst055.cpp Actor4 seq 3 -> Scene00005, seq 4 -> Scene00011"
++  ]
++ },
++ "questBattleEntry": {
++  "questBattleId": 14,
++  "seq": 3,
++  "actorId": 1003002,
++  "actor": "庫普魯・叩波",
++  "scene": 5,
++  "confidence": "reference",
++  "replaces": {
++   "seq": 2,
++   "actor": "呂凱洛",
++   "scene": 5,
++   "confidence": "order-dp"
++  }
++ },
++ "sceneMapEdits": [
++  {
++   "op": "addInteraction",
++   "sequence": 3,
++   "actorId": 1003002,
++   "define": "ACTOR4",
++   "listenerRow": 4,
++   "headScene": 5,
++   "confidence": "reference",
++   "startsQuestBattle": 14
++  },
++  {
++   "op": "removeNoScene",
++   "sequence": 3,
++   "actorId": 1003002
++  },
++  {
++   "op": "setPlayPlan",
++   "sequence": 2,
++   "actorId": 1000471,
++   "scenes": [
++    4
++   ],
++   "reason": "5 is the seq-3 QB prompt (Sapphire Actor0 seq 2 -> Scene00004 only)"
++  }
++ ],
++ "closedBecause": [
++  "closed capability quest-battle (FrontServedCapabilities)",
++  "steps [1, 2, 4] still order-dp",
++  "seq 3/4 EObj listeners 2000053 / 2001837 have no placement"
++ ],
++ "live": "65697 seq 3: talk to 庫普魯・叩波 (148); expect the quest-battle 14 YesNo prompt (scene 5).",
++ "definition": {
++  "questId": 65697,
++  "name": "蕾亞的遺物",
++  "nativeId": "SubFst055_00161",
++  "level": 14,
++  "genre": "新生艾奧傑亞",
++  "groups": [
++   "msq:gridania"
++  ],
++  "requirements": {
++   "categoryName": "所有（除設限特職）",
++   "categoryId": 130,
++   "startClassJobId": null,
++   "previous": [
++    65923
++   ],
++   "previousJoin": "all",
++   "evidence": "client-sheet"
++  },
++  "issuer": {
++   "enpcBaseId": 1000471,
++   "name": "呂凱洛",
++   "territoryId": 148,
++   "levelRow": 1145877,
++   "position": [
++    -60.461,
++    0.2,
++    6.332
++   ],
++   "evidence": "client-sheet"
++  },
++  "receiver": {
++   "enpcBaseId": 1000471,
++   "name": "呂凱洛",
++   "territoryId": 148,
++   "levelRow": 1145877,
++   "position": [
++    -60.461,
++    0.2,
++    6.332
++   ],
++   "evidence": "client-sheet"
++  },
++  "steps": [
++   {
++    "seq": 0,
++    "type": "accept",
++    "targetEnpc": [
++     {
++      "enpcBaseId": 1000471,
++      "name": "呂凱洛",
++      "territoryId": 148,
++      "levelRow": 1145877,
++      "position": [
++       -60.461,
++       0.2,
++       6.332
++      ],
++      "evidence": "client-sheet"
++     }
++    ],
++    "todos": [],
++    "kills": [],
++    "scenes": [
++     {
++      "scene": 0,
++      "offer": true,
++      "accepted": true,
++      "reward": false,
++      "completed": false
++     }
++    ],
++    "interactions": [
++     {
++      "actorId": 1000471,
++      "actorName": "呂凱洛",
++      "trigger": "talk-issuer",
++      "headScene": 0,
++      "confidence": "structure",
++      "playPlan": [
++       {
++        "scene": 0,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": true
++     }
++    ],
++    "targetEobj": [],
++    "areaRows": [],
++    "journalText": "彎枝牧場的呂凱洛，希望冒險者去尋找消失的陸行鳥蛋。"
++   },
++   {
++    "seq": 1,
++    "type": "talk",
++    "targetEnpc": [
++     {
++      "enpcBaseId": 1000476,
++      "name": "萊奧代爾",
++      "territoryId": 148,
++      "levelRow": 1146378,
++      "position": [
++       27.076,
++       -6.86,
++       14.16
++      ],
++      "evidence": "client-sheet"
++     },
++     {
++      "enpcBaseId": 1000483,
++      "name": "伯納德",
++      "territoryId": 148,
++      "levelRow": 1146385,
++      "position": [
++       85.515,
++       -6.148,
++       67.027
++      ],
++      "evidence": "client-sheet"
++     },
++     {
++      "enpcBaseId": 1000484,
++      "name": "尤蒙德",
++      "territoryId": 148,
++      "levelRow": 1146387,
++      "position": [
++       2.08,
++       -7.916,
++       -22.144
++      ],
++      "evidence": "client-sheet"
++     }
++    ],
++    "todos": [
++     {
++      "index": 0,
++      "text": "和彎枝牧場的人對話",
++      "qty": 3,
++      "counter": "UI8AL",
++      "counterMax": 3
++     }
++    ],
++    "kills": [],
++    "scenes": [],
++    "interactions": [
++     {
++      "actorId": 1000476,
++      "actorName": "萊奧代爾",
++      "trigger": "talk",
++      "headScene": 1,
++      "confidence": "order-dp",
++      "playPlan": [
++       {
++        "scene": 1,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": true
++     },
++     {
++      "actorId": 1000483,
++      "actorName": "伯納德",
++      "trigger": "talk",
++      "headScene": 2,
++      "confidence": "order-dp",
++      "playPlan": [
++       {
++        "scene": 2,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": true
++     },
++     {
++      "actorId": 1000484,
++      "actorName": "尤蒙德",
++      "trigger": "talk",
++      "headScene": 3,
++      "confidence": "order-dp",
++      "playPlan": [
++       {
++        "scene": 3,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": true
++     }
++    ],
++    "targetEobj": [],
++    "areaRows": [],
++    "journalText": "消失的陸行鳥蛋對呂凱洛來說十分重要。為了尋找線索，詢問一下彎枝牧場的人。"
++   },
++   {
++    "seq": 2,
++    "type": "talk",
++    "targetEnpc": [
++     {
++      "enpcBaseId": 1000471,
++      "name": "呂凱洛",
++      "territoryId": 148,
++      "levelRow": 1145877,
++      "position": [
++       -60.461,
++       0.2,
++       6.332
++      ],
++      "evidence": "client-sheet"
++     }
++    ],
++    "todos": [
++     {
++      "index": 1,
++      "text": "和呂凱洛對話",
++      "qty": 1,
++      "counter": "UI8AL",
++      "counterMax": 0
++     }
++    ],
++    "kills": [],
++    "scenes": [
++     {
++      "scene": 4,
++      "offer": false,
++      "accepted": false,
++      "reward": false,
++      "completed": false
++     }
++    ],
++    "interactions": [
++     {
++      "actorId": 1000471,
++      "actorName": "呂凱洛",
++      "trigger": "talk",
++      "headScene": 4,
++      "confidence": "order-dp",
++      "playPlan": [
++       {
++        "scene": 4,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": true
++     }
++    ],
++    "targetEobj": [],
++    "areaRows": [],
++    "journalText": "詢問完了牧場的人。向呂凱洛報告。"
++   },
++   {
++    "seq": 3,
++    "type": "talk",
++    "targetEnpc": [
++     {
++      "enpcBaseId": 1003002,
++      "name": "庫普魯・叩波",
++      "territoryId": 148,
++      "levelRow": 3857282,
++      "position": [
++       -189.131,
++       -26.691,
++       295.543
++      ],
++      "evidence": "client-sheet"
++     }
++    ],
++    "todos": [
++     {
++      "index": 2,
++      "text": "奪回蕾亞的蛋",
++      "qty": 1,
++      "counter": "UI8AL",
++      "counterMax": 0
++     }
++    ],
++    "kills": [],
++    "scenes": [
++     {
++      "scene": 5,
++      "offer": false,
++      "accepted": false,
++      "reward": false,
++      "completed": false
++     }
++    ],
++    "interactions": [
++     {
++      "actorId": 1003002,
++      "actorName": "庫普魯・叩波",
++      "trigger": "talk",
++      "headScene": 5,
++      "confidence": "reference",
++      "playPlan": [
++       {
++        "scene": 5,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": {
++       "define": "QUESTBATTLE0",
++       "questBattleId": 14,
++       "label": "client-lua-static (YesNoQuestBattle QUESTBATTLE0 define) + client-sheet (QuestBattle row)"
++      },
++      "completesStep": true,
++      "e27Basis": [
++       "client-lua-static: scene 5 is the only scene with YesNoQuestBattle(QUESTBATTLE0 = 14)",
++       "client-sheet: QuestListenerParams[4] = 1003002 at seq 3",
++       "reference: Sapphire SubFst055.cpp onTalk Actor4 seq 3 -> Scene00005 (QB prompt) -> seq 4"
++      ]
++     },
++     {
++      "actorId": 2000053,
++      "actorName": "蕾亞的蛋",
++      "trigger": "interact-eobj",
++      "headScene": 6,
++      "confidence": "order-dp",
++      "playPlan": [
++       {
++        "scene": 6,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": false
++     },
++     {
++      "actorId": 2001837,
++      "actorName": null,
++      "trigger": "interact-eobj",
++      "headScene": 10,
++      "confidence": "order-dp",
++      "playPlan": [
++       {
++        "scene": 10,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": false
++     }
++    ],
++    "targetEobj": [
++     {
++      "eobjId": 2000053,
++      "name": "蕾亞的蛋",
++      "territoryId": null,
++      "levelRow": null,
++      "position": null,
++      "radius": null,
++      "evidence": "unknown"
++     },
++     {
++      "eobjId": 2001837,
++      "name": null,
++      "territoryId": null,
++      "levelRow": null,
++      "position": null,
++      "radius": null,
++      "evidence": "unknown"
++     }
++    ],
++    "areaRows": [],
++    "journalText": "偷走蛋的人可能來自呂凱洛的故鄉——伊修加爾德。據說犯人往塔姆・塔拉墓園方向逃去了。追蹤犯人，並奪回蕾亞的蛋。"
++   },
++   {
++    "seq": 4,
++    "type": "talk",
++    "targetEnpc": [
++     {
++      "enpcBaseId": 1003002,
++      "name": "庫普魯・叩波",
++      "territoryId": 148,
++      "levelRow": 3857282,
++      "position": [
++       -189.131,
++       -26.691,
++       295.543
++      ],
++      "evidence": "client-sheet"
++     }
++    ],
++    "todos": [
++     {
++      "index": 3,
++      "text": "保護蕾亞的蛋",
++      "qty": 1,
++      "counter": "UI8AL",
++      "counterMax": 0
++     }
++    ],
++    "kills": [],
++    "scenes": [],
++    "interactions": [
++     {
++      "actorId": 1003002,
++      "actorName": "庫普魯・叩波",
++      "trigger": "talk",
++      "headScene": 11,
++      "confidence": "order-dp",
++      "playPlan": [
++       {
++        "scene": 11,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": true
++     },
++     {
++      "actorId": 2000053,
++      "actorName": "蕾亞的蛋",
++      "trigger": "interact-eobj",
++      "headScene": 14,
++      "confidence": "order-dp",
++      "playPlan": [
++       {
++        "scene": 14,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": false
++     }
++    ],
++    "targetEobj": [
++     {
++      "eobjId": 2000053,
++      "name": "蕾亞的蛋",
++      "territoryId": null,
++      "levelRow": null,
++      "position": null,
++      "radius": null,
++      "evidence": "unknown"
++     }
++    ],
++    "areaRows": [],
++    "journalText": "擊退了偷蛋的犯人。保護被盜的蕾亞的蛋。"
++   },
++   {
++    "seq": 5,
++    "type": "deliver-item",
++    "targetEnpc": [
++     {
++      "enpcBaseId": 1000471,
++      "name": "呂凱洛",
++      "territoryId": 148,
++      "levelRow": 1145877,
++      "position": [
++       -60.461,
++       0.2,
++       6.332
++      ],
++      "evidence": "client-sheet"
++     }
++    ],
++    "todos": [
++     {
++      "index": 4,
++      "text": "將蕾亞的蛋交給呂凱洛",
++      "qty": 1,
++      "counter": "UI8AL",
++      "counterMax": 0
++     }
++    ],
++    "kills": [],
++    "scenes": [
++     {
++      "scene": 15,
++      "offer": false,
++      "accepted": false,
++      "reward": false,
++      "completed": false
++     },
++     {
++      "scene": 16,
++      "offer": false,
++      "accepted": false,
++      "reward": false,
++      "completed": false
++     }
++    ],
++    "interactions": [
++     {
++      "actorId": 1000471,
++      "actorName": "呂凱洛",
++      "trigger": "talk",
++      "headScene": 15,
++      "confidence": "structure",
++      "playPlan": [
++       {
++        "scene": 15,
++        "playAfter": null,
++        "when": null
++       },
++       {
++        "scene": 16,
++        "playAfter": 15,
++        "when": {
++         "returnIndex": 0,
++         "op": "==",
++         "value": 1,
++         "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
++        }
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": true,
++      "tradeItems": [
++       {
++        "define": "ITEM0",
++        "eventItemId": 2000096,
++        "name": "蕾亞的蛋"
++       }
++      ],
++      "startsQuestBattle": null,
++      "completesStep": true
++     }
++    ],
++    "targetEobj": [],
++    "areaRows": [],
++    "journalText": "將奪回的蕾亞的蛋，交給在彎枝牧場等待的飼養員呂凱洛。"
++   },
++   {
++    "seq": 255,
++    "type": "report",
++    "targetEnpc": [
++     {
++      "enpcBaseId": 1000471,
++      "name": "呂凱洛",
++      "territoryId": 148,
++      "levelRow": 1145877,
++      "position": [
++       -60.461,
++       0.2,
++       6.332
++      ],
++      "evidence": "client-sheet"
++     }
++    ],
++    "todos": [
++     {
++      "index": 5,
++      "text": "和呂凱洛對話",
++      "qty": 1,
++      "counter": "UI8AL",
++      "counterMax": 0
++     }
++    ],
++    "kills": [],
++    "scenes": [
++     {
++      "scene": 18,
++      "offer": false,
++      "accepted": false,
++      "reward": true,
++      "completed": true
++     }
++    ],
++    "interactions": [
++     {
++      "actorId": 1000471,
++      "actorName": "呂凱洛",
++      "trigger": "talk",
++      "headScene": 18,
++      "confidence": "structure",
++      "playPlan": [
++       {
++        "scene": 18,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": true
++     }
++    ],
++    "targetEobj": [],
++    "areaRows": [],
++    "journalText": "追回了蕾亞的蛋，呂凱洛和凱夏也放下了心。凱夏說報酬由呂凱洛支付。去和呂凱洛談談。"
++   }
++  ],
++  "rewards": {
++   "gil": 101,
++   "expFactor": 400,
++   "expAmount": null,
++   "items": [
++    {
++     "itemId": 4564,
++     "name": "解毒藥",
++     "count": 5
++    }
++   ],
++   "optionalItems": [
++    {
++     "itemId": 2229,
++     "name": "鞣革皮盾",
++     "count": 1
++    },
++    {
++     "itemId": 5824,
++     "name": "亞拉戈銅幣",
++     "count": 2
++    }
++   ],
++   "systemRewards": [],
++   "evidence": "client-sheet"
++  },
++  "sceneDispatch": "inferred",
++  "clientEvidenceComplete": false,
++  "routeOrder": 19,
++  "questBattles": [
++   {
++    "questBattleId": 14,
++    "placementCandidate": {
++     "afterSeq": 3,
++     "label": "INFERRED",
++     "basis": "scene 5 YesNoQuestBattle on 庫普魯・叩波 at seq 3 (this lane)"
++    },
++    "evidence": {
++     "type": "client-sheet",
++     "placement": "unknown"
++    }
++   }
++  ],
++  "instances": [],
++  "capabilities": [
++   "hand-over",
++   "quest-battle"
++  ],
++  "tier": "D",
++  "sceneMapFile": "scenes/65697.json",
++  "sceneSchema": 2,
++  "gates": [
++   "steps [1, 2, 4] are mapped by order alone (order-dp): measure in the client first"
++  ]
++ }
++}
+diff --git a/data/original-client/quests/e27-gap-data-2/65959.json b/data/original-client/quests/e27-gap-data-2/65959.json
+new file mode 100644
+--- /dev/null
++++ b/data/original-client/quests/e27-gap-data-2/65959.json
+@@ -0,0 +1,1317 @@
++{
++ "schema": "e27-gap-data-2/1",
++ "lane": "gap-data-2",
++ "questId": 65959,
++ "name": "臨時護衛",
++ "nativeId": "GaiUse611_00423",
++ "closed": true,
++ "result": "RESOLVED",
++ "killBinding": {
++  "questId": 65959,
++  "seq": 7,
++  "bnpcBaseId": 130,
++  "layoutLevelRow": 5607530,
++  "bnpcNameId": 3342,
++  "name": "蛻皮蝙蝠",
++  "label": "INFERRED",
++  "placementEvidence": "Level 5607530: Object 130, Type 9, Territory 153, (93.226, 22.141, 178.035), radius 6 (sheet Level)",
++  "nameEvidence": "AkuTrack observation (pack-reference, not TC 7.3 truth): base 130 + nid 3342 \"Snakemolt bat\" at (93.2, 22.1, 178.0) in zone 153; 3342 has 4 observations, all within 12.1 m of the Level point; base 130 elsewhere in 153 is 112 狐蝠 / 171 小狐蝠 (field kalongs)",
++  "modelEvidence": "not checked (BNpcBase/ModelChara are not used for the name, per AGENTS)"
++ },
++ "missingDatum": {
++  "gate": "kill target BNpcBase 130 has no BNpcName",
++  "label": "INFERRED",
++  "resolution": "BNpcBase 130 at Level 5607530 (蛇蛻林 watch point, seq 7) = BNpcName 3342 蛻皮蝙蝠.",
++  "evidence": [
++   "Quest 65959 QuestListenerParams[12], [13] = 130 at seq 7 (sheet Quest); Level 5607530 Object 130 (sheet Level)",
++   "BNpcName 3342 Column0 蛻皮蝙蝠 (sheet BNpcName)",
++   "work/world-evidence-pack/v5-objects/aku_track_observations/catalogue/battle_npc_observations.jsonl.gz (4 rows nid 3342 base 130 zone 153; nearest 0.0 m)",
++   "seq 6/7 journal: 蛇蛻林 (the place name the BNpcName carries); work/codex/kill-binding/report.md row 33 listed 112 / 171 / 3342 as candidates without a position test"
++  ]
++ },
++ "closedBecause": [
++  "closed capability event-enemies (FrontServedCapabilities)"
++ ],
++ "live": "65959 seq 7 at 蛇蛻林 (153, near 93, 22, 178): the spawned enemies must show the name 蛻皮蝙蝠 and the kill must tick ToDo 6.",
++ "definition": {
++  "questId": 65959,
++  "name": "臨時護衛",
++  "nativeId": "GaiUse611_00423",
++  "level": 50,
++  "genre": "第七星曆",
++  "groups": [
++   "msq:uldah",
++   "msq:gridania",
++   "msq:limsa"
++  ],
++  "requirements": {
++   "categoryName": "戰鬥精英和魔法導師（除設限特職）",
++   "categoryId": 142,
++   "startClassJobId": null,
++   "previous": [
++    65956
++   ],
++   "previousJoin": "all",
++   "evidence": "client-sheet"
++  },
++  "issuer": {
++   "enpcBaseId": 1010897,
++   "name": "敏菲利亞",
++   "territoryId": 351,
++   "levelRow": 5579058,
++   "position": [
++    0.97,
++    -1.996,
++    -45.6
++   ],
++   "evidence": "client-sheet"
++  },
++  "receiver": {
++   "enpcBaseId": 1010984,
++   "name": "神經質的乙太學者",
++   "territoryId": 153,
++   "levelRow": 5607522,
++   "position": [
++    -207.429,
++    20.869,
++    360.091
++   ],
++   "evidence": "client-sheet"
++  },
++  "steps": [
++   {
++    "seq": 0,
++    "type": "accept",
++    "targetEnpc": [
++     {
++      "enpcBaseId": 1010897,
++      "name": "敏菲利亞",
++      "territoryId": 351,
++      "levelRow": 5579058,
++      "position": [
++       0.97,
++       -1.996,
++       -45.6
++      ],
++      "evidence": "client-sheet"
++     }
++    ],
++    "todos": [],
++    "kills": [],
++    "scenes": [
++     {
++      "scene": 0,
++      "offer": true,
++      "accepted": false,
++      "reward": false,
++      "completed": false
++     },
++     {
++      "scene": 1,
++      "offer": false,
++      "accepted": true,
++      "reward": false,
++      "completed": false
++     }
++    ],
++    "interactions": [
++     {
++      "actorId": 1010897,
++      "actorName": "敏菲利亞",
++      "trigger": "talk-issuer",
++      "headScene": 0,
++      "confidence": "structure",
++      "playPlan": [
++       {
++        "scene": 0,
++        "playAfter": null,
++        "when": null
++       },
++       {
++        "scene": 1,
++        "playAfter": 0,
++        "when": {
++         "returnIndex": 0,
++         "op": "==",
++         "value": 1,
++         "meaning": "offer accepted"
++        }
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": true
++     }
++    ],
++    "targetEobj": [],
++    "areaRows": [],
++    "journalText": "石之家的敏菲利亞希望冒險者幫助赫利・博爾達執行護衛任務。"
++   },
++   {
++    "seq": 1,
++    "type": "talk",
++    "targetEnpc": [
++     {
++      "enpcBaseId": 1011615,
++      "name": "赫利・博爾達",
++      "territoryId": 351,
++      "levelRow": 5607560,
++      "position": [
++       -1.328,
++       0.0,
++       -2.67
++      ],
++      "evidence": "client-sheet"
++     }
++    ],
++    "todos": [
++     {
++      "index": 0,
++      "text": "和赫利・博爾達對話",
++      "qty": 1,
++      "counter": "UI8AL",
++      "counterMax": 0
++     }
++    ],
++    "kills": [],
++    "scenes": [],
++    "interactions": [
++     {
++      "actorId": 1011615,
++      "actorName": "赫利・博爾達",
++      "trigger": "talk",
++      "headScene": 2,
++      "confidence": "order-exact",
++      "playPlan": [
++       {
++        "scene": 2,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": true
++     },
++     {
++      "actorId": 1011616,
++      "actorName": "庫爾特內",
++      "trigger": "talk",
++      "headScene": 3,
++      "confidence": "order-exact",
++      "playPlan": [
++       {
++        "scene": 3,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": false
++     }
++    ],
++    "targetEobj": [],
++    "areaRows": [],
++    "journalText": "敏菲利亞希望冒險者保護調查乙太濃度的乙太學者。和石之家的赫利・博爾達談談，聽取任務詳情。"
++   },
++   {
++    "seq": 2,
++    "type": "talk",
++    "targetEnpc": [
++     {
++      "enpcBaseId": 1010984,
++      "name": "神經質的乙太學者",
++      "territoryId": 153,
++      "levelRow": 5607522,
++      "position": [
++       -207.429,
++       20.869,
++       360.091
++      ],
++      "evidence": "client-sheet"
++     }
++    ],
++    "todos": [
++     {
++      "index": 1,
++      "text": "和恬靜路營地的神經質的乙太學者對話",
++      "qty": 1,
++      "counter": "UI8AL",
++      "counterMax": 0
++     }
++    ],
++    "kills": [],
++    "scenes": [
++     {
++      "scene": 4,
++      "offer": false,
++      "accepted": false,
++      "reward": false,
++      "completed": false
++     }
++    ],
++    "interactions": [
++     {
++      "actorId": 1010984,
++      "actorName": "神經質的乙太學者",
++      "trigger": "talk",
++      "headScene": 4,
++      "confidence": "join",
++      "playPlan": [
++       {
++        "scene": 4,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": true
++     }
++    ],
++    "targetEobj": [],
++    "areaRows": [],
++    "journalText": "冒險者需要保護的乙太學者在恬靜路營地。在南部林區的恬靜路營地和神經質的乙太學者會合。"
++   },
++   {
++    "seq": 3,
++    "type": "talk",
++    "targetEnpc": [
++     {
++      "enpcBaseId": 1010985,
++      "name": "神經質的乙太學者",
++      "territoryId": 153,
++      "levelRow": 5607523,
++      "position": [
++       -223.684,
++       12.288,
++       48.017
++      ],
++      "evidence": "client-sheet"
++     }
++    ],
++    "todos": [
++     {
++      "index": 2,
++      "text": "和空居的神經質的乙太學者對話",
++      "qty": 1,
++      "counter": "UI8AL",
++      "counterMax": 0
++     }
++    ],
++    "kills": [],
++    "scenes": [
++     {
++      "scene": 5,
++      "offer": false,
++      "accepted": false,
++      "reward": false,
++      "completed": false
++     }
++    ],
++    "interactions": [
++     {
++      "actorId": 1010985,
++      "actorName": "神經質的乙太學者",
++      "trigger": "talk",
++      "headScene": 5,
++      "confidence": "join",
++      "playPlan": [
++       {
++        "scene": 5,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": true
++     }
++    ],
++    "targetEobj": [],
++    "areaRows": [],
++    "journalText": "據神經質的乙太學者說，第一個調查地點是空居。和南部林區空居的神經質的乙太學者談談。"
++   },
++   {
++    "seq": 4,
++    "type": "kill",
++    "targetEnpc": [],
++    "todos": [
++     {
++      "index": 3,
++      "text": "在〔…〕監視 討伐魔物",
++      "qty": 3,
++      "counter": null,
++      "counterMax": null
++     }
++    ],
++    "kills": [
++     {
++      "bnpcNameId": 23,
++      "name": "飛虻陷阱草",
++      "qty": 0,
++      "qtySource": "script counter max (Lua GetTodoArgs)",
++      "todoIndex": 255,
++      "counter": null,
++      "eventEnemy": {
++       "levelRow": 5607525,
++       "placement": {
++        "levelId": 5607525,
++        "territoryId": 153,
++        "mapId": 6,
++        "position": [
++         -226.148,
++         13.723,
++         67.544
++        ],
++        "yaw": 2.9784,
++        "radius": 6.0,
++        "levelType": 9,
++        "object": 23,
++        "eventId": 0
++       },
++       "evidence": "client-sheet listener (ToDo 255) + Level row"
++      },
++      "bnpcBaseId": 23,
++      "nameEvidence": "legacy layout spawn group 153.ambient.23.23 (data/original-client/spawns/153.json, tier legacy_layout_candidate)",
++      "spawnTerritories": [
++       153
++      ]
++     },
++     {
++      "bnpcNameId": 23,
++      "name": "飛虻陷阱草",
++      "qty": 0,
++      "qtySource": "script counter max (Lua GetTodoArgs)",
++      "todoIndex": 255,
++      "counter": null,
++      "eventEnemy": {
++       "levelRow": 5607525,
++       "placement": {
++        "levelId": 5607525,
++        "territoryId": 153,
++        "mapId": 6,
++        "position": [
++         -226.148,
++         13.723,
++         67.544
++        ],
++        "yaw": 2.9784,
++        "radius": 6.0,
++        "levelType": 9,
++        "object": 23,
++        "eventId": 0
++       },
++       "evidence": "client-sheet listener (ToDo 255) + Level row"
++      },
++      "bnpcBaseId": 23,
++      "nameEvidence": "legacy layout spawn group 153.ambient.23.23 (data/original-client/spawns/153.json, tier legacy_layout_candidate)",
++      "spawnTerritories": [
++       153
++      ]
++     },
++     {
++      "bnpcNameId": 23,
++      "name": "飛虻陷阱草",
++      "qty": 0,
++      "qtySource": "script counter max (Lua GetTodoArgs)",
++      "todoIndex": 255,
++      "counter": null,
++      "eventEnemy": {
++       "levelRow": 5607525,
++       "placement": {
++        "levelId": 5607525,
++        "territoryId": 153,
++        "mapId": 6,
++        "position": [
++         -226.148,
++         13.723,
++         67.544
++        ],
++        "yaw": 2.9784,
++        "radius": 6.0,
++        "levelType": 9,
++        "object": 23,
++        "eventId": 0
++       },
++       "evidence": "client-sheet listener (ToDo 255) + Level row"
++      },
++      "bnpcBaseId": 23,
++      "nameEvidence": "legacy layout spawn group 153.ambient.23.23 (data/original-client/spawns/153.json, tier legacy_layout_candidate)",
++      "spawnTerritories": [
++       153
++      ]
++     }
++    ],
++    "scenes": [],
++    "interactions": [
++     {
++      "actorId": 2005065,
++      "actorName": "指定地點",
++      "trigger": "interact-eobj",
++      "headScene": 7,
++      "confidence": "order-exact",
++      "playPlan": [
++       {
++        "scene": 7,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": false
++     },
++     {
++      "actorId": 1010985,
++      "actorName": "神經質的乙太學者",
++      "trigger": "talk",
++      "headScene": 14,
++      "confidence": "join",
++      "playPlan": [
++       {
++        "scene": 14,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": false
++     }
++    ],
++    "targetEobj": [
++     {
++      "eobjId": 2005065,
++      "name": "指定地點",
++      "territoryId": 153,
++      "levelRow": 5607524,
++      "position": [
++       -225.261,
++       13.156,
++       56.919
++      ],
++      "radius": 0.992,
++      "evidence": "client-sheet"
++     }
++    ],
++    "areaRows": [],
++    "journalText": "神經質的乙太學者開始測量乙太了。在空居的〔…〕監視，討伐出現的魔物。"
++   },
++   {
++    "seq": 5,
++    "type": "talk",
++    "targetEnpc": [
++     {
++      "enpcBaseId": 1010985,
++      "name": "神經質的乙太學者",
++      "territoryId": 153,
++      "levelRow": 5607523,
++      "position": [
++       -223.684,
++       12.288,
++       48.017
++      ],
++      "evidence": "client-sheet"
++     }
++    ],
++    "todos": [
++     {
++      "index": 4,
++      "text": "和神經質的乙太學者對話",
++      "qty": 1,
++      "counter": "UI8AL",
++      "counterMax": 0
++     }
++    ],
++    "kills": [],
++    "scenes": [
++     {
++      "scene": 15,
++      "offer": false,
++      "accepted": false,
++      "reward": false,
++      "completed": false
++     }
++    ],
++    "interactions": [
++     {
++      "actorId": 1010985,
++      "actorName": "神經質的乙太學者",
++      "trigger": "talk",
++      "headScene": 15,
++      "confidence": "join",
++      "playPlan": [
++       {
++        "scene": 15,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": true
++     }
++    ],
++    "targetEobj": [],
++    "areaRows": [],
++    "journalText": "討伐了魔物。和空居的神經質的乙太學者談談。"
++   },
++   {
++    "seq": 6,
++    "type": "talk",
++    "targetEnpc": [
++     {
++      "enpcBaseId": 1010986,
++      "name": "神經質的乙太學者",
++      "territoryId": 153,
++      "levelRow": 5607528,
++      "position": [
++       122.954,
++       24.535,
++       169.744
++      ],
++      "evidence": "client-sheet"
++     }
++    ],
++    "todos": [
++     {
++      "index": 5,
++      "text": "和蛇蛻林的神經質的乙太學者對話",
++      "qty": 1,
++      "counter": "UI8AL",
++      "counterMax": 0
++     }
++    ],
++    "kills": [],
++    "scenes": [
++     {
++      "scene": 16,
++      "offer": false,
++      "accepted": false,
++      "reward": false,
++      "completed": false
++     }
++    ],
++    "interactions": [
++     {
++      "actorId": 1010986,
++      "actorName": "神經質的乙太學者",
++      "trigger": "talk",
++      "headScene": 16,
++      "confidence": "join",
++      "playPlan": [
++       {
++        "scene": 16,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": true
++     }
++    ],
++    "targetEobj": [],
++    "areaRows": [],
++    "journalText": "順利測量完了乙太濃度。下一個調查地點是蛇蛻林。和南部林區蛇蛻林的神經質的乙太學者談談。"
++   },
++   {
++    "seq": 7,
++    "type": "kill",
++    "targetEnpc": [],
++    "todos": [
++     {
++      "index": 6,
++      "text": "在〔…〕監視 討伐魔物",
++      "qty": 3,
++      "counter": null,
++      "counterMax": null
++     }
++    ],
++    "kills": [
++     {
++      "bnpcNameId": 3342,
++      "name": "蛻皮蝙蝠",
++      "qty": 0,
++      "qtySource": "script counter max (Lua GetTodoArgs)",
++      "todoIndex": 255,
++      "counter": null,
++      "eventEnemy": {
++       "levelRow": 5607530,
++       "placement": {
++        "levelId": 5607530,
++        "territoryId": 153,
++        "mapId": 6,
++        "position": [
++         93.226,
++         22.141,
++         178.035
++        ],
++        "yaw": 1.8294,
++        "radius": 6.0,
++        "levelType": 9,
++        "object": 130,
++        "eventId": 0
++       },
++       "evidence": "client-sheet listener (ToDo 255) + Level row"
++      },
++      "bnpcBaseId": 130,
++      "nameEvidence": "pack-reference INFERRED: AkuTrack battle_npc_observations base 130 / name 3342 observed at the Level 5607530 point (distance 0.0 m; all 4 observations of 3342 within 12.1 m of it); BNpcName 3342 Column0 = 蛻皮蝙蝠",
++      "spawnTerritories": [],
++      "nameBindingLabel": "INFERRED"
++     },
++     {
++      "bnpcNameId": 3342,
++      "name": "蛻皮蝙蝠",
++      "qty": 0,
++      "qtySource": "script counter max (Lua GetTodoArgs)",
++      "todoIndex": 255,
++      "counter": null,
++      "eventEnemy": {
++       "levelRow": 5607530,
++       "placement": {
++        "levelId": 5607530,
++        "territoryId": 153,
++        "mapId": 6,
++        "position": [
++         93.226,
++         22.141,
++         178.035
++        ],
++        "yaw": 1.8294,
++        "radius": 6.0,
++        "levelType": 9,
++        "object": 130,
++        "eventId": 0
++       },
++       "evidence": "client-sheet listener (ToDo 255) + Level row"
++      },
++      "bnpcBaseId": 130,
++      "nameEvidence": "pack-reference INFERRED: AkuTrack battle_npc_observations base 130 / name 3342 observed at the Level 5607530 point (distance 0.0 m; all 4 observations of 3342 within 12.1 m of it); BNpcName 3342 Column0 = 蛻皮蝙蝠",
++      "spawnTerritories": [],
++      "nameBindingLabel": "INFERRED"
++     },
++     {
++      "bnpcNameId": 24,
++      "name": "樹妖",
++      "qty": 0,
++      "qtySource": "script counter max (Lua GetTodoArgs)",
++      "todoIndex": 255,
++      "counter": null,
++      "eventEnemy": {
++       "levelRow": 5607534,
++       "placement": {
++        "levelId": 5607534,
++        "territoryId": 153,
++        "mapId": 6,
++        "position": [
++         90.267,
++         22.264,
++         171.56
++        ],
++        "yaw": 1.4513,
++        "radius": 6.0,
++        "levelType": 9,
++        "object": 24,
++        "eventId": 0
++       },
++       "evidence": "client-sheet listener (ToDo 255) + Level row"
++      },
++      "bnpcBaseId": 24,
++      "nameEvidence": "legacy layout spawn group 153.ambient.24.24 (data/original-client/spawns/153.json, tier legacy_layout_candidate)",
++      "spawnTerritories": [
++       153
++      ]
++     }
++    ],
++    "scenes": [],
++    "interactions": [
++     {
++      "actorId": 2005066,
++      "actorName": "指定地點",
++      "trigger": "interact-eobj",
++      "headScene": 18,
++      "confidence": "order-exact",
++      "playPlan": [
++       {
++        "scene": 18,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": false
++     },
++     {
++      "actorId": 1010986,
++      "actorName": "神經質的乙太學者",
++      "trigger": "talk",
++      "headScene": 25,
++      "confidence": "join",
++      "playPlan": [
++       {
++        "scene": 25,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": false
++     }
++    ],
++    "targetEobj": [
++     {
++      "eobjId": 2005066,
++      "name": "指定地點",
++      "territoryId": 153,
++      "levelRow": 5607529,
++      "position": [
++       109.695,
++       24.167,
++       174.785
++      ],
++      "radius": 1.0,
++      "evidence": "client-sheet"
++     }
++    ],
++    "areaRows": [],
++    "journalText": "神經質的乙太學者開始測量乙太了。在蛇蛻林的〔…〕監視，討伐出現的魔物。"
++   },
++   {
++    "seq": 8,
++    "type": "talk",
++    "targetEnpc": [
++     {
++      "enpcBaseId": 1010986,
++      "name": "神經質的乙太學者",
++      "territoryId": 153,
++      "levelRow": 5607528,
++      "position": [
++       122.954,
++       24.535,
++       169.744
++      ],
++      "evidence": "client-sheet"
++     }
++    ],
++    "todos": [
++     {
++      "index": 7,
++      "text": "和神經質的乙太學者對話",
++      "qty": 1,
++      "counter": "UI8AL",
++      "counterMax": 0
++     }
++    ],
++    "kills": [],
++    "scenes": [
++     {
++      "scene": 26,
++      "offer": false,
++      "accepted": false,
++      "reward": false,
++      "completed": false
++     }
++    ],
++    "interactions": [
++     {
++      "actorId": 1010986,
++      "actorName": "神經質的乙太學者",
++      "trigger": "talk",
++      "headScene": 26,
++      "confidence": "join",
++      "playPlan": [
++       {
++        "scene": 26,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": true
++     }
++    ],
++    "targetEobj": [],
++    "areaRows": [],
++    "journalText": "討伐了魔物。和蛇蛻林的神經質的乙太學者談談。"
++   },
++   {
++    "seq": 9,
++    "type": "talk",
++    "targetEnpc": [
++     {
++      "enpcBaseId": 1010987,
++      "name": "神經質的乙太學者",
++      "territoryId": 153,
++      "levelRow": 5607535,
++      "position": [
++       -355.221,
++       0.667,
++       459.374
++      ],
++      "evidence": "client-sheet"
++     }
++    ],
++    "todos": [
++     {
++      "index": 8,
++      "text": "和蔓根沼的神經質的乙太學者對話",
++      "qty": 1,
++      "counter": "UI8AL",
++      "counterMax": 0
++     }
++    ],
++    "kills": [],
++    "scenes": [
++     {
++      "scene": 27,
++      "offer": false,
++      "accepted": false,
++      "reward": false,
++      "completed": false
++     }
++    ],
++    "interactions": [
++     {
++      "actorId": 1010987,
++      "actorName": "神經質的乙太學者",
++      "trigger": "talk",
++      "headScene": 27,
++      "confidence": "join",
++      "playPlan": [
++       {
++        "scene": 27,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": true
++     }
++    ],
++    "targetEobj": [],
++    "areaRows": [],
++    "journalText": "順利測量完了乙太濃度。下一個調查地點是蔓根沼。和南部林區蔓根沼的神經質的乙太學者談談。"
++   },
++   {
++    "seq": 10,
++    "type": "kill",
++    "targetEnpc": [],
++    "todos": [
++     {
++      "index": 9,
++      "text": "在〔…〕監視 討伐魔物",
++      "qty": 5,
++      "counter": null,
++      "counterMax": null
++     }
++    ],
++    "kills": [
++     {
++      "bnpcNameId": 236,
++      "name": "亡魂",
++      "qty": 0,
++      "qtySource": "script counter max (Lua GetTodoArgs)",
++      "todoIndex": 255,
++      "counter": null,
++      "eventEnemy": {
++       "levelRow": 5607537,
++       "placement": {
++        "levelId": 5607537,
++        "territoryId": 153,
++        "mapId": 6,
++        "position": [
++         -335.773,
++         0.609,
++         446.503
++        ],
++        "yaw": -0.3445,
++        "radius": 6.0,
++        "levelType": 9,
++        "object": 305,
++        "eventId": 0
++       },
++       "evidence": "client-sheet listener (ToDo 255) + Level row"
++      },
++      "bnpcBaseId": 305,
++      "nameEvidence": "legacy layout spawn group 153.ambient.236.305 (data/original-client/spawns/153.json, tier legacy_layout_candidate)",
++      "spawnTerritories": [
++       148,
++       153,
++       155
++      ]
++     },
++     {
++      "bnpcNameId": 236,
++      "name": "亡魂",
++      "qty": 0,
++      "qtySource": "script counter max (Lua GetTodoArgs)",
++      "todoIndex": 255,
++      "counter": null,
++      "eventEnemy": {
++       "levelRow": 5607537,
++       "placement": {
++        "levelId": 5607537,
++        "territoryId": 153,
++        "mapId": 6,
++        "position": [
++         -335.773,
++         0.609,
++         446.503
++        ],
++        "yaw": -0.3445,
++        "radius": 6.0,
++        "levelType": 9,
++        "object": 305,
++        "eventId": 0
++       },
++       "evidence": "client-sheet listener (ToDo 255) + Level row"
++      },
++      "bnpcBaseId": 305,
++      "nameEvidence": "legacy layout spawn group 153.ambient.236.305 (data/original-client/spawns/153.json, tier legacy_layout_candidate)",
++      "spawnTerritories": [
++       148,
++       153,
++       155
++      ]
++     },
++     {
++      "bnpcNameId": 236,
++      "name": "亡魂",
++      "qty": 0,
++      "qtySource": "script counter max (Lua GetTodoArgs)",
++      "todoIndex": 255,
++      "counter": null,
++      "eventEnemy": {
++       "levelRow": 5607537,
++       "placement": {
++        "levelId": 5607537,
++        "territoryId": 153,
++        "mapId": 6,
++        "position": [
++         -335.773,
++         0.609,
++         446.503
++        ],
++        "yaw": -0.3445,
++        "radius": 6.0,
++        "levelType": 9,
++        "object": 305,
++        "eventId": 0
++       },
++       "evidence": "client-sheet listener (ToDo 255) + Level row"
++      },
++      "bnpcBaseId": 305,
++      "nameEvidence": "legacy layout spawn group 153.ambient.236.305 (data/original-client/spawns/153.json, tier legacy_layout_candidate)",
++      "spawnTerritories": [
++       148,
++       153,
++       155
++      ]
++     },
++     {
++      "bnpcNameId": 236,
++      "name": "亡魂",
++      "qty": 0,
++      "qtySource": "script counter max (Lua GetTodoArgs)",
++      "todoIndex": 255,
++      "counter": null,
++      "eventEnemy": {
++       "levelRow": 5607537,
++       "placement": {
++        "levelId": 5607537,
++        "territoryId": 153,
++        "mapId": 6,
++        "position": [
++         -335.773,
++         0.609,
++         446.503
++        ],
++        "yaw": -0.3445,
++        "radius": 6.0,
++        "levelType": 9,
++        "object": 305,
++        "eventId": 0
++       },
++       "evidence": "client-sheet listener (ToDo 255) + Level row"
++      },
++      "bnpcBaseId": 305,
++      "nameEvidence": "legacy layout spawn group 153.ambient.236.305 (data/original-client/spawns/153.json, tier legacy_layout_candidate)",
++      "spawnTerritories": [
++       148,
++       153,
++       155
++      ]
++     },
++     {
++      "bnpcNameId": 236,
++      "name": "亡魂",
++      "qty": 0,
++      "qtySource": "script counter max (Lua GetTodoArgs)",
++      "todoIndex": 255,
++      "counter": null,
++      "eventEnemy": {
++       "levelRow": 5607537,
++       "placement": {
++        "levelId": 5607537,
++        "territoryId": 153,
++        "mapId": 6,
++        "position": [
++         -335.773,
++         0.609,
++         446.503
++        ],
++        "yaw": -0.3445,
++        "radius": 6.0,
++        "levelType": 9,
++        "object": 305,
++        "eventId": 0
++       },
++       "evidence": "client-sheet listener (ToDo 255) + Level row"
++      },
++      "bnpcBaseId": 305,
++      "nameEvidence": "legacy layout spawn group 153.ambient.236.305 (data/original-client/spawns/153.json, tier legacy_layout_candidate)",
++      "spawnTerritories": [
++       148,
++       153,
++       155
++      ]
++     }
++    ],
++    "scenes": [],
++    "interactions": [
++     {
++      "actorId": 2005067,
++      "actorName": "指定地點",
++      "trigger": "interact-eobj",
++      "headScene": 29,
++      "confidence": "order-exact",
++      "playPlan": [
++       {
++        "scene": 29,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": false
++     },
++     {
++      "actorId": 1010987,
++      "actorName": "神經質的乙太學者",
++      "trigger": "talk",
++      "headScene": 40,
++      "confidence": "join",
++      "playPlan": [
++       {
++        "scene": 40,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": false
++     }
++    ],
++    "targetEobj": [
++     {
++      "eobjId": 2005067,
++      "name": "指定地點",
++      "territoryId": 153,
++      "levelRow": 5607536,
++      "position": [
++       -338.429,
++       -0.067,
++       453.487
++      ],
++      "radius": 1.0,
++      "evidence": "client-sheet"
++     }
++    ],
++    "areaRows": [],
++    "journalText": "神經質的乙太學者開始測量乙太了。在蔓根沼的〔…〕監視，討伐出現的魔物。"
++   },
++   {
++    "seq": 11,
++    "type": "talk",
++    "targetEnpc": [
++     {
++      "enpcBaseId": 1010987,
++      "name": "神經質的乙太學者",
++      "territoryId": 153,
++      "levelRow": 5607535,
++      "position": [
++       -355.221,
++       0.667,
++       459.374
++      ],
++      "evidence": "client-sheet"
++     }
++    ],
++    "todos": [
++     {
++      "index": 10,
++      "text": "和神經質的乙太學者對話",
++      "qty": 1,
++      "counter": "UI8AL",
++      "counterMax": 0
++     }
++    ],
++    "kills": [],
++    "scenes": [
++     {
++      "scene": 41,
++      "offer": false,
++      "accepted": false,
++      "reward": false,
++      "completed": false
++     }
++    ],
++    "interactions": [
++     {
++      "actorId": 1010987,
++      "actorName": "神經質的乙太學者",
++      "trigger": "talk",
++      "headScene": 41,
++      "confidence": "join",
++      "playPlan": [
++       {
++        "scene": 41,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": true
++     }
++    ],
++    "targetEobj": [],
++    "areaRows": [],
++    "journalText": "討伐了魔物。和蔓根沼的神經質的乙太學者談談。"
++   },
++   {
++    "seq": 255,
++    "type": "report",
++    "targetEnpc": [
++     {
++      "enpcBaseId": 1010984,
++      "name": "神經質的乙太學者",
++      "territoryId": 153,
++      "levelRow": 5607522,
++      "position": [
++       -207.429,
++       20.869,
++       360.091
++      ],
++      "evidence": "client-sheet"
++     }
++    ],
++    "todos": [
++     {
++      "index": 11,
++      "text": "和恬靜路營地的神經質的乙太學者對話",
++      "qty": 1,
++      "counter": "UI8AL",
++      "counterMax": 0
++     }
++    ],
++    "kills": [],
++    "scenes": [
++     {
++      "scene": 42,
++      "offer": false,
++      "accepted": false,
++      "reward": true,
++      "completed": true
++     }
++    ],
++    "interactions": [
++     {
++      "actorId": 1010984,
++      "actorName": "神經質的乙太學者",
++      "trigger": "talk",
++      "headScene": 42,
++      "confidence": "structure",
++      "playPlan": [
++       {
++        "scene": 42,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": true
++     }
++    ],
++    "targetEobj": [],
++    "areaRows": [],
++    "journalText": "順利測量完了乙太濃度。這次的調查也隨之結束了。回到恬靜路營地，和神經質的乙太學者對話。"
++   }
++  ],
++  "rewards": {
++   "gil": 1351,
++   "expFactor": 20,
++   "expAmount": null,
++   "items": [],
++   "optionalItems": [],
++   "systemRewards": [],
++   "evidence": "client-sheet"
++  },
++  "sceneDispatch": "inferred",
++  "clientEvidenceComplete": false,
++  "routeOrder": 242,
++  "questBattles": [],
++  "instances": [],
++  "capabilities": [
++   "event-enemies"
++  ],
++  "tier": "A",
++  "sceneMapFile": "scenes/65959.json",
++  "sceneSchema": 2,
++  "gates": []
++ }
++}
+diff --git a/data/original-client/quests/e27-gap-data-2/66005.json b/data/original-client/quests/e27-gap-data-2/66005.json
+new file mode 100644
+--- /dev/null
++++ b/data/original-client/quests/e27-gap-data-2/66005.json
+@@ -0,0 +1,927 @@
++{
++ "schema": "e27-gap-data-2/1",
++ "lane": "gap-data-2",
++ "questId": 66005,
++ "name": "背叛的代價",
++ "nativeId": "SubSea057_00469",
++ "closed": true,
++ "result": "RESOLVED",
++ "missingDatum": {
++  "gate": "steps [4] have no scene mapping",
++  "label": "INFERRED",
++  "resolution": "seq 4 索扎伊・拉扎伊 (1002647) plays scene 19: her plea to save 賽弗林, then the quest-battle 29 prompt; seq 5 is the battle.",
++  "evidence": [
++   "data/story/scenes/66005.json scene 19: Talk TEXT_SUBSEA057_00469_SOZAIRARZAI_000_30, YesNoQuestBattle(QUESTBATTLE0); defines QUESTBATTLE0 = 29",
++   "scene 17 is the seq-3 SOZAIRARZAI repeat line; IsAcceptEvent order: SEQ_3 ... ACTOR5, then SEQ_4 ACTOR5 first",
++   "Quest 66005 QuestListenerParams[14] = 1002647 seq 4; ToDo 3 \"解救深處的賽弗林的同伴\"; seq 5 journal \"冒險者打倒了戴著面具的魔道士操縱的魔像\"",
++   "no Sapphire script for SubSea057 in the local evidence pack"
++  ]
++ },
++ "questBattleEntry": {
++  "questBattleId": 29,
++  "seq": 4,
++  "actorId": 1002647,
++  "actor": "索扎伊・拉扎伊",
++  "scene": 19,
++  "confidence": "join",
++  "replaces": {
++   "seq": 3,
++   "actor": "紋有藍色刺青的男人",
++   "scene": 19,
++   "confidence": "order-dp"
++  }
++ },
++ "sceneMapEdits": [
++  {
++   "op": "addInteraction",
++   "sequence": 4,
++   "actorId": 1002647,
++   "define": "ACTOR5",
++   "listenerRow": 14,
++   "headScene": 19,
++   "confidence": "join",
++   "startsQuestBattle": 29
++  },
++  {
++   "op": "removeNoScene",
++   "sequence": 4,
++   "actorId": 1002647
++  },
++  {
++   "op": "setPlayPlan",
++   "sequence": 3,
++   "actorId": 1002648,
++   "scenes": [
++    17
++   ],
++   "reason": "19 is the seq-4 QB prompt, not a follow-up of the seq-3 scene"
++  }
++ ],
++ "speakerAlignmentProposal": {
++  "label": "INFERRED (not applied: steps 2/3 stay order-dp)",
++  "basis": "IsAcceptEvent branch order mapped onto scenes 3..26 so that every scene with a speaker key meets its actor; it fits all 12 speaker scenes (3,4,5,6,7,11,13,14,17,19,20,23); the split of empty scenes 8-10 between seq 2 ACTOR7/8 and seq 3 ACTOR4 is not determined",
++  "seq2": {
++   "ACTOR2": 3,
++   "ACTOR3": 4,
++   "ACTOR4": 5,
++   "ACTOR5": 6,
++   "ACTOR6": 7,
++   "ACTOR7": 8,
++   "ACTOR8": 9
++  },
++  "seq3": {
++   "ACTOR4": [
++    10,
++    11,
++    12
++   ],
++   "ACTOR3": 13,
++   "ACTOR6": 14,
++   "ACTOR7": 15,
++   "ACTOR8": 16,
++   "ACTOR5": 17
++  },
++  "seq4": {
++   "ACTOR5": [
++    18,
++    19
++   ],
++   "ACTOR6": 20,
++   "ACTOR7": 21,
++   "ACTOR8": 22,
++   "ACTOR3": 23,
++   "EOBJECT0": [
++    24,
++    25,
++    26
++   ]
++  },
++  "note": "the generator map is shifted against the speakers (seq 3 ACTOR4 -> 13 SEVRIN, ACTOR3 -> 14 IREZUMI, ACTOR6 -> 17 SOZAIRARZAI); 18 is an empty handler before 19"
++ },
++ "closedBecause": [
++  "closed capability quest-battle",
++  "steps [1, 2, 3, 5] still order-dp",
++  "seq 4 EObj 2001734 (cutscene 26) placement unknown",
++  "other seq-4 repeat talkers (ACTOR3/6/7/8) remain in noScene"
++ ],
++ "live": "66005 seq 4: talk to 索扎伊・拉扎伊 (134, Level 3949674); expect her line + the quest-battle 29 YesNo prompt (scene 19).",
++ "definition": {
++  "questId": 66005,
++  "name": "背叛的代價",
++  "nativeId": "SubSea057_00469",
++  "level": 9,
++  "genre": "新生艾奧傑亞",
++  "groups": [
++   "msq:limsa"
++  ],
++  "requirements": {
++   "categoryName": "所有（除設限特職）",
++   "categoryId": 130,
++   "startClassJobId": null,
++   "previous": [
++    66004
++   ],
++   "previousJoin": "all",
++   "evidence": "client-sheet"
++  },
++  "issuer": {
++   "enpcBaseId": 1002626,
++   "name": "修太爾威爾恩",
++   "territoryId": 134,
++   "levelRow": 3906890,
++   "position": [
++    207.263,
++    112.84,
++    -222.431
++   ],
++   "evidence": "client-sheet"
++  },
++  "receiver": {
++   "enpcBaseId": 1000972,
++   "name": "巴德龍",
++   "territoryId": 128,
++   "levelRow": 1673081,
++   "position": [
++    20.298,
++    40.2,
++    -6.102
++   ],
++   "evidence": "client-sheet"
++  },
++  "steps": [
++   {
++    "seq": 0,
++    "type": "accept",
++    "targetEnpc": [
++     {
++      "enpcBaseId": 1002626,
++      "name": "修太爾威爾恩",
++      "territoryId": 134,
++      "levelRow": 3906890,
++      "position": [
++       207.263,
++       112.84,
++       -222.431
++      ],
++      "evidence": "client-sheet"
++     }
++    ],
++    "todos": [],
++    "kills": [],
++    "scenes": [
++     {
++      "scene": 0,
++      "offer": true,
++      "accepted": false,
++      "reward": false,
++      "completed": false
++     },
++     {
++      "scene": 1,
++      "offer": false,
++      "accepted": true,
++      "reward": false,
++      "completed": false
++     }
++    ],
++    "interactions": [
++     {
++      "actorId": 1002626,
++      "actorName": "修太爾威爾恩",
++      "trigger": "talk-issuer",
++      "headScene": 0,
++      "confidence": "structure",
++      "playPlan": [
++       {
++        "scene": 0,
++        "playAfter": null,
++        "when": null
++       },
++       {
++        "scene": 1,
++        "playAfter": 0,
++        "when": {
++         "returnIndex": 0,
++         "op": "==",
++         "value": 1,
++         "meaning": "offer accepted"
++        }
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": true
++     }
++    ],
++    "targetEobj": [],
++    "areaRows": [],
++    "journalText": "掌管盛夏農莊的修太爾威爾恩，希望冒險者去尋找行為反常的賽弗林。"
++   },
++   {
++    "seq": 1,
++    "type": "talk",
++    "targetEnpc": [
++     {
++      "enpcBaseId": 1002633,
++      "name": "格林威達",
++      "territoryId": 134,
++      "levelRow": 3925183,
++      "position": [
++       232.593,
++       113.073,
++       -240.238
++      ],
++      "evidence": "client-sheet"
++     }
++    ],
++    "todos": [
++     {
++      "index": 0,
++      "text": "和格林威達對話",
++      "qty": 1,
++      "counter": "UI8AL",
++      "counterMax": 0
++     }
++    ],
++    "kills": [],
++    "scenes": [
++     {
++      "scene": 2,
++      "offer": false,
++      "accepted": false,
++      "reward": false,
++      "completed": false
++     }
++    ],
++    "interactions": [
++     {
++      "actorId": 1002633,
++      "actorName": "格林威達",
++      "trigger": "talk",
++      "headScene": 2,
++      "confidence": "order-dp",
++      "playPlan": [
++       {
++        "scene": 2,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": true
++     }
++    ],
++    "targetEobj": [],
++    "areaRows": [],
++    "journalText": "聽說賽弗林收到一封信後就一副心事重重的樣子。之後他就帶著那些品行不正的同伴離開了盛夏農莊。向盛夏農莊入口處的格林威達打聽賽弗林的去向。"
++   },
++   {
++    "seq": 2,
++    "type": "talk",
++    "targetEnpc": [
++     {
++      "enpcBaseId": 1002645,
++      "name": "艾爾默",
++      "territoryId": 134,
++      "levelRow": 3949672,
++      "position": [
++       -144.258,
++       20.31,
++       -336.307
++      ],
++      "evidence": "client-sheet"
++     }
++    ],
++    "todos": [
++     {
++      "index": 1,
++      "text": "向賽弗林他們打聽情況",
++      "qty": 1,
++      "counter": "UI8AL",
++      "counterMax": 0
++     }
++    ],
++    "kills": [],
++    "scenes": [],
++    "interactions": [
++     {
++      "actorId": 1002645,
++      "actorName": "艾爾默",
++      "trigger": "talk",
++      "headScene": 3,
++      "confidence": "order-dp",
++      "playPlan": [
++       {
++        "scene": 3,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": true
++     },
++     {
++      "actorId": 1002644,
++      "actorName": "賽弗林",
++      "trigger": "talk",
++      "headScene": 4,
++      "confidence": "order-dp",
++      "playPlan": [
++       {
++        "scene": 4,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": false
++     },
++     {
++      "actorId": 1002646,
++      "actorName": "艾利姆斯",
++      "trigger": "talk",
++      "headScene": 5,
++      "confidence": "order-dp",
++      "playPlan": [
++       {
++        "scene": 5,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": false
++     },
++     {
++      "actorId": 1002647,
++      "actorName": "索扎伊・拉扎伊",
++      "trigger": "talk",
++      "headScene": 6,
++      "confidence": "order-dp",
++      "playPlan": [
++       {
++        "scene": 6,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": false
++     },
++     {
++      "actorId": 1002648,
++      "actorName": "紋有藍色刺青的男人",
++      "trigger": "talk",
++      "headScene": 7,
++      "confidence": "order-dp",
++      "playPlan": [
++       {
++        "scene": 7,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": false
++     },
++     {
++      "actorId": 1002650,
++      "actorName": null,
++      "trigger": "talk",
++      "headScene": 11,
++      "confidence": "order-dp",
++      "playPlan": [
++       {
++        "scene": 11,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": false
++     }
++    ],
++    "targetEobj": [],
++    "areaRows": [],
++    "journalText": "聽說賽弗林他們往輕聲谷方向去了。追上他們詢問情況。"
++   },
++   {
++    "seq": 3,
++    "type": "talk",
++    "targetEnpc": [
++     {
++      "enpcBaseId": 1002646,
++      "name": "艾利姆斯",
++      "territoryId": 134,
++      "levelRow": 3949673,
++      "position": [
++       -58.732,
++       12.538,
++       -410.941
++      ],
++      "evidence": "client-sheet"
++     }
++    ],
++    "todos": [
++     {
++      "index": 2,
++      "text": "解救賽弗林的同伴",
++      "qty": 2,
++      "counter": "UI8AL",
++      "counterMax": 0
++     }
++    ],
++    "kills": [],
++    "scenes": [],
++    "interactions": [
++     {
++      "actorId": 1002646,
++      "actorName": "艾利姆斯",
++      "trigger": "talk",
++      "headScene": 13,
++      "confidence": "order-dp",
++      "playPlan": [
++       {
++        "scene": 13,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": true
++     },
++     {
++      "actorId": 1002644,
++      "actorName": "賽弗林",
++      "trigger": "talk",
++      "headScene": 14,
++      "confidence": "order-dp",
++      "playPlan": [
++       {
++        "scene": 14,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": false
++     },
++     {
++      "actorId": 1002648,
++      "actorName": "紋有藍色刺青的男人",
++      "trigger": "talk",
++      "headScene": 17,
++      "confidence": "order-dp",
++      "playPlan": [
++       {
++        "scene": 17,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": false
++     },
++     {
++      "actorId": 1002649,
++      "actorName": null,
++      "trigger": "talk",
++      "headScene": 20,
++      "confidence": "order-dp",
++      "playPlan": [
++       {
++        "scene": 20,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": false
++     },
++     {
++      "actorId": 1002650,
++      "actorName": null,
++      "trigger": "talk",
++      "headScene": 23,
++      "confidence": "order-dp",
++      "playPlan": [
++       {
++        "scene": 23,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": false
++     }
++    ],
++    "targetEobj": [],
++    "areaRows": [],
++    "journalText": "據賽弗林的同伴艾爾默所言，賽弗林企圖將同伴賣給人口販子。救出還留在輕聲谷的賽弗林的同伴。"
++   },
++   {
++    "seq": 4,
++    "type": "talk",
++    "targetEnpc": [
++     {
++      "enpcBaseId": 1002647,
++      "name": "索扎伊・拉扎伊",
++      "territoryId": 134,
++      "levelRow": 3949674,
++      "position": [
++       -34.836,
++       10.88,
++       -432.12
++      ],
++      "evidence": "client-sheet"
++     }
++    ],
++    "todos": [
++     {
++      "index": 3,
++      "text": "解救深處的賽弗林的同伴",
++      "qty": 1,
++      "counter": "UI8AL",
++      "counterMax": 0
++     }
++    ],
++    "kills": [],
++    "scenes": [
++     {
++      "scene": 19,
++      "offer": false,
++      "accepted": false,
++      "reward": false,
++      "completed": false
++     },
++     {
++      "scene": 26,
++      "offer": false,
++      "accepted": false,
++      "reward": false,
++      "completed": false
++     }
++    ],
++    "interactions": [
++     {
++      "actorId": 1002647,
++      "actorName": "索扎伊・拉扎伊",
++      "trigger": "talk",
++      "headScene": 19,
++      "confidence": "join",
++      "playPlan": [
++       {
++        "scene": 19,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": {
++       "define": "QUESTBATTLE0",
++       "questBattleId": 29,
++       "label": "client-lua-static (YesNoQuestBattle QUESTBATTLE0 define) + client-sheet (QuestBattle row)"
++      },
++      "completesStep": true,
++      "e27Basis": [
++       "client-lua-static: scene 19 = Talk SOZAIRARZAI_000_30 + YesNoQuestBattle(QUESTBATTLE0 = 29), the only QB prompt",
++       "text key speaker SOZAIRARZAI = 索扎伊・拉扎伊 (ACTOR5) by transliteration (INFERRED)",
++       "client-sheet: QuestListenerParams[14] = 1002647 at seq 4; ToDo 3 解救深處的賽弗林的同伴"
++      ]
++     },
++     {
++      "actorId": 2001734,
++      "actorName": null,
++      "trigger": "interact-eobj",
++      "headScene": 26,
++      "confidence": "order-dp",
++      "playPlan": [
++       {
++        "scene": 26,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": true,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": false
++     }
++    ],
++    "targetEobj": [
++     {
++      "eobjId": 2001734,
++      "name": null,
++      "territoryId": null,
++      "levelRow": null,
++      "position": null,
++      "radius": null,
++      "evidence": "unknown"
++     }
++    ],
++    "areaRows": [],
++    "journalText": "據賽弗林的同伴艾利姆斯所言，現在還有同伴留在裡面。繼續往輕聲谷更深的方向走，救出賽弗林的同伴。"
++   },
++   {
++    "seq": 5,
++    "type": "quest-battle",
++    "targetEnpc": [],
++    "todos": [
++     {
++      "index": 4,
++      "text": "和修太爾威爾恩對話",
++      "qty": 1,
++      "counter": "UI8AL",
++      "counterMax": 0
++     }
++    ],
++    "kills": [],
++    "scenes": [],
++    "interactions": [],
++    "targetEobj": [],
++    "areaRows": [],
++    "journalText": "冒險者打倒了戴著面具的魔道士操縱的魔像，解救了賽弗林和他的同伴。",
++    "questBattleId": 29
++   },
++   {
++    "seq": 6,
++    "type": "talk",
++    "targetEnpc": [
++     {
++      "enpcBaseId": 1002626,
++      "name": "修太爾威爾恩",
++      "territoryId": 134,
++      "levelRow": 3906890,
++      "position": [
++       207.263,
++       112.84,
++       -222.431
++      ],
++      "evidence": "client-sheet"
++     }
++    ],
++    "todos": [
++     {
++      "index": 5,
++      "text": "和修太爾威爾恩對話",
++      "qty": 1,
++      "counter": "UI8AL",
++      "counterMax": 0
++     }
++    ],
++    "kills": [],
++    "scenes": [],
++    "interactions": [
++     {
++      "actorId": 1002626,
++      "actorName": "修太爾威爾恩",
++      "trigger": "talk",
++      "headScene": 27,
++      "confidence": "join",
++      "playPlan": [
++       {
++        "scene": 27,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": true
++     },
++     {
++      "actorId": 1003349,
++      "actorName": "賽弗林",
++      "trigger": "talk",
++      "headScene": 28,
++      "confidence": "order-exact",
++      "playPlan": [
++       {
++        "scene": 28,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": false
++     }
++    ],
++    "targetEobj": [],
++    "areaRows": [],
++    "journalText": "與趕來的雅・修朵拉再相遇的瞬間，彷彿看見了她的過去，但雅・修朵拉好像無法看見這影像……回到盛夏農莊，向修太爾威爾恩報告。"
++   },
++   {
++    "seq": 7,
++    "type": "talk",
++    "targetEnpc": [
++     {
++      "enpcBaseId": 1002626,
++      "name": "修太爾威爾恩",
++      "territoryId": 134,
++      "levelRow": 3906890,
++      "position": [
++       207.263,
++       112.84,
++       -222.431
++      ],
++      "evidence": "client-sheet"
++     }
++    ],
++    "todos": [
++     {
++      "index": 6,
++      "text": "再次和修太爾威爾恩對話",
++      "qty": 1,
++      "counter": "UI8AL",
++      "counterMax": 0
++     }
++    ],
++    "kills": [],
++    "scenes": [
++     {
++      "scene": 29,
++      "offer": false,
++      "accepted": false,
++      "reward": false,
++      "completed": false
++     }
++    ],
++    "interactions": [
++     {
++      "actorId": 1002626,
++      "actorName": "修太爾威爾恩",
++      "trigger": "talk",
++      "headScene": 29,
++      "confidence": "join",
++      "playPlan": [
++       {
++        "scene": 29,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": true
++     }
++    ],
++    "targetEobj": [],
++    "areaRows": [],
++    "journalText": "賽弗林為了避免受到先前逃離海蛇之舌的懲罰，試圖出賣同伴。但他最終發現不應該只顧自己的性命，而忽視同伴。修太爾威爾恩肯定了賽弗林的這番表現。去問問修太爾威爾恩現在有什麼可做的事情。"
++   },
++   {
++    "seq": 255,
++    "type": "report",
++    "targetEnpc": [
++     {
++      "enpcBaseId": 1000972,
++      "name": "巴德龍",
++      "territoryId": 128,
++      "levelRow": 1673081,
++      "position": [
++       20.298,
++       40.2,
++       -6.102
++      ],
++      "evidence": "client-sheet"
++     }
++    ],
++    "todos": [
++     {
++      "index": 7,
++      "text": "和利姆薩・羅敏薩的巴德龍對話",
++      "qty": 0,
++      "counter": "UI8AL",
++      "counterMax": 0
++     }
++    ],
++    "kills": [],
++    "scenes": [
++     {
++      "scene": 30,
++      "offer": false,
++      "accepted": false,
++      "reward": true,
++      "completed": true
++     }
++    ],
++    "interactions": [
++     {
++      "actorId": 1000972,
++      "actorName": "巴德龍",
++      "trigger": "talk",
++      "headScene": 30,
++      "confidence": "structure",
++      "playPlan": [
++       {
++        "scene": 30,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": true
++     }
++    ],
++    "targetEobj": [],
++    "areaRows": [],
++    "journalText": "據修太爾威爾恩所言，巴德龍在黃衫隊中有點人脈。將具體情況告訴巴德龍後，或許可以減輕對賽弗林的處罰。回到城市，和沉溺海豚亭的巴德龍談談。"
++   }
++  ],
++  "rewards": {
++   "gil": 177,
++   "expFactor": 400,
++   "expAmount": null,
++   "items": [],
++   "optionalItems": [],
++   "systemRewards": [
++    {
++     "questRewardOtherId": 2,
++     "name": "風脈泉",
++     "icon": 60033,
++     "label": "client-sheet"
++    }
++   ],
++   "evidence": "client-sheet"
++  },
++  "sceneDispatch": "incomplete",
++  "clientEvidenceComplete": false,
++  "routeOrder": 10,
++  "questBattles": [
++   {
++    "questBattleId": 29,
++    "placementCandidate": {
++     "afterSeq": 4,
++     "label": "INFERRED",
++     "basis": "scene 19 YesNoQuestBattle on 索扎伊・拉扎伊 at seq 4 (this lane)"
++    },
++    "evidence": {
++     "type": "client-sheet",
++     "placement": "unknown"
++    }
++   }
++  ],
++  "instances": [],
++  "capabilities": [
++   "quest-battle"
++  ],
++  "tier": "D",
++  "sceneMapFile": "scenes/66005.json",
++  "sceneSchema": 2,
++  "gates": [
++   "quest battle 29: entry only at order-dp (owner check)",
++   "steps [1, 2, 3, 5] are mapped by order alone (order-dp): measure in the client first"
++  ]
++ }
++}
+diff --git a/data/original-client/quests/e27-gap-data-2/66260.json b/data/original-client/quests/e27-gap-data-2/66260.json
+new file mode 100644
+--- /dev/null
++++ b/data/original-client/quests/e27-gap-data-2/66260.json
+@@ -0,0 +1,553 @@
++{
++ "schema": "e27-gap-data-2/1",
++ "lane": "gap-data-2",
++ "questId": 66260,
++ "name": "克拉克希奧的決心",
++ "nativeId": "GaiUsa201_00724",
++ "closed": true,
++ "result": "RESOLVED",
++ "missingDatum": {
++  "gate": "steps [3] have no scene mapping",
++  "label": "INFERRED",
++  "resolution": "seq 3 克拉克希奧 (1002998, quest-layer NPC at Level 3853930) plays scene 4, the quest-battle 57 prompt; scene 4 was wrongly chained after seq 2 科姆希奧. Scene 90 is the accept scene (SEQ_0_ACTOR0_LQ), not the seq-3 EObj 2000983 scene.",
++  "evidence": [
++   "data/story/scenes/66260.json defines SEQ_0_ACTOR0_LQ = 90, QUESTBATTLE0 = 57; scene 90 has QuestAccepted; scene 4 has YesNoQuestBattle",
++   "IsAcceptEvent SEQ_3 branches: ACTOR2 (1002998), EOBJECT0, EOBJECT1, EOBJECT2",
++   "Quest 66260 QuestListenerParams[2] = 1002998 seq 3 (sheet Quest); Level 3853930 Object 1002998 Territory 152 (sheet Level)",
++   "data/original-client/npcs/152.json: 1002998 instance 3853930, layer QST_SUBFST091_001, spawn quest-gated [66260]",
++   "reference only (Sapphire 3.3): GaiUsa201.cpp Seq0Actor0Lq = 90; Actor2 seq 3 -> Scene00004 -> createAndJoinQuestBattle(57)"
++  ]
++ },
++ "questBattleEntry": {
++  "questBattleId": 57,
++  "seq": 3,
++  "actorId": 1002998,
++  "actor": "克拉克希奧",
++  "scene": 4,
++  "confidence": "reference",
++  "replaces": {
++   "seq": 2,
++   "actor": "科姆希奧",
++   "scene": 4,
++   "confidence": "join"
++  }
++ },
++ "sceneMapEdits": [
++  {
++   "op": "addInteraction",
++   "sequence": 3,
++   "actorId": 1002998,
++   "define": "ACTOR2",
++   "listenerRow": 2,
++   "headScene": 4,
++   "confidence": "reference",
++   "startsQuestBattle": 57
++  },
++  {
++   "op": "removeNoScene",
++   "sequence": 3,
++   "actorId": 1002998
++  },
++  {
++   "op": "removeInteraction",
++   "sequence": 3,
++   "actorId": 2000983,
++   "headScene": 90,
++   "reason": "90 = SEQ_0_ACTOR0_LQ (accept scene)"
++  },
++  {
++   "op": "setPlayPlan",
++   "sequence": 0,
++   "actorId": 1000580,
++   "scenes": [
++    0,
++    90
++   ]
++  },
++  {
++   "op": "setPlayPlan",
++   "sequence": 2,
++   "actorId": 1000580,
++   "scenes": [
++    3
++   ]
++  }
++ ],
++ "closedBecause": [
++  "closed capability quest-battle",
++  "seq 3 EObj 2002270 / 2000723 / 2000983 have no placement; 2000983 has no scene (candidates 7-10, empty handlers)"
++ ],
++ "live": "66260 seq 3: talk to 克拉克希奧 at (-283.9, 12.4, -39.4) in 152; expect the quest-battle 57 YesNo prompt (scene 4).",
++ "definition": {
++  "questId": 66260,
++  "name": "克拉克希奧的決心",
++  "nativeId": "GaiUsa201_00724",
++  "level": 22,
++  "genre": "新生艾奧傑亞",
++  "groups": [
++   "msq:uldah",
++   "msq:gridania",
++   "msq:limsa"
++  ],
++  "requirements": {
++   "categoryName": "所有（除設限特職）",
++   "categoryId": 130,
++   "startClassJobId": null,
++   "previous": [
++    66255
++   ],
++   "previousJoin": "all",
++   "evidence": "client-sheet"
++  },
++  "issuer": {
++   "enpcBaseId": 1000580,
++   "name": "科姆希奧",
++   "territoryId": 152,
++   "levelRow": 1146516,
++   "position": [
++    25.66,
++    -3.682,
++    209.979
++   ],
++   "evidence": "client-sheet"
++  },
++  "receiver": {
++   "enpcBaseId": 1000580,
++   "name": "科姆希奧",
++   "territoryId": 152,
++   "levelRow": 1146516,
++   "position": [
++    25.66,
++    -3.682,
++    209.979
++   ],
++   "evidence": "client-sheet"
++  },
++  "steps": [
++   {
++    "seq": 0,
++    "type": "accept",
++    "targetEnpc": [
++     {
++      "enpcBaseId": 1000580,
++      "name": "科姆希奧",
++      "territoryId": 152,
++      "levelRow": 1146516,
++      "position": [
++       25.66,
++       -3.682,
++       209.979
++      ],
++      "evidence": "client-sheet"
++     }
++    ],
++    "todos": [],
++    "kills": [],
++    "scenes": [
++     {
++      "scene": 0,
++      "offer": true,
++      "accepted": false,
++      "reward": false,
++      "completed": false
++     },
++     {
++      "scene": 90,
++      "offer": false,
++      "accepted": true,
++      "reward": false,
++      "completed": false
++     }
++    ],
++    "interactions": [
++     {
++      "actorId": 1000580,
++      "actorName": "科姆希奧",
++      "trigger": "talk-issuer",
++      "headScene": 0,
++      "confidence": "structure",
++      "playPlan": [
++       {
++        "scene": 0,
++        "playAfter": null,
++        "when": null
++       },
++       {
++        "scene": 90,
++        "playAfter": 0,
++        "when": {
++         "returnIndex": 0,
++         "op": "==",
++         "value": 1,
++         "meaning": "offer accepted"
++        }
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": true
++     }
++    ],
++    "targetEobj": [],
++    "areaRows": [],
++    "journalText": "風精靈暫留地的科姆希奧，有事想要委託給冒險者。"
++   },
++   {
++    "seq": 1,
++    "type": "talk",
++    "targetEnpc": [
++     {
++      "enpcBaseId": 1002937,
++      "name": "克拉克希奧",
++      "territoryId": 152,
++      "levelRow": 3775547,
++      "position": [
++       -72.22,
++       -2.546,
++       187.873
++      ],
++      "evidence": "client-sheet"
++     }
++    ],
++    "todos": [
++     {
++      "index": 0,
++      "text": "和克拉克希奧對話",
++      "qty": 0,
++      "counter": "UI8AL",
++      "counterMax": 0
++     }
++    ],
++    "kills": [],
++    "scenes": [
++     {
++      "scene": 2,
++      "offer": false,
++      "accepted": false,
++      "reward": false,
++      "completed": false
++     }
++    ],
++    "interactions": [
++     {
++      "actorId": 1002937,
++      "actorName": "克拉克希奧",
++      "trigger": "talk",
++      "headScene": 2,
++      "confidence": "order-exact",
++      "playPlan": [
++       {
++        "scene": 2,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": true
++     }
++    ],
++    "targetEobj": [],
++    "areaRows": [],
++    "journalText": "有風精靈離開了風精靈暫留地。前往荊棘森，和克拉克希奧交談。"
++   },
++   {
++    "seq": 2,
++    "type": "talk",
++    "targetEnpc": [
++     {
++      "enpcBaseId": 1000580,
++      "name": "科姆希奧",
++      "territoryId": 152,
++      "levelRow": 1146516,
++      "position": [
++       25.66,
++       -3.682,
++       209.979
++      ],
++      "evidence": "client-sheet"
++     }
++    ],
++    "todos": [
++     {
++      "index": 1,
++      "text": "和科姆希奧對話",
++      "qty": 0,
++      "counter": "UI8AL",
++      "counterMax": 0
++     }
++    ],
++    "kills": [],
++    "scenes": [
++     {
++      "scene": 3,
++      "offer": false,
++      "accepted": false,
++      "reward": false,
++      "completed": false
++     }
++    ],
++    "interactions": [
++     {
++      "actorId": 1000580,
++      "actorName": "科姆希奧",
++      "trigger": "talk",
++      "headScene": 3,
++      "confidence": "join",
++      "playPlan": [
++       {
++        "scene": 3,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": true
++     }
++    ],
++    "targetEobj": [],
++    "areaRows": [],
++    "journalText": "克拉克希奧的決心毫不動搖。返回風精靈暫留地，向科姆希奧報告。"
++   },
++   {
++    "seq": 3,
++    "type": "talk",
++    "targetEnpc": [
++     {
++      "enpcBaseId": 1002998,
++      "name": "克拉克希奧",
++      "territoryId": 152,
++      "levelRow": 3853930,
++      "position": [
++       -283.916,
++       12.378,
++       -39.365
++      ],
++      "evidence": "client-layout (npcs/152.json instance 3853930, layer QST_SUBFST091_001, quest-gated 66260) + client-sheet Level"
++     }
++    ],
++    "todos": [
++     {
++      "index": 2,
++      "text": "尋找克拉克希奧",
++      "qty": 0,
++      "counter": "UI8AH",
++      "counterMax": 0
++     }
++    ],
++    "kills": [],
++    "scenes": [
++     {
++      "scene": 4,
++      "offer": false,
++      "accepted": false,
++      "reward": false,
++      "completed": false
++     }
++    ],
++    "interactions": [
++     {
++      "actorId": 1002998,
++      "actorName": "克拉克希奧",
++      "trigger": "talk",
++      "headScene": 4,
++      "confidence": "reference",
++      "playPlan": [
++       {
++        "scene": 4,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": {
++       "define": "QUESTBATTLE0",
++       "questBattleId": 57,
++       "label": "client-lua-static (YesNoQuestBattle QUESTBATTLE0 define) + client-sheet (QuestBattle row)"
++      },
++      "completesStep": true,
++      "e27Basis": [
++       "client-lua-static: scene 4 = FadeOut + YesNoQuestBattle(QUESTBATTLE0 = 57), no speaker",
++       "client-sheet: QuestListenerParams[2] = 1002998 at seq 3 (the only ENpc listener of seq 3)",
++       "reference: Sapphire GaiUsa201.cpp Actor2 \"Claxio (QuestBattle)\" seq 3 -> Scene00004 (commented) / QB 57"
++      ]
++     },
++     {
++      "actorId": 2002270,
++      "actorName": null,
++      "trigger": "interact-eobj",
++      "headScene": 5,
++      "confidence": "order-dp",
++      "playPlan": [
++       {
++        "scene": 5,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": false
++     },
++     {
++      "actorId": 2000723,
++      "actorName": "透明的絲線",
++      "trigger": "interact-eobj",
++      "headScene": 6,
++      "confidence": "order-dp",
++      "playPlan": [
++       {
++        "scene": 6,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": false
++     }
++    ],
++    "targetEobj": [
++     {
++      "eobjId": 2002270,
++      "name": null,
++      "territoryId": null,
++      "levelRow": null,
++      "position": null,
++      "radius": null,
++      "evidence": "unknown"
++     },
++     {
++      "eobjId": 2000723,
++      "name": "透明的絲線",
++      "territoryId": null,
++      "levelRow": null,
++      "position": null,
++      "radius": null,
++      "evidence": "unknown"
++     },
++     {
++      "eobjId": 2000983,
++      "name": "透明的絲線",
++      "territoryId": null,
++      "levelRow": null,
++      "position": null,
++      "radius": null,
++      "evidence": "unknown"
++     }
++    ],
++    "areaRows": [],
++    "journalText": "克拉克希奧陷入危險。前往荊棘森，尋找克拉克希奧。"
++   },
++   {
++    "seq": 255,
++    "type": "report",
++    "targetEnpc": [
++     {
++      "enpcBaseId": 1000580,
++      "name": "科姆希奧",
++      "territoryId": 152,
++      "levelRow": 1146516,
++      "position": [
++       25.66,
++       -3.682,
++       209.979
++      ],
++      "evidence": "client-sheet"
++     }
++    ],
++    "todos": [
++     {
++      "index": 3,
++      "text": "向科姆希奧報告",
++      "qty": 0,
++      "counter": "UI8AL",
++      "counterMax": 0
++     }
++    ],
++    "kills": [],
++    "scenes": [
++     {
++      "scene": 11,
++      "offer": false,
++      "accepted": false,
++      "reward": true,
++      "completed": true
++     }
++    ],
++    "interactions": [
++     {
++      "actorId": 1000580,
++      "actorName": "科姆希奧",
++      "trigger": "talk",
++      "headScene": 11,
++      "confidence": "structure",
++      "playPlan": [
++       {
++        "scene": 11,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": true
++     }
++    ],
++    "targetEobj": [],
++    "areaRows": [],
++    "journalText": "克拉克希奧平安無恙。返回風精靈暫留地，向科姆希奧報告。"
++   }
++  ],
++  "rewards": {
++   "gil": 1624,
++   "expFactor": 400,
++   "expAmount": null,
++   "items": [],
++   "optionalItems": [],
++   "systemRewards": [],
++   "evidence": "client-sheet"
++  },
++  "sceneDispatch": "inferred",
++  "clientEvidenceComplete": false,
++  "routeOrder": 57,
++  "questBattles": [
++   {
++    "questBattleId": 57,
++    "placementCandidate": {
++     "afterSeq": 3,
++     "label": "INFERRED",
++     "basis": "scene 4 YesNoQuestBattle on 克拉克希奧 1002998 at seq 3 (this lane)"
++    },
++    "evidence": {
++     "type": "client-sheet",
++     "placement": "unknown"
++    }
++   }
++  ],
++  "instances": [],
++  "capabilities": [
++   "quest-battle",
++   "scene-zone-move"
++  ],
++  "tier": "D",
++  "sceneMapFile": "scenes/66260.json",
++  "sceneSchema": 2,
++  "gates": []
++ }
++}
+diff --git a/data/original-client/quests/e27-gap-data-2/66751.json b/data/original-client/quests/e27-gap-data-2/66751.json
+new file mode 100644
+--- /dev/null
++++ b/data/original-client/quests/e27-gap-data-2/66751.json
+@@ -0,0 +1,290 @@
++{
++ "schema": "e27-gap-data-2/1",
++ "lane": "gap-data-2",
++ "questId": 66751,
++ "name": "食人莊園",
++ "nativeId": "SubCts101_01215",
++ "closed": true,
++ "result": "RESOLVED",
++ "missingDatum": {
++  "gate": "receiver ENpc 2003023 (莊園大門) is not in the placement files (territory 148)",
++  "label": "MEASURED",
++  "resolution": "the receiver is an EObj, not an ENpc: 莊園大門 2003023 is placed by layout instance 4515177 (layer QST_SubCts101) in territory 148; the generator only searched the ENpc placements. The report (seq 255) is an EObj interaction.",
++  "evidence": [
++   "Quest 66751 QuestListenerParams[1] = 2003023 seq 255 (sheet Quest)",
++   "Level 4515177: Object 2003023, Type 45, Territory 148, (-576.115, 68.156, 69.422) (sheet Level); EObjName 2003023 = 莊園大門",
++   "data/original-client/npcs/148.json eobjs: 2003023 instance 4515177 layer QST_SubCts101 questUses 66751 seq 255"
++  ]
++ },
++ "closedBecause": [
++  "policy gate: not an MSQ or class/job quest (group unlock:dungeon-unlock)",
++  "capability eobj-interact (report on an EObj) is not served",
++  "the dungeon unlock itself (a duty row) is not handled here"
++ ],
++ "live": "66751 seq 255: interact with 莊園大門 at (-576.1, 68.2, 69.4) in 148; expect report scene 4 and the reward window.",
++ "definition": {
++  "questId": 66751,
++  "name": "食人莊園",
++  "nativeId": "SubCts101_01215",
++  "level": 50,
++  "genre": "支線任務：摩杜納",
++  "groups": [
++   "unlock:dungeon-unlock"
++  ],
++  "requirements": {
++   "categoryName": "戰鬥精英 魔法導師",
++   "categoryId": 34,
++   "startClassJobId": null,
++   "previous": [
++    70058
++   ],
++   "previousJoin": "all",
++   "evidence": "client-sheet"
++  },
++  "issuer": {
++   "enpcBaseId": 1005523,
++   "name": "洛莉安娜",
++   "territoryId": 156,
++   "levelRow": 4515066,
++   "position": [
++    35.447,
++    21.225,
++    -643.763
++   ],
++   "evidence": "client-sheet"
++  },
++  "receiver": {
++   "enpcBaseId": 2003023,
++   "name": "莊園大門",
++   "territoryId": 148,
++   "levelRow": 4515177,
++   "position": [
++    -576.115,
++    68.156,
++    69.422
++   ],
++   "evidence": "client-sheet (Level 4515177 Object 2003023, EObjName) + client-layout (npcs/148.json eobjs instance 4515177)",
++   "kind": "EObj",
++   "instanceId": 4515177,
++   "layer": "QST_SubCts101"
++  },
++  "steps": [
++   {
++    "seq": 0,
++    "type": "accept",
++    "targetEnpc": [
++     {
++      "enpcBaseId": 1005523,
++      "name": "洛莉安娜",
++      "territoryId": 156,
++      "levelRow": 4515066,
++      "position": [
++       35.447,
++       21.225,
++       -643.763
++      ],
++      "evidence": "client-sheet"
++     }
++    ],
++    "todos": [],
++    "kills": [],
++    "scenes": [
++     {
++      "scene": 0,
++      "offer": true,
++      "accepted": false,
++      "reward": false,
++      "completed": false
++     },
++     {
++      "scene": 1,
++      "offer": false,
++      "accepted": true,
++      "reward": false,
++      "completed": false
++     }
++    ],
++    "interactions": [
++     {
++      "actorId": 1005523,
++      "actorName": "洛莉安娜",
++      "trigger": "talk-issuer",
++      "headScene": 0,
++      "confidence": "structure",
++      "playPlan": [
++       {
++        "scene": 0,
++        "playAfter": null,
++        "when": null
++       },
++       {
++        "scene": 1,
++        "playAfter": 0,
++        "when": {
++         "returnIndex": 0,
++         "op": "==",
++         "value": 1,
++         "meaning": "offer accepted"
++        }
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": true
++     }
++    ],
++    "targetEobj": [],
++    "areaRows": [],
++    "journalText": "喪靈鐘的洛莉安娜聽到了可怕的傳聞。"
++   },
++   {
++    "seq": 1,
++    "type": "talk",
++    "targetEnpc": [
++     {
++      "enpcBaseId": 1006263,
++      "name": "于爾桑代爾",
++      "territoryId": 133,
++      "levelRow": 4258824,
++      "position": [
++       36.83,
++       16.352,
++       -334.585
++      ],
++      "evidence": "client-sheet"
++     }
++    ],
++    "todos": [
++     {
++      "index": 0,
++      "text": "和格里達尼亞的于爾桑代爾對話",
++      "qty": 0,
++      "counter": "UI8AL",
++      "counterMax": 0
++     }
++    ],
++    "kills": [],
++    "scenes": [
++     {
++      "scene": 2,
++      "offer": false,
++      "accepted": false,
++      "reward": false,
++      "completed": false
++     }
++    ],
++    "interactions": [
++     {
++      "actorId": 1006263,
++      "actorName": "于爾桑代爾",
++      "trigger": "talk",
++      "headScene": 2,
++      "confidence": "order-exact",
++      "playPlan": [
++       {
++        "scene": 2,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": true
++     }
++    ],
++    "targetEobj": [],
++    "areaRows": [],
++    "journalText": "聽洛莉安娜說，靜語莊園周圍相繼有人失蹤。據說于爾桑代爾與這座宅邸有淵源，和格里達尼亞鬼哭隊駐地西北方的于爾桑代爾談談。"
++   },
++   {
++    "seq": 255,
++    "type": "report",
++    "targetEnpc": [],
++    "todos": [
++     {
++      "index": 1,
++      "text": "接觸靜語莊園的大門",
++      "qty": 0,
++      "counter": "UI8AL",
++      "counterMax": 0
++     }
++    ],
++    "kills": [],
++    "scenes": [
++     {
++      "scene": 4,
++      "offer": false,
++      "accepted": false,
++      "reward": true,
++      "completed": true
++     }
++    ],
++    "interactions": [
++     {
++      "actorId": 2003023,
++      "actorName": "莊園大門",
++      "trigger": "interact-eobj",
++      "headScene": 4,
++      "confidence": "structure",
++      "playPlan": [
++       {
++        "scene": 4,
++        "playAfter": null,
++        "when": null
++       }
++      ],
++      "hasCutscene": false,
++      "handsOverItems": false,
++      "tradeItems": [],
++      "startsQuestBattle": null,
++      "completesStep": true
++     }
++    ],
++    "targetEobj": [
++     {
++      "eobjId": 2003023,
++      "name": "莊園大門",
++      "territoryId": 148,
++      "levelRow": 4515177,
++      "position": [
++       -576.115,
++       68.156,
++       69.422
++      ],
++      "radius": 1.0,
++      "evidence": "client-sheet"
++     }
++    ],
++    "areaRows": [],
++    "journalText": "鬼哭隊收到于爾桑代爾的報告後，派人前往宅邸調查，但去的人都沒有回來。為了調查變樣的宅邸，接觸中央林區靜語莊園的大門。"
++   }
++  ],
++  "rewards": {
++   "gil": 939,
++   "expFactor": 0,
++   "expAmount": null,
++   "items": [],
++   "optionalItems": [],
++   "systemRewards": [],
++   "evidence": "client-sheet"
++  },
++  "sceneDispatch": "inferred",
++  "clientEvidenceComplete": false,
++  "routeOrder": null,
++  "questBattles": [],
++  "instances": [],
++  "capabilities": [
++   "eobj-interact"
++  ],
++  "tier": "A",
++  "sceneMapFile": "scenes/66751.json",
++  "sceneSchema": 2,
++  "gates": [
++   "not an MSQ or class/job quest (groups ['unlock:dungeon-unlock'])"
++  ]
++ }
++}
+diff --git a/data/original-client/quests/e27-gap-data-2/check_gap_data_2.py b/data/original-client/quests/e27-gap-data-2/check_gap_data_2.py
+new file mode 100644
+--- /dev/null
++++ b/data/original-client/quests/e27-gap-data-2/check_gap_data_2.py
+@@ -0,0 +1,297 @@
++"""E27 lane gap-data-2 checker: validate data/original-client/quests/e27-gap-data-2/ against local TC sheets and repo data.
++
++Read-only. Engineering check only: it proves the cited sheet rows / client-script facts exist and agree, never client behaviour.
++Checks per resolved quest file:
++  sheet     Quest Name verbatim + Id (nativeId); every added/changed actor is a QuestListenerParams listener of its sequence
++  names     ENpcResident Singular / EObjName / BNpcName Column0 verbatim for every id this lane writes
++  level     every Level row cited: Object, Territory, Type and position (0.01)
++  script    every scene id exists in data/story/scenes/<id>.json; a startsQuestBattle scene calls YesNoQuestBattle and the
++            QUESTBATTLE0 define equals the battle id; defines cited (AETHERYTE0, ITEM0, SEQ_0_ACTOR0_LQ) match
++  gate      the resolved gate text is gone from definition.gates; register entries agree with the files
++  quest     specific: 65645 counters from IsAcceptEvent / GetEventItems and the intro scene-content rules of build_intro_tour.py;
++            65959 AkuTrack observation (optional, --aku); 66751 / 66260 layout instance in data/original-client/npcs/<T>.json
++Open entries: no definition file, name verbatim.
++Usage: python -I -B -X utf8 check_gap_data_2.py [--defs <this folder>] [--repo-root <repo>] [--merged] [--aku]
++Exit 0 = no error.
++"""
++import argparse
++import gzip
++import json
++import math
++import re
++import sys
++from pathlib import Path
++
++INSTALL_EXD = Path('D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd')
++QUEST_SCHEMA = 'state/test-work/story-schemas/04c6c0831280e8ece7442cbd10b13e6715f9cd24.Quest.yml'
++LEVEL_SCHEMA = 'tools/engine_route/town_schemas/Level.yml'
++ENPC_SCHEMA = 'tools/engine_route/town_schemas/ENpcResident.yml'
++AKU = 'work/world-evidence-pack/v5-objects/aku_track_observations/catalogue/battle_npc_observations.jsonl.gz'
++RESOLVED_GATE = {
++    65645: 'deliver-item target 8 not placed',
++    65697: 'steps [3] have no scene mapping',
++    65959: 'kill target BNpcBase 130 has no BNpcName',
++    66005: 'steps [4] have no scene mapping',
++    66260: 'steps [3] have no scene mapping',
++    66751: 'receiver ENpc 2003023 (莊園大門) is not in the placement files (territory 148)',
++}
++# (level row, object, territory, type, position)
++LEVELS = {
++    65645: [(3693860, 8, 129, 12, (-84.001, 20.777, 0.034))],
++    65959: [(5607530, 130, 153, 9, (93.226, 22.141, 178.035))],
++    66260: [(3853930, 1002998, 152, None, (-283.916, 12.378, -39.365))],
++    66751: [(4515177, 2003023, 148, 45, (-576.115, 68.156, 69.422))],
++}
++
++
++def jload(p):
++    with open(p, encoding='utf-8') as f:
++        return json.load(f)
++
++
++class Sheets:
++    def __init__(self, repo, exd=INSTALL_EXD):
++        sys.path.insert(0, str(Path(repo) / 'tools' / 'story'))
++        import _msq_schema as S   # noqa: E402
++        self.S, self.repo, self.exd = S, Path(repo), Path(exd)
++
++    def quest(self, ids):
++        return self.S.read(self.exd, 'Quest', self.repo / QUEST_SCHEMA, rows=set(ids))
++
++    def level(self, ids):
++        return self.S.read(self.exd, 'Level', self.repo / LEVEL_SCHEMA, rows=set(ids))
++
++    def enpc(self, ids):
++        return {k: v['Singular'] for k, v in self.S.read(self.exd, 'ENpcResident', self.repo / ENPC_SCHEMA, rows=set(ids), want={'Singular'}).items()}
++
++    def col0(self, sheet, ids):
++        return {k: v['Column0'] for k, v in self.S.read(self.exd, sheet, None, rows=set(ids), want={'Column0'}).items()}
++
++
++def listeners(qrow):
++    out = []
++    for i in range(64):
++        who = qrow.get('QuestListenerParams[%d].Listener' % i)
++        if who:
++            out.append((i, who, qrow['QuestListenerParams[%d].ActorSpawnSeq' % i]))
++    return out
++
++
++def methods(story, scene):
++    sc = next((s for s in story['scenes'] if s['scene'] == scene), None)
++    return None if sc is None else [x.get('method') for x in sc['steps']]
++
++
++def defines(story):
++    return {k: v.get('value') for k, v in story['defines'].items()}
++
++
++def check(defs_dir, repo, merged=False, aku=False, sheets=None):
++    errors, notes = [], []
++    E = errors.append
++    defs_dir, repo = Path(defs_dir), Path(repo)
++    sheets = sheets or Sheets(repo)
++    reg = jload(defs_dir / 'register.json')
++    playable = {q['questId'] for q in jload(repo / 'data/original-client/quests/playable.json')['quests']}
++    status = {e['id']: e for e in jload(repo / 'work/codex/arr-base/quest-status.json')} if (repo / 'work/codex/arr-base/quest-status.json').exists() else None
++    # ---- selection
++    if status is not None:
++        pat = re.compile(r'no scene mapping|no BNpcName|spawn group|not placed|placement', re.I)
++        sel = sorted(i for i, e in status.items() if e['status'] != '等實機' and pat.search(e['reason']))
++        if [q for n, q in enumerate(sel) if n % 6 == 1] != reg['slice']:
++            E('register slice != recomputed selection (slice 2 of 6)')
++    files = sorted(int(p.stem) for p in defs_dir.glob('[0-9]*.json'))
++    res_ids = [r['questId'] for r in reg['resolved']]
++    open_ids = [o['questId'] for o in reg['open']]
++    cov_ids = [c['questId'] for c in reg['covered']]
++    if files != sorted(res_ids):
++        E('definition files %s != register resolved %s' % (files, sorted(res_ids)))
++    if sorted(res_ids + open_ids + cov_ids) != sorted(reg['slice']):
++        E('resolved + open + covered != slice')
++    for c in reg['covered']:
++        hit = [p for p in (repo / 'work/e27/lanes').glob('*/*.patch') if ('+++ b/' + c['file']) in p.read_text(encoding='utf-8', errors='replace')]
++        if not hit:
++            E('covered %d: no lane patch creates %s' % (c['questId'], c['file']))
++    qrows = sheets.quest(res_ids + open_ids)
++    # ---- open
++    for o in reg['open']:
++        if (defs_dir / ('%d.json' % o['questId'])).exists():
++            E('OPEN %d has a definition file' % o['questId'])
++        if qrows.get(o['questId'], {}).get('Name') != o['name']:
++            E('OPEN %d name not verbatim' % o['questId'])
++        if not o.get('live') or not o.get('missing'):
++            E('OPEN %d lacks missing / live' % o['questId'])
++    # ---- resolved
++    for qid in res_ids:
++        doc = jload(defs_dir / ('%d.json' % qid))
++        q, row = doc['definition'], qrows.get(qid)
++        story = jload(repo / ('data/story/scenes/%d.json' % qid))
++        dfn = defines(story)
++        if row is None or row['Name'] != doc['name'] or row['Name'] != q['name'] or row['Id'] != doc['nativeId'] or q['questId'] != qid:
++            E('%d: name/nativeId not verbatim from the Quest sheet' % qid)
++        if not doc.get('closed') or not doc.get('closedBecause'):
++            E('%d: must stay closed with reasons' % qid)
++        if qid in playable and not merged:
++            E('%d: already in playable.json' % qid)
++        if RESOLVED_GATE[qid] in q.get('gates', []):
++            E('%d: resolved gate still present' % qid)
++        if doc['missingDatum']['gate'] != RESOLVED_GATE[qid]:
++            E('%d: missingDatum.gate differs from the baseline gate' % qid)
++        if status is not None and RESOLVED_GATE[qid] not in status[qid]['reason']:
++            E('%d: baseline reason does not contain the resolved gate' % qid)
++        lis = listeners(row)
++        enpc_ids, eobj_ids = set(), set()
++        for st in q['steps']:
++            for it in st.get('interactions', []):
++                sc = it.get('headScene')
++                for pp in it.get('playPlan', []):
++                    if methods(story, pp['scene']) is None:
++                        E('%d seq %d: scene %s not in the decoded script' % (qid, st['seq'], pp['scene']))
++                if it.get('e27Basis'):     # added by this lane
++                    if not any(w == it['actorId'] and s == st['seq'] for _, w, s in lis):
++                        E('%d seq %d: actor %d is not a listener of that sequence' % (qid, st['seq'], it['actorId']))
++                    (enpc_ids if it['actorId'] < 2000000 else eobj_ids).add(it['actorId'])
++                qb = it.get('startsQuestBattle')
++                if qb:
++                    if 'YesNoQuestBattle' not in (methods(story, sc) or []):
++                        E('%d seq %d: scene %s starts QB %s but has no YesNoQuestBattle' % (qid, st['seq'], sc, qb['questBattleId']))
++                    if dfn.get('QUESTBATTLE0') != qb['questBattleId']:
++                        E('%d: QUESTBATTLE0 %s != %s' % (qid, dfn.get('QUESTBATTLE0'), qb['questBattleId']))
++            for t in st.get('targetEnpc', []):
++                enpc_ids.add(t['enpcBaseId'])
++        names = sheets.enpc(enpc_ids)
++        for st in q['steps']:
++            for it in st.get('interactions', []):
++                if it.get('e27Basis') and it['actorId'] in names and names[it['actorId']] != it['actorName']:
++                    E('%d: actor %d name %r != sheet %r' % (qid, it['actorId'], it['actorName'], names[it['actorId']]))
++            for t in st.get('targetEnpc', []):
++                if t['enpcBaseId'] in names and names[t['enpcBaseId']] != t['name']:
++                    E('%d: target %d name not verbatim' % (qid, t['enpcBaseId']))
++        # every QB-prompt scene is claimed once
++        claimed = [(st['seq'], it['headScene']) for st in q['steps'] for it in st.get('interactions', []) if it.get('startsQuestBattle')]
++        if len({s for _, s in claimed}) != len(claimed):
++            E('%d: a quest-battle scene is claimed twice %s' % (qid, claimed))
++        # levels
++        want = LEVELS.get(qid, [])
++        if want:
++            lv = sheets.level([w[0] for w in want])
++            for rid, obj, terr, typ, pos in want:
++                r = lv.get(rid)
++                if r is None or r['Object'] != obj or r['Territory'] != terr or (typ is not None and r['Type'] != typ) \
++                        or any(abs(a - b) > 0.01 for a, b in zip((r['X'], r['Y'], r['Z']), pos)):
++                    E('%d: Level %d disagrees with the sheet' % (qid, rid))
++        # scene-map edits refer to real listeners / scenes
++        for ed in doc.get('sceneMapEdits', []):
++            if ed['op'] == 'addInteraction':
++                if (ed['listenerRow'], ed['actorId'], ed['sequence']) not in lis:
++                    E('%d: sceneMapEdits listenerRow %s not (%s, seq %s)' % (qid, ed['listenerRow'], ed['actorId'], ed['sequence']))
++                if dfn.get(ed['define']) != ed['actorId']:
++                    E('%d: define %s != %s' % (qid, ed['define'], ed['actorId']))
++                if ed.get('startsQuestBattle') and 'YesNoQuestBattle' not in (methods(story, ed['headScene']) or []):
++                    E('%d: edit scene %s has no YesNoQuestBattle' % (qid, ed['headScene']))
++        qbe = doc.get('questBattleEntry')
++        if qbe and not any(st['seq'] == qbe['seq'] and it['actorId'] == qbe['actorId'] and it['headScene'] == qbe['scene']
++                           for st in q['steps'] for it in st.get('interactions', [])):
++            E('%d: questBattleEntry does not match the definition' % qid)
++        # ---- quest-specific
++        if qid == 65645:
++            s1 = next(s for s in q['steps'] if s['seq'] == 1)
++            if not any(w == 8 and s == 1 for _, w, s in lis) or dfn.get('AETHERYTE0') != 8 or dfn.get('ITEM0') != doc['introTourRow']['item']['eventItemId']:
++                E('65645: aetheryte listener / AETHERYTE0 / ITEM0 mismatch')
++            nib = {}
++            for x in story['hooks']['IsAcceptEvent']['steps']:
++                m = re.search(r'p3 == (\w+) and 1 <= p1:GetQuest(UI8[A-F][LH])\(', x.get('condition') or '')
++                if m and 'SEQ_1' in x['condition']:
++                    nib[m.group(1)] = m.group(2)
++            ir = doc['introTourRow']
++            if nib != {'AETHERYTE0': ir['aetheryte']['counter'], 'ACTOR1': ir['merchant']['counter'], 'ACTOR2': ir['guild']['counter']}:
++                E('65645: counters %s disagree with IsAcceptEvent' % nib)
++            if dfn['ACTOR1'] != ir['merchant']['enpcBaseId'] or dfn['ACTOR2'] != ir['guild']['enpcBaseId']:
++                E('65645: merchant / guild ids')
++            gei = json.dumps(story['hooks']['GetEventItems']['steps'][1])
++            if 'SEQ_1' not in story['hooks']['GetEventItems']['steps'][1]['condition'] or 'GetQuest%s' % ir['item']['counter'] not in gei:
++                E('65645: item counter')
++            todo = {t['index']: t['counter'] for t in s1['todos']}
++            if todo != {0: ir['aetheryte']['counter'], 1: ir['merchant']['counter'], 2: ir['guild']['counter']}:
++                E('65645: ToDo counters')
++            if ir['merchant']['name'] not in s1['todos'][1]['text']:
++                E('65645: merchant ToDo text does not name the merchant')
++            sc = ir['scenes']
++            if not ('QuestOffer' in methods(story, sc['offer']) and 'QuestAccepted' in methods(story, sc['accept'])
++                    and methods(story, sc['aetheryte'][0]) == ['Wait', 'return'] and 'ScreenImage' in methods(story, sc['aetheryte'][1])
++                    and 'NpcTrade' in methods(story, sc['trade']) and 'QuestReward' in methods(story, sc['report'])
++                    and 'Talk' in methods(story, sc['guild'][0]) and 'NpcTrade' not in methods(story, sc['guild'][0])):
++                E('65645: intro scene plan fails the build_intro_tour.py content rules')
++            nm = sheets.enpc([ir['guild']['enpcBaseId'], ir['merchant']['enpcBaseId'], ir['issuer']['enpcBaseId'], ir['receiver']['enpcBaseId']])
++            for k in ('guild', 'merchant', 'issuer', 'receiver'):
++                if nm.get(ir[k]['enpcBaseId']) != ir[k]['name']:
++                    E('65645: %s name not verbatim' % k)
++        if qid == 65959:
++            kb = doc['killBinding']
++            if sheets.col0('BNpcName', [kb['bnpcNameId']]).get(kb['bnpcNameId']) != kb['name']:
++                E('65959: BNpcName %d != %s' % (kb['bnpcNameId'], kb['name']))
++            if sum(1 for _, w, s in lis if w == 130 and s == 7) != 2:
++                E('65959: expected two listeners BNpcBase 130 at seq 7')
++            ks = [k for st in q['steps'] for k in st['kills'] if k['bnpcBaseId'] == 130]
++            if not ks or any(k['bnpcNameId'] != kb['bnpcNameId'] or k['name'] != kb['name'] for k in ks):
++                E('65959: kills not bound')
++            if aku:
++                p = repo / AKU
++                if not p.exists():
++                    notes.append('AkuTrack catalogue absent: observation test skipped')
++                else:
++                    near, total = [], 0
++                    with gzip.open(p, 'rt', encoding='utf-8') as f:
++                        for line in f:
++                            if '"base_id":"130"' not in line:
++                                continue
++                            o = json.loads(line)
++                            if o['zone_id'] == 153 and o['nid'] == kb['bnpcNameId']:
++                                total += 1
++                                near.append(math.hypot(o['x'] - 93.226, o['z'] - 178.035))
++                    if not near or min(near) > 1.0 or max(near) > 12.5:
++                        E('65959: AkuTrack observation test failed (%d rows, %s)' % (total, near))
++                    notes.append('65959 AkuTrack: %d rows of base 130 / nid %d in zone 153, nearest %.1f m, farthest %.1f m' % (total, kb['bnpcNameId'], min(near), max(near)))
++        if qid == 66751:
++            if sheets.col0('EObjName', [2003023]).get(2003023) != q['receiver']['name']:
++                E('66751: EObjName 2003023 not verbatim')
++            eo = [e for e in jload(repo / 'data/original-client/npcs/148.json')['eobjs'] if e['eobjBaseId'] == 2003023]
++            if not eo or eo[0]['instanceId'] != q['receiver']['instanceId'] or eo[0]['layer'] != q['receiver']['layer']:
++                E('66751: npcs/148.json eobj instance / layer mismatch')
++            if not any(w == 2003023 and s == 255 for _, w, s in lis):
++                E('66751: 2003023 is not the seq-255 listener')
++        if qid == 66260:
++            if dfn.get('SEQ_0_ACTOR0_LQ') != 90 or 'QuestAccepted' not in methods(story, 90):
++                E('66260: scene 90 is not the accept scene')
++            if any(it['headScene'] == 90 for st in q['steps'] if st['seq'] != 0 for it in st['interactions']):
++                E('66260: scene 90 still used outside seq 0')
++            n = [x for x in jload(repo / 'data/original-client/npcs/152.json')['npcs'] if x['enpcBaseId'] == 1002998]
++            if not n or n[0]['instanceId'] != 3853930 or 66260 not in n[0]['spawn']['questIds']:
++                E('66260: npcs/152.json placement of 1002998 mismatch')
++    # register agrees with files
++    for r in reg['resolved']:
++        doc = jload(defs_dir / ('%d.json' % r['questId']))
++        if r['name'] != doc['name'] or r['label'] != doc['missingDatum']['label'] or r['closedBecause'] != doc['closedBecause']:
++            E('register entry %d disagrees with its file' % r['questId'])
++    return errors, notes
++
++
++def main():
++    ap = argparse.ArgumentParser()
++    ap.add_argument('--defs', default=str(Path(__file__).resolve().parent))
++    ap.add_argument('--repo-root', default='D:/Download/remake')
++    ap.add_argument('--merged', action='store_true')
++    ap.add_argument('--aku', action='store_true', help='also scan the AkuTrack catalogue (104 MB gz) for the 65959 observation')
++    a = ap.parse_args()
++    errors, notes = check(a.defs, a.repo_root, merged=a.merged, aku=a.aku)
++    for n in notes:
++        print('note:', n)
++    for e in errors:
++        print('ERROR:', e)
++    reg = jload(Path(a.defs) / 'register.json')
++    print('%d resolved, %d open, %d covered; %d errors' % (len(reg['resolved']), len(reg['open']), len(reg['covered']), len(errors)))
++    sys.exit(1 if errors else 0)
++
++
++if __name__ == '__main__':
++    main()
+diff --git a/data/original-client/quests/e27-gap-data-2/register.json b/data/original-client/quests/e27-gap-data-2/register.json
+new file mode 100644
+--- /dev/null
++++ b/data/original-client/quests/e27-gap-data-2/register.json
+@@ -0,0 +1,161 @@
++{
++ "schema": "e27-gap-data-2-register/1",
++ "lane": "gap-data-2",
++ "baselineHead": "68e145e",
++ "selection": "work/codex/arr-base/quest-status.json, status != 等實機, reason matching /no scene mapping|no BNpcName|spawn group|not placed|placement/, sorted by quest id (75 entries); slice 2 of 6 = index %% 6 == 1",
++ "slice": [
++  65588,
++  65645,
++  65697,
++  65801,
++  65887,
++  65959,
++  66005,
++  66098,
++  66260,
++  66585,
++  66617,
++  66751,
++  70058
++ ],
++ "covered": [
++  {
++   "questId": 65588,
++   "lane": "msq2x-24-25",
++   "file": "data/original-client/quests/e27-msq2x-24-25/65588.json"
++  },
++  {
++   "questId": 65801,
++   "lane": "job-PLD",
++   "file": "data/original-client/quests/e27-job-PLD/65801.json"
++  },
++  {
++   "questId": 66098,
++   "lane": "class-PGL",
++   "file": "data/original-client/quests/e27-class-PGL/66098.json"
++  },
++  {
++   "questId": 66585,
++   "lane": "job-WAR",
++   "file": "data/original-client/quests/e27-job-WAR/66585.json"
++  },
++  {
++   "questId": 66617,
++   "lane": "job-WHM",
++   "file": "data/original-client/quests/e27-job-WHM/66617.json"
++  }
++ ],
++ "resolved": [
++  {
++   "questId": 65645,
++   "name": "冒險者入門",
++   "result": "RESOLVED",
++   "label": "MEASURED",
++   "file": "data/original-client/quests/e27-gap-data-2/65645.json",
++   "closed": true,
++   "closedBecause": [
++    "not in playable.json and no intro-tour.json row yet: the integrator appends introTourRow to intro-tour.json (OF_QUEST_INTRO) and the definition to playable.json",
++    "scene numbers INFERRED from content exactly as 65644; live checks as 65644 (work/e26/live/intro.md)"
++   ]
++  },
++  {
++   "questId": 65697,
++   "name": "蕾亞的遺物",
++   "result": "RESOLVED",
++   "label": "INFERRED",
++   "file": "data/original-client/quests/e27-gap-data-2/65697.json",
++   "closed": true,
++   "closedBecause": [
++    "closed capability quest-battle (FrontServedCapabilities)",
++    "steps [1, 2, 4] still order-dp",
++    "seq 3/4 EObj listeners 2000053 / 2001837 have no placement"
++   ]
++  },
++  {
++   "questId": 65959,
++   "name": "臨時護衛",
++   "result": "RESOLVED",
++   "label": "INFERRED",
++   "file": "data/original-client/quests/e27-gap-data-2/65959.json",
++   "closed": true,
++   "closedBecause": [
++    "closed capability event-enemies (FrontServedCapabilities)"
++   ]
++  },
++  {
++   "questId": 66005,
++   "name": "背叛的代價",
++   "result": "RESOLVED",
++   "label": "INFERRED",
++   "file": "data/original-client/quests/e27-gap-data-2/66005.json",
++   "closed": true,
++   "closedBecause": [
++    "closed capability quest-battle",
++    "steps [1, 2, 3, 5] still order-dp",
++    "seq 4 EObj 2001734 (cutscene 26) placement unknown",
++    "other seq-4 repeat talkers (ACTOR3/6/7/8) remain in noScene"
++   ]
++  },
++  {
++   "questId": 66260,
++   "name": "克拉克希奧的決心",
++   "result": "RESOLVED",
++   "label": "INFERRED",
++   "file": "data/original-client/quests/e27-gap-data-2/66260.json",
++   "closed": true,
++   "closedBecause": [
++    "closed capability quest-battle",
++    "seq 3 EObj 2002270 / 2000723 / 2000983 have no placement; 2000983 has no scene (candidates 7-10, empty handlers)"
++   ]
++  },
++  {
++   "questId": 66751,
++   "name": "食人莊園",
++   "result": "RESOLVED",
++   "label": "MEASURED",
++   "file": "data/original-client/quests/e27-gap-data-2/66751.json",
++   "closed": true,
++   "closedBecause": [
++    "policy gate: not an MSQ or class/job quest (group unlock:dungeon-unlock)",
++    "capability eobj-interact (report on an EObj) is not served",
++    "the dungeon unlock itself (a duty row) is not handled here"
++   ]
++  }
++ ],
++ "open": [
++  {
++   "questId": 65887,
++   "name": "圍困之危",
++   "gate": "steps [3] have no scene mapping",
++   "result": "PARTIAL",
++   "found": [
++    "MEASURED: scene 4 (GLADIATOR_000_200) is the seq-2 強壯的劍術士 line (same text as scene 15, the seq-3 one); the generator attached it to the corpse 1002323",
++    "MEASURED: IsAcceptEvent SEQ_3: ACTOR4 1002322 (UI8AL), ACTOR5 1002323 (UI8BH), ACTOR6 1002324 (UI8BL), then ACTOR2 -> 14, ACTOR3 -> 15; the corpse scenes lie in 5..13 (nine empty handlers)",
++    "INFERRED: three scenes per corpse in script order (5-7 ACTOR4, 8-10 ACTOR5, 11-13 ACTOR6); EVENT_ACTION_SEARCH (1) defined; ITEM0-2 2000420 / 2000421 / 2000433 handed over at seq 4 (scene 16 NpcTrade)"
++   ],
++   "missing": "which of the three empty scenes per corpse the server plays (no Sapphire script for ClsThm200 in the local pack); quest battle 41 entry",
++   "live": "65887 seq 3 at 豐饒神井 (140): investigate corpse 1002322; record the event action shown and the scene number the client acknowledges, and whether UI8AL ticks."
++  },
++  {
++   "questId": 70058,
++   "name": "超越幻想，究極武器",
++   "gate": "steps [6] have no scene mapping",
++   "result": "OPEN",
++   "found": [
++    "MEASURED: seq 6 listeners: 1039201 拉哈布雷亞 (QuestListenerParams[24]), 1006669, 1006670, 2002544, 2012580; ToDo \"打倒無影拉哈布雷亞\"",
++    "MEASURED: scene 30 plays CUT_SCENE_CONTENT_31 (123) and the staff roll (124-131, 296, PlayStaffRoll, PlayToBeContinued)",
++    "INFERRED candidate: seq 6 拉哈布雷亞 -> scene 30 (the generator gave 30 to 畢格斯 by order); IsAcceptEvent counts (38 branches incl. territory/player branches) do not map 1:1 onto scenes"
++   ],
++   "missing": "seq 6 scene dispatch inside instance territory 1053; quest battle 5061 / instance 20082 entry; covered by duty lane duty-2 for the instance data",
++   "live": "70058 seq 6 inside 1053: after 拉哈布雷亞 is defeated, record which scene the client plays (expect 30, the staff roll) and the seq after it."
++  }
++ ],
++ "merge": [
++  "resolved files are inert: nothing reads e27-gap-data-2/ until merged",
++  "65645: append introTourRow to intro-tour.json quests (rebuild work/e26/tools/build_intro_tour.py with limsa quests [65644, 65645] once 65645 is in playable.json) and the definition to playable.json",
++  "65697 / 66005 / 66260: apply sceneMapEdits to scenes/<id>.json and questBattleEntry to quest-battles/index.json (entry seq/actor)",
++  "65959: add killBinding to kill-bindings-e25d.json; then run tools/job_audit/check_enemy_names.py once an encounter is generated",
++  "66751: receiver placement is the EObj table; the generator gate should accept EObj receivers",
++  "rerun check_gap_data_2.py --merged after merging"
++ ]
++}

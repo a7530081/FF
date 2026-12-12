@@ -1,0 +1,182 @@
+diff --git a/tools/repair_rules/ENTRY-SPEC.md b/tools/repair_rules/ENTRY-SPEC.md
+new file mode 100644
+--- /dev/null
++++ b/tools/repair_rules/ENTRY-SPEC.md
+@@ -0,0 +1,21 @@
++# Repair / materia: rules-side entry spec (lane sys-repair)
++
++Status: default off (OF_REPAIR), no caller. Rules in repair_rules.py are pure; host owns the transaction.
++
++## Hooks the host (src/Reimagined.Runs) needs, none exist yet
++1. RunService.Repair(Operation, container, slot, kind, quote): inside store.Mutate (pattern RunService.Items.cs:172-184 durability decay and RunService.Quests.cs:296-310 buy): re-read the stack, check Condition < 30000, call repair_rules.npc equivalent in C#, ChangeGil(-fee) (ClientInventory.cs:362), set ItemStack.Condition, return SlotChange(container, slot, ..., Condition, Primary:true).
++2. Personal repair: same, plus job level lookup and material removal in the same Mutate; refuse on any failure leaving gil/stack untouched.
++3. Materia: ItemStack has no materia fields (ClientInventory.cs ItemStack: ItemId, Quantity, Hq, Condition; Copy/Same must be extended). Needs per-slot materia id + grade persisted, copied in Copy(), compared in Same().
++4. Quote source: fee must come from a measured table; until then the host refuses (fee=None path).
++5. Resend guard: request id ledger (RequestLedger here) kept per session, not persisted.
++6. Known gap: buyback may reset durability (RunService.Quests.cs:370 comment).
++
++## Front/packets (docs/original-client-inventory-packets.md)
++Known: ItemInfo 416 (+0x22 condition u16, +0x24 spiritbond u16, +0x2c materia u16[5], +0x36 grades u8[5]); inventory_packets.item_info already writes condition and materia.
++OPEN: the client request opcodes for NPC repair, self repair, materia meld/extract and their response/failure codes. No front patch is possible before a live capture.
++
++## Switch
++OF_REPAIR=1 (literal) enables; unset = off. Never set in work/e14/run-suites.sh.
++
++## Tests
++tools/repair_rules/test_repair_rules.py (python -I -B -X utf8 -m unittest). Real-catalog check stays in work/codex/systems/repair (4.3 MB catalog not copied).
+diff --git a/tools/repair_rules/register.json b/tools/repair_rules/register.json
+new file mode 100644
+--- /dev/null
++++ b/tools/repair_rules/register.json
+@@ -0,0 +1,9 @@
++{
++  "lane": "sys-repair",
++  "switch": "OF_REPAIR",
++  "default": "off",
++  "module": "tools/repair_rules/repair_rules.py",
++  "test": "tools/repair_rules/test_repair_rules.py",
++  "status": "rules-only; no host/front caller; not queued for integration",
++  "blocked_by": ["repair/materia client request+response opcodes (OPEN)", "NPC fee formula (ItemRepairPrice index OPEN)", "personal-repair level gate and gain (OPEN)", "materia persistence field on ItemStack (absent)"]
++}
+diff --git a/tools/repair_rules/repair_rules.py b/tools/repair_rules/repair_rules.py
+new file mode 100644
+--- /dev/null
++++ b/tools/repair_rules/repair_rules.py
+@@ -0,0 +1,78 @@
++"""Repair / materia-slot pure rules (lane sys-repair). Inert: nothing imports this module until the host registers it
++behind the OF_REPAIR switch (default off). Derived from work/codex/systems/repair/isolated/repair.py (Codex, base 9966cff).
++
++Pure functions on a snapshot; they never write the caller's inventory. Every number that the owner has not measured
++(NPC fee, personal-repair gain, level gate, success rates) is a REQUIRED INPUT, never defaulted here.
++"""
++from dataclasses import dataclass
++import os
++
++CONDITION_FULL = 30000      # ItemStack.Condition 30000 = 100 % (ClientInventory.cs ItemStack; ItemInfo +0x22)
++CONDITION_MAX_WIRE = 65535  # ItemInfo +0x22 is u16
++SWITCH = "OF_REPAIR"
++
++
++def enabled(env=None):
++    """Default off: only the literal value '1' enables."""
++    return (os.environ if env is None else env).get(SWITCH) == "1"
++
++
++@dataclass(frozen=True)
++class RepairChange:
++    condition: int
++    gil_cost: int = 0
++    material_item: int = 0
++    material_qty: int = 0
++
++
++def _int(v):
++    return type(v) is int  # excludes bool and None
++
++
++def npc(condition, fee, gil):
++    """NPC repair to 100 %. `fee` must be a verified quote supplied by the caller (price formula OPEN)."""
++    if not _int(condition) or not 0 <= condition < CONDITION_FULL:
++        raise ValueError("Not eligible for NPC restoration")
++    if not _int(fee) or not _int(gil) or not 0 <= fee <= gil:
++        raise ValueError("Missing verified fee or insufficient gil")
++    return RepairChange(CONDITION_FULL, gil_cost=fee)
++
++
++def personal(condition, gear, job_levels, required_level, stock, target):
++    """Self repair with dark matter. required_level and target are caller-supplied verified values (both OPEN)."""
++    if not _int(required_level) or required_level < 1:
++        raise ValueError("Repair level must be verified")
++    if job_levels.get(gear["job"], 0) < required_level or stock.get(gear["material"], 0) < 1:
++        raise ValueError("Missing job level or material")
++    if not _int(condition) or not 0 <= condition < CONDITION_FULL:
++        raise ValueError("Outside modeled personal repair range")
++    if not _int(target) or not condition < target <= CONDITION_MAX_WIRE:
++        raise ValueError("Need a verified improved target in ItemInfo range")
++    return RepairChange(target, material_item=gear["material"], material_qty=1)
++
++
++def regular_slot(gear, occupied, stone, known_stones):
++    """Capacity only: first free regular materia slot. No stat compatibility, unlock, consumption or award."""
++    capacity = gear["slots"]
++    if any(not _int(i) or not 0 <= i < capacity for i in occupied):
++        raise ValueError("Invalid regular slot index")
++    if stone not in known_stones:
++        raise ValueError("Unknown materia")
++    for idx in range(capacity):
++        if idx not in occupied:
++            return idx
++    raise ValueError("No available regular slot")
++
++
++class RequestLedger:
++    """Resend guard: the same request id is applied at most once (spec: a resent request must not charge twice)."""
++
++    def __init__(self):
++        self._done = {}
++
++    def once(self, request_id, fn):
++        if request_id in self._done:
++            return self._done[request_id]
++        r = fn()
++        self._done[request_id] = r
++        return r
+diff --git a/tools/repair_rules/test_repair_rules.py b/tools/repair_rules/test_repair_rules.py
+new file mode 100644
+--- /dev/null
++++ b/tools/repair_rules/test_repair_rules.py
+@@ -0,0 +1,54 @@
++import unittest, os, sys
++sys.path.insert(0, os.path.dirname(__file__))
++import repair_rules as R
++
++GEAR = {"job": 8, "material": 5594, "slots": 1}   # fake values, shape only
++
++
++def bad(fn, *a):
++    try:
++        fn(*a)
++    except ValueError:
++        return True
++    return False
++
++
++class T(unittest.TestCase):
++    def test_switch_default_off(self):
++        self.assertFalse(R.enabled({}))
++        self.assertFalse(R.enabled({"OF_REPAIR": "true"}))
++        self.assertTrue(R.enabled({"OF_REPAIR": "1"}))
++
++    def test_npc(self):
++        self.assertEqual(R.npc(0, 10, 10), R.RepairChange(30000, 10))
++        self.assertEqual(R.npc(29999, 0, 0).condition, 30000)
++        for c, f, g in [(30000, 0, 0), (35000, 10, 10), (10, None, 10), (10, 11, 10), (True, 1, 5), (10, 5, None)]:
++            self.assertTrue(bad(R.npc, c, f, g), (c, f, g))
++
++    def test_personal(self):
++        stock, jobs = {5594: 1}, {8: 20}
++        r = R.personal(20000, GEAR, jobs, 20, stock, 50000)
++        self.assertEqual((r.condition, r.material_item, r.material_qty, r.gil_cost), (50000, 5594, 1, 0))
++        self.assertEqual(stock, {5594: 1})
++        for args in [(20000, GEAR, {}, 20, stock, 50000), (20000, GEAR, jobs, None, stock, 50000),
++                     (20000, GEAR, jobs, 20, {}, 50000), (20000, GEAR, jobs, 20, stock, None),
++                     (20000, GEAR, jobs, 20, stock, 20000), (20000, GEAR, jobs, 20, stock, 65536),
++                     (30000, GEAR, jobs, 20, stock, 40000)]:
++            self.assertTrue(bad(R.personal, *args), args)
++
++    def test_slot(self):
++        self.assertEqual(R.regular_slot(GEAR, set(), 1, {1}), 0)
++        self.assertTrue(bad(R.regular_slot, GEAR, {0}, 1, {1}))
++        self.assertTrue(bad(R.regular_slot, GEAR, set(), 2, {1}))
++        self.assertTrue(bad(R.regular_slot, GEAR, {5}, 1, {1}))
++
++    def test_ledger(self):
++        n = []
++        L = R.RequestLedger()
++        L.once("a", lambda: n.append(1) or 7)
++        self.assertEqual(L.once("a", lambda: n.append(1) or 9), 7)
++        self.assertEqual(len(n), 1)
++
++
++if __name__ == "__main__":
++    unittest.main()

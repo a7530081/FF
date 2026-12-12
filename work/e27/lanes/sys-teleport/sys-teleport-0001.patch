@@ -1,0 +1,55 @@
+diff --git a/data/original-client/e27-sys-teleport/check_sys_teleport.py b/data/original-client/e27-sys-teleport/check_sys_teleport.py
+new file mode 100644
+--- /dev/null
++++ b/data/original-client/e27-sys-teleport/check_sys_teleport.py
+@@ -0,0 +1,32 @@
++"""Static, read-only checks for the sys-teleport entry spec. Run: python -I -B -X utf8 check_sys_teleport.py [repo_root]
++Reads data/original-client/travel/aetherytes.json and greps two source files. Writes nothing. Not a client test."""
++import json, re, sys, pathlib
++root = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else pathlib.Path(__file__).resolve().parents[3])
++rows = json.loads((root / "data/original-client/travel/aetherytes.json").read_text(encoding="utf8"))["aetherytes"]
++by = {r["aetheryteId"]: r for r in rows}
++fails = []
++def check(name, ok, info=""):
++    print(("PASS " if ok else "FAIL ") + name + (" " + info if info else ""))
++    if not ok: fails.append(name)
++check("68 rows", len(rows) == 68, str(len(rows)))
++check("27 teleport-listed", sum(r["teleportListed"] for r in rows) == 27)
++groups = {}
++for r in rows:
++    if r["aethernetGroup"]: groups.setdefault(r["aethernetGroup"], []).append(r)
++print("INFO group sizes:", {k: len(v) for k, v in groups.items()}, "singleton groups can never aethernet (not-same-network):", [k for k,v in groups.items() if len(v)<2])
++# source-territory rule: a group member's territory is a single value per row; the rule needs from.territory
++check("all grouped rows have territory", all(r["territory"] for v in groups.values() for r in v))
++# which grouped pairs cross territories (target territory differs): validates the doc claim that destination zone may differ
++cross = sum(1 for v in groups.values() for a in v for b in v if a is not b and a["territory"] != b["territory"])
++print("INFO cross-territory ordered pairs inside groups:", cross)
++noarr = [r["aetheryteId"] for r in rows if r["aethernetGroup"] and not r.get("arrival")]
++print("INFO grouped rows without arrival (arrival-unresolved):", noarr)
++host = root / "src/Reimagined.OriginalFront/TravelHost.cs"
++trv = root / "src/Reimagined.Runs/RunService.Travel.cs"
++h = host.read_text(encoding="utf8"); t = trv.read_text(encoding="utf8")
++check("host aethernet call present", re.search(r'"aethernet"\s*=>\s*runs\.Aethernet\(', h) is not None)
++wired = "OF_AETHERNET_VALIDATE_SOURCE" in h
++print("INFO host reads OF_AETHERNET_VALIDATE_SOURCE:", wired)
++print("INFO RunService has validateSource overload:", "validateSource" in t)
++check("teleport query/commit/cancel ops routed", all(k in h for k in ('"teleport-query"', '"teleport-commit"', '"teleport-cancel"')))
++sys.exit(1 if fails else 0)
+diff --git a/data/original-client/e27-sys-teleport/register.json b/data/original-client/e27-sys-teleport/register.json
+new file mode 100644
+--- /dev/null
++++ b/data/original-client/e27-sys-teleport/register.json
+@@ -0,0 +1,13 @@
++{
++  "lane": "sys-teleport",
++  "status": "NOT QUEUED; inert data/check only",
++  "switches": [
++    {"name": "OF_AETHERNET_VALIDATE_SOURCE", "default": "unset", "meaning": "PROPOSED. When 1, TravelHost passes validateSource:true to RunService.Aethernet (needs default-off teleport.patch applied first)."}
++  ],
++  "requires": [
++    "work/codex/systems/handoff/default-off/teleport.patch applied (adds Aethernet overload with validateSource)",
++    "TravelHost.cs line 'aethernet' reads the switch and passes the flag",
++    "Measured ctx.Territory at aethernet use in a live session"
++  ],
++  "checker": "data/original-client/e27-sys-teleport/check_sys_teleport.py"
++}

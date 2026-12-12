@@ -1,0 +1,736 @@
+diff --git a/data/jobs/arcanist-rotation.json b/data/jobs/arcanist-rotation.json
+new file mode 100644
+index 0000000..f183f07
+--- /dev/null
++++ b/data/jobs/arcanist-rotation.json
+@@ -0,0 +1,328 @@
++{
++ "schemaVersion": 1,
++ "sourceClientVersion": "2026.11.05.0000.0000",
++ "note": "E27 lane rotation-ACN. ACN (ClassJob 26) and SMN (ClassJob 27) actions Lv1-50 that the engine did not implement: Carbuncle, Aethercharge, the gem summons and their attuned Gemshine / Precious Brilliance forms, the Lv30-45 Egi summons, Physick and Lucid Dreaming. Every number is the installed TC Action row (D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd Action + ActionTransient, read with tools/job_audit/local_excel.py): Cast100ms/Recast100ms in 0.1 s, PrimaryCostType 3 = MP (value x 100), 71 = arcanum (favour) cost, 72/73/74 = fire/earth/wind attunement cost, potency and durations from the ActionTransient text. 乙太蓄能, 紅寶石的奧秘/黃寶石的奧秘/綠寶石的奧秘 and 火屬性乙太/土屬性乙太/風屬性乙太 are not Status rows (Status sheet searched, no row of these names): they are job gauge states, kept as kit gauges here. Inert until this file is listed in catalog-manifest.json and the ids are added to the ACN/SMN allowed lists (work/e27/lanes/rotation-ACN/STATUS.md).",
++ "abilities": [
++  {
++   "id": "acn.summon_carbuncle",
++   "name": "卡邦庫爾召喚",
++   "sourceActionIds": [25798],
++   "sourceUnlockLevel": 2,
++   "minPermanentLevel": 2,
++   "category": "active",
++   "jobIds": ["ACN"],
++   "familyId": "arcane.carbuncle",
++   "tags": ["magic", "pet"],
++   "gameplay": {
++    "castSeconds": 1.5,
++    "cooldownSeconds": 2.5,
++    "manaCost": 400,
++    "gaugeGain": {"carbuncle": 1}
++   }
++  },
++  {
++   "id": "acn.physick",
++   "name": "醫術",
++   "sourceActionIds": [16230],
++   "sourceUnlockLevel": 4,
++   "minPermanentLevel": 4,
++   "category": "active",
++   "jobIds": ["ACN"],
++   "familyId": "arcane.physick",
++   "tags": ["heal", "single"],
++   "gameplay": {
++    "healPotency": 400,
++    "castSeconds": 1.5,
++    "manaCost": 400,
++    "rangeMeters": 30
++   }
++  },
++  {
++   "id": "acn.aethercharge",
++   "name": "乙太蓄能",
++   "sourceActionIds": [25800],
++   "sourceUnlockLevel": 6,
++   "minPermanentLevel": 6,
++   "category": "active",
++   "jobIds": ["ACN"],
++   "familyId": "arcane.aethercharge",
++   "tags": ["magic", "gauge", "burst"],
++   "gameplay": {
++    "castSeconds": 0,
++    "cooldownSeconds": 60,
++    "requiresCombat": true,
++    "requiresGauge": {"carbuncle": 1},
++    "gaugeGain": {"rubyFavour": 1, "topazFavour": 1, "emeraldFavour": 1},
++    "applyStatus": {"id": "aethercharge", "name": "乙太蓄能", "target": "self", "seconds": 15}
++   }
++  },
++  {
++   "id": "acn.summon_ruby",
++   "name": "紅寶石召喚",
++   "sourceActionIds": [25802],
++   "sourceUnlockLevel": 6,
++   "minPermanentLevel": 6,
++   "category": "active",
++   "jobIds": ["ACN"],
++   "familyId": "arcane.summon_ruby",
++   "tags": ["magic", "single", "gauge", "pet"],
++   "gameplay": {
++    "element": "fire",
++    "potency": 400,
++    "castSeconds": 0,
++    "rangeMeters": 25,
++    "requiresGauge": {"carbuncle": 1},
++    "gaugeCost": {"rubyFavour": 1},
++    "gaugeGain": {"fireAttunement": 2}
++   }
++  },
++  {
++   "id": "acn.ruby_ruin",
++   "name": "紅寶石毀滅",
++   "sourceActionIds": [25808],
++   "sourceUnlockLevel": 6,
++   "minPermanentLevel": 6,
++   "category": "active",
++   "jobIds": ["ACN"],
++   "familyId": "arcane.ruby_ruin",
++   "tags": ["magic", "single", "gauge"],
++   "gameplay": {
++    "element": "fire",
++    "potency": 340,
++    "castSeconds": 2.8,
++    "gcdSeconds": 3.0,
++    "rangeMeters": 25,
++    "gaugeCost": {"fireAttunement": 1}
++   }
++  },
++  {
++   "id": "acn.summon_topaz",
++   "name": "黃寶石召喚",
++   "requiredQuestId": 66639,
++   "sourceActionIds": [25803],
++   "sourceUnlockLevel": 15,
++   "minPermanentLevel": 15,
++   "category": "active",
++   "jobIds": ["ACN"],
++   "familyId": "arcane.summon_topaz",
++   "tags": ["magic", "single", "gauge", "pet"],
++   "gameplay": {
++    "element": "earth",
++    "potency": 400,
++    "castSeconds": 0,
++    "rangeMeters": 25,
++    "requiresGauge": {"carbuncle": 1},
++    "gaugeCost": {"topazFavour": 1},
++    "gaugeGain": {"earthAttunement": 4}
++   }
++  },
++  {
++   "id": "acn.topaz_ruin",
++   "name": "黃寶石毀滅",
++   "sourceActionIds": [25809],
++   "sourceUnlockLevel": 15,
++   "minPermanentLevel": 15,
++   "category": "active",
++   "jobIds": ["ACN"],
++   "familyId": "arcane.topaz_ruin",
++   "tags": ["magic", "single", "gauge"],
++   "gameplay": {
++    "element": "earth",
++    "potency": 240,
++    "castSeconds": 0,
++    "gcdSeconds": 2.5,
++    "rangeMeters": 25,
++    "gaugeCost": {"earthAttunement": 1}
++   }
++  },
++  {
++   "id": "acn.summon_emerald",
++   "name": "綠寶石召喚",
++   "sourceActionIds": [25804],
++   "sourceUnlockLevel": 22,
++   "minPermanentLevel": 22,
++   "category": "active",
++   "jobIds": ["ACN"],
++   "familyId": "arcane.summon_emerald",
++   "tags": ["magic", "single", "gauge", "pet"],
++   "gameplay": {
++    "element": "wind",
++    "potency": 400,
++    "castSeconds": 0,
++    "rangeMeters": 25,
++    "requiresGauge": {"carbuncle": 1},
++    "gaugeCost": {"emeraldFavour": 1},
++    "gaugeGain": {"windAttunement": 4}
++   }
++  },
++  {
++   "id": "acn.emerald_ruin",
++   "name": "綠寶石毀滅",
++   "sourceActionIds": [25810],
++   "sourceUnlockLevel": 22,
++   "minPermanentLevel": 22,
++   "category": "active",
++   "jobIds": ["ACN"],
++   "familyId": "arcane.emerald_ruin",
++   "tags": ["magic", "single", "gauge"],
++   "gameplay": {
++    "element": "wind",
++    "potency": 160,
++    "castSeconds": 0,
++    "gcdSeconds": 1.5,
++    "rangeMeters": 25,
++    "gaugeCost": {"windAttunement": 1}
++   }
++  },
++  {
++   "id": "acn.ruby_outburst",
++   "name": "紅寶石迸裂",
++   "sourceActionIds": [25814],
++   "sourceUnlockLevel": 26,
++   "minPermanentLevel": 26,
++   "category": "active",
++   "jobIds": ["ACN"],
++   "familyId": "arcane.ruby_outburst",
++   "tags": ["magic", "area", "gauge"],
++   "gameplay": {
++    "element": "fire",
++    "potency": 160,
++    "radiusMeters": 5,
++    "castSeconds": 2.8,
++    "gcdSeconds": 3.0,
++    "rangeMeters": 25,
++    "gaugeCost": {"fireAttunement": 1}
++   }
++  },
++  {
++   "id": "acn.topaz_outburst",
++   "name": "黃寶石迸裂",
++   "sourceActionIds": [25815],
++   "sourceUnlockLevel": 26,
++   "minPermanentLevel": 26,
++   "category": "active",
++   "jobIds": ["ACN"],
++   "familyId": "arcane.topaz_outburst",
++   "tags": ["magic", "area", "gauge"],
++   "gameplay": {
++    "element": "earth",
++    "potency": 110,
++    "radiusMeters": 5,
++    "castSeconds": 0,
++    "gcdSeconds": 2.5,
++    "rangeMeters": 25,
++    "gaugeCost": {"earthAttunement": 1}
++   }
++  },
++  {
++   "id": "acn.emerald_outburst",
++   "name": "綠寶石迸裂",
++   "sourceActionIds": [25816],
++   "sourceUnlockLevel": 26,
++   "minPermanentLevel": 26,
++   "category": "active",
++   "jobIds": ["ACN"],
++   "familyId": "arcane.emerald_outburst",
++   "tags": ["magic", "area", "gauge"],
++   "gameplay": {
++    "element": "wind",
++    "potency": 70,
++    "radiusMeters": 5,
++    "castSeconds": 0,
++    "gcdSeconds": 1.5,
++    "rangeMeters": 25,
++    "gaugeCost": {"windAttunement": 1}
++   }
++  },
++  {
++   "id": "acn.lucid_dreaming",
++   "name": "醒夢",
++   "sourceActionIds": [7562],
++   "sourceUnlockLevel": 14,
++   "minPermanentLevel": 14,
++   "category": "tactical",
++   "jobIds": ["ACN"],
++   "familyId": "acn.lucid_dreaming",
++   "slotCost": 0,
++   "tags": ["mana", "recovery"],
++   "gameplay": {
++    "roleEffect": "lucid",
++    "cooldownSeconds": 60,
++    "durationSeconds": 21
++   }
++  },
++  {
++   "id": "smn.summon_ifrit",
++   "name": "火神召喚",
++   "requiredQuestId": 66627,
++   "sourceActionIds": [25805],
++   "sourceUnlockLevel": 30,
++   "minPermanentLevel": 30,
++   "category": "evolution",
++   "jobIds": ["SMN"],
++   "familyId": "arcane.summon_ruby",
++   "rank": 2,
++   "replaces": ["acn.summon_ruby"],
++   "tags": ["magic", "single", "gauge", "pet"],
++   "gameplay": {
++    "originalKeepsReplaced": true,
++    "element": "fire",
++    "potency": 500,
++    "castSeconds": 0,
++    "rangeMeters": 25,
++    "requiresGauge": {"carbuncle": 1},
++    "gaugeCost": {"rubyFavour": 1},
++    "gaugeGain": {"fireAttunement": 2}
++   }
++  },
++  {
++   "id": "smn.summon_titan",
++   "name": "土神召喚",
++   "requiredQuestId": 66628,
++   "sourceActionIds": [25806],
++   "sourceUnlockLevel": 35,
++   "minPermanentLevel": 35,
++   "category": "evolution",
++   "jobIds": ["SMN"],
++   "familyId": "arcane.summon_topaz",
++   "rank": 2,
++   "replaces": ["acn.summon_topaz"],
++   "tags": ["magic", "single", "gauge", "pet"],
++   "gameplay": {
++    "originalKeepsReplaced": true,
++    "element": "earth",
++    "potency": 500,
++    "castSeconds": 0,
++    "rangeMeters": 25,
++    "requiresGauge": {"carbuncle": 1},
++    "gaugeCost": {"topazFavour": 1},
++    "gaugeGain": {"earthAttunement": 4}
++   }
++  },
++  {
++   "id": "smn.summon_garuda",
++   "name": "風神召喚",
++   "requiredQuestId": 66631,
++   "sourceActionIds": [25807],
++   "sourceUnlockLevel": 45,
++   "minPermanentLevel": 45,
++   "category": "evolution",
++   "jobIds": ["SMN"],
++   "familyId": "arcane.summon_emerald",
++   "rank": 2,
++   "replaces": ["acn.summon_emerald"],
++   "tags": ["magic", "area", "gauge", "pet"],
++   "gameplay": {
++    "originalKeepsReplaced": true,
++    "element": "wind",
++    "potency": 100,
++    "radiusMeters": 5,
++    "castSeconds": 0,
++    "rangeMeters": 25,
++    "requiresGauge": {"carbuncle": 1},
++    "gaugeCost": {"emeraldFavour": 1},
++    "gaugeGain": {"windAttunement": 4}
++   }
++  }
++ ]
++}
+diff --git a/tests/Reimagined.ArcanistRotation.Checks/Program.cs b/tests/Reimagined.ArcanistRotation.Checks/Program.cs
+new file mode 100644
+index 0000000..bebc011
+--- /dev/null
++++ b/tests/Reimagined.ArcanistRotation.Checks/Program.cs
+@@ -0,0 +1,276 @@
++using Reimagined.Combat;
++using Reimagined.Runs;
++
++// E27 lane rotation-ACN: headless engine checks of the ACN 巴術士 / SMN 召喚士 automatic rotation, Lv1-50, per level band
++// (1-15, 16-30, 31-50). Engineering checks only: they run the rules engine against data/jobs, they say nothing about the client.
++// Usage: dotnet run -- <project root containing data/jobs>   (needs patch 0002, the hooks, applied to that data/jobs)
++var root = args.Length > 0 ? Path.GetFullPath(args[0]) : Path.GetFullPath(".");
++var catalog = JobData.LoadManifest(Path.Combine(root, "data/jobs"));
++var failures = new List<string>();
++var passed = 0;
++void Check(string name, Action body)
++{
++    try { body(); passed++; Console.WriteLine("PASS " + name); }
++    catch (Exception e) { failures.Add(name + ": " + e.Message); Console.WriteLine("FAIL " + name + ": " + e.Message); }
++}
++void Require(bool condition, string message) { if (!condition) throw new InvalidOperationException(message); }
++
++const int Tps = CombatWorld.TicksPerSecond;
++string[] newIds = ["acn.summon_carbuncle", "acn.aethercharge", "acn.summon_ruby", "acn.ruby_ruin", "acn.summon_topaz", "acn.topaz_ruin",
++    "acn.summon_emerald", "acn.emerald_ruin", "acn.ruby_outburst", "acn.topaz_outburst", "acn.emerald_outburst", "acn.physick",
++    "acn.lucid_dreaming", "smn.summon_ifrit", "smn.summon_titan", "smn.summon_garuda"];
++if (newIds.Any(id => !catalog.Abilities.Any(a => a.Id == id)))
++{
++    Console.WriteLine("FAIL hook: data/jobs/arcanist-rotation.json is not loaded (apply patch 0002: catalog-manifest.json + allowed lists).");
++    return 1;
++}
++
++// The original kit for a level and a set of completed quests: the RunService.GrantOriginalKit rule (Active/Evolution with a TC row,
++// PermanentlyEligible, replaced actions removed unless originalKeepsReplaced) plus the eligible role/core actions of the job.
++RunState Kit(string jobId, int level, params int[] quests)
++{
++    var job = catalog.Job(jobId);
++    var done = quests.ToHashSet();
++    var run = new RunState { Id = $"acn-{jobId}-{level}", CharacterId = "acn-check", JobId = jobId,
++        BuildId = catalog.Builds.First(b => b.JobIds.Contains(jobId)).Id, PermanentLevelAtEntry = level, AbilityQuestsAtEntry = done, OriginalKit = true };
++    foreach (var a in catalog.Abilities.Where(a => a.Category is AbilityCategory.Active or AbilityCategory.Evolution && a.SourceActionIds.Count > 0 &&
++                 RunService.PermanentlyEligible(job, level, done, a)))
++        run.Abilities[a.Id] = 1;
++    foreach (var a in catalog.Abilities.Where(a => a.Category == AbilityCategory.Evolution && run.Abilities.ContainsKey(a.Id)).ToArray())
++        if (!(a.Gameplay.TryGetProperty("originalKeepsReplaced", out var keep) && keep.ValueKind == System.Text.Json.JsonValueKind.True))
++            foreach (var replaced in a.Replaces) run.Abilities.Remove(replaced);
++    foreach (var id in job.RequiredRoleAbilityIds.Concat(job.CoreAbilityIds))
++        if (RunService.PermanentlyEligible(job, level, done, catalog.Ability(id))) run.Abilities[id] = 1;
++    return run;
++}
++
++EncounterDefinition Targets(int count, bool boss = true, int damage = 0) => new("acn-check", "ACN rotation check",
++    Enumerable.Range(0, count).Select(i => new EnemyDefinition(i == 0 ? "target" : "add" + i, "check target " + i, new CombatPoint(i * 1.5, 12),
++        boss && i == 0 ? 5_000_000 : 3_000_000, boss && i == 0, 0,
++        Attacks: damage > 0 ? [new EnemyAttackDefinition("hit", "single", 1, 2, Damage: damage, RecoverySeconds: 2, DamageKind: "magical")] : [])).ToArray());
++
++// Runs one actor (plus a CNJ healer so the fight is a party fight, like the rotation checks of tests/Reimagined.Combat.Checks) and returns
++// the actor's actions in order: cast-started (GCD and oGCD attacks/heals) and utility-used (instant non-attack actions).
++List<(long Tick, string Id)> Run(string jobId, int level, int seconds, int[] quests, int enemies = 1, bool party = true, bool boss = true, int damage = 0)
++{
++    var world = new CombatWorld(catalog, Targets(enemies, boss, damage), rules: new CombatRules(SpecRotations: true));   // live default (OF_SPEC_ROTATION on)
++    world.AddActor("acn", Kit(jobId, level, quests), new CombatPoint(0, 0));
++    if (party) world.AddActor("healer", Kit("CNJ", Math.Min(level, 29)), new CombatPoint(2, 0));
++    world.Advance(seconds * Tps);
++    return world.Snapshot().Events.Where(e => e.ActorId == "acn" && e.Kind is "cast-started" or "utility-used" && e.AbilityId is not null)
++        .Select(e => (e.Tick, e.AbilityId!)).ToList();
++}
++int Count(List<(long Tick, string Id)> seq, string id) => seq.Count(x => x.Id == id);
++string Show(List<(long Tick, string Id)> seq, int n = 40) => string.Join(" ", seq.Take(n).Select(x => x.Id.Split('.')[1]));
++void Never(List<(long Tick, string Id)> seq, string context, params string[] ids)
++{
++    foreach (var id in ids) Require(Count(seq, id) == 0, $"{context}: {id} used {Count(seq, id)}x but not owned / not allowed here. Seq: {Show(seq)}");
++}
++void AtLeast(List<(long Tick, string Id)> seq, string context, string id, int n)
++{
++    Require(Count(seq, id) >= n, $"{context}: {id} used {Count(seq, id)}x, expected >= {n}. Seq: {Show(seq)}");
++}
++void Spacing(List<(long Tick, string Id)> seq, string id, double recastSeconds)
++{
++    var ticks = seq.Where(x => x.Id == id).Select(x => x.Tick).ToArray();
++    for (var i = 1; i < ticks.Length; i++)
++        Require(ticks[i] - ticks[i - 1] >= (long)(recastSeconds * Tps) - 1, $"{id} reused after {(ticks[i] - ticks[i - 1]) / (double)Tps:0.00} s (TC recast {recastSeconds} s)");
++}
++// Gem phase: after a summon, the next GCDs of that element are its attuned forms, as many as the attunement stacks (2 fire, 4 earth/wind).
++void Phase(List<(long Tick, string Id)> seq, string summon, string[] forms, int stacks)
++{
++    var gcds = seq.Where(x => x.Id != "acn.energy_drain" && x.Id != "acn.fester" && x.Id != "smn.painflare" && x.Id != "acn.lucid_dreaming" &&
++        x.Id != "acn.summon_carbuncle" && x.Id != "acn.aethercharge").Select(x => x.Id).ToList();
++    var at = gcds.IndexOf(summon);
++    Require(at >= 0, $"{summon} not cast. Seq: {Show(seq)}");
++    var next = gcds.Skip(at + 1).Take(stacks).ToArray();
++    Require(next.Length == stacks && next.All(forms.Contains), $"after {summon} expected {stacks} x {string.Join("/", forms)}, got {string.Join(",", next)}");
++}
++
++string[] gemIds = ["acn.summon_carbuncle", "acn.aethercharge", "acn.summon_ruby", "acn.ruby_ruin"];
++
++// ---------------- band Lv1-15 ----------------
++Check("band1_15.catalog_loads_with_the_hooks", () =>
++{
++    Require(catalog.Job("ACN").AllowedSkillIds.Contains("acn.summon_ruby") && catalog.Job("SMN").AllowedSkillIds.Contains("smn.summon_ifrit"), "allowed lists");
++    Require(catalog.Ability("acn.summon_topaz").RequiredQuestId == 66639, "黃寶石召喚 gate 66639 (TC Action 25803 UnlockLink)");
++    Require(catalog.Ability("smn.summon_ifrit").RequiredQuestId == 66627 && catalog.Ability("smn.summon_titan").RequiredQuestId == 66628 &&
++            catalog.Ability("smn.summon_garuda").RequiredQuestId == 66631, "Egi gates 66627/66628/66631");
++});
++Check("band1_15.lv1_ruin_only", () =>
++{
++    var seq = Run("ACN", 1, 30, []);
++    AtLeast(seq, "Lv1", "acn.ruin", 8);
++    Require(seq.All(x => x.Id == "acn.ruin"), "Lv1 uses only 毀滅 (163): " + Show(seq));
++});
++Check("band1_15.lv2_summons_carbuncle_once_then_ruin", () =>
++{
++    var seq = Run("ACN", 2, 30, []);
++    Require(Count(seq, "acn.summon_carbuncle") == 1, "卡邦庫爾召喚 once: " + Show(seq));
++    Never(seq, "Lv2", "acn.aethercharge", "acn.summon_ruby", "acn.ruby_ruin", "acn.physick");
++});
++Check("band1_15.lv5_no_gem_actions_before_lv6", () =>
++{
++    var seq = Run("ACN", 5, 40, []);
++    Never(seq, "Lv5", "acn.aethercharge", "acn.summon_ruby", "acn.ruby_ruin", "acn.energy_drain", "acn.fester");
++});
++Check("band1_15.lv6_aethercharge_ruby_phase", () =>
++{
++    var seq = Run("ACN", 6, 130, []);
++    foreach (var id in gemIds) AtLeast(seq, "Lv6", id, 1);
++    AtLeast(seq, "Lv6", "acn.aethercharge", 2);
++    Spacing(seq, "acn.aethercharge", 60);
++    Phase(seq, "acn.summon_ruby", ["acn.ruby_ruin"], 2);
++    Never(seq, "Lv6", "acn.summon_topaz", "acn.topaz_ruin", "acn.summon_emerald", "acn.emerald_ruin", "acn.energy_drain", "acn.fester");
++});
++Check("band1_15.lv10_energy_drain_and_fester", () =>
++{
++    var seq = Run("ACN", 10, 130, []);
++    AtLeast(seq, "Lv10", "acn.energy_drain", 2);
++    AtLeast(seq, "Lv10", "acn.fester", 4);
++    Spacing(seq, "acn.energy_drain", 60);
++    Require(Count(seq, "acn.fester") <= 2 * Count(seq, "acn.energy_drain"), "Fester only spends the 2 stacks per Energy Drain");
++});
++Check("band1_15.lv15_topaz_needs_quest_66639", () =>
++{
++    var without = Run("ACN", 15, 70, []);
++    Never(without, "Lv15 without 66639", "acn.summon_topaz", "acn.topaz_ruin");
++    AtLeast(without, "Lv15 without 66639", "acn.summon_ruby", 1);
++    var with = Run("ACN", 15, 70, [66639]);
++    AtLeast(with, "Lv15 with 66639", "acn.summon_topaz", 1);
++    Phase(with, "acn.summon_topaz", ["acn.topaz_ruin"], 4);
++    Phase(with, "acn.summon_ruby", ["acn.ruby_ruin"], 2);
++});
++Check("band1_15.solo_field_lv15_topaz_and_ruby_phases", () =>
++{
++    // Alone against a non-boss: the spec "solo" list (醫術 below 50%, then the single-target list).
++    var seq = Run("ACN", 15, 70, [66639], party: false, boss: false);
++    Phase(seq, "acn.summon_topaz", ["acn.topaz_ruin"], 4);
++    Phase(seq, "acn.summon_ruby", ["acn.ruby_ruin"], 2);
++    AtLeast(seq, "ACN15 solo", "acn.fester", 2);
++    Never(seq, "ACN15 solo, full HP", "acn.physick");
++});
++Check("band1_15.kit_matches_the_run_service_original_kit", () =>
++{
++    // The Kit() helper above against the real grant path (RunService.EnterFieldRun with OriginalKitRuns, no quests done).
++    var dir = Path.Combine(Path.GetTempPath(), "acn-rotation-checks-" + Environment.ProcessId);
++    Directory.CreateDirectory(dir);
++    try
++    {
++        using var runs = new RunService(catalog, Path.Combine(dir, "careers.json"), CombatCapabilities.Supports, saveMode: SaveMode.Deferred) { OriginalKitRuns = true, QuestLockInterim = false };   // strict quest gates (the live default OF_QUEST_LOCK_INTERIM=1 counts route-unplayable gate quests such as 66639 as done)
++        foreach (var level in new[] { 1, 2, 6, 10, 14, 22, 26, 30, 50 })
++        {
++            var op = 0;
++            var owner = "acn-kit-" + level;
++            var id = runs.CreateCharacter(new Operation($"k{level}-{++op}", owner, "acn-kit-" + level), "ACN", "巴術" + level).Career.CharacterId;
++            long need = 0;
++            for (var l = 1; l < level; l++) need += RunService.CareerExperienceToNext(l);
++            if (need > 0) runs.GrantCareerExperience(new Operation($"k{level}-{++op}", owner, id), "ACN", need);
++            var view = runs.EnterFieldRun(new Operation($"k{level}-{++op}", owner, id), "acn-kit-field", "acn.foundation", 1);
++            var real = view.Run!.Abilities.Keys.OrderBy(k => k, StringComparer.Ordinal).ToArray();
++            var mine = Kit("ACN", level).Abilities.Keys.OrderBy(k => k, StringComparer.Ordinal).ToArray();
++            Require(real.SequenceEqual(mine), $"Lv{level}: RunService [{string.Join(",", real)}] != helper [{string.Join(",", mine)}]");
++        }
++    }
++    finally { try { Directory.Delete(dir, true); } catch (IOException) { } }
++});
++Check("band1_15.lv14_lucid_when_mana_low", () =>
++{
++    var seq = Run("ACN", 14, 180, []);
++    AtLeast(seq, "Lv14", "acn.lucid_dreaming", 1);
++    Spacing(seq, "acn.lucid_dreaming", 60);
++});
++
++// ---------------- band Lv16-30 ----------------
++Check("band16_30.lv22_emerald_phase", () =>
++{
++    var seq = Run("ACN", 22, 70, [66639]);
++    Phase(seq, "acn.summon_emerald", ["acn.emerald_ruin"], 4);
++    Phase(seq, "acn.summon_topaz", ["acn.topaz_ruin"], 4);
++    Phase(seq, "acn.summon_ruby", ["acn.ruby_ruin"], 2);
++});
++Check("band16_30.lv26_area_forms_from_3_targets", () =>
++{
++    var single = Run("ACN", 26, 70, [66639]);
++    Never(single, "Lv26 one target", "acn.outburst", "acn.ruby_outburst", "acn.topaz_outburst", "acn.emerald_outburst");
++    var pack = Run("ACN", 26, 70, [66639], enemies: 3);
++    AtLeast(pack, "Lv26 three targets", "acn.topaz_outburst", 4);
++    AtLeast(pack, "Lv26 three targets", "acn.emerald_outburst", 4);
++    AtLeast(pack, "Lv26 three targets", "acn.ruby_outburst", 2);
++    AtLeast(pack, "Lv26 three targets", "acn.outburst", 1);
++    Never(pack, "Lv26 three targets", "acn.topaz_ruin", "acn.emerald_ruin", "acn.ruby_ruin");
++});
++Check("band16_30.lv30_ruin_ii_needs_quest_65997", () =>
++{
++    var without = Run("ACN", 30, 40, [66639]);
++    Never(without, "Lv30 without 65997", "acn.ruin_ii");
++    AtLeast(without, "Lv30 without 65997", "acn.ruin", 1);
++    var with = Run("ACN", 30, 40, [66639, 65997]);
++    AtLeast(with, "Lv30 with 65997", "acn.ruin_ii", 1);
++    Never(with, "Lv30 with 65997", "acn.ruin");
++});
++Check("band16_30.smn30_ifrit_replaces_ruby", () =>
++{
++    var seq = Run("SMN", 30, 70, [66639, 65997, 66627]);
++    Phase(seq, "smn.summon_ifrit", ["acn.ruby_ruin"], 2);
++    Never(seq, "SMN30", "acn.summon_ruby", "smn.summon_titan", "smn.summon_garuda", "smn.painflare");
++});
++
++// ---------------- band Lv31-50 ----------------
++Check("band31_50.smn35_titan_needs_66628", () =>
++{
++    var without = Run("SMN", 35, 70, [66639, 65997, 66627]);
++    Never(without, "SMN35 without 66628", "smn.summon_titan");
++    AtLeast(without, "SMN35 without 66628", "acn.summon_topaz", 1);
++    var with = Run("SMN", 35, 70, [66639, 65997, 66627, 66628]);
++    Phase(with, "smn.summon_titan", ["acn.topaz_ruin"], 4);
++    Never(with, "SMN35 with 66628", "acn.summon_topaz");
++});
++Check("band31_50.smn40_painflare_only_on_packs", () =>
++{
++    int[] q = [66639, 65997, 66627, 66628, 66629];
++    var single = Run("SMN", 40, 70, q);
++    Never(single, "SMN40 one target", "smn.painflare");
++    AtLeast(single, "SMN40 one target", "acn.fester", 2);
++    var pack = Run("SMN", 40, 70, q, enemies: 3);
++    AtLeast(pack, "SMN40 three targets", "smn.painflare", 2);
++    Never(pack, "SMN40 three targets", "acn.fester");
++});
++Check("band31_50.smn45_garuda_replaces_emerald", () =>
++{
++    var seq = Run("SMN", 45, 70, [66639, 65997, 66627, 66628, 66629, 66631]);
++    Phase(seq, "smn.summon_garuda", ["acn.emerald_ruin"], 4);
++    Never(seq, "SMN45", "acn.summon_emerald", "acn.summon_ruby", "acn.summon_topaz");
++});
++Check("band31_50.acn50_class_keeps_gem_summons", () =>
++{
++    var seq = Run("ACN", 50, 130, [66639, 65997]);
++    foreach (var id in new[] { "acn.summon_ruby", "acn.summon_topaz", "acn.summon_emerald", "acn.ruin_ii", "acn.fester", "acn.energy_drain" })
++        AtLeast(seq, "ACN50", id, 1);
++    Never(seq, "ACN50", "smn.summon_ifrit", "smn.summon_titan", "smn.summon_garuda", "smn.painflare", "acn.ruin");
++    Spacing(seq, "acn.aethercharge", 60);
++});
++Check("band16_30.solo_field_lv26_emerald_phase", () =>
++{
++    var seq = Run("ACN", 26, 70, [66639], party: false, boss: false);
++    Phase(seq, "acn.summon_emerald", ["acn.emerald_ruin"], 4);
++    Never(seq, "ACN26 solo one target", "acn.outburst", "acn.emerald_outburst");
++});
++Check("band31_50.solo_field_smn45_egi_phases", () =>
++{
++    var seq = Run("SMN", 45, 70, [66639, 65997, 66627, 66628, 66629, 66631], party: false, boss: false);
++    Phase(seq, "smn.summon_titan", ["acn.topaz_ruin"], 4);
++    Phase(seq, "smn.summon_garuda", ["acn.emerald_ruin"], 4);
++    Phase(seq, "smn.summon_ifrit", ["acn.ruby_ruin"], 2);
++});
++Check("band31_50.solo_physick_below_half_health_then_attacks_resume", () =>
++{
++    var seq = Run("ACN", 32, 90, [66639, 65997], party: false, boss: false, damage: 220);
++    AtLeast(seq, "ACN32 solo under fire", "acn.physick", 1);
++    var first = seq.FindIndex(x => x.Id == "acn.physick");
++    var after = seq.Skip(first + 1).Count(x => catalog.Ability(x.Id).Gameplay.TryGetProperty("potency", out _));
++    Require(after >= 3, $"only {after} attacks after the first 醫術: {Show(seq)}");
++});
++
++Console.WriteLine($"{passed} passed, {failures.Count} failed");
++return failures.Count == 0 ? 0 : 1;
+diff --git a/tests/Reimagined.ArcanistRotation.Checks/Reimagined.ArcanistRotation.Checks.csproj b/tests/Reimagined.ArcanistRotation.Checks/Reimagined.ArcanistRotation.Checks.csproj
+new file mode 100644
+index 0000000..00e6c1a
+--- /dev/null
++++ b/tests/Reimagined.ArcanistRotation.Checks/Reimagined.ArcanistRotation.Checks.csproj
+@@ -0,0 +1,15 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <OutputType>Exe</OutputType>
++    <TargetFramework>net8.0</TargetFramework>
++    <ImplicitUsings>enable</ImplicitUsings>
++    <Nullable>enable</Nullable>
++    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
++  </PropertyGroup>
++  <!-- E27 lane rotation-ACN: headless engine checks of the ACN/SMN Lv1-50 automatic rotation. Needs patch 0002 (the hooks) applied:
++       without it the catalog has no arcanist-rotation.json abilities and the checks report the missing hook. -->
++  <ItemGroup>
++    <ProjectReference Include="../../src/Reimagined.Combat/Reimagined.Combat.csproj" />
++    <ProjectReference Include="../../src/Reimagined.Geometry/Reimagined.Geometry.csproj" />
++  </ItemGroup>
++</Project>
+diff --git a/tools/job_audit/check_acn_rotation_sheet.py b/tools/job_audit/check_acn_rotation_sheet.py
+new file mode 100644
+index 0000000..cf5f3a8
+--- /dev/null
++++ b/tools/job_audit/check_acn_rotation_sheet.py
+@@ -0,0 +1,93 @@
++"""E27 lane rotation-ACN: every number in data/jobs/arcanist-rotation.json against the installed TC Action / ActionTransient rows.
++
++Read-only: TC sheets from the read-only export (tools/job_audit/local_excel.read_sheet). Checked per ability: name (verbatim), unlock
++level (ClassJobLevel), cast (Cast100ms), the GCD it starts (Recast100ms, gcdSeconds or 2.5) or cooldownSeconds, MP cost (PrimaryCostType 3
++x 100), the gauge it spends (PrimaryCostType 71 arcanum / 72-74 attunement / 30 aetherflow), UnlockLink -> requiredQuestId, radius
++(EffectRange) and potency / attunement stacks / durations quoted from the ActionTransient text. Exit 1 on a mismatch.
++Run: python -I -B -X utf8 tools/job_audit/check_acn_rotation_sheet.py [repo root]
++"""
++from __future__ import annotations
++import json, re, sys
++from pathlib import Path
++
++sys.path.insert(0, str(Path(__file__).resolve().parent))
++from local_excel import read_sheet, decode_text  # noqa: E402
++
++ROOT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[2]
++EXD = Path("D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd")
++SCH = Path(__file__).resolve().parent / "schemas"
++COST = {71: {1: "rubyFavour", 2: "topazFavour", 3: "emeraldFavour"}, 72: "fireAttunement", 73: "earthAttunement", 74: "windAttunement"}
++# Accepted, documented differences (work/e27/lanes/rotation-ACN/STATUS.md): the engine quest lock reads only generated Action records
++# (JobData.ApplyQuestLocks), and 25809 has none; 黃寶石毀滅 is still unreachable without 66639 because its earth attunement comes only
++# from 黃寶石召喚 (25803, UnlockLink 66639).
++ACCEPTED = {("acn.topaz_ruin", "quest")}
++STACK = {"火屬性乙太": "fireAttunement", "土屬性乙太": "earthAttunement", "風屬性乙太": "windAttunement"}
++
++
++def text(v) -> str:
++    return decode_text(v) if isinstance(v, (bytes, bytearray)) else str(v or "")
++
++
++def main() -> int:
++    doc = json.loads((ROOT / "data/jobs/arcanist-rotation.json").read_text("utf-8"))
++    ids = {a["sourceActionIds"][0] for a in doc["abilities"]}
++    action = read_sheet(EXD, "Action", SCH, row_ids=ids)
++    transient = read_sheet(EXD, "ActionTransient", SCH, row_ids=ids)
++    bad, ok = [], 0
++    # Level-bracketed tooltip values (the TC text carries level conditionals): data/jobs/generated/<job>/actions.json levelBrackets.
++    brackets = {}
++    for job in ("acn", "smn"):
++        for rec in json.loads((ROOT / "data/jobs/generated" / job / "actions.json").read_text("utf-8"))["actions"]:
++            brackets.setdefault(rec["id"], rec["parsed"]["levelBrackets"])
++
++    def expect(aid: str, what: str, got, want) -> None:
++        nonlocal ok
++        if isinstance(want, float) or isinstance(got, float):
++            same = got is not None and want is not None and abs(float(got) - float(want)) < 1e-6
++        else:
++            same = got == want
++        if same or (aid, what) in ACCEPTED: ok += 1
++        else: bad.append(f"{aid} {what}: data {got!r} != sheet {want!r}")
++
++    for a in doc["abilities"]:
++        rid = a["sourceActionIds"][0]
++        r = action.rows[rid]
++        g = a["gameplay"]
++        desc = text(next(iter(transient.rows[rid].values())))
++        expect(a["id"], "name", a["name"], text(r["Name"]))
++        expect(a["id"], "level", a["minPermanentLevel"], r["ClassJobLevel"])
++        if "castSeconds" in g: expect(a["id"], "cast", float(g["castSeconds"]), r["Cast100ms"] / 10)
++        if "cooldownSeconds" in g: expect(a["id"], "recast", float(g["cooldownSeconds"]), r["Recast100ms"] / 10)
++        elif "potency" in g or "healPotency" in g: expect(a["id"], "gcd", float(g.get("gcdSeconds", 2.5)), r["Recast100ms"] / 10)
++        ct, cv = r["PrimaryCostType"], r["PrimaryCostValue"]
++        if ct == 3: expect(a["id"], "mp", g.get("manaCost"), cv * 100)
++        elif ct == 71: expect(a["id"], "favour", g.get("gaugeCost"), {COST[71][cv]: 1})
++        elif ct in (72, 73, 74): expect(a["id"], "attunement cost", g.get("gaugeCost"), {COST[ct]: 1})
++        else: expect(a["id"], "no cost", any(k in g for k in ("manaCost", "gaugeCost")), False)
++        expect(a["id"], "quest", a.get("requiredQuestId", 0), r["UnlockLink"] or 0)
++        if r["EffectRange"]: expect(a["id"], "radius", g.get("radiusMeters"), r["EffectRange"])
++        if "potency" in g:
++            at = [b for b in brackets.get(rid, []) if b["fromLevel"] <= a["minPermanentLevel"] <= b["toLevel"]]
++            if at and "potency" in at[0]["values"]:
++                expect(a["id"], "potency (generated bracket)", g["potency"], at[0]["values"]["potency"]["value"])
++            else:
++                m = re.search(r"威力：(\d+)", desc)
++                expect(a["id"], "potency", g["potency"], int(m.group(1)) if m else None)
++        if "healPotency" in g:
++            m = re.search(r"恢復力：(\d+)", desc)
++            expect(a["id"], "heal", g["healPotency"], int(m.group(1)) if m else None)
++        for n, name in re.findall(r"附加(\d)階(\S{2}屬性乙太)", desc):
++            expect(a["id"], "attunement gain", g.get("gaugeGain", {}).get(STACK[name]), int(n))
++        if "applyStatus" in g:
++            m = re.search(r"持續時間：(\d+)秒", desc)
++            expect(a["id"], "status seconds", g["applyStatus"]["seconds"], int(m.group(1)) if m else None)
++        if "durationSeconds" in g:
++            m = re.search(r"持續時間：(\d+)秒", desc)
++            expect(a["id"], "duration", g["durationSeconds"], int(m.group(1)) if m else None)
++    for b in bad: print("MISMATCH", b)
++    print(f"{ok} values match the TC Action/ActionTransient rows, {len(bad)} mismatches ({len(doc['abilities'])} abilities)")
++    return 1 if bad else 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())

@@ -1,0 +1,421 @@
+diff --git a/tools/systems_pack/crafting/CraftingRules.cs b/tools/systems_pack/crafting/CraftingRules.cs
+new file mode 100644
+index 0000000..68cfbcb
+--- /dev/null
++++ b/tools/systems_pack/crafting/CraftingRules.cs
+@@ -0,0 +1,88 @@
++namespace Reimagined.Runs;
++
++// Lane sys-crafting (default-off). Derived from work/codex/systems/crafting/crafting.patch (base 3c5cfe3), gated by CraftingSwitch.
++// NOT compiled into any shipping project: only tests/Reimagined.Crafting.Checks links this file. To integrate, move it to src/Reimagined.Runs.
++
++/// <summary>Host-owned switch. Env OF_CRAFT=1 enables; the value must never come from client data.</summary>
++public static class CraftingSwitch
++{
++    public const string EnvName = "OF_CRAFT";
++    public static bool FromEnvironment() => Environment.GetEnvironmentVariable(EnvName) == "1";
++}
++
++public sealed record CraftMaterial(int Item, int Quantity);
++public sealed record CraftRecipe(int Id, int CraftType, int Level, int Result, int Quantity,
++    List<CraftMaterial> Materials, bool Simple);
++
++// Persist this alongside the character inventory under the same SaveStore mutation (not done here).
++public sealed class CraftAttempt
++{
++    public int RecipeId { get; set; }
++    public string Phase { get; set; } = "idle";
++}
++
++/// <param name="enabled">null = read OF_CRAFT on every call; tests pass an explicit value.</param>
++public sealed class CraftingRules(IReadOnlyDictionary<int, CraftRecipe> recipes, InventoryRules inventory, Func<bool>? enabled = null)
++{
++    private bool On => (enabled ?? CraftingSwitch.FromEnvironment)();
++
++    public string? Start(CraftAttempt attempt, ClientInventory bag, int recipeId, int craftType, int level)
++    {
++        if (!On) return "crafting-disabled";
++        if (attempt.Phase != "idle") return "attempt-already-used";
++        if (!recipes.TryGetValue(recipeId, out var r)) return "unknown-recipe";
++        if (!r.Simple || r.Result <= 1 || r.Quantity <= 0 || r.Materials.Count == 0
++            || r.Materials.Any(m => m.Item <= 1 || m.Quantity <= 0)) return "unsupported-recipe";
++        if (r.CraftType != craftType || level < r.Level) return "profession-level";
++        if (!TakeMaterials(bag.Clone(), r)) return "materials";
++        attempt.RecipeId = r.Id;
++        attempt.Phase = "working";
++        return null;
++    }
++
++    public string? Cancel(CraftAttempt attempt)
++    {
++        if (!On) return "crafting-disabled";
++        if (attempt.Phase != "working") return "not-working";
++        attempt.Phase = "cancelled";
++        return null;
++    }
++
++    // Only a trusted, completed normal-quality synthesis may be settled here. Failure/quality/durability/EXP are OPEN.
++    public string? CompleteNormal(CraftAttempt attempt, ClientInventory bag)
++    {
++        if (!On) return "crafting-disabled";
++        if (attempt.Phase != "working") return "not-working";
++        if (!recipes.TryGetValue(attempt.RecipeId, out var r) || !r.Simple) return "unknown-or-unsupported-recipe";
++        var work = bag.Clone();
++        if (!TakeMaterials(work, r)) return "materials";
++        var grant = inventory.Add(work, r.Result, r.Quantity);
++        if (!grant.Accepted) return grant.Reason ?? "delivery-refused";
++        bag.Containers = work.Containers;
++        attempt.Phase = "completed";
++        return null;
++    }
++
++    private static bool TakeMaterials(ClientInventory work, CraftRecipe recipe)
++    {
++        foreach (var material in recipe.Materials)
++        {
++            var left = material.Quantity;
++            // HQ input affects synthesis quality; preserve it until that path is verified.
++            var sources = work.All().Where(s => s.Stack.ItemId == material.Item && !s.Stack.Hq &&
++                (material.Item is >= 2 and <= 19
++                    ? s.Container == InvContainers.Crystals && s.Slot == material.Item - 2
++                    : InvContainers.IsBag(s.Container))).ToList();
++            foreach (var source in sources)
++            {
++                var take = Math.Min(left, source.Stack.Quantity);
++                source.Stack.Quantity -= take;
++                if (source.Stack.Quantity == 0) work.Set(source.Container, source.Slot, null);
++                left -= take;
++                if (left == 0) break;
++            }
++            if (left != 0) return false;
++        }
++        return true;
++    }
++}
+diff --git a/tools/systems_pack/crafting/ENTRY-SPEC.md b/tools/systems_pack/crafting/ENTRY-SPEC.md
+new file mode 100644
+index 0000000..8ae798b
+--- /dev/null
++++ b/tools/systems_pack/crafting/ENTRY-SPEC.md
+@@ -0,0 +1,28 @@
++# Crafting (製作) rules-side entry spec - lane sys-crafting
++
++Status: default-off, inert, NOT queued for integration. Labels: MEASURED (file:line / sheet row), INFERRED, OPEN.
++
++## What exists
++- CraftingRules (Start / Cancel / CompleteNormal) over the existing InventoryRules/ClientInventory. Normal-quality settlement only: recipe + craft-type + level check, materials (crystals from container 2001 slot item-2, others from bags, never HQ), single credit per attempt id, rollback on full bag. (MEASURED: tests in tests/Reimagined.Crafting.Checks, run in scratch copy, 12/12.)
++- Switch: env OF_CRAFT=1 (PROPOSED name, from work/e26/plan/systems-wiring.md:61). Unset => every call returns "crafting-disabled" and changes nothing.
++- Data: recipes.sample.json = only recipes 1,2,3 (work/codex/systems/crafting/out/recipes.json; source hashes in its `headers`). The full Recipe table is not in data/original-client (MEASURED by the wiring plan, systems-wiring.md:60).
++
++## Hooks the host/front must provide (none exist today)
++1. Recipe loader: full Recipe + RecipeLevelTable rows (CraftType row is NOT ClassJob id, see Codex spec.md) into data/original-client/recipes/; Codex extract.py is the pattern (reuses local_excel, verifies sheet SHA256 and offsets).
++2. Host verb (same style as QuestHost.cs:130 "buyback"): start / cancel / complete, with a server-owned, non-reusable attempt id; the client never sends "success".
++3. Persistence: CraftAttempt serialized with the inventory in ONE SaveStore.Mutate (see JobQuests.cs:36 pattern). No save field exists (OPEN).
++4. Character craft job/level source (craftType + level args) from CharacterView; not decided.
++5. Success signal: formulas for progress/quality/durability/CP/EXP are unknown (OPEN). CompleteNormal must be called only with a trusted success; v1 could treat "host-simulated normal completion" as the signal.
++
++## Packets (what our docs know)
++- Container sync after settlement: ItemInfo opcode 416 (docs/original-client-inventory-packets.md:144, MEASURED layout, includes crafter content id +0x18, HQ flag +0x20) and the existing InventoryActionAck 836 (type 7 result 0 = accepted, same doc 2.2).
++- Log text for crafting results via SystemLogMessage family 488/598/466/907/676 (same doc, MEASURED sizes); which LogMessage rows are used by synthesis is OPEN.
++- Synthesis window open/start/action/finish/cancel opcodes: NOT in any packet doc (grep docs/original-client-*-packets.md for synthesis/craft: no hit). docs/original-client-features.md:146 lists only repair/materia/desynth as UNTESTED. Opcodes 752 and 168 are EventResume-family members, not DesynthResult (event-packets.md:46,410). Everything crafting-specific is OPEN until a live recording exists.
++
++## Tests
++- tests/Reimagined.Crafting.Checks: 12 checks (switch off refuses and mutates nothing, default env off, unknown recipe, wrong craft type, level, missing input, begin keeps materials, settle exact items, repeat is refused, cancel, full bag restores inputs). Accepts the repo-root dir as argv[0], matching run-suites.sh invocation ("$ROOT"); add "Crafting" to its project loop on integration.
++- Needed later: a front-level test once a verb exists; replay of a persisted attempt across restart.
++
++## Live questions (only a live session can answer)
++- Which opcodes open the Synthesis window and carry each craft action; how the client reports final success/failure.
++- Whether cancel consumes materials; failure consumption; HQ result rules; crystals taken at start or finish.
+diff --git a/tools/systems_pack/crafting/register.json b/tools/systems_pack/crafting/register.json
+new file mode 100644
+index 0000000..4aa13cb
+--- /dev/null
++++ b/tools/systems_pack/crafting/register.json
+@@ -0,0 +1,17 @@
++{
++  "system": "crafting",
++  "queued_for_integration": false,
++  "switch": { "env": "OF_CRAFT", "default": "unset = off", "owner": "host process, never client data" },
++  "files": {
++    "rules": "tools/systems_pack/crafting/CraftingRules.cs (linked into the test project only; move to src/Reimagined.Runs on integration)",
++    "data": "tools/systems_pack/crafting/recipes.sample.json (3 sample recipes, Codex out/recipes.json copy)",
++    "tests": "tests/Reimagined.Crafting.Checks (12 checks; add 'Crafting' to the project list in work/e14/run-suites.sh)"
++  },
++  "requires_first": [
++    "full Recipe/RecipeLevelTable extract into data/original-client (only 3 sample rows exist)",
++    "decoded crafting packets + client-verified Synthesis window (all OPEN)",
++    "persistence slot for CraftAttempt in the same SaveStore.Mutate as the inventory",
++    "host verb on OriginalFront (QuestHost-style) that owns the attempt id and the success signal"
++  ],
++  "does_not_touch": ["playable.json", "FrontServedCapabilities", "run-suites.sh", "any src/ file"]
++}
+diff --git a/tools/systems_pack/crafting/recipes.sample.json b/tools/systems_pack/crafting/recipes.sample.json
+new file mode 100644
+index 0000000..d70ff0c
+--- /dev/null
++++ b/tools/systems_pack/crafting/recipes.sample.json
+@@ -0,0 +1,187 @@
++{
++  "headers": {
++    "Recipe": "cf7e556be35e3f21b881a90a6d1d6a7df07e999b8430a7c2f7796233b2ffe252",
++    "RecipeLevelTable": "b88efc78b60372f5c517ab8014d44b32e2dc67c282a447be6b1550f68409e505",
++    "CraftType": "c47bf72f7d177bf4ff6514780b7690291d65af93dd4d7004090296a0c65b341b",
++    "Item": "8e1c5cf4115d7a4762c65463d21ef6ab282d631639cfe89f6e9fc20e891b623b"
++  },
++  "rows": [
++    {
++      "id": 1,
++      "craftType": 1,
++      "craftName": "鍛造",
++      "level": 1,
++      "result": 5056,
++      "quantity": 1,
++      "materials": [
++        {
++          "item": 5106,
++          "quantity": 2,
++          "name": "銅礦"
++        },
++        {
++          "item": 5107,
++          "quantity": 1,
++          "name": "錫礦"
++        },
++        {
++          "item": 2,
++          "quantity": 1,
++          "name": "火之碎晶"
++        }
++      ],
++      "simple": true,
++      "requirements": {
++        "RequiredQuality": 0,
++        "RequiredCraftsmanship": 0,
++        "RequiredControl": 0,
++        "Quest": 0,
++        "ItemRequired": 0,
++        "StatusRequired": 0,
++        "SecretRecipeBook": 0,
++        "IsSpecializationRequired": false,
++        "IsExpert": false,
++        "MaxAdjustableJobLevel": 0
++      },
++      "levelRow": 1,
++      "levelData": {
++        "Quality": 100,
++        "Difficulty": 19,
++        "Durability": 60,
++        "ClassJobLevel": 1,
++        "ProgressDivider": 50,
++        "QualityDivider": 30
++      },
++      "factors": {
++        "DifficultyFactor": 50,
++        "DurabilityFactor": 67,
++        "QualityFactor": 80,
++        "CanHq": true
++      },
++      "name": "青銅錠"
++    },
++    {
++      "id": 2,
++      "craftType": 1,
++      "craftName": "鍛造",
++      "level": 1,
++      "result": 2546,
++      "quantity": 1,
++      "materials": [
++        {
++          "item": 5056,
++          "quantity": 1,
++          "name": "青銅錠"
++        },
++        {
++          "item": 5361,
++          "quantity": 1,
++          "name": "楓木木材"
++        },
++        {
++          "item": 2,
++          "quantity": 1,
++          "name": "火之碎晶"
++        },
++        {
++          "item": 5,
++          "quantity": 1,
++          "name": "土之碎晶"
++        }
++      ],
++      "simple": true,
++      "requirements": {
++        "RequiredQuality": 0,
++        "RequiredCraftsmanship": 0,
++        "RequiredControl": 0,
++        "Quest": 0,
++        "ItemRequired": 0,
++        "StatusRequired": 0,
++        "SecretRecipeBook": 0,
++        "IsSpecializationRequired": false,
++        "IsExpert": false,
++        "MaxAdjustableJobLevel": 0
++      },
++      "levelRow": 1,
++      "levelData": {
++        "Quality": 100,
++        "Difficulty": 19,
++        "Durability": 60,
++        "ClassJobLevel": 1,
++        "ProgressDivider": 50,
++        "QualityDivider": 30
++      },
++      "factors": {
++        "DifficultyFactor": 100,
++        "DurabilityFactor": 100,
++        "QualityFactor": 100,
++        "CanHq": true
++      },
++      "name": "青銅手斧"
++    },
++    {
++      "id": 3,
++      "craftType": 1,
++      "craftName": "鍛造",
++      "level": 2,
++      "result": 1602,
++      "quantity": 1,
++      "materials": [
++        {
++          "item": 5056,
++          "quantity": 1,
++          "name": "青銅錠"
++        },
++        {
++          "item": 5361,
++          "quantity": 1,
++          "name": "楓木木材"
++        },
++        {
++          "item": 5432,
++          "quantity": 1,
++          "name": "骨片"
++        },
++        {
++          "item": 2,
++          "quantity": 1,
++          "name": "火之碎晶"
++        },
++        {
++          "item": 5,
++          "quantity": 1,
++          "name": "土之碎晶"
++        }
++      ],
++      "simple": true,
++      "requirements": {
++        "RequiredQuality": 0,
++        "RequiredCraftsmanship": 0,
++        "RequiredControl": 0,
++        "Quest": 0,
++        "ItemRequired": 0,
++        "StatusRequired": 0,
++        "SecretRecipeBook": 0,
++        "IsSpecializationRequired": false,
++        "IsExpert": false,
++        "MaxAdjustableJobLevel": 0
++      },
++      "levelRow": 2,
++      "levelData": {
++        "Quality": 110,
++        "Difficulty": 20,
++        "Durability": 60,
++        "ClassJobLevel": 2,
++        "ProgressDivider": 50,
++        "QualityDivider": 30
++      },
++      "factors": {
++        "DifficultyFactor": 100,
++        "DurabilityFactor": 100,
++        "QualityFactor": 100,
++        "CanHq": true
++      },
++      "name": "變種劍"
++    }
++  ]
++}
+diff --git a/tests/Reimagined.Crafting.Checks/Program.cs b/tests/Reimagined.Crafting.Checks/Program.cs
+new file mode 100644
+index 0000000..b046e6d
+--- /dev/null
++++ b/tests/Reimagined.Crafting.Checks/Program.cs
+@@ -0,0 +1,52 @@
++using System.Text.Json;
++using Reimagined.Runs;
++
++// usage: Reimagined.Crafting.Checks [repo-root-dir | recipes.json]; a directory argument is the repo root (suite-runner style), cwd otherwise.
++var arg = args.Length > 0 ? args[0] : ".";
++var root = Directory.Exists(arg) ? arg : ".";
++var path = File.Exists(arg) ? arg : Path.Combine(root, "tools/systems_pack/crafting/recipes.sample.json");
++var json = JsonDocument.Parse(File.ReadAllBytes(path));
++var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
++var recipes = json.RootElement.GetProperty("rows").Deserialize<List<CraftRecipe>>(options)!.ToDictionary(r => r.Id);
++var inventory = new InventoryRules(ItemCatalog.Load(Path.Combine(root, "data/original-client/items/items.json")));
++var rules = new CraftingRules(recipes, inventory, () => true);
++var off = new CraftingRules(recipes, inventory, () => false);
++var recipe = recipes[1];
++int count = 0;
++void Check(bool ok, string name)
++{
++    if (!ok) throw new InvalidOperationException(name);
++    Console.WriteLine("PASS " + name); count++;
++}
++ClientInventory Materials(int multiplier)
++{
++    var bag = new ClientInventory();
++    foreach (var m in recipe.Materials)
++        if (!inventory.Add(bag, m.Item, m.Quantity * multiplier).Accepted) throw new Exception("input " + m.Item);
++    return bag;
++}
++var work = new CraftAttempt();
++var bag = Materials(2);
++Check(off.Start(new CraftAttempt(), bag, 1, 1, 1) == "crafting-disabled" && bag.Count(5106) == 4, "switch off refuses and changes nothing");
++Check(Environment.GetEnvironmentVariable(CraftingSwitch.EnvName) != "1" ? new CraftingRules(recipes, inventory).Start(new CraftAttempt(), bag, 1, 1, 1) == "crafting-disabled" : true, "default switch is off");
++Check(rules.Start(work, bag, 999999, 1, 1) == "unknown-recipe", "unknown recipe");
++Check(rules.Start(work, bag, 1, 0, 1) == "profession-level", "wrong craft type");
++Check(rules.Start(work, bag, 1, 1, 0) == "profession-level", "level");
++Check(rules.Start(work, new(), 1, 1, 1) == "materials", "missing inputs");
++Check(rules.Start(work, bag, 1, 1, 1) is null && bag.Count(5106) == 4, "begin preserves materials");
++Check(off.CompleteNormal(work, bag) == "crafting-disabled" && work.Phase == "working", "switch off cannot settle");
++Check(rules.CompleteNormal(work, bag) is null && bag.Count(5056) == 1 && bag.Count(5106) == 2
++    && bag.Count(5107) == 1 && bag.Count(2) == 1, "settle actual copper, tin, crystal and ingot");
++Check(rules.CompleteNormal(work, bag) == "not-working" && bag.Count(5056) == 1, "repeat outcome");
++var cancelled = new CraftAttempt();
++Check(rules.Start(cancelled, bag, 1, 1, 1) is null && rules.Cancel(cancelled) is null &&
++    rules.CompleteNormal(cancelled, bag) == "not-working" && bag.Count(2) == 1, "cancel");
++var full = Materials(2);
++foreach (var c in InvContainers.Bags)
++    for (var i = 0; i < InvContainers.Capacity(c); i++)
++        if (full.Get(c, i) is null) full.Set(c, i, new ItemStack { ItemId = 5106, Quantity = 1 });
++var blocked = new CraftAttempt();
++var before = full.Count(5106);
++Check(rules.Start(blocked, full, 1, 1, 1) is null && rules.CompleteNormal(blocked, full) is not null &&
++    blocked.Phase == "working" && full.Count(5106) == before && full.Count(2) == 2 && full.Count(5056) == 0, "full restores every input");
++Console.WriteLine($"CRAFTING CHECKS {count}/{count}");
+diff --git a/tests/Reimagined.Crafting.Checks/Reimagined.Crafting.Checks.csproj b/tests/Reimagined.Crafting.Checks/Reimagined.Crafting.Checks.csproj
+new file mode 100644
+index 0000000..320ad1d
+--- /dev/null
++++ b/tests/Reimagined.Crafting.Checks/Reimagined.Crafting.Checks.csproj
+@@ -0,0 +1,13 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <OutputType>Exe</OutputType>
++    <TargetFramework>net8.0</TargetFramework>
++    <ImplicitUsings>enable</ImplicitUsings>
++    <Nullable>enable</Nullable>
++    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
++  </PropertyGroup>
++  <ItemGroup>
++    <Compile Include="../../tools/systems_pack/crafting/CraftingRules.cs" Link="CraftingRules.cs" />
++    <ProjectReference Include="../../src/Reimagined.Runs/Reimagined.Runs.csproj" />
++  </ItemGroup>
++</Project>

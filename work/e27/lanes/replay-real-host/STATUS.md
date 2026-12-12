@@ -44,16 +44,22 @@ Plan implemented: work/e26/plan/replay-real-host.md (R0-R12).
 4. `test_live_replay_host.py` with no variable set: SKIP, exit 0.
 5. `test_live_replay_host.py` against the real host, `REPLAY_ALLOW_STALE=1` (the HEAD-built DLL is older than the writer's working-tree src mtimes):
    - **Front from the working tree** (dirty: event_flow.py hash 62b0a35…, writer edits in progress): **26/26 PASS, PENDING 2 (R8.2, R9)**.
-   - **Front from HEAD** (`git archive HEAD 'work/original-client-run/*.py' data/original-client` into scratch): **26/26 PASS, PENDING 2**.
+   - **Front from HEAD** (`git archive HEAD 'work/original-client-run/*.py' data/original-client` into scratch): **26/26 PASS, PENDING 2**. In this run the front modules read their own HEAD data copy, but RealWorld's plans/npcs/shops and the host still read the working-tree `data/` through `REPLAY_PROJECT_ROOT`.
    - The first run gave 24/27 and was fixed in the harness or the expectation, never by tuning toward the answer. See Findings 1 and 4.
+   - Start-failure path: a DLL that is not a .NET app gives `FAIL harness: host start host exited ...` plus the summary line `REAL HOST REPLAY 0/1`, exit 1, and leaves no temp save.
 6. `test_live_replay.py`, the existing model test, read-only with `-B`: 39/39.
 
 **Not run:**
-- The SocketHost (plan option A). It would start a listener, which the lane rules forbid me to do. Its code is untested apart from the port-picker unit checks K4/K5.
+- The SocketHost (plan option A). My lane line allows ephemeral loopback ports, but the shared rules say never to start a listener, so I took the stricter reading by choice. SocketHost ships unexecuted behind two switches. Its code is untested apart from the port-picker unit checks K4/K5.
 - The host built from the writer's working-tree src. Only HEAD src was built.
 - run-suites.sh, the game, and any server.
 
-Processes: only my own `dotnet ReplayHost.dll` children were started. They ended through `bye` and stdin close, with atexit and terminate/kill as fallback. No temp `of-replay-*` directory is left.
+Processes: the only programs I started were my own `dotnet ReplayHost.dll` children and `dotnet build`. The children ended through `bye` and stdin close, with atexit and terminate/kill as fallback. `dotnet build` may have left its own build-server processes running. I killed nothing. No temp `of-replay-*` directory is left.
+
+Main-tree writes by the host (it ran with `--project-root D:/Download/remake`): `git status` cannot show writes to git-ignored `state/`, so I checked by mtime with `find state (depth 2) data config -newer <scratch>/smoke.out`, where smoke.out was written by the first host start.
+- `data/` and `config/`: no hits.
+- `state/conversion-cache/field-hunts`: no hits.
+- Hits elsewhere in `state/`: only `state/assets.sqlite-shm` and `state/server-checks/<guid>`. Neither name appears anywhere in `src/**/*.cs`, so they come from other lanes (Server.Checks and asset tools), not from this host. The ReplayHost's own save went only to the temp `--state`.
 
 ## Results (labels: MEASURED = log line read / code line, INFERRED, OPEN)
 
@@ -74,7 +80,7 @@ Processes: only my own `dotnet ReplayHost.dll` children were started. They ended
 
 ## Findings
 
-1. **DRIFT in the Python model (R12).** test_live_replay.py check 3.4 expects the completion of 66130 to send `UpdateQuest, QuestCompleteFlag, QuestTracker, EventFinish`. The live front log (log3:3238-3242, which I read) and the real host both send **`UpdateInventorySlot` between QuestCompleteFlag and QuestTracker**: the quest reward of 103 gil, with exp 133 in the answer's `reward`. The model has no reward, so it passes its own check while disagreeing with live. The owner of test_live_replay.py should add the reward to `Rules.answer('complete')` and update 3.4. That file is not edited here. MEASURED.
+1. **DRIFT in the Python model (R12).** test_live_replay.py check 3.4 expects the completion of 66130 to send `UpdateQuest, QuestCompleteFlag, QuestTracker, EventFinish`. The live front log (log3:3238-3242, which I read) and the real host both send **`UpdateInventorySlot` between QuestCompleteFlag and QuestTracker**: the quest reward of 103 gil, with exp 133 in the answer's `reward`. The model has no reward, so it passes its own check while disagreeing with live. test_live_replay_host.py prints `INFO R12 DRIFT 3.4` only while test_live_replay.py's 3.4 line still lacks `UpdateInventorySlot`. The owner of test_live_replay.py should add the reward to `Rules.answer('complete')` and update 3.4. That file is not edited here. MEASURED.
 2. **Host half of docs/original-client-play.md:4511 settled offline (engineering).** In this host, zone line 2377075 behaves differently depending on what arrives first:
    - (a) a 527 alone: the host moves the character to 140 through the town-exit path. No `TRAVEL zonejump` line is printed.
    - (b) a `pos` at the logged 527 point (log3:7771) plus ticks first: the pos-driven TownExit moves the character to 140. The 527 that follows then gets **`travel-result accepted false, reason unknown-exit`** plus the log line `zonejump 2377075: not an exit of 140`. This is exactly rules.log:38.

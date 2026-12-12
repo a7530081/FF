@@ -1,0 +1,17 @@
+diff --git a/src/Reimagined.Combat/SpecRotation.cs b/src/Reimagined.Combat/SpecRotation.cs
+index 2f99efd..8f95984 100644
+--- a/src/Reimagined.Combat/SpecRotation.cs
++++ b/src/Reimagined.Combat/SpecRotation.cs
+@@ -39,8 +39,11 @@ public sealed partial class CombatWorld
+         return true;
+     }
+ 
++    // E27 rotation-THM: an element transition (大火焰 152 / 大暴雪 154) carries no "potency" key (Casting.cs takes 290 by default) but is an
++    // enemy-targeted spell; without this it was aimed at the caster, refused, and every spec Fire III / Blizzard III entry was dead.
+     private string SpecTarget(ActorState actor, AbilityDefinition ability, EnemyState enemy) =>
+-        Gameplay.IsAttack(ability) || Gameplay.Number(ability, "dotPotency") > 0 || Gameplay.Number(ability, "potency") > 0 ? enemy.Definition.Id : actor.Id;
++        Gameplay.IsAttack(ability) || Gameplay.IsTransition(ability) || Gameplay.Number(ability, "dotPotency") > 0 || Gameplay.Number(ability, "potency") > 0
++            ? enemy.Definition.Id : actor.Id;
+ 
+     /// <summary>GCD from the spec. Returns true when an ability started.</summary>
+     private bool PlanSpecGcd(ActorState actor, EnemyState enemy)

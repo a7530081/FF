@@ -171,10 +171,10 @@ index 0000000..95e0a71
 +LIVE_WEAPON = 1680                                                                                          # rules.log:21 weapon item.1680
 diff --git a/work/original-client-run/real_host_kit.py b/work/original-client-run/real_host_kit.py
 new file mode 100644
-index 0000000..2e8de5e
+index 0000000..e078f8c
 --- /dev/null
 +++ b/work/original-client-run/real_host_kit.py
-@@ -0,0 +1,548 @@
+@@ -0,0 +1,553 @@
 +"""E27 replay-real-host lane: harness that drives the REAL .NET rules host (Reimagined.OriginalFront.Bridge) from the live-replay scenarios.
 +Plan: work/e26/plan/replay-real-host.md. Status, evidence and open items: work/e27/lanes/replay-real-host/STATUS.md.
 +Engineering check only: a passing replay shows that this tree's Python front (event_flow) and this tree's rules host agree with each other and
@@ -375,7 +375,12 @@ index 0000000..2e8de5e
 +            self.state = None
 +
 +    def __enter__(self):
-+        self.start(); atexit.register(self.stop)
++        atexit.register(self.stop)
++        try:
++            self.start()
++        except BaseException:
++            self.stop()          # a failed start leaves no child and no temp save behind
++            raise
 +        return self
 +
 +    def __exit__(self, *exc):
@@ -880,10 +885,10 @@ index 0000000..fe703a2
 +sys.exit(0 if all(R) else 1)
 diff --git a/work/original-client-run/test_live_replay_host.py b/work/original-client-run/test_live_replay_host.py
 new file mode 100644
-index 0000000..592ced7
+index 0000000..d05cc96
 --- /dev/null
 +++ b/work/original-client-run/test_live_replay_host.py
-@@ -0,0 +1,287 @@
+@@ -0,0 +1,315 @@
 +"""E27 live replay against the REAL rules host (Reimagined.OriginalFront.Bridge), plan work/e26/plan/replay-real-host.md (scenarios R0-R12).
 +The owner's 2026-12-12 client packets (live_replay_data.py, each with its log line) go through this tree's event_flow; every rules message is
 +answered by the real .NET host, not by test_live_replay.py's Python model. Engineering check only: front + host agree with the logged bytes;
@@ -962,13 +967,39 @@ index 0000000..592ced7
 +    return [m for m in o['answers'] if m.get('type') == typ]
 +
 +
++def model_text():
++    """test_live_replay.py as text (it runs and exits at import); '' when absent"""
++    for d in (HERE, os.environ.get('REPLAY_FRONT_DIR') or HERE):
++        try:
++            with open(os.path.join(d, 'test_live_replay.py'), encoding='utf-8') as f:
++                return f.read()
++        except OSError:
++            pass
++    return ''
++
++
 +def active(w, qid):
 +    return next((e for e in w.last_state.get('active', []) if int(e.get('quest', -1)) == qid), None)
 +
 +
 +print('== real-host replay over %s (%s); host project root %s; front modules from %s' % (TRANSPORT, DLL, K.project_root(), sys.path[1]))
 +print('   engineering only: this tree\'s front + this tree\'s rules host vs the bytes logged live; never client behaviour')
-+with K.open_host(TRANSPORT, DLL, HOST_ENV, territory=130, extra=['--no-auto-engage']) as host:
++
++
++def started_host():
++    """yields the started host once (stopped afterwards); a failed start is a 'harness:' FAIL and the summary line still prints"""
++    try:
++        h = K.open_host(TRANSPORT, DLL, HOST_ENV, territory=130, extra=['--no-auto-engage']).__enter__()
++    except K.HarnessError as e:
++        check('harness: host start %s' % e, False)
++        return
++    try:
++        yield h
++    finally:
++        h.stop()
++
++
++for host in started_host():
 +    w = K.RealWorld(host, F, ep, DATA, P.LIVE_PLAYER)
 +
 +    def r0():
@@ -1032,8 +1063,10 @@ index 0000000..592ced7
 +        check('R3.4 [MEASURED-log log3:3238-3242; real host] complete(66130): UpdateQuest zero, QuestCompleteFlag 5202010100000000, UpdateInventorySlot, QuestTracker, EventFinish',
 +              ops(o5) == [('complete', 66130)] and a5 and a5[0].get('completeFlag') is True and K.names(o5) == live5
 +              and K.pre(o5, 'UpdateQuest') == '00000000000000000000000000000000' and K.pre(o5, 'QuestCompleteFlag', n=8) == '5202010100000000', (K.names(o5), a5))
-+        info('R12 DRIFT 3.4', 'test_live_replay.py 3.4 (Python model, no reward) expects %s; the live log and the real host send %s'
-+             % (['UpdateQuest', 'QuestCompleteFlag', 'QuestTracker', 'EventFinish'], K.names(o5)))
++        model_line = next((x for x in model_text().splitlines() if 'names(o5) ==' in x), '')
++        if model_line and 'UpdateInventorySlot' not in model_line:
++            info('R12 DRIFT 3.4', 'test_live_replay.py 3.4 (Python model, no quest reward) still expects %s; the live log and the real host send %s'
++                 % (model_line.strip(), K.names(o5)))
 +        info('R3.4 reward of the real complete answer', (a5[0].get('reward') or {}).get('exp') if a5 else None)
 +        lv = [m for m in o5['host'] if m.get('type') == 'level']
 +        old, new, e0, e1 = P.LIVE_LEVEL_AFTER_66130
