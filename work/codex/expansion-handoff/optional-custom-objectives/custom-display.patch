@@ -1,0 +1,46 @@
+diff --git a/tools/custom-todo-preview/display.py b/tools/custom-todo-preview/display.py
+new file mode 100644
+--- /dev/null
++++ b/tools/custom-todo-preview/display.py
+@@ -0,0 +1,35 @@
++"""Read an authenticated player's custom ToDo return values. No progress mutation."""
++import json
++from pathlib import Path
++
++ROWS=json.loads(Path(__file__).with_name("rows.json").read_bytes())
++
++
++def display(character, quest, sequence, objective, snapshot, *, enabled=False):
++    if enabled is not True or type(character) is not str or not character or type(snapshot) is not dict:
++        return None
++    if any(type(v) is not int for v in (quest,sequence,objective)) or not 0<=sequence<=255:
++        return None
++    if (snapshot.get("character"),snapshot.get("quest"),snapshot.get("sequence"))!=(character,quest,sequence):
++        return None
++    if type(snapshot.get("quest")) is not int or type(snapshot.get("sequence")) is not int:
++        return None
++    row=ROWS.get(str(quest))
++    if row is None or objective!=row["objective"]:
++        return None
++    zero=snapshot.get("seqZero")
++    if type(zero) is not int or not 0<=zero<=255:
++        return None
++    if sequence==zero:
++        return 0,0
++    # This is the actual result of GetCustomTodoWork(self) on the same handler.
++    # The quest script does not choose a storage slot or index any work array.
++    result=snapshot.get("selfGetCustomTodoWork")
++    if type(result) is not tuple or len(result)!=2:
++        return None
++    if result==(None,None):
++        return result
++    current,required=result
++    if type(current) is int and type(required) is int and 0<=current<=required==row["required"]:
++        return result
++    return None
+diff --git a/tools/custom-todo-preview/rows.json b/tools/custom-todo-preview/rows.json
+new file mode 100644
+--- /dev/null
++++ b/tools/custom-todo-preview/rows.json
+@@ -0,0 +1,1 @@
++{"69676": {"objective": 0, "required": 6}, "70519": {"objective": 0, "required": 6}, "70526": {"objective": 0, "required": 6}, "69697": {"objective": 0, "required": 6}, "70520": {"objective": 0, "required": 6}, "69698": {"objective": 0, "required": 6}, "70516": {"objective": 0, "required": 6}, "69701": {"objective": 0, "required": 6}, "69669": {"objective": 0, "required": 6}, "69690": {"objective": 0, "required": 6}, "70512": {"objective": 0, "required": 6}, "70521": {"objective": 0, "required": 6}, "70530": {"objective": 0, "required": 6}, "69680": {"objective": 0, "required": 6}, "69678": {"objective": 0, "required": 6}, "69685": {"objective": 0, "required": 6}, "70528": {"objective": 0, "required": 6}, "69692": {"objective": 0, "required": 6}, "69699": {"objective": 0, "required": 6}, "70523": {"objective": 0, "required": 6}, "69691": {"objective": 0, "required": 6}, "70534": {"objective": 0, "required": 6}, "70509": {"objective": 0, "required": 6}, "69677": {"objective": 0, "required": 6}, "70506": {"objective": 0, "required": 6}, "70513": {"objective": 0, "required": 6}, "69673": {"objective": 0, "required": 6}, "70507": {"objective": 0, "required": 6}, "70533": {"objective": 0, "required": 6}, "70535": {"objective": 0, "required": 6}, "69671": {"objective": 0, "required": 6}, "70505": {"objective": 0, "required": 6}, "69683": {"objective": 0, "required": 6}, "69670": {"objective": 0, "required": 6}, "70527": {"objective": 0, "required": 6}, "69687": {"objective": 0, "required": 6}, "69694": {"objective": 0, "required": 6}, "69684": {"objective": 0, "required": 6}, "70514": {"objective": 0, "required": 6}, "70537": {"objective": 0, "required": 6}}
