@@ -1,0 +1,117 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    public sealed record Crystal69174TalkStep(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
+        int[] Made,int[] Movies,bool Has,int Menu,bool Gate);
+    public sealed record Crystal69174TalkOption(int Id,int Count,bool Hq);
+    public sealed record Crystal69174TalkPath(int Id,int Level,int Factor,int[] Fixed,int[] Prior,int Gil,Crystal69174TalkOption[] Options,Crystal69174TalkStep[] Steps);
+    private static Crystal69174TalkPath? Crystal69174Talk(int n)=>n switch {
+        __ROWS__
+        _=>null
+    };
+    public sealed record Crystal69174TalkObservation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
+        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? AL,bool? Confirmed,bool? Flag,int? Answer,int? Choice,
+        bool? Completed,bool? Reward);
+    // Host ledger is independent of event evidence. Invalidate on re-entry; never recycle IDs.
+    public sealed record Crystal69174Win(RouteKey Key,int Stage,int Battle,int Area,long Instance,string VictoryId);
+    public sealed record Crystal69174Ticket(Crystal69174Win Win,string? ReturnId);
+    public sealed record Crystal69174Evidence(Crystal69174Ticket Ticket,bool? Entered,bool? Won,string? Director,
+        bool? Returned,int? TargetArea,bool? Cancelled);
+    private Func<RouteKey,Crystal69174Ticket?>? crystal69174Ledger;
+    private Func<RouteKey,int,Crystal69174Evidence?>? crystal69174Result;
+    public void AttachCrystal69174Ledger(Func<RouteKey,Crystal69174Ticket?> source)=>crystal69174Ledger=source;
+    public void AttachCrystal69174Result(Func<RouteKey,int,Crystal69174Evidence?> source)=>crystal69174Result=source;
+    private static object Crystal69174Payload(Crystal69174Win win)=>new {
+        kind="crystal69174-victory",win,director="DIRECTOR_RESULT_ID_QUEST_BATTLE_1",entered=true,won=true
+    };
+    private bool Crystal69174Current(Operation op,RouteKey k,int stage,Crystal69174Evidence? proof)
+    {
+        if(proof is not {Ticket:{Win:{Instance:>0} win} ticket,Cancelled:false} ||
+           win.Key!=k || crystal69174Ledger?.Invoke(k)!=ticket ||
+           string.IsNullOrWhiteSpace(win.VictoryId) || win.VictoryId.Length>128 || win.VictoryId.Contains('\0') ||
+           string.IsNullOrWhiteSpace(op.Id) || op.Id.Length>128 || op.Id.Contains('\0'))return false;
+        var (seq,battle,area,next,target)=(1,192,864,255,814);
+        if((win.Stage,win.Battle,win.Area)!=(seq,battle,area))return false;
+        if(stage==seq)return op.Id==win.VictoryId && ticket.ReturnId==null &&
+            proof is {Entered:true,Won:true,Director:"DIRECTOR_RESULT_ID_QUEST_BATTLE_1",Returned:null,TargetArea:null};
+        return stage==next && op.Id!=win.VictoryId && ticket.ReturnId==op.Id &&
+            proof is {Entered:null,Won:null,Director:null,Returned:true} && proof.TargetArea==target;
+    }
+    private static bool Crystal69174Saved(SaveState state,Crystal69174Win win)
+    {
+        if(!state.Receipts.TryGetValue(win.Key.Owner+"\0"+win.VictoryId,out var receipt) ||
+           receipt.CharacterId!=win.Key.Actor || receipt.ResultJson is not {} json)return false;
+        var data=System.Text.Json.JsonSerializer.Serialize(Crystal69174Payload(win),Json.Options);
+        var hash=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(data)));
+        if(hash!=receipt.PayloadHash)return false;
+        try{
+            return System.Text.Json.JsonSerializer.Deserialize<QuestOutcome>(json,Json.Options)
+                is {Op:"battle",Accepted:true,Cleared:false,Entry:{} entry} outcome &&
+                   outcome.QuestId==win.Key.Quest && entry.Seq==255;
+        }catch(System.Text.Json.JsonException){return false;}
+    }
+    private Func<RouteKey,int,Crystal69174TalkObservation?>? crystal69174talkHost;
+    public void AttachCrystal69174Talk(Func<RouteKey,int,Crystal69174TalkObservation?> source)=>crystal69174talkHost=source;
+    public QuestOutcome Crystal69174TalkVisit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)
+    {
+        if(!enabled || k==null || Crystal69174Talk(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
+           v==null || path.Steps.SingleOrDefault(s=>s.Stage==stage && s.Actor==v.Target) is not { } s || v.SeqZero!=(path.Steps[0].Has?0:(int?)null) ||
+           !SeenAt(v,k,s.Actor,new(s.Scenes[^1],s.Bound,s.Made,s.Movies)) ||
+           crystal69174talkHost?.Invoke(k,stage) is not {Eligible:true,Success:true,Cancelled:false,Arrived:true,
+             Scenes:not null,Films:not null} r ||
+           r.Key!=k || r.Stage!=stage || r.Actor!=s.Actor || !r.Scenes.SequenceEqual(s.Scenes) ||
+           !r.Films.SequenceEqual(s.Movies) ||
+           (stage!=255 && s.Has ? r.Flag!=false || r.AL!=0 : r is not {AL:null,Flag:null}) ||
+           r.Confirmed!=(s.Gate?true:(bool?)null) ||
+           r.Answer!=answer || (s.Menu==0?answer!=null:answer==null || answer<1 || answer>s.Menu) ||
+           r.Choice!=choice || (stage==255 ? r is not {Reward:true,Completed:true} || choice==null ||
+              (path.Options.Length==0?choice!=-1:choice<0 || choice>=path.Options.Length)
+             : r is not {Reward:null,Completed:null,Choice:null}) ||
+           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all"} q ||
+           q.Rewards.ExpFactor!=path.Factor || !q.Rewards.Items.SequenceEqual(path.Fixed.Select(x=>new QuestRewardItemDef(x,1))) ||
+           path.Fixed.Any(x=>ItemRules().Items.Find(x) is not {CanHq:false}) || q.Level!=path.Level || !q.Previous.SequenceEqual(path.Prior) || q.Rewards.Gil!=path.Gil ||
+           !q.Rewards.OptionalItems.SequenceEqual(path.Options.Select(x=>new QuestRewardItemDef(x.Id,x.Count))) ||
+           path.Options.Any(x=>ItemRules().Items.Find(x.Id)==null))
+            return Refuse("talk",k?.Quest??0,"unconfirmed-crystal69174talk");
+        if(stage==0){
+            if(crystal69174Result?.Invoke(k,stage)!=null || crystal69174Ledger?.Invoke(k)!=null)
+                return Refuse("accept",k.Quest,"premature-battle");
+            return QuestAccept(op,k.Quest,s.Actor.Npc);
+        }
+        bool victory=stage==1;
+        bool arrival=stage==255;
+        var proof=crystal69174Result?.Invoke(k,stage);
+        if((victory || arrival) ? !Crystal69174Current(op,k,stage,proof) : proof!=null)
+            return Refuse("talk",k.Quest,"unconfirmed-battle");
+        if(arrival && !store.Read(state=>Crystal69174Saved(state,proof!.Ticket.Win)))
+            return Refuse("talk",k.Quest,"missing-victory");
+        if(stage==255)return QuestComplete(op,k.Quest,s.Actor.Npc,-1);
+        var payload=victory ? Crystal69174Payload(proof!.Ticket.Win) :
+            new {kind="crystal69174talk-talk",op.CharacterId,k,stage,v,r.AL,answer,proof};
+        return store.Mutate(op,payload,state=>{
+            if((victory || arrival) && (!SameRoute(op,k,stage) || !Crystal69174Current(op,k,stage,proof) ||
+                (arrival && !Crystal69174Saved(state,proof!.Ticket.Win))))
+                return Refuse("talk",k.Quest,"stale-battle");
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
+               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
+               q.Step(stage) is not {Type:"talk"} st || q.NextSeq(stage)!=path.Steps.First(x=>x.Stage>stage).Stage ||
+               !st.TargetNpcs.Order().SequenceEqual(path.Steps.Where(x=>x.Stage==stage).Select(x=>x.Actor.Npc).Order()))
+                return Refuse("talk",k.Quest,"wrong-sequence");
+            if(victory){
+                int battle=proof!.Ticket.Win.Battle;
+                if(!q.QuestBattleIds.SequenceEqual(new[]{battle}) || (st.QuestBattleId!=0 && st.QuestBattleId!=battle))
+                    return Refuse("battle",k.Quest,"battle-definition");
+                var projected=q with {Steps=q.Steps.Select(x=>x.Seq==stage ?
+                    x with {Type="quest-battle",QuestBattleId=battle}:x).ToArray()};
+                var result=QRules().BattleResult(log,projected,battle,true);
+                return result.Ok?new QuestOutcome("battle",k.Quest,true,null,result.Entry,false,false,null,[],result.Entry!.Slot)
+                    :Refuse("battle",k.Quest,result.Reason??"battle-rejected");
+            }
+            var (ok,reason,entry)=QRules().Talk(log,q,s.Actor.Npc);
+            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
+                :Refuse("talk",k.Quest,reason??"refused");
+        });
+    }
+}
