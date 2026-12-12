@@ -77,7 +77,7 @@ def main():
                      count=len(items),quests=list(dict.fromkeys(r['quest'] for r in items)),
                      observations=[r['selector'] for r in items]) for c,items in per_city.items()])
     aliases={int(k):v for k,v in json.loads(original('data/original-client/quests/playable.json'))['aliases'].items()}
-    closure=solve(ROOT,arr_json('roadmap.json'),plan,aliases)
+    closure=solve(ROOT,arr_json('roadmap.json'),plan,aliases,catalog('definitions-e25d.json'))
     route_model['nativeClosure']=closure
     route_model['routes']=closure['routes']
     print('native missing',closure['uncovered'],closure['missingSource'],[(r['city'],r['count']) for r in closure['routes']])

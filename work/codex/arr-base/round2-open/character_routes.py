@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 
-def solve(root,model,plans,aliases):
+def solve(root,model,plans,aliases,definitions):
     targets={r['quest'] for r in plans}
     worlds=model['route_stations']
     graph={r['id']:r for r in model['input_graph']}
@@ -24,6 +24,10 @@ def solve(root,model,plans,aliases):
         raw=path.read_bytes()
         fingerprints[q]=hashlib.sha256(raw).hexdigest()
         rec=json.loads(raw)['requirements']
+        modeled=definitions.get(q,{}).get('requirements',{})
+        if modeled.get('classJobUnlock') and modeled.get('startClassJobId') is None:
+            rec['guildOpens']=modeled['classJobUnlock']
+            rec['startClassVariant']=None
         lookup[q]=rec
         todo.extend(x['id'] for x in rec['previousQuests'])
         todo.extend(aliases.get(q,[]))
@@ -82,5 +86,6 @@ def solve(root,model,plans,aliases):
                            count=len(observations),legalPrerequisiteCompletionOrder=order))
     return dict(routes=routes,uncovered=sorted(targets-assigned),missingSource=sorted(missing),
                 examinedNativeRows=len(lookup),sourceFingerprint=hashlib.sha256(json.dumps(fingerprints,sort_keys=True).encode()).hexdigest(),
+                guildUnlockOverrides={q:r['guildOpens'] for q,r in lookup.items() if r.get('guildOpens')},
                 startingJobOfObserved={q:r['startClassVariant'] for q,r in lookup.items() if q in targets and r['startClassVariant']},
                 conditions='Prerequisite order honors original job, character starting city, grand company, all/any, native quest locks and baseline alias exclusion. Assumes attainable levels, freely switchable unlocked jobs, reachable zones and completed engine work; no claim of live timing.')
