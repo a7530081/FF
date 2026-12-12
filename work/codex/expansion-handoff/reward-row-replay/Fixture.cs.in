@@ -1,0 +1,29 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    public void AtReport(Operation op,int id,int item,int mode) =>
+        store.Mutate(op,new {kind="synthetic-report",op.CharacterId,id,item,mode},state=>{
+            var c=Own(state,op);
+            var q=QRules().Catalog.Find(id)!;
+            var log=LogOf(c);
+            if(log.Active.Count+log.Completed.Count!=0 || q.Step(255)?.Type!="report")throw new InvalidOperationException("report "+id);
+            c.Progress[catalog.ProgressionTrack(c.SelectedJobId)]=new JobProgress{Level=q.Level};
+            log.Active.Add(id,new QuestProgress{Seq=255,Slot=0,AcceptJob=1});
+            var rules=ItemRules();
+            var inv=InventoryOf(c,rules,[]);
+            if(mode==2 && !rules.Add(inv,item,1).Accepted)throw new InvalidOperationException();
+            if(mode==3)foreach(int bag in InvContainers.Bags.Concat(InvContainers.Armoury))
+                for(int i=0;i<InvContainers.Capacity(bag);i++)
+                    if(inv.Get(bag,i)==null)inv.Set(bag,i,new ItemStack{ItemId=5825});
+            return true;
+        });
+    public string CaptureTest(Operation op,int id,bool paid) =>
+        store.Mutate(op,new {kind="inspect",op.CharacterId,id,paid},state=>{
+            var c=Own(state,op);
+            var log=LogOf(c);
+            if(log.Completed.Contains(id)!=paid || c.RewardedQuestIds.Contains(id)!=paid ||
+                log.Active.ContainsKey(id)==paid || (!paid && log.Active[id].Seq!=255))
+                throw new InvalidOperationException("ledger");
+            return System.Text.Json.JsonSerializer.Serialize(new{c.Gil,c.ClientInventory,c.Progress,log.Active,log.Completed,c.RewardedQuestIds});
+        });
+}
