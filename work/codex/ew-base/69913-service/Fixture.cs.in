@@ -1,0 +1,18 @@
+namespace Reimagined.Runs;
+
+// Only copied to the isolated fixture directory. Never part of the patch.
+public sealed partial class RunService
+{
+    public void BeforeTower(Operation op,bool done69903,bool done69912,int level)=>
+        store.Mutate(op,new {kind="test-before-tower",op.CharacterId,done69903,done69912,level},state=>
+        {
+            var c=Own(state,op);
+            var log=LogOf(c);
+            if(log.Active.Count+log.Completed.Count!=0 || QRules().Catalog.Find(69903)==null ||
+                QRules().Catalog.Find(69912)==null)throw new InvalidOperationException();
+            c.Progress[catalog.ProgressionTrack(c.SelectedJobId)]=new JobProgress{Level=level};
+            if(done69903)log.Completed.Add(69903);
+            if(done69912)log.Completed.Add(69912);
+            return true;
+        });
+}

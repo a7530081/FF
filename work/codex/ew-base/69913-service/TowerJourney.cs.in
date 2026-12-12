@@ -1,0 +1,182 @@
+using S=Reimagined.Runs.StoryDuty;
+using P=Reimagined.Runs.PhysicalDuty;
+using E=Reimagined.Runs.DutyObjective;
+using T=Reimagined.Runs.DutyTurnIn;
+namespace Reimagined.Runs;
+
+public sealed partial class RunService
+{
+    // The host supplies the two independently completed prerequisites and the actual stage-zero decision.
+    // Do not equate SEQ_OFFER with SEQ_0. The latter needs external confirmation for the following offer.
+    public sealed record TowerPermit(RouteKey Key,SceneActor Actor,int Scene,bool? Eligible,bool? Dispatched,
+        bool? Accepted,bool? Done69903,bool? Done69912,int? SeqZero);
+    private Func<RouteKey,TowerPermit?>? towerPermit;
+    public void AttachTowerPermit(Func<RouteKey,TowerPermit?> source)=>
+        towerPermit=source??throw new ArgumentNullException(nameof(source));
+
+    private bool TowerCanTake(Operation op,RouteKey k,WalkOffer? e,bool first)
+    {
+        if(k?.Quest!=(first?69913:69914) || !SameRoute(op,k,0) ||
+           e is not {OfferScene:0,Eligible:true,Offered:true,Accepted:true,
+             Event:{Markers:[],Hidden:[],Action:null,ActionSucceeded:null,Yes:null,Prompt:null}} ||
+           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all",Level:81} q || q.NextSeq(0)!=1)return false;
+        SceneActor issuer=first?new(1040291,8956856,987,null):new(1040252,8932756,957,null);
+        Appearance cast=first?new(1,[],[],[]):new(1,[new(1040253,8932757,957,0)],[],[]);
+        if(!SeenAt(e.Event.Visit,k,issuer,cast) || q.IssuerNpc!=issuer.Npc || q.IssuerTerritory!=issuer.Area)
+            return false;
+        var gate=towerPermit?.Invoke(k);
+        return first
+            ? q.Previous.SequenceEqual([69903,69912]) && e.Event is {Visit.SeqZero:null,AL:null,Flag:null} &&
+              gate==new TowerPermit(k,issuer,1,true,true,true,true,true,null)
+            : q.Previous.SequenceEqual([69913]) && e.Event is {Visit.SeqZero:0,AL:0,Flag:false} &&
+              gate==new TowerPermit(k,issuer,1,true,true,true,null,null,0);
+    }
+
+    public QuestOutcome TakeTower(Operation op,RouteKey k,WalkOffer? e,bool enabled=false)=>
+        enabled && TowerCanTake(op,k,e,true)?QuestAccept(op,69913,1040291):Refuse("accept",69913,"unconfirmed-offer");
+
+    // Only a host-observed path through scene 2 and the three explicit menu options is considered.
+    public sealed record TowerIntro(int Scene,int Movie,bool? Dispatched,bool? Ended);
+    public sealed record TowerWait(string TalkId,WalkVisit Event,int? Answer,int? Reply,bool? Interacted,
+        bool? ActorHidden,bool? ControlRestored,bool? EntranceAvailable);
+
+    public QuestOutcome TowerTalk(Operation op,RouteKey k,TowerIntro? intro,WalkVisit? e,bool enabled=false)
+    {
+        if(!enabled || k?.Quest!=69913 || !SameRoute(op,k,1) || intro!=new TowerIntro(2,2616,true,true) ||
+            e is not {Visit.SeqZero:null,Markers:[],Hidden:[],AL:0,Flag:false,
+                      Action:null,ActionSucceeded:null,Yes:null,Prompt:null} ||
+            !SeenAt(e.Visit,k,new(1037646,8866625,957,0),new(3,[],[],[])))
+            return Refuse("talk",69913,"unconfirmed-conversation");
+        // Each admitted first contact has identical movie and conversation fields.
+        return store.Mutate(op,new {kind="tower-conversation",op.CharacterId,k},
+            state=>TowerAdvance(state,op,1,e.Visit.Target));
+    }
+
+    private static bool TowerOpening(RouteKey k,TowerWait? w)=>
+        w is {Answer:>=1 and <=3,Interacted:true,ActorHidden:true,ControlRestored:true,EntranceAvailable:true,
+              Event:{Visit.SeqZero:null,Markers:[],Hidden:[2011959],AL:0,Flag:false,
+                     Action:12,ActionSucceeded:true,Yes:null}} &&
+        w.Reply==44+w.Answer && !string.IsNullOrWhiteSpace(w.TalkId) &&
+        w.Event.Prompt==new P.Open(6,"LogMessageContentOpen",78,996) &&
+        SeenAt(w.Event.Visit,k,new(2011956,8945937,957,2),
+            new(6,[],[1036118,1036119,1026569,1026570,1026571,1032779,1036120,1016760,1038053],[]));
+
+    public QuestOutcome WaitTower(Operation op,RouteKey k,TowerWait? w,bool enabled=false)
+    {
+        if(!enabled || k?.Quest!=69913 || !SameRoute(op,k,2) || w==null || !TowerOpening(k,w))
+            return Refuse("interact",69913,"unconfirmed-wait");
+        return store.Mutate(op,new {kind="tower-wait",op.CharacterId,k,w},state=>
+        {
+            var row=AfterContactRecord<QuestOutcome>(state,op,w.TalkId,new {kind="tower-conversation",op.CharacterId,k});
+            if(row is not {Accepted:true,Entry:{Quest:69913,Seq:2},Reward:null})
+                return Refuse("interact",69913,"missing-conversation");
+            return TowerAdvance(state,op,2,w.Event.Visit.Target);
+        });
+    }
+
+    private QuestOutcome TowerAdvance(SaveState state,Operation op,int stage,SceneActor target)
+    {
+        var c=Own(state,op);
+        RequireOutsideRunOrField(state,c);
+        var rules=QRules();
+        bool talk=stage==1;
+        string kind=talk?"talk":"interact";
+        if(rules.Catalog.Find(69913) is not { } q || c.ClientQuests is not { } log ||
+           log.Completed.Contains(q.Id) || !log.Active.TryGetValue(q.Id,out var p) ||
+           p.Seq!=stage || p.Counters.Count!=0 || p.Credited!=null ||
+           q.Step(stage) is not {Qty:<=1,Kills.Count:0} st || st.Type!=(talk?"talk":"interact-eobj") ||
+           q.NextSeq(stage)!=stage+1 || q.Step(stage+1) is not {Qty:<=1,Kills.Count:0} next ||
+           next.Type!=(talk?"interact-eobj":"unresolved"))return Refuse(kind,69913,"unexpected-stage");
+        var (ok,why,entry)=talk?rules.Talk(log,q,target.Npc):rules.Interact(log,q,target.Npc,target.Level);
+        return ok?new QuestOutcome(kind,q.Id,true,null,entry,false,false,null,[],entry!.Slot):
+                  Refuse(kind,q.Id,why??"failed");
+    }
+
+    // An actor identity cannot be established from the last objective text. Require both the six
+    // ordered ContentTodo rows and a separately observed, instance-bound director victory.
+    public sealed record TowerEvidence(string WaitId,TowerWait Opening,P.Entry Entry,P.Display Display,
+                                      E.Mark[] Marks,S.Result Verdict);
+    private static bool TowerTrace(RouteKey k,TowerEvidence? proof)
+    {
+        if(proof is not {Entry.Registered:{Session:{Instance:>0},Stage:3,Cfc:783,Content:78,Zone:952} t,
+                         Marks:{Length:6}} || string.IsNullOrWhiteSpace(proof.WaitId) ||
+           !TowerOpening(k,proof.Opening) || !P.SameVictory(t.Session,3,proof.Entry,proof.Verdict,true) ||
+           P.MatchesDisplay(t.Session,3,proof.Display,true) is not true)return false;
+        for(int i=0;i<6;i++)
+            if(proof.Marks[i]!=new E.Mark(t,35,i,27100+i,true))return false;
+        return true;
+    }
+
+    public S.Ack TowerWon(Operation op,RouteKey k,TowerEvidence? evidence,bool enabled=false)
+    {
+        if(!enabled || k?.Quest!=69913 || evidence?.Marks is not {Length:6})
+            return S.Refused("missing-trace");
+        var proof=evidence with {Marks=evidence.Marks.ToArray()};
+        if(!TowerTrace(k,proof) || !SameRoute(op,k,3,proof.Entry.Registered))
+            return S.Refused("unconfirmed-victory");
+        return store.Mutate(op,new {kind="tower-verified",op.CharacterId,k,proof},state=>
+        {
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var w=proof.Opening;
+            var receipt=AfterContactRecord<QuestOutcome>(state,op,proof.WaitId,new {kind="tower-wait",op.CharacterId,k,w});
+            if(receipt is not {Accepted:true,Entry:{Quest:69913,Seq:3},Reward:null} ||
+               QRules().Catalog.Find(k.Quest) is not { } q || c.ClientQuests is not { } log ||
+               log.Completed.Contains(q.Id) || !log.Active.TryGetValue(q.Id,out var p) || p.Seq!=3)
+                return S.Refused("missing-committed-wait");
+            return S.Victory(op,q,p,proof.Entry.Registered.Session,proof.Verdict,true);
+        });
+    }
+
+    private bool TowerHistory(Operation op,RouteKey k,DirectBack? b,TowerEvidence? proof,int stage,string? returned)
+    {
+        if(k?.Quest!=69913 || b is not {Victory:{ArriveAt:4,Evidence.Registered:{Stage:3,Cfc:783} t},
+             Arrival:{Stage:4} a,BeforeScene:19,Movies:[2617,2618],MovieEnded:true} ||
+           !SameRoute(op,k,stage,t,b.Victory,returned) || proof?.Verdict!=b.Victory.Evidence ||
+           !TowerTrace(k,proof) || a!=new S.Arrival(t.Session,4,16,1,5020000,957,1,false,true,null))return false;
+        return store.Read(state=>
+        {
+            var row=AfterContactRecord<S.Ack>(state,op,b.Victory.ReceiptId,
+                new {kind="tower-verified",op.CharacterId,k,proof});
+            return row is {Accepted:true,Entry:{Seq:4,Quest:69913}} && row.Checkpoint==b.Victory;
+        });
+    }
+
+    public S.Ack TowerBack(Operation op,RouteKey k,DirectBack? b,TowerEvidence? proof,bool enabled=false)
+    {
+        if(!enabled || b==null || !TowerHistory(op,k,b,proof,4,null))return S.Refused("unconfirmed-return");
+        return StoryDutyReturned(op,b.Arrival.Session,b.Victory,b.Arrival,true);
+    }
+
+    public sealed record TowerAward(DirectBack Back,string ReturnedId,TowerEvidence Evidence,SceneVisit Visit,T.Proof Proof);
+    public QuestOutcome TowerReport(Operation op,RouteKey k,TowerAward? r,bool enabled=false)
+    {
+        if(!enabled || r is not {Back:not null,Visit.SeqZero:null,Proof:{SeqZero:null,Choice:-1}} ||
+           string.IsNullOrWhiteSpace(r.ReturnedId) || !TowerHistory(op,k,r.Back,r.Evidence,255,r.ReturnedId) ||
+           r.Proof.Last!=r.Back.Victory.Evidence.Registered ||
+           !SeenAt(r.Visit,k,new(1040252,8932756,957,17),new(20,[new(1040253,8932757,957,18)],[],[])) ||
+           !T.Allows(op,r.Back.Arrival.Session,QRules().Catalog.Find(k.Quest)!,r.Proof,true))
+            return Refuse("complete",69913,"unconfirmed-reward");
+        return store.Mutate(op,new {kind="tower-report",op.CharacterId,k,r},state=>
+        {
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            if(!CommittedArrival(state,op,r.Back.Arrival.Session,r.ReturnedId,r.Back.Victory,r.Back.Arrival,255))
+                return Refuse("complete",69913,"unknown-arrival");
+            return PayObservedDuty(c,k.Quest,r.Proof.Npc,r.Proof.Choice);
+        });
+    }
+
+    public QuestOutcome AfterTower(Operation op,RouteKey next,WalkOffer? e,RouteKey k,string payId,TowerAward? r,
+                                   bool enabled=false)
+    {
+        if(!enabled || r==null || !TowerCanTake(op,next,e,false) || k is not {Quest:69913,Attempt:>0} ||
+           k.Owner!=next.Owner || k.Actor!=next.Actor)
+            return Refuse("accept",69914,"unconfirmed-next");
+        var paid=store.Read(state=>AfterContactRecord<QuestOutcome>(state,op,payId,
+            new {kind="tower-report",op.CharacterId,k,r}));
+        if(paid is not {Accepted:true,Cleared:true,QuestId:69913,Reward.Gil:3000})
+            return Refuse("accept",69914,"missing-committed-payment");
+        return QuestAccept(op,69914,1040252);
+    }
+}
