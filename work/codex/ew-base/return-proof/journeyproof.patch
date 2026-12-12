@@ -1,0 +1,89 @@
+diff --git a/src/Reimagined.Runs/EventJourneyProof.cs b/src/Reimagined.Runs/EventJourneyProof.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventJourneyProof.cs
+@@ -0,0 +1,84 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool journeyproofEnabled;
++    public void AttachJourneyProof(bool enabled=false)=>journeyproofEnabled=enabled;
++    private bool JourneyProofManaged(int id)=>journeyproofEnabled && id is 69954 or 69956 or 69957;
++    public sealed record JourneyProofRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
++    private static readonly JourneyProofRow[] JourneyProofRows=[
++        new(69954,1,6,1,1040373,8953470,8953470,0,0,963),
++        new(69954,2,7,1,1040374,8953472,8953472,0,0,963),
++        new(69954,3,8,1,1040375,8953473,8953473,0,0,963),
++        new(69954,4,16,1,1040375,8953473,8953473,0,0,963),
++        new(69954,5,18,1,1037318,8861124,8861124,0,0,963),
++        new(69954,6,28,1,1040379,8953477,8953477,0,0,963),
++        new(69954,255,37,1,1040382,8953488,8953488,0,40,963),
++        new(69956,1,0,1,1030533,8049587,8049587,0,0,819),
++        new(69956,2,2,15,5020000,8981100,8981100,0,0,1031),
++        new(69956,3,4,1,1039993,8981092,8981100,0,0,1031),
++        new(69956,3,5,1,1039994,8981093,8981100,0,0,1031),
++        new(69956,3,6,1,1039995,8981094,8981100,0,0,1031),
++        new(69956,3,7,1,2012128,8981095,8981100,0,0,1031),
++        new(69956,4,13,1,2012129,8981096,8981096,0,0,1031),
++        new(69956,5,22,15,5020000,9976067,9976067,0,0,961),
++        new(69956,255,32,1,1039996,8960216,8960216,0,40,961),
++        new(69957,1,1,1,1039998,8960221,8960221,0,0,961),
++        new(69957,2,3,8,13448,0,8960233,1,0,961),
++        new(69957,2,4,8,13447,0,8960233,2,0,961),
++        new(69957,2,5,8,13449,0,8960233,3,0,961),
++        new(69957,255,8,1,1039998,8960221,8960221,0,15,961),
++    ];
++    public sealed record JourneyProofReceipt(RouteKey Key,string Event,JourneyProofRow Row,int Area,int Count,bool? Prior,
++        bool? Confirmed,bool? Cancelled,bool? StageComplete=null,int? Item=null,int? Qty=null,bool? Arrived=null,int? Source=null,bool? Captured=null,int? Condition=null,int? A=null,int? B=null,int? C=null,string? Films=null,int? Choice=null);
++    public QuestOutcome VisitJourneyProof(Operation op,JourneyProofReceipt e,Func<RouteKey,JourneyProofReceipt?>? current,bool enabled=false)
++    {
++        var k=e.Key;var x=e.Row;
++        QuestOutcome No()=>Refuse("journeyproof",k.Quest,"missing-proof");
++        bool claim=x.Stage==255;
++        bool capture=x.Kind==8,trade=x.Id==69957 && claim;
++        int? item=capture?2003232:trade?2003233:null;
++        string? films=claim?x.Id switch {69954=>"2664",69956=>"2665,2666,2667,2668",_=>null}:null;
++        if((x.Kind==15?e.Arrived!=true || e.Source!=(x.Stage==2?819:1031):e.Arrived!=null || e.Source!=null) ||
++           (capture?e.Captured!=true || e.Condition!=(x.Slot switch {3=>10613,4=>10612,_=>10614}):e.Captured!=null || e.Condition!=null) ||
++           (claim && x.Id==69954?e.A is not (1 or 2 or 3) || e.B is not (1 or 2) || e.C is not (1 or 2 or 3):
++           e.B!=null || e.C!=null || (trade?e.A is not (1 or 2):e.A!=null)))return No();
++        if(!enabled || !JourneyProofManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
++           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
++           e.Area!=x.Territory || x.Id!=k.Quest || !JourneyProofRows.Contains(x) ||
++           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
++           e.Item!=item || (item.HasValue?e.Qty!=(trade?2:1):e.Qty!=null) ||
++           e.Films!=films || e.StageComplete==null)return No();
++        return store.Mutate(op,new{kind="journeyproof",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
++            if(claim){
++                if((trade && p.Counters.GetValueOrDefault("UI8BH")!=2) || e.StageComplete!=true || e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
++                return PayJourneyProof(c,k.Quest,x.Actor,e.Choice!.Value,true);
++            }
++            var group=JourneyProofRows.Where(v=>v.Id==x.Id && v.Stage==x.Stage).ToArray();
++            if(e.Count!=seen.Count(i=>i>0) || seen.Contains(x.Slot+1))return No();
++            bool done=e.Count+1==(capture?2:group.Length);
++            if(done!=e.StageComplete)return No();
++            if(!done){
++                seen.Add(-k.Attempt);seen.Add(x.Slot+1);p.Credited=seen;
++                if(capture){
++                    p.Counters[x.Slot switch {3=>"UI8BL",4=>"UI8AL",_=>"UI8BH"}]=1;
++                    p.Counters["UI8CL"]=1;
++                }else p.Counters["UI8AH"]=e.Count+1;
++                return new QuestOutcome("journeyproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++            }
++            QuestRules.Advance(q,p);
++            if(capture)p.Counters["UI8BH"]=2;
++            p.Credited=[-k.Attempt];
++
++            return new QuestOutcome("journeyproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}
