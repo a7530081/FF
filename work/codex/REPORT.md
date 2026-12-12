@@ -1595,3 +1595,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [範圍與物件雙重核對](expansion-handoff/job-range-objects/STATUS.md)　12 路 348 項檢查，餘 2 段。事件派發順序及背包 OPEN。
 
 [70387 三處搜尋](expansion-handoff/job-herb-search/STATUS.md)　六種次序 378 項檢查，餘 1 段。第三物件與遭遇關係 OPEN。
+
+[70393 比試與商人回報](expansion-handoff/job-contest-report/STATUS.md)　五組數量 175 項檢查，原 240 段均有條件提案。全鏈及實機 OPEN。
