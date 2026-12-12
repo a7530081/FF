@@ -1,0 +1,26 @@
+diff --git a/collection.py b/collection.py
+new file mode 100644
+--- /dev/null
++++ b/collection.py
+@@ -0,0 +1,21 @@
++class Collection:
++    def __init__(self,enabled=False):
++        self.enabled=enabled;self.music=set();self.sights=set()
++    def use_roll(self,item,rolls,songs,bag):
++        if not self.enabled:raise PermissionError("disabled")
++        if item not in rolls or item not in bag or bag[item]<1:raise ValueError("no usable roll")
++        row=rolls[item]
++        song=row["AdditionalData"]
++        if row["ItemAction"]!=2235 or song not in songs or row["Name"]!="管弦樂琴樂譜："+songs[song]["Name"]:raise ValueError("unverified link")
++        if song in self.music:return False
++        self.music.add(song);bag[item]-=1
++        return True
++    def sight(self,key,entry,level_row,emote,hhmm,other_conditions_met):
++        if not self.enabled:raise PermissionError("disabled")
++        if hhmm not in range(2400) or hhmm%100>=60:raise ValueError("ET clock")
++        start,end=entry["MinTime"],entry["MaxTime"]
++        within=start<=hhmm<=end if start<=end else hhmm>=start or hhmm<=end
++        if not within or not other_conditions_met or level_row!=entry["Level"] or emote!=entry["Emote"]:
++            return False
++        if key in self.sights:return False
++        self.sights.add(key);return True
