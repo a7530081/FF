@@ -374,3 +374,4 @@
 |26 第二波 sys-teleport|靜態核對，實機 OPEN|[sys-teleport](takeover2/sys-teleport/STATUS.md)|
 |26 第二波 sys-shops|HOLD，待 runner 定稿|[sys-shops](takeover2/sys-shops/STATUS.md)|
 |26 第二波 open-hunting-log|靜態通過，實機 OPEN|[open-hunting-log](takeover2/open-hunting-log/STATUS.md)|
+|26 第二波 doh-WVR|靜態通過，實機 OPEN|[doh-WVR](takeover2/doh-WVR/STATUS.md)|

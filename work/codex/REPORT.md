@@ -1119,3 +1119,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [sys-shops](takeover2/sys-shops/STATUS.md)　僅交雙路徑測試入口，依未提交 runner，比對兩份雜湊。排除 QuestHost 鉤子。
 
 [open-hunting-log](takeover2/open-hunting-log/STATUS.md)　過濾 208 空名，666 次引用無斷鏈，六個負例通過。
+
+[doh-WVR](takeover2/doh-WVR/STATUS.md)　13 件資料與登記不變，移除固定來源路徑。
