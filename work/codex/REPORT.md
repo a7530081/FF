@@ -1121,3 +1121,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [open-hunting-log](takeover2/open-hunting-log/STATUS.md)　過濾 208 空名，666 次引用無斷鏈，六個負例通過。
 
 [doh-WVR](takeover2/doh-WVR/STATUS.md)　13 件資料與登記不變，移除固定來源路徑。
+
+[doh-ALC](takeover2/doh-ALC/STATUS.md)　13 件資料靜態核對，原檢查器待整合。
