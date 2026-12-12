@@ -1,0 +1,17 @@
+diff --git a/src/Reimagined.Runs/JobInterview.cs b/src/Reimagined.Runs/JobInterview.cs
+--- a/src/Reimagined.Runs/JobInterview.cs
++++ b/src/Reimagined.Runs/JobInterview.cs
+@@ -7,2 +7,5 @@
+     private static readonly (int Quest,int Stage,int Slot,int Npc,int Zone,int Placement,int Bit,string Field,int Limit)[] Contacts=[
++        (68099,1,0,1000146,132,1141124,1,"UI8BL",1),
++        (68099,1,1,1000184,132,1141175,2,"UI8AL",1),
++        (68099,1,2,1001276,132,2257767,3,"UI8BH",1),
+         (67232,3,5,1014733,180,5919694,1,"UI8AL",3),
+@@ -77,2 +80,3 @@
+             var seen=p.Credited ?? new SortedSet<long>();
++            if(e.Quest==68099 && e.Stage==1 && p.Counters.GetValueOrDefault("UI8AH")!=seen.Count)return -1;
+             long Receipt(int npc)=>((long)e.Attempt<<32) | (uint)npc;
+@@ -87,2 +91,3 @@
+                 p.Credited=seen;
++                if(e.Quest==68099 && e.Stage==1)p.Counters["UI8AH"]=seen.Count;
+                 var target=targets.Single(x=>x.Npc==e.Npc);
