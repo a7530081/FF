@@ -895,3 +895,5 @@ CFC 656、676 依本機文字定位候選。47 場缺唯一對應，實機勝利
 [紅蓮十四件交談](sb-base/fourteen-talks/STATUS.md)　9,687 項檢查、7,659 次拒絕，79 條合成路線，含 72 次部分進度重開。
 
 [三版十五件交談](expansion-handoff/fifteen-talks/STATUS.md)　3,465 項檢查、2,682 次拒絕。37 條合成路線，69174 的兩次 QB192 結果另列待補證。
+
+[三段與多段交談索引](expansion-handoff/talk-coverage/STATUS.md)　40 件三段主線 39 件核至條件式領獎，1 件缺戰鬥實證。另列 85 件的任務戰鬥、交易與物件。
