@@ -1,0 +1,130 @@
+diff --git a/src/Reimagined.Runs/Fang69308RouteJourney.cs b/src/Reimagined.Runs/Fang69308RouteJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/Fang69308RouteJourney.cs
+@@ -0,0 +1,125 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record Fang69308Enemy(int Level,int Base,int Slot);
++    public sealed record Fang69308Group(int Bit,string Field,int Limit,Fang69308Enemy[] Enemies);
++    public sealed record Fang69308RouteStep(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
++        int[] Made,int[] Movies,bool Has,int Menu,bool Gate,Fang69308Group? Group);
++    public sealed record Fang69308RouteOption(int Id,int Count,bool Hq);
++    public sealed record Fang69308RoutePath(int Id,int Level,int Factor,int[] Fixed,int[] Prior,int Gil,Fang69308RouteOption[] Options,Fang69308RouteStep[] Steps);
++    private static Fang69308RoutePath? Fang69308Route(int n)=>n switch {
++        69308=>new(69308,80,20,[],[69307],0,[new(29503,2,false),new(29498,2,false),new(29500,2,false),new(27994,2,false)],[new(0,"accept",new(1033800,8370606,819,null),[0,1],[new(1033802,8370608,819,2),new(1033803,8370609,819,3),new(1033804,8370610,819,4),new(1033799,8370605,819,0)],[],[],true,0,false,null),new(1,"talk",new(1033807,8370842,813,5),[7],[new(1033809,8370844,813,7),new(1033810,8370845,813,8),new(1033808,8370843,813,6)],[],[],true,0,false,null),new(2,"unresolved",new(2011074,8370846,813,12),[],[],[],[],true,0,false,new(1,"CL",3,[new(8370861,12162,14),new(8370862,12162,15),new(8370863,12163,16)])),new(2,"unresolved",new(2011075,8370847,813,17),[],[],[],[],true,0,false,new(2,"DH",3,[new(8370864,12164,19),new(8370865,12164,20),new(8370866,12164,21)])),new(2,"unresolved",new(2011076,8370848,813,22),[],[],[],[],true,0,false,new(3,"AL",2,[new(8370869,12166,24),new(8370871,12166,25)])),new(2,"unresolved",new(2011077,8370849,813,26),[],[],[],[],true,0,false,new(4,"BH",3,[new(8370879,12167,28),new(8370880,12167,29),new(8372071,12167,30)])),new(2,"unresolved",new(2011078,8370850,813,31),[],[],[],[],true,0,false,new(5,"BL",1,[new(8370881,12168,33)])),new(2,"unresolved",new(2011079,8370851,813,34),[],[],[],[],true,0,false,new(6,"CH",1,[new(8370882,12168,36)])),new(3,"unresolved",new(1033808,8370843,813,43),[58,59],[new(1033809,8370844,813,44),new(1033810,8370845,813,45)],[1026567,1026567],[],true,0,false,null),new(4,"interact-eobj",new(2011107,8371515,819,49),[66],[],[],[2317],false,0,false,null),new(255,"report",new(1033811,8370749,819,50),[67],[],[],[],true,0,false,null)]),
++        _=>null
++    };
++    public sealed record Fang69308RouteObservation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
++        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? Counter,bool? Confirmed,bool? Flag,int? Answer,int? Choice,
++        bool? Completed,bool? Reward,bool? Used,int? Instance,bool? Active,bool? ConfirmedGroup,int? Bit,string? Field,int? FinalCount,Fang69308Enemy[]? Defeated,bool? AllDead,bool? ActiveNpc,int? AppliedSlot,int? Item,int? Loot,string? ItemCounter,bool? Traded,bool? ItemReceived,bool? Attributed,int? AfterAH,bool? Waited);
++    private Func<RouteKey,int,Fang69308RouteObservation?>? fang69308routeHost;
++    public void AttachFang69308Route(Func<RouteKey,int,Fang69308RouteObservation?> source)=>fang69308routeHost=source;
++    private static bool Fang69308GroupMatches(Fang69308Group? g,Fang69308RouteObservation r)
++    {
++        if(g==null)return r is {ConfirmedGroup:null,Bit:null,Field:null,FinalCount:null,Defeated:null,AllDead:null};
++        return r.ConfirmedGroup==true && r.Bit==g.Bit && r.Field==g.Field && r.FinalCount==g.Limit &&
++            r.AllDead==(g.Enemies.Length>0?true:(bool?)null) && r.Defeated is {} a && a.All(x=>x!=null) &&
++            a.OrderBy(x=>x.Level).SequenceEqual(g.Enemies.OrderBy(x=>x.Level));
++    }
++    public QuestOutcome Fang69308RouteVisit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)
++    {
++        if(!enabled || k==null || Fang69308Route(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
++           v==null || path.Steps.SingleOrDefault(s=>s.Stage==stage && s.Actor==v.Target) is not { } s || v.SeqZero!=(path.Steps[0].Has?0:(int?)null) ||
++           !SeenAt(v,k,v.Target,new(s.Scenes.LastOrDefault(-1),s.Bound,s.Made,s.Movies)) ||
++           fang69308routeHost?.Invoke(k,stage) is not {Eligible:true,Success:true,Cancelled:false,Arrived:true,
++             Scenes:not null,Films:not null} r ||
++           r.Key!=k || r.Stage!=stage || r.Actor!=v.Target || !r.Scenes.SequenceEqual(s.Scenes) ||
++           !r.Films.SequenceEqual(s.Movies) ||
++           (stage!=255 && (s.Has || s.Group!=null) ? r.Flag!=false || (s.Group!=null?r.Counter is null or <0 or >2:r.Counter!=0) : r is not {Counter:null,Flag:null}) ||
++           r.Confirmed!=(s.Gate?true:(bool?)null) ||
++           !Fang69308GroupMatches(s.Group,r) || r.ActiveNpc!=(s.Group==null?true:(bool?)null) ||
++           (stage switch {
++               2=>r is not {Item:2003001,Loot:2003002,ItemCounter:"DL/EH",Traded:null,ItemReceived:true,Attributed:true,Waited:null} ||
++                    r.AfterAH!=r.Counter+1 || r.AppliedSlot==null ||
++                    (r.AppliedSlot!=s.Actor.Slot && r.AppliedSlot!=s.Actor.Slot+1),
++               3=>r is not {Item:2003002,Loot:null,ItemCounter:"BH",Traded:true,ItemReceived:null,AppliedSlot:null,Attributed:null,AfterAH:null,Waited:null},
++               _=>r is not {Item:null,Loot:null,ItemCounter:null,Traded:null,ItemReceived:null,AppliedSlot:null,Attributed:null,AfterAH:null} ||
++                   r.Waited!=(stage==4?true:(bool?)null)}) ||
++           r.Answer!=answer || (s.Menu==0?answer!=null:answer==null || answer<1 || answer>s.Menu) ||
++           (stage is 2 or 4 ? r.Used!=true || r.Instance!=s.Actor.Level || r.Active!=true : r is not {Used:null,Instance:null,Active:null}) ||
++           r.Choice!=choice || (stage==255 ? r is not {Reward:true,Completed:true} || choice==null ||
++              (path.Options.Length==0?choice!=-1:choice<0 || choice>=path.Options.Length)
++             : r is not {Reward:null,Completed:null,Choice:null}) ||
++           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all"} q ||
++           q.Rewards.ExpFactor!=path.Factor || !q.Rewards.Items.SequenceEqual(path.Fixed.Select(x=>new QuestRewardItemDef(x,1))) ||
++           path.Fixed.Any(x=>ItemRules().Items.Find(x)==null) || q.Level!=path.Level || !q.Previous.SequenceEqual(path.Prior) || q.Rewards.Gil!=path.Gil ||
++           !q.Rewards.OptionalItems.SequenceEqual(path.Options.Select(x=>new QuestRewardItemDef(x.Id,x.Count))) ||
++           path.Options.Any(x=>ItemRules().Items.Find(x.Id)==null))
++            return Refuse("talk",k?.Quest??0,"unconfirmed-fang69308route");
++        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
++        if(stage==255)return Fang69308RoutePay(op,k,v,path,s.Actor,choice!.Value);
++        return store.Mutate(op,new {kind="fang69308route-talk",op.CharacterId,k,stage,v,r.Counter,answer,r.Bit,r.FinalCount,r.AppliedSlot,r.AfterAH,r.Traded,r.Waited},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
++               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
++               q.Step(stage) is not { } st || st.Type!=s.Kind || q.NextSeq(stage)!=path.Steps.First(x=>x.Stage>stage).Stage)
++                return Refuse("talk",k.Quest,"wrong-sequence");
++            var targets=path.Steps.Where(x=>x.Stage==stage).Select(x=>x.Actor.Npc).Order().ToArray();
++            if(stage is 2 or 4){
++                int need=stage==2?3:1;
++                if(!st.TargetEobjs.Order().SequenceEqual(targets) || (st.Qty!=0 && st.Qty!=need) ||
++                    stage==2 && (st.Type!="unresolved" || targets.Length!=6 || p.Credited?.Any(id=>!targets.Any(t=>t==id))==true ||
++                    r.Counter!=(p.Credited?.Count??0) || p.Counters.GetValueOrDefault("UI8AH")!=r.Counter ||
++                    st.TodoCounter!=null && st.TodoCounter!="UI8AH"))
++                    return Refuse("interact",k.Quest,"wrong-object-count");
++                var projected=q with {Steps=q.Steps.Select(x=>x.Seq==stage
++                    ? x with {Type="interact-eobj",Qty=need,TodoCounter=stage==2?"UI8AH":"UI8AL"} : x).ToArray()};
++                var response=QRules().Interact(log,projected,s.Actor.Npc,s.Actor.Level);
++                return response.Ok?new QuestOutcome("interact",k.Quest,true,null,response.Entry,false,false,null,[],response.Entry!.Slot)
++                     :Refuse("interact",k.Quest,response.Reason??"rejected");
++            }
++            if(st.Type!=(stage==1?"talk":"unresolved") || targets.Length!=1 || st.TargetEobjs.Count!=0 || !st.TargetNpcs.Order().SequenceEqual(targets))
++                return Refuse("talk",k.Quest,"wrong-person");
++            var local=q with {Steps=q.Steps.Select(x=>x.Seq==stage?x with {Type="talk",Qty=1,TodoCounter="UI8AL"}:x).ToArray()};
++            var (ok,reason,entry)=QRules().Talk(log,local,s.Actor.Npc);
++            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
++                :Refuse("talk",k.Quest,reason??"refused");
++        });
++    }
++    private QuestOutcome Fang69308RoutePay(Operation op,RouteKey k,SceneVisit v,Fang69308RoutePath p,SceneActor receiver,int choice)
++    {
++        if(p.Options.Length==0)return QuestComplete(op,p.Id,receiver.Npc,-1);
++        return store.Mutate(op,new {kind="fang69308route-payment",op.CharacterId,k,v,choice},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var rules=QRules();
++            if(rules.Catalog.Find(p.Id) is not { } q || c.ClientQuests is not { } log ||
++               log.Completed.Contains(p.Id) || c.RewardedQuestIds.Contains(p.Id) ||
++               !log.Active.TryGetValue(p.Id,out var progress) || progress.Seq!=255 ||
++               rules.CompleteBlock(log,q,receiver.Npc)!=null)
++                return Refuse("complete",p.Id,"no-pending-report");
++            var pick=p.Options[choice];
++            var items=ItemRules();
++            if(items.Items.Find(pick.Id) is not { } item || pick.Hq && !item.CanHq)
++                return Refuse("complete",p.Id,"quality-unknown");
++            var notes=new List<string>();
++            var inv=InventoryOf(c,items,notes).Clone();
++            var credit=items.ChangeGil(inv,p.Gil);
++            if(!credit.Accepted)return Refuse("complete",p.Id,"gil-limit");
++            var add=items.Add(inv,pick.Id,pick.Count,pick.Hq);
++            if(!add.Accepted || !add.Changed.Any(s=>s.ItemId==pick.Id && s.Hq==pick.Hq) ||
++               add.Changed.Any(s=>s.ItemId==pick.Id && s.Hq!=pick.Hq))
++                return Refuse("complete",p.Id,"reward-failed");
++            var lvl=Level(c,c.SelectedJobId);
++            var needed=CareerExperienceToNext(lvl);
++            long exp=rules.Catalog.QuestExp is { } table && Environment.GetEnvironmentVariable("OF_QUEST_EXP_V0")!="1"
++                ?table.Career(q.Rewards.ExpFactor,q.Level,lvl,needed):needed*q.Rewards.ExpFactor/1000;
++            if(exp>0)AddExperienceToTrack(c,catalog.ProgressionTrack(c.SelectedJobId),exp);
++            c.ClientInventory=inv;c.Gil=inv.Gil;
++            c.RewardedQuestIds.Add(p.Id);
++            log.Active.Remove(p.Id);log.Completed.Add(p.Id);
++            var changed=credit.Changed.Concat(add.Changed).GroupBy(s=>(s.Container,s.Slot)).Select(g=>g.Last()).ToList();
++            var reward=new QuestRewardOutcome(exp,p.Gil,[new QuestRewardItemDef(pick.Id,pick.Count)],changed,c.Gil,notes);
++            return new QuestOutcome("complete",p.Id,true,null,null,true,true,reward,[],progress.Slot);
++        });
++    }
++}
