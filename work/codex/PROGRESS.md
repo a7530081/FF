@@ -2,7 +2,7 @@
 
 依據 handbook 5ddf4a1。[本輪 R10 來源、14 份修補的重播與實機優先順序](reference/r10-task25-replay/STATUS.md)・[5,239 筆相容重播](expansion-handoff/stable-books/STATUS.md)・[前次 R10 索引](reference/task25.md)。
 
-**下一項**　先核對 74 份副本資料的攜帶版，再由 67124、67131、67137 核對戰前與返程。五版副本主線維持 46 件條件式整段、5 件末段、11 件缺證。其餘 675 站有 319 件核到條件式領獎、17 件待補證、339 件已分類待重播。所有提案預設關閉，原版實機另驗。
+**下一項**　由 67124、67131、67137 核對戰前與返程。五版副本主線維持 46 件條件式整段、5 件末段、11 件缺證。其餘 675 站有 319 件核到條件式領獎、17 件待補證、339 件已分類待重播。所有提案預設關閉，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
@@ -369,3 +369,4 @@
 |曉月兩組物件與黃金共存|離線通過，實機 OPEN|[曉月物件相容](ew-base/lunar-compat/STATUS.md)|
 |67185 與 69945 共存|離線通過，實機 OPEN|[天空路線相容](ew-base/sky-compat/STATUS.md)|
 |E27 五版 172 份修補合編|合編通過，實機 OPEN|[五版服務合驗](expansion-handoff/e27-service-order/STATUS.md)|
+|五版 74 份副本修補|隔離試套通過，實機 OPEN|[副本攜帶版](expansion-handoff/portable-duties/STATUS.md)|

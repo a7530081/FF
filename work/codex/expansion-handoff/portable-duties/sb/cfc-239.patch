@@ -1,0 +1,1319 @@
+diff --git a/data/original-client/proposals/sb-duties/duties/cfc-239.json b/data/original-client/proposals/sb-duties/duties/cfc-239.json
+new file mode 100644
+--- /dev/null
++++ b/data/original-client/proposals/sb-duties/duties/cfc-239.json
+@@ -0,0 +1,1264 @@
++{
++ "schemaVersion": 1,
++ "tool": "lane-duty/2026-12-07.1",
++ "status": "candidate-data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
++ "duty": {
++  "cfc": 239,
++  "tcName": "神龍殲滅戰",
++  "nameSource": "client_sheet",
++  "dutyClass": "trial",
++  "territoryType": 679,
++  "territoryName": "g3fb",
++  "bg": "g3fb",
++  "placeName": "阿拉米格王立飛空艇著陸場",
++  "instanceContentRow": 20045,
++  "contentMemberTypeId": 3,
++  "totalPlayers": 8,
++  "parties": 1,
++  "rolesPerPartySheet": {
++   "tank": 2,
++   "healer": 2,
++   "melee": 2,
++   "ranged": 2
++  },
++  "rolesNote": "sheet value; order tank/healer/melee/ranged INFERRED",
++  "levelRequired": 70,
++  "levelSync": 70,
++  "timeLimitMin": 60,
++  "allowUndersized": true,
++  "unlock": {
++   "msqQuest": {
++    "id": 68089,
++    "tcName": "紅蓮解放者",
++    "param": "INSTANCEDUNGEON2",
++    "order": 558
++   },
++   "cfcUnlockQuest": null,
++   "note": "the MSQ quest has an INSTANCEDUNGEON# parameter naming this duty (parameter meaning INFERRED); CFC.UnlockQuest is empty for this row"
++  },
++  "dawnContentRow": null,
++  "dawnNote": "NO DawnContent row: the client Duty Support window cannot list this duty; entry path must be the Duty Finder (or an NPC event) with server-side recruited members"
++ },
++ "instanceContent": {
++  "readAndCrossChecked": {
++   "TimeLimitmin": 60,
++   "WinBGM": 18,
++   "BGM": 468,
++   "ContentFinderCondition": 239,
++   "InstanceContentType": 4
++  },
++  "inferredColumns": {
++   "FinalBossExp": 5400,
++   "InstanceContentRewardItem": 115,
++   "Cutscene": 1605,
++   "FinalBossCurrencyA": 12,
++   "NewPlayerBonusA": 75
++  },
++  "inferenceNote": "pinned schema state/test-work/story-schemas/InstanceContent.yml; docs/dungeon-audio.md warns that equal column counts do not prove alignment. Only TimeLimit/WinBGM/BGM/CFC/type were cross-checked (catalogue and audio docs). 'BNpcBaseBoss' holds a BNpcName id (it equals the encounter key of the final boss: INFERRED); BossExp/Cutscene/LGBEventRange/Unknown6 are INFERRED labels.",
++  "bossNameLink": {
++   "bnpcNameId": null,
++   "tcName": null,
++   "tier": "INFERRED"
++  },
++  "lgbEventRangeMatch": []
++ },
++ "text": {
++  "instanceContentTextData": [
++   {
++    "id": 16900,
++    "text": "乙太累積量",
++    "linkedAs": [
++     "ObjectiveStart"
++    ]
++   },
++   {
++    "id": 16901,
++    "text": "領略駕馭眾神的力量吧！",
++    "linkedAs": []
++   },
++   {
++    "id": 16902,
++    "text": "這片天空對神龍來說太狹窄了……\n讓我們去更高的地方一決死戰！",
++    "linkedAs": []
++   },
++   {
++    "id": 16903,
++    "text": "很好、很好……這才是我追求的戰鬥！\n就讓這場戰鬥成為新的神話吧！",
++    "linkedAs": [
++     "ObjectiveEnd"
++    ]
++   }
++  ],
++  "ranges": "full id range from the lowest to the highest of the four linked ids, non-empty rows only; for trials the linked 'objective' ids are boss speech lines, not objectives",
++  "leavePromptRows": [
++   {
++    "id": 1,
++    "text": "要離開〔…〕嗎？"
++   },
++   {
++    "id": 2,
++    "text": "單獨離開"
++   },
++   {
++    "id": 3,
++    "text": "全體離開"
++   },
++   {
++    "id": 4,
++    "text": "取消"
++   },
++   {
++    "id": 5,
++    "text": "打倒〔…〕"
++   }
++  ],
++  "tier": "client_sheet"
++ },
++ "rewards": {
++  "instanceContentRewardItemRow": {
++   "Column0": -1,
++   "Column1": -1
++  },
++  "columns": "raw (item ids / counts not decoded: meaning unknown-to-measure)",
++  "exp_gil": {
++   "FinalBossExp": 5400
++  },
++  "tier": "client_sheet values, INFERRED column meaning"
++ },
++ "audio": {
++  "bgmOverride": 468,
++  "winBgm": 18,
++  "territoryBgm": "see docs/dungeon-audio.md (TerritoryType BGM -> BGMSituation); not re-read here",
++  "tier": "client_sheet"
++ },
++ "cutscene": {
++  "cutsceneRow": 1605,
++  "tier": "INFERRED",
++  "note": "InstanceContent column labelled Cutscene by the pinned schema; whether it is the entry or the clear cutscene is unknown-to-measure"
++ },
++ "directorSheets": {
++  "ContentTodo": null,
++  "ContentDirectorBattleTalk": null,
++  "ContentDirectorManagedSG": null,
++  "note": "read with a local subrow reader (work/lane-duty/tools/build_duties.py read_sub); raw values",
++  "tier": "client_sheet"
++ },
++ "layout": {
++  "source": "scenes/lgb/ex2/020201/d380c6bb_0_000054f64c00.json",
++  "tier": "client_layout",
++  "gap": null,
++  "popRanges": [],
++  "popRangeNote": "which PopRange is the arrival point is unknown-to-measure (InitZone PopRange field @0xc); candidates only",
++  "eventRanges": [],
++  "mapRangeCount": 12
++ },
++ "eventObjects": [
++  {
++   "instanceId": 6842661,
++   "eobjBase": 2000182,
++   "tcName": null,
++   "layer": "LVD_Gimmick_00",
++   "position": [
++    -12.6524,
++    -380.0,
++    1.4174
++   ],
++   "layerSets": null,
++   "boundInstanceId": null,
++   "tier": "client_layout"
++  },
++  {
++   "instanceId": 6842929,
++   "eobjBase": 2000139,
++   "tcName": "退出點",
++   "layer": "LVD_Gimmick_00",
++   "position": [
++    -0.0153,
++    620.0,
++    -6.6988
++   ],
++   "layerSets": null,
++   "boundInstanceId": null,
++   "tier": "client_layout"
++  },
++  {
++   "instanceId": 6842733,
++   "eobjBase": 2003127,
++   "tcName": "沉重的火藥桶",
++   "layer": "LVD_Gimmick_01",
++   "position": [
++    -0.1082,
++    -380.0,
++    0.8901
++   ],
++   "layerSets": null,
++   "boundInstanceId": null,
++   "tier": "client_layout"
++  },
++  {
++   "instanceId": 6918471,
++   "eobjBase": 2007457,
++   "tcName": null,
++   "layer": "LVD_Gimmick_01",
++   "position": [
++    -0.8195,
++    -380.0,
++    1.686
++   ],
++   "layerSets": null,
++   "boundInstanceId": null,
++   "tier": "client_layout"
++  },
++  {
++   "instanceId": 6956583,
++   "eobjBase": 2007457,
++   "tcName": null,
++   "layer": "LVD_Gimmick_01",
++   "position": [
++    -1.1119,
++    -380.0,
++    11.8577
++   ],
++   "layerSets": null,
++   "boundInstanceId": null,
++   "tier": "client_layout"
++  },
++  {
++   "instanceId": 6904191,
++   "eobjBase": 2007457,
++   "tcName": null,
++   "layer": "LVD_Gimmick_02",
++   "position": [
++    -13.5502,
++    620.0,
++    -23.3677
++   ],
++   "layerSets": null,
++   "boundInstanceId": null,
++   "tier": "client_layout"
++  },
++  {
++   "instanceId": 6904194,
++   "eobjBase": 2007457,
++   "tcName": null,
++   "layer": "LVD_Gimmick_02",
++   "position": [
++    -6.1562,
++    620.0,
++    -24.6385
++   ],
++   "layerSets": null,
++   "boundInstanceId": null,
++   "tier": "client_layout"
++  },
++  {
++   "instanceId": 6904195,
++   "eobjBase": 2007457,
++   "tcName": null,
++   "layer": "LVD_Gimmick_02",
++   "position": [
++    14.4685,
++    620.0,
++    -17.9255
++   ],
++   "layerSets": null,
++   "boundInstanceId": null,
++   "tier": "client_layout"
++  },
++  {
++   "instanceId": 6904196,
++   "eobjBase": 2007457,
++   "tcName": null,
++   "layer": "LVD_Gimmick_02",
++   "position": [
++    -13.1092,
++    620.0,
++    -3.2351
++   ],
++   "layerSets": null,
++   "boundInstanceId": null,
++   "tier": "client_layout"
++  },
++  {
++   "instanceId": 6904197,
++   "eobjBase": 2007457,
++   "tcName": null,
++   "layer": "LVD_Gimmick_02",
++   "position": [
++    14.608,
++    620.0,
++    0.8763
++   ],
++   "layerSets": null,
++   "boundInstanceId": null,
++   "tier": "client_layout"
++  },
++  {
++   "instanceId": 6904198,
++   "eobjBase": 2007457,
++   "tcName": null,
++   "layer": "LVD_Gimmick_02",
++   "position": [
++    -13.8496,
++    620.0,
++    15.1005
++   ],
++   "layerSets": null,
++   "boundInstanceId": null,
++   "tier": "client_layout"
++  },
++  {
++   "instanceId": 6904199,
++   "eobjBase": 2007457,
++   "tcName": null,
++   "layer": "LVD_Gimmick_02",
++   "position": [
++    7.5971,
++    620.0,
++    16.2912
++   ],
++   "layerSets": null,
++   "boundInstanceId": null,
++   "tier": "client_layout"
++  },
++  {
++   "instanceId": 6904200,
++   "eobjBase": 2007457,
++   "tcName": null,
++   "layer": "LVD_Gimmick_02",
++   "position": [
++    14.1689,
++    620.0,
++    15.9416
++   ],
++   "layerSets": null,
++   "boundInstanceId": null,
++   "tier": "client_layout"
++  },
++  {
++   "instanceId": 6904205,
++   "eobjBase": 2007457,
++   "tcName": null,
++   "layer": "LVD_Gimmick_02",
++   "position": [
++    6.1136,
++    620.0,
++    5.5584
++   ],
++   "layerSets": null,
++   "boundInstanceId": null,
++   "tier": "client_layout"
++  },
++  {
++   "instanceId": 6904207,
++   "eobjBase": 2007457,
++   "tcName": null,
++   "layer": "LVD_Gimmick_02",
++   "position": [
++    8.5195,
++    620.0,
++    7.8421
++   ],
++   "layerSets": null,
++   "boundInstanceId": null,
++   "tier": "client_layout"
++  }
++ ],
++ "eventNpcs": [],
++ "coffers": {
++  "markers": [],
++  "observedLootTables": [],
++  "crossCheck": []
++ },
++ "exit": {
++  "observedExitObjects": [
++   {
++    "eobjBase": 2000139,
++    "tcName": "退出點",
++    "position": [
++     -0.015,
++     620.0,
++     -6.699
++    ],
++    "tier": "observation_cluster"
++   }
++  ],
++  "layoutExitMarkers": null,
++  "note": "EObj base 2000139 is the exit object (TC name 退出點, read from EObjName). Not present in the baked markers of s1d1/f1d1/w1d1; instanced exit position: see observed rows (empty = unknown-to-measure)"
++ },
++ "rooms": [],
++ "monsterGroups": [],
++ "observedOnlyNames": [
++  {
++   "bnpcNameId": 5640,
++   "tcName": "神龍",
++   "bnpcBase": 6358,
++   "rows": 18,
++   "centroid": [
++    -0.557,
++    231.111,
++    1.666
++   ],
++   "bbox": [
++    [
++     -30.0,
++     -380.0,
++     -30.0
++    ],
++    [
++     29.99,
++     620.0,
++     30.0
++    ]
++   ],
++   "samples": [
++    [
++     0.0,
++     -380.0,
++     0.0
++    ],
++    [
++     0.0,
++     620.0,
++     0.0
++    ],
++    [
++     0.0,
++     620.0,
++     0.0
++    ],
++    [
++     0.0,
++     -380.0,
++     -30.0
++    ],
++    [
++     20.0,
++     620.0,
++     10.0
++    ],
++    [
++     29.99,
++     620.0,
++     -29.99
++    ]
++   ],
++   "tier": "observation_cluster",
++   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
++  },
++  {
++   "bnpcNameId": 5640,
++   "tcName": "神龍",
++   "bnpcBase": 6531,
++   "rows": 8,
++   "centroid": [
++    8.746,
++    370.0,
++    7.497
++   ],
++   "bbox": [
++    [
++     -29.99,
++     -380.0,
++     -29.99
++    ],
++    [
++     29.99,
++     620.0,
++     29.99
++    ]
++   ],
++   "samples": [
++    [
++     19.99,
++     -380.0,
++     -0.0
++    ],
++    [
++     29.99,
++     620.0,
++     29.99
++    ],
++    [
++     0.0,
++     620.0,
++     29.99
++    ],
++    [
++     19.99,
++     -380.0,
++     -0.0
++    ],
++    [
++     29.99,
++     620.0,
++     29.99
++    ],
++    [
++     -29.99,
++     620.0,
++     29.99
++    ]
++   ],
++   "tier": "observation_cluster",
++   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
++  },
++  {
++   "bnpcNameId": 5641,
++   "tcName": "左翼",
++   "bnpcBase": 6358,
++   "rows": 4,
++   "centroid": [
++    0.0,
++    120.0,
++    0.0
++   ],
++   "bbox": [
++    [
++     0.0,
++     -380.0,
++     0.0
++    ],
++    [
++     0.0,
++     620.0,
++     0.0
++    ]
++   ],
++   "samples": [
++    [
++     0.0,
++     -380.0,
++     0.0
++    ],
++    [
++     0.0,
++     620.0,
++     0.0
++    ],
++    [
++     0.0,
++     -380.0,
++     0.0
++    ],
++    [
++     0.0,
++     620.0,
++     0.0
++    ]
++   ],
++   "tier": "observation_cluster",
++   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
++  },
++  {
++   "bnpcNameId": 5641,
++   "tcName": "左翼",
++   "bnpcBase": 6937,
++   "rows": 8,
++   "centroid": [
++    6.846,
++    370.0,
++    15.759
++   ],
++   "bbox": [
++    [
++     -49.082,
++     -380.0,
++     -49.082
++    ],
++    [
++     49.081,
++     620.0,
++     49.081
++    ]
++   ],
++   "samples": [
++    [
++     26.99,
++     -380.0,
++     20.0
++    ],
++    [
++     20.8,
++     620.0,
++     49.08
++    ],
++    [
++     -20.0,
++     620.0,
++     36.99
++    ],
++    [
++     26.99,
++     -380.0,
++     20.0
++    ],
++    [
++     20.8,
++     620.0,
++     49.08
++    ],
++    [
++     -49.08,
++     620.0,
++     20.8
++    ]
++   ],
++   "tier": "observation_cluster",
++   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
++  },
++  {
++   "bnpcNameId": 5642,
++   "tcName": "右翼",
++   "bnpcBase": 6358,
++   "rows": 3,
++   "centroid": [
++    0.0,
++    -46.667,
++    0.0
++   ],
++   "bbox": [
++    [
++     0.0,
++     -380.0,
++     0.0
++    ],
++    [
++     0.0,
++     620.0,
++     0.0
++    ]
++   ],
++   "samples": [
++    [
++     0.0,
++     -380.0,
++     0.0
++    ],
++    [
++     0.0,
++     -380.0,
++     0.0
++    ],
++    [
++     0.0,
++     620.0,
++     0.0
++    ]
++   ],
++   "tier": "observation_cluster",
++   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
++  },
++  {
++   "bnpcNameId": 5642,
++   "tcName": "右翼",
++   "bnpcBase": 6938,
++   "rows": 8,
++   "centroid": [
++    15.383,
++    370.0,
++    2.224
++   ],
++   "bbox": [
++    [
++     -49.082,
++     -380.0,
++     -49.082
++    ],
++    [
++     49.083,
++     620.0,
++     49.082
++    ]
++   ],
++   "samples": [
++    [
++     26.99,
++     -380.0,
++     -20.0
++    ],
++    [
++     49.08,
++     620.0,
++     20.8
++    ],
++    [
++     20.0,
++     620.0,
++     36.99
++    ],
++    [
++     26.99,
++     -380.0,
++     -20.0
++    ],
++    [
++     49.08,
++     620.0,
++     20.8
++    ],
++    [
++     -20.8,
++     620.0,
++     49.08
++    ]
++   ],
++   "tier": "observation_cluster",
++   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
++  },
++  {
++   "bnpcNameId": 5789,
++   "tcName": "龍尾",
++   "bnpcBase": 6930,
++   "rows": 14,
++   "centroid": [
++    0.0,
++    620.0,
++    1.429
++   ],
++   "bbox": [
++    [
++     -20.0,
++     620.0,
++     -20.0
++    ],
++    [
++     20.0,
++     620.0,
++     20.0
++    ]
++   ],
++   "samples": [
++    [
++     10.0,
++     620.0,
++     0.0
++    ],
++    [
++     -10.0,
++     620.0,
++     0.0
++    ],
++    [
++     10.0,
++     620.0,
++     -20.0
++    ],
++    [
++     0.0,
++     620.0,
++     -10.0
++    ],
++    [
++     0.0,
++     620.0,
++     10.0
++    ],
++    [
++     20.0,
++     620.0,
++     10.0
++    ]
++   ],
++   "tier": "observation_cluster",
++   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
++  },
++  {
++   "bnpcNameId": 6272,
++   "tcName": "銀龍",
++   "bnpcBase": 6932,
++   "rows": 34,
++   "centroid": [
++    -0.191,
++    -380.0,
++    -0.384
++   ],
++   "bbox": [
++    [
++     -16.389,
++     -380.0,
++     -16.286
++    ],
++    [
++     15.488,
++     -380.0,
++     12.5
++    ]
++   ],
++   "samples": [
++    [
++     -12.5,
++     -380.0,
++     -12.5
++    ],
++    [
++     -12.5,
++     -380.0,
++     12.5
++    ],
++    [
++     -4.64,
++     -380.0,
++     2.06
++    ],
++    [
++     -0.02,
++     -380.0,
++     -0.02
++    ],
++    [
++     4.25,
++     -380.0,
++     9.21
++    ],
++    [
++     -0.77,
++     -380.0,
++     -6.92
++    ]
++   ],
++   "tier": "observation_cluster",
++   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
++  },
++  {
++   "bnpcNameId": 6273,
++   "tcName": "白金龍",
++   "bnpcBase": 7299,
++   "rows": 20,
++   "centroid": [
++    0.254,
++    -380.0,
++    2.236
++   ],
++   "bbox": [
++    [
++     -12.5,
++     -380.0,
++     -12.5
++    ],
++    [
++     14.344,
++     -380.0,
++     12.971
++    ]
++   ],
++   "samples": [
++    [
++     -12.5,
++     -380.0,
++     12.5
++    ],
++    [
++     1.79,
++     -380.0,
++     3.22
++    ],
++    [
++     0.0,
++     -380.0,
++     0.0
++    ],
++    [
++     -7.8,
++     -380.0,
++     -3.74
++    ],
++    [
++     3.68,
++     -380.0,
++     11.08
++    ],
++    [
++     0.37,
++     -380.0,
++     -5.3
++    ]
++   ],
++   "tier": "observation_cluster",
++   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
++  },
++  {
++   "bnpcNameId": 6275,
++   "tcName": "光繭",
++   "bnpcBase": 6358,
++   "rows": 10,
++   "centroid": [
++    0.0,
++    -380.0,
++    -0.0
++   ],
++   "bbox": [
++    [
++     -12.5,
++     -380.0,
++     -12.5
++    ],
++    [
++     12.5,
++     -380.0,
++     12.5
++    ]
++   ],
++   "samples": [
++    [
++     0.0,
++     -380.0,
++     0.0
++    ],
++    [
++     -12.5,
++     -380.0,
++     12.5
++    ],
++    [
++     12.5,
++     -380.0,
++     -12.5
++    ],
++    [
++     -12.5,
++     -380.0,
++     -12.5
++    ],
++    [
++     12.5,
++     -380.0,
++     12.5
++    ],
++    [
++     0.0,
++     -380.0,
++     0.0
++    ]
++   ],
++   "tier": "observation_cluster",
++   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
++  },
++  {
++   "bnpcNameId": 6275,
++   "tcName": "光繭",
++   "bnpcBase": 6931,
++   "rows": 10,
++   "centroid": [
++    0.0,
++    -380.0,
++    -0.0
++   ],
++   "bbox": [
++    [
++     -12.5,
++     -380.0,
++     -12.5
++    ],
++    [
++     12.5,
++     -380.0,
++     12.5
++    ]
++   ],
++   "samples": [
++    [
++     -12.5,
++     -380.0,
++     -12.5
++    ],
++    [
++     12.5,
++     -380.0,
++     -12.5
++    ],
++    [
++     -12.5,
++     -380.0,
++     12.5
++    ],
++    [
++     12.5,
++     -380.0,
++     12.5
++    ],
++    [
++     0.0,
++     -380.0,
++     0.0
++    ],
++    [
++     0.0,
++     -380.0,
++     0.0
++    ]
++   ],
++   "tier": "observation_cluster",
++   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
++  },
++  {
++   "bnpcNameId": 6276,
++   "tcName": "大光繭",
++   "bnpcBase": 7302,
++   "rows": 7,
++   "centroid": [
++    0.0,
++    -380.0,
++    3.571
++   ],
++   "bbox": [
++    [
++     -12.5,
++     -380.0,
++     -12.5
++    ],
++    [
++     12.5,
++     -380.0,
++     12.5
++    ]
++   ],
++   "samples": [
++    [
++     -12.5,
++     -380.0,
++     12.5
++    ],
++    [
++     12.5,
++     -380.0,
++     12.5
++    ],
++    [
++     12.5,
++     -380.0,
++     12.5
++    ],
++    [
++     -12.5,
++     -380.0,
++     12.5
++    ],
++    [
++     0.0,
++     -380.0,
++     0.0
++    ],
++    [
++     -12.5,
++     -380.0,
++     -12.5
++    ]
++   ],
++   "tier": "observation_cluster",
++   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
++  },
++  {
++   "bnpcNameId": 6277,
++   "tcName": "颱風眼",
++   "bnpcBase": 6935,
++   "rows": 2,
++   "centroid": [
++    0.0,
++    620.0,
++    0.0
++   ],
++   "bbox": [
++    [
++     0.0,
++     620.0,
++     0.0
++    ],
++    [
++     0.0,
++     620.0,
++     0.0
++    ]
++   ],
++   "samples": [
++    [
++     0.0,
++     620.0,
++     0.0
++    ],
++    [
++     0.0,
++     620.0,
++     0.0
++    ]
++   ],
++   "tier": "observation_cluster",
++   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
++  },
++  {
++   "bnpcNameId": 6278,
++   "tcName": "冰柱",
++   "bnpcBase": 6934,
++   "rows": 29,
++   "centroid": [
++    -4.654,
++    482.069,
++    -4.481
++   ],
++   "bbox": [
++    [
++     -29.99,
++     -380.0,
++     -29.99
++    ],
++    [
++     29.99,
++     620.0,
++     29.99
++    ]
++   ],
++   "samples": [
++    [
++     5.0,
++     620.0,
++     -29.99
++    ],
++    [
++     -5.0,
++     620.0,
++     -29.99
++    ],
++    [
++     -19.99,
++     -380.0,
++     15.0
++    ],
++    [
++     -25.0,
++     620.0,
++     -29.99
++    ],
++    [
++     -25.0,
++     620.0,
++     29.99
++    ],
++    [
++     29.99,
++     620.0,
++     -25.0
++    ]
++   ],
++   "tier": "observation_cluster",
++   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
++  },
++  {
++   "bnpcNameId": 6279,
++   "tcName": "（仮）鎖",
++   "bnpcBase": 6933,
++   "rows": 27,
++   "centroid": [
++    -1.306,
++    -380.0,
++    2.671
++   ],
++   "bbox": [
++    [
++     -17.406,
++     -380.0,
++     -9.854
++    ],
++    [
++     17.027,
++     -380.0,
++     18.616
++    ]
++   ],
++   "samples": [
++    [
++     -2.95,
++     -380.0,
++     1.82
++    ],
++    [
++     -0.6,
++     -380.0,
++     -0.9
++    ],
++    [
++     -3.9,
++     -380.0,
++     -0.11
++    ],
++    [
++     4.38,
++     -380.0,
++     7.23
++    ],
++    [
++     -14.98,
++     -380.0,
++     16.06
++    ],
++    [
++     10.09,
++     -380.0,
++     5.41
++    ]
++   ],
++   "tier": "observation_cluster",
++   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
++  }
++ ],
++ "excludedByBuilder": null,
++ "bosses": [],
++ "gaps": [
++  "no encounter file for territory 679: placement tier is observation only (AkuTrack BattleNpc rows)",
++  "arrival PopRange, start/commence positions and wall/door EObj states are unknown-to-measure"
++ ],
++ "counts": {
++  "monsterGroups": 0,
++  "monsterPoints": 0,
++  "rooms": 0,
++  "eventObjects": 15,
++  "eventNpcs": 0,
++  "popRanges": 0,
++  "coffersInLayout": 0,
++  "coffersMatchedToObservation": 0,
++  "coffersLayoutOnly": 0,
++  "observedLootTables": 0,
++  "bosses": 0,
++  "bossMechanics": 0,
++  "observedOnlyNames": 15,
++  "legacyOnlyUnverifiedGroups": 0
++ },
++ "akuEventObjectBaseCounts": {
++  "2004237": {
++   "n": 52,
++   "tcName": null
++  },
++  "2007457": {
++   "n": 36,
++   "tcName": null
++  },
++  "2003127": {
++   "n": 4,
++   "tcName": "沉重的火藥桶"
++  },
++  "2000182": {
++   "n": 3,
++   "tcName": null
++  },
++  "2000139": {
++   "n": 3,
++   "tcName": "退出點"
++  }
++ },
++ "akuEventObjectNote": "AkuTrack EventObj rows are repeated observations (keys, firesand are item-like objects at varying positions): cross-check only, never placements",
++ "entrance": {
++  "tier": "INFERRED",
++  "marker": {
++   "kind": "EObj 2000182 (None)",
++   "instanceId": 6842661,
++   "position": [
++    -12.6524,
++    -380.0,
++    1.4174
++   ]
++  },
++  "nearbyShortcuts": [],
++  "nearestPopRange": null,
++  "note": "INFERRED entrance side: not measured. Use as the arrival candidate only; the client's PopRange pick (InitZone @0xc) is unknown-to-measure (M4).",
++  "distanceToExitObject": 1000.1
++ }
++}
+diff --git a/data/original-client/proposals/sb-duties/contracts/68089/239.json b/data/original-client/proposals/sb-duties/contracts/68089/239.json
+new file mode 100644
+--- /dev/null
++++ b/data/original-client/proposals/sb-duties/contracts/68089/239.json
+@@ -0,0 +1,45 @@
++{
++ "cfc": 239,
++ "territory": 679,
++ "quest": 68089,
++ "clearSequence": [
++  3
++ ],
++ "objectives": [
++  {
++   "seq": 1,
++   "result": 5010000,
++   "territories": [
++    1146
++   ],
++   "text": "突破紅蓮決戰阿拉米格"
++  },
++  {
++   "seq": 2,
++   "result": 5020000,
++   "territories": [
++    727
++   ],
++   "text": "突破紅蓮決戰阿拉米格"
++  },
++  {
++   "seq": 3,
++   "result": 5010000,
++   "territories": [
++    679
++   ],
++   "text": "討伐蠻神神龍"
++  },
++  {
++   "seq": 4,
++   "result": 5020000,
++   "territories": [
++    621
++   ],
++   "text": "討伐蠻神神龍"
++  }
++ ],
++ "registered": false,
++ "partySize": 8,
++ "status": "conditional-result"
++}

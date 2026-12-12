@@ -1,0 +1,950 @@
+diff --git a/data/original-client/proposals/ew-duties/duties/cfc-790.json b/data/original-client/proposals/ew-duties/duties/cfc-790.json
+new file mode 100644
+--- /dev/null
++++ b/data/original-client/proposals/ew-duties/duties/cfc-790.json
+@@ -0,0 +1,819 @@
++{
++ "schemaVersion": 1,
++ "tool": "lane-duty/2026-12-07.1",
++ "status": "candidate-data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
++ "duty": {
++  "cfc": 790,
++  "tcName": "海德林殲滅戰",
++  "nameSource": "client_sheet",
++  "dutyClass": "trial",
++  "territoryType": 995,
++  "territoryName": "k5fa",
++  "bg": "k5fa",
++  "placeName": "母水晶",
++  "instanceContentRow": 20077,
++  "contentMemberTypeId": 3,
++  "totalPlayers": 8,
++  "parties": 1,
++  "rolesPerPartySheet": {
++   "tank": 2,
++   "healer": 2,
++   "melee": 2,
++   "ranged": 2
++  },
++  "rolesNote": "sheet value; order tank/healer/melee/ranged INFERRED",
++  "levelRequired": 89,
++  "levelSync": 90,
++  "timeLimitMin": 60,
++  "allowUndersized": true,
++  "unlock": {
++   "msqQuest": {
++    "id": 69985,
++    "tcName": "所有的孩子們",
++    "param": "INSTANCEDUNGEON1",
++    "order": 848
++   },
++   "cfcUnlockQuest": null,
++   "note": "the MSQ quest has an INSTANCEDUNGEON# parameter naming this duty (parameter meaning INFERRED); CFC.UnlockQuest is empty for this row"
++  },
++  "dawnContentRow": 17,
++  "dawnNote": "Duty Support row exists (kind INFERRED from row range); the client Duty Support window can list it"
++ },
++ "instanceContent": {
++  "readAndCrossChecked": {
++   "TimeLimitmin": 60,
++   "WinBGM": 18,
++   "BGM": 871,
++   "ContentFinderCondition": 790,
++   "InstanceContentType": 4
++  },
++  "inferredColumns": {
++   "NewPlayerBonusGil": 3000,
++   "NewPlayerBonusExp": 36900,
++   "FinalBossExp": 69800,
++   "InstanceContentRewardItem": 256,
++   "Cutscene": 2758,
++   "ContentDirectorManagedSG": 57
++  },
++  "inferenceNote": "pinned schema state/test-work/story-schemas/InstanceContent.yml; docs/dungeon-audio.md warns that equal column counts do not prove alignment. Only TimeLimit/WinBGM/BGM/CFC/type were cross-checked (catalogue and audio docs). 'BNpcBaseBoss' holds a BNpcName id (it equals the encounter key of the final boss: INFERRED); BossExp/Cutscene/LGBEventRange/Unknown6 are INFERRED labels.",
++  "bossNameLink": {
++   "bnpcNameId": null,
++   "tcName": null,
++   "tier": "INFERRED"
++  },
++  "lgbEventRangeMatch": []
++ },
++ "text": {
++  "instanceContentTextData": [
++   {
++    "id": 29000,
++    "text": "你能夠成為指引未來的路標嗎……",
++    "linkedAs": [
++     "ObjectiveStart"
++    ]
++   },
++   {
++    "id": 29001,
++    "text": "光之水晶，匯聚於此！",
++    "linkedAs": []
++   },
++   {
++    "id": 29002,
++    "text": "傾聽……",
++    "linkedAs": []
++   },
++   {
++    "id": 29003,
++    "text": "遠方那帶來終結的歌聲……",
++    "linkedAs": []
++   },
++   {
++    "id": 29004,
++    "text": "感受……",
++    "linkedAs": []
++   },
++   {
++    "id": 29005,
++    "text": "生命走到盡頭時的絕望……",
++    "linkedAs": []
++   },
++   {
++    "id": 29006,
++    "text": "思考……",
++    "linkedAs": []
++   },
++   {
++    "id": 29007,
++    "text": "黑暗中繼續前行的方法……",
++    "linkedAs": []
++   },
++   {
++    "id": 29008,
++    "text": "用情感的力量超越極限吧！",
++    "linkedAs": []
++   },
++   {
++    "id": 29009,
++    "text": "或者逃走吧，逃得越遠越好！眾生離絕！",
++    "linkedAs": []
++   },
++   {
++    "id": 29010,
++    "text": "看來你選擇了走到最後……",
++    "linkedAs": []
++   },
++   {
++    "id": 29011,
++    "text": "那就繼續前進吧，超越我的力量！",
++    "linkedAs": []
++   },
++   {
++    "id": 29012,
++    "text": "天下光芒皆由我掌控！",
++    "linkedAs": []
++   },
++   {
++    "id": 29013,
++    "text": "還不夠！如果要戰勝終結的話……！",
++    "linkedAs": []
++   },
++   {
++    "id": 29014,
++    "text": "未來已經定了……快逃，活下去吧……。",
++    "linkedAs": []
++   },
++   {
++    "id": 29015,
++    "text": "更換武器，讓你見識更多的技能吧！",
++    "linkedAs": []
++   },
++   {
++    "id": 29016,
++    "text": "更換武器，試煉還沒有結束！",
++    "linkedAs": []
++   },
++   {
++    "id": 29017,
++    "text": "這是水晶中的力量！",
++    "linkedAs": []
++   },
++   {
++    "id": 29018,
++    "text": "接下來是這個！",
++    "linkedAs": [
++     "ObjectiveEnd"
++    ]
++   }
++  ],
++  "ranges": "full id range from the lowest to the highest of the four linked ids, non-empty rows only; for trials the linked 'objective' ids are boss speech lines, not objectives",
++  "leavePromptRows": [
++   {
++    "id": 1,
++    "text": "要離開〔…〕嗎？"
++   },
++   {
++    "id": 2,
++    "text": "單獨離開"
++   },
++   {
++    "id": 3,
++    "text": "全體離開"
++   },
++   {
++    "id": 4,
++    "text": "取消"
++   },
++   {
++    "id": 5,
++    "text": "打倒〔…〕"
++   }
++  ],
++  "tier": "client_sheet"
++ },
++ "rewards": {
++  "instanceContentRewardItemRow": {
++   "Column0": -1,
++   "Column1": -1
++  },
++  "columns": "raw (item ids / counts not decoded: meaning unknown-to-measure)",
++  "exp_gil": {
++   "NewPlayerBonusGil": 3000,
++   "NewPlayerBonusExp": 36900,
++   "FinalBossExp": 69800
++  },
++  "tier": "client_sheet values, INFERRED column meaning"
++ },
++ "audio": {
++  "bgmOverride": 871,
++  "winBgm": 18,
++  "territoryBgm": "see docs/dungeon-audio.md (TerritoryType BGM -> BGMSituation); not re-read here",
++  "tier": "client_sheet"
++ },
++ "cutscene": {
++  "cutsceneRow": 2758,
++  "tier": "INFERRED",
++  "note": "InstanceContent column labelled Cutscene by the pinned schema; whether it is the entry or the clear cutscene is unknown-to-measure"
++ },
++ "directorSheets": {
++  "ContentTodo": null,
++  "ContentDirectorBattleTalk": null,
++  "ContentDirectorManagedSG": [
++   {
++    "Column0": 8870799,
++    "Column1": false,
++    "_subrow": 0
++   },
++   {
++    "Column0": 8870802,
++    "Column1": false,
++    "_subrow": 1
++   },
++   {
++    "Column0": 8870805,
++    "Column1": false,
++    "_subrow": 2
++   },
++   {
++    "Column0": 8870806,
++    "Column1": false,
++    "_subrow": 3
++   },
++   {
++    "Column0": 8870807,
++    "Column1": false,
++    "_subrow": 4
++   },
++   {
++    "Column0": 8870808,
++    "Column1": false,
++    "_subrow": 5
++   },
++   {
++    "Column0": 8870809,
++    "Column1": false,
++    "_subrow": 6
++   },
++   {
++    "Column0": 8870810,
++    "Column1": false,
++    "_subrow": 7
++   },
++   {
++    "Column0": 8870840,
++    "Column1": false,
++    "_subrow": 8
++   },
++   {
++    "Column0": 8901840,
++    "Column1": false,
++    "_subrow": 9
++   },
++   {
++    "Column0": 8901873,
++    "Column1": false,
++    "_subrow": 10
++   },
++   {
++    "Column0": 8901882,
++    "Column1": false,
++    "_subrow": 11
++   },
++   {
++    "Column0": 8945191,
++    "Column1": false,
++    "_subrow": 12
++   }
++  ],
++  "note": "read with a local subrow reader (work/lane-duty/tools/build_duties.py read_sub); raw values",
++  "tier": "client_sheet"
++ },
++ "layout": {
++  "source": "scenes/lgb/ex4/020403/a2923c7c_0_00002ba06f80.json",
++  "tier": "client_layout",
++  "gap": null,
++  "popRanges": [],
++  "popRangeNote": "which PopRange is the arrival point is unknown-to-measure (InitZone PopRange field @0xc); candidates only",
++  "eventRanges": [],
++  "mapRangeCount": 0
++ },
++ "eventObjects": [
++  {
++   "instanceId": 8860247,
++   "eobjBase": 2007457,
++   "tcName": null,
++   "layer": "LVD_zone_01",
++   "position": [
++    100.0,
++    0.0,
++    115.0
++   ],
++   "layerSets": null,
++   "boundInstanceId": null,
++   "tier": "client_layout"
++  },
++  {
++   "instanceId": 8860248,
++   "eobjBase": 2000139,
++   "tcName": "退出點",
++   "layer": "LVD_zone_01",
++   "position": [
++    100.0,
++    0.0,
++    85.0
++   ],
++   "layerSets": null,
++   "boundInstanceId": null,
++   "tier": "client_layout"
++  }
++ ],
++ "eventNpcs": [],
++ "coffers": {
++  "markers": [
++   {
++    "instanceId": 8860256,
++    "layer": "LVD_Treasure",
++    "position": [
++     100.0,
++     0.0,
++     88.0
++    ],
++    "treasureRow": 1370,
++    "baseIdField": 1370,
++    "tier": "client_layout",
++    "note": "treasure row = BaseId",
++    "observed": "layout-only",
++    "layoutOnlyNote": "layout-only, may belong to the sibling territory (the bg is shared with other territory ids) or to an inactive layer set; no AkuTrack Treasure observation with this row in this territory"
++   }
++  ],
++  "observedLootTables": [],
++  "crossCheck": []
++ },
++ "exit": {
++  "observedExitObjects": [],
++  "layoutExitMarkers": null,
++  "note": "EObj base 2000139 is the exit object (TC name 退出點, read from EObjName). Not present in the baked markers of s1d1/f1d1/w1d1; instanced exit position: see observed rows (empty = unknown-to-measure)"
++ },
++ "rooms": [],
++ "monsterGroups": [],
++ "observedOnlyNames": [
++  {
++   "bnpcNameId": 10449,
++   "tcName": "幻想光",
++   "bnpcBase": 13571,
++   "rows": 26,
++   "centroid": [
++    99.573,
++    -0.0,
++    99.641
++   ],
++   "bbox": [
++    [
++     82.994,
++     -0.0,
++     82.994
++    ],
++    [
++     116.991,
++     0.0,
++     116.991
++    ]
++   ],
++   "samples": [
++    [
++     100.0,
++     0.0,
++     100.0
++    ],
++    [
++     100.0,
++     -0.0,
++     103.1
++    ],
++    [
++     93.06,
++     0.0,
++     95.99
++    ],
++    [
++     107.92,
++     -0.0,
++     113.73
++    ],
++    [
++     82.99,
++     0.0,
++     99.99
++    ],
++    [
++     99.99,
++     0.0,
++     116.99
++    ]
++   ],
++   "tier": "observation_cluster",
++   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
++  },
++  {
++   "bnpcNameId": 10450,
++   "tcName": "幻想光",
++   "bnpcBase": 13513,
++   "rows": 1,
++   "centroid": [
++    100.0,
++    0.0,
++    100.0
++   ],
++   "bbox": [
++    [
++     100.0,
++     0.0,
++     100.0
++    ],
++    [
++     100.0,
++     0.0,
++     100.0
++    ]
++   ],
++   "samples": [
++    [
++     100.0,
++     0.0,
++     100.0
++    ]
++   ],
++   "tier": "observation_cluster",
++   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
++  },
++  {
++   "bnpcNameId": 10451,
++   "tcName": "幻日",
++   "bnpcBase": 13553,
++   "rows": 32,
++   "centroid": [
++    100.073,
++    -0.0,
++    103.376
++   ],
++   "bbox": [
++    [
++     79.253,
++     -0.0,
++     79.4
++    ],
++    [
++     120.579,
++     0.0,
++     120.545
++    ]
++   ],
++   "samples": [
++    [
++     100.0,
++     0.0,
++     100.0
++    ],
++    [
++     100.03,
++     -0.0,
++     120.5
++    ],
++    [
++     82.01,
++     -0.0,
++     89.61
++    ],
++    [
++     114.5,
++     0.0,
++     114.48
++    ],
++    [
++     100.0,
++     -0.0,
++     114.09
++    ],
++    [
++     89.77,
++     0.0,
++     117.97
++    ]
++   ],
++   "tier": "observation_cluster",
++   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
++  },
++  {
++   "bnpcNameId": 10452,
++   "tcName": "光之水晶",
++   "bnpcBase": 13548,
++   "rows": 6,
++   "centroid": [
++    100.0,
++    0.0,
++    100.0
++   ],
++   "bbox": [
++    [
++     87.874,
++     0.0,
++     86.0
++    ],
++    [
++     112.124,
++     0.0,
++     114.0
++    ]
++   ],
++   "samples": [
++    [
++     87.87,
++     0.0,
++     93.0
++    ],
++    [
++     100.0,
++     0.0,
++     86.0
++    ],
++    [
++     87.87,
++     0.0,
++     107.0
++    ],
++    [
++     112.12,
++     0.0,
++     93.0
++    ],
++    [
++     112.12,
++     0.0,
++     107.0
++    ],
++    [
++     100.0,
++     0.0,
++     114.0
++    ]
++   ],
++   "tier": "observation_cluster",
++   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
++  },
++  {
++   "bnpcNameId": 10453,
++   "tcName": "海德林",
++   "bnpcBase": 9020,
++   "rows": 64,
++   "centroid": [
++    100.0,
++    0.001,
++    97.324
++   ],
++   "bbox": [
++    [
++     70.0,
++     -0.015,
++     68.95
++    ],
++    [
++     131.05,
++     0.065,
++     131.05
++    ]
++   ],
++   "samples": [
++    [
++     99.99,
++     -0.02,
++     90.0
++    ],
++    [
++     99.99,
++     0.0,
++     90.0
++    ],
++    [
++     111.85,
++     0.0,
++     86.0
++    ],
++    [
++     86.0,
++     0.0,
++     126.1
++    ],
++    [
++     99.99,
++     -0.02,
++     90.0
++    ],
++    [
++     100.0,
++     -0.0,
++     130.0
++    ]
++   ],
++   "tier": "observation_cluster",
++   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
++  },
++  {
++   "bnpcNameId": 10453,
++   "tcName": "海德林",
++   "bnpcBase": 13546,
++   "rows": 9,
++   "centroid": [
++    101.478,
++    -0.002,
++    96.784
++   ],
++   "bbox": [
++    [
++     99.992,
++     -0.015,
++     90.0
++    ],
++    [
++     106.951,
++     0.0,
++     105.057
++    ]
++   ],
++   "samples": [
++    [
++     99.99,
++     -0.02,
++     90.0
++    ],
++    [
++     100.61,
++     0.0,
++     98.5
++    ],
++    [
++     100.32,
++     -0.0,
++     99.52
++    ],
++    [
++     105.45,
++     -0.0,
++     105.06
++    ],
++    [
++     99.99,
++     -0.0,
++     90.0
++    ],
++    [
++     99.99,
++     0.0,
++     99.99
++    ]
++   ],
++   "tier": "observation_cluster",
++   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
++  },
++  {
++   "bnpcNameId": 10454,
++   "tcName": "海德林的回聲",
++   "bnpcBase": 9020,
++   "rows": 2,
++   "centroid": [
++    99.992,
++    -0.0,
++    90.0
++   ],
++   "bbox": [
++    [
++     99.992,
++     -0.0,
++     90.0
++    ],
++    [
++     99.992,
++     0.0,
++     90.0
++    ]
++   ],
++   "samples": [
++    [
++     99.99,
++     -0.0,
++     90.0
++    ],
++    [
++     99.99,
++     0.0,
++     90.0
++    ]
++   ],
++   "tier": "observation_cluster",
++   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
++  },
++  {
++   "bnpcNameId": 10454,
++   "tcName": "海德林的回聲",
++   "bnpcBase": 13547,
++   "rows": 6,
++   "centroid": [
++    103.667,
++    0.0,
++    94.333
++   ],
++   "bbox": [
++    [
++     86.0,
++     0.0,
++     78.0
++    ],
++    [
++     122.0,
++     0.0,
++     100.0
++    ]
++   ],
++   "samples": [
++    [
++     100.0,
++     0.0,
++     94.0
++    ],
++    [
++     100.0,
++     0.0,
++     94.0
++    ],
++    [
++     86.0,
++     0.0,
++     100.0
++    ],
++    [
++     100.0,
++     0.0,
++     78.0
++    ],
++    [
++     122.0,
++     0.0,
++     100.0
++    ],
++    [
++     114.0,
++     0.0,
++     100.0
++    ]
++   ],
++   "tier": "observation_cluster",
++   "note": "observed in this territory, no legacy placement; samples are wander positions, not spawn anchors"
++  }
++ ],
++ "excludedByBuilder": null,
++ "bosses": [],
++ "gaps": [
++  "no encounter file for territory 995: placement tier is observation only (AkuTrack BattleNpc rows)",
++  "arrival PopRange, start/commence positions and wall/door EObj states are unknown-to-measure"
++ ],
++ "counts": {
++  "monsterGroups": 0,
++  "monsterPoints": 0,
++  "rooms": 0,
++  "eventObjects": 2,
++  "eventNpcs": 0,
++  "popRanges": 0,
++  "coffersInLayout": 1,
++  "coffersMatchedToObservation": 0,
++  "coffersLayoutOnly": 1,
++  "observedLootTables": 0,
++  "bosses": 0,
++  "bossMechanics": 0,
++  "observedOnlyNames": 8,
++  "legacyOnlyUnverifiedGroups": 0
++ },
++ "akuEventObjectBaseCounts": {
++  "2011723": {
++   "n": 16,
++   "tcName": null
++  },
++  "2007457": {
++   "n": 3,
++   "tcName": null
++  },
++  "2011724": {
++   "n": 1,
++   "tcName": null
++  },
++  "2011725": {
++   "n": 1,
++   "tcName": null
++  }
++ },
++ "akuEventObjectNote": "AkuTrack EventObj rows are repeated observations (keys, firesand are item-like objects at varying positions): cross-check only, never placements",
++ "entrance": {
++  "tier": "INFERRED",
++  "marker": null,
++  "nearbyShortcuts": [],
++  "nearestPopRange": null,
++  "note": "INFERRED entrance side: not measured. Use as the arrival candidate only; the client's PopRange pick (InitZone @0xc) is unknown-to-measure (M4)."
++ }
++}
+diff --git a/data/original-client/proposals/ew-duties/result-contracts/790.json b/data/original-client/proposals/ew-duties/result-contracts/790.json
+new file mode 100644
+--- /dev/null
++++ b/data/original-client/proposals/ew-duties/result-contracts/790.json
+@@ -0,0 +1,121 @@
++{
++ "cfc": 790,
++ "territory": 995,
++ "quest": 69985,
++ "partySize": 8,
++ "clearSequence": [
++  4
++ ],
++ "objectives": [
++  {
++   "seq": 2,
++   "result": 5010000,
++   "territories": [
++    978
++   ],
++   "allLevelTerritories": [
++    978
++   ],
++   "levels": [
++    {
++     "levelId": 8957176,
++     "territoryId": 978,
++     "territoryName": "尋因星晶鏡",
++     "mapId": 721,
++     "position": [
++      11.373,
++      -241.0,
++      -490.709
++     ],
++     "radius": 103.0,
++     "levelType": 51,
++     "object": 0
++    }
++   ],
++   "text": "突破星海深幽尋因星晶鏡"
++  },
++  {
++   "seq": 3,
++   "result": 5020000,
++   "territories": [
++    1030
++   ],
++   "allLevelTerritories": [
++    1030
++   ],
++   "levels": [
++    {
++     "levelId": 8957166,
++     "territoryId": 1030,
++     "territoryName": "母水晶",
++     "mapId": 677,
++     "position": [
++      99.57,
++      -5.0,
++      100.529
++     ],
++     "radius": 103.0,
++     "levelType": 51,
++     "object": 0
++    }
++   ],
++   "text": "突破星海深幽尋因星晶鏡"
++  },
++  {
++   "seq": 4,
++   "result": 5010000,
++   "territories": [
++    995
++   ],
++   "allLevelTerritories": [
++    995
++   ],
++   "levels": [
++    {
++     "levelId": 9036679,
++     "territoryId": 995,
++     "territoryName": "母水晶",
++     "mapId": 677,
++     "position": [
++      99.57,
++      -5.0,
++      100.529
++     ],
++     "radius": 103.0,
++     "levelType": 51,
++     "object": 0
++    }
++   ],
++   "text": "打倒海德林"
++  },
++  {
++   "seq": 5,
++   "result": 5020000,
++   "territories": [
++    956
++   ],
++   "allLevelTerritories": [
++    956
++   ],
++   "levels": [
++    {
++     "levelId": 8957152,
++     "territoryId": 956,
++     "territoryName": "迷津",
++     "mapId": 695,
++     "position": [
++      -223.81,
++      -228.403,
++      355.471
++     ],
++     "radius": 103.0,
++     "levelType": 51,
++     "object": 0
++    }
++   ],
++   "text": "打倒海德林"
++  }
++ ],
++ "registered": false,
++ "disposition": "confirmed stage on authoritative Cleared only"
++}
