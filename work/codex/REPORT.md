@@ -1523,3 +1523,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [漆黑筆記與收集量](shb-base/memo-collection/STATUS.md)　8,052 項檢查，66 次合成結算。筆記派送與每次取得量仍待證，不提高總數。
 
 [漆黑五站事件核對](shb-base/dispatch-audit/STATUS.md)　13 組位置與監聽候選，648 組錯配拒絕，五站仍 OPEN。
+
+[曉月四站事件核對](ew-base/dispatch-audit/STATUS.md)　17 組候選，1,071 組錯配拒絕。69996 未核到直接領獎指令，四站保持 OPEN。
