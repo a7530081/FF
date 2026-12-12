@@ -227,3 +227,4 @@
 |曉月 70278 至 70279|已交靜態核對，實機 OPEN|[墮入黑暗跨區](ew-base/70278-continuation/STATUS.md)|
 |曉月 70278 至 70279|已交離線重播，實機 OPEN|[墮入黑暗重播](ew-base/70278-service/STATUS.md)|
 |五版 42 件副本主線|已交離線重播，實機 OPEN|[42 件共用副本](expansion-handoff/forty-two-journeys/STATUS.md)|
+|黃金 70430 與 70431|已交靜態核對，實機 OPEN|[最強威爪](dt-base/70430-intro/STATUS.md)|
