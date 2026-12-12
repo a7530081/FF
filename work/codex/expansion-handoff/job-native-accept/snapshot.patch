@@ -1,0 +1,11 @@
+diff --git a/src/Reimagined.Runs/RunService.Quests.cs b/src/Reimagined.Runs/RunService.Quests.cs
+--- a/src/Reimagined.Runs/RunService.Quests.cs
++++ b/src/Reimagined.Runs/RunService.Quests.cs
+@@ -53,4 +53,5 @@
+         LogOf(career).Completed.ToList(), LogOf(career).Attuned.ToList(), Level(career, career.SelectedJobId), career.SelectedJobId,
+-        QuestCatalog.ClassJobIds.GetValueOrDefault(career.SelectedJobId, 0));
++        EnforceReviewedJobAcceptance && QuestJobIdentity.ForNewAcceptance(catalog,career,true) is { } id
++            ? id : QuestCatalog.ClassJobIds.GetValueOrDefault(career.SelectedJobId, 0));
+-
++
+     private static QuestOutcome Refuse(string op, int quest, string reason) => new(op, quest, false, reason, null, false, false, null, []);

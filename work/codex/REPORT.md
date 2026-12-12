@@ -1625,3 +1625,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [三條收集至回報](expansion-handoff/job-collection-report/STATUS.md)　66 種排列完成，合成 GLA 可誤接新職任務，職業資格另驗。
 
 [153 個任務接取檢查](expansion-handoff/job-accept-gate/STATUS.md)　啟用後 GLA 可接 15、拒 138，含三項誤接。MCH、DRK、RDM 正式目錄資格 OPEN。
+
+[三職正向接取](expansion-handoff/job-native-accept/STATUS.md)　三職合成接取至回報共 66 種。未裁減目錄均因缺處理鍵拒絕，21 個鍵與 1 個綁定只在測試副本排除。
