@@ -4,7 +4,7 @@
 
 [任務 26 範圍 A 交接](HANDOVER.md)　第二波[漁師覆核](takeover2/doh-fsh-proof/STATUS.md)與[第三波](takeover2/wave3/STATUS.md)及[第四、五波](takeover2/waves45/STATUS.md)提案已交，未整合。
 
-**下一項**　接續十二條職業鏈 11 個缺規則階段，先核對 68118、69614、69613 的任務戰鬥回程條件。五版副本主線維持 46 件條件式整段、5 件末段、11 件缺證。其餘 675 站有 652 件核到條件式領獎（含 15 站固定獎勵品質 OPEN）、23 件待補證、0 件已分類待重播。所有提案預設關閉，原版實機另驗。
+**下一項**　接續十二條職業鏈 8 個缺規則階段，先核對 68098 的交付、任務戰鬥與返區。五版副本主線維持 46 件條件式整段、5 件末段、11 件缺證。其餘 675 站有 652 件核到條件式領獎（含 15 站固定獎勵品質 OPEN）、23 件待補證、0 件已分類待重播。所有提案預設關閉，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
@@ -602,3 +602,4 @@
 |25 職業鏈同行|合成通過，實機 OPEN|[70385 同行與情報](expansion-handoff/job-escort-info/STATUS.md)|
 |25 職業鏈救助接續|合成通過，實機 OPEN|[遭遇後救助兩路](expansion-handoff/job-range-rescue/STATUS.md)|
 |25 職業鏈交付後回報|合成通過，實機 OPEN|[70392 取得與回報](expansion-handoff/job-drop-report/STATUS.md)|
+|25 職業鏈返區|合成通過，實機 OPEN|[返區及總部到達](expansion-handoff/job-return-targets/STATUS.md)|

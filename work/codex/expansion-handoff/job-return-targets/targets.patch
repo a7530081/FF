@@ -1,0 +1,36 @@
+diff --git a/src/Reimagined.Runs/JobBattleReturn.cs b/src/Reimagined.Runs/JobBattleReturn.cs
+--- a/src/Reimagined.Runs/JobBattleReturn.cs
++++ b/src/Reimagined.Runs/JobBattleReturn.cs
+@@ -12,2 +12,4 @@
+         =>quest switch {
++            68118=>(6,2008526,29,"DIRECTOR_RESULT_ID_QUEST_BATTLE_1",165,22,156,6869930),
++            69614=>(1,2011548,3,"DIRECTOR_RESULT_ID_INSTANCE_CONTENT",5055,2,971,8792120),
+             67947=>(4,1021261,21,"DIRECTOR_RESULT_ID_QUEST_BATTLE_1",154,17,628,6841729),
+diff --git a/src/Reimagined.Runs/JobHeadquarters.cs b/src/Reimagined.Runs/JobHeadquarters.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/JobHeadquarters.cs
+@@ -0,0 +1,23 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record JobArrival(string Owner,string Actor,string Token,int Attempt,int Quest,int Stage,
++        int Slot,int Listener,int Zone,int Marker,bool Player,bool FlagBefore,bool Arrived,bool Completed);
++    public int ObserveHeadquarters(Operation op,JobArrival e,Func<string,JobArrival?>? host,bool enabled=false)
++    {
++        if(!enabled || host is null || e.Owner!=op.OwnerId || e.Actor!=op.CharacterId || e.Token!=op.Id ||
++           e.Attempt<=0 || !e.Player || e.FlagBefore || !e.Arrived || !e.Completed ||
++           (e.Quest,e.Stage,e.Slot,e.Listener,e.Zone,e.Marker)!=(69613,7,19,5020000,971,8792120))return -1;
++        return store.Mutate(op,new{kind="job-headquarters",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(e.Quest) || !log.Active.TryGetValue(e.Quest,out var p) ||
++               p.Seq!=e.Stage || p.PendingJobWin!=null || QRules().Catalog.Find(e.Quest) is not {} q ||
++               q.Step(6)?.Type!="talk" || q.Step(7)?.Type!="unresolved" || q.NextSeq(7)!=255 ||
++               host(e.Token)!=e)return -1;
++            QuestRules.Advance(q,p);
++            return p.Seq;
++        });
++    }
++}

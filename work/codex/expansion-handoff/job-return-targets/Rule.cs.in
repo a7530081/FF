@@ -1,0 +1,23 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    public sealed record JobArrival(string Owner,string Actor,string Token,int Attempt,int Quest,int Stage,
+        int Slot,int Listener,int Zone,int Marker,bool Player,bool FlagBefore,bool Arrived,bool Completed);
+    public int ObserveHeadquarters(Operation op,JobArrival e,Func<string,JobArrival?>? host,bool enabled=false)
+    {
+        if(!enabled || host is null || e.Owner!=op.OwnerId || e.Actor!=op.CharacterId || e.Token!=op.Id ||
+           e.Attempt<=0 || !e.Player || e.FlagBefore || !e.Arrived || !e.Completed ||
+           (e.Quest,e.Stage,e.Slot,e.Listener,e.Zone,e.Marker)!=(69613,7,19,5020000,971,8792120))return -1;
+        return store.Mutate(op,new{kind="job-headquarters",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(e.Quest) || !log.Active.TryGetValue(e.Quest,out var p) ||
+               p.Seq!=e.Stage || p.PendingJobWin!=null || QRules().Catalog.Find(e.Quest) is not {} q ||
+               q.Step(6)?.Type!="talk" || q.Step(7)?.Type!="unresolved" || q.NextSeq(7)!=255 ||
+               host(e.Token)!=e)return -1;
+            QuestRules.Advance(q,p);
+            return p.Seq;
+        });
+    }
+}
