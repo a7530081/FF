@@ -1,0 +1,159 @@
+diff --git a/src/Reimagined.Runs/BlissJourney.cs b/src/Reimagined.Runs/BlissJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/BlissJourney.cs
+@@ -0,0 +1,154 @@
++using S=Reimagined.Runs.StoryDuty;
++using P=Reimagined.Runs.PhysicalDuty;
++using T=Reimagined.Runs.DutyTurnIn;
++namespace Reimagined.Runs;
++
++public sealed partial class RunService
++{
++    // Accept two separate offers. The route ledger and all observations come from the trusted host.
++    public QuestOutcome TakeBliss(Operation op,RouteKey k,OpeningVisit? e,bool? eligible,bool enabled=false)
++    {
++        if(!enabled || k?.Quest is not (68068 or 68069) || !SameRoute(op,k,0) || eligible!=true ||
++           e is not {AL:0,Flag:false,OfferScene:0,Offered:true,Accepted:true,Prompt:null,Visit.SeqZero:0})
++            return Refuse("accept",k?.Quest??0,"unconfirmed-offer");
++        var who=k.Quest==68068?new SceneActor(1020827,6794381,612,null):new SceneActor(1020589,6853911,612,null);
++        SceneActor[] cast=k.Quest==68068?
++            [new(1020586,6853903,612,0),new(1020587,6853905,612,1),new(1020588,6853906,612,2)]:
++            [new(1020590,6853912,612,0),new(1020591,6853914,612,1),new(1020592,6853915,612,2)];
++        if(!SeenAt(e.Visit,k,who,new(1,cast,[],[])) || QRules().Catalog.Find(k.Quest) is not {IssuerTerritory:612} q ||
++           q.IssuerNpc!=who.Npc || !q.Previous.SequenceEqual([k.Quest-1]) || q.NextSeq(0)!=1)
++            return Refuse("accept",k.Quest,"wrong-offer");
++        return QuestAccept(op,k.Quest,who.Npc);
++    }
++
++    // The host normalizes the selected response to the displayed index, separate from the reward choice.
++    public sealed record BlissAnswer(RouteKey Key,int Stage,int Scene,int? Answer,bool? Confirmed,bool? Cancelled);
++
++    public QuestOutcome BlissContact(Operation op,RouteKey k,int stage,WalkVisit? visit,BlissAnswer? reply,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=68068 || stage is not (1 or 4) || !SameRoute(op,k,stage) ||
++           visit is not {Visit.SeqZero:0,AL:0,Flag:false,Markers:[],Hidden:[],Action:null,ActionSucceeded:null,Yes:null})
++            return Refuse("talk",k?.Quest??0,"unconfirmed-dispatch");
++        var target=stage==1?new SceneActor(1020589,6853911,612,3):new SceneActor(1020593,6854476,683,12);
++        bool seen=stage==1
++            ? reply==null && visit.Prompt==null && SeenAt(visit.Visit,k,target,new(5,
++                [new(1020590,6853912,612,4),new(1020591,6853914,612,5),new(1020592,6853915,612,6)],[],[]))
++            : reply is {Stage:4,Scene:15,Answer:>=0 and <3,Confirmed:true,Cancelled:false} && reply.Key==k &&
++              visit.Prompt==new P.Open(15,"LogMessageContentOpen",20048,502) && SeenAt(visit.Visit,k,target,new(15,[],[],[]));
++        if(!seen)return Refuse("talk",k.Quest,"wrong-scene");
++        return store.Mutate(op,new {kind="bliss-talk",op.CharacterId,k,stage,visit,reply},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var rules=QRules();
++            int id=k.Quest;
++            if(rules.Catalog.Find(id) is not { } q || c.ClientQuests is not { } log || log.Completed.Contains(id) ||
++               !log.Active.TryGetValue(id,out var p) || p.Seq!=stage || p.Counters.Count!=0 || p.Credited!=null ||
++               q.Step(stage) is not {Type:"talk",Qty:<=1,Kills.Count:0} || q.NextSeq(stage)!=stage+1 ||
++               q.Step(stage+1) is not {Qty:<=1,Kills.Count:0} step || step.Type!=(stage==1?"interact-eobj":"unresolved"))
++                return Refuse("talk",id,"unexpected-step");
++            var (ok,why,entry)=rules.Talk(log,q,target.Npc);
++            return ok?new QuestOutcome("talk",id,true,null,entry,false,false,null,[],entry!.Slot):Refuse("talk",id,why??"failed");
++        });
++    }
++
++    // Only completed resonance at the observed quest object. No assumption about a scene, prompt or action number.
++    public sealed record BlissTouch(RouteKey Key,int Stage,SceneActor Target,long Serial,int? SeqZero,int? AL,
++        bool? PriorFlag,bool? InReach,bool? Dispatched,bool? Succeeded,bool? Cancelled);
++    private static bool Resonated(RouteKey k,BlissTouch? t)=>
++        t is {Stage:2,Serial:>0,SeqZero:0,AL:0,PriorFlag:false,InReach:true,Dispatched:true,Succeeded:true,Cancelled:false}
++        && t.Key==k && t.Target==new SceneActor(2008200,6853918,612,7);
++    private static object TouchRequest(Operation op,RouteKey k,BlissTouch? t)=>new {kind="bliss-touch",op.CharacterId,k,t};
++    public QuestOutcome BlissResonate(Operation op,RouteKey k,BlissTouch? t,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=68068 || !SameRoute(op,k,2) || !Resonated(k,t))
++            return Refuse("interact",k?.Quest??0,"unconfirmed-resonance");
++        return store.Mutate(op,TouchRequest(op,k,t),state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var rules=QRules();
++            int id=k.Quest;
++            if(rules.Catalog.Find(id) is not { } q || c.ClientQuests is not { } log || log.Completed.Contains(id) ||
++               !log.Active.TryGetValue(id,out var p) || p.Seq!=2 || p.Counters.Count!=0 || p.Credited!=null ||
++               q.Step(2) is not {Type:"interact-eobj",Qty:<=1,Kills.Count:0} st ||
++               !st.TargetEobjPlacements.Contains((2008200,6853918)) || q.NextSeq(2)!=3 ||
++               q.Step(3) is not {Type:"unresolved",Qty:<=1,Kills.Count:0})
++                return Refuse("interact",id,"wrong-object");
++            var (ok,why,entry)=rules.Interact(log,q,2008200,6853918,0);
++            return ok?new QuestOutcome("interact",id,true,null,entry,false,false,null,[],entry!.Slot)
++                     :Refuse("interact",id,why??"failed");
++        });
++    }
++
++    // The stage-3 player predicate checks territory and bit. Neither AL nor AH authorizes travel.
++    public sealed record BlissLand(RouteKey Key,int Stage,long Serial,long TouchSerial,int Slot,int Kind,int Source,
++        int Territory,int Bit,bool? PriorFlag,int? SeqZero,bool? Dispatched,bool? Arrived,int Scene,int Movie,bool? Finished);
++    public QuestOutcome BlissArrival(Operation op,RouteKey k,BlissTouch? t,string touchId,BlissLand? land,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=68068 || !SameRoute(op,k,3) || !Resonated(k,t) || string.IsNullOrWhiteSpace(touchId) ||
++           land is not {Stage:3,Slot:9,Kind:1,Source:5020000,Territory:683,Bit:1,PriorFlag:false,SeqZero:0,
++                        Dispatched:true,Arrived:true,Scene:12,Movie:1465,Finished:true} ||
++           land.Key!=k || land.TouchSerial!=t!.Serial || land.Serial<=t.Serial)
++            return Refuse("talk",k?.Quest??0,"missing-player-arrival");
++        return store.Mutate(op,new {kind="bliss-arrival",op.CharacterId,k,t,touchId,land},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            int id=k.Quest;
++            var prior=AfterContactRecord<QuestOutcome>(state,op,touchId,TouchRequest(op,k,t));
++            if(prior is not {Op:"interact",QuestId:68068,Accepted:true,Reward:null,Entry:{Quest:68068,Seq:3}} ||
++               QRules().Catalog.Find(id) is not { } q || c.ClientQuests is not { } log || log.Completed.Contains(id) ||
++               !log.Active.TryGetValue(id,out var p) || p.Seq!=3 || p.Counters.Count!=0 || p.Credited!=null ||
++               q.Step(3) is not {Type:"unresolved",Qty:<=1,Kills.Count:0,TodoCounter:null,QuestBattleId:0,DutyClearCfcId:null} ||
++               q.NextSeq(3)!=4 || q.Step(4) is not {Type:"talk",Qty:<=1,Kills.Count:0})
++                return Refuse("talk",id,"missing-committed-resonance-or-step");
++            p.Seq=4;
++            return new QuestOutcome("talk",id,true,null,QuestRules.View(id,p),false,false,null,[],p.Slot);
++        });
++    }
++
++    public S.Ack BlissWon(Operation op,RouteKey k,P.Entry? entry,P.Display? display,S.Result? verdict,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=68068 || entry?.Registered is not {Stage:5,Cfc:263,Content:20048,Zone:719} t ||
++           !SameRoute(op,k,5,t) || !P.SameVictory(t.Session,5,entry,verdict,true) ||
++           P.MatchesDisplay(t.Session,5,display,true) is not true)
++            return S.Refused("unconfirmed-victory");
++        return StoryDutyWon(op,t.Session,verdict,true);
++    }
++
++    private static bool BlissReturned(DirectBack? back)=>
++        back is {Victory:{ArriveAt:6,Evidence.Registered:{Stage:5,Cfc:263,Content:20048,Zone:719} t},
++                 Arrival:{Stage:6,SeqZero:0} a,BeforeScene:25,Movies:[1466,1467],MovieEnded:true} &&
++        a==new S.Arrival(t.Session,6,23,1,5020000,612,1,false,true,0);
++
++    public S.Ack BlissBack(Operation op,RouteKey k,DirectBack? back,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=68068 || !BlissReturned(back) ||
++           !SameRoute(op,k,6,back!.Victory.Evidence.Registered,back.Victory))
++            return S.Refused("unconfirmed-return");
++        return StoryDutyReturned(op,back.Arrival.Session,back.Victory,back.Arrival,true);
++    }
++
++    public QuestOutcome GiveBliss(Operation op,RouteKey k,DirectBack? back,string id,SceneVisit? report,
++                                   T.Proof? p,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=68068 || string.IsNullOrWhiteSpace(id) || !BlissReturned(back) ||
++           p is not {SeqZero:0,Choice:>=0 and <4} || p.Last!=back!.Victory.Evidence.Registered ||
++           !SameRoute(op,k,255,p.Last,back.Victory,id) || report is not {SeqZero:0} ||
++           !SeenAt(report,k,new(1020592,6853915,612,24),new(26,[],[],[])) ||
++           !T.Allows(op,back.Arrival.Session,QRules().Catalog.Find(k.Quest)!,p,true))
++            return Refuse("complete",k?.Quest??0,"unconfirmed-reward");
++        var active=back.Arrival.Session;
++        var arrival=back.Arrival;
++        var checkpoint=back.Victory;
++        return store.Mutate(op,new {kind="bliss-report",op.CharacterId,active,id,arrival,checkpoint,p,report},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(!CommittedArrival(state,op,active,id,checkpoint,arrival,255))
++                return Refuse("complete",k.Quest,"unknown-arrival");
++            return PayObservedDuty(c,k.Quest,p.Npc,p.Choice);
++        });
++    }
++}
