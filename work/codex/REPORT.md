@@ -989,3 +989,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [70208 四處調查](ew-base/70208-four-sites/STATUS.md)　7,763 項檢查，4,683 次拒絕，四種輪換順序乘五個選獎共 20 次合成結算。
 
 [69929 瀕死道具](ew-base/69929-field-item/STATUS.md)　2,367 項檢查，1,503 次拒絕，四種輪換順序各結算一次。
+
+[黃金栽培者與遭遇](dt-base/encounter-routes/STATUS.md)　15,940 項檢查，9,904 次拒絕，38 次合成結算。70467 的八個綁定位置須獨立確認。
