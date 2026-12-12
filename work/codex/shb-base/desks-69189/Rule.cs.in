@@ -1,0 +1,52 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    private bool deskvisitEnabled;
+    public void AttachDeskVisit(bool enabled=false)=>deskvisitEnabled=enabled;
+    private bool DeskVisitManaged(int id)=>deskvisitEnabled && id is 69189;
+    public sealed record DeskVisitRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
+    private static readonly DeskVisitRow[] DeskVisitRows=[
+__ROWS__
+    ];
+    public sealed record DeskReceipt(RouteKey Key,string Event,DeskVisitRow Row,int Area,int Count,bool? Prior,
+        bool? Confirmed,bool? Cancelled,int? Trade=null,bool? Dispatch=null,
+        int? Action=null,int? Film=null,int? Item=null,int? Qty=null,int? Choice=null);
+    public QuestOutcome VisitDeskVisit(Operation op,DeskReceipt e,Func<RouteKey,DeskReceipt?>? current,bool enabled=false)
+    {
+        var k=e.Key;var x=e.Row;
+        QuestOutcome No()=>Refuse("deskvisit",k.Quest,"missing-proof");
+        bool claim=x.Stage==255;
+        int? item=x.Stage switch {3 or 4=>2002676,6 or 255=>2002677,_=>null};
+        int? act=x.Stage switch {2=>13,5=>12,_=>null};
+        int? trade=x.Stage switch {4=>9,255=>44,_=>null};
+        if(!enabled || !DeskVisitManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
+           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
+           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
+           e.Area!=x.Territory || x.Id!=k.Quest || !DeskVisitRows.Contains(x) ||
+           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
+           (x.Stage is 1 or 3 or 6?e.Dispatch!=true:e.Dispatch!=null) ||
+           e.Action!=act || e.Item!=item || e.Trade!=trade ||
+           (item!=null?e.Qty!=1:e.Qty!=null) || (x.Stage==5?e.Film!=2063:e.Film!=null))return No();
+        return store.Mutate(op,new{kind="deskvisit",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
+               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
+               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
+            var seen=p.Credited??[];
+            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
+            if(p.Counters.GetValueOrDefault("UI8BH")!=(trade==null?0:1))return No();
+            if(claim){
+                if(e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
+                return PayDeskVisit(c,k.Quest,x.Actor,e.Choice!.Value,true);
+            }
+            if(!(x.Actor>=2000000?step.TargetEobjs:step.TargetNpcs).Contains(x.Actor))return No();
+            if(e.Count!=0)return No();
+            QuestRules.Advance(q,p);
+            p.Credited=[-k.Attempt];
+            p.Counters["UI8BH"]=x.Stage is 3 or 6?1:0;
+            return new QuestOutcome("deskvisit",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+        });
+    }
+}
