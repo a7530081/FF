@@ -1,0 +1,19 @@
+diff --git a/src/Reimagined.Runs/RunService.Quests.cs b/src/Reimagined.Runs/RunService.Quests.cs
+--- a/src/Reimagined.Runs/RunService.Quests.cs
++++ b/src/Reimagined.Runs/RunService.Quests.cs
+@@ -83,2 +83,3 @@
+         if (SplitRouteProofManaged(questId)) return Refuse("talk",questId,"splitrouteproof-proof-required");
++        if (TwinsProofManaged(questId)) return Refuse("talk",questId,"twinsproof-proof-required");
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("talk", questId, "unknown-quest");
+@@ -96,2 +97,3 @@
+         if (SplitRouteProofManaged(questId)) return Refuse("interact",questId,"splitrouteproof-proof-required");
++        if (TwinsProofManaged(questId)) return Refuse("interact",questId,"twinsproof-proof-required");
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("interact", questId, "unknown-quest");
+@@ -111,2 +113,3 @@
+         if (SplitRouteProofManaged(questId)) return Refuse("event-enemy-kill",questId,"splitrouteproof-proof-required");
++        if (TwinsProofManaged(questId)) return Refuse("event-enemy-kill",questId,"twinsproof-proof-required");
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("event-enemy-kill", questId, "unknown-quest");
+@@ -188,2 +191,3 @@
+         if (SplitRouteProofManaged(questId)) return Refuse("complete",questId,"splitrouteproof-proof-required");
++        if (TwinsProofManaged(questId)) return Refuse("complete",questId,"twinsproof-proof-required");
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("complete", questId, "unknown-quest");

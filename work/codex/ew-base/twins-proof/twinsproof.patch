@@ -1,0 +1,87 @@
+diff --git a/src/Reimagined.Runs/EventTwinsProof.cs b/src/Reimagined.Runs/EventTwinsProof.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventTwinsProof.cs
+@@ -0,0 +1,82 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool twinsproofEnabled;
++    public void AttachTwinsProof(bool enabled=false)=>twinsproofEnabled=enabled;
++    private bool TwinsProofManaged(int id)=>twinsproofEnabled && id is 69991 or 69992 or 69995;
++    public sealed record TwinsProofRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
++    private static readonly TwinsProofRow[] TwinsProofRows=[
++        new(69991,1,1,1,1040295,8959444,8959444,0,0,960),
++        new(69991,2,8,1,1040306,8959453,8959469,0,0,960),
++        new(69991,3,9,1,1040301,8960076,8960076,0,0,960),
++        new(69991,255,15,1,2012429,8961513,8961513,0,19,960),
++        new(69992,1,4,1,1040315,8960084,8960084,0,0,960),
++        new(69992,2,9,1,1040313,8960082,8960082,0,0,960),
++        new(69992,3,14,1,1040317,8960167,8977221,0,0,960),
++        new(69992,4,15,1,1040318,8960189,8960189,0,0,960),
++        new(69992,5,21,1,2012354,8960207,8960207,0,0,960),
++        new(69992,5,22,1,2012355,8960212,8960212,0,0,960),
++        new(69992,5,23,1,2012356,8960217,8960217,0,0,960),
++        new(69992,5,24,1,2012357,8960219,8960219,0,0,960),
++        new(69992,255,31,1,1040318,8960189,8960189,0,37,960),
++        new(69995,1,2,1,1039787,8954024,8954024,0,0,960),
++        new(69995,2,5,1,2012286,8954030,8954030,0,0,960),
++        new(69995,3,12,1,2012287,8954032,8954032,0,0,960),
++        new(69995,4,17,1,1039790,8954027,8954027,0,0,960),
++        new(69995,5,19,1,2012288,8954033,8954033,0,0,960),
++        new(69995,6,21,1,2012289,8954034,8954034,0,0,960),
++        new(69995,7,25,1,1039791,8954028,8954028,0,0,960),
++        new(69995,8,28,1,1038045,8867128,8867128,0,0,960),
++        new(69995,8,29,1,1038039,8867121,8867121,0,0,960),
++        new(69995,8,30,1,1038041,8867124,8867124,0,0,960),
++        new(69995,255,34,1,1039791,8954028,8954028,0,48,960),
++    ];
++    public sealed record TwinsProofReceipt(RouteKey Key,string Event,TwinsProofRow Row,int Area,int Count,bool? Prior,
++        bool? Confirmed,bool? Cancelled,bool? StageComplete=null,int? KillA=null,int? KillB=null,int? Film=null,int? Choice=null,bool? Phase=null);
++    public QuestOutcome VisitTwinsProof(Operation op,TwinsProofReceipt e,Func<RouteKey,TwinsProofReceipt?>? current,bool enabled=false)
++    {
++        var k=e.Key;var x=e.Row;
++        QuestOutcome No()=>Refuse("twinsproof",k.Quest,"missing-proof");
++        bool claim=x.Stage==255;
++        int? film=claim && x.Id==69991?2716:null;
++        bool phase=(x.Id,x.Stage) is (69991,2) or (69992,3);
++        if(phase?e.Phase!=true:e.Phase!=null)return No();
++        if(x.Id==69995 && x.Stage is 2 or 6){
++            int a=x.Stage==2?8954035:8954037;
++            if(!((e.KillA==a && e.KillB==a+1)||(e.KillB==a && e.KillA==a+1)))return No();
++        }else if(e.KillA!=null || e.KillB!=null)return No();
++        if(!enabled || !TwinsProofManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
++           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
++           e.Area!=x.Territory || x.Id!=k.Quest || !TwinsProofRows.Contains(x) ||
++           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
++           e.Film!=film || e.StageComplete==null)return No();
++        return store.Mutate(op,new{kind="twinsproof",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
++            if(claim){
++                if(e.StageComplete!=true || e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
++                return PayTwinsProof(c,k.Quest,x.Actor,e.Choice!.Value,true);
++            }
++            var group=TwinsProofRows.Where(v=>v.Id==x.Id && v.Stage==x.Stage).ToArray();
++            if(e.Count!=seen.Count(i=>i>0) || seen.Contains(x.Slot+1))return No();
++            bool done=e.Count+1==group.Length;
++            if(done!=e.StageComplete)return No();
++            if(!done){
++                seen.Add(-k.Attempt);seen.Add(x.Slot+1);p.Credited=seen;
++                p.Counters["UI8AL"]=e.Count+1;
++                return new QuestOutcome("twinsproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++            }
++            QuestRules.Advance(q,p);
++            p.Credited=[-k.Attempt];
++
++            return new QuestOutcome("twinsproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}

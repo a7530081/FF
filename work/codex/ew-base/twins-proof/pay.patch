@@ -1,0 +1,71 @@
+diff --git a/src/Reimagined.Runs/TwinsProofSettlement.cs b/src/Reimagined.Runs/TwinsProofSettlement.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/TwinsProofSettlement.cs
+@@ -0,0 +1,66 @@
++#nullable enable
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private QuestOutcome PayTwinsProof(Career c,int id,int npc,int choice,bool enabled=false)
++    {
++        var rules=QRules();
++        Payout? plan=id switch {
++            69991=>new Payout(1123,400,[],[]),
++            69992=>new Payout(1081,400,[],[]),
++            69995=>new Payout(1475,20,[],[]),
++            _=>null
++        };
++        if(!enabled || plan is null || rules.Catalog.Find(id) is not { } q ||
++            c.ClientQuests is not { } log || q.ReceiverNpc!=npc || q.Step(255)?.Type!="report" ||
++            log.Completed.Contains(id) || !log.Active.TryGetValue(id,out var progress) || progress.Seq!=255 ||
++            c.RewardedQuestIds.Contains(id))return Refuse("complete",id,"no-pending-report");
++        if(rules.CompleteBlock(log,q,npc) is { } why)return Refuse("complete",id,why);
++        static QuestRewardItemDef Line(Award a)=>new(a.Id,a.Count);
++        if(plan.Gil!=q.Rewards.Gil || plan.Exp!=q.Rewards.ExpFactor ||
++            !plan.Fixed.Select(Line).SequenceEqual(q.Rewards.Items) ||
++            !plan.Optional.Select(Line).SequenceEqual(q.Rewards.OptionalItems) ||
++            (plan.Optional.Length==0 ? choice!=-1 : choice<0 || choice>=plan.Optional.Length))
++            return Refuse("complete",id,"invalid-payout");
++        var notes=new List<string>();
++        var items=ItemRules();
++        var inv=InventoryOf(c,items,notes).Clone();
++        var changed=new Dictionary<(int,int),SlotChange>();
++        var awarded=new List<QuestRewardItemDef>();
++        void Merge(InventoryResult res)
++        {
++            foreach(var s in res.Changed)changed[(s.Container,s.Slot)]=s;
++        }
++        if(plan.Gil>0)
++        {
++            var credit=items.ChangeGil(inv,plan.Gil);
++            if(!credit.Accepted)return Refuse("complete",id,"reward-"+credit.Reason);
++            Merge(credit);
++        }
++        foreach(var a in plan.Fixed.Concat(choice<0 ? [] : new[]{plan.Optional[choice]}))
++        {
++            if(a.Count<1 || items.Items.Find(a.Id) is not { } item || (a.Hq && !item.CanHq))
++                return Refuse("complete",id,"quality-unknown");
++            var add=items.Add(inv,a.Id,a.Count,a.Hq);
++            if(!add.Accepted)return Refuse("complete",id,"reward-"+add.Reason);
++            if(!add.Changed.Any(s=>s.ItemId==a.Id && s.Hq==a.Hq) ||
++                add.Changed.Any(s=>s.ItemId==a.Id && s.Hq!=a.Hq))
++                return Refuse("complete",id,"quality-mismatch");
++            Merge(add);
++            awarded.Add(Line(a));
++        }
++        var track=catalog.ProgressionTrack(c.SelectedJobId);
++        var lvl=Level(c,c.SelectedJobId);
++        var needed=CareerExperienceToNext(lvl);
++        long exp=rules.Catalog.QuestExp is { } table && Environment.GetEnvironmentVariable("OF_QUEST_EXP_V0")!="1"
++            ? table.Career(plan.Exp,q.Level,lvl,needed) : needed*plan.Exp/1000;
++        if(exp>0)AddExperienceToTrack(c,track,exp);
++        c.ClientInventory=inv;
++        c.Gil=inv.Gil;
++        c.RewardedQuestIds.Add(id);
++        log.Active.Remove(id);
++        log.Completed.Add(id);
++        var reward=new QuestRewardOutcome(exp,plan.Gil,awarded,changed.Values.ToList(),c.Gil,notes);
++        return new QuestOutcome("complete",id,true,null,null,true,true,reward,[],progress.Slot);
++    }
++}
