@@ -1,0 +1,157 @@
+diff --git a/src/Reimagined.Runs/VanguardPayment67203.cs b/src/Reimagined.Runs/VanguardPayment67203.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/VanguardPayment67203.cs
+@@ -0,0 +1,152 @@
++using B=Reimagined.Runs.BattleTransition;
++using V=Reimagined.Runs.Vanguard67203;
++namespace Reimagined.Runs;
++
++public sealed partial class RunService
++{
++    public sealed record Trace67203(RouteKey Key,int Stage,string Id,int Npc,int Level,int Area,int? Slot,
++        int Scene,int? AL,bool? Flag,bool? Category142,bool? Active,bool? Arrived,bool? Dispatched,
++        bool? Accepted,bool? Finished,bool? Cancelled);
++    public sealed record Return67203(RouteKey Key,long Instance,string Result,string Arrival,int Area,
++        bool? RecordedWin,bool? AfterVictory,bool? Arrived,bool? Consumed,bool? Reward,bool? Completed);
++    // Historical components are the pre-consumption snapshots previously committed by the host.
++    public sealed record Chain67203(Trace67203 Start,Trace67203? Field,int? Film,V.Host[]? Proof,
++        Trace67203? Fight,B.Event? Win,Trace67203? End,Return67203? Back);
++    private Func<RouteKey,Chain67203?>? chain67203;
++    private Func<RouteKey,B.Event?>? win67203;
++    private Func<RouteKey,Return67203?>? back67203;
++    public void Attach67203(Func<RouteKey,Chain67203?> chain,Func<RouteKey,B.Event?> win,Func<RouteKey,Return67203?> back)
++    {chain67203=chain;win67203=win;back67203=back;}
++
++    private static object Payload67203(Chain67203 c)=>new {kind="vanguard-67203",chain=c};
++    private static bool Recorded67203(SaveState state,Chain67203 c,Trace67203 e,int next)
++    {
++        if(!state.Receipts.TryGetValue(e.Key.Owner+"\0"+e.Id,out var receipt) ||
++            receipt.CharacterId!=e.Key.Actor || receipt.ResultJson is not {} json)return false;
++        var text=System.Text.Json.JsonSerializer.Serialize(Payload67203(c),Json.Options);
++        var hash=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(text)));
++        if(receipt.PayloadHash!=hash)return false;
++        try{
++            return System.Text.Json.JsonSerializer.Deserialize<QuestOutcome>(json,Json.Options)
++                is {Accepted:true,QuestId:67203,Cleared:false,Entry:{} entry} && entry.Seq==next;
++        }catch(System.Text.Json.JsonException){return false;}
++    }
++    private static bool Fits67203(Trace67203 x,RouteKey k,int stage)
++    {
++        if(x is not {Area:402,Category142:true,Active:true,Arrived:true,Dispatched:true,Accepted:true,
++            Finished:true,Cancelled:false} || x.Key!=k || x.Stage!=stage)return false;
++        return stage switch {
++            0=>x is {Npc:1014850,Level:5918536,Slot:null,Scene:0,AL:null,Flag:null},
++            1=>x is {Npc:1012829,Level:5867829,Slot:0,Scene:3,AL:0,Flag:false},
++            3=>x is {Npc:1012827,Level:5867837,Slot:12,Scene:15,AL:0,Flag:false},
++            255=>x is {Npc:1012834,Level:5868094,Slot:14,Scene:17,AL:null,Flag:null},
++            _=>false
++        };
++    }
++
++    private static QuestProgress? Count67203(QuestRules rules,RouteKey key,QuestProgress progress,V.Host[] proof)
++    {
++        if(progress.Seq!=1 || progress.Counters.Count!=0 || progress.Credited!=null || proof.Length!=10)return null;
++        var local=new ClientQuestLog();
++        var p=new QuestProgress{Slot=progress.Slot,AcceptJob=progress.AcceptJob,Flags=progress.Flags,Seq=progress.Seq};
++        local.Active.Add(67203,p);
++        V.Host? active=null;
++        var v=V.Start(rules,local,key,k=>k==key?active:null,true);
++        if(v==null)return null;
++        foreach(var h in proof){
++            active=h;
++            if(h?.Current==null || v.Apply(h.Current,true)==null)return null;
++        }
++        return p.Seq==3 && p.Credited==null && p.Counters.Count==0?p:null;
++    }
++
++    public QuestOutcome Visit67203(Operation op,RouteKey key,int stage,bool enabled=false)
++    {
++        const int id=67203;
++        QuestOutcome Fail(string why)=>Refuse("talk",id,why);
++        if(!enabled || key is not {Quest:id} || !SameRoute(op,key,stage) ||
++           chain67203?.Invoke(key) is not {Start:{} start} observed || !Fits67203(start,key,0))
++            return Fail("no-host");
++        var c=observed with {Proof=observed.Proof?.ToArray()};
++        var last=stage switch {0=>c.Start,1=>c.Field,3=>c.Fight,255=>c.End,_=>null};
++        if(last==null || last.Id!=op.Id || (stage>=1)!=(c.Field!=null) || (stage>=1)!=(c.Proof!=null) ||
++           (stage>=3)!=(c.Fight!=null) || (stage>=3)!=(c.Win!=null) ||
++           (stage==255)!=(c.End!=null) || (stage==255)!=(c.Back!=null) ||
++           c.Film!=(stage>=1?894:(int?)null) ||
++           c.Field!=null && !Fits67203(c.Field,key,1) || c.Fight!=null && !Fits67203(c.Fight,key,3) ||
++           c.End!=null && !Fits67203(c.End,key,255))return Fail("trace");
++        var ids=new HashSet<string>(StringComparer.Ordinal);
++        bool Add(string? value)=>!string.IsNullOrWhiteSpace(value) && value.Length<=128 &&
++            !value.Contains('\0') && ids.Add(value);
++        if(!Add(start.Id))return Fail("issuer");
++        if(c.Proof is {} history){
++            if(!Add(c.Field!.Id) || history.Length!=10 || history.Any(h=>!Add(h?.Current?.Id)) ||
++                Count67203(QRules(),key,new QuestProgress{Seq=1},history)==null)return Fail("count");
++        }
++        if(c.Win is {} victory && (victory.Key!=key || victory.Result!=c.Fight!.Id ||
++            !Add(victory.Result) || !Add(victory.Confirmation) || victory is not
++            {Stage:3,Target:1012827,Scene:15,Family:"DIRECTOR_RESULT_ID_QUEST_BATTLE_1",Content:110,
++             Cfc:399,Area:459,Instance:>0,Active:true,Dispatched:true,Confirmed:true,Cancelled:false,Won:true,
++             Completed:true,DirectorArgument:null,Trigger:null}))return Fail("victory");
++        if(c.Back is {} arrival && (!Add(arrival.Arrival) || !Add(c.End!.Id) || arrival.Key!=key ||
++            arrival.Instance!=c.Win!.Instance || arrival.Result!=c.Win.Result ||
++            arrival is not {Area:402,RecordedWin:true,AfterVictory:true,Arrived:true,Consumed:false,
++                            Reward:true,Completed:true}))return Fail("return");
++        bool Live()=> (stage<3 || win67203?.Invoke(key)==c.Win) && (stage!=255 || back67203?.Invoke(key)==c.Back);
++        if(!Live())return Fail("absent");
++        return store.Mutate(op,Payload67203(c),state=>{
++            var live=chain67203?.Invoke(key);
++            if(live==null || (live with {Proof=null}) != (c with {Proof=null}) ||
++               (live.Proof==null)!=(c.Proof==null) || c.Proof!=null && !c.Proof.SequenceEqual(live.Proof!))
++                return Fail("changed-snapshot");
++            var career=Own(state,op);
++            RequireOutsideRunOrField(state,career);
++            var rules=QRules();
++            if(!SameRoute(op,key,stage) || !Live() ||
++               rules.Catalog.Find(id) is not {IssuerNpc:1014850,ReceiverNpc:1012834,PreviousJoin:"all",Level:59} q ||
++               !q.Previous.SequenceEqual([67202]) || q.Rewards is not {Gil:994,ExpFactor:400} ||
++               q.Rewards.Items.Count!=0 || q.Rewards.OptionalItems.Count!=0 ||
++               career.RewardedQuestIds.Contains(id))return Fail("stale-or-drift");
++            var log=LogOf(career);
++            if(log.Completed.Contains(id))return Fail("closed");
++            if(stage==0){
++                if(rules.AcceptBlock(log,q,career.SelectedJobId,Level(career,career.SelectedJobId),OriginalClassJobId(career)) is {} why)
++                    return Fail(why);
++                var (p,entry)=rules.Accept(log,q,QuestCatalog.ClassJobIds.GetValueOrDefault(career.SelectedJobId,0));
++                return new QuestOutcome("accept",id,true,null,entry,false,false,null,[],p.Slot);
++            }
++            // Each accepted receipt binds the full immutable prefix. Older results may already be compacted.
++            if(!log.Active.TryGetValue(id,out var progress) || progress.Seq!=stage ||
++               stage==1 && !Recorded67203(state,new(start,null,null,null,null,null,null,null),start,1) ||
++               stage==3 && !Recorded67203(state,c with {Fight=null,Win=null},c.Field!,3) ||
++               stage==255 && !Recorded67203(state,c with {End=null,Back=null},c.Fight!,255))
++                return Fail("missing-receipt");
++            if(stage==1){
++                var field=Count67203(rules,key,progress,c.Proof!);
++                if(field==null)return Fail("field");
++                log.Active[id]=field;
++                return new QuestOutcome("field",id,true,null,QuestRules.View(id,field),false,false,null,[],field.Slot);
++            }
++            if(stage==3){
++                var entry=B.Apply(rules,log,key,c.Win,win67203,true);
++                return entry==null?Fail("battle"):
++                    new QuestOutcome("battle",id,true,null,entry,false,false,null,[],entry.Slot);
++            }
++            if(rules.CompleteBlock(log,q,q.ReceiverNpc)!=null)return Fail("blocked");
++            var itemRules=ItemRules();
++            var notes=new List<string>();
++            var inv=InventoryOf(career,itemRules,notes).Clone();
++            var credit=itemRules.ChangeGil(inv,q.Rewards.Gil);
++            if(!credit.Accepted)return Fail("gil-limit");
++            var lvl=Level(career,career.SelectedJobId);
++            var needed=CareerExperienceToNext(lvl);
++            long exp=rules.Catalog.QuestExp is {} table && Environment.GetEnvironmentVariable("OF_QUEST_EXP_V0")!="1"
++                ?table.Career(q.Rewards.ExpFactor,q.Level,lvl,needed):needed*q.Rewards.ExpFactor/1000;
++            if(exp>0)AddExperienceToTrack(career,catalog.ProgressionTrack(career.SelectedJobId),exp);
++            career.ClientInventory=inv;career.Gil=inv.Gil;career.RewardedQuestIds.Add(id);
++            log.Active.Remove(id);log.Completed.Add(id);
++            var reward=new QuestRewardOutcome(exp,q.Rewards.Gil,[],credit.Changed.ToList(),career.Gil,notes);
++            return new QuestOutcome("complete",id,true,null,null,true,true,reward,[],progress.Slot);
++        });
++    }
++}
