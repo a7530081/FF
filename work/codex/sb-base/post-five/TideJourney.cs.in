@@ -1,0 +1,54 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    public sealed record TideStep(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
+        int[] Made,int[] Movies,bool HasBranch,bool Arrival,bool Gate,bool Menu,bool Waiting);
+    public sealed record TidePath(int Id,int Prior,int Gil,int[] Fixed,TideStep[] Steps);
+    private static TidePath? Tide(int n)=>n switch {
+        __ROWS__
+        _=>null
+    };
+    public sealed record TideObservation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
+        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? AL,bool? Flag,bool? Yes,int? Answer,int? Choice,
+        bool? Completed,bool? Reward,bool? WaitDone);
+    private Func<RouteKey,int,TideObservation?>? tideHost;
+    public void AttachTide(Func<RouteKey,int,TideObservation?> source)=>tideHost=source;
+    public QuestOutcome TideVisit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)
+    {
+        if(!enabled || k==null || Tide(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
+           path.Steps.SingleOrDefault(s=>s.Stage==stage) is not { } s ||
+           v==null || v.SeqZero!=(path.Steps[0].HasBranch?0:(int?)null) ||
+           !SeenAt(v,k,s.Actor,new(s.Scenes[^1],s.Bound,s.Made,s.Movies)) ||
+           tideHost?.Invoke(k,stage) is not {Eligible:true,Success:true,Cancelled:false,Arrived:true,
+             Scenes:not null,Films:not null} r ||
+           r.Key!=k || r.Stage!=stage || r.Actor!=s.Actor || !r.Scenes.SequenceEqual(s.Scenes) ||
+           !r.Films.SequenceEqual(s.Movies) || r.WaitDone!=(s.Waiting?true:(bool?)null) ||
+           (s.HasBranch && !s.Arrival && stage!=255 ? r is not {AL:0,Flag:false} : r is not {AL:null,Flag:null}) ||
+           r.Yes!=(s.Gate?true:(bool?)null) || r.Answer!=answer || (s.Menu?answer is not (1 or 2):answer!=null) ||
+           r.Choice!=choice || (stage==255 ? r is not {Reward:true,Completed:true} || choice!=-1
+             : r is not {Reward:null,Completed:null,Choice:null}) ||
+           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all",Level:70,Rewards:{ExpFactor:20,OptionalItems.Count:0}} q ||
+           !q.Previous.SequenceEqual([path.Prior]) || q.Rewards.Gil!=path.Gil ||
+           !q.Rewards.Items.SequenceEqual(path.Fixed.Select(x=>new QuestRewardItemDef(x,1))) ||
+           path.Fixed.Any(x=>ItemRules().Items.Find(x) is not {CanHq:false}))
+            return Refuse("talk",k?.Quest??0,"unconfirmed-tide");
+        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
+        if(stage==255)return QuestComplete(op,k.Quest,s.Actor.Npc,choice!.Value);
+        if(s.Kind=="talk")return QuestTalk(op,k.Quest,s.Actor.Npc);
+        // Independent arrival or confirmed second conversation.
+        if(s.Kind!="unresolved" || !(s.Arrival || k.Quest==68501 && stage==2))
+            return Refuse("talk",k.Quest,"unexpected-stage");
+        return store.Mutate(op,new {kind="tide-transition",op.CharacterId,k,stage,v,r},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            int next=path.Steps[Array.IndexOf(path.Steps,s)+1].Stage;
+            if(c.ClientQuests is not { } log || log.Completed.Contains(k.Quest) ||
+               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage || p.Counters.Count!=0 || p.Credited!=null ||
+               q.Step(stage) is not {Type:"unresolved",QuestBattleId:0,Qty:<=1,Kills.Count:0} step ||
+               (!s.Arrival && !step.TargetNpcs.Contains(s.Actor.Npc)) || q.NextSeq(stage)!=next)
+                return Refuse("talk",k.Quest,"stale-tide");
+            p.Seq=next;
+            return new QuestOutcome("talk",k.Quest,true,null,QuestRules.View(k.Quest,p),false,false,null,[],p.Slot);
+        });
+    }
+}
