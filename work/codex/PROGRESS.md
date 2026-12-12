@@ -2,7 +2,7 @@
 
 依據 handbook 5ddf4a1。[本輪 R10 來源、14 份修補的重播與實機優先順序](reference/r10-task25-replay/STATUS.md)・[5,239 筆相容重播](expansion-handoff/stable-books/STATUS.md)・[前次 R10 索引](reference/task25.md)。
 
-**下一項**　整合最新副本路徑與收據驗證，核對 69190、68848 及缺少結束回呼的七件。所有提案預設關閉，原版實機另驗。
+**下一項**　核對 68848 的獨立收件者、七件結束回呼與 68089 多人交談，接續其餘未驗路徑。所有提案預設關閉，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
@@ -131,3 +131,4 @@
 |蒼天 67176 場景歧義|已交提案，實機 OPEN|[為了盟友](hw-base/67176-contact/STATUS.md)|
 |異界強者與奇蹟之子全段|已交離線驗證，實機 OPEN|[從接取到跨區交件及下一站](expansion-handoff/contact-journey/STATUS.md)|
 |漆黑 69190 第 11 段|已交提案，實機 OPEN|[漆黑反叛者](shb-base/69190-contact/STATUS.md)|
+|五版 21 份修補與逐站表|已交離線驗證，實機 OPEN|[62 件主線任務的合併結果](expansion-handoff/journey-batch/STATUS.md)|
