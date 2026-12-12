@@ -1,0 +1,96 @@
+diff --git a/src/Reimagined.Runs/CrystariumArrivalJourney.cs b/src/Reimagined.Runs/CrystariumArrivalJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/CrystariumArrivalJourney.cs
+@@ -0,0 +1,91 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record CrystStep(int Stage,SceneActor Actor,int[] Scenes,int[] Movies);
++    public sealed record CrystRoute(int Id,int Prior,int Level,int Gil,CrystStep[] Steps);
++    private static CrystRoute? CrystArrivalPath(int n)=>n switch {
++        69178=>new(69178,69177,78,843,[new(0,new(1030253,7943573,814,null),[0,1],[]),new(1,new(1030254,7936215,814,1),[3],[]),new(2,new(1030293,7935270,814,3),[6],[2047]),new(255,new(1030294,7935271,814,8),[12],[])]),
++        69182=>new(69182,69181,79,1197,[new(0,new(1030369,7936554,813,null),[0,1],[]),new(1,new(1030533,8049587,819,0),[2,3],[2056]),new(2,new(1030370,7936485,819,1),[4],[]),new(3,new(1027225,7789118,819,2),[5,6],[2057]),new(255,new(1030327,7936337,819,4),[8],[])]),
++        _=>null
++    };
++    public sealed record CrystArrival(RouteKey Key,int Stage,SceneActor Target,int From,int To,long Instance,string Event,bool? Confirmed);
++    public sealed record CrystObservation(RouteKey Key,int Stage,SceneActor Actor,bool? Active,bool? Success,bool? Cancelled,
++        int[] Scenes,int[] Args,int? AL,bool? Flag,int? AfterAL,CrystArrival? Arrival,bool? Found,bool? Yes,int? Answer,
++        bool? Reward,bool? Completed);
++    private Func<RouteKey,int,CrystObservation?>? crystObservation;
++    private Func<RouteKey,CrystArrival?>? crystCurrent;
++    public void AttachCrystArrival(Func<RouteKey,int,CrystObservation?> source,Func<RouteKey,CrystArrival?> current){
++        crystObservation=source;crystCurrent=current;
++    }
++    // 69178 remains within 814: this is a confirmed search, not an invented zone transfer.
++    private bool CrystCurrent(RouteKey k,CrystRoute path,CrystArrival? a){
++        int seq=k.Quest==69178?2:1;
++        return a is {Confirmed:true,Instance:>0} && a.Key==k && a.Stage==seq && a.Target==path.Steps[seq].Actor &&
++            a.From==path.Steps[0].Actor.Area && a.To==a.Target.Area && !string.IsNullOrWhiteSpace(a.Event) &&
++            a.Event.Length<=128 && !a.Event.Contains('\0') && crystCurrent?.Invoke(k)==a;
++    }
++    private static object CrystPayload(CrystArrival a,int[] args)=>new {kind="cryst-arrive",a,args};
++    private static bool CrystSaved(SaveState state,CrystArrival a,int[] args,int next){
++        if(!state.Receipts.TryGetValue(a.Key.Owner+"\0"+a.Event,out var rec) ||
++           rec.CharacterId!=a.Key.Actor || rec.ResultJson is not {} json)return false;
++        var data=System.Text.Json.JsonSerializer.Serialize(CrystPayload(a,args),Json.Options);
++        if(rec.PayloadHash!=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(data))))return false;
++        try{
++            return System.Text.Json.JsonSerializer.Deserialize<QuestOutcome>(json,Json.Options)
++                is {Op:"talk",Accepted:true,Cleared:false,Entry:{} entry} reply &&
++                reply.QuestId==a.Key.Quest && entry.Seq==next;
++        }catch(System.Text.Json.JsonException){return false;}
++    }
++    public QuestOutcome CrystArrivalVisit(Operation op,RouteKey k,int stage,SceneVisit? v,bool enabled=false){
++        if(!enabled || k==null || CrystArrivalPath(k.Quest) is not {} path || !SameRoute(op,k,stage) ||
++           v==null || v.SeqZero!=(k.Quest==69178?0:(int?)null) ||
++           path.Steps.SingleOrDefault(x=>x.Stage==stage && x.Actor==v.Target) is not {} s ||
++           !SeenAt(v,k,s.Actor,new(s.Scenes.Last(),[],[],s.Movies)) ||
++           crystObservation?.Invoke(k,stage) is not {Active:true,Success:true,Cancelled:false,Scenes:not null,Args:not null} r ||
++           r.Stage!=stage || r.Key!=k || r.Actor!=s.Actor || !r.Scenes.SequenceEqual(s.Scenes) ||
++           (stage==255?r is not {Reward:true,Completed:true}:r is not {Reward:null,Completed:null}) ||
++           r.AfterAL!=(stage is 0 or 255?(int?)null:1) ||
++           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all"} q || !q.Previous.SequenceEqual([path.Prior]) ||
++           q.Level!=path.Level || q.Rewards.Gil!=path.Gil || q.Rewards.ExpFactor!=400 ||
++           q.Rewards.Items.Any() || q.Rewards.OptionalItems.Any())
++            return Refuse("talk",k?.Quest??0,"unconfirmed-cryst");
++        bool search=k.Quest==69178;
++        bool guarded=search?stage!=255:stage==3;
++        bool arrival=stage==(search?2:1),following=stage==(search?255:2);
++        if((guarded?r is not {AL:0,Flag:false}:r is not {AL:null,Flag:null}) ||
++           r.Found!=(arrival && search?true:(bool?)null) || r.Yes!=(arrival && !search?true:(bool?)null) ||
++           (following && !search?r.Answer is not (1 or 2):r.Answer!=null) ||
++           (arrival || following?!CrystCurrent(k,path,r.Arrival) || (r.Arrival!.Event==op.Id)!=arrival:r.Arrival!=null))
++            return Refuse("talk",k.Quest,"unconfirmed-arrival");
++        int[] args=[];
++        if(!search && (arrival || following)){
++            args=store.Read<int[]>(state=>{
++                var done=Own(state,op).ClientQuests?.Completed;
++                return done?.Contains(66031)==true?[1,0]:[0,done?.Contains(66737)==true?1:0];
++            });
++        }
++        if((arrival?!r.Args.SequenceEqual(args):r.Args.Length!=0) ||
++            following && !store.Read(state=>CrystSaved(state,r.Arrival!,args,stage)))
++            return Refuse("talk",k.Quest,"wrong-receipt-or-flags");
++        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
++        if(stage==255)return QuestComplete(op,k.Quest,s.Actor.Npc,-1);
++        var payload=arrival?CrystPayload(r.Arrival!,args):new {kind="cryst-talk",k,stage,v,r};
++        return store.Mutate(op,payload,state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
++               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
++               q.Step(stage) is not {} st || q.NextSeq(stage)!=path.Steps.First(x=>x.Stage>stage).Stage ||
++               st.Type!=(arrival?"unresolved":"talk") || !st.TargetNpcs.SequenceEqual([s.Actor.Npc]) ||
++               st.TargetEobjs.Any() || st.Kills.Any() || st.QuestBattleId!=0 ||
++               (arrival || following) && !CrystCurrent(k,path,r.Arrival) ||
++               following && !CrystSaved(state,r.Arrival!,args,stage))
++                return Refuse("talk",k.Quest,"wrong-sequence");
++            var projected=arrival?q with {Steps=q.Steps.Select(x=>x.Seq==stage?
++                x with {Type="talk",Qty=1,TodoCounter="UI8AL"}:x).ToArray()}:q;
++            var (ok,reason,entry)=QRules().Talk(log,projected,s.Actor.Npc);
++            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
++                :Refuse("talk",k.Quest,reason??"refused");
++        });
++    }
++}
