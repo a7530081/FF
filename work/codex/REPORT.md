@@ -1601,3 +1601,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [948 站交叉核對](expansion-handoff/job-coverage/STATUS.md)　42 站僅受理檢查，另 47 站單站進度待驗跨段。移除 70393 重複紀錄。
 
 [23 段勝利與離場](expansion-handoff/job-direct-wins/STATUS.md)　23 段合成轉段、8 回報、8 對話、7 停在下一段，實機 OPEN。
+
+[17 段地點記點](expansion-handoff/job-site-credit/STATUS.md)　21 條路線，27 次條件記點，實機 OPEN。

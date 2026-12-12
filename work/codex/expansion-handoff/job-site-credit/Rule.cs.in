@@ -1,0 +1,39 @@
+namespace Reimagined.Runs;
+
+public sealed partial class RunService
+{
+    public sealed record SiteCredit(string Owner,string Actor,string Token,int Instance,int Quest,int Stage,
+        int Object,int Territory,int Level,int Emote,int Bit,bool? AlreadySet,int Before,int After,
+        bool Completed,bool Cancelled,bool FlagConfirmed);
+
+    private static (int Need,int Bit,int Next)? JobSite(int q,int s,int o)
+        =>(q,s,o) switch {
+{{ROWS}}
+            _=>null
+        };
+
+    public int ObserveJobSite(Operation op,SiteCredit e,Func<string,string,int,SiteCredit?>? current,bool enabled=false)
+    {
+        if(!enabled || current is null || e.Owner!=op.OwnerId || e.Actor!=op.CharacterId || e.Token!=op.Id ||
+            e.AlreadySet!=false || !e.Completed || e.Cancelled || !e.FlagConfirmed ||
+            JobSite(e.Quest,e.Stage,e.Object) is not {} r || e.Bit!=r.Bit || e.Before<0 ||
+            e.Before>=r.Need || e.After!=e.Before+1)return -1;
+        return store.Mutate(op,new{kind="job-site",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            var catalog=QRules().Catalog;
+            if(!log.Active.TryGetValue(e.Quest,out var p) || p.PendingJobWin!=null ||
+                catalog.Find(e.Quest) is not {} q || q.NextSeq(e.Stage)!=r.Next ||
+                !JobLocationGate.Allows(catalog,c,e.Actor,e.Quest,e.Stage,e.Territory,e.Instance,e.Object,
+                    e.Level,e.Emote,(_,_,_,bit)=>bit==e.Bit?e.AlreadySet:null,true) ||
+                p.Counters.GetValueOrDefault("UI8AL")!=e.Before || (p.Credited?.Count??0)!=e.Before ||
+                p.Credited?.Contains(e.Level)==true || current(e.Owner,e.Actor,e.Quest)!=e)return -1;
+            p.Credited??=[];
+            p.Credited.Add(e.Level);
+            p.Counters["UI8AL"]=e.After;
+            if(e.After==r.Need)QuestRules.Advance(q,p);
+            return p.Seq;
+        });
+    }
+}
