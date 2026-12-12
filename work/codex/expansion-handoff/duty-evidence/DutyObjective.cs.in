@@ -1,0 +1,63 @@
+namespace Reimagined.Runs;
+
+// Additional verification for a known ContentTodo. No coordinates, spawn decisions or victory generation.
+public static class DutyObjective
+{
+    public sealed record Mark(StoryDuty.Ticket Ticket,int Group,int Sub,int Text,bool? Completed);
+    public sealed record Actor(StoryDuty.Ticket Ticket,long RuntimeId,int NameId,int BaseId);
+    public sealed record Last(Actor Appeared,Actor Defeated,bool? DeathConfirmed);
+    public sealed record Evidence(Mark[] Marks,Last Last,StoryDuty.Result Verdict);
+    private sealed record Expectation(int Quest,int Stage,int Content,int Zone,int Group,int[] Texts,int Name,int Base);
+
+    private static readonly Dictionary<int,Expectation> Rules=new()
+    {
+{{ROWS}}
+    };
+
+    // Used only if an authoritative result was separately received for this duty.
+    public static bool? Consistent(StoryDuty.Active active,int stage,Evidence? proof,bool enabled=false)
+    {
+        if(!enabled || proof?.Verdict?.Registered is not { } t ||
+           !Rules.TryGetValue(t.Cfc,out var r) || proof.Marks is null ||
+           proof.Last?.Appeared is not { } spawn || proof.Last.Defeated is not { } death)
+            return null;
+        if(active is null || active.Quest!=r.Quest || stage!=r.Stage || active.Instance<=0 ||
+           active.Attempt<=0 || string.IsNullOrWhiteSpace(active.Actor) || string.IsNullOrWhiteSpace(active.Owner) ||
+           t!=new StoryDuty.Ticket(active,stage,t.Cfc,r.Content,r.Zone) ||
+           proof.Verdict.Entered!=t || proof.Verdict.Reported!=t || proof.Verdict.Won is not true ||
+           proof.Verdict.Dispatched is not true || proof.Verdict.PriorFlag is not false ||
+           proof.Verdict.Family!="DIRECTOR_RESULT_ID_INSTANCE_CONTENT" ||
+           proof.Last.DeathConfirmed is not true || spawn!=death || spawn.Ticket!=t ||
+           spawn.RuntimeId<=0 || spawn.NameId!=r.Name || spawn.BaseId!=r.Base ||
+           proof.Marks.Length!=r.Texts.Length) return false;
+        for(int i=0;i<r.Texts.Length;i++)
+            if(proof.Marks[i]!=new Mark(t,r.Group,i,r.Texts[i],true)) return false;
+        return true;
+    }
+}
+
+public sealed partial class RunService
+{
+    // Choose this endpoint instead of StoryDutyWon when the complete event trace is required.
+    public StoryDuty.Ack StoryDutyVerified(Operation op,StoryDuty.Active active,DutyObjective.Evidence? observations,
+                                          bool enabled=false)
+    {
+        if(!enabled) return StoryDuty.Refused("off");
+        if(active is null || active.Owner!=op.OwnerId || active.Actor!=op.CharacterId ||
+           string.IsNullOrWhiteSpace(op.Id) || op.Id.Contains('\0') || op.OwnerId is null || op.OwnerId.Contains('\0'))
+            return StoryDuty.Refused("wrong-session");
+        if(observations?.Marks is not {Length:>=1 and <=7}) return StoryDuty.Refused("missing-objectives");
+        var proof=observations with {Marks=observations.Marks.ToArray()};
+        return store.Mutate(op,new {kind="verified-story-duty",op.CharacterId,active,proof},state=>
+        {
+            var career=Own(state,op);
+            RequireOutsideRunOrField(state,career);
+            if(QRules().Catalog.Find(active.Quest) is not { } q || career.ClientQuests is not { } log ||
+               log.Completed.Contains(q.Id) || !log.Active.TryGetValue(q.Id,out var p))
+                return StoryDuty.Refused("not-active");
+            if(DutyObjective.Consistent(active,p.Seq,proof,true) is not true)
+                return StoryDuty.Refused("unverified-objectives");
+            return StoryDuty.Victory(op,q,p,active,proof.Verdict,true);
+        });
+    }
+}

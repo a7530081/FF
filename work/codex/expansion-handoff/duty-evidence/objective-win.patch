@@ -1,0 +1,93 @@
+diff --git a/src/Reimagined.Runs/DutyObjective.cs b/src/Reimagined.Runs/DutyObjective.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/DutyObjective.cs
+@@ -0,0 +1,88 @@
++namespace Reimagined.Runs;
++
++// Additional verification for a known ContentTodo. No coordinates, spawn decisions or victory generation.
++public static class DutyObjective
++{
++    public sealed record Mark(StoryDuty.Ticket Ticket,int Group,int Sub,int Text,bool? Completed);
++    public sealed record Actor(StoryDuty.Ticket Ticket,long RuntimeId,int NameId,int BaseId);
++    public sealed record Last(Actor Appeared,Actor Defeated,bool? DeathConfirmed);
++    public sealed record Evidence(Mark[] Marks,Last Last,StoryDuty.Result Verdict);
++    private sealed record Expectation(int Quest,int Stage,int Content,int Zone,int Group,int[] Texts,int Name,int Base);
++
++    private static readonly Dictionary<int,Expectation> Rules=new()
++    {
++        [676]=new(68836,4,72,837,6,[22100,22101,22102,22103,22104,22105],8301,10124),
++        [651]=new(68876,2,66,823,3,[21800,21801,21802,21803,21804,21808],8233,10161),
++        [656]=new(69157,2,69,836,2,[21500,21501,21502,21503,21504,21505],8249,9851),
++        [659]=new(69179,3,70,822,4,[20400,20401,20402,20403,20404,20414],8262,10190),
++        [652]=new(69190,7,67,838,5,[21400,21401,21402,21403,21404,21419],8210,10177),
++        [714]=new(69305,2,74,898,14,[24100,24101,24102,24103,24104,24105],9264,11519),
++        [737]=new(69313,3,75,916,18,[25000,25001,25002,25003,25004,25005],9511,12029),
++        [746]=new(69547,4,76,933,20,[25900,25901,25902,25903,25904,25905],9741,12299),
++        [777]=new(69598,3,77,938,28,[25100,25101,25102,25103,25104,25105],10077,12650),
++        [785]=new(69931,4,80,969,32,[30500,30501,30502,30503,30504,30505],10285,13309),
++        [789]=new(69945,4,83,970,33,[30200,30201,30202,30203,30204,30205],10719,13291),
++        [787]=new(69973,2,82,974,30,[30300,30301,30302,30303,30304,30305],10399,13450),
++        [786]=new(69985,2,81,978,31,[30100,30101,30102,30103,30104,30105],10293,13422),
++        [844]=new(70065,1,87,1050,45,[32800,32801,32802,32803,32804,32805],11238,14017),
++        [869]=new(70128,4,88,1070,50,[33900,33901,33902,33903,33904,33905],11372,14789),
++        [896]=new(70210,3,89,1097,58,[35221,35222,35223,35224,35225,35226],11995,15074),
++        [822]=new(70272,7,90,1126,64,[36600,36601,36602,36603,36604,36605],12334,16042),
++        [823]=new(70284,1,91,1164,67,[37800,37801,37802,37803,37804,37805],12584,16450),
++        [826]=new(70415,3,94,1167,74,[38400,38401,38402,38403,38404,38405],12711,16741),
++        [824]=new(70427,1,92,1193,72,[38100,38101,38102,38103,38104,38105],12705,16735),
++        [829]=new(70445,5,96,1194,75,[38600,38601,38602,38603,38604,38605],12728,16839),
++        [825]=new(70481,2,93,1208,73,[38200,38201,38202,38203,38204,38205,38206],12695,16765),
++        [827]=new(70495,2,95,1199,77,[38700,38701,38702,38703,38704,38705],12729,16846),
++        [1008]=new(70782,4,100,1242,87,[40900,40901,40902,40903,40904,40905],13610,17996),
++        [1027]=new(70840,2,101,1266,96,[42114,42115,42116,42117,42118,42119],13749,18318),
++        [1028]=new(70907,2,102,1292,97,[42603,42604,42605,42606,42607,42608],13974,18622),
++    };
++
++    // Used only if an authoritative result was separately received for this duty.
++    public static bool? Consistent(StoryDuty.Active active,int stage,Evidence? proof,bool enabled=false)
++    {
++        if(!enabled || proof?.Verdict?.Registered is not { } t ||
++           !Rules.TryGetValue(t.Cfc,out var r) || proof.Marks is null ||
++           proof.Last?.Appeared is not { } spawn || proof.Last.Defeated is not { } death)
++            return null;
++        if(active is null || active.Quest!=r.Quest || stage!=r.Stage || active.Instance<=0 ||
++           active.Attempt<=0 || string.IsNullOrWhiteSpace(active.Actor) || string.IsNullOrWhiteSpace(active.Owner) ||
++           t!=new StoryDuty.Ticket(active,stage,t.Cfc,r.Content,r.Zone) ||
++           proof.Verdict.Entered!=t || proof.Verdict.Reported!=t || proof.Verdict.Won is not true ||
++           proof.Verdict.Dispatched is not true || proof.Verdict.PriorFlag is not false ||
++           proof.Verdict.Family!="DIRECTOR_RESULT_ID_INSTANCE_CONTENT" ||
++           proof.Last.DeathConfirmed is not true || spawn!=death || spawn.Ticket!=t ||
++           spawn.RuntimeId<=0 || spawn.NameId!=r.Name || spawn.BaseId!=r.Base ||
++           proof.Marks.Length!=r.Texts.Length) return false;
++        for(int i=0;i<r.Texts.Length;i++)
++            if(proof.Marks[i]!=new Mark(t,r.Group,i,r.Texts[i],true)) return false;
++        return true;
++    }
++}
++
++public sealed partial class RunService
++{
++    // Choose this endpoint instead of StoryDutyWon when the complete event trace is required.
++    public StoryDuty.Ack StoryDutyVerified(Operation op,StoryDuty.Active active,DutyObjective.Evidence? observations,
++                                          bool enabled=false)
++    {
++        if(!enabled) return StoryDuty.Refused("off");
++        if(active is null || active.Owner!=op.OwnerId || active.Actor!=op.CharacterId ||
++           string.IsNullOrWhiteSpace(op.Id) || op.Id.Contains('\0') || op.OwnerId is null || op.OwnerId.Contains('\0'))
++            return StoryDuty.Refused("wrong-session");
++        if(observations?.Marks is not {Length:>=1 and <=7}) return StoryDuty.Refused("missing-objectives");
++        var proof=observations with {Marks=observations.Marks.ToArray()};
++        return store.Mutate(op,new {kind="verified-story-duty",op.CharacterId,active,proof},state=>
++        {
++            var career=Own(state,op);
++            RequireOutsideRunOrField(state,career);
++            if(QRules().Catalog.Find(active.Quest) is not { } q || career.ClientQuests is not { } log ||
++               log.Completed.Contains(q.Id) || !log.Active.TryGetValue(q.Id,out var p))
++                return StoryDuty.Refused("not-active");
++            if(DutyObjective.Consistent(active,p.Seq,proof,true) is not true)
++                return StoryDuty.Refused("unverified-objectives");
++            return StoryDuty.Victory(op,q,p,active,proof.Verdict,true);
++        });
++    }
++}
