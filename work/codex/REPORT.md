@@ -1383,3 +1383,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [戰鬥位置與掉落數量](shb-base/range-69148/STATUS.md)　448 項檢查含 340 次預期拒絕，6 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
 
 [夜視與過場](shb-base/night-69152/STATUS.md)　358 項檢查含 268 次預期拒絕，6 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
+
+[路人、到區與物品使用](shb-base/road-69166/STATUS.md)　10,880 項檢查含 8,312 次預期拒絕，122 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。

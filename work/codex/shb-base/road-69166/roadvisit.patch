@@ -1,0 +1,77 @@
+diff --git a/src/Reimagined.Runs/EventRoadVisit.cs b/src/Reimagined.Runs/EventRoadVisit.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventRoadVisit.cs
+@@ -0,0 +1,72 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool roadvisitEnabled;
++    public void AttachRoadVisit(bool enabled=false)=>roadvisitEnabled=enabled;
++    private bool RoadVisitManaged(int id)=>roadvisitEnabled && id is 69166 or 69168;
++    public sealed record RoadVisitRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
++    private static readonly RoadVisitRow[] RoadVisitRows=[
++        new(69166,1,0,15,5020000,0,7944204,0,0,844),
++        new(69166,2,1,1,1030165,7934808,7934808,1,0,814),
++        new(69166,3,6,1,1030169,7934818,7943538,0,0,814),
++        new(69166,3,7,1,1030167,7934812,7943537,2,0,814),
++        new(69166,3,11,1,1030170,7934978,7943537,0,0,814),
++        new(69166,255,14,1,1030171,7934830,7934830,0,19,814),
++        new(69168,1,6,1,1030190,7945825,7945843,1,0,820),
++        new(69168,2,14,8,1030190,7945825,7945825,1,0,820),
++        new(69168,3,21,1,1030191,7945826,7945844,1,0,820),
++        new(69168,4,31,8,1030191,7945826,7945826,1,0,820),
++        new(69168,5,39,1,1030193,7945833,7945846,1,0,820),
++        new(69168,6,49,8,1030193,7945833,7945833,1,0,820),
++        new(69168,255,56,1,1030194,7936003,7936003,0,58,820),
++    ];
++    public sealed record RoadReceipt(RouteKey Key,string Event,RoadVisitRow Row,int Area,int Count,bool? Prior,
++        bool? Confirmed,bool? Cancelled,int? Menu=null,int? Second=null,
++        int? Film=null,int? Source=null,bool? Arrived=null,int? Item=null,bool? Used=null,
++        int? Enemy=null,int? Position=null,bool? Owner=null,bool? Finished=null,int? Choice=null);
++    public QuestOutcome VisitRoadVisit(Operation op,RoadReceipt e,Func<RouteKey,RoadReceipt?>? current,bool enabled=false)
++    {
++        var k=e.Key;var x=e.Row;
++        QuestOutcome No()=>Refuse("roadvisit",k.Quest,"missing-proof");
++        bool claim=x.Stage==255;
++        bool talks=x.Id==69166 && x.Stage==3, road=x.Id==69166 && claim;
++        if(!enabled || !RoadVisitManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
++           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
++           e.Area!=x.Territory || x.Id!=k.Quest || !RoadVisitRows.Contains(x) ||
++           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
++           (claim?e.Menu is not (1 or 2):e.Menu!=null) ||
++           (road?e.Second is not (1 or 2) || e.Owner!=true || e.Finished!=true ||
++                (e.Enemy,e.Position) is not ((10860,7943593) or (10861,7943594)):
++                e.Second!=null || e.Owner!=null || e.Finished!=null || e.Enemy!=null || e.Position!=null) ||
++           (x.Kind==15?e.Film!=2038 || e.Source!=819 || e.Arrived!=true:e.Film!=null || e.Source!=null || e.Arrived!=null) ||
++           (x.Kind==8?e.Item!=2002609 || e.Used!=true:e.Item!=null || e.Used!=null))return No();
++        return store.Mutate(op,new{kind="roadvisit",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
++
++            if(claim){
++                if(e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
++                return PayRoadVisit(c,k.Quest,x.Actor,e.Choice!.Value,true);
++            }
++            if(x.Kind!=15 && !step.TargetNpcs.Contains(x.Actor))return No();
++            if(talks){
++                if(e.Count!=seen.Count(i=>i>0) || e.Count!=p.Counters.GetValueOrDefault("UI8AH") || !seen.Add(x.Actor))return No();
++                p.Counters["UI8AH"]=e.Count+1;
++                if(e.Count<2){
++                    p.Credited=seen;
++                    return new QuestOutcome("roadvisit",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++                }
++            }else if(e.Count!=0)return No();
++            QuestRules.Advance(q,p);
++            p.Credited=[-k.Attempt];
++            return new QuestOutcome("roadvisit",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}

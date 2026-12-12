@@ -1,0 +1,19 @@
+diff --git a/src/Reimagined.Runs/RunService.Quests.cs b/src/Reimagined.Runs/RunService.Quests.cs
+--- a/src/Reimagined.Runs/RunService.Quests.cs
++++ b/src/Reimagined.Runs/RunService.Quests.cs
+@@ -83,2 +83,3 @@
+         if (NightSearchManaged(questId)) return Refuse("talk",questId,"nightsearch-proof-required");
++        if (RoadVisitManaged(questId)) return Refuse("talk",questId,"roadvisit-proof-required");
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("talk", questId, "unknown-quest");
+@@ -96,2 +97,3 @@
+         if (NightSearchManaged(questId)) return Refuse("interact",questId,"nightsearch-proof-required");
++        if (RoadVisitManaged(questId)) return Refuse("interact",questId,"roadvisit-proof-required");
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("interact", questId, "unknown-quest");
+@@ -111,2 +113,3 @@
+         if (NightSearchManaged(questId)) return Refuse("event-enemy-kill",questId,"nightsearch-proof-required");
++        if (RoadVisitManaged(questId)) return Refuse("event-enemy-kill",questId,"roadvisit-proof-required");
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("event-enemy-kill", questId, "unknown-quest");
+@@ -188,2 +191,3 @@
+         if (NightSearchManaged(questId)) return Refuse("complete",questId,"nightsearch-proof-required");
++        if (RoadVisitManaged(questId)) return Refuse("complete",questId,"roadvisit-proof-required");
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("complete", questId, "unknown-quest");
