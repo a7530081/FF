@@ -1,6 +1,6 @@
 # 任務 25 進度
 
-依據 handbook 5ddf4a1。參考來源見 [R10 核對摘要](reference/task25.md)。下一項：蒼天其餘具名任務逐冊核對；續查 R10 金碟與地圖事件。70058 的階段 6 已確認辨識 InstanceContent 5061，仍待同場觀察入口到返場。Claude Code 可同步驗 ARR 58、61、830 首次入場及尾王勝利事件。所有交付均為預設關閉提案，原版實機另驗。
+依據 handbook 5ddf4a1。參考來源見 [R10 核對摘要](reference/task25.md)。下一項：核對紅蓮、漆黑、曉月其餘具名任務，補金碟與地圖事件的原生依據。70058 的階段 6 已確認辨識 InstanceContent 5061，仍待同場觀察入口到返場。Claude Code 可同步驗 ARR 58、61、830 首次入場及尾王勝利事件。所有交付均為預設關閉提案，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
@@ -13,7 +13,7 @@
 |2.2 金碟|已交分項提案，完整結算 OPEN|[各子遊戲對照](systems/gold-saucer/activities/STATUS.md)、[幻卡與兩種票券](systems/gold-saucer/cards-tickets/README.md)、[萌寵教學](systems/gold-saucer/activities/minions/solo-tutorial/README.md)、[空軍三路線](systems/gold-saucer/activities/gates/airforce/README.md)、[幻卡組牌](systems/gold-saucer/cards-tickets/deck-editor/README.md)、[仙彩購票與一週領獎](systems/gold-saucer/cards-tickets/weekly-claims/README.md)、[同類強弱](systems/gold-saucer/cards-tickets/type-rules/README.md)|
 |2.3 其餘系統|47 列皆有對應提案，部分流程 OPEN|[逐項索引](systems/task25-coverage.md)；扣除前兩批各八項，餘下 NPC、郵件、市場三項已列，後兩項改編待決|
 |3 蒼天 1 靜態路線|已交|[138 站及 14 場內容的原生對照](hw-base/roadmap.md)|
-|3 蒼天 2 正式定義載入|已交提案|138 個主線含後續 44 個已用正式載入器驗證；能力關閉，見 hw-base/02-post-definitions/|
+|3 蒼天 2 正式定義載入|已交提案|138 個主線含後續 44 個已用正式載入器驗證；能力關閉，見 hw-base/02-post-definitions/；[全 820 個具名任務及正式載入器驗證](hw-base/optional-quests/STATUS.md)|
 |3 蒼天 3 十項能力|已交提案|138 站逐層核對；十份規則提案重播，沒有可信輸入的能力保留 OPEN，見 hw-base/03-abilities/|
 |3 蒼天 4 必要副本|已交提案|14 場逐場結算，14 個正例與 86 個不符階段；未註冊，見 hw-base/03-duty-results/|
 |3 蒼天 5 新職業與系統|已交部分，其他系統 OPEN|[五版 30 區風脈與玩家清單](expansion-handoff/flight-currents/README.md)、[新生 17 區](expansion-handoff/arr-flight/README.md)、42 筆職業鏈、六區 50 個風脈；另九類內容見 hw-base/05-jobs-systems/|
