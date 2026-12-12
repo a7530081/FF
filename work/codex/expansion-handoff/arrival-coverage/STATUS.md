@@ -1,9 +1,11 @@
-# 五版移動段核對
+# 五版到區、詢問與戰鬥合驗
 
-[45 件任務的 47 個候選段](routes.md)全部核到同段 5020000、BASE_ID_TERRITORY_TYPE 和來源 NPC。18 段有單一區域參數、唯一同區 Type 40、來源與目標不同、同任務無其他未解段。這些是重播候選，仍需實機證實。
+**68 份修補在同一份獨立副本編譯通過。** 56 套路線對 737 個任務及一個無效 ID，87 條編譯後定義吻合，41,241 次無關查詢沒有傳回路線。另核 45 條戰鬥定義，與上述 87 件沒有重疊。其戰鬥轉段另在 [BattleTransition](../battle-transitions/STATUS.md) 重播。
 
-其餘 29 段的問題有重疊。21 段同任務尚有其他未解段，16 段沒有唯一同區標記，13 段有多個區域或回呼，1 段來源與目標相同。遇多個候選不得直接套用 TERRITORYTYPE0。欄位依序以 other-steps、marker、multiple、same-area 表示。
+[套用順序](apply-order.md) · [實機清單](live-batch.md) · [各層結果及修補 SHA-256](verified.json)
 
-[蒼天首四段](../../hw-base/arrival-routes/STATUS.md)的目的區各對到 5851918、5856605、5858677、5866506。67116 另有 5851876 位於 433，已排除。僅核對位置資料，未指定傳送位置。實機與到達流程全部 OPEN。
+五版 737 件。副本 46 件條件式整段、5 件末段、11 件缺證。其餘 675 件有 319 件條件式領獎、17 件待補證、339 件待整段重播，後者含新增戰鬥轉段的 45 件。這份清單包含先前逐層的結果，合驗本身只核對編譯後的定義、預設關閉與跨任務選路。
 
-從根目錄執行 `py -3 -B -X utf8 work/codex/expansion-handoff/arrival-coverage/verify.py` 重驗。
+[蒼天](hw-quest-status.json) · [紅蓮](sb-quest-status.json) · [漆黑](shb-quest-status.json) · [曉月](ew-quest-status.json) · [黃金](dt-quest-status.json)
+
+基準 5525a4fe。從儲存庫根目錄執行 `py -3 -B -X utf8 work/codex/expansion-handoff/arrival-coverage/verify.py`。沿用前次的單一 69971 定義，勿與完整舊 OrbitObject 重複套入。這是補充層清單，未含所有舊提案。所有入口未註冊，實機 OPEN。

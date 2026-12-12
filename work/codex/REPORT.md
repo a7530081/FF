@@ -1099,3 +1099,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [黃金到區](dt-base/arrival-signals/STATUS.md)　459 項檢查、397 次拒絕，三次結算，另驗 12 次順序錯誤和 3 次替代 NPC。
 
 [45 個戰鬥轉段](expansion-handoff/battle-transitions/STATUS.md)　1359 項檢查、1178 次拒絕。45 件各通過一次合成勝利轉段，不增加完整領獎件數。
+
+[到區與戰鬥合驗](expansion-handoff/arrival-coverage/STATUS.md)　68 份補充修補合驗，87 條定義符合、41241 次無關查詢拒絕，另核 45 條戰鬥定義。
