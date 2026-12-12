@@ -1,0 +1,113 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    public sealed record BorealTalkStep(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
+        int[] Made,int[] Movies,bool Has,int Menu,bool Gate);
+    public sealed record BorealTalkOption(int Id,int Count,bool Hq);
+    public sealed record BorealTalkPath(int Id,int Level,int Factor,int[] Fixed,int[] Prior,int Gil,BorealTalkOption[] Options,BorealTalkStep[] Steps);
+    private static BorealTalkPath? BorealTalk(int n)=>n switch {
+        __ROWS__
+        _=>null
+    };
+    public sealed record BorealTalkObservation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
+        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? AL,bool? Confirmed,bool? Flag,int? Answer,int? Choice,
+        bool? Completed,bool? Reward);
+    // Host ledger is independent of event evidence. Invalidate on re-entry; never recycle IDs.
+    public sealed record BorealWin(RouteKey Key,int Stage,int Battle,int Area,long Instance,string VictoryId);
+    public sealed record BorealTicket(BorealWin Win,string? ReturnId);
+    public sealed record BorealEvidence(BorealTicket Ticket,bool? Entered,bool? Won,string? Director,
+        bool? Returned,int? TargetArea,bool? Cancelled);
+    private Func<RouteKey,BorealTicket?>? borealLedger;
+    private Func<RouteKey,int,BorealEvidence?>? borealResult;
+    public void AttachBorealLedger(Func<RouteKey,BorealTicket?> source)=>borealLedger=source;
+    public void AttachBorealResult(Func<RouteKey,int,BorealEvidence?> source)=>borealResult=source;
+    private static object BorealPayload(BorealWin win)=>new {
+        kind="boreal-victory",win,director="DIRECTOR_RESULT_ID_QUEST_BATTLE_1",entered=true,won=true
+    };
+    private bool BorealCurrent(Operation op,RouteKey k,int stage,BorealEvidence? proof)
+    {
+        if(proof is not {Ticket:{Win:{Instance:>0} win} ticket,Cancelled:false} ||
+           win.Key!=k || borealLedger?.Invoke(k)!=ticket ||
+           string.IsNullOrWhiteSpace(win.VictoryId) || win.VictoryId.Length>128 || win.VictoryId.Contains('\0') ||
+           string.IsNullOrWhiteSpace(op.Id) || op.Id.Length>128 || op.Id.Contains('\0'))return false;
+        var (seq,battle,area,next,target)=k.Quest==67133?(3,105,456,255,419):(1,108,457,2,397);
+        if((win.Stage,win.Battle,win.Area)!=(seq,battle,area))return false;
+        if(stage==seq)return op.Id==win.VictoryId && ticket.ReturnId==null &&
+            proof is {Entered:true,Won:true,Director:"DIRECTOR_RESULT_ID_QUEST_BATTLE_1",Returned:null,TargetArea:null};
+        return stage==next && op.Id!=win.VictoryId && ticket.ReturnId==op.Id &&
+            proof is {Entered:null,Won:null,Director:null,Returned:true} && proof.TargetArea==target;
+    }
+    private static bool BorealSaved(SaveState state,BorealWin win)
+    {
+        if(!state.Receipts.TryGetValue(win.Key.Owner+"\0"+win.VictoryId,out var receipt) ||
+           receipt.CharacterId!=win.Key.Actor || receipt.ResultJson is not {} json)return false;
+        var data=System.Text.Json.JsonSerializer.Serialize(BorealPayload(win),Json.Options);
+        var hash=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(data)));
+        if(hash!=receipt.PayloadHash)return false;
+        try{
+            return System.Text.Json.JsonSerializer.Deserialize<QuestOutcome>(json,Json.Options)
+                is {Op:"battle",Accepted:true,Cleared:false,Entry:{} entry} outcome &&
+                   outcome.QuestId==win.Key.Quest && entry.Seq==(win.Key.Quest==67133?255:2);
+        }catch(System.Text.Json.JsonException){return false;}
+    }
+    private Func<RouteKey,int,BorealTalkObservation?>? borealtalkHost;
+    public void AttachBorealTalk(Func<RouteKey,int,BorealTalkObservation?> source)=>borealtalkHost=source;
+    public QuestOutcome BorealTalkVisit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)
+    {
+        if(!enabled || k==null || BorealTalk(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
+           v==null || path.Steps.SingleOrDefault(s=>s.Stage==stage && s.Actor==v.Target) is not { } s || v.SeqZero!=(path.Steps[0].Has?0:(int?)null) ||
+           !SeenAt(v,k,s.Actor,new(s.Scenes[^1],s.Bound,s.Made,s.Movies)) ||
+           borealtalkHost?.Invoke(k,stage) is not {Eligible:true,Success:true,Cancelled:false,Arrived:true,
+             Scenes:not null,Films:not null} r ||
+           r.Key!=k || r.Stage!=stage || r.Actor!=s.Actor || !r.Scenes.SequenceEqual(s.Scenes) ||
+           !r.Films.SequenceEqual(s.Movies) ||
+           (stage!=255 && s.Has ? r.Flag!=false || r.AL!=0 : r is not {AL:null,Flag:null}) ||
+           r.Confirmed!=(s.Gate?true:(bool?)null) ||
+           r.Answer!=answer || (s.Menu==0?answer!=null:answer==null || answer<1 || answer>=s.Menu) ||
+           r.Choice!=choice || (stage==255 ? r is not {Reward:true,Completed:true} || choice==null ||
+              (path.Options.Length==0?choice!=-1:choice<0 || choice>=path.Options.Length)
+             : r is not {Reward:null,Completed:null,Choice:null}) ||
+           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all"} q ||
+           q.Rewards.ExpFactor!=path.Factor || !q.Rewards.Items.SequenceEqual(path.Fixed.Select(x=>new QuestRewardItemDef(x,1))) ||
+           path.Fixed.Any(x=>ItemRules().Items.Find(x) is not {CanHq:false}) || q.Level!=path.Level || !q.Previous.SequenceEqual(path.Prior) || q.Rewards.Gil!=path.Gil ||
+           !q.Rewards.OptionalItems.SequenceEqual(path.Options.Select(x=>new QuestRewardItemDef(x.Id,x.Count))) ||
+           path.Options.Any(x=>ItemRules().Items.Find(x.Id)==null))
+            return Refuse("talk",k?.Quest??0,"unconfirmed-borealtalk");
+        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
+        bool victory=(k.Quest,stage) is (67133,3) or (67142,1);
+        bool arrival=(k.Quest,stage) is (67133,255) or (67142,2);
+        var proof=borealResult?.Invoke(k,stage);
+        if((victory || arrival) ? !BorealCurrent(op,k,stage,proof) : proof!=null)
+            return Refuse("talk",k.Quest,"unconfirmed-battle");
+        if(arrival && !store.Read(state=>BorealSaved(state,proof!.Ticket.Win)))
+            return Refuse("talk",k.Quest,"missing-victory");
+        if(stage==255)return QuestComplete(op,k.Quest,s.Actor.Npc,-1);
+        var payload=victory ? BorealPayload(proof!.Ticket.Win) :
+            new {kind="borealtalk-talk",op.CharacterId,k,stage,v,r.AL,answer,proof};
+        return store.Mutate(op,payload,state=>{
+            if((victory || arrival) && (!SameRoute(op,k,stage) || !BorealCurrent(op,k,stage,proof) ||
+                (arrival && !BorealSaved(state,proof!.Ticket.Win))))
+                return Refuse("talk",k.Quest,"stale-battle");
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
+               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
+               q.Step(stage) is not {Type:"talk"} st || q.NextSeq(stage)!=path.Steps.First(x=>x.Stage>stage).Stage ||
+               !st.TargetNpcs.Order().SequenceEqual(path.Steps.Where(x=>x.Stage==stage).Select(x=>x.Actor.Npc).Order()))
+                return Refuse("talk",k.Quest,"wrong-sequence");
+            if(victory){
+                int battle=proof!.Ticket.Win.Battle;
+                if(!q.QuestBattleIds.SequenceEqual(new[]{battle}) || (st.QuestBattleId!=0 && st.QuestBattleId!=battle))
+                    return Refuse("battle",k.Quest,"battle-definition");
+                var projected=q with {Steps=q.Steps.Select(x=>x.Seq==stage ?
+                    x with {Type="quest-battle",QuestBattleId=battle}:x).ToArray()};
+                var result=QRules().BattleResult(log,projected,battle,true);
+                return result.Ok?new QuestOutcome("battle",k.Quest,true,null,result.Entry,false,false,null,[],result.Entry!.Slot)
+                    :Refuse("battle",k.Quest,result.Reason??"battle-rejected");
+            }
+            var (ok,reason,entry)=QRules().Talk(log,q,s.Actor.Npc);
+            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
+                :Refuse("talk",k.Quest,reason??"refused");
+        });
+    }
+}
