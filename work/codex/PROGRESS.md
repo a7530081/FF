@@ -415,3 +415,4 @@
 |26 第四波 wire-teleport|靜態通過，實機 OPEN|[wire-teleport](takeover2/wire-teleport/STATUS.md)|
 |26 第四波 x-hw-2|靜態通過，實機 OPEN|[x-hw-2](takeover2/x-hw-2/STATUS.md)|
 |26 第四波 x-hw-4|靜態通過，實機 OPEN|[x-hw-4](takeover2/x-hw-4/STATUS.md)|
+|26 第四波 x-shb-1|靜態通過，實機 OPEN|[x-shb-1](takeover2/x-shb-1/STATUS.md)|
