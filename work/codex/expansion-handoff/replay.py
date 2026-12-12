@@ -66,6 +66,12 @@ def main():
         assert before==[p.read_bytes() for p in protected]
         stage=repo/'replay'
         stage.mkdir()
+        routes = []
+        for tag in TAGS:
+            for row in read(CODEX / f"{tag}-base/quest-status.json"):
+                if row["group"] == "main":
+                    routes.append(dict(tag=tag, id=row["id"], previous=row["previous"], join=row["join"]))
+        write(stage / "routes.json", routes)
         versions=[]
         merged=[]
         native={}

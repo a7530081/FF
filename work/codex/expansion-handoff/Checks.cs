@@ -10,6 +10,36 @@ var playable = QuestCatalog.Load("data/original-client/quests/playable.json");
 var shipped = DutyCatalog.Load("data/original-client/duties");
 void Check(bool truth, string message) { if (!truth) throw new InvalidDataException(message); }
 Check(merged.Quests.Count == 737 && !merged.Quests.Keys.Intersect(playable.Quests.Keys).Any(), "catalog overlap");
+var rules = new QuestRules(merged);
+var prerequisiteChecks = 0;
+var boundary = new List<object>();
+var expectedRoute = JsonSerializer.Deserialize<RouteRow[]>(File.ReadAllBytes("replay/routes.json"), json)!;
+var byId = expectedRoute.ToDictionary(row => row.Id);
+Check(byId.Count == merged.Quests.Count, "route coverage");
+foreach (var row in expectedRoute)
+{
+    var quest = merged.Find(row.Id)!;
+    Check(quest.Previous.SequenceEqual(row.Previous) && (quest.Previous.Count <= 1 || quest.PreviousJoin == row.Join), $"route mismatch {row.Id}");
+    var log = new ClientQuestLog();
+    string? Block() => rules.AcceptBlock(log, quest, "PLD", 100, 1);
+    log.Completed.UnionWith(row.Previous);
+    Check(Block() is null, $"full prerequisites {row.Id}: {Block()}");
+    prerequisiteChecks++;
+    foreach (var previous in row.Previous)
+    {
+        log.Completed.Remove(previous);
+        bool blocked = row.Join != "any" || row.Previous.Length == 1;
+        Check(Block() == (blocked ? "prerequisite" : null), $"leave-one-out {row.Id}/{previous}");
+        log.Completed.Add(previous);
+        prerequisiteChecks++;
+        if (!byId.TryGetValue(previous, out var prior) || prior.Tag != row.Tag)
+            boundary.Add(new {row.Tag, quest=row.Id, previous});
+    }
+    log.Completed.Clear();
+    Check(Block() == (row.Previous.Length > 0 ? "prerequisite" : null), $"no prerequisites {row.Id}");
+    prerequisiteChecks++;
+}
+Check(boundary.Count == 5, "expansion boundaries");
 var dispatcher = new ScopedResults();
 var definitions = new Dictionary<(string,int),DutyDef>();
 var all = new List<(string Tag, Binding Rule)>();
@@ -109,12 +139,13 @@ if(overlap.Length>0)
     Check(collisionThrows,"flat duplicate did not fail");
 }
 File.WriteAllText("replay/results.json",JsonSerializer.Serialize(new {
-    versions=summary, combinedQuests=merged.Quests.Count, shippedQuests=playable.Quests.Count,
+    prerequisiteChecks, boundary, versions=summary, combinedQuests=merged.Quests.Count, shippedQuests=playable.Quests.Count,
     shippedDuties=shipped.Duties.Count, uniqueDuties=definitions.Keys.Select(k=>k.Item2).Distinct().Count(),
     reusedCfc=overlap.ToDictionary(g=>g.Key,g=>g.Select(x=>new {x.Tag,x.Rule.Quest,x.Rule.Zone,x.Rule.Steps})),
     overlapShipped=definitions.Keys.Where(k=>shipped.Duties.ContainsKey(k.Item2)).Select(k=>new{tag=k.Item1,cfc=k.Item2}),
     flatContractLoadRejected=collisionThrows,fullChecks,valid,rejectedStage,otherQuestCases
 },json));
+record RouteRow(string Tag, int Id, int[] Previous, string Join);
 record Pack(string Tag,string[] Definitions,int Quests,int Duties,Binding[] Contracts);
 record Binding(int Quest,int Cfc,int Zone,int[] Steps,string Dir);
 

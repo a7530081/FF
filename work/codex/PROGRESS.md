@@ -72,4 +72,4 @@
 |3 ew 新系統補充|已交分項提案|[原生資料及流程重播](ew-base/system-round2/README.md)|
 |3 dt 新系統補充|已交分項提案|[原生資料及流程重播](dt-base/system-round2/README.md)|
 
-|五版合併重播|已驗證提案，實機 OPEN|[重播、套用順序與狀態表更正](expansion-handoff/README.md)|
+|五版合併重播|已驗副本與 737 站接取前置，實機 OPEN|[重播、套用順序與狀態表更正](expansion-handoff/README.md)|
