@@ -1,6 +1,6 @@
 # 任務 25 進度
 
-依據 handbook 5ddf4a1。下一項：驗證其餘原生單人實例可否由正式副本載入器讀取，以及預設關閉的單人編隊規則。70058 的階段 6 已確認辨識 InstanceContent 5061，仍待同場觀察入口到返場。Claude Code 可同步驗 ARR 58、61、830 首次入場及尾王勝利事件。所有交付均為預設關閉提案，原版實機另驗。
+依據 handbook 5ddf4a1。下一項：驗證預設關閉的單人編隊規則與已核實的原生單人場次。70058 的階段 6 已確認辨識 InstanceContent 5061，仍待同場觀察入口到返場。Claude Code 可同步驗 ARR 58、61、830 首次入場及尾王勝利事件。所有交付均為預設關閉提案，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
@@ -74,4 +74,4 @@
 
 |五版合併重播|已驗副本與 737 站接取前置，實機 OPEN|[重播、套用順序與狀態表更正](expansion-handoff/README.md)|
 
-|跨版單人戰鬥|已核對原生結果條件，進度推進待驗|[155 個常數與 33 個 InstanceContent 判斷](expansion-handoff/director-families/README.md)|
+|跨版單人戰鬥|已核對原生結果條件，進度推進待驗|[155 個常數與 33 個 InstanceContent 判斷](expansion-handoff/director-families/README.md)、[其餘 32 場正式載入](expansion-handoff/solo-instances/README.md)|
