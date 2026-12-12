@@ -187,7 +187,7 @@
 |2.0 A2、A5、A9–A11、B1、B2|已交條件觀察，進場 OPEN|[任務戰鬥與提示](live-support/battles/STATUS.md)|
 |2.0 A3、A4、A8、A12、A13、B4|已交預設關閉修補，時機 OPEN|[物件與計數](live-support/objectives/STATUS.md)|
 |2.0 B5–B7|隔離提案已驗，放棄與能力待決|[試驗載入與能力](live-support/catalog/STATUS.md)|
-|2.0 實機 30 站|已交實機清單，30 站待驗|[三城入門後各十站](live-support/cities/STATUS.md)|
+|2.0 實機 30 站|已交實機清單，30 站待驗|[三城入門後各十站](live-support/cities-review/live-batch.md)|
 |2.0 第一場三項問題|成因 OPEN|[給 Claude Code 的一頁核對](live-support/evidence.md)|
 |2.0 合併驗收|已驗 6f32a13|[修補順序與十件隱含交付](live-support/handoff/STATUS.md)|
 |五版副本任務 28 件合併驗收|已交離線重播，實機 OPEN|[五版副本 28 件合併](expansion-handoff/twenty-eight-journeys/STATUS.md)|
@@ -204,3 +204,4 @@
 |漆黑 69179 第 5 段|已交靜態核對，實機 OPEN|[第二場末項缺證](shb-base/69179-boundary/STATUS.md)|
 |五版 34 件副本主線|已交離線重播，實機 OPEN|[34 件共用副本](expansion-handoff/thirty-four-journeys/STATUS.md)|
 |漆黑 69210 與 69211|已交靜態核對，實機 OPEN|[住在宮殿的隱者](shb-base/69210-contact/STATUS.md)|
+|2.0 實機 30 站修正|已核對正式及試驗物件分支，實機 OPEN|[修正與依據](live-support/cities-review/STATUS.md)|
