@@ -410,3 +410,4 @@
 |67180 兩個張望範圍與 QB107|合成通過，實機 OPEN|[67180 雙張望](hw-base/67180-watch/STATUS.md)|
 |67193 QB112 與混合品質結算|合成通過，實機 OPEN|[67193 混合品質](hw-base/67193-payment/STATUS.md)|
 |67203 計分與位元依據|已交靜態核對，實機 OPEN|[67203 配置](hw-base/67203-field/STATUS.md)|
+|67203 交談與七實例排列|合成通過，實機 OPEN|[67203 交談與計分](hw-base/67203-count/STATUS.md)|

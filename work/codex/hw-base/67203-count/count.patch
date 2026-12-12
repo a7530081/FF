@@ -1,0 +1,97 @@
+diff --git a/src/Reimagined.Runs/Vanguard67203.cs b/src/Reimagined.Runs/Vanguard67203.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/Vanguard67203.cs
+@@ -0,0 +1,92 @@
++using K=Reimagined.Runs.RunService.RouteKey;
++namespace Reimagined.Runs;
++
++// Serialized in-memory attempt. No registration, spawn, scene dispatch or reward.
++public sealed class Vanguard67203
++{
++    public enum Kind { FirstTalk, GuideTalk, Defeat, Close }
++    public sealed record Event(K Key,int Stage,string Id,Kind Type,int Area,int Marker,int Slot,int Base,int Level,
++        long Entity,int Before,int After,bool? Bit1);
++    // Supplied independently from the current event; prior state must match this exact attempt.
++    public sealed record Host(Event Current,string? Previous,int PriorMask,bool? GuideSeen,bool? Active,
++        bool? Bound,bool? Accepted,bool? Finished,bool? Cancelled,bool? Consumed,
++        bool? Died,bool? Owned,bool? StageDone,int? NextAL,bool? BattleOwner,bool? TriggerOwner,int? Scene);
++    private static readonly (int Base,int Level)[] Enemies=[
++        (4391,5867945),(4392,5867947),(4393,5867948),(4393,5867949),
++        (4394,5867950),(4395,5867951),(4396,5867952)];
++    private readonly K key;
++    private readonly ClientQuestLog log;
++    private readonly QuestProgress p;
++    private readonly Func<K,Host?> current;
++    private readonly HashSet<long> entities=[];
++    private readonly HashSet<string> operations=new(StringComparer.Ordinal);
++    private int stage=1,mask=0;
++    private bool guide;
++    private string? previous;
++    private Vanguard67203(K k,ClientQuestLog l,QuestProgress progress,Func<K,Host?> read)
++    {key=k;log=l;p=progress;current=read;}
++
++    public static Vanguard67203? Start(QuestRules rules,ClientQuestLog log,K key,Func<K,Host?>? current,bool enabled=false)
++    {
++        if(!enabled || key is not {Quest:67203,Attempt:>0} || string.IsNullOrWhiteSpace(key.Owner) ||
++           string.IsNullOrWhiteSpace(key.Actor) || current==null || log.Completed.Contains(67203) ||
++           !log.Active.TryGetValue(67203,out var p) || p.Seq!=1 || p.Credited!=null || p.Counters.Count!=0 ||
++           rules.Catalog.Find(67203) is not {} q || q.NextSeq(1)!=2 || q.NextSeq(2)!=3 ||
++           BattleTransition.Find(67203) is not {Stage:3,Target:1012827,Scene:15,Content:110,Cfc:399,Area:459})
++            return null;
++        foreach(int seq in new[]{1,2,3})
++            if(q.Step(seq) is not {Type:"unresolved",Kills.Count:0} st ||
++               !st.TargetNpcs.SequenceEqual([seq==1?1012829:1012827]) || st.TargetEobjs.Count!=0)return null;
++        return new(key,log,p,current);
++    }
++
++    public QuestEntry? Apply(Event? e,bool enabled=false)
++    {
++        if(!enabled || stage==3 || e==null || e.Key!=key || e.Stage!=stage || e.Area!=402 ||
++           string.IsNullOrWhiteSpace(e.Id) || operations.Contains(e.Id) || log.Completed.Contains(67203) ||
++           !log.Active.TryGetValue(67203,out var live) || !ReferenceEquals(live,p) || p.Seq!=stage ||
++           current(key) is not {Active:true,Bound:true,Accepted:true,Finished:true,Cancelled:false,Consumed:false} h ||
++           h.Current!=e || h.Previous!=previous || h.GuideSeen!=guide || h.PriorMask!=mask ||
++           e.Before!=entities.Count || p.Counters.GetValueOrDefault("UI8AL")!=entities.Count ||
++           p.Counters.Count!=(stage==1?0:1) || (p.Credited?.Count??0)!=entities.Count)return null;
++        for(int i=0;i<Enemies.Length;i++)
++            if((p.Credited?.Contains(Enemies[i].Level)==true)!=((mask&(1<<i))!=0))return null;
++        if(e.Type!=Kind.Defeat && (h.Owned!=null || h.Died!=null))return null;
++        if(e.Type!=Kind.GuideTalk && (h.BattleOwner!=null || h.TriggerOwner!=null || h.Scene!=null))return null;
++        if((e.Type is Kind.GuideTalk or Kind.Defeat) && (h.StageDone!=false || h.NextAL!=null))return null;
++        switch(e.Type){
++            case Kind.FirstTalk:
++                if(e is not {Stage:1,Slot:0,Base:1012829,Level:5867829,Marker:5867829,
++                    Entity:>0,Before:0,After:1,Bit1:false} || h is not {StageDone:true,NextAL:0})return null;
++                p.Seq=2;
++                p.Counters["UI8AL"]=0;
++                stage=2;
++                break;
++            case Kind.GuideTalk:
++                if(guide || h is not {BattleOwner:false,TriggerOwner:false,Scene:6} || e is not {Stage:2,Slot:3,Base:1012827,Level:5867837,Marker:5934974,
++                    Entity:>0,Bit1:false} || e.After!=e.Before)return null;
++                guide=true;
++                break;
++            case Kind.Defeat:
++                if(e is not {Stage:2,Slot:>=4 and <=10,Marker:5934974,Entity:>0,Before:<7,Bit1:null} ||
++                   h is not {Owned:true,Died:true} || entities.Contains(e.Entity) || e.After!=e.Before+1)return null;
++                int index=e.Slot-4;
++                if(Enemies[index]!=(e.Base,e.Level) || (mask&(1<<index))!=0)return null;
++                mask|=1<<index;
++                entities.Add(e.Entity);
++                (p.Credited??=[]).Add(e.Level);
++                p.Counters["UI8AL"]=e.After;
++                break;
++            case Kind.Close:
++                if(!guide || mask!=127 || e is not {Stage:2,Slot:-1,Base:0,Level:0,Marker:5934974,
++                    Entity:0,Before:7,After:7,Bit1:null} || h is not {StageDone:true,NextAL:0})return null;
++                p.Seq=3;p.Credited=null;p.Counters.Clear();
++                stage=3;
++                break;
++            default:return null;
++        }
++        operations.Add(e.Id);
++        previous=e.Id;
++        return QuestRules.View(67203,p);
++    }
++}

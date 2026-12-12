@@ -1,0 +1,193 @@
+{
+ "base": "883b2545",
+ "quest": 67203,
+ "registered": false,
+ "enabled": false,
+ "live": false,
+ "stages": [
+  1,
+  2,
+  3
+ ],
+ "patches": [
+  "expansion-handoff/duty-service/duty-service.patch",
+  "expansion-handoff/duty-talk-service/contact.patch",
+  "expansion-handoff/territory-dispatch/dispatch.patch",
+  "expansion-handoff/duty-turn-in/turn-in.patch",
+  "ew-base/70284-service/lunar.patch",
+  "expansion-handoff/duty-reward-quality/quality.patch",
+  "expansion-handoff/duty-evidence/objective-win.patch",
+  "expansion-handoff/duty-physical-entry/physical.patch",
+  "expansion-handoff/direct-start/direct.patch",
+  "expansion-handoff/battle-transitions/battle-transition.patch",
+  "hw-base/67203-count/count.patch"
+ ],
+ "sha256LF": {
+  "expansion-handoff/duty-service/duty-service.patch": "2972d822e8db42c0c90801fc10840828bbba5aeec0f1d9d886967607fb77e049",
+  "expansion-handoff/duty-talk-service/contact.patch": "dbd7e7e0f5bebe85ead9c30fabfac92c982527f691b6e902200548cdea0862aa",
+  "expansion-handoff/territory-dispatch/dispatch.patch": "135eb72e42a80045fcdd82b0fcdc2b0c4283735c69173f7613aa6eb48095cbd6",
+  "expansion-handoff/duty-turn-in/turn-in.patch": "ce23b9b0676b27f095b44a56cef7eb989b472a22cb9b3ec63259e616214da2dc",
+  "ew-base/70284-service/lunar.patch": "9abdaa3b8218739c9d34f643667a88d47077dc2c84efa2c08ea6828d88e080d6",
+  "expansion-handoff/duty-reward-quality/quality.patch": "f65aa98166e0ec8e52d1a64c2a946564d31af7ad2f9a4ba5665c9a887c3c4c12",
+  "expansion-handoff/duty-evidence/objective-win.patch": "d33fc9bd851e4c6a316af956ca839bd4885bbdad9f1150f8016dab0824232c3f",
+  "expansion-handoff/duty-physical-entry/physical.patch": "8585f6ea58d063e41c0708e5a028fa75a2d38fb9a4b237dc2f8cbbcc873bdb10",
+  "expansion-handoff/direct-start/direct.patch": "aad29315825a995c62046bd543efc6794359d759bd5330caae8f538db4f219a2",
+  "expansion-handoff/battle-transitions/battle-transition.patch": "605389998728e3a71eaecec17f2a84cb0bfd0ca4223173f2f0616933d3daa0d2",
+  "hw-base/67203-count/count.patch": "a5366330cf2b5c85be3c69cc1d690e93addf9d5ce38da9447e26420ba9f4fa30"
+ },
+ "field": {
+  "quest": 67203,
+  "registered": false,
+  "live": false,
+  "callbackSha256": "ae40895f5060f54d29cb628b233a45d0074495e18e4dc35a951220668eb8cd50",
+  "routeLine": 1668,
+  "source": "raw/luac/ffxiv/0b0000/18cbb6a2_0_000000741d00.luac",
+  "enemies": [
+   {
+    "level": 5867945,
+    "base": 4391,
+    "slot": 4,
+    "area": 402,
+    "pc": 57
+   },
+   {
+    "level": 5867947,
+    "base": 4392,
+    "slot": 5,
+    "area": 402,
+    "pc": 70
+   },
+   {
+    "level": 5867948,
+    "base": 4393,
+    "slot": 6,
+    "area": 402,
+    "pc": 83
+   },
+   {
+    "level": 5867949,
+    "base": 4393,
+    "slot": 7,
+    "area": 402,
+    "pc": 96
+   },
+   {
+    "level": 5867950,
+    "base": 4394,
+    "slot": 8,
+    "area": 402,
+    "pc": 109
+   },
+   {
+    "level": 5867951,
+    "base": 4395,
+    "slot": 9,
+    "area": 402,
+    "pc": 122
+   },
+   {
+    "level": 5867952,
+    "base": 4396,
+    "slot": 10,
+    "area": 402,
+    "pc": 135
+   }
+  ],
+  "thresholds": [
+   1,
+   7,
+   1
+  ],
+  "actors": [
+   {
+    "stage": 1,
+    "slot": 0,
+    "actor": 1012829,
+    "level": 5867829,
+    "offset": 19292
+   },
+   {
+    "stage": 2,
+    "slot": 3,
+    "actor": 1012827,
+    "level": 5867837,
+    "offset": 19732
+   },
+   {
+    "stage": 2,
+    "slot": 11,
+    "actor": 2006357,
+    "level": 5932938,
+    "offset": 19996
+   },
+   {
+    "stage": 3,
+    "slot": 12,
+    "actor": 1012827,
+    "level": 5867837,
+    "offset": 19732
+   }
+  ],
+  "layout": "bg/ex1/03_abr_a2/fld/a2f2/level/planevent.lgb",
+  "marker": 5934974,
+  "guards": {
+   "first": "AL < 1 and bit1 false",
+   "secondTalk": "bit1 false",
+   "enemy": "layout id and AL < 7",
+   "nextTalk": "AL < 1 and bit1 false",
+   "scene6Reject": [
+    "IsBattleNpcOwner",
+    "IsBattleNpcTriggerOwner"
+   ]
+  },
+  "open": [
+   "spawn timing",
+   "per-instance deduplication",
+   "counter and bit writes",
+   "scene order",
+   "advance and reset"
+  ]
+ },
+ "subsequentBattle": {
+  "Quest": 67203,
+  "Stage": 3,
+  "Next": 255,
+  "Kind": "unresolved",
+  "Target": 1012827,
+  "Scene": 15,
+  "Family": "DIRECTOR_RESULT_ID_QUEST_BATTLE_1",
+  "Content": 110,
+  "Cfc": 399,
+  "Area": 459
+ },
+ "open": [
+  "native-order",
+  "kills-versus-script",
+  "live-owner",
+  "spawn",
+  "stage-transition",
+  "counter-writes",
+  "persistence",
+  "quest-battle",
+  "payment",
+  "live"
+ ],
+ "result": {
+  "checks": 403505,
+  "denied": 301,
+  "paths": 40320,
+  "kills": 282240,
+  "contacts": 40320,
+  "positions": [
+   5040,
+   5040,
+   5040,
+   5040,
+   5040,
+   5040,
+   5040,
+   5040
+  ]
+ },
+ "synthetic": true
+}
