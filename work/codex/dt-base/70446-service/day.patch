@@ -1,0 +1,28 @@
+diff --git a/src/Reimagined.Runs/DawnClaim.cs b/src/Reimagined.Runs/DawnClaim.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/DawnClaim.cs
+@@ -0,0 +1,23 @@
++namespace Reimagined.Runs;
++
++public sealed partial class RunService
++{
++    // Only the witnessed scene-2 and scene-3 route. Scene 4 is a separate observation.
++    public sealed record DawnTurnIn(SceneVisit? Movies,SceneVisit? Visit,int Stage,bool? Allowed,
++        bool? AcceptedReward,bool? Completed,int Choice);
++    public QuestOutcome FinishNewDay(Operation op,RouteKey k,DawnTurnIn? proof,bool enabled=false)
++    {
++        if(!enabled || !SameRoute(op,k,255) || k.Quest!=70446 ||
++           proof is not {Stage:255,Allowed:true,AcceptedReward:true,Completed:true,Choice:-1,
++                         Movies.SeqZero:null,Visit.SeqZero:null} ||
++           !SeenAt(proof.Movies,k,new(1047726,10306545,1185,0),new(2,[],[],[3322,3323])) ||
++           !GoldSeen(k,255,proof.Visit,new(1047726,10306545,1185,0),new(3,[],[],[])) ||
++           QRules().Catalog.Find(k.Quest) is not {IssuerNpc:1046541,IssuerTerritory:1185,
++               ReceiverNpc:1047726,ReceiverTerritory:1185,Level:95,PreviousJoin:"all"} q ||
++           q.NextSeq(0)!=255 || q.Step(255)?.Type!="report" || !q.Previous.SequenceEqual([70445]) ||
++           q.Rewards.Gil!=1120 || q.Rewards.ExpFactor!=400 || q.Rewards.OptionalItems.Count!=0 ||
++           q.Rewards.Items.Count!=0)
++            return Refuse("complete",k?.Quest??0,"unconfirmed-dawn");
++        return QuestComplete(op,k.Quest,proof.Visit.Target.Npc,proof.Choice);
++    }
++}
