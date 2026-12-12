@@ -1,0 +1,62 @@
+diff --git a/src/Reimagined.Runs/EventReturnChain.cs b/src/Reimagined.Runs/EventReturnChain.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventReturnChain.cs
+@@ -0,0 +1,57 @@
++#nullable enable
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool returnChainEnabled;
++    public void AttachReturnChain(bool enabled=false)=>returnChainEnabled=enabled;
++    private bool ReturnChainManaged(int id)=>returnChainEnabled && id==67775;
++    public sealed record ChainStep(RouteKey Key,string Token,int Stage,int Slot,int Target,int Place,
++        int Area,bool? Finished,bool? Cancelled,BattleTransition.Event? Victory=null,
++        LateReturn.Ledger? Arrival=null,int? Scene=null,string? Movies=null,int? Choice=null);
++    public QuestOutcome ReturnChain(Operation op,ChainStep e,Func<RouteKey,ChainStep?>? host,bool enabled=false)
++    {
++        var k=e.Key;
++        QuestOutcome No()=>Refuse("return-chain",k.Quest,"missing-proof");
++        if(!enabled || !ReturnChainManaged(k.Quest) || k.Attempt<=0 || op.OwnerId!=k.Owner ||
++           op.CharacterId!=k.Actor || string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) ||
++           op.Id!=e.Token || string.IsNullOrWhiteSpace(e.Token) || e.Finished!=true || e.Cancelled!=false ||
++           e.Area!=155 || (e.Stage==255)!=(e.Choice!=null) || (e.Stage==2)!=(e.Victory!=null) ||
++           (e.Stage==3)!=(e.Arrival!=null))return No();
++        if((e.Stage,e.Slot,e.Target,e.Place,e.Scene,e.Movies) is not (
++            (1,1,1016587,6185317,null,null) or (2,11,1016587,6185317,13,null) or
++            (3,22,5020000,10200248,14,"1150") or (4,23,1016072,6197373,25,"1151,1169") or
++            (255,32,1016588,6185318,35,null)))return No();
++        return store.Mutate(op,new{kind="return-chain",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            var rules=QRules();
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=e.Stage || rules.Catalog.Find(k.Quest) is not {} q || host?.Invoke(k)!=e ||
++               (p.Seq==1?p.Credited is {Count:>0}:p.Credited==null || !p.Credited.SetEquals([-k.Attempt])))return No();
++            switch(e.Stage){
++                case 1:
++                case 4:
++                    if(q.Step(e.Stage)?.Type!="talk" || q.NextSeq(e.Stage)!=(e.Stage==1?2:255))return No();
++                    QuestRules.Advance(q,p);
++                    break;
++                case 2:
++                    if(e.Victory is not {} win || win.Result!=e.Token ||
++                       BattleTransition.Apply(rules,log,k,win,_=>win,true)==null)return No();
++                    p.ReturnChainWin=win;
++                    break;
++                case 3:
++                    if(e.Arrival is not {} ledger || ledger.Current is not {} v || v.EventId!=e.Token ||
++                       p.ReturnChainWin==null || ledger.Victory!=p.ReturnChainWin ||
++                       LateReturn.Apply(rules,log,k,v,_=>ledger,true)==null)return No();
++                    p.ReturnChainWin=null;
++                    break;
++                case 255:
++                    return PayReturnChain(c,k.Quest,e.Target,e.Choice!.Value,true);
++                default:return No();
++            }
++            p.Credited=[-k.Attempt];
++            return new QuestOutcome("return-chain",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}
