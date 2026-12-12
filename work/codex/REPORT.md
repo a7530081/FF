@@ -1189,3 +1189,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [67131 單次結算](hw-base/67131-payment/STATUS.md)　298 項檢查，兩種動作順序分開核對，兩次過期拒絕。
 
 [67180 雙張望](hw-base/67180-watch/STATUS.md)　330 項檢查，判別兩個實際事件範圍，595 Gil 後接取 67181。
+
+[67193 混合品質](hw-base/67193-payment/STATUS.md)　五條獨立路線涵蓋四個 HQ 和一個普通選項，共 325 項檢查，195 次拒絕。
