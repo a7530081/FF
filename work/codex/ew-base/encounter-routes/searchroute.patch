@@ -1,0 +1,96 @@
+diff --git a/src/Reimagined.Runs/SearchRouteJourney.cs b/src/Reimagined.Runs/SearchRouteJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/SearchRouteJourney.cs
+@@ -0,0 +1,91 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record SearchEnemy(int Level,int Base,int Slot);
++    public sealed record SearchGroup(int Bit,string Field,int Limit,SearchEnemy[] Enemies);
++    public sealed record SearchRouteStep(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
++        int[] Made,int[] Movies,bool Has,int Menu,bool Gate,SearchGroup? Group);
++    public sealed record SearchRouteOption(int Id,int Count,bool Hq);
++    public sealed record SearchRoutePath(int Id,int Level,int Factor,int[] Fixed,int[] Prior,int Gil,SearchRouteOption[] Options,SearchRouteStep[] Steps);
++    private static SearchRoutePath? SearchRoute(int n)=>n switch {
++        69942=>new(69942,84,400,[35689],[69941],1170,[],[new(0,"accept",new(1038935,8950126,959,null),[0,1],[],[],[],false,0,false,null),new(1,"talk",new(1038936,8950128,959,0),[2],[],[],[],false,0,false,null),new(2,"unresolved",new(2012235,8950138,959,1),[],[],[],[],true,0,false,new(1,"AL",4,[new(8950141,13998,2),new(9051510,14093,3),new(9051511,14093,4),new(9051512,13998,5)])),new(3,"interact-eobj",new(2012433,8961266,959,7),[],[],[],[],true,0,false,null),new(4,"talk",new(1038936,8950128,959,9),[18],[],[1041883,1036857,1039095,1039097,1039098],[],false,3,false,null),new(5,"talk",new(1038937,8950158,959,10),[19],[new(1038938,8950159,959,11),new(1038939,8950160,959,12)],[],[],true,0,false,null),new(6,"interact-eobj",new(2012337,8956978,959,13),[23,24],[],[1041883,1041883],[],false,0,false,null),new(255,"report",new(1038944,8950175,959,14),[25],[new(1038945,8950176,959,15),new(1038946,8950177,959,16)],[1041883],[],true,0,false,null)]),
++        69979=>new(69979,88,400,[35710],[69978],1074,[],[new(0,"accept",new(1039762,8950418,956,null),[0,1],[new(1039761,8950417,956,0),new(1039763,8950419,956,1),new(1039764,8950420,956,2),new(1039765,8950421,956,3)],[],[],true,0,false,null),new(1,"talk",new(1039766,8950432,956,4),[6],[],[],[],true,0,false,null),new(2,"interact-eobj",new(2012212,8950438,956,9),[12,13],[],[1026570,1039097,1036857,1039096,1040713,1026570],[],true,2,false,null),new(3,"unresolved",new(2012213,8950439,956,15),[],[],[],[],true,0,false,new(1,"AL",1,[new(8950446,13983,16)])),new(4,"talk",new(1040391,8950442,956,19),[25],[new(1040390,8950441,956,20)],[],[],true,0,false,null),new(5,"talk",new(1040392,8950447,956,21),[27],[new(1040393,8950448,956,22),new(1040394,8950449,956,23),new(1040395,8950450,956,24),new(1040396,8950451,956,25)],[],[],true,0,false,null),new(255,"report",new(1040397,8950453,956,26),[32],[new(1040398,8950454,956,27),new(1040399,8950455,956,28),new(1040400,8950456,956,29),new(1040401,8950457,956,30)],[],[],true,0,false,null)]),
++        69983=>new(69983,88,400,[],[69982],904,[],[new(0,"accept",new(1040451,8950458,956,null),[0,1],[new(1040452,8950459,956,0),new(1040453,8950460,956,1)],[],[],true,0,false,null),new(1,"talk",new(1040454,8950461,956,2),[4],[],[],[],false,0,false,null),new(2,"unresolved",new(2012225,8950542,956,3),[],[],[],[],true,0,false,new(1,"AL",5,[new(8950544,13982,4),new(8950546,13981,5),new(8950547,13981,6),new(8950548,13980,7),new(8950549,13980,8)])),new(3,"interact-eobj",new(2012442,8962285,956,9),[18],[],[1032779,1032779],[],false,2,false,null),new(255,"report",new(1040455,8941828,956,10),[19],[],[],[],true,0,false,null)]),
++        _=>null
++    };
++    public sealed record SearchRouteObservation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
++        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? Counter,bool? Confirmed,bool? Flag,int? Answer,int? Choice,
++        bool? Completed,bool? Reward,bool? Used,int? Instance,bool? Active,bool? ConfirmedGroup,int? Bit,string? Field,int? FinalCount,SearchEnemy[]? Defeated,bool? AllDead,int? SearchId,bool? Found);
++    private Func<RouteKey,int,SearchRouteObservation?>? searchrouteHost;
++    public void AttachSearchRoute(Func<RouteKey,int,SearchRouteObservation?> source)=>searchrouteHost=source;
++    private static bool SearchMatch(int q,int stage,SceneActor expected,SceneActor seen)
++    {
++        if(expected==seen)return true;
++        return false;
++    }
++    private static bool GroupMatches(SearchGroup? g,SearchRouteObservation r)
++    {
++        if(g==null)return r is {ConfirmedGroup:null,Bit:null,Field:null,FinalCount:null,Defeated:null,AllDead:null};
++        return r.ConfirmedGroup==true && r.Bit==g.Bit && r.Field==g.Field && r.FinalCount==g.Limit &&
++            r.AllDead==(g.Enemies.Length>0?true:(bool?)null) && r.Defeated is {} a && a.All(x=>x!=null) &&
++            a.OrderBy(x=>x.Level).SequenceEqual(g.Enemies.OrderBy(x=>x.Level));
++    }
++    public QuestOutcome SearchRouteVisit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)
++    {
++        if(!enabled || k==null || SearchRoute(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
++           v==null || path.Steps.SingleOrDefault(s=>s.Stage==stage && SearchMatch(k.Quest,stage,s.Actor,v.Target)) is not { } s || v.SeqZero!=(path.Steps[0].Has?0:(int?)null) ||
++           !SeenAt(v,k,v.Target,new(s.Scenes.LastOrDefault(-1),s.Bound,s.Made,s.Movies)) ||
++           searchrouteHost?.Invoke(k,stage) is not {Eligible:true,Success:true,Cancelled:false,Arrived:true,
++             Scenes:not null,Films:not null} r ||
++           r.Key!=k || r.Stage!=stage || r.Actor!=v.Target || !r.Scenes.SequenceEqual(s.Scenes) ||
++           !r.Films.SequenceEqual(s.Movies) ||
++           (stage!=255 && (s.Has || (s.Group!=null || s.Kind=="interact-eobj")) ? r.Flag!=false || ((s.Group!=null || s.Kind=="interact-eobj")?r.Counter is null or <0:r.Counter!=0) : r is not {Counter:null,Flag:null}) ||
++           r.Confirmed!=(s.Gate?true:(bool?)null) ||
++           !GroupMatches(s.Group,r) ||
++           ((k.Quest,stage) switch {
++               (69942,6)=>r is not {SearchId:49,Found:true},
++               (69979,2)=>r is not {SearchId:50,Found:true},
++               _=>r is not {SearchId:null,Found:null}}) ||
++           r.Answer!=answer || (s.Menu==0?answer!=null:answer==null || answer<1 || answer>s.Menu) ||
++           ((s.Group!=null || s.Kind=="interact-eobj") ? r.Used!=true || r.Instance!=s.Actor.Level || r.Active!=true : r is not {Used:null,Instance:null,Active:null}) ||
++           r.Choice!=choice || (stage==255 ? r is not {Reward:true,Completed:true} || choice==null ||
++              (path.Options.Length==0?choice!=-1:choice<0 || choice>=path.Options.Length)
++             : r is not {Reward:null,Completed:null,Choice:null}) ||
++           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all"} q ||
++           q.Rewards.ExpFactor!=path.Factor || !q.Rewards.Items.SequenceEqual(path.Fixed.Select(x=>new QuestRewardItemDef(x,1))) ||
++           path.Fixed.Any(x=>ItemRules().Items.Find(x)==null) || q.Level!=path.Level || !q.Previous.SequenceEqual(path.Prior) || q.Rewards.Gil!=path.Gil ||
++           !q.Rewards.OptionalItems.SequenceEqual(path.Options.Select(x=>new QuestRewardItemDef(x.Id,x.Count))) ||
++           path.Options.Any(x=>ItemRules().Items.Find(x.Id)==null))
++            return Refuse("talk",k?.Quest??0,"unconfirmed-searchroute");
++        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
++        if(stage==255)return QuestComplete(op,k.Quest,s.Actor.Npc,-1);
++        return store.Mutate(op,new {kind="searchroute-talk",op.CharacterId,k,stage,v,r.Counter,answer,r.Bit,r.FinalCount},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
++               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
++               q.Step(stage) is not { } st || st.Type!=s.Kind || q.NextSeq(stage)!=path.Steps.First(x=>x.Stage>stage).Stage)
++                return Refuse("talk",k.Quest,"wrong-sequence");
++            var targets=path.Steps.Where(x=>x.Stage==stage).Select(x=>x.Actor.Npc).Order().ToArray();
++            if((s.Group!=null || s.Kind=="interact-eobj")){
++                if((st.Type=="unresolved")!=(s.Group!=null) || !st.TargetEobjs.Order().SequenceEqual(targets) || (st.Qty!=0 && st.Qty!=(s.Group?.Limit??1)) ||
++                    r.Counter!=(p.Credited?.Count??0))
++                    return Refuse("interact",k.Quest,"wrong-object-count");
++                string counter=targets.Length>1?"UI8AH":"UI8AL";
++                if(st.TodoCounter!=null && st.TodoCounter!=counter ||
++                   p.Counters.GetValueOrDefault(counter)!=(p.Credited?.Count??0))
++                    return Refuse("interact",k.Quest,"counter-conflict");
++                var projected=q with {Steps=q.Steps.Select(x=>x.Seq==stage
++                    ? x with {Type="interact-eobj",Qty=targets.Length,TodoCounter=counter} : x).ToArray()};
++                var response=QRules().Interact(log,projected,s.Actor.Npc,s.Actor.Level);
++                return response.Ok?new QuestOutcome("interact",k.Quest,true,null,response.Entry,false,false,null,[],response.Entry!.Slot)
++                     :Refuse("interact",k.Quest,response.Reason??"rejected");
++            }
++            if(st.Type!="talk" || !st.TargetNpcs.Order().SequenceEqual(targets))
++                return Refuse("talk",k.Quest,"wrong-person");
++            var (ok,reason,entry)=QRules().Talk(log,q,s.Actor.Npc);
++            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
++                :Refuse("talk",k.Quest,reason??"refused");
++        });
++    }
++}
