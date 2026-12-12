@@ -1,0 +1,176 @@
+diff --git a/data/original-client/spawns/encounters/1040.json b/data/original-client/spawns/encounters/1040.json
+--- a/data/original-client/spawns/encounters/1040.json
++++ b/data/original-client/spawns/encounters/1040.json
+@@ -9007,9 +9007,9 @@
+   {
+    "groupKey": "1040.ambient.422.255",
+    "bnpcBase": {
+-    "value": 255,
+-    "source": "sapphire_33_reference",
+-    "tier": "legacy_layout_candidate",
++    "value": 14504,
++    "source": "territory1040/name422: 16 observed rows; TC BNpcBase and same model/equipment; placement retained",
++    "tier": "INFERRED",
+     "rowInTcSheet": true
+    },
+    "bnpcName": {
+@@ -9147,10 +9147,105 @@
+      "tier": "client_sheet"
+     },
+     "observedInAku": {
+-     "rows": 0,
++     "rows": 13,
+      "source": "akutrack_api_observations",
+      "tier": "observation_cluster",
+-     "clusters": []
++     "clusters": [
++      {
++       "clusterId": "obs:1040:14504:422:0",
++       "centroid": [
++        -9.5078,
++        17.0,
++        2.0577
++       ],
++       "members": 11,
++       "memberRadiusM": 10.72,
++       "levels": [],
++       "observationIds": [
++        "aku:66411",
++        "aku:150691",
++        "aku:5390344",
++        "aku:66420",
++        "aku:1252107",
++        "aku:6417121",
++        "aku:66421",
++        "aku:51709705",
++        "aku:368855",
++        "aku:23740529",
++        "aku:515721"
++       ],
++       "x_arr": {
++        "source": "akutrack_api_observations",
++        "tier": "observation_cluster",
++        "spreadP90M": 7.99,
++        "extentM": 19.23,
++        "roamCandidate": false,
++        "modelCharaIdSeen": [
++         18
++        ],
++        "hitRadiusSeen": [
++         1.8
++        ],
++        "packId": "1040:obs:pack000"
++       }
++      },
++      {
++       "clusterId": "obs:1040:14504:422:1",
++       "centroid": [
++        -0.5036,
++        16.9999,
++        -14.0231
++       ],
++       "members": 1,
++       "memberRadiusM": 0.0,
++       "levels": [],
++       "observationIds": [
++        "aku:66426"
++       ],
++       "x_arr": {
++        "source": "akutrack_api_observations",
++        "tier": "observation_cluster",
++        "spreadP90M": 0.0,
++        "extentM": 0.0,
++        "roamCandidate": false,
++        "modelCharaIdSeen": [
++         18
++        ],
++        "hitRadiusSeen": [
++         1.8
++        ],
++        "packId": "1040:obs:pack001"
++       }
++      },
++      {
++       "clusterId": "obs:1040:14504:422:2",
++       "centroid": [
++        -0.5036,
++        17.0,
++        21.9882
++       ],
++       "members": 1,
++       "memberRadiusM": 0.0,
++       "levels": [],
++       "observationIds": [
++        "aku:66428"
++       ],
++       "x_arr": {
++        "source": "akutrack_api_observations",
++        "tier": "observation_cluster",
++        "spreadP90M": 0.0,
++        "extentM": 0.0,
++        "roamCandidate": false,
++        "modelCharaIdSeen": [
++         18
++        ],
++        "hitRadiusSeen": [
++         1.8
++        ],
++        "packId": "1040:obs:pack002"
++       }
++      }
++     ]
+     },
+     "bossHint": {
+      "value": true,
+@@ -9161,6 +9256,12 @@
+       "BNpcBase.Rank=2 (rank semantics unverified)"
+      ]
+     }
++   },
++   "legacyBNpcBase": {
++    "value": 255,
++    "source": "sapphire_33_reference",
++    "tier": "legacy_layout_candidate",
++    "rowInTcSheet": true
+    }
+   },
+   {
+diff --git a/data/original-client/duties/cfc-6.json b/data/original-client/duties/cfc-6.json
+--- a/data/original-client/duties/cfc-6.json
++++ b/data/original-client/duties/cfc-6.json
+@@ -3373,15 +3373,15 @@
+      "source": "encounters/1040.json ambient[] (Sapphire 3.3 legacy export; name text from TC BNpcName)",
+      "tier": "legacy_layout_candidate"
+     },
+-    "status": "placement legacy; base DIFFERS from observed bases [14504] (stale legacy base: bind by name)"
++    "status": "legacy anchor 3632938, modern base inferred from same-territory observations and same model; no live arrival or victory evidence"
+    },
+    "model": {
+-    "bnpcBase": 255,
+-    "baseTier": "legacy_layout_candidate",
++    "bnpcBase": 14504,
++    "baseTier": "INFERRED",
+     "observedBasesForThisName": [
+      14504
+     ],
+-    "modelChara": null,
++    "modelChara": 18,
+     "note": "ModelChara and material variant are not joined here; bind through data/original-client/bnpc-models.json at build time"
+    }
+   },
+@@ -3608,13 +3608,13 @@
+     "1040.ambient.422.255"
+    ],
+    "placementBaseCandidates": [
+-    255
++    14504
+    ],
+    "observedBases": {
+     "14504": 16
+    },
+    "bossMod": null,
+-   "mechanics": "none: no BossMod module and no local AI source; boss-pack candidate from layer name / pack hint only (INFERRED)"
++   "mechanics": "Final identity inferred from native instance/name link, unique observed base, matching public encounter and floor-valid legacy anchor. Boss timeline and original client victory unmeasured."
+   }
+  ],
+  "gaps": [
