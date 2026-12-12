@@ -38,7 +38,7 @@ foreach(var p in plans){
     foreach(var a in new[]{l with {Consumed=true},l with {RecordedWin=false},l with {AfterVictory=null},
         l with {Current=e with {EventId="new"}},l with {Victory=w with {Won=false}},
         l with {Victory=w with {Key=k with {Actor="other"}}},l with {Victory=w with {Content=-1}}})Reject(e,a);
-    if(p.Quest==68721){Check(S.Find(68721,4)==null);Reject(e,l);}
+    if(p.Quest==68721){Check(p.Stage==2 && S.Find(68721,p.Stage)==null);Check(S.Find(68721,3)==null);Reject(e,l);}
     else{Check(S.Apply(rules,log,k,e,_=>l,true)?.Seq==p.Next);advanced++;}
     snapshot=JsonSerializer.Serialize(log);Reject(e,l);
     int id=p.Quest;

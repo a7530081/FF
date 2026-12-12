@@ -444,3 +444,4 @@
 |25 68873、69142、69155、69167、69218|四件條件式領獎，一件 OPEN|[漆黑五戰](shb-base/dark-receipts/STATUS.md)|
 |25 68841 四個獨立交易回執|第 5 段 OPEN|[68841 道具交付](shb-base/trade-68841/STATUS.md)|
 |25 69301、69311、69551、69602|離線通過，實機 OPEN|[漆黑後段回執](shb-base/dusk-receipts/STATUS.md)|
+|25 68721 測例修正|兩段維持 OPEN|[68721 返程段複驗](sb-base/tail-receipts/STATUS.md)|
