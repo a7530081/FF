@@ -1,0 +1,116 @@
+diff --git a/src/Reimagined.Runs/Moon70070Journey.cs b/src/Reimagined.Runs/Moon70070Journey.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/Moon70070Journey.cs
+@@ -0,0 +1,111 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record Moon70070Step(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
++        int[] Made,int[] Movies,bool Has,int Menu,bool Gate);
++    public sealed record Moon70070Option(int Id,int Count,bool Hq);
++    public sealed record Moon70070Path(int Id,int Level,int Factor,int[] Fixed,int[] Prior,int Gil,Moon70070Option[] Options,Moon70070Step[] Steps);
++    private static Moon70070Path? Moon70070(int n)=>n switch {
++        70070=>new(70070,90,20,[],[70069],1044,[new(44282,1,false),new(44283,1,false),new(44284,1,false),new(44285,1,false),new(44286,1,false)],[new(0,"accept",new(1039624,9161126,957,null),[0,1],[new(1039623,9161115,957,0),new(1039625,9161136,957,1),new(1039626,9161138,957,2)],[],[],true,0,false),new(1,"talk",new(1039627,9160609,957,3),[5],[new(1039628,9160628,957,4),new(1039629,9160629,957,5),new(1039630,9160630,957,6),new(1039631,9160631,957,7)],[],[],true,0,true),new(2,"talk",new(1039632,9160642,1056,8),[10],[],[],[2822],true,0,false),new(255,"report",new(2012837,9162891,1056,13),[16],[],[],[2823],true,0,false)]),
++        _=>null
++    };
++    // The leading nil is a separate argument before the two numeric flags.
++    public sealed record Moon70070Film(int Scene,int Film,bool? LeadingNil,int? Flag67930,int? Flag69165,
++        bool? ObjectActive,bool? ObjectUsed,int? EventAction,bool? WaitSucceeded);
++    public sealed record Moon70070Observation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
++        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? Counter,bool? Confirmed,bool? Flag,int? Answer,int? Choice,
++        bool? Completed,bool? Reward,Moon70070Film? Evidence);
++    private Func<RouteKey,int,Moon70070Observation?>? moon70070Host;
++    public void AttachMoon70070(Func<RouteKey,int,Moon70070Observation?> source)=>moon70070Host=source;
++    public QuestOutcome Moon70070Visit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)
++    {
++        if(!enabled || k==null || Moon70070(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
++           v==null || path.Steps.SingleOrDefault(s=>s.Stage==stage && s.Actor==v.Target) is not { } s || v.SeqZero!=(path.Steps[0].Has?0:(int?)null) ||
++           !SeenAt(v,k,s.Actor,new(s.Scenes[^1],s.Bound,s.Made,s.Movies)) ||
++           moon70070Host?.Invoke(k,stage) is not {Eligible:true,Success:true,Cancelled:false,Arrived:true,
++             Scenes:not null,Films:not null} r ||
++           r.Key!=k || r.Stage!=stage || r.Actor!=s.Actor || !r.Scenes.SequenceEqual(s.Scenes) ||
++           !r.Films.SequenceEqual(s.Movies) ||
++           (stage!=255 && s.Has ? r.Flag!=false || r.Counter!=0 : r is not {Counter:null,Flag:null}) ||
++           r.Confirmed!=(s.Gate?true:(bool?)null) ||
++           r.Answer!=answer || (s.Menu==0?answer!=null:answer==null || answer<1 || answer>s.Menu) ||
++           (stage==255 ? r.Evidence is not {Scene:16,Film:2823,LeadingNil:true,Flag67930:0 or 1,Flag69165:0 or 1,
++                 ObjectActive:true,ObjectUsed:true,EventAction:12,WaitSucceeded:true}
++               : r.Evidence!=null) ||
++           r.Choice!=choice || (stage==255 ? r is not {Reward:true,Completed:true} || choice==null ||
++              (path.Options.Length==0?choice!=-1:choice<0 || choice>=path.Options.Length)
++             : r is not {Reward:null,Completed:null,Choice:null}) ||
++           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all"} q ||
++           q.Rewards.ExpFactor!=path.Factor || !q.Rewards.Items.SequenceEqual(path.Fixed.Select(x=>new QuestRewardItemDef(x,1))) ||
++           path.Fixed.Any(x=>ItemRules().Items.Find(x)==null) || q.Level!=path.Level || !q.Previous.SequenceEqual(path.Prior) || q.Rewards.Gil!=path.Gil ||
++           !q.Rewards.OptionalItems.SequenceEqual(path.Options.Select(x=>new QuestRewardItemDef(x.Id,x.Count))) ||
++           path.Options.Any(x=>ItemRules().Items.Find(x.Id)==null))
++            return Refuse("talk",k?.Quest??0,"unconfirmed-moon70070");
++        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
++        if(stage==255)return Moon70070Pay(op,k,v,path,s.Actor,choice!.Value,r.Evidence!);
++        return store.Mutate(op,new {kind="moon70070-talk",op.CharacterId,k,stage,v,r.Counter,answer},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
++               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
++               q.Step(stage) is not {Type:"talk"} st || q.NextSeq(stage)!=path.Steps.First(x=>x.Stage>stage).Stage ||
++               !st.TargetNpcs.Order().SequenceEqual(path.Steps.Where(x=>x.Stage==stage).Select(x=>x.Actor.Npc).Order()))
++                return Refuse("talk",k.Quest,"wrong-sequence");
++            var (ok,reason,entry)=QRules().Talk(log,q,s.Actor.Npc);
++            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
++                :Refuse("talk",k.Quest,reason??"refused");
++        });
++    }
++    private QuestOutcome Moon70070Pay(Operation op,RouteKey k,SceneVisit v,Moon70070Path p,SceneActor receiver,int choice,Moon70070Film proof)
++    {
++        return store.Mutate(op,new {kind="moon70070-payment",op.CharacterId,k,v,choice,proof},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var rules=QRules();
++            if(rules.Catalog.Find(p.Id) is not { } q || c.ClientQuests is not { } log ||
++               log.Completed.Contains(p.Id) || c.RewardedQuestIds.Contains(p.Id) ||
++               !log.Active.TryGetValue(p.Id,out var progress) || progress.Seq!=255 ||
++               q.Step(255) is not { Type:"report" } final ||
++               !final.TargetEobjs.Contains(receiver.Npc) || !final.TargetEobjPlacements.Contains((receiver.Npc,receiver.Level)) ||
++               rules.CompleteBlock(log,q,receiver.Npc)!=null)
++                return Refuse("complete",p.Id,"no-pending-report");
++            if(proof.Flag67930!=(log.Completed.Contains(67930)?1:0) ||
++               proof.Flag69165!=(log.Completed.Contains(69165)?1:0))
++                return Refuse("complete",p.Id,"wrong-film-flags");
++            var pick=p.Options[choice];
++            var items=ItemRules();
++            if(items.Items.Find(pick.Id) is not { } item || pick.Hq && !item.CanHq)
++                return Refuse("complete",p.Id,"quality-unknown");
++            var notes=new List<string>();
++            var inv=InventoryOf(c,items,notes).Clone();
++            var credit=items.ChangeGil(inv,p.Gil);
++            if(!credit.Accepted)return Refuse("complete",p.Id,"gil-limit");
++            var earned=new List<QuestRewardItemDef>();
++            var changes=credit.Changed.ToList();
++            foreach(int id in p.Fixed){
++                var grant=items.Add(inv,id,1,false);
++                if(!grant.Accepted || !grant.Changed.Any(s=>s.ItemId==id && !s.Hq))
++                    return Refuse("complete",p.Id,"fixed-failed");
++                changes.AddRange(grant.Changed);
++                earned.Add(new(id,1));
++            }
++            var add=items.Add(inv,pick.Id,pick.Count,pick.Hq);
++            if(!add.Accepted || !add.Changed.Any(s=>s.ItemId==pick.Id && s.Hq==pick.Hq) ||
++               add.Changed.Any(s=>s.ItemId==pick.Id && s.Hq!=pick.Hq))
++                return Refuse("complete",p.Id,"reward-failed");
++            var lvl=Level(c,c.SelectedJobId);
++            var needed=CareerExperienceToNext(lvl);
++            long exp=rules.Catalog.QuestExp is { } table && Environment.GetEnvironmentVariable("OF_QUEST_EXP_V0")!="1"
++                ?table.Career(q.Rewards.ExpFactor,q.Level,lvl,needed):needed*q.Rewards.ExpFactor/1000;
++            if(exp>0)AddExperienceToTrack(c,catalog.ProgressionTrack(c.SelectedJobId),exp);
++            c.ClientInventory=inv;c.Gil=inv.Gil;
++            c.RewardedQuestIds.Add(p.Id);
++            log.Active.Remove(p.Id);log.Completed.Add(p.Id);
++            earned.Add(new(pick.Id,pick.Count));
++            var changed=changes.Concat(add.Changed).GroupBy(s=>(s.Container,s.Slot)).Select(g=>g.Last()).ToList();
++            var reward=new QuestRewardOutcome(exp,p.Gil,earned,changed,c.Gil,notes);
++            return new QuestOutcome("complete",p.Id,true,null,null,true,true,reward,[],progress.Slot);
++        });
++    }
++}
