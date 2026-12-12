@@ -185,3 +185,4 @@
 |2.0 A14、A15、A17|已交重播，派送及扣物 OPEN|[回報與交付](live-support/turn-in/STATUS.md)|
 |2.0 A6、A7、B3|已交預設關閉修補，實機 OPEN|[任務擺放與擊殺](live-support/field/STATUS.md)|
 |2.0 A2、A5、A9–A11、B1、B2|已交條件觀察，進場 OPEN|[任務戰鬥與提示](live-support/battles/STATUS.md)|
+|2.0 A3、A4、A8、A12、A13、B4|已交預設關閉修補，時機 OPEN|[物件與計數](live-support/objectives/STATUS.md)|
