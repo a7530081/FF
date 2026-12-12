@@ -1,0 +1,50 @@
+diff --git a/src/Reimagined.Runs/IndependentContacts.cs b/src/Reimagined.Runs/IndependentContacts.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/IndependentContacts.cs
+@@ -0,0 +1,45 @@
++namespace Reimagined.Runs;
++
++// Called after the host verifies current character, active interaction and successful return.
++// A candidate plan is compiled into a quest-specific adapter, never supplied by the client.
++internal static class IndependentContacts
++{
++    internal sealed record Contact(int Npc, int Level, int Territory, int Scene, string Counter);
++    internal sealed record Plan(int Quest, int Seq, int Next, Contact[] People);
++
++    internal static string? Credit(QuestDef q, QuestProgress p, Plan group, Contact who, bool enabled = false)
++    {
++        if (!enabled) return "off";
++        var members = group.People;
++        if (q.Id != group.Quest || p.Seq != group.Seq || q.NextSeq(p.Seq) != group.Next ||
++            q.Step(p.Seq) is not { Type: "talk", Qty: 1 } step ||
++            members.Length < 2 || step.TargetNpcs.Count != members.Length ||
++            !step.TargetNpcs.ToHashSet().SetEquals(members.Select(x => x.Npc)) ||
++            members.Select(x => x.Npc).Distinct().Count() != members.Length ||
++            members.Select(x => x.Counter).Distinct().Count() != members.Length ||
++            members.Select(x => x.Level).Distinct().Count() != members.Length ||
++            members.Any(x => x.Npc <= 0 || x.Level <= 0 || x.Territory <= 0 || x.Scene < 0 ||
++                             !QuestCatalog.CounterNames.Contains(x.Counter)) ||
++            !members.Contains(who))
++            return "ineligible";
++        var seen = p.Credited ?? [];
++        if (seen.Count >= members.Length || seen.Any(id => !members.Any(x => x.Npc == id)) ||
++            p.Counters.Keys.Any(k => !members.Any(x => x.Counter == k)) ||
++            members.Any(x => p.Counters.GetValueOrDefault(x.Counter) != (seen.Contains(x.Npc) ? 1 : 0)))
++            return "unknown-progress";
++        if (seen.Contains(who.Npc)) return "already-credited";
++        if (seen.Count + 1 == members.Length)
++        {
++            p.Seq = group.Next;
++            p.Credited = null;
++            p.Counters.Clear();
++        }
++        else
++        {
++            seen.Add(who.Npc);
++            p.Credited = seen;
++            p.Counters[who.Counter] = 1;
++        }
++        return null;
++    }
++}

@@ -1,0 +1,65 @@
+diff --git a/src/Reimagined.Runs/MogDialogues.cs b/src/Reimagined.Runs/MogDialogues.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/MogDialogues.cs
+@@ -0,0 +1,60 @@
++namespace Reimagined.Runs;
++
++public static class MogDialogues
++{
++    public sealed record Receipt(int Quest, int Sequence, int Npc, int Placement, int Territory, int Scene,
++        bool Successful, int CompletedCutscene = 0, int BoundActor0 = 0, int BoundActor1 = 0);
++
++    private static readonly IndependentContacts.Plan Group = new(67159, 1, 2,
++    [
++        new(1013586, 5888306, 400, 2, "UI8CL"),
++        new(1013587, 5888308, 400, 3, "UI8AL"),
++        new(1013588, 5888309, 400, 4, "UI8BH"),
++        new(1013589, 5888310, 400, 5, "UI8BL"),
++        new(1013590, 5888311, 400, 6, "UI8CH")
++    ]);
++
++    public static string? Credit(QuestDef q, QuestProgress p, Receipt e, bool enabled = false)
++    {
++        if (!enabled) return "off";
++        if (q.Id != Group.Quest || e.Quest != q.Id || e.Sequence != p.Seq ||
++            e.Territory != 400 || !e.Successful) return "ineligible";
++        if (p.Seq == 2)
++        {
++            if (q.NextSeq(2) != 255 || q.Step(2) is not { Type: "talk" } last ||
++                !last.TargetNpcs.SequenceEqual([1012077]) ||
++                e != new Receipt(67159, 2, 1012077, 5814707, 400, 10, true, 823))
++                return "wrong-cutscene";
++            if (p.Credited != null || p.Counters.Count != 0) return "unknown-progress";
++            p.Seq = 255;
++            return null;
++        }
++        if (p.Seq != 1 || e.CompletedCutscene != 0) return "wrong-stage";
++        var contact = Group.People.SingleOrDefault(x => x.Npc == e.Npc && x.Level == e.Placement && x.Scene == e.Scene);
++        if (contact == null) return "wrong-contact";
++        var expected = e.Scene == 5 ? (5888314, 5888313) : (0, 0);
++        if ((e.BoundActor0, e.BoundActor1) != expected) return "wrong-bindings";
++        return IndependentContacts.Credit(q, p, Group, contact, enabled);
++    }
++
++    public static bool Endpoint(Receipt e, bool enabled = false) => enabled &&
++        (e == new Receipt(67159, 0, 1012077, 5814707, 400, 0, true) ||
++         e == new Receipt(67159, 255, 1012078, 5814708, 400, 11, true));
++}
++
++public sealed partial class RunService
++{
++    public QuestOutcome MogDialogueConfirmed(Operation op, MogDialogues.Receipt e, bool enabled = false) =>
++        store.Mutate(op, new { kind = "mog-dialogue", op.CharacterId, e, enabled }, state =>
++        {
++            var owner = Own(state, op);
++            RequireOutsideRunOrField(state, owner);
++            if (!enabled) return Refuse("talk", e.Quest, "off");
++            if (QRules().Catalog.Find(e.Quest) is not { } q) return Refuse("talk", e.Quest, "unknown-quest");
++            if (owner.ClientQuests is not { } log || log.Completed.Contains(q.Id) ||
++                !log.Active.TryGetValue(q.Id, out var p)) return Refuse("talk", e.Quest, "not-active");
++            var reason = MogDialogues.Credit(q, p, e, enabled);
++            return reason != null ? Refuse("talk", q.Id, reason)
++                : new QuestOutcome("talk", q.Id, true, null, QuestRules.View(q.Id, p), false, false, null, [], p.Slot);
++        });
++}

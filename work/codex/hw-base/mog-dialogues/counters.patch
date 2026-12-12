@@ -1,0 +1,29 @@
+diff --git a/tools/quest-proposals/mog_counters.py b/tools/quest-proposals/mog_counters.py
+new file mode 100644
+--- /dev/null
++++ b/tools/quest-proposals/mog_counters.py
+@@ -0,0 +1,24 @@
++"""Apply in memory to a new, unregistered HW catalog only."""
++import copy
++
++
++def project(catalog,enabled=False):
++    if enabled is not True:
++        return catalog
++    out=copy.deepcopy(catalog)
++    q,=[r for r in out["quests"] if r["questId"]==67159]
++    if q["enabled"] is not False or q["clientEvidenceComplete"] is not False:
++        raise ValueError("only disabled proposals")
++    if [s["seq"] for s in q["steps"]]!=[0,1,2,255]:
++        raise ValueError("stage mismatch")
++    for s,indices,actors,counters in [
++            (q["steps"][1],[0,1,2,3,4],[1013586,1013587,1013588,1013589,1013590],["UI8CL","UI8AL","UI8BH","UI8BL","UI8CH"]),
++            (q["steps"][2],[5],[1012077],["UI8AL"]),
++            (q["steps"][3],[6],[1012078],["UI8AL"])]:
++        if [t["index"] for t in s["todos"]]!=indices or [t["enpcBaseId"] for t in s["targetEnpc"]]!=actors:
++            raise ValueError("target drift")
++        for t,c in zip(s["todos"],counters,strict=True):
++            if t["qty"]!=1 or t.get("counter") not in (None,c):
++                raise ValueError("unexpected count")
++            t["counter"]=c
++    return out
