@@ -1,0 +1,40 @@
+diff --git a/src/Reimagined.Runs/RunService.Quests.cs b/src/Reimagined.Runs/RunService.Quests.cs
+--- a/src/Reimagined.Runs/RunService.Quests.cs
++++ b/src/Reimagined.Runs/RunService.Quests.cs
+@@ -62,2 +62,20 @@
+-    public QuestOutcome QuestAccept(Operation operation, int questId, int npc) => store.Mutate(operation, new { kind = "quest-accept", operation.CharacterId, questId, npc }, state =>
++    public bool EnforceReviewedJobAcceptance { get; init; }
++    private bool UseReviewedJob(int id) => EnforceReviewedJobAcceptance && id is
++        67232 or 67233 or 67234 or 67235 or 67236 or 67237 or 67238 or 67239 or 67240 or 67241 or
++        67242 or 67243 or 67244 or 67246 or 67247 or 67248 or 67548 or 67549 or 67550 or 67551 or
++        67552 or 67553 or 67554 or 67555 or 67556 or 67557 or 67558 or 67559 or 67560 or 67561 or
++        67589 or 67590 or 67591 or 67592 or 67593 or 67594 or 67595 or 67596 or 67597 or 67598 or
++        67599 or 67600 or 67645 or 67646 or 67659 or 67945 or 67946 or 67947 or 67948 or 67949 or
++        68095 or 68096 or 68097 or 68098 or 68099 or 68100 or 68101 or 68102 or 68103 or 68104 or
++        68105 or 68106 or 68112 or 68113 or 68114 or 68115 or 68116 or 68117 or 68118 or 68119 or
++        68120 or 68121 or 68122 or 68123 or 68441 or 68442 or 68443 or 68444 or 68445 or 68451 or
++        68452 or 68453 or 68454 or 68455 or 68728 or 68729 or 68730 or 68731 or 68732 or 68733 or
++        68734 or 68735 or 68756 or 68757 or 68758 or 68759 or 68760 or 68761 or 68762 or 68785 or
++        68786 or 68787 or 68788 or 68789 or 68790 or 68797 or 68798 or 68799 or 68800 or 68801 or
++        68802 or 69268 or 69269 or 69270 or 69271 or 69272 or 69273 or 69525 or 69526 or 69527 or
++        69528 or 69529 or 69530 or 69603 or 69604 or 69605 or 69606 or 69607 or 69608 or 69609 or
++        69610 or 69611 or 69612 or 69613 or 69614 or 70309 or 70310 or 70311 or 70312 or 70313 or
++        70314 or 70384 or 70385 or 70386 or 70387 or 70388 or 70389 or 70390 or 70391 or 70392 or
++        70393 or 70394 or 70395;
++    public QuestOutcome QuestAccept(Operation operation, int questId, int npc) => store.Mutate(operation, new { kind = UseReviewedJob(questId) ? "reviewed-job-accept" : "quest-accept", operation.CharacterId, questId, npc }, state =>
+     {
+@@ -73,3 +91,13 @@
+         if (rules.AcceptBlock(log, q, career.SelectedJobId, Level(career, career.SelectedJobId), OriginalClassJobId(career)) is { } why) return Refuse("accept", questId, why);
+-        var (p, entry) = rules.Accept(log, q, QuestCatalog.ClassJobIds.GetValueOrDefault(career.SelectedJobId, 0));
++        int selected = QuestCatalog.ClassJobIds.GetValueOrDefault(career.SelectedJobId, 0);
++        if (UseReviewedJob(questId))
++        {
++            if (QuestJobIdentity.ForNewAcceptance(catalog, career, true) is not { } native)
++                return Refuse("accept", questId, "job-unavailable");
++            var block = rules.AcceptBlockForNativeJob(log, q, native, career.SelectedJobId,
++                Level(career, career.SelectedJobId), OriginalClassJobId(career), true);
++            if (block != null) return Refuse("accept", questId, block);
++            selected = native;
++        }
++        var (p, entry) = rules.Accept(log, q, selected);
+         return new QuestOutcome("accept", questId, true, null, entry, false, false, null, [], p.Slot);

@@ -1623,3 +1623,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [27 段物品共用副本](expansion-handoff/job-items-sweep/STATUS.md)　38 次成功事件去重後 27 段，5 組測試共 1742 項斷言，含戰鬥回歸。
 
 [三條收集至回報](expansion-handoff/job-collection-report/STATUS.md)　66 種排列完成，合成 GLA 可誤接新職任務，職業資格另驗。
+
+[153 個任務接取檢查](expansion-handoff/job-accept-gate/STATUS.md)　啟用後 GLA 可接 15、拒 138，含三項誤接。MCH、DRK、RDM 正式目錄資格 OPEN。
