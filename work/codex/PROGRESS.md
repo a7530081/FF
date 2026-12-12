@@ -139,3 +139,4 @@
 |68848 接取至 68849|已交離線驗證，實機 OPEN|[封印之匙全程](shb-base/68848-service/STATUS.md)|
 |十件連續路徑與 62 件逐站核對|已交離線驗證，實機 OPEN|[五版副本最新整合](expansion-handoff/ten-journeys/STATUS.md)|
 |41 件入場前置及標點|已交離線驗證，實機 OPEN|[41 件前段與下一站](expansion-handoff/remaining-intros/STATUS.md)|
+|曉月 70065 接取|已交靜態核對，實機 OPEN|[海底遺跡群](ew-base/70065-intro/STATUS.md)|
