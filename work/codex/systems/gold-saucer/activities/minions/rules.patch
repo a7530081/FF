@@ -1,0 +1,27 @@
+diff --git a/minions.py b/minions.py
+new file mode 100644
+--- /dev/null
++++ b/minions.py
+@@ -0,0 +1,22 @@
++TYPES=("動物","魔物","玩偶","機件")
++ADVANTAGE={("魔物","動物"),("動物","玩偶"),("玩偶","魔物")}
++def attack_relation(attacker,target):
++    if attacker not in TYPES or target not in TYPES:raise ValueError("type")
++    if (attacker,target) in ADVANTAGE:return 1
++    if (target,attacker) in ADVANTAGE:return -1
++    return 0
++
++def challenge(owned):
++    return len(set(owned))>=3
++
++def summon_allowed(rule,cost,defense,kind):
++    if kind not in TYPES:raise ValueError("type")
++    if rule==1:return cost==10
++    if rule==2:return cost<=20
++    if rule==3:return cost!=10
++    if rule==4:return defense<=60
++    if 5<=rule<=7:return kind==("動物","魔物","玩偶")[rule-5]
++    raise ValueError("unsupported tournament condition")
++
++def gate_access(destroyed,inside):
++    return {"canSummon":True,"canTraverse":not destroyed,"protectedFromAttack":inside}

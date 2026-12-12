@@ -53,3 +53,4 @@
 |2.2 金碟 arcade|已交離線提案|[規則、重播及驗收](systems/gold-saucer/activities/arcade/)|
 |2.2 金碟 gates|已交離線提案|[規則、重播及驗收](systems/gold-saucer/activities/gates/)|
 |2.2 金碟 racing|已交離線提案|[規則、重播及驗收](systems/gold-saucer/activities/racing/)|
+|2.2 金碟 minions|已交離線提案|[規則、重播及驗收](systems/gold-saucer/activities/minions/)|
