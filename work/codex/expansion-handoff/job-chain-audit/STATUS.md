@@ -4,18 +4,18 @@ MEASURED　含各批次重播。執行 `py -3 -B -X utf8 work/codex/expansion-ha
 
 |職業|接取至回報|戰鬥段至回報|物品段至回報|OPEN|
 |---|---:|---:|---:|---:|
-|MCH|9|7|2|5|
-|DRK|4|7|0|8|
-|AST|8|7|0|6|
-|SAM|3|4|0|6|
-|RDM|3|4|1|5|
+|MCH|13|7|2|1|
+|DRK|6|7|0|6|
+|AST|11|7|0|3|
+|SAM|7|4|0|2|
+|RDM|7|4|1|1|
 |BLU|1|0|1|24|
-|GNB|3|1|0|3|
-|DNC|2|1|0|4|
-|SGE|3|1|0|2|
-|RPR|2|1|1|2|
+|GNB|4|1|0|2|
+|DNC|4|1|0|2|
+|SGE|5|1|0|0|
+|RPR|3|1|1|1|
 |VPR|2|1|0|3|
 |PCT|2|1|0|3|
-|合計|42|35|5|71|
+|合計|65|35|5|48|
 
-證據依序採用 [對話與動作](../job-dialogue-actions/STATUS.md)、[直接回報](../job-direct-four/STATUS.md)、unlock-eleven、native-accept、blue-reward。戰鬥段取 battle-sweep，物品段取 item-progress 的 end=255。每件保留所有命中來源，依較完整者計一次。OPEN 表示上述來源缺回報證據。統計器不執行副本。
+證據依序採用 [互動回報](../job-contact-reports/STATUS.md)、[對話與動作](../job-dialogue-actions/STATUS.md)、[直接回報](../job-direct-four/STATUS.md)、unlock-eleven、native-accept、blue-reward。戰鬥段取 battle-sweep，物品段取 item-progress 的 end=255。每件保留所有命中來源，依較完整者計一次。OPEN 表示上述來源缺回報證據。統計器不執行副本。

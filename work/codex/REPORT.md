@@ -1651,3 +1651,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [四件直接回報](expansion-handoff/job-direct-four/STATUS.md)　687 項離線檢查，含十一職回歸。
 
 [指定動作與對話](expansion-handoff/job-dialogue-actions/STATUS.md)　9 件新增，927 項含回歸。
+
+[互動回報](expansion-handoff/job-contact-reports/STATUS.md)　新增 23 件，1207 項含回歸。
