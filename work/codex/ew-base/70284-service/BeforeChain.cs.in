@@ -1,0 +1,17 @@
+namespace Reimagined.Runs;
+
+// Isolated fixture only. Start with the single immediate prerequisite. Never grant the quest under test.
+public sealed partial class RunService
+{
+    public void BeforeContactChain(Operation op,int prior,int level) =>
+        store.Mutate(op,new {kind="test-only-before-chain",op.CharacterId,prior,level},state=>
+        {
+            var c=Own(state,op);
+            var log=LogOf(c);
+            if(log.Active.Count+log.Completed.Count!=0 || QRules().Catalog.Find(prior)==null)
+                throw new InvalidOperationException();
+            c.Progress[catalog.ProgressionTrack(c.SelectedJobId)]=new JobProgress{Level=level};
+            log.Completed.Add(prior);
+            return true;
+        });
+}

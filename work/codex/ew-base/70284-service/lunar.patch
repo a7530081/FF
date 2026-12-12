@@ -1,0 +1,96 @@
+diff --git a/src/Reimagined.Runs/LunarRoute.cs b/src/Reimagined.Runs/LunarRoute.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/LunarRoute.cs
+@@ -0,0 +1,91 @@
++using System.Security.Cryptography;
++using System.Text.Json;
++using S=Reimagined.Runs.StoryDuty;
++using D=Reimagined.Runs.DutyContact;
++using T=Reimagined.Runs.TerritoryDispatch;
++namespace Reimagined.Runs;
++
++public sealed partial class RunService
++{
++    // The archive, if attached, returns the committed response to this exact operation and request digest.
++    public delegate string? AfterContactHistory(string owner,string actor,string id,string digest);
++    private AfterContactHistory? afterContactHistory;
++    public void AttachAfterContactHistory(AfterContactHistory archive) =>
++        afterContactHistory=archive??throw new ArgumentNullException(nameof(archive));
++
++    private R? AfterContactRecord<R>(SaveState state,Operation op,string id,object request) where R:class
++    {
++        if(string.IsNullOrWhiteSpace(id) || id==op.Id || id.Length>128 || id.Contains('\0'))return null;
++        var hash=Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(request,Json.Options)));
++        string? json;
++        if(state.Receipts.TryGetValue(op.OwnerId+"\0"+id,out var r))
++        {
++            if(r.PayloadHash!=hash || r.CharacterId!=op.CharacterId)return null;
++            json=r.ResultJson;
++        }
++        else json=afterContactHistory?.Invoke(op.OwnerId,op.CharacterId,id,hash);
++        if(json is null)return null;
++        try{return JsonSerializer.Deserialize<R>(json,Json.Options);}
++        catch(JsonException){return null;}
++    }
++
++    private bool ContactCommitted(SaveState state,Operation op,QuestDef q,S.Active active,string id,D.Talk t,int stage)
++    {
++        if(!D.Matches(q,new QuestProgress{Seq=t.Stage},active,t) || q.NextSeq(t.Stage)!=stage)return false;
++        var r=AfterContactRecord<QuestOutcome>(state,op,id,new {kind="story-duty-talk",op.CharacterId,active,t});
++        return r is {Op:"talk",Accepted:true,Cleared:false,Reward:null,Entry:not null} &&
++               r.QuestId==q.Id && r.Entry.Quest==q.Id && r.Entry.Seq==stage;
++    }
++
++    // The host obtains events for the same account, character and attempt. Area is the actual callback.
++    public sealed record LunarOpen(S.Active First,string TalkId,D.Talk Conversation,T.Witness Area,
++        int Scene,int Content,bool? SceneCompleted,bool? OpenObserved);
++
++    private static bool LunarOwner(Operation op,S.Active a) =>
++        a is {Quest:70284,Attempt:>0,Instance:>0} && op.OwnerId==a.Owner && op.CharacterId==a.Actor &&
++        !string.IsNullOrWhiteSpace(op.OwnerId) && !string.IsNullOrWhiteSpace(op.CharacterId) &&
++        !string.IsNullOrWhiteSpace(op.Id) && !op.OwnerId.Contains('\0') && !op.Id.Contains('\0');
++
++    private static bool LunarShape(Operation op,LunarOpen? v) =>
++        v is {Conversation.Guests.Length:0,Conversation.Stage:3,Scene:25,Content:20091,
++              SceneCompleted:true,OpenObserved:true} && LunarOwner(op,v.First) &&
++        T.Query(v.First.Actor,70284,4,v.First.Attempt,v.Area,true) is true;
++
++    public S.Ack OpenLunarDuty(Operation op,LunarOpen? v,bool enabled=false)
++    {
++        if(!enabled || v is null || !LunarShape(op,v))return S.Refused("unconfirmed-opening");
++        return store.Mutate(op,new {kind="lunar-opening",op.CharacterId,v},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(QRules().Catalog.Find(70284) is not { } q || c.ClientQuests is not { } log ||
++               log.Completed.Contains(q.Id) || !log.Active.TryGetValue(q.Id,out var p) ||
++               p.Seq!=4 || p.Counters.Count!=0 || p.Credited is not null || q.NextSeq(4)!=5 ||
++               q.Step(4) is not {Type:"unresolved",Qty:<=1,Kills.Count:0} ||
++               q.Step(5) is not {Type:"unresolved",Qty:<=1,Kills.Count:0} ||
++               !ContactCommitted(state,op,q,v.First,v.TalkId,v.Conversation,4))
++                return S.Refused("missing-lunar-contact");
++            p.Seq=5;
++            return new S.Ack(true,null,QuestRules.View(q.Id,p),null);
++        });
++    }
++
++    public S.Ack SecondLunarWon(Operation op,S.Active active,string openId,LunarOpen? v,
++                                S.Result? result,bool enabled=false)
++    {
++        if(!enabled || v is null || !LunarShape(op,v) || !LunarOwner(op,active) ||
++           active.Instance==v.First.Instance || active!=(v.First with {Instance=active.Instance}) ||
++           result?.Registered!=new S.Ticket(active,5,964,20091,1168))return S.Refused("wrong-lunar-session");
++        return store.Mutate(op,new {kind="lunar-second",op.CharacterId,active,openId,v,result},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var receipt=AfterContactRecord<S.Ack>(state,op,openId,new {kind="lunar-opening",op.CharacterId,v});
++            if(receipt is not {Accepted:true,Entry.Quest:70284,Entry.Seq:5,Checkpoint:null} ||
++               QRules().Catalog.Find(70284) is not { } q || c.ClientQuests is not { } log ||
++               log.Completed.Contains(q.Id) || !log.Active.TryGetValue(q.Id,out var p) || p.Seq!=5)
++                return S.Refused("missing-opening-receipt");
++            return S.Victory(op,q,p,active,result,true);
++        });
++    }
++}

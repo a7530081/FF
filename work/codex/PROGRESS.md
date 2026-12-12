@@ -2,7 +2,7 @@
 
 依據 handbook 5ddf4a1。[本輪 R10 來源、14 份修補的重播與實機優先順序](reference/r10-task25-replay/STATUS.md)・[5,239 筆相容重播](expansion-handoff/stable-books/STATUS.md)・[前次 R10 索引](reference/task25.md)。
 
-**下一項**　接續 70284 與 68610 的交談後返區服務。[73 場服務](expansion-handoff/duty-service/STATUS.md)和[階段表](expansion-handoff/duty-stage-links/STATUS.md)已逐列比對。[26 場末項對照](expansion-handoff/duty-objective-roles/STATUS.md)及[類型 70](expansion-handoff/duty-type70/STATUS.md)已核對。[共用群組](expansion-handoff/duty-shared-groups/STATUS.md)已查四層。[73 場過濾鍵](expansion-handoff/duty-layout-filters/STATUS.md)已驗。[副本身分與缺口](expansion-handoff/duty-identity/STATUS.md)已核對。所有提案預設關閉，原版實機另驗。
+**下一項**　接續 68610「圓月」的返區、交談及跨區交件。[73 場服務](expansion-handoff/duty-service/STATUS.md)和[階段表](expansion-handoff/duty-stage-links/STATUS.md)已逐列比對。[26 場末項對照](expansion-handoff/duty-objective-roles/STATUS.md)及[類型 70](expansion-handoff/duty-type70/STATUS.md)已核對。[共用群組](expansion-handoff/duty-shared-groups/STATUS.md)已查四層。[73 場過濾鍵](expansion-handoff/duty-layout-filters/STATUS.md)已驗。[副本身分與缺口](expansion-handoff/duty-identity/STATUS.md)已核對。所有提案預設關閉，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
@@ -102,3 +102,4 @@
 |13 個後續端點|已交提案，實機 OPEN|[副本後交談服務](expansion-handoff/duty-talk-service/STATUS.md)|
 |虛無界的英雄|已交提案，實機 OPEN|[70284 的兩場間隔](ew-base/70284-bridge/STATUS.md)|
 |購地後持證建屋|已交提案，實機 OPEN|[房產證書與室內目的地](systems/housing/round25-transition/STATUS.md)|
+|接取到月龍歸來|已交提案，實機 OPEN|[70284 兩場連續重播](ew-base/70284-service/STATUS.md)|
