@@ -1,0 +1,64 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    public sealed record JobPickup(string Owner,string Actor,int Attempt,string Token,int Quest,int Stage,
+        int Item,int Slot,int Target,int Zone,int Place,bool Active,bool Dispatched,bool Success,
+        int Before,int After,long Encounter,JobEnemyReceipt? Enemy);
+    public sealed record JobDelivery(JobPickup Pickup,string Token,int Stage,int Slot,int Npc,int Zone,int Place,
+        int Scene,int Item,int Before,int After,int Result,bool Active,bool Dispatched,bool Committed);
+    private sealed record JobItemRoute(int Stage,int Item,int Slot,int Target,int Zone,int Place,
+        int ToSlot,int Npc,int ToZone,int ToPlace,int Scene,int Enemy,int Base);
+    private static JobItemRoute? ItemRouteFor(int quest)=>quest switch {
+{{ROWS}}
+            _=>null
+        };
+
+    public int ObserveJobPickup(Operation op,JobPickup e,Func<string,string,int,JobPickup?>? current,bool enabled=false)
+    {
+        if(!enabled || current is null || op.Id!=e.Token || op.OwnerId!=e.Owner || op.CharacterId!=e.Actor ||
+            e.Attempt<=0 || !e.Active || !e.Dispatched || !e.Success || e.Before!=0 || e.After!=1 ||
+            ItemRouteFor(e.Quest) is not {} r ||
+            (e.Stage,e.Item,e.Slot,e.Target,e.Zone,e.Place)!=(r.Stage,r.Item,r.Slot,r.Target,r.Zone,r.Place))return -1;
+        if(r.Enemy==0){
+            if(e.Enemy!=null || e.Encounter!=0)return -1;
+        }else if(e.Enemy is not {} k || e.Encounter<=0 || k.Encounter!=e.Encounter ||
+            k.Placement!=r.Enemy || k.Base!=r.Base || k.Spawn<=0 || k.Death!=k.Spawn ||
+            !k.Appeared || !k.Defeated || !k.Attributed || k.Before!=0 || k.After!=1)return -1;
+        return store.Mutate(op,new{kind="job-item-pickup",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(e.Quest) || !log.Active.TryGetValue(e.Quest,out var p) ||
+                p.Seq!=r.Stage || p.PendingJobPickup!=null || p.Counters.GetValueOrDefault("UI8BH")!=0 ||
+                QRules().Catalog.Find(e.Quest) is not {} q || q.Step(p.Seq)?.Type!="unresolved" ||
+                q.NextSeq(p.Seq)!=r.Stage+1 || q.Step(r.Stage+1)?.Type!="unresolved" ||
+                current(e.Owner,e.Actor,e.Quest)!=e)return -1;
+            QuestRules.Advance(q,p);
+            p.Counters["UI8BH"]=1;
+            p.PendingJobPickup=e;
+            return p.Seq;
+        });
+    }
+
+    public int ObserveJobDelivery(Operation op,JobDelivery e,Func<string,string,int,JobDelivery?>? current,bool enabled=false)
+    {
+        var a=e.Pickup;
+        if(!enabled || current is null || a is null || op.Id!=e.Token || op.Id==a.Token ||
+           op.OwnerId!=a.Owner || op.CharacterId!=a.Actor || ItemRouteFor(a.Quest) is not {} r ||
+           !e.Active || !e.Dispatched || !e.Committed || e.Result!=1 || e.Before!=1 || e.After!=0 ||
+           (e.Stage,e.Slot,e.Npc,e.Zone,e.Place,e.Scene,e.Item)!=(r.Stage+1,r.ToSlot,r.Npc,r.ToZone,r.ToPlace,r.Scene,r.Item))return -1;
+        return store.Mutate(op,new{kind="job-item-delivery",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(a.Quest) || !log.Active.TryGetValue(a.Quest,out var p) ||
+                p.Seq!=e.Stage || p.PendingJobPickup!=a || p.Counters.GetValueOrDefault("UI8BH")!=1 ||
+                QRules().Catalog.Find(a.Quest) is not {} q || q.Step(p.Seq)?.Type!="unresolved" ||
+                current(a.Owner,a.Actor,a.Quest)!=e)return -1;
+            p.Counters.Remove("UI8BH");
+            p.PendingJobPickup=null;
+            QuestRules.Advance(q,p);
+            return p.Seq;
+        });
+    }
+}
