@@ -1,0 +1,89 @@
+diff --git a/src/Reimagined.Runs/EventCrossingProof.cs b/src/Reimagined.Runs/EventCrossingProof.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventCrossingProof.cs
+@@ -0,0 +1,84 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool crossingproofEnabled;
++    public void AttachCrossingProof(bool enabled=false)=>crossingproofEnabled=enabled;
++    private bool CrossingProofManaged(int id)=>crossingproofEnabled && id is 69915 or 69918 or 69920;
++    public sealed record CrossingProofRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
++    private static readonly CrossingProofRow[] CrossingProofRows=[
++        new(69915,1,1,1,1040262,8946298,8946298,0,0,963),
++        new(69915,2,3,1,1040264,8946301,8946301,0,0,963),
++        new(69915,3,5,1,1040266,8946303,8946303,0,0,963),
++        new(69915,4,7,1,1040268,8946306,8946306,0,0,963),
++        new(69915,5,16,1,1040276,8929024,8929024,0,0,962),
++        new(69915,255,19,1,1038588,8929174,8929174,0,22,962),
++        new(69918,1,7,1,1024065,7074874,7074874,0,0,621),
++        new(69918,2,15,1,1038804,8949578,8949578,0,0,737),
++        new(69918,3,23,1,1038811,8949622,8949622,0,0,737),
++        new(69918,3,24,1,1038812,8949623,8949623,0,0,737),
++        new(69918,3,25,1,1038813,8949624,8949624,0,0,737),
++        new(69918,3,26,1,1038814,8949626,8949626,0,0,737),
++        new(69918,3,27,1,1038815,8949627,8949627,0,0,737),
++        new(69918,4,31,1,1038816,8949628,8949628,0,0,737),
++        new(69918,255,39,1,1038817,8949124,8949124,0,53,621),
++        new(69920,1,2,1,1038840,8949718,8949718,0,0,958),
++        new(69920,2,5,1,2012076,8949723,8949938,0,0,958),
++        new(69920,3,10,1,2012077,8949725,8949938,0,0,958),
++        new(69920,4,15,1,1038843,8949729,8949729,0,0,958),
++        new(69920,5,18,1,2012078,8949731,8949731,0,0,958),
++        new(69920,6,23,10,5000000,8949939,8949939,0,0,958),
++        new(69920,255,30,1,1038846,8949733,8949733,0,36,958),
++    ];
++    public sealed record CrossingProofReceipt(RouteKey Key,string Event,CrossingProofRow Row,int Area,int Count,bool? Prior,
++        bool? Confirmed,bool? Cancelled,bool? StageComplete=null,int? Item=null,int? Qty=null,int? Source=null,bool? Arrived=null,int? Sequence=null,int? Film=null,int? Choice=null);
++    public QuestOutcome VisitCrossingProof(Operation op,CrossingProofReceipt e,Func<RouteKey,CrossingProofReceipt?>? current,bool enabled=false)
++    {
++        var k=e.Key;var x=e.Row;
++        QuestOutcome No()=>Refuse("crossingproof",k.Quest,"missing-proof");
++        bool claim=x.Stage==255;
++        int? film=claim?x.Id switch {69915=>2620,69918=>2624,_=>null}:null;
++        int? item=x.Id==69918 && x.Stage is 3 or 4?2003226:null;
++        int? source=(x.Id,x.Stage) switch {(69915,5)=>963,(69918,2)=>621,(69918,255)=>737,_=>null};
++        if(e.Source!=source || (source.HasValue?e.Arrived!=true:e.Arrived!=null) ||
++           (x.Id==69920 && x.Stage==6?e.Sequence!=48:e.Sequence!=null))return No();
++        if(!enabled || !CrossingProofManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
++           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
++           e.Area!=x.Territory || x.Id!=k.Quest || !CrossingProofRows.Contains(x) ||
++           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
++           e.Item!=item || (item.HasValue?e.Qty!=1:e.Qty!=null) ||
++           e.Film!=film || e.StageComplete==null)return No();
++        return store.Mutate(op,new{kind="crossingproof",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
++            if(claim){
++                if(e.StageComplete!=true || e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
++                return PayCrossingProof(c,k.Quest,x.Actor,e.Choice!.Value,true);
++            }
++            var group=CrossingProofRows.Where(v=>v.Id==x.Id && v.Stage==x.Stage).ToArray();
++            if(e.Count!=seen.Count(i=>i>0) || seen.Contains(x.Slot+1))return No();
++            string[] flags=["UI8CL","UI8AL","UI8BH","UI8BL","UI8CH"];
++            if(x.Id==69918 && x.Stage==3){
++                for(int j=0;j<5;j++)
++                    if(p.Counters.GetValueOrDefault(flags[j])!=(seen.Contains(24+j)?1:0))return No();
++            }
++            bool done=e.Count+1==group.Length;
++            if(done!=e.StageComplete)return No();
++            if(!done){
++                seen.Add(-k.Attempt);seen.Add(x.Slot+1);p.Credited=seen;
++                p.Counters[flags[x.Slot-23]]=1;
++                return new QuestOutcome("crossingproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++            }
++            QuestRules.Advance(q,p);
++            p.Credited=[-k.Attempt];
++
++            return new QuestOutcome("crossingproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}
