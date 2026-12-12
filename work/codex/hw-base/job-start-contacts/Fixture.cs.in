@@ -1,0 +1,16 @@
+namespace Reimagined.Runs;
+
+// Fixture only. Never included in the proposal patch.
+public sealed partial class RunService
+{
+    public void BeforeFirst(Operation op,int q,int stage) =>
+        store.Mutate(op,new {kind="synthetic-stage",op.CharacterId,q,stage},state=>
+        {
+            var c=Own(state,op);
+            var log=LogOf(c);
+            if (log.Active.Count+log.Completed.Count!=0) throw new InvalidOperationException();
+            c.Progress[catalog.ProgressionTrack(c.SelectedJobId)]=new JobProgress{Level=stage};
+            log.Completed.Add(q);
+            return true;
+        });
+}

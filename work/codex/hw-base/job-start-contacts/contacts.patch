@@ -1,0 +1,52 @@
+diff --git a/src/Reimagined.Runs/JobInterview.cs b/src/Reimagined.Runs/JobInterview.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/JobInterview.cs
+@@ -0,0 +1,47 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record JobInterview(string Owner,string Character,int Attempt,string Token,
++        int Quest,int Stage,int Slot,int Npc,int Zone,int Placement,int Bit,int Before,int After,
++        bool Active,bool Accepted,bool Dispatched,bool Success,bool Cancelled);
++    private static readonly (int Quest,int Stage,int Slot,int Npc,int Zone,int Placement,int Bit)[] Contacts=[
++        (67232,3,5,1014733,180,5919694,1),
++        (67232,3,6,1014734,180,5919695,2),
++        (67232,3,7,1014735,180,5919696,3),
++        (67589,1,0,1014876,418,5922557,1),
++        (67548,2,1,1012221,419,5841368,1),
++        (67548,2,2,1012223,419,5841371,2),
++        (67548,2,3,1012224,419,5841372,3),
++    ];
++
++    public int ObserveJobInterview(Operation op,JobInterview e,
++        Func<string,string,int,JobInterview?>? current,bool enabled=false)
++    {
++        if(!enabled || current is null || e.Owner!=op.OwnerId || e.Character!=op.CharacterId ||
++           e.Attempt<1 || e.Token!=op.Id || !e.Active || !e.Accepted || !e.Dispatched ||
++           !e.Success || e.Cancelled || !Contacts.Contains((e.Quest,e.Stage,e.Slot,e.Npc,e.Zone,e.Placement,e.Bit)))return -1;
++        return store.Mutate(op,new{kind="job-interview",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(e.Quest) || !log.Active.TryGetValue(e.Quest,out var p) ||
++               p.Seq!=e.Stage || QRules().Catalog.Find(e.Quest) is not {} q ||
++               q.Step(e.Stage)?.Type!="unresolved" || current(op.OwnerId,op.CharacterId,e.Quest)!=e)return -1;
++            var targets=Contacts.Where(x=>x.Quest==e.Quest && x.Stage==e.Stage).ToArray();
++            var seen=p.Credited ?? new SortedSet<long>();
++            long Receipt(int npc)=>((long)e.Attempt<<32) | (uint)npc;
++            var mask=targets.Where(x=>seen.Contains(Receipt(x.Npc))).Sum(x=>1<<(x.Bit-1));
++            if(seen.Count!=System.Numerics.BitOperations.PopCount((uint)mask) || seen.Contains(Receipt(e.Npc)) ||
++               mask!=e.Before || e.After!=(mask | (1<<(e.Bit-1))) ||
++               p.Counters.GetValueOrDefault("UI8AL")!=seen.Count)return -1;
++            if(seen.Count+1==targets.Length){
++                QuestRules.Advance(q,p);
++            }else{
++                seen.Add(Receipt(e.Npc));
++                p.Credited=seen;
++                p.Counters["UI8AL"]=seen.Count;
++            }
++            return p.Seq;
++        });
++    }
++}
