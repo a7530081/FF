@@ -1489,3 +1489,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [黃金跨區擊倒與物品交易](dt-base/desert-items/STATUS.md)　13,080 項檢查含 10,470 次預期拒絕，90 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
 
 [黃金追逐與五人調查](dt-base/trail-groups/STATUS.md)　44,704 項檢查含 36,144 次預期拒絕，256 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
+
+[黃金雙段計數與調查](dt-base/rail-search/STATUS.md)　12,816 項檢查含 10,224 次預期拒絕，108 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
