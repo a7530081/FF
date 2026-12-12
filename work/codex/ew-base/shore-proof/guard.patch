@@ -1,0 +1,19 @@
+diff --git a/src/Reimagined.Runs/RunService.Quests.cs b/src/Reimagined.Runs/RunService.Quests.cs
+--- a/src/Reimagined.Runs/RunService.Quests.cs
++++ b/src/Reimagined.Runs/RunService.Quests.cs
+@@ -83,2 +83,3 @@
+         if (ForkEvidenceManaged(questId)) return Refuse("talk",questId,"forkevidence-proof-required");
++        if (ShoreEvidenceManaged(questId)) return Refuse("talk",questId,"shoreevidence-proof-required");
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("talk", questId, "unknown-quest");
+@@ -96,2 +97,3 @@
+         if (ForkEvidenceManaged(questId)) return Refuse("interact",questId,"forkevidence-proof-required");
++        if (ShoreEvidenceManaged(questId)) return Refuse("interact",questId,"shoreevidence-proof-required");
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("interact", questId, "unknown-quest");
+@@ -111,2 +113,3 @@
+         if (ForkEvidenceManaged(questId)) return Refuse("event-enemy-kill",questId,"forkevidence-proof-required");
++        if (ShoreEvidenceManaged(questId)) return Refuse("event-enemy-kill",questId,"shoreevidence-proof-required");
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("event-enemy-kill", questId, "unknown-quest");
+@@ -188,2 +191,3 @@
+         if (ForkEvidenceManaged(questId)) return Refuse("complete",questId,"forkevidence-proof-required");
++        if (ShoreEvidenceManaged(questId)) return Refuse("complete",questId,"shoreevidence-proof-required");
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("complete", questId, "unknown-quest");

@@ -1415,3 +1415,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [曉月野外與多目標](ew-base/field-proof/STATUS.md)　6,912 項檢查含 5,616 次預期拒絕，36 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
 
 [曉月三條分支與交付](ew-base/branch-proof/STATUS.md)　513 項檢查含 408 次預期拒絕，5 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
+
+[曉月共用標記與選單](ew-base/shore-proof/STATUS.md)　10,056 項檢查含 8,184 次預期拒絕，72 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
