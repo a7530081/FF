@@ -383,3 +383,4 @@
 |26 第二波 open-glamour|靜態通過，實機 OPEN|[open-glamour](takeover2/open-glamour/STATUS.md)|
 |26 第二波 cities|靜態通過，實機 OPEN|[cities](takeover2/cities/STATUS.md)|
 |26 第二波 cities|靜態通過，實機 OPEN|[cities](takeover2/cities/STATUS.md)|
+|26 第二波 xrev-markers|靜態通過，實機 OPEN|[xrev-markers](takeover2/xrev-markers/STATUS.md)|
