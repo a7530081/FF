@@ -1,0 +1,13 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    // Test-only state injection. Does not simulate any intervening objectives.
+    public void TestOnlyReport(Operation op,int id) =>
+        store.Mutate(op,new {kind="fixture-report",op.CharacterId,id},state=>{
+            var p=LogOf(Own(state,op)).Active[id];
+            if(p.Seq!=1 || QRules().Catalog.Find(id)?.Step(255)?.Type!="report")
+                throw new InvalidOperationException();
+            p.Seq=255;
+            return true;
+        });
+}

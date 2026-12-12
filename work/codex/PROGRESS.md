@@ -4,7 +4,7 @@
 
 [任務 26 範圍 A 交接](HANDOVER.md)　第二波與[第三波](takeover2/wave3/STATUS.md)及[第四、五波](takeover2/waves45/STATUS.md)提案已交，未整合。
 
-**下一項**　接續 67699、67775 的接取前置與交件，67699 第 3 段場景待核對。五版副本主線維持 46 件條件式整段、5 件末段、11 件缺證。其餘 675 站有 325 件核到條件式領獎、17 件待補證、333 件已分類待重播。所有提案預設關閉，原版實機另驗。
+**下一項**　接續核對 67775 四項物品資料與表情 122、67699 第 3 段場景。五版副本主線維持 46 件條件式整段、5 件末段、11 件缺證。其餘 675 站有 325 件核到條件式領獎、17 件待補證、333 件已分類待重播。所有提案預設關閉，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
@@ -431,3 +431,4 @@
 |26 第五波 c5-sys-loot-coffers|靜態通過，實機 OPEN|[c5-sys-loot-coffers](takeover2/c5-sys-loot-coffers/STATUS.md)|
 |26 第五波 c5-sys-treasure-hunt|靜態通過，實機 OPEN|[c5-sys-treasure-hunt](takeover2/c5-sys-treasure-hunt/STATUS.md)|
 |25 任務 67699、67775 返區|離線通過，實機 OPEN|[蒼天後段返區](hw-base/late-returns/STATUS.md)|
+|25 兩站交件漏發防護|端點離線通過，整段 OPEN|[接取及交件](hw-base/late-endpoints/STATUS.md)|

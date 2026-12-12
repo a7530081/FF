@@ -1,0 +1,15 @@
+diff --git a/src/Reimagined.Runs/RunService.Quests.cs b/src/Reimagined.Runs/RunService.Quests.cs
+--- a/src/Reimagined.Runs/RunService.Quests.cs
++++ b/src/Reimagined.Runs/RunService.Quests.cs
+@@ -193,6 +193,11 @@
+         if (optional.Count > 0 && pick < 0) return Refuse("complete", questId, "bad-reward-choice");
+         var notes = new List<string>();
+         var itemRules = ItemRules();
++        // Proposal only. Require all chosen items before making any changes.
++        if (Environment.GetEnvironmentVariable("CODEX_REQUIRE_REWARD_ROWS") == "1" &&
++            !career.RewardedQuestIds.Contains(questId) &&
++            q.Rewards.Items.Concat(pick >= 0 ? [optional[pick]] : []).Any(it => itemRules.Items.Find(it.ItemId) is null))
++            return Refuse("complete", questId, "missing-reward-row");
+         var inv = InventoryOf(career, itemRules, notes).Clone();
+         var changed = new Dictionary<(int, int), SlotChange>();
+         var granted = new List<QuestRewardItemDef>();
