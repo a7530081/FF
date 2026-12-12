@@ -2,6 +2,12 @@
 
 **範圍 A。** Claude Code 是主程式、測試與實機的寫入者。Codex 只交 work/codex 提案，這批整合數為零。任務 25 接續點見 [PROGRESS](PROGRESS.md)。
 
+## MEASURED　第四、五波回報
+
+至 b4082776，[兩波複查](takeover2/waves45/STATUS.md) 16 條、12 份差異檔分別試套通過。第一波尚未看到摘要。待決策與保守預設見該表及下方歷史清單。主線實作輪由 Claude Code 於 3f535ad8 提交，Codex 未整合任何線。下方時間點僅供追溯。
+
+[三城實機清單](takeover2/cities/STATUS.md) 先看 3 級交件前是否已有 110/300。[任務 25 複驗](expansion-handoff/snow-e27/STATUS.md) 至 f802230d，183 份合編、六路 1900 項離線檢查通過。下一段見 PROGRESS。未實機。
+
 ## MEASURED　第三波交回後更新
 
 Claude Code 已於 6b6b0b52 交回第三波 18 條與 v2，取代下方第 0 步的舊統計。[第三波彙整與五項待決策](takeover2/wave3/STATUS.md) 至 2713213f，原列 12 條可整合、6 條先修。第一、四、五波仍未見摘要。521 件中已實機 3、可玩未測 175、待整合 15、等能力 281、缺資料 34、待量測 8、範圍外 5。第三波交付 9 份修補共 41 檔，靜態合驗通過，未提升任何可玩狀態。

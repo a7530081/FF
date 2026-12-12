@@ -1233,3 +1233,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [c5-sys-loot-coffers](takeover2/c5-sys-loot-coffers/STATUS.md)　7 池 48 筆、31 種物品吻合。只交匿名變更清單，尚未替換。
 
 [c5-sys-treasure-hunt](takeover2/c5-sys-treasure-hunt/STATUS.md)　核對 45 處位置，修正 H2 拒絕說明，消耗道具仍待確認。
+
+[第四、五波](takeover2/waves45/STATUS.md) 16 線靜態複核，12 份分別試套，未整合。
