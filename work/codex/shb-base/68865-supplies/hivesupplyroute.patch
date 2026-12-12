@@ -1,0 +1,119 @@
+diff --git a/src/Reimagined.Runs/HiveSupplyRouteJourney.cs b/src/Reimagined.Runs/HiveSupplyRouteJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/HiveSupplyRouteJourney.cs
+@@ -0,0 +1,114 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record HiveSupplyEnemy(int Level,int Base,int Slot);
++    public sealed record HiveSupplyGroup(int Bit,string Field,int Limit,HiveSupplyEnemy[] Enemies);
++    public sealed record HiveSupplyRouteStep(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
++        int[] Made,int[] Movies,bool Has,int Menu,bool Gate,HiveSupplyGroup? Group);
++    public sealed record HiveSupplyRouteOption(int Id,int Count,bool Hq);
++    public sealed record HiveSupplyRoutePath(int Id,int Level,int Factor,int[] Fixed,int[] Prior,int Gil,HiveSupplyRouteOption[] Options,HiveSupplyRouteStep[] Steps);
++    private static HiveSupplyRoutePath? HiveSupplyRoute(int n)=>n switch {
++        68865=>new(68865,74,400,[],[68864],1234,[],[new(0,"accept",new(1029194,7926658,817,null),[0,1],[],[1026569,1026570,1026572],[],true,0,false,null),new(1,"talk",new(1029212,7944301,817,4),[6],[new(1029213,7944305,817,5)],[],[],true,0,false,null),new(2,"unresolved",new(5000000,7944315,817,10),[12],[],[],[],true,0,false,new(1,"AL",1,[new(8005179,10879,11)])),new(3,"unresolved",new(1029214,7944311,817,18),[21],[],[1026569,1026571],[],true,0,false,null),new(4,"interact-eobj",new(2009874,7944350,817,22),[],[],[],[],true,0,false,null),new(5,"unresolved",new(2009875,7944351,817,null),[31,32],[],[1029400],[],true,0,false,new(1,"AL",1,[new(8005180,10880,29)])),new(6,"interact-eobj",new(2010501,7970046,817,null),[38],[],[],[],true,0,false,null),new(7,"unresolved",new(2009876,7944353,817,null),[43,44],[],[1029400],[],true,0,false,new(1,"AL",2,[new(8005182,10881,40),new(8005181,10881,41)])),new(8,"interact-eobj",new(2010502,7970048,817,null),[51],[],[],[],true,0,false,null),new(255,"report",new(1029216,7927417,817,48),[55,56],[new(1029217,7927423,817,49)],[],[],true,0,false,null)]),
++        _=>null
++    };
++    public sealed record HiveSupplyItem(int Item,string Field,int Amount,bool Active);
++    public sealed record HiveSupplyRouteObservation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
++        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? Counter,bool? Confirmed,bool? Flag,int? Answer,int? Choice,
++        bool? Completed,bool? Reward,bool? Used,int? Instance,bool? Active,bool? ConfirmedGroup,int? Bit,string? Field,int? FinalCount,HiveSupplyEnemy[]? Defeated,bool? AllDead,bool? ActiveNpc,bool? InRange,
++        HiveSupplyItem[]? Items,bool? Applied,int? UseTarget,int? Listener,int? RangeId,string? Condition,
++        bool? InventoryOpened,bool? Granted,bool? Traded,bool? CancelTrade);
++    private Func<RouteKey,int,HiveSupplyRouteObservation?>? hivesupplyrouteHost;
++    public void AttachHiveSupplyRoute(Func<RouteKey,int,HiveSupplyRouteObservation?> source)=>hivesupplyrouteHost=source;
++    private static bool HiveSupplyMatch(int q,int stage,SceneActor expected,SceneActor seen)
++    {
++        if(expected==seen)return true;
++        return false;
++    }
++    private static bool HiveSupplyGroupMatches(HiveSupplyGroup? g,HiveSupplyRouteObservation r)
++    {
++        if(g==null)return r is {ConfirmedGroup:null,Bit:null,Field:null,FinalCount:null,Defeated:null,AllDead:null};
++        return r.ConfirmedGroup==true && r.Bit==g.Bit && r.Field==g.Field && r.FinalCount==g.Limit &&
++            r.AllDead==(g.Enemies.Length>0?true:(bool?)null) && r.Defeated is {} a && a.All(x=>x!=null) &&
++            a.OrderBy(x=>x.Level).SequenceEqual(g.Enemies.OrderBy(x=>x.Level));
++    }
++    private static bool HiveSupplyItems(HiveSupplyRouteObservation r)
++    {
++        if(r.Stage==2){
++            if(r is not {InRange:true,RangeId:7944315,Condition:"EVENT_STATE_MOUNT_LIGHT"})return false;
++        }else if(r is not {InRange:null,RangeId:null,Condition:null})return false;
++        if(r.Stage==255){
++            if(r is not {Traded:true,CancelTrade:false})return false;
++        }else if(r is not {Traded:null,CancelTrade:null})return false;
++        if(r.Stage is >=5 and <=8){
++            if(r is not {InventoryOpened:true,Applied:true} || r.UseTarget!=r.Actor.Npc &&
++               r.Defeated?.Any(x=>x.Level==r.UseTarget)!=true)return false;
++        }else if(r is not {InventoryOpened:null,Applied:null,UseTarget:null})return false;
++        if(r.Granted!=(r.Stage is 4 or 6 or 8?true:(bool?)null))return false;
++        // Check event-item counter observations and explicit receipts. No speculative debit.
++        return r.Stage switch {
++            4=>r.Listener==22 && r.Items is [{Item:2002547,Field:"BH",Amount:>0,Active:false},{Item:2002548,Field:"BL",Amount:>0,Active:false}],
++            5=>r.Listener is 27 or 28 && r.Items is [{Item:2002547,Field:"BH",Amount:>0,Active:true},{Item:2002548,Field:"BL",Amount:>0,Active:false}],
++            6=>r.Listener is 33 or 34 && r.Items is [{Item:2002547,Field:"BH",Amount:>0,Active:false},{Item:2002548,Field:"BL",Amount:>0,Active:true},{Item:2002549,Field:"CH",Amount:1,Active:false}],
++            7=>r.Listener is 38 or 39 && r.Items is [{Item:2002547,Field:"BH",Amount:>0,Active:true},{Item:2002548,Field:"BL",Amount:>0,Active:false},{Item:2002549,Field:"CH",Amount:1,Active:false}],
++            8=>r.Listener is 44 or 45 && r.Items is [{Item:2002548,Field:"BH",Amount:>0,Active:true},{Item:2002549,Field:"BL",Amount:2,Active:false}],
++            255=>r.Listener==null && r.Items is [{Item:2002549,Field:"BH",Amount:2,Active:false}],
++            _=>r.Listener==null && r.Items==null
++        };
++    }
++    public QuestOutcome HiveSupplyRouteVisit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)
++    {
++        if(!enabled || k==null || HiveSupplyRoute(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
++           v==null || path.Steps.SingleOrDefault(s=>s.Stage==stage && HiveSupplyMatch(k.Quest,stage,s.Actor,v.Target)) is not { } s || v.SeqZero!=(path.Steps[0].Has?0:(int?)null) ||
++           !SeenAt(v,k,v.Target,new(s.Scenes.LastOrDefault(-1),s.Bound,s.Made,s.Movies)) ||
++           hivesupplyrouteHost?.Invoke(k,stage) is not {Eligible:true,Success:true,Cancelled:false,Arrived:true,
++             Scenes:not null,Films:not null} r ||
++           r.Key!=k || r.Stage!=stage || r.Actor!=v.Target || !r.Scenes.SequenceEqual(s.Scenes) ||
++           !r.Films.SequenceEqual(s.Movies) ||
++           (stage!=255 && (s.Has || s.Group!=null) ? r.Flag!=false || (s.Group!=null?r.Counter is null or <0:r.Counter!=0) : r is not {Counter:null,Flag:null}) ||
++           r.Confirmed!=(s.Gate?true:(bool?)null) ||
++           !HiveSupplyGroupMatches(s.Group,r) || r.ActiveNpc!=(stage is 0 or 1 or 3 or 255?true:(bool?)null) ||
++           !HiveSupplyItems(r) ||
++           r.Answer!=answer || (s.Menu==0?answer!=null:answer==null || answer<1 || answer>s.Menu) ||
++           (stage is >=4 and <=8 ? r.Used!=true || r.Instance!=s.Actor.Level || r.Active!=true : r is not {Used:null,Instance:null,Active:null}) ||
++           r.Choice!=choice || (stage==255 ? r is not {Reward:true,Completed:true} || choice==null ||
++              (path.Options.Length==0?choice!=-1:choice<0 || choice>=path.Options.Length)
++             : r is not {Reward:null,Completed:null,Choice:null}) ||
++           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all"} q ||
++           q.Rewards.ExpFactor!=path.Factor || !q.Rewards.Items.SequenceEqual(path.Fixed.Select(x=>new QuestRewardItemDef(x,1))) ||
++           path.Fixed.Any(x=>ItemRules().Items.Find(x)==null) || q.Level!=path.Level || !q.Previous.SequenceEqual(path.Prior) || q.Rewards.Gil!=path.Gil ||
++           !q.Rewards.OptionalItems.SequenceEqual(path.Options.Select(x=>new QuestRewardItemDef(x.Id,x.Count))) ||
++           path.Options.Any(x=>ItemRules().Items.Find(x.Id)==null))
++            return Refuse("talk",k?.Quest??0,"unconfirmed-hivesupplyroute");
++        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
++        if(stage==255)return QuestComplete(op,k.Quest,s.Actor.Npc,-1);
++        return store.Mutate(op,new {kind="hivesupplyroute-talk",op.CharacterId,k,stage,v,r.Counter,answer,r.Bit,r.FinalCount,r.Listener,r.RangeId,r.Items,r.UseTarget},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
++               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
++               q.Step(stage) is not { } st || st.Type!=s.Kind || q.NextSeq(stage)!=path.Steps.First(x=>x.Stage>stage).Stage)
++                return Refuse("talk",k.Quest,"wrong-sequence");
++            var targets=path.Steps.Where(x=>x.Stage==stage).Select(x=>x.Actor.Npc).Order().ToArray();
++            if(stage is 2 or >=4 and <=8){
++                if(st.Type!=(stage is 4 or 6 or 8?"interact-eobj":"unresolved") || st.TargetNpcs.Count!=0 || (stage==2?st.TargetEobjs.Count!=0:!st.TargetEobjs.Order().SequenceEqual(targets)) || (st.Qty!=0 && st.Qty!=(s.Group?.Limit??1)) ||
++                    p.Credited?.Any(id=>!targets.Any(t=>t==id))==true || r.Counter!=(p.Credited?.Count??0))
++                    return Refuse("interact",k.Quest,"wrong-object-count");
++                string counter=targets.Length>1?"UI8AH":"UI8AL";
++                if(st.TodoCounter!=null && st.TodoCounter!=counter ||
++                   p.Counters.GetValueOrDefault(counter)!=(p.Credited?.Count??0))
++                    return Refuse("interact",k.Quest,"counter-conflict");
++                var projected=q with {Steps=q.Steps.Select(x=>x.Seq==stage
++                    ? x with {Type=stage==2?"enter-area":"interact-eobj",TargetEobjs=targets,Qty=targets.Length,TodoCounter=counter} : x).ToArray()};
++                var response=QRules().Interact(log,projected,s.Actor.Npc,s.Actor.Level);
++                return response.Ok?new QuestOutcome("interact",k.Quest,true,null,response.Entry,false,false,null,[],response.Entry!.Slot)
++                     :Refuse("interact",k.Quest,response.Reason??"rejected");
++            }
++            if(st.Type!=(stage==1?"talk":"unresolved") || targets.Length!=1 || st.TargetEobjs.Count!=0 || !st.TargetNpcs.Order().SequenceEqual(targets))
++                return Refuse("talk",k.Quest,"wrong-person");
++            var local=q with {Steps=q.Steps.Select(x=>x.Seq==stage?x with {Type="talk",Qty=1,TodoCounter="UI8AL"}:x).ToArray()};
++            var (ok,reason,entry)=QRules().Talk(log,local,s.Actor.Npc);
++            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
++                :Refuse("talk",k.Quest,reason??"refused");
++        });
++    }
++}
