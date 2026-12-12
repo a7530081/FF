@@ -1,0 +1,57 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    public sealed record Inquiry67532Step(int Stage,SceneActor Actor,int[] Scenes);
+    public sealed record Inquiry67532Route(int Id,Inquiry67532Step[] Steps);
+    private static Inquiry67532Route? Inquiry67532Path(int n)=>n switch {
+        __ROWS__
+        _=>null
+    };
+    public sealed record Inquiry67532Session(RouteKey Key,SceneActor Actor,long Instance,string Event,string Layer,bool? Active);
+    public sealed record Inquiry67532Observation(RouteKey Key,int Stage,SceneActor Actor,bool? Active,bool? Success,bool? Cancelled,
+        int[] Scenes,int? Answer,int? BeforeAL,int? AfterAL,bool? WalkOut,bool? FadeOut,
+        Inquiry67532Session? Session,bool? Reward,bool? Completed);
+    private Func<RouteKey,int,Inquiry67532Observation?>? inquiry67532Host;
+    private Func<RouteKey,Inquiry67532Session?>? inquiry67532Current;
+    public void AttachInquiry67532(Func<RouteKey,int,Inquiry67532Observation?> source,Func<RouteKey,Inquiry67532Session?> current){
+        inquiry67532Host=source;inquiry67532Current=current;
+    }
+    // Presence in a different quest's layer cannot establish current activation.
+    private bool Inquiry67532Valid(RouteKey k,Operation op,SceneActor target,Inquiry67532Session? ticket)=>
+        ticket is {Active:true,Layer:"QST_HeaVna402",Instance:>0} && ticket.Actor==target && ticket.Key==k &&
+        !string.IsNullOrWhiteSpace(ticket.Event) && ticket.Event==op.Id && inquiry67532Current?.Invoke(k)==ticket;
+    public QuestOutcome Inquiry67532Visit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,bool enabled=false)
+    {
+        if(!enabled || k==null || Inquiry67532Path(k.Quest) is not {} path || !SameRoute(op,k,stage) ||
+            v==null || v.SeqZero!=null || path.Steps.SingleOrDefault(x=>x.Stage==stage && x.Actor==v.Target) is not {} s ||
+            !SeenAt(v,k,s.Actor,new(s.Scenes.Last(),[],[],[])) ||
+            inquiry67532Host?.Invoke(k,stage) is not {Active:true,Scenes:not null} r ||
+            r.Key!=k || r.Actor!=s.Actor || r.Stage!=stage || !r.Scenes.SequenceEqual(s.Scenes) || answer!=r.Answer ||
+            (stage==255?r is not {Reward:true,Completed:true}:r is not {Reward:null,Completed:null}) ||
+            QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all",Level:56} q || !q.Previous.SequenceEqual([67531]) ||
+            q.Rewards.Gil!=496 || q.Rewards.ExpFactor!=400 || q.Rewards.Items.Any() || q.Rewards.OptionalItems.Any())
+            return Refuse("talk",k?.Quest??0,"unconfirmed-inquiry");
+        if(stage!=1){
+            if(r is not {Session:null,Success:true,Cancelled:false,Answer:null,BeforeAL:null,AfterAL:null,WalkOut:null,FadeOut:null})
+                return Refuse("talk",k.Quest,"unexpected-inquiry");
+            return stage==0?QuestAccept(op,k.Quest,s.Actor.Npc):QuestComplete(op,k.Quest,s.Actor.Npc,-1);
+        }
+        if(!Inquiry67532Valid(k,op,s.Actor,r.Session))return Refuse("talk",k.Quest,"missing-active-session");
+        if(answer is 2 or 3)return Refuse("talk",k.Quest,"cancelled-answer");
+        if(r is not {Success:true,Cancelled:false,Answer:1,BeforeAL:0,AfterAL:1,WalkOut:true,FadeOut:true})
+            return Refuse("talk",k.Quest,"unconfirmed-dialogue");
+        return store.Mutate(op,new {kind="inquiry67532",op.CharacterId,k,stage,v,r},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
+                !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=1 || p.Credited!=null ||
+                q.Step(1) is not {Type:"unresolved",QuestBattleId:0,Kills.Count:0} st || q.NextSeq(1)!=255 ||
+                !st.TargetNpcs.SequenceEqual([1013340]) || st.TargetEobjs.Any() ||
+                !Inquiry67532Valid(k,op,s.Actor,r.Session))return Refuse("talk",k.Quest,"wrong-inquiry");
+            var projected=q with {Steps=q.Steps.Select(x=>x.Seq==1?x with {Type="talk",Qty=1,TodoCounter="UI8AL"}:x).ToArray()};
+            var (ok,reason,entry)=QRules().Talk(log,projected,s.Actor.Npc);
+            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
+                :Refuse("talk",k.Quest,reason??"refused");
+        });
+    }
+}
