@@ -585,3 +585,5 @@ CFC 656、676 依本機文字定位候選。47 場缺唯一對應，實機勝利
 [雙場入場及死亡的共同驗證](expansion-handoff/duty-paired-evidence/STATUS.md)　同一交易驗證兩項條件，224 項檢查。7 個首場有末項候選，3 個首場及全部 10 個第二場不放行。實機勝利仍 OPEN。
 
 [品質修補與對照](expansion-handoff/duty-reward-quality/STATUS.md)　修正前版漏驗的品質。68005、68068、68080、70284 共 13 個高品質選項在舊入口落成普通品質，新提案 1,513 項檢查含重開、滿倉與拒絕，未動現有角色。
+
+[交談後的五個收件者](expansion-handoff/contact-receivers/STATUS.md)　4 件可接合成驗證，2 件須跨區，3 件由同一位置接下一站。69985 無第 255 段接受與提示，維持 OPEN。
