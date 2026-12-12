@@ -1,6 +1,6 @@
 # 任務 25 進度
 
-依據 handbook 5ddf4a1。下一項：將目標畫面的欄位與正式任務紀錄的六個位元組核對，再補剩下的原生物品勾選條件。70058 的階段 6 已確認辨識 InstanceContent 5061，仍待同場觀察入口到返場。Claude Code 可同步驗 ARR 58、61、830 首次入場及尾王勝利事件。所有交付均為預設關閉提案，原版實機另驗。
+依據 handbook 5ddf4a1。下一項：核對剩餘 31 個勾選分支的旗標與組合計數，另外驗同數量的道具顯示查詢。70058 的階段 6 已確認辨識 InstanceContent 5061，仍待同場觀察入口到返場。Claude Code 可同步驗 ARR 58、61、830 首次入場及尾王勝利事件。所有交付均為預設關閉提案，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
@@ -75,4 +75,4 @@
 |跨版單人戰鬥|已核對原生結果條件，進度推進待驗|[155 個常數與 33 個 InstanceContent 判斷](expansion-handoff/director-families/README.md)、[其餘 32 場正式載入](expansion-handoff/solo-instances/README.md)、[33 場單人編隊](expansion-handoff/solo-party/README.md)、[42 職業與等級門檻](expansion-handoff/solo-eligibility/README.md)、[換職後的同場驗證](expansion-handoff/solo-registration/README.md)、[同場操作順序](expansion-handoff/solo-session/README.md)、[結果監聽範圍](expansion-handoff/solo-outcomes/README.md)、[戰鬥目標與退出點](expansion-handoff/solo-objectives/README.md)、[R10 路線與原生入口互動](expansion-handoff/r10-roundcheck/waypoints/README.md)、[R10 重號核對](expansion-handoff/r10-roundcheck/enemies/README.md)|
 |十二條新職鏈|153 筆定義可載入，未註冊|[逐職業、階段與接取測試](expansion-handoff/job-quests/README.md)、[職業資格重播](expansion-handoff/job-eligibility/README.md)|
 |曉月無人島採集|採材到製作已重播，逐點生成待核對|[採集列、工具與材料流轉](ew-base/system-round3/README.md)|
-|目標顯示|1,249 個任務的 5,449 個勾選條件已核對|[逐任務指令與適用限制](expansion-handoff/objective-display/README.md)、[R10 三組情境對照](expansion-handoff/r10-roundcheck/objective-counters/README.md)、[兩個顯示參數](expansion-handoff/objective-args/README.md)|
+|目標顯示|1,249 個任務的 5,449 個勾選條件已核對|[逐任務指令與適用限制](expansion-handoff/objective-display/README.md)、[R10 三組情境對照](expansion-handoff/r10-roundcheck/objective-counters/README.md)、[兩個顯示參數](expansion-handoff/objective-args/README.md)、[正式任務紀錄](expansion-handoff/objective-work/README.md)|
