@@ -4445,3 +4445,25 @@ MEASURED-static，全部已存在，沒有新增或修改：data/original-client
 - 試驗任務（`OF_QUEST_TRIAL=65643`）與冒險者入門（`OF_QUEST_INTRO=1`）兩個開關一起開，沒有在同一個 Bridge 上做過工程檢查；合併清單第 2 場把它列為 OPEN。
 - seq 255 在升降梯 NPC 重播搭乘（scene 13）仍沒有提供；掉落後用控制檔的 `trial move 65643`。
 - 實機步驟檔的名稱檢查只涵蓋「任務編號＋「名稱」」、任務欄的表格格、以及緊接在區域編號前的區名；NPC 名稱與其他地名沒有自動核對。
+
+## E26-live1 第一場實機（2026-12-12，擁有者操作，烏爾達哈劍術士「緋色」）
+
+開關：OF_OPENING=1、OF_SCENES_NEW=1、OF_QUEST_CUTSCENE_FLAGS=0、OF_QUEST_INTRO=1。記錄：work/original-client-run/logs/play-1797085638、play-1797087318（忘了帶開關）、play-1797087540。
+
+實機看到（MEASURED-live）：
+- 新角色進 182，位置與維蒙德相對位置正確；換區線與「返回」離不開開場區。
+- 66130 場景 0→1→2 接取、場景 4（過場 188，旗標 0）→5 回報、報酬與升級正常。**但對話是用測試輔助 `travel evtalk` 從伺服器觸發的**：在 182 內點 NPC，客戶端只送選取（CT3），不送 Talk 766。原因 OPEN。
+- 66104 接取（場景 0→50）後 OpeningExit 換到 130 成功。
+- 130 的乙太之光：客戶端對任務 handler 送 Talk，共鳴後計入 UI8BL。
+- 131 露露茨（場景 3）計入；塞塞羅加交付視窗（場景 4）：取消回傳 `[]`、交出回傳 `[1]`，載體是場景回傳（M2 已量到）；莫莫蒂回報（場景 8）完成，Lv2→3。
+- 主城內點 NPC 送 Talk 正常。
+
+實機找到並修正：
+- 角色名：繁中版只送單段名字，大廳端的「名 姓」規則擋掉（chara_lobby.name_problem 已放寬；長度上限 implementation_choice）。
+- 130→131 走換區線黑畫面：TownExit 只處理主城→野外，主城→主城回「destination not served」且不通知客戶端。已改走 TravelZoneJump；重開後實機通過。
+
+未解（OPEN）：
+- 182 內客戶端不送 Talk。補播開場場景 30 無效。
+- 第一場中空白鍵停在「自動對話」（事件模式未結束），換區後仍在；重登後恢復。該場用了多個測試輔助，原因未分離。
+- 被拒絕的換區線沒有讓客戶端復原（黑畫面只能重開）。
+- 過場以旗標 0 播放，HUD 不隱藏；下一場用 OF_QUEST_SCENE_FLAGS=1（Play-Trial.cmd）驗 0xC02。

@@ -1960,7 +1960,9 @@ public sealed class Bridge : IDisposable
             wantAllies = false; ApplyCompanions();
             ZoneChanged();
         }
-        else Say($"exit {exit.InstanceId} -> {exit.DestinationTerritoryId}: destination not served");
+        // E26 live 2026-12-12 (owner walked 130 -> 131 and the client stayed black): a town exit whose destination is another town
+        // is not a field entry; hand it to the travel lane's zone-line table, the same path an unknown exit already takes.
+        else if (!TravelZoneJump(exit.InstanceId)) Say($"exit {exit.InstanceId} -> {exit.DestinationTerritoryId}: destination not served");
     }
 
     // ------------------------------------------------------------------------------------------------ travel lane (E14 merge)

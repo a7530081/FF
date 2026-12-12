@@ -90,6 +90,12 @@ def name_problem(name):
     """Server-side name check. The client validates the format itself before ReserveName (its own UI feedback); this only
     keeps impossible names out of the state file. INFERRED rule (FFXIV forename + surname, 2-15 letters each, <= 20 total)."""
     parts = name.split(' ')
+    if len(parts) == 1:
+        # E26 live 2026-12-12: the TC client sends ONE name without a space (owner typed a two-character Chinese name and the
+        # two-part rule refused it). The client already validated it; keep only sanity bounds. Bounds are implementation_choice.
+        if not (1 <= len(name) <= 12) or len(name.encode('utf-8')) > 31 or any(ord(c) < 0x20 for c in name):
+            return 'format'
+        return None
     if len(parts) != 2 or any(not (2 <= len(p) <= 15) for p in parts) or len(name) > 21:
         return 'format'
     return None
