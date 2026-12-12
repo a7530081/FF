@@ -1,6 +1,6 @@
 # 任務 25 進度
 
-依據 handbook 5ddf4a1。參考來源見 [R10 核對摘要](reference/task25.md)。下一項：依序交接其餘資料片的具名任務；補 70058 等任務地圖事件的原生依據。70058 的階段 6 已確認辨識 InstanceContent 5061，仍待同場觀察入口到返場。Claude Code 可同步驗 ARR 58、61、830 首次入場及尾王勝利事件。所有交付均為預設關閉提案，原版實機另驗。
+依據 handbook 5ddf4a1。參考來源見 [R10 核對摘要](reference/task25.md)。下一項：核對漆黑、曉月、黃金其餘具名任務，並交接 70058 等任務的地圖事件。70058 的階段 6 已確認辨識 InstanceContent 5061，仍待同場觀察入口到返場。Claude Code 可同步驗 ARR 58、61、830 首次入場及尾王勝利事件。所有交付均為預設關閉提案，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
@@ -19,7 +19,7 @@
 |3 蒼天 5 新職業與系統|已交部分，其他系統 OPEN|[五版 30 區風脈與玩家清單](expansion-handoff/flight-currents/README.md)、[新生 17 區](expansion-handoff/arr-flight/README.md)、42 筆職業鏈、六區 50 個風脈；另九類內容見 hw-base/05-jobs-systems/|
 |3 蒼天 6 三份交接表|已交|[27 份修補的整套驗證](hw-base/apply-order.md)，820 筆狀態，138 站實機清單|
 |3 紅蓮 1 靜態路線|已交提案|162 站、15 場內容引用及新增職業鏈，見 sb-base/routes/|
-|3 紅蓮 2 正式定義載入|已交提案|162 站、798 階段；正式載入通過，見 sb-base/definitions/|
+|3 紅蓮 2 正式定義載入|已交提案|162 站、798 階段；正式載入通過，見 sb-base/definitions/；[全 742 個具名任務與合冊重播](sb-base/optional-quests/STATUS.md)|
 |3 紅蓮 3 十項能力|已交提案|162 站逐能力核對；22 個敵人候選與 4 個表情符號保留 OPEN，見 sb-base/abilities/|
 |3 紅蓮 4 必要副本|已交提案|13 場、12 個勝利階段與 73 個拒絕階段；3 筆宣告未授權結算|
 |3 紅蓮 5 新職業與系統|已交分項提案，實機 OPEN|三條新職鏈、游泳教學、優雷卡及刺魚原生資料見 sb-base/jobs-systems/|
