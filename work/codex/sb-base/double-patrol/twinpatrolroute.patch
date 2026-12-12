@@ -1,0 +1,130 @@
+diff --git a/src/Reimagined.Runs/TwinPatrolRouteJourney.cs b/src/Reimagined.Runs/TwinPatrolRouteJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/TwinPatrolRouteJourney.cs
+@@ -0,0 +1,125 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record TwinPatrolEnemy(int Level,int Base,int Slot);
++    public sealed record TwinPatrolGroup(int Bit,string Field,int Limit,TwinPatrolEnemy[] Enemies);
++    public sealed record TwinPatrolRouteStep(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
++        int[] Made,int[] Movies,bool Has,int Menu,bool Gate,TwinPatrolGroup? Group);
++    public sealed record TwinPatrolRouteOption(int Id,int Count,bool Hq);
++    public sealed record TwinPatrolRoutePath(int Id,int Level,int Factor,int[] Fixed,int[] Prior,int Gil,TwinPatrolRouteOption[] Options,TwinPatrolRouteStep[] Steps);
++    private static TwinPatrolRoutePath? TwinPatrolRoute(int n)=>n switch {
++        68042=>new(68042,65,400,[],[68041],890,[new(18346,1,true),new(18348,1,true),new(18350,1,true),new(18360,1,true),new(5723,3,false)],[new(0,"accept",new(1020544,6851400,622,null),[0,1],[new(1020501,6851868,622,0),new(1020546,6851401,622,2),new(1020545,6851397,622,1)],[],[],true,0,false,null),new(1,"talk",new(1020670,6862076,622,3),[5],[],[],[],true,0,false,null),new(2,"unresolved",new(1020671,6862683,622,7),[9],[],[],[],true,0,false,null),new(3,"unresolved",new(2008929,6984217,622,8),[],[],[],[],true,0,false,new(1,"AL",3,[new(6873408,7565,9),new(6873409,7567,10),new(6873410,7566,11)])),new(4,"talk",new(1020673,6862758,622,19),[25],[new(1020674,6862759,622,14),new(1020672,6862760,622,13)],[],[],true,0,false,null),new(5,"unresolved",new(2008930,6984227,622,20),[],[],[],[],true,0,false,new(1,"AL",3,[new(6873412,7547,21),new(6873414,7547,22),new(6873415,7567,23)])),new(255,"report",new(1020679,6862819,622,28),[38],[],[],[],true,0,false,null)]),
++        68078=>new(68078,68,400,[],[68077],667,[new(18665,1,true),new(18668,1,true),new(18669,1,true),new(18671,1,true),new(5683,3,false)],[new(0,"accept",new(1020629,6858253,620,null),[0,1],[new(1020630,6858255,620,2),new(1020631,6858257,620,4),new(1020628,6858247,620,3)],[],[],true,0,false,null),new(1,"interact-eobj",new(2009008,7021337,620,10),[13],[new(1020408,7021950,620,18),new(1020409,7021951,620,19),new(1020410,7021952,620,20)],[],[],true,0,false,null),new(2,"unresolved",new(2009009,7021338,620,21),[],[],[],[],true,0,false,new(1,"AL",2,[new(7021929,8045,22),new(7021930,8032,23)])),new(3,"talk",new(1021616,6865592,620,28),[34],[new(1021617,6865593,620,31),new(1022343,6905280,620,36)],[],[],true,0,false,null),new(4,"unresolved",new(2009010,7021339,620,37),[],[],[],[],true,0,false,new(1,"AL",1,[new(7005949,7569,38)])),new(255,"report",new(1022344,6905307,620,45),[53],[],[],[],true,0,false,null)]),
++        _=>null
++    };
++    public sealed record TwinPatrolRouteObservation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
++        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? Counter,bool? Confirmed,bool? Flag,int? Answer,int? Choice,
++        bool? Completed,bool? Reward,bool? Used,int? Instance,bool? Active,bool? ConfirmedGroup,int? Bit,string? Field,int? FinalCount,TwinPatrolEnemy[]? Defeated,bool? AllDead,bool? ActiveNpc);
++    private Func<RouteKey,int,TwinPatrolRouteObservation?>? twinpatrolrouteHost;
++    public void AttachTwinPatrolRoute(Func<RouteKey,int,TwinPatrolRouteObservation?> source)=>twinpatrolrouteHost=source;
++    private static bool TwinPatrolMatch(int q,int stage,SceneActor expected,SceneActor seen)
++    {
++        if(expected==seen)return true;
++        return false;
++    }
++    private static bool GroupMatches(TwinPatrolGroup? g,TwinPatrolRouteObservation r)
++    {
++        if(g==null)return r is {ConfirmedGroup:null,Bit:null,Field:null,FinalCount:null,Defeated:null,AllDead:null};
++        return r.ConfirmedGroup==true && r.Bit==g.Bit && r.Field==g.Field && r.FinalCount==g.Limit &&
++            r.AllDead==(g.Enemies.Length>0?true:(bool?)null) && r.Defeated is {} a && a.All(x=>x!=null) &&
++            a.OrderBy(x=>x.Level).SequenceEqual(g.Enemies.OrderBy(x=>x.Level));
++    }
++    public QuestOutcome TwinPatrolRouteVisit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)
++    {
++        if(!enabled || k==null || TwinPatrolRoute(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
++           v==null || path.Steps.SingleOrDefault(s=>s.Stage==stage && TwinPatrolMatch(k.Quest,stage,s.Actor,v.Target)) is not { } s || v.SeqZero!=(path.Steps[0].Has?0:(int?)null) ||
++           !SeenAt(v,k,v.Target,new(s.Scenes.LastOrDefault(-1),s.Bound,s.Made,s.Movies)) ||
++           twinpatrolrouteHost?.Invoke(k,stage) is not {Eligible:true,Success:true,Cancelled:false,Arrived:true,
++             Scenes:not null,Films:not null} r ||
++           r.Key!=k || r.Stage!=stage || r.Actor!=v.Target || !r.Scenes.SequenceEqual(s.Scenes) ||
++           !r.Films.SequenceEqual(s.Movies) ||
++           (stage!=255 && (s.Has || s.Group!=null) ? r.Flag!=false || (s.Group!=null?r.Counter is null or <0:r.Counter!=0) : r is not {Counter:null,Flag:null}) ||
++           r.Confirmed!=(s.Gate?true:(bool?)null) ||
++           !GroupMatches(s.Group,r) || r.ActiveNpc!=(s.Group==null && s.Kind!="interact-eobj"?true:(bool?)null) ||
++           r.Answer!=answer || (s.Menu==0?answer!=null:answer==null || answer<1 || answer>s.Menu) ||
++           (s.Group!=null || s.Kind=="interact-eobj" ? r.Used!=true || r.Instance!=s.Actor.Level || r.Active!=true : r is not {Used:null,Instance:null,Active:null}) ||
++           r.Choice!=choice || (stage==255 ? r is not {Reward:true,Completed:true} || choice==null ||
++              (path.Options.Length==0?choice!=-1:choice<0 || choice>=path.Options.Length)
++             : r is not {Reward:null,Completed:null,Choice:null}) ||
++           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all"} q ||
++           q.Rewards.ExpFactor!=path.Factor || !q.Rewards.Items.SequenceEqual(path.Fixed.Select(x=>new QuestRewardItemDef(x,1))) ||
++           path.Fixed.Any(x=>ItemRules().Items.Find(x)==null) || q.Level!=path.Level || !q.Previous.SequenceEqual(path.Prior) || q.Rewards.Gil!=path.Gil ||
++           !q.Rewards.OptionalItems.SequenceEqual(path.Options.Select(x=>new QuestRewardItemDef(x.Id,x.Count))) ||
++           path.Options.Any(x=>ItemRules().Items.Find(x.Id)==null))
++            return Refuse("talk",k?.Quest??0,"unconfirmed-twinpatrolroute");
++        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
++        if(stage==255)return TwinPatrolRoutePay(op,k,v,path,s.Actor,choice!.Value);
++        return store.Mutate(op,new {kind="twinpatrolroute-talk",op.CharacterId,k,stage,v,r.Counter,answer,r.Bit,r.FinalCount},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
++               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
++               q.Step(stage) is not { } st || st.Type!=s.Kind || q.NextSeq(stage)!=path.Steps.First(x=>x.Stage>stage).Stage)
++                return Refuse("talk",k.Quest,"wrong-sequence");
++            var targets=path.Steps.Where(x=>x.Stage==stage).Select(x=>x.Actor.Npc).Order().ToArray();
++            if(s.Group!=null || s.Kind=="interact-eobj"){
++                if((s.Group==null?st.Type!="interact-eobj":st.Type!="unresolved") || !st.TargetEobjs.Order().SequenceEqual(targets) || (st.Qty!=0 && st.Qty!=(s.Group?.Limit??1)) ||
++                    p.Credited?.Any(id=>!targets.Any(t=>t==id))==true || r.Counter!=(p.Credited?.Count??0))
++                    return Refuse("interact",k.Quest,"wrong-object-count");
++                string counter=targets.Length>1?"UI8AH":"UI8AL";
++                if(st.TodoCounter!=null && st.TodoCounter!=counter ||
++                   p.Counters.GetValueOrDefault(counter)!=(p.Credited?.Count??0))
++                    return Refuse("interact",k.Quest,"counter-conflict");
++                var projected=q with {Steps=q.Steps.Select(x=>x.Seq==stage
++                    ? x with {Type="interact-eobj",Qty=targets.Length,TodoCounter=counter} : x).ToArray()};
++                var response=QRules().Interact(log,projected,s.Actor.Npc,s.Actor.Level);
++                return response.Ok?new QuestOutcome("interact",k.Quest,true,null,response.Entry,false,false,null,[],response.Entry!.Slot)
++                     :Refuse("interact",k.Quest,response.Reason??"rejected");
++            }
++            if(st.Type is not ("unresolved" or "talk") || targets.Length!=1 || st.TargetEobjs.Count!=0 || !st.TargetNpcs.Order().SequenceEqual(targets))
++                return Refuse("talk",k.Quest,"wrong-person");
++            var local=q with {Steps=q.Steps.Select(x=>x.Seq==stage?x with {Type="talk",Qty=1,TodoCounter="UI8AL"}:x).ToArray()};
++            var (ok,reason,entry)=QRules().Talk(log,local,s.Actor.Npc);
++            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
++                :Refuse("talk",k.Quest,reason??"refused");
++        });
++    }
++    private QuestOutcome TwinPatrolRoutePay(Operation op,RouteKey k,SceneVisit v,TwinPatrolRoutePath p,SceneActor receiver,int choice)
++    {
++        if(p.Options.Length==0)return QuestComplete(op,p.Id,receiver.Npc,-1);
++        return store.Mutate(op,new {kind="twinpatrolroute-payment",op.CharacterId,k,v,choice},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var rules=QRules();
++            if(rules.Catalog.Find(p.Id) is not { } q || c.ClientQuests is not { } log ||
++               log.Completed.Contains(p.Id) || c.RewardedQuestIds.Contains(p.Id) ||
++               !log.Active.TryGetValue(p.Id,out var progress) || progress.Seq!=255 ||
++               rules.CompleteBlock(log,q,receiver.Npc)!=null)
++                return Refuse("complete",p.Id,"no-pending-report");
++            var pick=p.Options[choice];
++            var items=ItemRules();
++            if(items.Items.Find(pick.Id) is not { } item || pick.Hq && !item.CanHq)
++                return Refuse("complete",p.Id,"quality-unknown");
++            var notes=new List<string>();
++            var inv=InventoryOf(c,items,notes).Clone();
++            var credit=items.ChangeGil(inv,p.Gil);
++            if(!credit.Accepted)return Refuse("complete",p.Id,"gil-limit");
++            var add=items.Add(inv,pick.Id,pick.Count,pick.Hq);
++            if(!add.Accepted || !add.Changed.Any(s=>s.ItemId==pick.Id && s.Hq==pick.Hq) ||
++               add.Changed.Any(s=>s.ItemId==pick.Id && s.Hq!=pick.Hq))
++                return Refuse("complete",p.Id,"reward-failed");
++            var lvl=Level(c,c.SelectedJobId);
++            var needed=CareerExperienceToNext(lvl);
++            long exp=rules.Catalog.QuestExp is { } table && Environment.GetEnvironmentVariable("OF_QUEST_EXP_V0")!="1"
++                ?table.Career(q.Rewards.ExpFactor,q.Level,lvl,needed):needed*q.Rewards.ExpFactor/1000;
++            if(exp>0)AddExperienceToTrack(c,catalog.ProgressionTrack(c.SelectedJobId),exp);
++            c.ClientInventory=inv;c.Gil=inv.Gil;
++            c.RewardedQuestIds.Add(p.Id);
++            log.Active.Remove(p.Id);log.Completed.Add(p.Id);
++            var changed=credit.Changed.Concat(add.Changed).GroupBy(s=>(s.Container,s.Slot)).Select(g=>g.Last()).ToList();
++            var reward=new QuestRewardOutcome(exp,p.Gil,[new QuestRewardItemDef(pick.Id,pick.Count)],changed,c.Gil,notes);
++            return new QuestOutcome("complete",p.Id,true,null,null,true,true,reward,[],progress.Slot);
++        });
++    }
++}
