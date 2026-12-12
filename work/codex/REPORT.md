@@ -597,3 +597,5 @@ CFC 656、676 依本機文字定位候選。47 場缺唯一對應，實機勝利
 [737 件物品獎勵](expansion-handoff/quest-reward-quality-audit/STATUS.md)　349 件有可核對物品，364 件無物品，24 件品質或數量不明。969 個可核選項中有 432 個高品質。這是欄位核對，未驗證交件。
 
 [開放訊息的原始呼叫](expansion-handoff/duty-open-messages/STATUS.md)　核對 2,019 個場景，補回經暫存器的五次呼叫。71 場相符，68025 衝突、67881 未見對應訊息。
+
+[入口、支援對象與副本](expansion-handoff/duty-dawn-bindings/STATUS.md)　76 條引導關係，75 條可定位，74 個實體，涵蓋 73 場。另對 176 位支援角色，其中 138 位有唯一同區擺位。
