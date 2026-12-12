@@ -1,0 +1,43 @@
+diff --git a/tools/quest-territory-observation/query.py b/tools/quest-territory-observation/query.py
+new file mode 100644
+--- /dev/null
++++ b/tools/quest-territory-observation/query.py
+@@ -0,0 +1,32 @@
++"""Read-only player predicate. Caller supplies verified event binding and actual sequence definitions."""
++import json
++from functools import lru_cache
++from pathlib import Path
++
++
++@lru_cache(maxsize=1)
++def catalog():
++    rows = json.loads(Path(__file__).with_name("branches.json").read_bytes())
++    return {(q,s):(slot,area,bit) for q,s,slot,area,bit in rows}
++
++
++def player_accept(quest, stage, source_base, kind, territory=None, flags=None, *,
++                  enabled=False, listener=None, seq_zero=None):
++    """None means unknown. Never infer an event or award progress, even when returning True."""
++    if enabled is not True or any(type(x) is not int for x in (quest,stage,source_base,kind,listener,seq_zero)):
++        return None
++    if source_base != 5020000 or kind != 1 or not 0 <= seq_zero <= 255 or seq_zero == stage:
++        return None
++    rule = catalog().get((quest,stage))
++    if rule is None or listener != rule[0]:
++        return None
++    _, required, bit = rule
++    if required is None:
++        return True
++    if type(territory) is not int or territory <= 0:
++        return None
++    if territory != required:
++        return False
++    if type(flags) is not dict or any(type(i) is not int or not 1 <= i <= 8 for i in flags):
++        return None
++    return not flags[bit] if type(flags.get(bit)) is bool else None
+diff --git a/tools/quest-territory-observation/branches.json b/tools/quest-territory-observation/branches.json
+new file mode 100644
+--- /dev/null
++++ b/tools/quest-territory-observation/branches.json
+@@ -0,0 +1,1 @@
++[[65902,4,17,156,1],[67124,2,6,null,null],[67126,2,4,null,null],[67135,1,1,null,null],[67137,2,12,null,null],[67137,5,23,null,null],[67138,2,12,null,null],[67140,1,2,null,null],[67145,1,2,null,null],[67153,4,12,400,1],[67166,1,1,null,null],[67173,1,1,null,null],[67176,4,18,419,1],[67183,5,20,401,1],[67191,1,1,null,null],[67191,2,2,null,null],[67196,5,20,399,1],[67199,3,25,null,null],[67695,1,2,null,null],[67699,2,20,null,null],[67768,4,12,463,1],[67775,3,22,null,null],[67780,6,16,400,1],[67781,1,1,569,1],[67781,3,26,418,1],[67878,4,11,155,1],[67879,3,5,null,null],[67882,4,12,null,null],[67890,1,1,351,1],[67890,7,24,152,1],[67894,2,15,null,null],[67983,4,19,null,null],[67989,3,13,null,null],[67999,2,11,null,null],[68008,2,11,null,null],[68011,1,4,null,null],[68012,1,6,null,null],[68012,3,16,null,null],[68025,3,3,613,1],[68027,1,2,null,null],[68034,3,6,null,null],[68043,2,6,622,1],[68051,4,45,null,null],[68060,5,19,614,1],[68061,2,15,null,null],[68062,1,4,null,null],[68064,5,25,null,null],[68068,3,9,683,1],[68068,6,23,612,1],[68070,2,4,null,null],[68080,7,45,620,1],[68084,3,6,null,null],[68085,2,14,null,null],[68086,5,14,null,null],[68089,2,10,727,1],[68089,4,14,621,1],[68166,2,9,null,null],[68470,1,1,null,null],[68500,5,6,621,1],[68508,4,10,null,null],[68560,3,12,null,null],[68562,6,19,null,null],[68565,2,19,null,null],[68610,2,10,786,1],[68610,4,14,786,1],[68610,6,20,759,1],[68612,2,4,null,null],[68680,3,19,759,1],[68681,1,4,null,null],[68683,5,17,null,null],[68718,2,10,null,null],[68719,2,4,829,1],[68822,2,4,null,null],[68841,5,29,null,null],[68848,3,17,816,1],[68860,2,6,null,null],[68873,2,4,null,null],[68876,3,27,817,1],[69145,6,25,null,null],[69155,3,23,null,null],[69157,3,19,815,1],[69167,2,31,null,null],[69179,4,24,880,1],[69183,4,20,818,1],[69190,8,28,881,1],[69190,10,32,844,1],[69210,3,14,813,1],[69301,3,14,null,null],[69305,3,14,918,1],[69306,1,4,null,null],[69311,2,5,null,null],[69311,4,9,null,null],[69314,1,1,931,1],[69314,3,7,819,1],[69315,5,14,null,null],[69318,2,10,351,1],[69547,5,25,399,1],[69551,3,17,null,null],[69598,4,24,130,1],[69599,4,21,null,null],[69602,3,13,null,null],[69904,3,8,957,1],[69917,2,7,198,1],[69919,2,4,958,1],[69930,2,3,958,1],[69931,5,40,1024,1],[69932,2,16,959,1],[69973,3,25,961,1],[69975,2,11,958,1],[69976,2,7,987,1],[69985,3,27,1030,1],[69985,5,41,956,1],[70000,2,9,1029,1],[70000,4,13,1026,1],[70000,6,17,351,1],[70065,2,10,1056,1],[70130,4,16,1089,1],[70133,2,8,1092,1],[70133,4,12,1077,1],[70209,2,20,958,1],[70210,4,23,1119,1],[70272,8,34,962,1],[70278,3,12,959,1],[70284,2,12,1184,1],[70284,4,23,1181,1],[70284,6,37,1162,1],[70286,2,7,844,1],[70288,2,7,962,1],[70427,2,13,1187,1],[70430,5,17,1187,1],[70444,4,11,1189,1],[70445,6,26,1185,1],[70455,4,23,1170,1],[70457,3,6,1170,1],[70459,2,12,1190,1],[70462,2,13,1219,1],[70462,4,29,1191,1],[70466,8,32,1171,1],[70469,2,5,1186,1],[70478,3,6,1186,1],[70481,3,17,1220,1],[70481,5,29,1220,1],[70484,2,7,1222,1],[70484,4,26,1192,1],[70495,3,12,1221,1],[70495,5,17,1185,1],[70782,5,33,1254,1],[70785,2,9,1190,1],[70840,3,20,1275,1],[70840,5,26,1274,1],[70902,7,35,1171,1],[70904,2,2,1299,1],[70907,3,21,1312,1],[70907,5,32,1312,1]]
