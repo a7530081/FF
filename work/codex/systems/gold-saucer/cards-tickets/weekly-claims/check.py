@@ -5,6 +5,8 @@ from pathlib import Path
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 
 HERE = Path(__file__).resolve().parent
 SAUCER = HERE.parents[1]
@@ -58,4 +60,24 @@ with TemporaryDirectory(dir=HERE) as tmp:
     for age in (WEEK_SECONDS, WEEK_SECONDS + 1, 0):
         rejects(lambda: counter.claim(key, draw, draw.published + age, visiting_dc=False))
     assert key in counter.expired and not counter.receipts and book.balance == 17
+    book = TicketBook(enabled=True, balance=20)
+    counter = WeeklyCounter(book, enabled=True)
+    buy = lambda serial: counter.buy(17, serial, 3, "0012", sales_open=True, visiting_dc=False)
+    rejects(lambda: counter.buy(17, 0, 3, "0012", sales_open=True, visiting_dc=True))
+    rejects(lambda: counter.buy(17, 0, 3, "0012", sales_open=False, visiting_dc=False))
+    def race(action, count):
+        gate = Barrier(count)
+        def attempt(i):
+            gate.wait()
+            try:
+                action(i)
+            except ValueError:
+                return False
+            return True
+        with ThreadPoolExecutor(max_workers=count) as pool:
+            return sum(pool.map(attempt, range(count)))
+    assert race(buy, 6) == 3 and book.balance == 11
+    key = next(iter(book.tickets))
+    assert race(lambda i: counter.claim(key, draw, draw.published, visiting_dc=False), 6) == 1
+    assert book.balance == 136 and len(counter.receipts) == 1 and book.redeemed == {key}
     print(json.dumps(dict(claims=len(cases), closedAfterExpiry=True, ranks=sorted({c["rank"] for c in cases}))))

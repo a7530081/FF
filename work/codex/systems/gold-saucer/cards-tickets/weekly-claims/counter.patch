@@ -2,9 +2,10 @@ diff --git a/weekly_counter.py b/weekly_counter.py
 new file mode 100644
 --- /dev/null
 +++ b/weekly_counter.py
-@@ -0,0 +1,59 @@
+@@ -0,0 +1,72 @@
 +"""Offline weekly claim rules; caller supplies an authoritative published draw and server time."""
 +from dataclasses import dataclass, field
++from threading import RLock
 +from cards_tickets import TicketBook
 +from saucer import weekly_matches
 +
@@ -41,7 +42,19 @@ new file mode 100644
 +    receipts: dict = field(default_factory=dict)
 +    expired: set = field(default_factory=set)
 +
++    lock: RLock = field(default_factory=RLock, init=False, repr=False, compare=False)
++
++    def buy(self, period, serial, price, number, *, sales_open, visiting_dc):
++        with self.lock:
++            if not self.enabled or sales_open is not True or visiting_dc is not False:
++                raise ValueError("weekly sales unavailable")
++            return self.book.buy("jumbo", period, serial, price, number)
++
 +    def claim(self, key, draw, now, *, visiting_dc):
++        with self.lock:
++            return self._settle(key, draw, now, visiting_dc)
++
++    def _settle(self, key, draw, now, visiting_dc):
 +        if not self.enabled or not self.book.enabled or visiting_dc is not False:
 +            raise ValueError("claim unavailable here")
 +        if key not in self.book.tickets or key[:2] != ("jumbo", draw.period):
