@@ -273,3 +273,4 @@ Quests 55/55、Python 67/67、61/61、12/12，四組戰鬥樣本同 09。清單 
 25 天氣補驗：重用既有預報函式，三個城市跨兩個 1,400 秒換期邊界與原始實作相符。
 25 系統 loot：逐項重播及實機缺口見 systems/solo-round2/loot/。未部署。
 25 系統 retainers：逐項重播及實機缺口見 systems/solo-round2/retainers/。未部署。
+25 系統 emotes：逐項重播及實機缺口見 systems/solo-round2/emotes/。未部署。

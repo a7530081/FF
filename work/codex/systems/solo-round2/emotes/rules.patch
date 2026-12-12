@@ -1,0 +1,22 @@
+diff --git a/emotes.py b/emotes.py
+new file mode 100644
+--- /dev/null
++++ b/emotes.py
+@@ -0,0 +1,17 @@
++class Emotes:
++    def __init__(self,enabled=False):self.enabled=enabled;self.active=None;self.credited=set()
++    def perform(self,emote,definition,unlocked,target,quest_step=None,quest=None,seq=None):
++        if not self.enabled:raise PermissionError("disabled")
++        if definition["UnlockLink"] and definition["UnlockLink"] not in unlocked:raise ValueError("locked")
++        self.active=emote
++        credit=False
++        if quest_step and quest_step["type"]=="use-emote" and quest_step["seq"]==seq and emote in quest_step.get("emoteIds",[]):
++            ids={p["enpcBaseId"] for p in quest_step.get("targetEnpc",[])}
++            key=(quest,seq,emote,target)
++            if target in ids and key not in self.credited:
++                self.credited.add(key);credit=True
++        return definition["ActionTimeline[0]"],credit
++    def cancel(self,definitions):
++        if self.active is None or not definitions[self.active]["HasCancelEmote"]:return False
++        self.active=None
++        return True
