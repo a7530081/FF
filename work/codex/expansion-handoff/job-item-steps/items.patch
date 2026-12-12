@@ -1,0 +1,617 @@
+diff --git a/job_items.py b/job_items.py
+new file mode 100644
+--- /dev/null
++++ b/job_items.py
+@@ -0,0 +1,27 @@
++"""Evaluate a proposed job-quest item interaction from the host's authoritative event-item state."""
++
++
++def inspect(stages, quest, sequence, target, offered, holdings, flags=(), *, enabled=False):
++    if not enabled or any(type(v) is not int for v in (quest,sequence,target)):
++        return None
++    stage=next((s for s in stages if (s["quest"],s["seq"])==(quest,sequence)),None)
++    if stage is None:
++        return None
++    node=next((n for n in stage["nodes"] if n["target"]==target),None)
++    if node is None or node.get("bit") in flags:
++        return None
++    needed={i:q for i,q in node["items"]}
++    if offered!=needed or any(type(i) is not int or type(q) is not int for i,q in offered.items()):
++        return None
++    if any(type(holdings.get(i)) is not int or holdings[i]<q for i,q in needed.items()):
++        return None
++    return stage["mode"]
++
++
++def finish(stages, quest, sequence, target, offered, holdings, flags, credit, *, enabled=False, confirmed=False):
++    mode=inspect(stages,quest,sequence,target,offered,holdings,flags,enabled=enabled)
++    key=(quest,sequence)
++    if mode is None or mode=="use-guard-only" or confirmed is not True or key in credit:
++        return None
++    # Only the host settles the inventory; showing an item can leave it available for later steps.
++    return frozenset(credit)|{key}
+diff --git a/job-items.json b/job-items.json
+new file mode 100644
+--- /dev/null
++++ b/job-items.json
+@@ -0,0 +1,580 @@
++[
++ {
++  "quest": 67234,
++  "seq": 6,
++  "mode": "trade",
++  "nodes": [
++   {
++    "target": 1014748,
++    "items": [
++     [
++      2001814,
++      1
++     ]
++    ],
++    "bit": null
++   }
++  ]
++ },
++ {
++  "quest": 67238,
++  "seq": 3,
++  "mode": "trade",
++  "nodes": [
++   {
++    "target": 1014770,
++    "items": [
++     [
++      2001815,
++      1
++     ]
++    ],
++    "bit": null
++   }
++  ]
++ },
++ {
++  "quest": 67242,
++  "seq": 2,
++  "mode": "trade",
++  "nodes": [
++   {
++    "target": 1014577,
++    "items": [
++     [
++      2001816,
++      3
++     ]
++    ],
++    "bit": null
++   }
++  ]
++ },
++ {
++  "quest": 67553,
++  "seq": 2,
++  "mode": "trade",
++  "nodes": [
++   {
++    "target": 1012222,
++    "items": [
++     [
++      2001819,
++      1
++     ]
++    ],
++    "bit": null
++   }
++  ]
++ },
++ {
++  "quest": 67555,
++  "seq": 4,
++  "mode": "trade",
++  "nodes": [
++   {
++    "target": 1014961,
++    "items": [
++     [
++      2001879,
++      1
++     ]
++    ],
++    "bit": null
++   }
++  ]
++ },
++ {
++  "quest": 67591,
++  "seq": 4,
++  "mode": "use",
++  "nodes": [
++   {
++    "target": 2006291,
++    "items": [
++     [
++      2001812,
++      1
++     ]
++    ],
++    "bit": 1
++   }
++  ]
++ },
++ {
++  "quest": 67593,
++  "seq": 4,
++  "mode": "trade",
++  "nodes": [
++   {
++    "target": 1014898,
++    "items": [
++     [
++      2001813,
++      1
++     ]
++    ],
++    "bit": null
++   }
++  ]
++ },
++ {
++  "quest": 67596,
++  "seq": 4,
++  "mode": "trade",
++  "nodes": [
++   {
++    "target": 1015033,
++    "items": [
++     [
++      2001874,
++      3
++     ]
++    ],
++    "bit": null
++   }
++  ]
++ },
++ {
++  "quest": 67598,
++  "seq": 4,
++  "mode": "show",
++  "nodes": [
++   {
++    "target": 1011935,
++    "items": [
++     [
++      2001875,
++      1
++     ]
++    ],
++    "bit": null
++   }
++  ]
++ },
++ {
++  "quest": 67598,
++  "seq": 5,
++  "mode": "trade",
++  "nodes": [
++   {
++    "target": 1015046,
++    "items": [
++     [
++      2001875,
++      1
++     ]
++    ],
++    "bit": null
++   }
++  ]
++ },
++ {
++  "quest": 67599,
++  "seq": 3,
++  "mode": "trade",
++  "nodes": [
++   {
++    "target": 1012076,
++    "items": [
++     [
++      2001876,
++      4
++     ]
++    ],
++    "bit": null
++   }
++  ]
++ },
++ {
++  "quest": 68098,
++  "seq": 5,
++  "mode": "trade",
++  "nodes": [
++   {
++    "target": 1021866,
++    "items": [
++     [
++      2002195,
++      1
++     ]
++    ],
++    "bit": null
++   }
++  ]
++ },
++ {
++  "quest": 68104,
++  "seq": 4,
++  "mode": "trade",
++  "nodes": [
++   {
++    "target": 1022196,
++    "items": [
++     [
++      2002238,
++      1
++     ]
++    ],
++    "bit": null
++   }
++  ]
++ },
++ {
++  "quest": 68115,
++  "seq": 5,
++  "mode": "show",
++  "nodes": [
++   {
++    "target": 1021459,
++    "items": [
++     [
++      2002182,
++      1
++     ]
++    ],
++    "bit": null
++   }
++  ]
++ },
++ {
++  "quest": 68115,
++  "seq": 6,
++  "mode": "use",
++  "nodes": [
++   {
++    "target": 2008924,
++    "items": [
++     [
++      2002182,
++      1
++     ]
++    ],
++    "bit": 1
++   }
++  ]
++ },
++ {
++  "quest": 68120,
++  "seq": 3,
++  "mode": "trade",
++  "nodes": [
++   {
++    "target": 1021781,
++    "items": [
++     [
++      2002189,
++      1
++     ],
++     [
++      2002190,
++      1
++     ],
++     [
++      2002191,
++      1
++     ]
++    ],
++    "bit": null
++   }
++  ]
++ },
++ {
++  "quest": 68120,
++  "seq": 5,
++  "mode": "trade",
++  "nodes": [
++   {
++    "target": 1021782,
++    "items": [
++     [
++      2002192,
++      1
++     ]
++    ],
++    "bit": null
++   }
++  ]
++ },
++ {
++  "quest": 68121,
++  "seq": 4,
++  "mode": "trade",
++  "nodes": [
++   {
++    "target": 1021783,
++    "items": [
++     [
++      2002194,
++      1
++     ]
++    ],
++    "bit": null
++   }
++  ]
++ },
++ {
++  "quest": 68442,
++  "seq": 3,
++  "mode": "trade",
++  "nodes": [
++   {
++    "target": 1014577,
++    "items": [
++     [
++      2002232,
++      1
++     ]
++    ],
++    "bit": null
++   }
++  ]
++ },
++ {
++  "quest": 68442,
++  "seq": 5,
++  "mode": "trade",
++  "nodes": [
++   {
++    "target": 1022153,
++    "items": [
++     [
++      2002233,
++      1
++     ]
++    ],
++    "bit": null
++   }
++  ]
++ },
++ {
++  "quest": 68757,
++  "seq": 2,
++  "mode": "show",
++  "nodes": [
++   {
++    "target": 1030087,
++    "items": [
++     [
++      2002579,
++      1
++     ]
++    ],
++    "bit": null
++   }
++  ]
++ },
++ {
++  "quest": 68757,
++  "seq": 3,
++  "mode": "show",
++  "nodes": [
++   {
++    "target": 1030088,
++    "items": [
++     [
++      2002579,
++      1
++     ]
++    ],
++    "bit": null
++   }
++  ]
++ },
++ {
++  "quest": 68757,
++  "seq": 4,
++  "mode": "show",
++  "nodes": [
++   {
++    "target": 1019486,
++    "items": [
++     [
++      2002579,
++      1
++     ]
++    ],
++    "bit": null
++   }
++  ]
++ },
++ {
++  "quest": 68757,
++  "seq": 5,
++  "mode": "show",
++  "nodes": [
++   {
++    "target": 1006215,
++    "items": [
++     [
++      2002579,
++      1
++     ]
++    ],
++    "bit": null
++   }
++  ]
++ },
++ {
++  "quest": 69527,
++  "seq": 4,
++  "mode": "trade",
++  "nodes": [
++   {
++    "target": 1035107,
++    "items": [
++     [
++      2003047,
++      1
++     ]
++    ],
++    "bit": null
++   }
++  ]
++ },
++ {
++  "quest": 69611,
++  "seq": 2,
++  "mode": "use-guard-only",
++  "nodes": [
++   {
++    "target": 2011546,
++    "items": [
++     [
++      2003077,
++      1
++     ]
++    ],
++    "bit": 1
++   },
++   {
++    "target": 2011693,
++    "items": [
++     [
++      2003077,
++      1
++     ]
++    ],
++    "bit": 2
++   },
++   {
++    "target": 2011694,
++    "items": [
++     [
++      2003077,
++      1
++     ]
++    ],
++    "bit": 3
++   }
++  ]
++ },
++ {
++  "quest": 69611,
++  "seq": 3,
++  "mode": "trade",
++  "nodes": [
++   {
++    "target": 1036638,
++    "items": [
++     [
++      2003078,
++      1
++     ]
++    ],
++    "bit": null
++   }
++  ]
++ },
++ {
++  "quest": 70393,
++  "seq": 1,
++  "mode": "use",
++  "nodes": [
++   {
++    "target": 2013741,
++    "items": [
++     [
++      2003500,
++      1
++     ]
++    ],
++    "bit": 1
++   }
++  ]
++ },
++ {
++  "quest": 70393,
++  "seq": 3,
++  "mode": "use-guard-only",
++  "nodes": [
++   {
++    "target": 2013742,
++    "items": [
++     [
++      2003559,
++      1
++     ]
++    ],
++    "bit": 1
++   },
++   {
++    "target": 2013743,
++    "items": [
++     [
++      2003559,
++      1
++     ]
++    ],
++    "bit": 2
++   },
++   {
++    "target": 2013744,
++    "items": [
++     [
++      2003559,
++      1
++     ]
++    ],
++    "bit": 3
++   },
++   {
++    "target": 2013745,
++    "items": [
++     [
++      2003559,
++      1
++     ]
++    ],
++    "bit": 4
++   },
++   {
++    "target": 2013746,
++    "items": [
++     [
++      2003559,
++      1
++     ]
++    ],
++    "bit": 5
++   }
++  ]
++ },
++ {
++  "quest": 70394,
++  "seq": 1,
++  "mode": "use",
++  "nodes": [
++   {
++    "target": 2013747,
++    "items": [
++     [
++      2003503,
++      1
++     ]
++    ],
++    "bit": 1
++   }
++  ]
++ }
++]
