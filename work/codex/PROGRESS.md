@@ -224,3 +224,4 @@
 |曉月 70210 與 70211|已交靜態核對，實機 OPEN|[氣息的真相](ew-base/70210-intro/STATUS.md)|
 |曉月 70272 與 70273|已交靜態核對，實機 OPEN|[打開昏暗之門前的準備](ew-base/70272-intro/STATUS.md)|
 |曉月 70210 至 70211|已交離線重播，實機 OPEN|[氣息的真相重播](ew-base/70210-service/STATUS.md)|
+|曉月 70278 至 70279|已交靜態核對，實機 OPEN|[墮入黑暗跨區](ew-base/70278-continuation/STATUS.md)|

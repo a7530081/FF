@@ -815,3 +815,5 @@ CFC 656、676 依本機文字定位候選。47 場缺唯一對應，實機勝利
 [打開昏暗之門前的準備](ew-base/70272-intro/STATUS.md)　核對 16 個 QuestDefineClient 子列及兩處 unresolved。第五段不能用演出綁定者代替交談對象，留待實機。
 
 [氣息的真相重播](ew-base/70210-service/STATUS.md)　522 項含 456 次拒絕。三個獨立角色各領 5,184 Gil 和一件選獎，再換人另接。
+
+[墮入黑暗跨區](ew-base/70278-continuation/STATUS.md)　同名同座標的傳送物件與任務物件分屬不同圖層。核對兩次返程、四條鏡頭與受理。
