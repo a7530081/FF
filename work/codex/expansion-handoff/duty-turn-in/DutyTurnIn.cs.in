@@ -1,0 +1,48 @@
+namespace Reimagined.Runs;
+
+// Session and admission are authoritative host observations, never client parameters.
+// Require the same committed final duty and (where applicable) committed arrival.
+public static class DutyTurnIn
+{
+    public sealed record Proof(StoryDuty.Ticket Last,int Stage,int Slot,int Npc,int Area,int Level,int Scene,
+        int? SeqZero,bool? ReachedReport,bool? Dispatched,bool? RewardAccepted,bool? Completed,int Choice);
+    private sealed record Gate(int Stage,int Cfc,int Content,int Zone,int Slot,int Npc,int Area,int Level,int Scene,
+        bool NeedsZero,long Gil,int Fixed,int Optional);
+    private static readonly Dictionary<int,Gate> Gates=new()
+    {
+{{ROWS}}
+    };
+
+    // Choice is the host-normalized zero-based index, -1 iff no optional item exists.
+    public static bool Allows(Operation op,StoryDuty.Active active,QuestDef q,Proof? p,bool enabled=false)
+    {
+        if(!enabled || p is null || active is null || q is null || op is null ||
+           string.IsNullOrWhiteSpace(op.Id) || op.Id.Contains('\0') || string.IsNullOrWhiteSpace(op.OwnerId) ||
+           op.OwnerId.Contains('\0') || string.IsNullOrWhiteSpace(op.CharacterId) ||
+           active.Owner!=op.OwnerId || active.Actor!=op.CharacterId || active.Quest!=q.Id ||
+           active.Attempt<=0 || active.Instance<=0 || !Gates.TryGetValue(q.Id,out var g)) return false;
+        if(q.ReceiverNpc!=g.Npc || q.ReceiverTerritory!=g.Area || q.Step(255)?.Type!="report" ||
+           q.Rewards.Gil!=g.Gil || q.Rewards.Items.Count!=g.Fixed || q.Rewards.OptionalItems.Count!=g.Optional ||
+           !q.InstanceCfcIds.Contains(g.Cfc) || (g.NeedsZero && p.SeqZero is not (>=0 and <255)) ||
+           (g.Optional==0 ? p.Choice!=-1 : p.Choice<0 || p.Choice>=g.Optional)) return false;
+        return p==new Proof(new StoryDuty.Ticket(active,g.Stage,g.Cfc,g.Content,g.Zone),255,g.Slot,
+            g.Npc,g.Area,g.Level,g.Scene,p.SeqZero,true,true,true,true,p.Choice);
+    }
+}
+
+public sealed partial class RunService
+{
+    public QuestOutcome StoryDutyReward(Operation op,StoryDuty.Active active,DutyTurnIn.Proof? p,bool enabled=false)
+    {
+        int id=active?.Quest??0;
+        if(!enabled || p is null || active is null || QRules().Catalog.Find(id) is not { } q ||
+           !DutyTurnIn.Allows(op,active,q,p,true)) return Refuse("complete",id,"unconfirmed-report");
+        var items=ItemRules().Items;
+        if(q.Rewards.Items.Concat(p.Choice<0 ? [] : new[]{q.Rewards.OptionalItems[p.Choice]})
+             .Any(r=>r.Count<=0 || items.Find(r.ItemId) is null))
+            return Refuse("complete",id,"unknown-duty-item");
+        // The existing atomic operation checks the active log, NPC and room in the inventory,
+        // records completion and returns the same receipt on exact retry.
+        return QuestComplete(op,id,p.Npc,p.Choice);
+    }
+}

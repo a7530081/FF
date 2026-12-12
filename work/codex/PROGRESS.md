@@ -2,7 +2,7 @@
 
 依據 handbook 5ddf4a1。[本輪 R10 來源、14 份修補的重播與實機優先順序](reference/r10-task25-replay/STATUS.md)・[5,239 筆相容重播](expansion-handoff/stable-books/STATUS.md)・[前次 R10 索引](reference/task25.md)。
 
-**下一項**　接續 42 個交件候選的實際服務重播及 7 個拒絕。[73 場服務](expansion-handoff/duty-service/STATUS.md)和[階段表](expansion-handoff/duty-stage-links/STATUS.md)已逐列比對。[26 場末項對照](expansion-handoff/duty-objective-roles/STATUS.md)及[類型 70](expansion-handoff/duty-type70/STATUS.md)已核對。[共用群組](expansion-handoff/duty-shared-groups/STATUS.md)已查四層。[73 場過濾鍵](expansion-handoff/duty-layout-filters/STATUS.md)已驗。[副本身分與缺口](expansion-handoff/duty-identity/STATUS.md)已核對。所有提案預設關閉，原版實機另驗。
+**下一項**　接續副本後 13 處對話與雙場實例核對。[73 場服務](expansion-handoff/duty-service/STATUS.md)和[階段表](expansion-handoff/duty-stage-links/STATUS.md)已逐列比對。[26 場末項對照](expansion-handoff/duty-objective-roles/STATUS.md)及[類型 70](expansion-handoff/duty-type70/STATUS.md)已核對。[共用群組](expansion-handoff/duty-shared-groups/STATUS.md)已查四層。[73 場過濾鍵](expansion-handoff/duty-layout-filters/STATUS.md)已驗。[副本身分與缺口](expansion-handoff/duty-identity/STATUS.md)已核對。所有提案預設關閉，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
@@ -95,3 +95,4 @@
 |副本交件靜態證據|已交提案，實機 OPEN|[49 筆交件對照](expansion-handoff/duty-receivers/STATUS.md)|
 |領獎風脈|已交提案，實機 OPEN|[交件與風脈對照](expansion-handoff/duty-aether/STATUS.md)|
 |同次接取進兩場副本|已交提案，實機 OPEN|[十組連續兩場](expansion-handoff/duty-double/STATUS.md)|
+|42 件交件及 7 件保留|已交提案，實機 OPEN|[副本交件與風脈重播](expansion-handoff/duty-turn-in/STATUS.md)|
