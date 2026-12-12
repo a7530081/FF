@@ -991,3 +991,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [69929 瀕死道具](ew-base/69929-field-item/STATUS.md)　2,367 項檢查，1,503 次拒絕，四種輪換順序各結算一次。
 
 [黃金栽培者與遭遇](dt-base/encounter-routes/STATUS.md)　15,940 項檢查，9,904 次拒絕，38 次合成結算。70467 的八個綁定位置須獨立確認。
+
+[蒼天兩件巡查](hw-base/patrol-search/STATUS.md)　13,948 項檢查，8,620 次拒絕，42 次合成結算。Windows 測試檔案替換重試一次，不計中斷例。
