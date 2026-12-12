@@ -323,3 +323,4 @@
 |68830 救援與職業選項|已交離線重播，實機 OPEN|[68830 職業分支](shb-base/68830-branch/STATUS.md)|
 |70467 八個綁定|已交靜態核對，實機 OPEN|[70467 補表](dt-base/70467-bindings/STATUS.md)|
 |68017 使用前持有量與使用結果|已交離線重播，實機 OPEN|[68017 數量修正](sb-base/68017-amount/STATUS.md)|
+|67989 勝利和返程回執|已交離線重播，實機 OPEN|[67989 勝利回執](sb-base/67989-receipt/STATUS.md)|
