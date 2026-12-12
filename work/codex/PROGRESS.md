@@ -48,3 +48,4 @@
 |2.3 大國防聯軍與軍票|已交規則提案|[驗收與 OPEN](systems/solo-round1/company/README.md)|
 |2.3 危命任務|已交規則提案|[驗收與 OPEN](systems/solo-round1/fates/README.md)|
 |2.3 釣魚|已交規則提案|[驗收與 OPEN](systems/solo-round1/fishing/README.md)|
+|2.3 幻化、染色與投影|已交規則提案|[驗收與 OPEN](systems/solo-round1/glamour/README.md)|

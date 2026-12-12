@@ -253,3 +253,4 @@ Quests 55/55、Python 67/67、61/61、12/12，四組戰鬥樣本同 09。清單 
 25 單人系統 大國防聯軍與軍票：以本機表格實例重播規則與拒絕條件。實機待驗，詳見 systems/solo-round1/company/。
 25 單人系統 危命任務：以本機表格實例重播規則與拒絕條件。實機待驗，詳見 systems/solo-round1/fates/。
 25 單人系統 釣魚：以本機表格實例重播規則與拒絕條件。實機待驗，詳見 systems/solo-round1/fishing/。
+25 單人系統 幻化、染色與投影：以本機表格實例重播規則與拒絕條件。實機待驗，詳見 systems/solo-round1/glamour/。
