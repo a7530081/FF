@@ -1081,3 +1081,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [總騎士長室](hw-base/command-room/STATUS.md)　兩件共 430 項檢查、277 次拒絕。兩條路線各核對過期回執和領獎失敗。
 
 [67532 打聽消息](hw-base/67532-inquiry/STATUS.md)　344 項檢查、292 次拒絕，含四次錯答取消，四條路線結算。
+
+[67201 傳送](hw-base/67201-travel/STATUS.md)　三種回答 × 三種獎勵，2340 項檢查、1440 次拒絕、9 次抵達及領獎，實際目的地仍 OPEN。

@@ -1,0 +1,147 @@
+diff --git a/src/Reimagined.Runs/Travel67201Journey.cs b/src/Reimagined.Runs/Travel67201Journey.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/Travel67201Journey.cs
+@@ -0,0 +1,142 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record Travel67201Step(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
++        int[] Made,int[] Movies,bool Has,int Menu,bool Gate);
++    public sealed record Travel67201Option(int Id,int Count,bool Hq);
++    public sealed record Travel67201Path(int Id,int Level,int Factor,int[] Fixed,int[] Prior,int Gil,Travel67201Option[] Options,Travel67201Step[] Steps);
++    private static Travel67201Path? Travel67201(int n)=>n switch {
++        67201=>new(67201,59,400,[],[67200],545,[new(5682,1,false),new(5717,1,false),new(5722,1,false)],[new(0,"accept",new(1012796,5867475,402,null),[0,1],[],[],[],true,3,false),new(1,"talk",new(1014677,5916697,402,6),[8],[new(1014678,5916698,402,7),new(1014679,5916699,402,8),new(1014675,5916695,402,9),new(1014676,5916696,402,10),new(1012795,5867476,402,11)],[],[],true,0,false),new(2,"talk",new(1012797,5867511,402,12),[15],[],[],[1019],true,0,false),new(3,"interact-eobj",new(2006363,5933502,402,19),[22],[],[],[1037],true,0,false),new(255,"report",new(1012802,5867513,402,27),[30],[],[],[],true,0,false)]),
++        _=>null
++    };
++    public sealed record Travel67201Observation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
++        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? Counter,bool? Confirmed,bool? Flag,int? Answer,int? Choice,
++        bool? Completed,bool? Reward,bool? Used,int? Instance,bool? Active,long? EventId);
++    public sealed record Travel67201Activation(RouteKey Key,int Stage,long EventId,SceneActor Actor,bool? Present,bool? Enabled);
++    public sealed record Travel67201Point(int Area,double X,double Y,double Z);
++    public sealed record Travel67201Transfer(RouteKey Key,int Stage,long EventId,SceneActor Source,long TransferId,
++        int Scene,int Film,bool? Triggered,bool? Moved,bool? Cancelled,Travel67201Point Destination);
++    public sealed record Travel67201Arrival(RouteKey Key,int Stage,long EventId,SceneActor Source,long TransferId,
++        bool? Confirmed,bool? AfterMove,bool? Cancelled,Travel67201Point Actual);
++    private Func<RouteKey,int,Travel67201Activation?>? active67201;
++    private Func<RouteKey,int,Travel67201Transfer?>? move67201;
++    private Func<RouteKey,int,Travel67201Arrival?>? arrived67201;
++    public void AttachTravel67201Activation(Func<RouteKey,int,Travel67201Activation?> f)=>active67201=f;
++    public void AttachTravel67201Transfer(Func<RouteKey,int,Travel67201Transfer?> f)=>move67201=f;
++    public void AttachTravel67201Arrival(Func<RouteKey,int,Travel67201Arrival?> f)=>arrived67201=f;
++    // The two hosts report the same canonical landing point. Never infer it from a quest parameter.
++    private static bool Travel67201Matches(Travel67201Observation r,Travel67201Transfer? move,Travel67201Arrival? arrival)
++    {
++        return move is {Stage:3,TransferId:>0,Scene:22,Film:1037,Triggered:true,Moved:true,Cancelled:false,
++                   Destination:{Area:402} dest} && arrival is {Stage:3,Confirmed:true,AfterMove:true,Cancelled:false} &&
++            move.Key==r.Key && arrival.Key==r.Key && move.EventId==r.EventId && arrival.EventId==r.EventId &&
++            move.Source==r.Actor && arrival.Source==r.Actor && arrival.TransferId==move.TransferId &&
++            double.IsFinite(dest.X) && double.IsFinite(dest.Y) && double.IsFinite(dest.Z) && dest==arrival.Actual;
++    }
++    private Func<RouteKey,int,Travel67201Observation?>? travel67201Host;
++    public void AttachTravel67201(Func<RouteKey,int,Travel67201Observation?> source)=>travel67201Host=source;
++    public QuestOutcome Travel67201Visit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)
++    {
++        if(!enabled || k==null || Travel67201(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
++           v==null || path.Steps.SingleOrDefault(s=>s.Stage==stage && s.Actor==v.Target) is not { } s || v.SeqZero!=(path.Steps[0].Has?0:(int?)null) ||
++           !SeenAt(v,k,s.Actor,new(s.Scenes.LastOrDefault(-1),s.Bound,s.Made,s.Movies)) ||
++           travel67201Host?.Invoke(k,stage) is not {Eligible:true,Success:true,Cancelled:false,Arrived:true,
++             Scenes:not null,Films:not null} r ||
++           r.Key!=k || r.Stage!=stage || r.Actor!=s.Actor || !r.Scenes.SequenceEqual(s.Scenes) ||
++           !r.Films.SequenceEqual(s.Movies) ||
++           (stage!=255 && (s.Has || s.Kind=="interact-eobj") ? r.Flag!=false || (s.Kind=="interact-eobj"?r.Counter is null or <0:r.Counter!=0) : r is not {Counter:null,Flag:null}) ||
++           r.Confirmed!=(s.Gate?true:(bool?)null) ||
++           r.Answer!=answer || (s.Menu==0?answer!=null:answer==null || answer<1 || answer>s.Menu) ||
++           (s.Kind=="interact-eobj" ? r.Used!=true || r.Instance!=s.Actor.Level : r.Used!=null || r.Instance!=null) ||
++           r.Active!=(s.Kind=="interact-eobj" || (k.Quest==67201 && stage==2)?true:(bool?)null) ||
++           (stage is 2 or 3 ? r.EventId is not >0 : r.EventId!=null) ||
++           r.Choice!=choice || (stage==255 ? r is not {Reward:true,Completed:true} || choice==null ||
++              (path.Options.Length==0?choice!=-1:choice<0 || choice>=path.Options.Length)
++             : r is not {Reward:null,Completed:null,Choice:null}) ||
++           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all"} q ||
++           q.Rewards.ExpFactor!=path.Factor || !q.Rewards.Items.SequenceEqual(path.Fixed.Select(x=>new QuestRewardItemDef(x,1))) ||
++           path.Fixed.Any(x=>ItemRules().Items.Find(x)==null) || q.Level!=path.Level || !q.Previous.SequenceEqual(path.Prior) || q.Rewards.Gil!=path.Gil ||
++           !q.Rewards.OptionalItems.SequenceEqual(path.Options.Select(x=>new QuestRewardItemDef(x.Id,x.Count))) ||
++           path.Options.Any(x=>ItemRules().Items.Find(x.Id)==null))
++            return Refuse("talk",k?.Quest??0,"unconfirmed-travel67201");
++        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
++        if(stage==255)return Travel67201Pay(op,k,v,path,s.Actor,choice!.Value);
++        var active=stage==2?active67201?.Invoke(k,stage):null;
++        if(stage==2 && (active is not {Stage:2,Present:true,Enabled:true} || active.Key!=k ||
++           active.Actor!=r.Actor || active.EventId!=r.EventId))
++            return Refuse("talk",k.Quest,"missing-activation");
++        var move=stage==3?move67201?.Invoke(k,stage):null;
++        var arrival=stage==3?arrived67201?.Invoke(k,stage):null;
++        if(stage==3 && !Travel67201Matches(r,move,arrival))
++            return Refuse("interact",k.Quest,"unconfirmed-travel");
++        return store.Mutate(op,new {kind="travel67201-talk",op.CharacterId,k,stage,v,r.Counter,answer,active,move,arrival},state=>{
++            if(stage==2 && active67201?.Invoke(k,stage)!=active ||
++               stage==3 && (move67201?.Invoke(k,stage)!=move || arrived67201?.Invoke(k,stage)!=arrival))
++                return Refuse("talk",k.Quest,"stale-transfer");
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
++               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
++               q.Step(stage) is not { } st || st.Type!=s.Kind || q.NextSeq(stage)!=path.Steps.First(x=>x.Stage>stage).Stage)
++                return Refuse("talk",k.Quest,"wrong-sequence");
++            var targets=path.Steps.Where(x=>x.Stage==stage).Select(x=>x.Actor.Npc).Order().ToArray();
++            if(s.Kind=="interact-eobj"){
++                if(!st.TargetEobjs.Order().SequenceEqual(targets) || (st.Qty!=0 && st.Qty!=targets.Length) ||
++                    r.Counter!=(p.Credited?.Count??0))
++                    return Refuse("interact",k.Quest,"wrong-object-count");
++                string counter="UI8AL";
++                if(st.TodoCounter!=null && st.TodoCounter!=counter ||
++                   p.Counters.GetValueOrDefault(counter)!=(p.Credited?.Count??0))
++                    return Refuse("interact",k.Quest,"counter-conflict");
++                var projected=q with {Steps=q.Steps.Select(x=>x.Seq==stage
++                    ? x with {Qty=targets.Length,TodoCounter=counter} : x).ToArray()};
++                var response=QRules().Interact(log,projected,s.Actor.Npc,s.Actor.Level);
++                return response.Ok?new QuestOutcome("interact",k.Quest,true,null,response.Entry,false,false,null,[],response.Entry!.Slot)
++                     :Refuse("interact",k.Quest,response.Reason??"rejected");
++            }
++            if(st.Type!="talk" || !st.TargetNpcs.Order().SequenceEqual(targets))
++                return Refuse("talk",k.Quest,"wrong-person");
++            var (ok,reason,entry)=QRules().Talk(log,q,s.Actor.Npc);
++            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
++                :Refuse("talk",k.Quest,reason??"refused");
++        });
++    }
++    private QuestOutcome Travel67201Pay(Operation op,RouteKey k,SceneVisit v,Travel67201Path p,SceneActor receiver,int choice)
++    {
++        if(p.Options.Length==0)return QuestComplete(op,p.Id,receiver.Npc,-1);
++        return store.Mutate(op,new {kind="travel67201-payment",op.CharacterId,k,v,choice},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var rules=QRules();
++            if(rules.Catalog.Find(p.Id) is not { } q || c.ClientQuests is not { } log ||
++               log.Completed.Contains(p.Id) || c.RewardedQuestIds.Contains(p.Id) ||
++               !log.Active.TryGetValue(p.Id,out var progress) || progress.Seq!=255 ||
++               rules.CompleteBlock(log,q,receiver.Npc)!=null)
++                return Refuse("complete",p.Id,"no-pending-report");
++            var pick=p.Options[choice];
++            var items=ItemRules();
++            if(items.Items.Find(pick.Id) is not { } item || pick.Hq && !item.CanHq)
++                return Refuse("complete",p.Id,"quality-unknown");
++            var notes=new List<string>();
++            var inv=InventoryOf(c,items,notes).Clone();
++            var credit=items.ChangeGil(inv,p.Gil);
++            if(!credit.Accepted)return Refuse("complete",p.Id,"gil-limit");
++            var add=items.Add(inv,pick.Id,pick.Count,pick.Hq);
++            if(!add.Accepted || !add.Changed.Any(s=>s.ItemId==pick.Id && s.Hq==pick.Hq) ||
++               add.Changed.Any(s=>s.ItemId==pick.Id && s.Hq!=pick.Hq))
++                return Refuse("complete",p.Id,"reward-failed");
++            var lvl=Level(c,c.SelectedJobId);
++            var needed=CareerExperienceToNext(lvl);
++            long exp=rules.Catalog.QuestExp is { } table && Environment.GetEnvironmentVariable("OF_QUEST_EXP_V0")!="1"
++                ?table.Career(q.Rewards.ExpFactor,q.Level,lvl,needed):needed*q.Rewards.ExpFactor/1000;
++            if(exp>0)AddExperienceToTrack(c,catalog.ProgressionTrack(c.SelectedJobId),exp);
++            c.ClientInventory=inv;c.Gil=inv.Gil;
++            c.RewardedQuestIds.Add(p.Id);
++            log.Active.Remove(p.Id);log.Completed.Add(p.Id);
++            var changed=credit.Changed.Concat(add.Changed).GroupBy(s=>(s.Container,s.Slot)).Select(g=>g.Last()).ToList();
++            var reward=new QuestRewardOutcome(exp,p.Gil,[new QuestRewardItemDef(pick.Id,pick.Count)],changed,c.Gil,notes);
++            return new QuestOutcome("complete",p.Id,true,null,null,true,true,reward,[],progress.Slot);
++        });
++    }
++}
