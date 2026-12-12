@@ -2,7 +2,7 @@
 
 依據 handbook 5ddf4a1。[本輪 R10 來源、14 份修補的重播與實機優先順序](reference/r10-task25-replay/STATUS.md)・[5,239 筆相容重播](expansion-handoff/stable-books/STATUS.md)・[前次 R10 索引](reference/task25.md)。
 
-**下一項**　核對 R10 的副本啟用註記與本機證據。[70430 的風脈](dt-base/70430-current/STATUS.md)已分開核對。[兩個直接交件案例](expansion-handoff/duty-finish/STATUS.md)已驗合成勝利、單次發獎與後續接取。[五版清單](expansion-handoff/duty-return/matrix.md)已有 73 個結果條件與 71 個相鄰地圖條件。[返區服務補強](expansion-handoff/territory-dispatch/STATUS.md)已驗兩次返區共 40 個服務反例。[68089 串接重播](sb-base/68089-replay/STATUS.md) 已至 68498，實際入場與成功仍 OPEN。多人對話的 [10 份修補合併交接](expansion-handoff/multi-talk-handoff/STATUS.md) 已驗 14 組，4 組保留拒絕。所有交付均預設關閉，原版實機另驗。
+**下一項**　核對 R10 的副本啟用註記與本機證據。[70430 的風脈](dt-base/70430-current/STATUS.md)與[兩個同區返場](dt-base/70907-return/STATUS.md)已分開核對。[兩個直接交件案例](expansion-handoff/duty-finish/STATUS.md)已驗合成勝利、單次發獎與後續接取。[五版清單](expansion-handoff/duty-return/matrix.md)已有 73 個結果條件與 71 個相鄰地圖條件。[返區服務補強](expansion-handoff/territory-dispatch/STATUS.md)已驗兩次返區共 40 個服務反例。[68089 串接重播](sb-base/68089-replay/STATUS.md) 已至 68498，實際入場與成功仍 OPEN。多人對話的 [10 份修補合併交接](expansion-handoff/multi-talk-handoff/STATUS.md) 已驗 14 組，4 組保留拒絕。所有交付均預設關閉，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
@@ -86,4 +86,4 @@
 |新生階段補充|仍有選場及生成缺口|[65855 第 2 階段](arr-post/two-talks/STATUS.md)、[中段物件](arr-post/65855-objects/STATUS.md)、[66614 選場衝突](arr-post/scene-dispatch-audit/STATUS.md)、[六版掃描](expansion-handoff/multi-talk-audit/STATUS.md)、[原始計數](expansion-handoff/multi-talk-evidence/STATUS.md)|
 |紅蓮雙副本與返區|合成重播已交，常數與派送 OPEN|[68089 路線](sb-base/68089-route/STATUS.md)、[服務重播](sb-base/68089-replay/STATUS.md)、[159 個返區位置](expansion-handoff/territory-branches/STATUS.md)、[服務補強](expansion-handoff/territory-dispatch/STATUS.md)|
 |五版主線副本與返區|已交觀察規則，實機 OPEN|[逐版核對](expansion-handoff/duty-return/STATUS.md)、[73 筆清單](expansion-handoff/duty-return/matrix.md)、[兩個交件](expansion-handoff/duty-finish/STATUS.md)|
-|黃金風脈與同區返場|已交離線條件，實機 OPEN|[70430](dt-base/70430-current/STATUS.md)|
+|黃金風脈與同區返場|已交離線條件，實機 OPEN|[70430](dt-base/70430-current/STATUS.md)、[70907 與 70481](dt-base/70907-return/STATUS.md)|
