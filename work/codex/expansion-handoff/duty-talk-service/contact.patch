@@ -1,0 +1,72 @@
+diff --git a/src/Reimagined.Runs/DutyContact.cs b/src/Reimagined.Runs/DutyContact.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/DutyContact.cs
+@@ -0,0 +1,67 @@
++using S=Reimagined.Runs.StoryDuty;
++namespace Reimagined.Runs;
++
++// Host confirms all observations for one dispatch. Never infer scene selection from a matching NPC.
++public static class DutyContact
++{
++    public sealed record Guest(int Binding,int Level,int Npc,int Slot);
++    public sealed record Talk(S.Ticket Last,int Stage,int Npc,int Level,int Area,int Slot,int Scene,int? SeqZero,
++        int? UI8AL,bool? FirstFlag,bool? Returned,bool? Dispatched,bool? Completed,bool? Cancelled,
++        bool? Agreed,int? LocalSpeaker,Guest[] Guests);
++    private sealed record Route(int Stage,int Cfc,int Content,int Zone,int After,int Next,int Npc,int Level,
++        int Area,int Slot,int Scene,bool NeedsZero,bool Choice,int? Speaker,Guest[] Guests);
++    private static readonly Dictionary<int,Route> Routes=new()
++    {
++        [67152]=new(3,86,20031,432,5,255,1012656,5857267,398,21,24,false,false,null,[]),
++        [68025]=new(2,243,20046,674,4,255,1019987,6836861,613,4,6,true,false,null,[]),
++        [68089]=new(3,239,20045,679,5,6,1020356,6870785,621,15,16,true,false,null,[]),
++        [68610]=new(3,537,20055,778,5,6,1025528,7394028,786,16,18,true,false,null,[]),
++        [68719]=new(1,611,64,1174,3,255,1026845,7739239,829,6,8,true,false,null,[]),
++        [69313]=new(3,737,75,916,5,6,1033850,8370893,813,33,35,false,false,null,[]),
++        [69985]=new(4,790,20077,995,6,255,1040503,8957153,956,42,43,true,false,null,[]),
++        [70284]=new(1,823,91,1164,3,4,1045667,10110405,1184,16,17,true,true,null,[]),
++        [70481]=new(4,995,20096,1200,6,7,1048183,10416306,1220,31,32,true,false,null,[]),
++        [70907]=new(4,1061,20104,1295,6,255,1054597,11860650,1192,34,34,true,false,1036118,[new(13,11860651,1054598,35),new(14,11860652,1054599,36),new(15,11860653,1054600,37),new(16,11860654,1054601,38),new(17,11860655,1054602,39),new(18,11860656,1054603,40)]),
++    };
++
++    public static bool Matches(QuestDef q,QuestProgress progress,S.Active a,Talk t)
++    {
++        if(!Routes.TryGetValue(q.Id,out var r) || t?.Guests is null || a.Quest!=q.Id ||
++           t.Last!=new S.Ticket(a,r.Stage,r.Cfc,r.Content,r.Zone) ||
++           !q.InstanceCfcIds.Contains(r.Cfc) || progress.Seq!=r.After || t.Stage!=r.After ||
++           q.NextSeq(r.After)!=r.Next || q.Step(r.After) is not { Type:"talk",Qty:<=1,Kills.Count:0 } step ||
++           !step.TargetNpcs.Contains(r.Npc) || progress.Counters.Count!=0 || progress.Credited is not null ||
++           (r.NeedsZero && (t.SeqZero is not (>=0 and <=255) || t.SeqZero==r.After)))return false;
++        return t.UI8AL==0 && t.FirstFlag is false && t.Slot==r.Slot && t.Scene==r.Scene &&
++               t.Npc==r.Npc && t.Level==r.Level && t.Area==r.Area && t.Returned is true &&
++               t.Dispatched is true && t.Completed is true && t.Cancelled is false &&
++               (r.Choice ? t.Agreed is true : t.Agreed is null) && t.LocalSpeaker==r.Speaker &&
++               t.Guests.SequenceEqual(r.Guests);
++    }
++}
++
++public sealed partial class RunService
++{
++    public QuestOutcome StoryDutyTalk(Operation op,S.Active active,DutyContact.Talk? seen,bool enabled=false)
++    {
++        int id=active?.Quest??0;
++        if(!enabled || active is null || active.Owner!=op.OwnerId || active.Actor!=op.CharacterId ||
++           active.Attempt<=0 || active.Instance<=0 || string.IsNullOrWhiteSpace(op.OwnerId) ||
++           string.IsNullOrWhiteSpace(op.CharacterId) || string.IsNullOrWhiteSpace(op.Id) ||
++           op.OwnerId.Contains('\0') || op.Id.Contains('\0') || seen?.Guests is not {Length:0 or 6})
++            return Refuse("talk",id,"missing-confirmation");
++        var t=seen with {Guests=seen.Guests.ToArray()};
++        return store.Mutate(op,new {kind="story-duty-talk",op.CharacterId,active,t},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var rules=QRules();
++            if(rules.Catalog.Find(id) is not { } q || c.ClientQuests is not { } log ||
++               log.Completed.Contains(id) || !log.Active.TryGetValue(id,out var p) ||
++               !DutyContact.Matches(q,p,active,t))return Refuse("talk",id,"unconfirmed-contact");
++            var (ok,why,entry)=rules.Talk(log,q,t.Npc);
++            return ok ? new QuestOutcome("talk",id,true,null,entry,false,false,null,[],entry!.Slot)
++                      : Refuse("talk",id,why??"refused");
++        });
++    }
++}
