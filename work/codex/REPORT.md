@@ -372,3 +372,4 @@ R10 的 303 個風脈條件與台服表逐筆相符；五版 30 區使用 302 �
 七個整檔、1,258 個任務的獎勵物品編號、數量、順序均已由正式模型比對。4 個原生欄位矛盾與品質／染色正式承載仍 OPEN。見 expansion-handoff/reward-catalog/。
 1,258 個任務已在同一個正式目錄載入。保留現行 187 筆與全部 16 個別名鍵，33 場來源的提早推進由 30 變成 0。附可在 work/codex 產出未註冊候選 JSON 的重跑指令。見 expansion-handoff/combined-quest-catalog/。
 70058 第 7 段原生回呼確認玩家在砂之家 212、任務旗標 1 為 false 時才接受區域事件；目標位置 10107838 與第 255 段回報者敏菲利亞的 4259227 為兩列。288 組離線對照通過，6→7 與 7→255 仍待實機。見 expansion-handoff/ultima-return/STATUS.md。
+70058 由合成第 255 段經正式 QuestComplete 交給 1006692，一次發放 15,000 Gil、6008 及 6221 各一、專案職涯經驗 28，再向 1006693 接取 66711。飛行提案啟用時同步 17 區；第 6、7 段均拒絕提前回報。見 expansion-handoff/ultima-turn-in/STATUS.md。
