@@ -1,0 +1,63 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    public sealed record DuskReturnStep(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
+        int[] Made,int[] Movies,bool HasBranch,bool Arrival,bool Gate,bool Menu,int Choices);
+    public sealed record DuskReturnPath(int Id,int Level,int Factor,int Prior,int Gil,int[] Fixed,DuskReturnStep[] Steps);
+    private static DuskReturnPath? DuskReturn(int n)=>n switch {
+        __ROWS__
+        _=>null
+    };
+    public sealed record DuskReturnObservation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
+        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? AL,bool? Flag,bool? Yes,int? Answer,int? Choice,
+        bool? Completed,bool? Reward,bool? Found);
+    private Func<RouteKey,int,DuskReturnObservation?>? duskreturnHost;
+    public void AttachDuskReturn(Func<RouteKey,int,DuskReturnObservation?> source)=>duskreturnHost=source;
+    public QuestOutcome DuskReturnVisit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)
+    {
+        if(!enabled || k==null || DuskReturn(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
+           path.Steps.SingleOrDefault(s=>s.Stage==stage) is not { } s ||
+           v==null || v.SeqZero!=(path.Steps[0].HasBranch?0:(int?)null) ||
+           !SeenAt(v,k,s.Actor,new(s.Scenes[^1],s.Bound,s.Made,s.Movies)) ||
+           duskreturnHost?.Invoke(k,stage) is not {Eligible:true,Success:true,Cancelled:false,Arrived:true,
+             Scenes:not null,Films:not null} r ||
+           r.Key!=k || r.Stage!=stage || r.Actor!=s.Actor || !r.Scenes.SequenceEqual(s.Scenes) ||
+           !r.Films.SequenceEqual(s.Movies) || r.Found!=(k.Quest==69315 && stage==3?true:(bool?)null) ||
+           (s.HasBranch && !s.Arrival && stage!=255 ? r is not {AL:0,Flag:false} : r is not {AL:null,Flag:null}) ||
+           r.Yes!=(s.Gate?true:(bool?)null) || r.Answer!=answer || (s.Menu?answer==null || answer<1 || answer>s.Choices:answer!=null) ||
+           r.Choice!=choice || (stage==255 ? r is not {Reward:true,Completed:true} || choice!=-1
+             : r is not {Reward:null,Completed:null,Choice:null}) ||
+           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all",Rewards:{OptionalItems.Count:0}} q ||
+           q.Level!=path.Level || q.Rewards.ExpFactor!=path.Factor || !q.Previous.SequenceEqual([path.Prior]) || q.Rewards.Gil!=path.Gil ||
+           !q.Rewards.Items.SequenceEqual(path.Fixed.Select(x=>new QuestRewardItemDef(x,1))) ||
+           path.Fixed.Any(x=>ItemRules().Items.Find(x) is not {CanHq:false}))
+            return Refuse("talk",k?.Quest??0,"unconfirmed-duskreturn");
+        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
+        if(stage==255)return QuestComplete(op,k.Quest,s.Actor.Npc,choice!.Value);
+        if(s.Kind=="talk")return store.Mutate(op,new {kind="dusk-talk",op.CharacterId,k,stage,v,answer},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
+               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
+               q.NextSeq(stage)!=path.Steps[Array.IndexOf(path.Steps,s)+1].Stage)
+                return Refuse("talk",k.Quest,"wrong-sequence");
+            var (ok,reason,entry)=QRules().Talk(log,q,s.Actor.Npc);
+            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
+                :Refuse("talk",k.Quest,reason??"refused");
+        });
+        if(s.Kind!="unresolved" || !(s.Arrival || k.Quest==69315 && stage==3))
+            return Refuse("talk",k.Quest,"unexpected-stage");
+        return store.Mutate(op,new {kind="duskreturn-transition",op.CharacterId,k,stage,v,r},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            int next=path.Steps[Array.IndexOf(path.Steps,s)+1].Stage;
+            if(c.ClientQuests is not { } log || log.Completed.Contains(k.Quest) ||
+               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage || p.Counters.Count!=0 || p.Credited!=null ||
+               q.Step(stage) is not {Type:"unresolved",QuestBattleId:0,Qty:<=1,Kills.Count:0} step ||
+               (!s.Arrival && !step.TargetNpcs.Contains(s.Actor.Npc)) || q.NextSeq(stage)!=next)
+                return Refuse("talk",k.Quest,"stale-duskreturn");
+            p.Seq=next;
+            return new QuestOutcome("talk",k.Quest,true,null,QuestRules.View(k.Quest,p),false,false,null,[],p.Slot);
+        });
+    }
+}

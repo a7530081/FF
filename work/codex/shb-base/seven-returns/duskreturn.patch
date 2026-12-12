@@ -1,0 +1,74 @@
+diff --git a/src/Reimagined.Runs/DuskReturnJourney.cs b/src/Reimagined.Runs/DuskReturnJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/DuskReturnJourney.cs
+@@ -0,0 +1,69 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record DuskReturnStep(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
++        int[] Made,int[] Movies,bool HasBranch,bool Arrival,bool Gate,bool Menu,int Choices);
++    public sealed record DuskReturnPath(int Id,int Level,int Factor,int Prior,int Gil,int[] Fixed,DuskReturnStep[] Steps);
++    private static DuskReturnPath? DuskReturn(int n)=>n switch {
++        68837=>new(68837,71,400,68836,1314,[],[new(0,"accept",new(1029846,7929693,813,null),[0,1],[new(1029847,7929694,813,0),new(1029848,7929695,813,1),new(1029849,7929696,813,2),new(1028930,7928725,813,3)],[],[],true,false,false,false,0),new(1,"talk",new(1028929,7919066,819,9),[11],[],[],[],true,false,false,false,0),new(2,"talk",new(1027224,7789110,819,17),[19],[],[],[],true,false,false,false,0),new(3,"talk",new(1027322,7828240,819,25),[27],[new(1030830,7960743,819,null)],[1028190,1030128,1028882,1029423],[],true,false,false,false,0),new(255,"report",new(1030610,7970130,819,32),[34,35],[],[],[1979,1980,1981],true,false,true,false,0)]),
++        68857=>new(68857,73,400,68856,1139,[27295],[new(0,"accept",new(1029584,7924191,816,null),[0,1],[new(1029583,7924194,816,3),new(1029585,7924192,816,0),new(1029586,7924202,816,1),new(1029587,7924203,816,2)],[],[],true,false,false,false,0),new(1,"talk",new(1029595,7922336,819,4),[6],[],[],[1999],true,false,false,false,0),new(2,"talk",new(1029595,7922336,819,10),[12],[new(1029591,7922338,819,11),new(1029592,7922339,819,12),new(1029593,7922340,819,13),new(1029594,7922337,819,14)],[],[],true,false,false,false,0),new(255,"report",new(1030610,7970130,819,16),[18,19],[],[],[2000],true,false,true,false,0)]),
++        68877=>new(68877,75,400,68876,1033,[],[new(0,"accept",new(1029557,7928436,817,null),[0,1],[new(1029210,7931394,817,0),new(1029850,7931395,817,1),new(1029851,7931396,817,2)],[],[],true,false,false,false,0),new(1,"talk",new(1029231,7945484,817,6),[8],[],[1028140,1028140,1028141,1026571,1026569,1026570,1026572],[],true,false,false,false,0),new(255,"report",new(1029197,7926710,817,9),[11],[],[],[2015],true,false,false,false,0)]),
++        69158=>new(69158,77,400,69157,1226,[],[new(0,"accept",new(1029786,7935261,815,null),[0,1],[new(1029784,7935258,815,0),new(1029785,7935260,815,1),new(1029787,7935262,815,2),new(1029788,7935263,815,3),new(1029789,7935264,815,4)],[],[],true,false,false,false,0),new(1,"talk",new(1029558,7928441,819,5),[7],[],[1026571,1027137],[],true,false,false,true,3),new(255,"report",new(1030610,7970130,819,7),[9,10],[],[],[2035,2036,2037],false,false,true,false,0)]),
++        69306=>new(69306,80,20,69305,4500,[],[new(0,"accept",new(1032539,8260753,814,null),[0,1],[new(1032540,8260754,814,0),new(1032541,8260755,814,1),new(1032542,8260756,814,2),new(1032544,8260758,814,3)],[],[],true,false,false,false,0),new(1,"unresolved",new(5020000,8260803,819,4),[5,6],[],[],[2246],true,true,false,false,0),new(2,"talk",new(1032529,8260792,819,5),[8],[],[1026568,1028166,1026568,1026567,1026569,1026570,1027137],[],true,false,false,false,0),new(3,"talk",new(1032558,8262629,819,10),[13,14],[new(1032712,8263405,819,18),new(1032712,8263405,819,18)],[1026568],[],true,false,false,true,2),new(4,"talk",new(1032121,8147080,844,19),[23,24],[],[1026568,1028166,1026568,1026567,1026569,1026570,1027137,1029471],[],true,false,false,false,0),new(255,"report",new(1030610,7970130,819,26),[31,32],[],[],[2228,2247,2248,2249],true,false,true,false,0)]),
++        69315=>new(69315,80,20,69314,1687,[],[new(0,"accept",new(1033860,8370826,819,null),[0,1,2],[],[],[2386],true,false,false,false,0),new(1,"talk",new(1034902,8473587,819,5),[8],[],[],[],true,false,false,false,0),new(2,"talk",new(1033864,8371192,815,7),[10],[new(1027911,7810871,815,null)],[],[],true,false,false,false,0),new(3,"unresolved",new(1033865,8371193,815,9),[12],[new(1033866,8371194,815,10)],[1026567,1026567],[],true,false,false,false,0),new(4,"talk",new(1033867,8371196,815,11),[14],[],[],[],true,false,false,false,0),new(5,"unresolved",new(5020000,8371164,820,14),[16,17],[],[],[2330],true,true,false,false,0),new(255,"report",new(1033868,8371168,820,18),[21],[],[],[],true,false,false,false,0)]),
++        69599=>new(69599,80,20,69598,5000,[],[new(0,"accept",new(1036376,8680516,130,null),[0,1],[new(1036375,8680515,130,0),new(1036377,8680518,130,1),new(1036378,8680520,130,2),new(1036379,8680522,130,3),new(1036380,8680528,130,4),new(1036387,8680539,130,5)],[1022448,1022448,1003873],[],true,false,false,false,0),new(1,"talk",new(1036388,8681081,131,7),[9,10],[new(1036391,8681224,131,10)],[],[2484],true,false,false,true,2),new(2,"talk",new(1036391,8681224,131,12),[13,15,16],[new(1036389,8681212,131,13)],[1022448,1036503],[2485],true,false,false,false,0),new(3,"talk",new(1036392,8681284,131,14),[18],[new(1036393,8681288,131,15),new(1036394,8681289,131,16),new(1036395,8681290,131,17),new(1036396,8681292,131,18),new(1036397,8681294,131,19),new(1036398,8681296,131,20),new(1001820,2621120,131,null)],[1022448],[],true,false,false,false,0),new(4,"unresolved",new(5020000,8692233,351,21),[24,25],[],[],[2486,2487],true,true,false,false,0),new(255,"report",new(1036399,8688624,351,22),[26],[],[],[],true,false,false,false,0)]),
++        _=>null
++    };
++    public sealed record DuskReturnObservation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
++        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? AL,bool? Flag,bool? Yes,int? Answer,int? Choice,
++        bool? Completed,bool? Reward,bool? Found);
++    private Func<RouteKey,int,DuskReturnObservation?>? duskreturnHost;
++    public void AttachDuskReturn(Func<RouteKey,int,DuskReturnObservation?> source)=>duskreturnHost=source;
++    public QuestOutcome DuskReturnVisit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)
++    {
++        if(!enabled || k==null || DuskReturn(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
++           path.Steps.SingleOrDefault(s=>s.Stage==stage) is not { } s ||
++           v==null || v.SeqZero!=(path.Steps[0].HasBranch?0:(int?)null) ||
++           !SeenAt(v,k,s.Actor,new(s.Scenes[^1],s.Bound,s.Made,s.Movies)) ||
++           duskreturnHost?.Invoke(k,stage) is not {Eligible:true,Success:true,Cancelled:false,Arrived:true,
++             Scenes:not null,Films:not null} r ||
++           r.Key!=k || r.Stage!=stage || r.Actor!=s.Actor || !r.Scenes.SequenceEqual(s.Scenes) ||
++           !r.Films.SequenceEqual(s.Movies) || r.Found!=(k.Quest==69315 && stage==3?true:(bool?)null) ||
++           (s.HasBranch && !s.Arrival && stage!=255 ? r is not {AL:0,Flag:false} : r is not {AL:null,Flag:null}) ||
++           r.Yes!=(s.Gate?true:(bool?)null) || r.Answer!=answer || (s.Menu?answer==null || answer<1 || answer>s.Choices:answer!=null) ||
++           r.Choice!=choice || (stage==255 ? r is not {Reward:true,Completed:true} || choice!=-1
++             : r is not {Reward:null,Completed:null,Choice:null}) ||
++           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all",Rewards:{OptionalItems.Count:0}} q ||
++           q.Level!=path.Level || q.Rewards.ExpFactor!=path.Factor || !q.Previous.SequenceEqual([path.Prior]) || q.Rewards.Gil!=path.Gil ||
++           !q.Rewards.Items.SequenceEqual(path.Fixed.Select(x=>new QuestRewardItemDef(x,1))) ||
++           path.Fixed.Any(x=>ItemRules().Items.Find(x) is not {CanHq:false}))
++            return Refuse("talk",k?.Quest??0,"unconfirmed-duskreturn");
++        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
++        if(stage==255)return QuestComplete(op,k.Quest,s.Actor.Npc,choice!.Value);
++        if(s.Kind=="talk")return store.Mutate(op,new {kind="dusk-talk",op.CharacterId,k,stage,v,answer},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
++               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
++               q.NextSeq(stage)!=path.Steps[Array.IndexOf(path.Steps,s)+1].Stage)
++                return Refuse("talk",k.Quest,"wrong-sequence");
++            var (ok,reason,entry)=QRules().Talk(log,q,s.Actor.Npc);
++            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
++                :Refuse("talk",k.Quest,reason??"refused");
++        });
++        if(s.Kind!="unresolved" || !(s.Arrival || k.Quest==69315 && stage==3))
++            return Refuse("talk",k.Quest,"unexpected-stage");
++        return store.Mutate(op,new {kind="duskreturn-transition",op.CharacterId,k,stage,v,r},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            int next=path.Steps[Array.IndexOf(path.Steps,s)+1].Stage;
++            if(c.ClientQuests is not { } log || log.Completed.Contains(k.Quest) ||
++               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage || p.Counters.Count!=0 || p.Credited!=null ||
++               q.Step(stage) is not {Type:"unresolved",QuestBattleId:0,Qty:<=1,Kills.Count:0} step ||
++               (!s.Arrival && !step.TargetNpcs.Contains(s.Actor.Npc)) || q.NextSeq(stage)!=next)
++                return Refuse("talk",k.Quest,"stale-duskreturn");
++            p.Seq=next;
++            return new QuestOutcome("talk",k.Quest,true,null,QuestRules.View(k.Quest,p),false,false,null,[],p.Slot);
++        });
++    }
++}
