@@ -2,6 +2,14 @@
 
 **範圍 A。** Claude Code 是主程式、測試與實機的寫入者。Codex 只交 work/codex 提案，這批整合數為零。任務 25 接續點見 [PROGRESS](PROGRESS.md)。
 
+## 2026-12-13　再接手，基準 bc6a1a4b
+
+MEASURED　Claude Code 主樹最近提交 ca706a17，另有未提交 E28 變更，主樹仍由它負責。Codex 整合零條。[第二波](takeover2/wave2/STATUS.md) 十份修補 80 個新路徑試套通過。另重產商店測試入口，保留未提交的 QuestVars，僅當前 runner 試套通過，仍 HOLD。新增[漁師條件核對](takeover2/doh-fsh-proof/STATUS.md)。未啟動遊戲。
+
+第二至五波依摘要可整合／先修／擱置依序 34/10/1、12/6/0、24/10/0、34/5/1。第二波另 10 僅審查，第四波另 3 缺審。6A 為 11/4/0。6B 標題 21/16 與列名 28/17 衝突，另有等級計畫。第一波未見單獨摘要。arr-quest-status-v2 的 521 件中實機 3、未測可玩 175、待能力 281、缺資料 34、待整合 15、待實測 8、範圍外 5，自然可達 46。
+
+OPEN　下場依[三城清單](takeover2/cities/STATUS.md)及 [E28](../e28/live-checklist.md)，已有 4 級角色先查 66079。CFC 12 重複資料、八人改編與實機時間待決。任務 25 續點以 PROGRESS 最上方為準。
+
 ## 2026-12-13　範圍 A 進度至 b745f1c3
 
 [第二波索引](takeover2/wave2/STATUS.md) 的 10 份新增提案已通過當時的試套檢查。商店涉及既有路徑，維持 HOLD。Codex 未整合，主程式仍由 Claude Code 負責。

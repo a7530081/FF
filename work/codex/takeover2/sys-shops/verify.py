@@ -8,7 +8,7 @@ L=R/"work/e27/lanes"/N
 def git(*args,stdin=None):
     return subprocess.run(["git",*args],cwd=R,input=stdin,stdout=subprocess.PIPE,check=True).stdout.decode("utf8").replace("\r\n","\n")
 def sha(b):return hashlib.sha256(b).hexdigest()
-def show(path):return git("show","c8be4ac6:"+path)
+def show(path):return git("show","bc6a1a4b:"+path)
 def diff(path,before,after):
     a="a/"+path
     b="b/"+path
@@ -25,7 +25,7 @@ def verify(src,payload,extra):
     assert all(not p.startswith("/") and ".." not in p.split("/") and "\\" not in p for p in targets)
     raw=payload.encode()
     git("apply","--check","--whitespace=error","-",stdin=raw)
-    out=dict(lane=N,live=False,integrated=False,base="c8be4ac6",sourceSha256LF=sha(src.encode()),patchSha256LF=sha(raw),targets=targets,checks=extra)
+    out=dict(lane=N,live=False,integrated=False,base="bc6a1a4b",sourceSha256LF=sha(src.encode()),patchSha256LF=sha(raw),targets=targets,checks=extra)
     for f,b in [("proposal.patch",raw),("verified.json",(json.dumps(out,indent=2)+"\n").encode())]:
         if sys.argv[1:]==["--emit"]:(H/f).write_bytes(b)
         else:assert (H/f).read_bytes().replace(b"\r\n",b"\n")==b

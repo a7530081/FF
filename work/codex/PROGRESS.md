@@ -2,7 +2,7 @@
 
 依據 handbook 5ddf4a1。[本輪 R10 來源、14 份修補的重播與實機優先順序](reference/r10-task25-replay/STATUS.md)・[5,239 筆相容重播](expansion-handoff/stable-books/STATUS.md)・[前次 R10 索引](reference/task25.md)。
 
-[任務 26 範圍 A 交接](HANDOVER.md)　第二波與[第三波](takeover2/wave3/STATUS.md)及[第四、五波](takeover2/waves45/STATUS.md)提案已交，未整合。
+[任務 26 範圍 A 交接](HANDOVER.md)　第二波[漁師覆核](takeover2/doh-fsh-proof/STATUS.md)與[第三波](takeover2/wave3/STATUS.md)及[第四、五波](takeover2/waves45/STATUS.md)提案已交，未整合。
 
 **下一項**　接續十二條職業鏈 51 個缺規則階段，先查 67552、67560、70310 的目標數量差異。五版副本主線維持 46 件條件式整段、5 件末段、11 件缺證。其餘 675 站有 652 件核到條件式領獎（含 15 站固定獎勵品質 OPEN）、23 件待補證、0 件已分類待重播。所有提案預設關閉，原版實機另驗。
 

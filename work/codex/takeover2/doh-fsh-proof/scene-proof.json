@@ -1,0 +1,141 @@
+{
+  "enabled": false,
+  "registered": false,
+  "live": false,
+  "patchSHA256LF": "fb6e350e4ddc2ebaad7b563135e7fa66865db6fc5bbde6e79468001b1d4bbf27",
+  "quests": [
+    {
+      "id": 66670,
+      "name": "如何加入漁師行會",
+      "sourceSHA256LF": "84a208b4bbf99b7a9ac2de054044773ab7bd5e978af1f1688ef4503d01806fa6",
+      "candidate": [
+        [
+          0,
+          1000859,
+          0
+        ]
+      ],
+      "events": {
+        "0": [
+          {
+            "method": "YesNo",
+            "i": 6,
+            "condition": "0 <= p1:GetClassLevel(CLASS_JOB_BLACKSMITH)"
+          },
+          {
+            "method": "return",
+            "i": 26,
+            "args": [
+              {
+                "select": {
+                  "if": "0 <= p1:GetClassLevel(CLASS_JOB_BLACKSMITH)",
+                  "then": {
+                    "result": 7
+                  },
+                  "else": false
+                }
+              }
+            ]
+          },
+          {
+            "method": "return",
+            "i": 27,
+            "args": []
+          }
+        ]
+      }
+    },
+    {
+      "id": 66643,
+      "name": "代理漁頭希希蒲",
+      "sourceSHA256LF": "7811ddddb19cb536214dd0e4ac7be401c453f80ac35412cfaf7fb7beb5c9a216",
+      "candidate": [
+        [
+          0,
+          1000859,
+          0
+        ],
+        [
+          255,
+          1000857,
+          2
+        ]
+      ],
+      "events": {
+        "0": [
+          {
+            "method": "QuestOffer",
+            "i": 2
+          },
+          {
+            "method": "QuestAccepted",
+            "i": 13,
+            "condition": "ret#2"
+          },
+          {
+            "method": "return",
+            "i": 14,
+            "condition": "ret#2",
+            "args": [
+              1
+            ]
+          },
+          {
+            "method": "return",
+            "i": 18,
+            "condition": "not (ret#2)",
+            "args": [
+              0
+            ]
+          },
+          {
+            "method": "return",
+            "i": 19,
+            "args": []
+          }
+        ],
+        "1": [
+          {
+            "method": "return",
+            "i": 0,
+            "args": []
+          }
+        ],
+        "2": [
+          {
+            "method": "YesNo",
+            "i": 7
+          },
+          {
+            "method": "QuestReward",
+            "i": 18,
+            "condition": "ret#7 == true"
+          },
+          {
+            "method": "QuestCompleted",
+            "i": 19,
+            "condition": "ret#7 == true and ret#18"
+          },
+          {
+            "method": "return",
+            "i": 29,
+            "condition": "ret#7 == true and ret#18",
+            "args": [
+              {
+                "result": 18
+              },
+              {
+                "expr": "ret#18[1]"
+              }
+            ]
+          },
+          {
+            "method": "return",
+            "i": 33,
+            "args": []
+          }
+        ]
+      }
+    }
+  ]
+}

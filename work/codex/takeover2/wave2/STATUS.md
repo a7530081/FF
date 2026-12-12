@@ -18,4 +18,6 @@ MEASURED　原摘要 55 條，34 可整合、10 先修、1 擱置、10 僅審查
 
 MEASURED　[雜湊與複查缺件](verified.json) 記錄全部 11 條缺件線。執行 `py -3 -B -X utf8 work/codex/takeover2/wave2/verify.py` 重算，未執行任何原線程式。另見 [25 份入口修補](../xrev-markers/STATUS.md)、[五版合編](../../expansion-handoff/e27-service-order/STATUS.md)、[三城清單](../cities/STATUS.md)。
 
-OPEN　缺原文的水晶、陸行鳥、城內傳送需再審。無法以靜態試套證明啟用、角色進度、首領或通關。65589 已由第三波 gap-data-3、gap-cap-4、gap-order-2 處理部分資料，未重做。倘若主線更新，請重新檢查後再決定是否整合。
+MEASURED　bc6a1a4b 重驗，job-BRD 已補審查，僅資料。sys-teleport 已由 wire-teleport 取代，不併用。缺審查 11 → 9。見[漁師場景核對](../doh-fsh-proof/STATUS.md)。
+
+OPEN　缺原文的水晶、陸行鳥需再審。無法以靜態試套證明啟用、角色進度、首領或通關。65589 已由第三波 gap-data-3、gap-cap-4、gap-order-2 處理部分資料，未重做。倘若主線更新，請重新檢查後再決定是否整合。
