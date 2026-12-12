@@ -1,0 +1,114 @@
+using S=Reimagined.Runs.StoryDuty;
+using P=Reimagined.Runs.PhysicalDuty;
+using T=Reimagined.Runs.DutyTurnIn;
+namespace Reimagined.Runs;
+
+public sealed partial class RunService
+{
+    // This projection receives independent, host-confirmed observations, never interaction packets.
+    // The first quest does not branch on SEQ_0. Only the following quest needs an observed zero.
+    public QuestOutcome TakeFeast(Operation op,RouteKey k,OpeningVisit? e,bool? eligible,bool enabled=false)
+    {
+        if(!enabled || k?.Quest is not (68856 or 68857) || !SameRoute(op,k,0) || eligible!=true ||
+           e is not {Visit:not null,OfferScene:0,Offered:true,Accepted:true,Prompt:null})
+            return Refuse("accept",k?.Quest??0,"unconfirmed-feast-offer");
+        bool first=k.Quest==68856;
+        var who=first?new SceneActor(1027690,7817597,816,null):new SceneActor(1029584,7924191,816,null);
+        SceneActor[] cast=first?[]:[new(1029583,7924194,816,3),new(1029585,7924192,816,0),
+                                    new(1029586,7924202,816,1),new(1029587,7924203,816,2)];
+        if((first ? e is not {Visit.SeqZero:null,AL:null,Flag:null} : e is not {Visit.SeqZero:0,AL:0,Flag:false}) ||
+           !SeenAt(e.Visit,k,who,new(1,cast,[],[])) ||
+           QRules().Catalog.Find(k.Quest) is not {IssuerTerritory:816} q || q.IssuerNpc!=who.Npc ||
+           !q.Previous.SequenceEqual([k.Quest-1]) || q.NextSeq(0)!=1)
+            return Refuse("accept",k.Quest,"wrong-feast-offer");
+        return QuestAccept(op,k.Quest,who.Npc);
+    }
+
+    // No event action id inferred from matching timeline ids. The host saw the completed action.
+    public sealed record FeastGate(SceneVisit Visit,int Stage,long Serial,int? AL,bool? PriorFlag,bool? InReach,
+        bool? ActionDone,int Hidden,P.Display Display);
+    private static bool GateObserved(RouteKey k,FeastGate? g)=>
+        g is {Stage:1,Serial:>0,Visit.SeqZero:null,AL:0,PriorFlag:false,InReach:true,ActionDone:true,Hidden:2009840} &&
+        SeenAt(g.Visit,k,new(2009840,7935423,816,0),new(3,[],[1028110],[])) &&
+        g.Display==new P.Display(k.Owner,k.Actor,k.Attempt,68856,2,new(3,"LogMessageContentOpen",20062,751),true);
+    private static object FeastRequest(Operation op,RouteKey k,FeastGate? g)=>new {kind="feast-gate",op.CharacterId,k,g};
+
+    public QuestOutcome FeastOpen(Operation op,RouteKey k,FeastGate? g,bool enabled=false)
+    {
+        if(!enabled || k?.Quest!=68856 || !SameRoute(op,k,1) || !GateObserved(k,g))
+            return Refuse("interact",k?.Quest??0,"unconfirmed-feast-gate");
+        return store.Mutate(op,FeastRequest(op,k,g),state=>
+        {
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var rules=QRules();
+            int id=k.Quest;
+            if(rules.Catalog.Find(id) is not { } q || c.ClientQuests is not { } log || log.Completed.Contains(id) ||
+               !log.Active.TryGetValue(id,out var p) || p.Seq!=1 || p.Counters.Count!=0 || p.Credited!=null ||
+               q.Step(1) is not {Type:"interact-eobj",Qty:<=1,Kills.Count:0} st ||
+               !st.TargetEobjPlacements.Contains((2009840,7935423)) || q.NextSeq(1)!=2 ||
+               q.Step(2) is not {Type:"unresolved",Qty:<=1,Kills.Count:0})
+                return Refuse("interact",id,"wrong-feast-step");
+            var (ok,why,entry)=rules.Interact(log,q,2009840,7935423,0);
+            return ok?new QuestOutcome("interact",id,true,null,entry,false,false,null,[],entry!.Slot)
+                     :Refuse("interact",id,why??"failed");
+        });
+    }
+
+    // Only the documented physical entrance is supported. Shared text ids do not identify the duty.
+    public S.Ack FeastWon(Operation op,RouteKey k,FeastGate? g,string gateId,P.Entry? entry,
+                          S.Result? verdict,bool enabled=false)
+    {
+        if(!enabled || k?.Quest!=68856 || !GateObserved(k,g) || string.IsNullOrWhiteSpace(gateId) ||
+           entry?.Registered is not {Stage:2,Cfc:657,Content:20062,Zone:845} t || !SameRoute(op,k,2,t) ||
+           !P.SameVictory(t.Session,2,entry,verdict,true) || P.MatchesDisplay(t.Session,2,g!.Display,true) is not true)
+            return S.Refused("unconfirmed-feast-result");
+        var active=t.Session;
+        return store.Mutate(op,new {kind="feast-victory",op.CharacterId,active,gateId,g,entry,verdict},state=>
+        {
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var prior=AfterContactRecord<QuestOutcome>(state,op,gateId,FeastRequest(op,k,g));
+            if(prior is not {Op:"interact",QuestId:68856,Accepted:true,Reward:null,Entry:{Quest:68856,Seq:2}} ||
+               QRules().Catalog.Find(k.Quest) is not { } q || c.ClientQuests is not { } log ||
+               log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=2)
+                return S.Refused("missing-committed-feast-gate");
+            return S.Victory(op,q,p,active,verdict,true);
+        });
+    }
+
+    private static bool FeastReturned(DirectBack? back)=>
+        back is {Victory:{ArriveAt:3,Evidence.Registered:{Stage:2,Cfc:657,Content:20062,Zone:845} t},
+                 Arrival:{Stage:3,SeqZero:null} a,BeforeScene:6,Movies:[1997,1998],MovieEnded:true} &&
+        a==new S.Arrival(t.Session,3,4,1,5020000,816,1,false,true,null);
+
+    public S.Ack FeastBack(Operation op,RouteKey k,DirectBack? back,bool enabled=false)
+    {
+        if(!enabled || k?.Quest!=68856 || !FeastReturned(back) ||
+           !SameRoute(op,k,3,back!.Victory.Evidence.Registered,back.Victory))
+            return S.Refused("unconfirmed-feast-return");
+        return StoryDutyReturned(op,back.Arrival.Session,back.Victory,back.Arrival,true);
+    }
+
+    public QuestOutcome GiveFeast(Operation op,RouteKey k,DirectBack? back,string id,SceneVisit? report,
+                                   T.Proof? p,bool enabled=false)
+    {
+        if(!enabled || k?.Quest!=68856 || string.IsNullOrWhiteSpace(id) || !FeastReturned(back) ||
+           p is not {SeqZero:null,Choice:-1} || p.Last!=back!.Victory.Evidence.Registered ||
+           !SameRoute(op,k,255,p.Last,back.Victory,id) || report is not {SeqZero:null} ||
+           !SeenAt(report,k,new(1029583,7924194,816,6),new(8,[],[],[])) ||
+           !T.Allows(op,back.Arrival.Session,QRules().Catalog.Find(k.Quest)!,p,true))
+            return Refuse("complete",k?.Quest??0,"unconfirmed-feast-reward");
+        var active=back.Arrival.Session;
+        var arrival=back.Arrival;
+        var checkpoint=back.Victory;
+        return store.Mutate(op,new {kind="feast-report",op.CharacterId,active,id,arrival,checkpoint,p,report},state=>
+        {
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            if(!CommittedArrival(state,op,active,id,checkpoint,arrival,255))
+                return Refuse("complete",k.Quest,"unknown-feast-arrival");
+            return PayObservedDuty(c,k.Quest,p.Npc,p.Choice);
+        });
+    }
+}
