@@ -41,6 +41,7 @@ def main():
             patches.append(directory / 'rematch-combo/rules.patch')
         if slug == 'housing':
             patches.append(HERE / 'housing/storage-evidence/storage-rule.patch')
+            patches.append(HERE / 'housing/lottery/lottery.patch')
         if slug == 'jumbo':
             patches.append(directory / 'weekly-claims/counter.patch')
         assert guide.is_file() and patches and all(p.is_file() for p in patches), (slug, directory)
