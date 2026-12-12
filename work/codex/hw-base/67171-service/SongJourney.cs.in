@@ -1,0 +1,86 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    public sealed record SongOffer(SceneVisit Visit,int Scene,bool? Eligible,bool? Accepted,int? AL,bool? Flag);
+    public sealed record SongReport(SceneVisit Visit,int Choice,bool? Accepted,bool? Completed);
+    public sealed record SongTrace(RouteKey Key,int Stage,bool? Allowed,bool? Dispatched,bool? Finished,
+        bool? Cancelled,int[] Scenes,int[] BoundLevels,int[] Films);
+    private Func<RouteKey,SongTrace?>? song;
+    public void AttachSongTrace(Func<RouteKey,SongTrace?> source)=>song=source;
+    private bool SongEvidence(RouteKey k,int stage,int[] scenes,int[] bindings,int[] movies)=>
+        song?.Invoke(k) is {Allowed:true,Dispatched:true,Finished:true,Cancelled:false,
+            Scenes:not null,BoundLevels:not null,Films:not null} s && s.Key==k && s.Stage==stage &&
+        s.Scenes.SequenceEqual(scenes) && s.BoundLevels.SequenceEqual(bindings) && s.Films.SequenceEqual(movies);
+
+    public QuestOutcome TakeSong(Operation op,RouteKey k,SongOffer? e,bool enabled=false)
+    {
+        bool first=k?.Quest==67171;
+        SceneActor who=first?new(1012746,5860776,400,null):new(1014110,5899672,400,null);
+        if(!enabled || k is not {Quest:67171 or 67172} || !SameRoute(op,k,0) ||
+           e is not {Scene:0,Eligible:true,Accepted:true,Visit:not null} ||
+           (first ? e is not {AL:null,Flag:null,Visit.SeqZero:null} : e is not {AL:0,Flag:false,Visit.SeqZero:0}) ||
+           !SeenAt(e.Visit,k,who,new(1,[],[],[])) || !SongEvidence(k,0,[0,1],[],[]) ||
+           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all",IssuerTerritory:400} q ||
+           q.Level!=(first?55:56) || q.IssuerNpc!=who.Npc || q.NextSeq(0)!=255 || !q.Previous.SequenceEqual([k.Quest-1]))
+            return Refuse("accept",k?.Quest??0,"unconfirmed-song");
+        return QuestAccept(op,k.Quest,who.Npc);
+    }
+    public QuestOutcome PaySong(Operation op,RouteKey k,SongReport? e,bool enabled=false)
+    {
+        bool first=k?.Quest==67171;
+        SceneActor who=first?new(1013172,5860836,400,0):new(1012750,5861457,418,1);
+        if(!enabled || k is not {Quest:67171 or 67172} || !SameRoute(op,k,255) ||
+           e is not {Accepted:true,Completed:true,Visit:not null} ||
+           (first ? e is not {Choice:-1,Visit.SeqZero:null} : e is not {Choice:>=0 and <4,Visit.SeqZero:0}) ||
+           !SeenAt(e.Visit,k,who,new(4,[],[],[])) ||
+           !SongEvidence(k,255,[2,3,4],first?[5899672]:[],first?[843,844,845]:[846,847,849,850]))
+            return Refuse("complete",k?.Quest??0,"unconfirmed-song");
+        if(first)
+        {
+            if(QRules().Catalog.Find(67171) is not {ReceiverNpc:1013172,ReceiverTerritory:400,
+               Rewards:{Gil:761,ExpFactor:400,Items.Count:0,OptionalItems.Count:0}})
+                return Refuse("complete",67171,"wrong-plan");
+            return QuestComplete(op,67171,1013172,-1);
+        }
+        return store.Mutate(op,new {kind="song-final",op.CharacterId,k,e},state=>
+        {
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var rules=QRules();
+            if(rules.Catalog.Find(67172) is not {ReceiverNpc:1012750,ReceiverTerritory:418} q ||
+               q.NextSeq(0)!=255 || q.Step(255)?.Type!="report" || !q.Previous.SequenceEqual([67171]) ||
+               c.ClientQuests is not { } log || log.Completed.Contains(67172) || c.RewardedQuestIds.Contains(67172) ||
+               !log.Active.TryGetValue(67172,out var progress) || progress.Seq!=255 ||
+               rules.CompleteBlock(log,q,1012750)!=null)
+                return Refuse("complete",67172,"no-pending-report");
+            // The second quest is outside the duty payout list. Keep the four verified qualities local.
+            (int Id,int Count,bool Hq)[] choices=[new(10806,1,true),new(10890,1,true),new(10932,1,true),new(5825,5,false)];
+            if(q.Rewards.Gil!=681 || q.Rewards.ExpFactor!=400 || q.Rewards.Items.Count!=0 ||
+               !choices.Select(x=>new QuestRewardItemDef(x.Id,x.Count)).SequenceEqual(q.Rewards.OptionalItems))
+                return Refuse("complete",67172,"wrong-plan");
+            var pick=choices[e.Choice];
+            var items=ItemRules();
+            if(items.Items.Find(pick.Id) is not { } item || item.CanHq!=pick.Hq)
+                return Refuse("complete",67172,"quality-unknown");
+            var notes=new List<string>();
+            var inv=InventoryOf(c,items,notes).Clone();
+            var credit=items.ChangeGil(inv,681);
+            if(!credit.Accepted)return Refuse("complete",67172,"gil-limit");
+            var add=items.Add(inv,pick.Id,pick.Count,pick.Hq);
+            if(!add.Accepted || !add.Changed.Any(s=>s.ItemId==pick.Id && s.Hq==pick.Hq) ||
+               add.Changed.Any(s=>s.ItemId==pick.Id && s.Hq!=pick.Hq))
+                return Refuse("complete",67172,"reward-failed");
+            var lvl=Level(c,c.SelectedJobId);
+            var needed=CareerExperienceToNext(lvl);
+            long exp=rules.Catalog.QuestExp is { } table && Environment.GetEnvironmentVariable("OF_QUEST_EXP_V0")!="1"
+                ?table.Career(q.Rewards.ExpFactor,q.Level,lvl,needed):needed*q.Rewards.ExpFactor/1000;
+            if(exp>0)AddExperienceToTrack(c,catalog.ProgressionTrack(c.SelectedJobId),exp);
+            c.ClientInventory=inv;c.Gil=inv.Gil;
+            c.RewardedQuestIds.Add(67172);
+            log.Active.Remove(67172);log.Completed.Add(67172);
+            var changed=credit.Changed.Concat(add.Changed).GroupBy(s=>(s.Container,s.Slot)).Select(g=>g.Last()).ToList();
+            var reward=new QuestRewardOutcome(exp,681,[new QuestRewardItemDef(pick.Id,pick.Count)],changed,c.Gil,notes);
+            return new QuestOutcome("complete",67172,true,null,null,true,true,reward,[],progress.Slot);
+        });
+    }
+}
