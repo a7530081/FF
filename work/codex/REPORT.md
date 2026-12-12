@@ -1113,3 +1113,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [副本攜帶版](expansion-handoff/portable-duties/STATUS.md)　兩輪隔離試套核對 150 份 JSON，去除 72 處絕對路徑。656 推定名稱兩欄置空，身分 OPEN。
 
 [sys-housing](takeover2/sys-housing/STATUS.md)　排除巢狀 patch.diff，四檔重產及 git apply --check 通過。
+
+[sys-teleport](takeover2/sys-teleport/STATUS.md)　補城內傳送的有向配對，302 組跨區、9 個節點缺抵達點。實機前維持關閉。
