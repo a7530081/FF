@@ -1,0 +1,15 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    public void BeforeAccord(Operation op,int[] prior,int level)=>
+        store.Mutate(op,new {kind="fixture-accord",op.CharacterId,prior,level},state=>
+        {
+            var c=Own(state,op);
+            var log=LogOf(c);
+            if(log.Active.Count+log.Completed.Count!=0 || prior.Any(id=>QRules().Catalog.Find(id)==null))
+                throw new InvalidOperationException();
+            c.Progress[catalog.ProgressionTrack(c.SelectedJobId)]=new JobProgress{Level=level};
+            foreach(int id in prior)log.Completed.Add(id);
+            return true;
+        });
+}

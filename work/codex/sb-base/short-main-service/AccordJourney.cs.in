@@ -1,0 +1,75 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    public sealed record AccordChoice(int Id,int Count,bool Hq);
+    public sealed record AccordPlan(int Id,int Level,int[] Prior,int Gil,bool Zero,SceneActor Give,SceneActor Receive,
+        Appearance Start,Appearance End,int[] Films,int MovieScene,AccordChoice[] Choices);
+    private static AccordPlan? Accord(int id)=>id switch {
+        __ROWS__
+        _=>null
+    };
+    public sealed record AccordTrace(RouteKey Key,int Stage,bool? Allowed,bool? Success,bool? Cancelled,
+        int[] Scenes,int[] Movies,int? AL,bool? Flag,int? Choice);
+    private Func<RouteKey,int,AccordTrace?>? accordTrace;
+    public void AttachAccordTrace(Func<RouteKey,int,AccordTrace?> source)=>accordTrace=source;
+    private bool AccordReady(Operation op,RouteKey k,AccordPlan p,SceneVisit? v,int stage,int? choice)
+    {
+        bool offer=stage==0;
+        int[] scenes=offer?[0,1]:p.MovieScene<0?[p.End.Scene]:[p.MovieScene,p.End.Scene];
+        if(!SameRoute(op,k,stage) || v==null || v.SeqZero!=(p.Zero?0:(int?)null) ||
+           !SeenAt(v,k,offer?p.Give:p.Receive,offer?p.Start:p.End) ||
+           accordTrace?.Invoke(k,stage) is not {Allowed:true,Success:true,Cancelled:false,Scenes:not null,Movies:not null} x ||
+           x.Key!=k || x.Stage!=stage || x.Choice!=choice || !x.Scenes.SequenceEqual(scenes) ||
+           !x.Movies.SequenceEqual(offer?Array.Empty<int>():p.Films) ||
+           (offer && p.Zero ? x is not {AL:0,Flag:false} : x is not {AL:null,Flag:null}))return false;
+        return QRules().Catalog.Find(k.Quest) is {PreviousJoin:"all"} q && q.Level==p.Level &&
+            q.Previous.Order().SequenceEqual(p.Prior) && q.NextSeq(0)==255 && q.Step(255)?.Type=="report" &&
+            q.IssuerNpc==p.Give.Npc && q.ReceiverNpc==p.Receive.Npc && q.IssuerTerritory==p.Give.Area &&
+            q.ReceiverTerritory==p.Receive.Area && q.Rewards.Gil==p.Gil && q.Rewards.ExpFactor==400 &&
+            q.Rewards.Items.Count==0 && p.Choices.Select(x=>new QuestRewardItemDef(x.Id,x.Count)).SequenceEqual(q.Rewards.OptionalItems);
+    }
+    public QuestOutcome AccordTake(Operation op,RouteKey k,SceneVisit? v,bool enabled=false)=>
+        enabled && k!=null && Accord(k.Quest) is { } p && AccordReady(op,k,p,v,0,null)
+        ?QuestAccept(op,p.Id,p.Give.Npc):Refuse("accept",k?.Quest??0,"unconfirmed-accord");
+    public QuestOutcome AccordPay(Operation op,RouteKey k,SceneVisit? v,int choice,bool? accepted,bool? completed,bool enabled=false)
+    {
+        if(!enabled || k==null || accepted!=true || completed!=true || Accord(k.Quest) is not { } p ||
+           !AccordReady(op,k,p,v,255,choice) || (p.Choices.Length==0?choice!=-1:choice<0 || choice>=p.Choices.Length))
+            return Refuse("complete",k?.Quest??0,"unconfirmed-accord");
+        if(p.Choices.Length==0)return QuestComplete(op,p.Id,p.Receive.Npc,-1);
+        return store.Mutate(op,new {kind="accord-payment",op.CharacterId,k,v,choice},state=>
+        {
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var rules=QRules();
+            if(rules.Catalog.Find(p.Id) is not { } q || c.ClientQuests is not { } log ||
+               log.Completed.Contains(p.Id) || c.RewardedQuestIds.Contains(p.Id) ||
+               !log.Active.TryGetValue(p.Id,out var progress) || progress.Seq!=255 ||
+               rules.CompleteBlock(log,q,p.Receive.Npc)!=null)
+                return Refuse("complete",p.Id,"no-pending-report");
+            var pick=p.Choices[choice];
+            var items=ItemRules();
+            if(items.Items.Find(pick.Id) is not { } item || item.CanHq!=pick.Hq)
+                return Refuse("complete",p.Id,"quality-unknown");
+            var notes=new List<string>();
+            var inv=InventoryOf(c,items,notes).Clone();
+            var credit=items.ChangeGil(inv,p.Gil);
+            if(!credit.Accepted)return Refuse("complete",p.Id,"gil-limit");
+            var add=items.Add(inv,pick.Id,pick.Count,pick.Hq);
+            if(!add.Accepted || !add.Changed.Any(s=>s.ItemId==pick.Id && s.Hq==pick.Hq) ||
+               add.Changed.Any(s=>s.ItemId==pick.Id && s.Hq!=pick.Hq))
+                return Refuse("complete",p.Id,"reward-failed");
+            var lvl=Level(c,c.SelectedJobId);
+            var needed=CareerExperienceToNext(lvl);
+            long exp=rules.Catalog.QuestExp is { } table && Environment.GetEnvironmentVariable("OF_QUEST_EXP_V0")!="1"
+                ?table.Career(q.Rewards.ExpFactor,q.Level,lvl,needed):needed*q.Rewards.ExpFactor/1000;
+            if(exp>0)AddExperienceToTrack(c,catalog.ProgressionTrack(c.SelectedJobId),exp);
+            c.ClientInventory=inv;c.Gil=inv.Gil;
+            c.RewardedQuestIds.Add(p.Id);
+            log.Active.Remove(p.Id);log.Completed.Add(p.Id);
+            var changed=credit.Changed.Concat(add.Changed).GroupBy(s=>(s.Container,s.Slot)).Select(g=>g.Last()).ToList();
+            var reward=new QuestRewardOutcome(exp,p.Gil,[new QuestRewardItemDef(pick.Id,pick.Count)],changed,c.Gil,notes);
+            return new QuestOutcome("complete",p.Id,true,null,null,true,true,reward,[],progress.Slot);
+        });
+    }
+}
