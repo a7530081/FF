@@ -49,7 +49,7 @@
    ```
 
    沒重建的話：規則端記錄不會有 `STATION TRIAL switches on` 這一行；B 場選「是」會被回 `unknown-op`，C 場不會有敵人。A 場與 D 場只動前端，但規則端仍要認得 trial 任務，所以一樣要重建。
-2. 用存檔副本：`.\Play-Original.ps1 -State <副本資料夾>`（放在 `state\original-client-runs\<名稱>` 底下，`setlevel` 才能用）。
+2. 用存檔副本：`.\Play-Original.cmd -State <副本資料夾>`（放在 `state\original-client-runs\<名稱>` 底下，`setlevel` 才能用）。
 3. 每一場開始前先清掉上一場的開關（或開新的 PowerShell 視窗）：
 
    ```powershell
@@ -91,7 +91,7 @@ STATION TRIAL switches on: ...; engineering trial, never run live (no quest batt
 ```powershell
 $env:OF_SCENES_NEW = '1'; $env:OF_QUEST_TRIAL = '65913,65915'; $env:OF_QUEST_EOBJ = '1'
 $env:OF_QUEST_TEST_AID = '1'; $env:OF_OWNER_TEST = '1'; $env:OF_SCENE_PROBE = '1'
-.\Play-Original.ps1 -State <副本資料夾>
+.\Play-Original.cmd -State <副本資料夾>
 ```
 
 1. 進遊戲後：`/say setlevel 10`（已 10 級以上可略），`/say questgrant 65912`。
@@ -125,7 +125,7 @@ $env:OF_QUEST_TEST_AID = '1'; $env:OF_OWNER_TEST = '1'; $env:OF_SCENE_PROBE = '1
 ```powershell
 $env:OF_SCENES_NEW = '1'; $env:OF_QUEST_EOBJ = '1'; $env:OF_QUEST_BATTLE = 'prompt'
 $env:OF_QUEST_TEST_AID = '1'; $env:OF_OWNER_TEST = '1'; $env:OF_SCENE_PROBE = '1'
-.\Play-Original.ps1 -State <副本資料夾>
+.\Play-Original.cmd -State <副本資料夾>
 ```
 
 1. `/say setlevel 5`（需要時）、`/say questgrant 65999`。
@@ -148,7 +148,7 @@ $env:OF_QUEST_TEST_AID = '1'; $env:OF_OWNER_TEST = '1'; $env:OF_SCENE_PROBE = '1
 ```powershell
 $env:OF_SCENES_NEW = '1'; $env:OF_QUEST_TRIAL = '65938,69389,65951'; $env:OF_QUEST_EVENT_ENEMIES = '1'
 $env:OF_QUEST_TEST_AID = '1'; $env:OF_OWNER_TEST = '1'; $env:OF_SCENE_PROBE = '1'
-.\Play-Original.ps1 -State <副本資料夾>
+.\Play-Original.cmd -State <副本資料夾>
 ```
 
 三個任務擇一或都做（都要 10 級）：
@@ -175,7 +175,7 @@ $env:OF_QUEST_TEST_AID = '1'; $env:OF_OWNER_TEST = '1'; $env:OF_SCENE_PROBE = '1
 ```powershell
 $env:OF_SCENES_NEW = '1'; $env:OF_QUEST_EMOTE = '1'
 $env:OF_QUEST_TEST_AID = '1'; $env:OF_OWNER_TEST = '1'; $env:OF_SCENE_PROBE = '1'
-.\Play-Original.ps1 -State <副本資料夾>
+.\Play-Original.cmd -State <副本資料夾>
 ```
 
 1. `/say setlevel 21`、`/say questgrant 66251`。到 152 找「伊達」（約 22.0, -3.8, 210.0）接「輕快的問候」。

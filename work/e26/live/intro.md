@@ -3,6 +3,8 @@
 狀態：本檔所有內容都只經過工程檢查（.NET 與 Python 測試），**沒有任何一項在遊戲裡跑過**。代理人沒有啟動遊戲、前端或規則端，也沒有送出任何輸入。
 標記：MEASURED-static＝讀本機資料得到；INFERRED＝推論；OPEN＝未知，要靠這次實機回答；implementation_choice＝本專案自行決定的做法。
 
+**E26-live2（2026-12-12 第二場，docs/original-client-play.md「E26-live2」）**：烏爾達哈格鬥士線 66105 已走完（MEASURED-live）：接受視窗回 [1]、換到 130、乙太之光 9 共鳴打勾、行會伽伽魯納打勾、131 塞塞羅加的 NpcTrade 回 [1] 打勾（第一個值 1＝已交出的假設與本場一致；取消沒有試）、回 130 報告、Lv3。
+
 ## 0. 這一輪會動到什麼
 
 開關：環境變數 `OF_QUEST_INTRO=1`（規則端與前端讀同一個變數，預設關）。關閉時兩邊都走原本的程式路徑（test_intro_tour.py 與 Reimagined.IntroTour.Checks 有逐位元組比對）。
@@ -30,7 +32,7 @@
 | 完成後接不到下一站 | 66131／65564 需要等級 4；兩個等級 1 主線做完是等級 3（規則端實測：等級 3、金幣 210）。要先打怪或做等級 1 職業任務升到 4。 | MEASURED（規則端工程檢查） |
 | 接任務場景中的操作教學、任務接受橫幅 | 是否顯示未知；橫幅會在規則端確認之前就由場景播出。 | OPEN |
 
-建議用**新建的測試角色**，並用存檔副本（`.\Play-Original.ps1 -State <副本資料夾>`）。任務卡在 seq 1 時沒有放棄任務的操作。
+建議用**新建的測試角色**，並用存檔副本（`.\Play-Original.cmd -State <副本資料夾>`）。任務卡在 seq 1 時沒有放棄任務的操作。
 
 ## 2. 準備
 
@@ -51,7 +53,7 @@
    $env:OF_SCENES_NEW = '1'
    $env:OF_QUEST_CUTSCENE_FLAGS = '0'
    $env:OF_QUEST_INTRO = '1'
-   .\Play-Original.ps1
+   .\Play-Original.cmd
    ```
 
    不要設 `OF_TEST_TERRITORY`、`OF_TEST_TOWN_POS`、`OF_QUEST_INTRO_TRADE_AID`（最後一個是第 5 節的備用測試輔助，第一次不要開）。

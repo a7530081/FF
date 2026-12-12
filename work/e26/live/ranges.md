@@ -33,7 +33,7 @@
 | 小地圖與地名 | 前端的地圖對照表沒有加入房間，進房後小地圖或地名可能不對 | 已知缺口 |
 | 隊友 | 進出房間等同換區，招募的隊友會離開 | 已知缺口 |
 
-建議用存檔副本（`.\Play-Original.ps1 -State <副本資料夾>`）。A 場需要 E26-testplay 的試播輔助（`OF_SCENE_PROBE=1`）。
+建議用存檔副本（`.\Play-Original.cmd -State <副本資料夾>`）。A 場需要 E26-testplay 的試播輔助（`OF_SCENE_PROBE=1`）。
 
 ## 2. 準備
 
@@ -49,7 +49,7 @@
 
 2. 記錄位置：`work\original-client-run\logs\`。規則端 `play-<stamp>-rules.log`；前端 `play-<stamp>-front.log` 與同一場的 `lobby-b-<數字>-play.log`（兩個檔都搜尋；規則端傳來的文字在前端記錄以 `RULES ` 開頭）。
 
-3. 開關要在**同一個 PowerShell 視窗**、執行 `.\Play-Original.ps1` **之前**設定。每一場開始前先清掉上一場的：
+3. 開關要在**同一個 PowerShell 視窗**、執行 `.\Play-Original.cmd` **之前**設定。每一場開始前先清掉上一場的：
 
    ```powershell
    Remove-Item Env:OF_QUEST_RANGE, Env:OF_QUEST_RANGE_FALLBACK, Env:OF_ROOM_WARP, Env:OF_ROOM_WARP_COND, Env:OF_ROOM_WARP_SPAWN, Env:OF_ROOM_WARP_SPAWN_HANDLER, Env:OF_NPC_EOBJ_BYTE2, Env:OF_SCENE_PROBE -ErrorAction SilentlyContinue
@@ -71,7 +71,7 @@
 
 ```powershell
 $env:OF_SCENE_PROBE = '1'
-.\Play-Original.ps1
+.\Play-Original.cmd
 ```
 
 | 步驟 | 做什麼 | 記錄要找的 | 各種結果代表 |
@@ -86,7 +86,7 @@ $env:OF_SCENE_PROBE = '1'
 ```powershell
 $env:OF_SCENE_PROBE = '1'
 $env:OF_QUEST_RANGE = '1'
-.\Play-Original.ps1
+.\Play-Original.cmd
 ```
 
 啟動後先確認：規則端記錄有 `RANGE switch on (OF_QUEST_RANGE=1): 91 range rows, 21 with the trial counter effect`；前端記錄有 `EVENTS ranges: OF_QUEST_RANGE=1, 91 range records (21 with the TRIAL counter effect), position fallback on`。少了規則端那一行＝沒有重建。
@@ -124,7 +124,7 @@ $env:OF_QUEST_RANGE = '1'
 
 ```powershell
 $env:OF_ROOM_WARP = '1'
-.\Play-Original.ps1
+.\Play-Original.cmd
 ```
 
 啟動後確認：規則端 `ROOM WARP switch on (OF_ROOM_WARP=1): 16 door records, quest conditions enforced for playable quests`；前端（在 140 時）`EVENTS rooms: OF_ROOM_WARP=1, 16 door records (1 in territory 140: 2001711->212); door spawn off`。
@@ -150,7 +150,7 @@ $env:OF_ROOM_WARP = '1'
 ```powershell
 $env:OF_ROOM_WARP = '1'
 $env:OF_ROOM_WARP_SPAWN = '1'
-.\Play-Original.ps1
+.\Play-Original.cmd
 ```
 
 前端在進入有門的區域時多一行 `ROOM door spawn '進入砂之家' base 2001711 layout 4148333 at (...) (object index 39 entity 0x..., byte2 0, handler 0x0; OF_ROOM_WARP_SPAWN=1, INFERRED values)`。

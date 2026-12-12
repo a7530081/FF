@@ -41,7 +41,7 @@
    & "$root\work\engine_route\dotnet\dotnet.exe" build "$root\src\Reimagined.OriginalFront\Reimagined.OriginalFront.csproj" -c Release --artifacts-path "$root\work\original-front-build" -m:1 -p:BuildInParallel=false
    ```
 
-2. 用存檔副本：`.\Play-Original.ps1 -State <副本資料夾>`（放在 `state\original-client-runs\<名稱>` 底下）。建議兩個角色副本：一個 THM（火焰、暴雪、雷電）、一個 GLA（先鋒劍、暴亂劍、戰女神之怒），能招募隊友更好。
+2. 用存檔副本：`.\Play-Original.cmd -State <副本資料夾>`（放在 `state\original-client-runs\<名稱>` 底下）。建議兩個角色副本：一個 THM（火焰、暴雪、雷電）、一個 GLA（先鋒劍、暴亂劍、戰女神之怒），能招募隊友更好。
 3. 每一場開始前先清掉上一場的開關（或開新的 PowerShell 視窗），再設這一場的開關，**在同一個視窗**啟動：
 
    ```powershell
@@ -94,7 +94,7 @@
 
 ```powershell
 $env:OF_HIT_TMB = '1'
-.\Play-Original.ps1 -State <副本資料夾>
+.\Play-Original.cmd -State <副本資料夾>
 ```
 
 前端記錄的 `HIT` 行應該出現不同的秒數（`+0.87 s`、`+0.70 s`、`+0.47 s`…）。全部都還是 `+0.60 s`＝開關沒傳到前端（不是同一個視窗啟動），或 `OF_HIT_DELAY_S` 被設成 0。
@@ -118,7 +118,7 @@ $env:OF_HIT_TMB = '1'
 
 ```powershell
 $env:OF_HIT_RESULT = '1'
-.\Play-Original.ps1 -State <副本資料夾>
+.\Play-Original.cmd -State <副本資料夾>
 ```
 
 （要同時觀察命中時間的話，等 A 場有結論後再加 `OF_HIT_TMB=1` 做第二次；第一次只開這一個。）
@@ -140,7 +140,7 @@ $env:OF_HIT_RESULT = '1'
 
 ```powershell
 $env:OF_HIT_RESULT = '2'
-.\Play-Original.ps1 -State <副本資料夾>
+.\Play-Original.cmd -State <副本資料夾>
 ```
 
 這一場**只對怪物**把「命中後的 HP 封包」換成 280。
@@ -157,7 +157,7 @@ $env:OF_HIT_RESULT = '2'
 
 ```powershell
 $env:OF_MOB_CASTBAR = '1'
-.\Play-Original.ps1 -State <副本資料夾>
+.\Play-Original.cmd -State <副本資料夾>
 ```
 
 找會讀條放範圍技的怪（地上有預兆圈的那種，讀條 2.5 或 3.0 秒）。前端記錄每次讀條有一行 `MOBCASTBAR ...`。

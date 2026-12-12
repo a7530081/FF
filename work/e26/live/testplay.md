@@ -40,7 +40,7 @@
    & "$root\work\engine_route\dotnet\dotnet.exe" build "$root\src\Reimagined.OriginalFront\Reimagined.OriginalFront.csproj" -c Release --artifacts-path "$root\work\original-front-build" -m:1 -p:BuildInParallel=false
    ```
 
-2. 用存檔副本：`.\Play-Original.ps1 -State <副本資料夾>`，並在角色列表**新建**斧術士或巴術士（利姆薩）。
+2. 用存檔副本：`.\Play-Original.cmd -State <副本資料夾>`，並在角色列表**新建**斧術士或巴術士（利姆薩）。
 3. 記錄位置：`work\original-client-run\logs\`。規則端 `play-<stamp>-rules.log`；前端 `play-<stamp>-front.log` 與同一場的 `lobby-b-<數字>-play.log`（事件與場景記錄，兩個都搜尋）。
 4. 指令輸入方式（兩種都可以）：
    - 遊戲內 `/say scenetest ...`（前端會把聊天文字轉成小寫，十六進位寫 `0xc02` 即可）。
@@ -55,7 +55,7 @@ $env:OF_QUEST_CUTSCENE_FLAGS = '0'
 $env:OF_SCENE_PROBE = '1'
 Remove-Item Env:OF_QUEST_TRIAL -ErrorAction SilentlyContinue
 Remove-Item Env:OF_QUEST_INTRO, Env:OF_QUEST_INTRO_FADE_FLAGS, Env:OF_QUEST_INTRO_TRADE_AID -ErrorAction SilentlyContinue   # 沿用 intro 那一場的視窗時要清掉
-.\Play-Original.ps1 -State <副本資料夾>
+.\Play-Original.cmd -State <副本資料夾>
 ```
 
 進入 181 後，前端記錄應有一行 `SCENEPROBE on (OF_SCENE_PROBE=1): TEST AID. ...`（收到客戶端第一個封包時印出）。沒有這行＝開關沒傳到前端，不要繼續。
@@ -96,7 +96,7 @@ $env:OF_QUEST_CUTSCENE_FLAGS = '0'      # A-5 若量到 0xC01 才能播，這裡
 $env:OF_SCENE_PROBE = '1'               # 留著：記錄原始回傳，並保留 scenetest goto / finish
 $env:OF_QUEST_TRIAL = '65643'
 Remove-Item Env:OF_QUEST_INTRO, Env:OF_QUEST_INTRO_FADE_FLAGS, Env:OF_QUEST_INTRO_TRADE_AID -ErrorAction SilentlyContinue   # 沒清掉的話 B-6 可能變成發出 65644 並換到 128（這個組合沒有任何檢查）
-.\Play-Original.ps1 -State <副本資料夾>
+.\Play-Original.cmd -State <副本資料夾>
 ```
 
 可以沿用 A 場的角色（A 場沒有改到規則端的任務狀態），或再新建一個。

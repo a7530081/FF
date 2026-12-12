@@ -172,8 +172,10 @@ class SceneRun:
         step.packets.append(pk('EventFinish', ep.event_finish(self.handler, self.ev_type, result, self.arg)))
         step.finished.append(self.handler)
 
-    def _next(self, step, scene, params):
+    def _next(self, step, scene, params, explicit_only=False):
         for e in self.plan:
+            if explicit_only and (e['when'] is None or e['when'].get('op') in (None, 'any')):
+                continue   # E26-live2: after a declined offer only an explicit (conditional) branch, e.g. a 'declined' reply scene, plays
             if e['playAfter'] == scene and _cond_ok(e['when'], params):
                 self._play(step, e['scene'])
                 return True
@@ -205,11 +207,17 @@ class SceneRun:
         role = sd['role']
         step.outcome = self.outcome
         stop = False
+        declined = False
         if role == 'offer':
             accepted = bool(params) and params[0] == 1
             self.outcome['offerAccepted'] = accepted
             if accepted:
                 step.rules.append({'type': 'quest-op', 'op': 'accept', 'questId': self.q, 'npc': self.npc})
+            else:
+                # E26-live2 (MEASURED-live: Esc on the 66130 offer returned scene 0 [0]; the plan's unconditional scenes 1, 2 still played).
+                # Like the flat path (s.scenes = []) and intro_tour (_finish): no accept, no unconditional follow-up; an explicit decline branch
+                # (when return != 1, e.g. 65847 / 65881 role 'declined') still plays.
+                declined = True
         elif role == 'item-hand-over':
             confirmed = bool(params) and params[0] == 1
             self.outcome['handOverConfirmed'] = confirmed
@@ -256,8 +264,10 @@ class SceneRun:
         if sd.get('fadeOutWithoutFadeIn'):
             self.outcome['zoneMoveAfter'] = True
             step.travel.append({'op': 'scene-zone-move', 'questId': self.q, 'scene': scene, 'status': 'MEASURE M3: target not in the scene data'})
-        if not stop and self._next(step, scene, params):
+        if not stop and self._next(step, scene, params, explicit_only=declined):
             return step
+        if declined:
+            step.notes.append('offer scene %d declined (return %s): no accept, remaining plan scenes skipped' % (scene, params))
         # run finished: a completing plain talk advances the sequence (hand-over / reward / battle have their own op)
         # E21 quest-wire P4: a non-empty return from a plain talk scene is a Yes/No (params already stripped of the 2-dword quest tail);
         # only Yes ([1, ...]) advances the step. Empty returns (a plain talk) advance as before.

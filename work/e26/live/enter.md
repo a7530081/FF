@@ -1,6 +1,8 @@
 # E26-enter 實機步驟（由擁有者操作）
 
-狀態：本檔內容只經過工程檢查（work/original-client-run/test_opening_enter.py），**沒有在遊戲裡跑過**。
+狀態：第 0–2、5、6 步已在 E26-live2（2026-12-12 第二場，docs/original-client-play.md「E26-live2」） 跑過；第 3、4 步不需要，沒有跑。
+結果（MEASURED-live）：arg 0 時 182 全區沒有 Talk；`travel openmode arg`＋`travel rezone` 後客戶端自己送出 Talk，66130 接下並交完。因此 E26-live2-fix 起 `OF_OPENING_ENTER` 未設＝`arg`（arg＝區域編號）；要舊的 arg 0 才設 `off`。第 6 步：五次換區都在 3 秒內換區成功，救援從未觸發（救援本身仍 OPEN）。
+下面是當時的步驟（保留作記錄）。
 標記：INFERRED＝推論或參考資料；OPEN＝未知，要靠這次實機回答。
 規格：work/e26/specs/opening-talk-diagnosis.md 第 3 節。工程說明：docs/original-client-play.md 的「E26-enter」。
 
@@ -14,7 +16,7 @@ $env:OF_ZONELINE_RESCUE='1'
 ```
 
 Play-Trial.cmd 已經設好 OF_OPENING、OF_SCENES_NEW、OF_QUEST_CUTSCENE_FLAGS=0、OF_QUEST_INTRO、OF_QUEST_SCENE_FLAGS=1。
-`OF_OPENING_ENTER` 不要設（＝關，與今天完全相同）。用一個新的烏爾達哈角色。
+`OF_OPENING_ENTER` 不要設（當時未設＝關；E26-live2-fix 起未設＝arg，要重現基準請設 `off`）。用一個新的烏爾達哈角色。
 
 **控制指令由協調者寫進 work\original-client-run\logs\play-control.txt，擁有者不用打字。** 這些是測試輔助（TEST AID），不是正式玩法。
 本場不要用 evtalk、evopen、evscene。第 4 步之前不要接 66130「歡迎來到沙漠之都」。

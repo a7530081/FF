@@ -4,6 +4,8 @@
 標記：MEASURED-static＝讀本機資料得到；INFERRED＝推論或參考等級；OPEN＝未知，要靠這次實機回答；implementation_choice＝本專案自行決定的做法。
 規格與評審：work/e26/specs/cutscene-flags-arrival.md（評審的更正優先）。工程說明：docs/original-client-play.md 的「E26-cutflags」。
 
+**E26-live2（2026-12-12 第二場，docs/original-client-play.md「E26-live2」）**：A（`OF_QUEST_SCENE_FLAGS=1`）有第一個樣本：66130 場景 4（過場 188）用 0xC02，HUD 隱藏、正常返回、報酬與 Lv2，之後空白鍵仍能跳（MEASURED-live）。B（`OF_OPENING_EXIT`）沒有開：接 66105 後換到 130，座標與在 182 站的位置相同，在建築物內。模式 2 尚未試。
+
 ## 0. 這一輪有兩個獨立的開關，分兩場做
 
 | 開關 | 誰讀 | 作用 | 預設 |
@@ -29,7 +31,7 @@ B 另外需要 `OF_OPENING=1`（角色在開場區）、`OF_QUEST_INTRO=1`（「
 | B：InitZone 的 PopRange 欄位 | 仍送 0。若抵達後鏡頭或位置看起來不對，這是下一個要試的欄位 | OPEN |
 | B：場景一直不回傳 | 接任務場景不是過場動畫，沒有長時間的逾時；事件沒有結束就不會送「可以換區」，角色留在開場區。重登即可：規則端登入時會把已接任務的角色放到主城的 PopRange 點 | MEASURED（規則端工程檢查） |
 
-建議用**新建的測試角色**與存檔副本（`.\Play-Original.ps1 -State <副本資料夾>`）。
+建議用**新建的測試角色**與存檔副本（`.\Play-Original.cmd -State <副本資料夾>`）。
 
 ## 2. 準備（兩場相同）
 
@@ -58,7 +60,7 @@ $env:OF_OPENING = '1'
 $env:OF_SCENES_NEW = '1'
 $env:OF_QUEST_CUTSCENE_FLAGS = '0'
 Remove-Item Env:OF_QUEST_SCENE_FLAGS, Env:OF_OPENING_EXIT, Env:OF_QUEST_INTRO -ErrorAction SilentlyContinue
-.\Play-Original.ps1 -State <副本資料夾>
+.\Play-Original.cmd -State <副本資料夾>
 ```
 
 ### A-2 模式 1
@@ -69,7 +71,7 @@ $env:OF_SCENES_NEW = '1'
 $env:OF_QUEST_CUTSCENE_FLAGS = '0'
 $env:OF_QUEST_SCENE_FLAGS = '1'
 Remove-Item Env:OF_OPENING_EXIT, Env:OF_QUEST_INTRO -ErrorAction SilentlyContinue
-.\Play-Original.ps1 -State <副本資料夾>
+.\Play-Original.cmd -State <副本資料夾>
 ```
 
 進入 182 後前端記錄應有（每次進區一行）：
@@ -100,7 +102,7 @@ A2-2 的結果：
 
 ```powershell
 $env:OF_QUEST_SCENE_FLAGS = '2'      # 其餘與 A-2 相同
-.\Play-Original.ps1 -State <副本資料夾>
+.\Play-Original.cmd -State <副本資料夾>
 ```
 
 前端記錄的那一行會變成 `OF_QUEST_SCENE_FLAGS=2 applies 49 of 84 table rows`。
@@ -119,7 +121,7 @@ $env:OF_QUEST_CUTSCENE_FLAGS = '0'
 $env:OF_QUEST_INTRO = '1'
 $env:OF_OPENING_EXIT = '1'
 Remove-Item Env:OF_QUEST_SCENE_FLAGS -ErrorAction SilentlyContinue      # 兩個開關分開驗，這一場不開 A
-.\Play-Original.ps1 -State <副本資料夾>
+.\Play-Original.cmd -State <副本資料夾>
 ```
 
 啟動後規則端記錄應有（在 `OPENING switch on` 之後）：

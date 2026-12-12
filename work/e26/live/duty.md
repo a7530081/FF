@@ -51,7 +51,7 @@
    ```
 
    沒重建的話：A–D 場不受影響（只動前端）；E 場的拒絕不會出現（`duty start 4` 會照常進副本，`travel to` 會照常移動）。
-2. 用存檔副本：`.\Play-Original.ps1 -State <副本資料夾>`（放在 `state\original-client-runs\<名稱>` 底下）。A–D 場用平常那個 15 級以上的角色副本。
+2. 用存檔副本：`.\Play-Original.cmd -State <副本資料夾>`（放在 `state\original-client-runs\<名稱>` 底下）。A–D 場用平常那個 15 級以上的角色副本。
 3. 每一場開始前先清掉上一場的開關（或開新的 PowerShell 視窗）：
 
    ```powershell
@@ -68,7 +68,7 @@
 
 ```powershell
 $env:OF_DUTY = '1'; $env:OF_DUTY_WIRE = 'spawnid'
-.\Play-Original.ps1 -State <副本資料夾>
+.\Play-Original.cmd -State <副本資料夾>
 ```
 
 1. 進遊戲後 `/say duty start 4`（天然要害沙斯塔夏溶洞）。
@@ -99,7 +99,7 @@ $env:OF_DUTY = '1'; $env:OF_DUTY_WIRE = 'spawnid'
 
 ```powershell
 $env:OF_DUTY = '1'; $env:OF_DUTY_WIRE = 'spawnid,acs-late'
-.\Play-Original.ps1 -State <副本資料夾>
+.\Play-Original.cmd -State <副本資料夾>
 ```
 
 `/say duty start 4`。
@@ -115,7 +115,7 @@ $env:OF_DUTY = '1'; $env:OF_DUTY_WIRE = 'spawnid,acs-late'
 
 ```powershell
 $env:OF_DUTY = '1'; $env:OF_DUTY_WIRE = 'finder-log'
-.\Play-Original.ps1 -State <副本資料夾>
+.\Play-Original.cmd -State <副本資料夾>
 ```
 
 在原野或城裡（不要在副本內）：
@@ -143,7 +143,7 @@ C 場收到了 330 才做。先確認角色能登記：規則端的登記會檢�
 
 ```powershell
 $env:OF_DUTY = '1'; $env:OF_DUTY_WIRE = 'finder'
-.\Play-Original.ps1 -State <副本資料夾>
+.\Play-Original.cmd -State <副本資料夾>
 ```
 
 打開搜尋器，勾沙斯塔夏，按參加申請。
@@ -161,7 +161,7 @@ $env:OF_DUTY = '1'; $env:OF_DUTY_WIRE = 'finder'
 
 ```powershell
 $env:OF_DUTY = '1'; $env:OF_DUTY_WIRE = 'finder,finder-auto'
-.\Play-Original.ps1 -State <副本資料夾>
+.\Play-Original.cmd -State <副本資料夾>
 ```
 
 按參加申請。**預期**：`FINDER commence -> rules (finder-auto: ...)`，接著和 `duty start 4` 相同的進場。請看：進場後搜尋器的圖示或狀態有沒有殘留（仍顯示申請中、就緒視窗卡著）；離開副本後再看一次。有殘留就回報樣子。
@@ -174,7 +174,7 @@ $env:OF_DUTY = '1'; $env:OF_DUTY_WIRE = 'finder,finder-auto'
 
 ```powershell
 $env:OF_OPENING = '1'; $env:OF_OPENING_NO_EXIT = '1'; $env:OF_DUTY = '1'; $env:OF_SCENES_NEW = '1'; $env:OF_QUEST_CUTSCENE_FLAGS = '0'
-.\Play-Original.ps1
+.\Play-Original.cmd
 ```
 
 （後兩個與 work/e26/opening-live-steps.md 相同。）新角色出生在 181／182／183 之後：

@@ -567,9 +567,11 @@ def cutscene_flags():
 RULES_WAIT_S = 5.0     # E14 Bug B safety net: a session still waiting for the rules host after this long is finished (result 0)
 
 
-# E26-enter (work/e26/specs/opening-talk-diagnosis.md F1/F2): how the client's own EnterTerritory 506 is answered. TEST switch, default off.
-#   off (unset)  today's answer: EventStart + EventFinish with arg 0 at once (byte-identical)
-#   arg          the same pair, arg = the territory id (INFERRED: FFXIVClientStructs "EventParam: TerritoryType Id", R10 retail capture = 182; clue)
+# E26-enter (work/e26/specs/opening-talk-diagnosis.md F1/F2): how the client's own EnterTerritory 506 is answered.
+# E26-live2 (2026-12-12): the default (unset or empty) is now 'arg'. MEASURED-live: with arg = 182 the client sent its own Talk 766 in the
+# Ul'dah opening territory and 66130 was accepted and handed in; with arg 0 no NPC in 182 produced a Talk (docs/original-client-play.md E26-live2).
+#   off          the old answer: EventStart + EventFinish with arg 0 at once (byte-identical to the pre-E26-live2 default)
+#   arg (unset)  the same pair, arg = the territory id (MEASURED-live 2026-12-12; first clue FFXIVClientStructs "EventParam: TerritoryType Id")
 #   scene40      opening handler 0x13xxxx only: EventStart + EventPlay scene 40, EventFinish only after the client's return
 #   scene0       opening handler 0x13xxxx only: scene 0 then scene 1, EventFinish after the last return
 # Read at 506 time (the control-file TEST AID `travel openmode <v>` sets it in a running front). Scene numbers and flags are INFERRED
@@ -578,16 +580,30 @@ OPENING_ENTER_MODES = ('off', 'arg', 'scene40', 'scene0')
 
 
 def opening_enter_mode():
-    """OF_OPENING_ENTER: one of OPENING_ENTER_MODES; unset, empty or any other value is 'off' (an unknown value never turns a mode on)."""
-    v = os.environ.get('OF_OPENING_ENTER', 'off').strip().lower()
+    """OF_OPENING_ENTER: one of OPENING_ENTER_MODES. Unset or empty = 'arg' (E26-live2 default, MEASURED-live); an explicit 'off' keeps the old
+    arg-0 bytes; any other value is 'off' (an unknown value never turns a scene mode on)."""
+    v = os.environ.get('OF_OPENING_ENTER', '').strip().lower()
+    if not v:
+        return 'arg'
     return v if v in OPENING_ENTER_MODES else 'off'
+
+
+def duty_enter_arg_on():
+    """OF_DUTY_ENTER_ARG=1 (default off): a duty director's EnterTerritory (handler 0x8003xxxx) also carries arg = territory id. UNMEASURED:
+    only the opening handler's arg was measured live; the still-open "duty exit circle sends no Talk" problem is a candidate for the same cause."""
+    return os.environ.get('OF_DUTY_ENTER_ARG', '').strip() == '1'
+
+
+def is_director_handler(handler):
+    return (int(handler or 0) >> 16) == 0x8003
 
 
 def unhandled_start_step(d, player_id=0, territory=0):
     """E14 Bug B safety net, usable with no EventFlow at all (territory without a placement file): answer a decoded client event start with
     EventStart + EventFinish so the client is released, and log `unhandled-event`. The target is the clicked object when the packet carries one,
     otherwise the player (the start must name an object the client has: §2 EventStart behaviour, MEASURED 0xb67ff0).
-    E26-enter: with OF_OPENING_ENTER on (any mode) an EnterTerritory start carries arg = `territory` (INFERRED); off = arg 0 as before."""
+    E26-enter / E26-live2: unless OF_OPENING_ENTER=off an EnterTerritory start carries arg = `territory` (MEASURED-live for the opening handler);
+    off = arg 0 as before. A duty director handler (0x8003xxxx) gets the territory only with OF_DUTY_ENTER_ARG=1 (unmeasured)."""
     step = Step()
     handler = d.get('handler', 0)
     ev_type = ep.EVENT_TYPE.get(d['kind'].rstrip('?'), EV_TALK)
@@ -595,9 +611,13 @@ def unhandled_start_step(d, player_id=0, territory=0):
     arg = d.get('arg', 0) if d['kind'] != 'Talk' else 0
     if territory and d['kind'].startswith('EnterTerritory'):
         mode = opening_enter_mode()
-        if mode != 'off':     # E26-enter F1 (TEST switch): arg = territory id, INFERRED; shared by the EventStart and the EventFinish
+        if is_director_handler(handler):
+            if duty_enter_arg_on():   # E26-live2: director arg is unmeasured, default-off switch
+                arg = int(territory)
+                step.notes.append('duty-enter arg: director handler %#x arg %d (OF_DUTY_ENTER_ARG=1, UNMEASURED)' % (handler, arg))
+        elif mode != 'off':   # E26-enter F1 / E26-live2: arg = territory id (MEASURED-live 2026-12-12); shared by the EventStart and the EventFinish
             arg = int(territory)
-            step.notes.append('opening-enter mode %s: arg %d (INFERRED territory id)' % (mode, arg))
+            step.notes.append('opening-enter mode %s: arg %d (MEASURED-live territory id)' % (mode, arg))
     step.packets.append(pk('EventStart', ep.event_start(target, handler, ev_type, 0, arg)))
     step.packets.append(pk('EventFinish', ep.event_finish(handler, ev_type, FINISH_RESULT, arg)))
     step.finished.append(handler)

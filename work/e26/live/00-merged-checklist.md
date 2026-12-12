@@ -1,6 +1,7 @@
 # E26 合併實機清單（由擁有者操作）
 
-這份清單把 E26 各階段的實機步驟排成一次可以連著做的順序。全部內容只有工程檢查，**沒有任何一項在遊戲裡跑過**。
+這份清單把 E26 各階段的實機步驟排成一次可以連著做的順序。除了標 **MEASURED-live** 的項目，其餘只有工程檢查。
+啟動一律用 `.\Play-Original.cmd`（它呼叫 Play-Original.ps1，`-State <副本資料夾>` 照樣傳過去）。PowerShell 裡先設的 `$env:OF_...` 會傳給它。`.\Play-Trial.cmd` 只等於「第 1 場的四個開關＋`OF_QUEST_SCENE_FLAGS=1`」，第二場實機用的就是它（另加 `OF_ZONELINE_RESCUE=1`）。
 每一項只寫開關、做法、要看什麼、要回傳什麼；各種結果代表什麼，請看該項最後一行列出的詳細檔。
 標記：MEASURED-static＝讀本機資料得到；INFERRED＝推論；OPEN＝未知，要靠這次實機回答。
 
@@ -14,8 +15,8 @@
    & "$root\work\engine_route\dotnet\dotnet.exe" build "$root\src\Reimagined.OriginalFront\Reimagined.OriginalFront.csproj" -c Release --artifacts-path "$root\work\original-front-build" -m:1 -p:BuildInParallel=false
    ```
 
-2. 開關要在**同一個 PowerShell 視窗**、執行 `.\Play-Original.ps1` **之前**設定。每一場開始前開一個新視窗（最簡單），或把上一場的 `OF_` 變數清掉。
-3. 第 1–3 場、第 5 場、第 6 場用**新建的測試角色**，照常啟動。第 4、7、8、9 場用存檔副本，啟動改成 `.\Play-Original.ps1 -State <副本資料夾>`（第 8 場的 E 小場例外，用新角色）。
+2. 開關要在**同一個 PowerShell 視窗**、執行 `.\Play-Original.cmd` **之前**設定。每一場開始前開一個新視窗（最簡單），或把上一場的 `OF_` 變數清掉。
+3. 第 1–3 場、第 5 場、第 6 場用**新建的測試角色**，照常啟動。第 4、7、8、9 場用存檔副本，啟動改成 `.\Play-Original.cmd -State <副本資料夾>`（第 8 場的 E 小場例外，用新角色）。
 4. 記錄在 `work\original-client-run\logs\`：規則端 `play-<stamp>-rules.log`，前端 `play-<stamp>-front.log` 與同場的 `lobby-b-<數字>-play.log`。
 5. 每一場都回傳：這三個記錄檔、設了哪些開關、做到第幾步、畫面與預期不同的地方。卡住時另外附兩個前端記錄的最後 40 行。
 6. 直接移動的測試輔助 `travel to <區> [x y z]` 只能從控制檔下，打在聊天欄沒有作用：
@@ -30,7 +31,7 @@
 
 ```powershell
 $env:OF_OPENING = '1'; $env:OF_SCENES_NEW = '1'; $env:OF_QUEST_CUTSCENE_FLAGS = '0'; $env:OF_QUEST_INTRO = '1'
-.\Play-Original.ps1
+.\Play-Original.cmd
 ```
 
 啟動後規則端記錄要有四行 `OPENING ...`、一行 `QUEST switches:`、一行 `INTRO switch on`。少了就是沒重建或開關沒傳到，先停下來。
@@ -51,6 +52,8 @@ $env:OF_OPENING = '1'; $env:OF_SCENES_NEW = '1'; $env:OF_QUEST_CUTSCENE_FLAGS = 
 | 12 | 看莫莫蒂頭上有沒有下一個任務的標記 | 有或沒有都記下 |
 | 13 | 登出再登入 | 回到主城，任務狀態不變 |
 
+**E26-live2（2026-12-12 第二場，docs/original-client-play.md「E26-live2」）**：用 `.\Play-Trial.cmd` 以格鬥士走過。MEASURED-live：步驟 1（182，約 (40.2, 4.0, -151.4)）；步驟 4 只有在 506 的 arg 改成區域編號後才有對話（arg 0 時 182 全區沒有 Talk），現在這是預設，不用再下 `travel openmode arg`；在接受詢問按 Esc 會回 [0]，舊版仍播場景 1、2，已修成立即結束；步驟 5（過場 188、HUD 隱藏、報酬、Lv2，之後空白鍵仍能跳）；步驟 6–7（接 66105 後換到 130，座標與 182 站的位置相同，在建築物內；OF_OPENING_EXIT 未設）；步驟 8（乙太之光共鳴並打勾）；格鬥士的行會是 130 的伽伽魯納，商人是 131 的塞塞羅加，NpcTrade 回 [1] 並打勾（取消那一次沒有做）；步驟 11（報告、Lv3）。步驟 12、13 未做。
+
 要回傳的記錄行：`OPENING start`、每個場景的 `EventPlay`／`EventReturn`／`EventFinish`、步驟 8 的 handler 編號、步驟 10 取消與確認兩次的回傳行（或 `intro: YIELD` 那一行）。
 
 - 步驟 10 若視窗交不出去：前端會記 `intro: YIELD ...`，30 秒內沒有回傳就自己結束事件（`intro: quest ... released`），人可以動。把這兩行回傳，然後關掉遊戲，加 `$env:OF_QUEST_INTRO_TRADE_AID = '1'` 重來（測試輔助，不算驗收）。
@@ -64,7 +67,7 @@ $env:OF_OPENING = '1'; $env:OF_SCENES_NEW = '1'; $env:OF_QUEST_CUTSCENE_FLAGS = 
 ```powershell
 $env:OF_OPENING = '1'; $env:OF_SCENES_NEW = '1'; $env:OF_QUEST_CUTSCENE_FLAGS = '0'; $env:OF_QUEST_INTRO = '1'
 $env:OF_QUEST_TRIAL = '65643'; $env:OF_SCENE_PROBE = '1'
-.\Play-Original.ps1
+.\Play-Original.cmd
 ```
 
 規則端要有 `QUEST TRIAL: 65643 ... added`。65643 的場景順序是 INFERRED。
@@ -137,6 +140,8 @@ $env:OF_QUEST_TRIAL = '65643'; $env:OF_SCENE_PROBE = '1'
 | 旗標表 | 加 `OF_QUEST_SCENE_FLAGS=1` | 同一段過場和對照差在哪裡。前端要有 `EVENTS sceneflags: OF_QUEST_SCENE_FLAGS=1 applies ...` |
 | 離場對照 | 加 `OF_QUEST_INTRO=1`、`OF_OPENING_EXIT=1` | 接「冒險者入門」後等幾秒才換區、進 130 後有沒有正常淡入、人是不是在莫莫蒂櫃台前約 (22.2, 7.0, -82.9) |
 
+**E26-live2（2026-12-12 第二場，docs/original-client-play.md「E26-live2」）**：「旗標表」這一格已有一個樣本（同時開了 `OF_QUEST_INTRO=1`）：66130 場景 4 用 0xC02，HUD 隱藏、正常返回、空白鍵仍能跳（MEASURED-live）。「對照」沒有再做。擁有者希望一般 NPC 對話也像原版隱藏 HUD；模式 2 尚未試（報酬視窗風險 OPEN）。
+
 要回傳：`sceneflags:` 行、過場的 `EventReturn` 秒數、`OPENING exit` 開頭的行（兩端都有）。詳細：work/e26/live/cutflags.md。
 
 ## 7. 第 7 場：範圍封包與房間的門（西薩納蘭（140）的黃昏灣）
@@ -170,6 +175,7 @@ $env:OF_QUEST_TRIAL = '65643'; $env:OF_SCENE_PROBE = '1'
 
 - E 場規則端要多一行 `OPENING no-exit guard on`。沒有設 `OF_OPENING_NO_EXIT` 時兩個動作照常執行，這是正常的。
 - E 場角色卡住時的救援：加 `OF_OPENING_TESTAID_EXIT=1` 重開，控制檔 `travel to 130 21.5 7.45 -80.0`（之後回不去開場區）。
+- E26-live2（2026-12-12 第二場，docs/original-client-play.md「E26-live2」）：開場區「沒有 Talk」的原因是 EnterTerritory 的 arg（MEASURED-live）。副本出口圓圈不送 Talk 可能是同一原因：A 場可另外加 `$env:OF_DUTY_ENTER_ARG = '1'`（director 的 EventStart／EventFinish 帶區域編號，未量測，預設關）比較。
 - 詳細：work/e26/live/duty.md。
 
 ## 9. 第 9 場：命中時間（存檔副本，請開 60 fps 螢幕錄影）

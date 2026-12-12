@@ -4497,3 +4497,27 @@ MEASURED-static，全部已存在，沒有新增或修改：data/original-client
 - 場景模式的開場事件沒有回傳逾時（不是 SceneRun 過場）；卡住時只能 `travel evfinish`。
 - 進場到 66130 接取之後，範圍事件會一直開著直到開場場景 30 播放；自動播放場景 30 沒有做（規格列為後續）。開場進度（0/1/2）存到規則端也沒有做（需要 .NET）。
 - 182 內的救援 rezone 會再觸發 506：若 OF_OPENING_ENTER 仍是 scene0，每次救援都會重播開場；實機步驟要求先設回 off。
+
+## E26-live2 第二場實機（2026-12-12，擁有者操作，烏爾達哈格鬥士「測試」）
+
+記錄：work/original-client-run/logs/play-1797094550-front.log 與 -rules.log。啟動為 `$env:OF_ZONELINE_RESCUE='1'` ＋ `.\Play-Trial.cmd`（記錄的開關行：OF_QUEST_INTRO=1、OF_OPENING=1、OF_SCENES_NEW=1、OF_QUEST_CUTSCENE_FLAGS=0；sceneflags 行顯示 OF_QUEST_SCENE_FLAGS=1）。步驟：work/e26/live/enter.md。下列行號指前端記錄。
+標記：MEASURED-live＝本場記錄或擁有者畫面證實；owner＝擁有者口述，記錄無法直接證明；OPEN＝未解。
+
+1. 基準（舊答法 arg 0）：新角色進 182（規則端 `OPENING start ... -> territory 182`），506 回 0x130003 type 15、EventFinish arg 0（行 281）。之後選取三個不同 NPC（CT3 0x3e96a4、0x3c9267、0x3fde88），客戶端沒有送任何 Talk 766（行 1833 之前 0 筆）。空白鍵會跳（owner）。結論：182 全區沒有交談，不限單一 NPC。MEASURED-live。
+2. 測試輔助 `travel openmode arg`（行 1833）＋`travel rezone`（行 1835）：同區重讀，506 的回答改成 EventStart＋EventFinish 帶 arg 182（行 1894 `opening-enter mode arg: arg 182`；EventFinish 位元組 `030013000f010000b6000000`，行 1891。EventStart 的 arg 在記錄的十六進位截斷之後，同一變數）。之後客戶端自己對維蒙德（0x3c9267）送出 Talk 766（行 2083），66130 接下（UpdateQuest 行 2535）、交給莫莫蒂（QuestCompleteFlag 行 3238），全程沒有伺服器主動開的對話。**「182 不送交談」的原因＝EnterTerritory 的 arg 必須是區域編號。MEASURED-live。** scene40／scene0 兩個模式不需要，也沒有跑。
+3. 拒絕接任務：在 66130 的接受詢問按 Esc 兩次，場景 0 的 486 回傳 `...0000000300000000...`＝結果 [0]（行 2105、2396）；第三次接受為 [1]（行 2533）。格式：event u32、scene u16、u8、數量 u8、結果。兩次拒絕後前端仍播了場景 1、2 才 EventFinish（沒有 accept、沒有 UpdateQuest）。**BUG（MEASURED-live）**：已在 E26-live2-fix 修正（拒絕即結束）。
+4. 交 66130 的場景 4：過場 188，旗標取自旗標表 `{4: '0xc02'}`（行 3049–3051）。擁有者看到 HUD 隱藏、正常返回、報酬、Lv2（行 3248），之後空白鍵仍會跳（owner）。這是 0xC02 的第一個實機樣本；支持「第一場卡在自動對話來自旗標 0 及／或測試輔助」的推論（支持，未分離）。MEASURED-live。
+5. 66105「冒險者入門」格鬥士線完整走完：接受詢問（行 3616，[1] 行 3633）→ 離開開場區到 130，座標與在 182 站的位置相同 (21.54, 7.00, -80.79)，人在建築物內（OF_OPENING_EXIT 未設；規則端 `OPENING exit: quest 66105 ...`）→ 乙太之光 9 共鳴（行 5573–5688）→ 公會伽伽魯納（行 6467–6487）→ 131 塞塞羅加的 NpcTrade 回 [1]（行 10156）→ 回 130 報告（行 12875）→ Lv3（行 12923）。另外接了公會任務 66069（行 6509、6862）。MEASURED-live。
+6. 換區線：130→140（出口 2377075）、140→130（2369965）、130→131（2377064）、131→141（2376287）、141→131（2372279）都換區成功；131→130 是走乙太之網 125→9（行 11671），不是換區線。OF_ZONELINE_RESCUE 五次啟動、五次因換區取消，從未觸發；救援本身仍只有工程檢查（OPEN）。只有 130→131 有規則端 `zone-line accepted`；2377075 前端已換到 140 後規則端才回 `unknown-exit`（「not an exit of 140」），各換區由哪一條路徑處理仍 OPEN。
+7. 擁有者意見：一般 NPC 對話也應該像原版一樣隱藏 HUD。旗標表模式 2（含 HIDE_UI 的對話場景）尚未實機試過；報酬視窗被一併隱藏的風險 OPEN。
+
+## E26-live2-fix EnterTerritory 預設 arg＝區域編號、拒絕接任務即結束（2026-12-12，工程檢查）
+
+- `OF_OPENING_ENTER` 未設或空字串時改為 `arg`（arg＝區域編號，MEASURED-live 2026-12-12，見 E26-live2 第 2 點）；明確設 `off` 才送舊的 arg 0 位元組；不認得的值也當 `off`（不讓未知值打開模式）。scene40／scene0 不變。
+- 副本 director 的 506（handler 0x8003xxxx，bridge_front `_duty_event`）仍送 arg 0（未量測，不改預設）。新增預設關的 `OF_DUTY_ENTER_ARG=1`：該處 EventStart 與兩個 EventFinish 都帶區域編號。仍 OPEN 的「副本出口圓圈不送 Talk」可能是同一原因，是下一場的候選。director 的 506 若掉到 unhandled 安全網（OF_DUTY_INTRO=0 或 handler 不符），也只在 `OF_DUTY_ENTER_ARG=1` 時帶區域編號。
+- SceneRun 的接受詢問（role offer）回 [1] 以外：不送 accept，不播 `any`（無條件）的後續場景，立即 EventFinish；計畫裡明確以「拒絕」條件（`!=` 1）接上的場景（65847、65881 的 declined 場景）照播。舊的平面路徑（s.scenes=[]）與 intro_tour（_finish）本來就是拒絕即結束。
+- 檢查：work/original-client-run/test_e26_live2.py（以真實 66130.json 與本場記錄的 486 回傳重播）。
+
+## E26-live2 Codex 實機支援修補套用（2026-12-12，工程檢查）
+
+依 work/codex/live-support/handoff/STATUS.md 的順序套用八份預設關閉的修補（CRLF 安全的 `git apply`，同 work/e26/apply_stack.py 的做法；LF 雜湊與 verified.json 相符；八份都嚴格套用成功，lighthouse 不需要忽略空白）：targets、turn-in、objectives、catalog/filter、field、station-battles、report-trades、lighthouse。審查：只動到預期檔案，沒有私人資料或使用者絕對路徑，沒有網路或行程程式；新增入口（LoadStationReview、AttachStationField、station_battle_support）都要明確 enabled 才動作，提案檔 enabled=false；65939 不在 playable.json（station-trial.json 只列為排除）。所有實機結論仍 OPEN。

@@ -3,9 +3,10 @@ methods run on a fake connection (the shape of test_opening_exit.py / test_world
 steps are work/e26/live/enter.md.
 
 Covered:
-1. off identity: OF_OPENING_ENTER unset (and unknown values) answers a client 506 exactly as the committed code does (packets and notes),
+1. off identity: OF_OPENING_ENTER=off (and unknown values) answers a client 506 with the old arg-0 bytes (packets and notes),
    for the Ul'dah Opening handler 0x130003 and for a non-opening handler, on the EventFlow path and on the no-flow safety net.
-2. mode arg: EventStart and EventFinish carry arg = 182 (INFERRED territory id).
+   E26-live2: unset or empty is now mode arg (MEASURED-live 2026-12-12); clear() below therefore sets an explicit 'off'.
+2. mode arg (explicit and the unset default): EventStart and EventFinish carry arg = 182 (MEASURED-live territory id).
 3. mode scene40 / scene0: EventStart + EventPlay, EventFinish (arg 182) only after the last return; scene 0 chains to scene 1.
 4. TEST AID verbs `travel openmode <v>` and `travel rezone` (control file path BridgeConn.command).
 5. zone-line rescue (OF_ZONELINE_RESCUE=1): timer path, refusal path, cancel on zone_change, loop guard; unset = no timer armed.
@@ -44,6 +45,7 @@ def check(name, ok, info=''):
 def clear():
     for k in NEW:
         os.environ.pop(k, None)
+    os.environ['OF_OPENING_ENTER'] = 'off'     # E26-live2: unset = arg now; the off-identity checks below need the explicit old answer
 
 
 class FakeConn:
@@ -150,7 +152,7 @@ if OLD is None:
 D_OPEN = ep.decode_client(506, P506)
 D_OTHER = ep.decode_client(506, p506(OTHER))
 check('the MEASURED 506 bytes decode to EnterTerritory? handler 0x130003', D_OPEN == dict(kind='EnterTerritory?', handler=OPENING), D_OPEN)
-for val in (None, 'off', '', '1', 'on', 'Scene40x'):
+for val in (None, 'off', '1', 'on', 'Scene40x'):     # None = clear()'s explicit 'off' (unset is arg since E26-live2)
     clear()
     if val is not None:
         os.environ['OF_OPENING_ENTER'] = val
@@ -164,9 +166,11 @@ for val in (None, 'off', '', '1', 'on', 'Scene40x'):
             check('off identity (OF_OPENING_ENTER=%r): unhandled_start_step(%#x, territory %d) = arg-0 start+finish and the old note%s' % (
                 val, h, terr, ' = committed code' if OLD is not None else ''), ok, step_tuple(st))
 clear()
-check('opening_enter_mode: unset/empty/unknown -> off; the four modes are read per call',
-      [evf.opening_enter_mode()] + [(os.environ.__setitem__('OF_OPENING_ENTER', v), evf.opening_enter_mode())[1] for v in ('arg', 'scene40', 'scene0', 'SCENE0', 'x', '')]
-      == ['off', 'arg', 'scene40', 'scene0', 'scene0', 'off', 'off'])
+os.environ.pop('OF_OPENING_ENTER')
+_unset = evf.opening_enter_mode()
+check('opening_enter_mode: unset/empty -> arg (E26-live2 default), unknown -> off; the four modes are read per call',
+      [_unset] + [(os.environ.__setitem__('OF_OPENING_ENTER', v), evf.opening_enter_mode())[1] for v in ('off', 'arg', 'scene40', 'scene0', 'SCENE0', 'x', '', '  ')]
+      == ['arg', 'off', 'arg', 'scene40', 'scene0', 'scene0', 'off', 'arg', 'arg'])
 clear()
 
 # EventFlow path (flow built for 182 through r_quest_state), with OLD.EventFlow.on_client on the same state as a comparison
@@ -212,7 +216,21 @@ for flow in (True, False):
         'flow' if flow else 'no flow'),
           names(b) == ['EventStart', 'EventFinish', 'Conditions'] and s_ == dict(target=PLAYER, handler=OPENING, type=15, flags=0, arg=182)
           and f_ == dict(handler=OPENING, type=15, result=1, arg=182) and '030013000f010000b6000000' in first(b, 'EventFinish').hex()
-          and 'EVENTS opening-enter mode arg: arg 182 (INFERRED territory id)' in b.logs, (names(b), s_, f_, b.logs))
+          and 'EVENTS opening-enter mode arg: arg 182 (MEASURED-live territory id)' in b.logs, (names(b), s_, f_, b.logs))
+for unset in (True, False):
+    for flow in (True, False):
+        if unset:
+            os.environ.pop('OF_OPENING_ENTER', None)
+        else:
+            os.environ['OF_OPENING_ENTER'] = ''
+        b = bridge(182, flow=flow)
+        b._events_client(506, P506)
+        s_ = ep.decode_event_start(first(b, 'EventStart')); f_ = fin(first(b, 'EventFinish'))
+        check('E26-live2 default (OF_OPENING_ENTER %s, %s): 506 answered with arg 182 on EventStart and EventFinish' % (
+            'unset' if unset else "''", 'flow' if flow else 'no flow'),
+              names(b) == ['EventStart', 'EventFinish', 'Conditions'] and s_['arg'] == 182 and f_ == dict(handler=OPENING, type=15, result=1, arg=182)
+              and 'EVENTS opening-enter mode arg: arg 182 (MEASURED-live territory id)' in b.logs, (names(b), s_, f_, b.logs))
+os.environ['OF_OPENING_ENTER'] = 'arg'
 b = bridge(182)
 b._events_client(506, p506(OTHER))
 check('mode arg: a non-opening EnterTerritory handler gets arg 182 too (F1 applies to every EnterTerritory start)',

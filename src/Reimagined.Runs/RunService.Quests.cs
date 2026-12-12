@@ -24,6 +24,7 @@ public sealed partial class RunService
         new { kind = "quest-field-spawns", operation.CharacterId }, state =>
     {
         var rules = QRules(); var log = LogOf(Own(state, operation)); var result = new List<StoryQuestSpawn>();
+        AddStationField(operation,log,result);
         foreach (var (id, progress) in log.Active)
         {
             if (rules.Catalog.Find(id) is not { } q || q.Step(progress.Seq) is not { } step || !QuestRules.IsK1Step(step)) continue;
@@ -92,6 +93,7 @@ public sealed partial class RunService
         RequireOutsideRunOrField(state, career);
         var rules = QRules();
         if (rules.Catalog.Find(questId) is not { } q) return Refuse("interact", questId, "unknown-quest");
+        if(stationField!=null && questId==65939)return Refuse("interact",questId,"station-proof-required");
         var (ok, reason, entry) = rules.Interact(LogOf(career), q, eobj, instance, action);
         return ok ? new QuestOutcome("interact", questId, true, null, entry, false, false, null, [], entry!.Slot) : Refuse("interact", questId, reason ?? "refused");
     });
@@ -158,6 +160,7 @@ public sealed partial class RunService
         RequireOutsideRunOrField(state, career);
         var rules = QRules();
         if (rules.Catalog.Find(questId) is not { } q) return Refuse("hand-over", questId, "unknown-quest");
+        if(stationField!=null && questId==65939)return Refuse("hand-over",questId,"station-proof-required");
         var (ok, reason, entry) = rules.HandOver(LogOf(career), q, npc);
         return ok ? new QuestOutcome("hand-over", questId, true, null, entry, false, false, null, [], entry!.Slot) : Refuse("hand-over", questId, reason ?? "refused");
     });
@@ -257,7 +260,7 @@ public sealed partial class RunService
 
     /// <summary>One defeat of BNpcName <paramref name="bnpcNameId"/>. killKey (the front's unique key of the defeat) makes it idempotent through the operation id.</summary>
     public List<QuestEntry> QuestKill(Operation operation, int bnpcNameId) => store.Mutate(operation, new { kind = "quest-kill", operation.CharacterId, bnpcNameId }, state =>
-        QRules().Kill(LogOf(Own(state, operation)), bnpcNameId).Select(k => k.Entry).ToList());
+        AmbientFieldKill(LogOf(Own(state, operation)), bnpcNameId));
 
     /// <summary>Test aid (implementation_choice): mark quests completed without rewards, so a later quest of a chain can be tried. Never called by the front on its own.</summary>
     public QuestSnapshot QuestGrant(Operation operation, IReadOnlyList<int> questIds) => store.Mutate(operation, new { kind = "quest-grant", operation.CharacterId, questIds }, state =>

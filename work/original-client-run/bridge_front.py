@@ -1628,7 +1628,8 @@ class BridgeConn(e3.E3):
           travel alight <companionId>
           travel state                  travel-sync (log the rules travel state)
           travel walkto <x> <y> <z>     the client's own MoveTo (ACS 0x751) to a point, e.g. into a zone-line box (4d)
-          travel openmode <off|arg|scene40|scene0>   E26-enter TEST AID: set OF_OPENING_ENTER in this front (read at the next 506)
+          travel openmode <off|arg|scene40|scene0>   E26-enter TEST AID: set OF_OPENING_ENTER in this front (read at the next 506);
+                                        unset = arg (arg = territory id, MEASURED-live 2026-12-12), off = the old arg-0 answer
           travel rezone                 E26-enter TEST AID: same-territory reload (PrepareZoning + InitZone + PlayerSpawn) at the current point
         Other `travel ...` forms go to the rules host (TravelTestAid in Program.cs)."""
         w = cmd.split()
@@ -2932,7 +2933,7 @@ class BridgeConn(e3.E3):
         import event_packets as ep
         if self.__dict__.get('duty_intro'):
             self.duty_intro = False
-            o, s = ep.event_finish(st.handler, ep.EVENT_TYPE['EnterTerritory'])
+            o, s = ep.event_finish(st.handler, ep.EVENT_TYPE['EnterTerritory'], 1, self._duty_enter_arg())
             self.c.ipc('EventFinish', s, opcode=o)
             self._conditions_release('director intro fallback EventFinish')
             self._scene_hold(False, 'intro fallback')
@@ -2974,6 +2975,13 @@ class BridgeConn(e3.E3):
         with self.lock:
             self._duty_event(766, struct.pack('<IIII', inside, 0, e['handler'], 0))
 
+    def _duty_enter_arg(self):
+        """E26-live2: arg of the director EnterTerritory EventStart / EventFinish. 0 (unchanged, UNMEASURED) unless OF_DUTY_ENTER_ARG=1, which sends
+        the territory id as the opening handler does (MEASURED-live there only). Candidate cause of the open "duty exit circle sends no Talk"."""
+        if os.environ.get('OF_DUTY_ENTER_ARG', '').strip() != '1':
+            return 0
+        return int(getattr(self.a, 'territory', 0) or 0)
+
     def _duty_event(self, op, p):
         """Director EnterTerritory (op 506) and duty EObj Talk / returns. True = consumed."""
         if ddr is None or not self._duty_on():
@@ -2990,7 +2998,10 @@ class BridgeConn(e3.E3):
             return False
         me = ep.game_object_id(self.player) if hasattr(ep, 'game_object_id') else self.player
         if d['kind'] == 'EnterTerritory?' and d.get('handler') == st.handler and os.environ.get('OF_DUTY_INTRO', '1') != '0':
-            o1, s1 = ep.event_start(me, st.handler, ep.EVENT_TYPE['EnterTerritory'])
+            darg = self._duty_enter_arg()
+            o1, s1 = ep.event_start(me, st.handler, ep.EVENT_TYPE['EnterTerritory'], 0, darg)
+            if darg:
+                self.L('DIRECTOR enter arg %d (OF_DUTY_ENTER_ARG=1, UNMEASURED; default 0)' % darg)
             secs = int(st.time_limit_s or 0)
             o2, s2 = ep.event_play(me, st.handler, 1, [0, 0, 0, 5, 14400, 0, 0, 0, 0, 0, secs, 0], flags=self.DUTY_INTRO_FLAGS)
             self.c.ipc('EventStart', s1, opcode=o1); self.c.ipc('EventPlay', s2, opcode=o2)
@@ -3001,7 +3012,7 @@ class BridgeConn(e3.E3):
             return True
         if d['kind'] in ('return', 'return_ext') and d.get('handler') == st.handler and self.__dict__.get('duty_intro'):
             self.duty_intro = False
-            o, s = ep.event_finish(st.handler, ep.EVENT_TYPE['EnterTerritory'])
+            o, s = ep.event_finish(st.handler, ep.EVENT_TYPE['EnterTerritory'], 1, self._duty_enter_arg())
             self.c.ipc('EventFinish', s, opcode=o)
             self._conditions_release('director intro EventFinish')
             self._scene_hold(False, 'director intro returned')

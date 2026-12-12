@@ -1,0 +1,69 @@
+namespace Reimagined.Runs;
+
+/// <summary>Read-only projection of a host's complete ordered receipt log for one stage.
+/// The host owns the proof of success. No packet acceptance, spawning or automatic advancement.</summary>
+public static class StationObjectives
+{
+    public readonly record struct Stage(long Owner, long Attempt, int Quest, int Sequence, int Zone);
+    public enum ActionKind { Search, CollectEgg, Defeat, Rescue, PlaceOre, Recover }
+    // Instance is a placement id, not necessarily a Level row. Life is unique per confirmed defeat.
+    public readonly record struct Proof(Stage Context, int Ordinal, bool Confirmed, ActionKind Kind,
+        int Slot, int Target, int Instance, int Name = 0, int Item = 0, long Life = 0);
+    public readonly record struct Projection(bool Supported, bool ThresholdReached, int AL, int BH, int BL,
+        int Seen, bool PlacedOre);
+
+    public static Projection Project(Stage stage, IReadOnlyList<Proof>? log, bool enabled = false)
+    {
+        if (!enabled || stage.Owner <= 0 || stage.Attempt <= 0 || log is null || log.Count is < 1 or > 4)
+            return default;
+        int al = 0, bh = 0, bl = 0, seen = 0;
+        bool placed = false;
+        var lives = new HashSet<long>();
+        for (int index = 0; index < log.Count; index++)
+        {
+            Proof p = log[index];
+            if (p.Context != stage || p.Ordinal != index + 1 || !p.Confirmed)
+                return default;
+            if (p.Kind == ActionKind.Defeat ? p.Life <= 0 || !lives.Add(p.Life) : p.Life != 0)
+                return default;
+            int flag = 0;
+            switch (stage.Quest, stage.Sequence, stage.Zone, p.Kind, p.Slot, p.Target, p.Instance, p.Name, p.Item)
+            {
+                case (65711, 1, 148, ActionKind.Search, 0, 2000141, 2538891, 0, 0): al++; flag = 1; break;
+                case (65711, 1, 148, ActionKind.Search, 1, 2000147, 2648853, 0, 0): bh++; flag = 2; break;
+                case (65711, 1, 148, ActionKind.Search, 2, 2000148, 2648854, 0, 0): bh++; flag = 4; break;
+                case (65711, 1, 148, ActionKind.Search, 3, 2000149, 2648855, 0, 0): bl++; flag = 8; break;
+                case (69391, 1, 148, ActionKind.CollectEgg, 0, 2000010, 1450121, 0, 2003026):
+                    al++; flag = 1; break;
+                case (69391, 1, 148, ActionKind.Defeat, 1, 142, var point, 120, 0)
+                    when point is 1133042 or 1133044 or 1133047 or 1133049 or 1133052 or 1133053 or 1133054 or 1133056 or 1133057 or 1133063 or 1133064 or 1133065 or 1133066 or 1411148 or 1411152 or 1411155 or 1411157 or 1411159 or 1411160:
+                    if (++bh > 3) return default;
+                    break;
+                case (66002, 2, 134, ActionKind.Rescue, 3, 1002641, 3929261, 0, 0): al++; flag = 1; break;
+                case (66002, 2, 134, ActionKind.Rescue, 4, 1002642, 3929262, 0, 0): al++; flag = 2; break;
+                case (66002, 2, 134, ActionKind.Rescue, 5, 1002643, 3929263, 0, 0): al++; flag = 4; break;
+                case (66002, 4, 134, ActionKind.Recover, 15, 2001279, 3929264, 0, 0): al++; flag = 1; break;
+                case (65843, 1, 141, ActionKind.PlaceOre, 1, 2000268, 3505674, 0, 2000212):
+                    placed = true; flag = 1; break;
+                // Restrictive offline proposal. Never infer successful placement from a kill or vice versa.
+                case (65843, 1, 141, ActionKind.Defeat, 2, 187, 3785130, 575, 0) when placed: al++; flag = 2; break;
+                case (65843, 1, 141, ActionKind.Defeat, 3, 187, 3785131, 575, 0) when placed: al++; flag = 4; break;
+                case (65843, 1, 141, ActionKind.Defeat, 4, 187, 3785134, 575, 0) when placed: al++; flag = 8; break;
+                default: return default;
+            }
+            // Seen is internal deduplication, never a serialized quest bitfield.
+            if ((seen & flag) != 0) return default;
+            seen |= flag;
+        }
+        bool reached = (stage.Quest, stage.Sequence) switch
+        {
+            (65711, 1) => al == 1 && bh == 2 && bl == 1,
+            (69391, 1) => al == 1 && bh == 3,
+            (66002, 2) => al == 3,
+            (66002, 4) => al == 1,
+            (65843, 1) => placed && al == 3,
+            _ => false
+        };
+        return new(true, reached, al, bh, bl, seen, placed);
+    }
+}
