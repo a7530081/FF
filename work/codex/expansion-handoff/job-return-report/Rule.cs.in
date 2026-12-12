@@ -1,0 +1,34 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    public sealed record PlacedAction(string Owner,string Actor,string Token,int Attempt,long Instance,
+        int Quest,int Stage,int Target,int Bit,int Zone,int Level,int Action,int Prior,
+        bool Match,bool Resolved,bool Cancelled,bool FlagBefore,bool FlagAfter);
+    private static (int Bit,int Zone,int Level,int Action,int Need,int Next)? PlacedRoute(int q,int s,int target)
+        =>(q,s,target) switch {
+{{ROWS}}
+            _=>null
+        };
+
+    public int ObservePlacedAction(Operation op,PlacedAction e,Func<string,string,int,PlacedAction?>? current,bool enabled=false)
+    {
+        if(!enabled || current is null || e.Owner!=op.OwnerId || e.Actor!=op.CharacterId || e.Token!=op.Id ||
+           e.Instance<=0 || e.Attempt<=0 || e.FlagBefore || !e.FlagAfter || !e.Match || !e.Resolved || e.Cancelled ||
+           PlacedRoute(e.Quest,e.Stage,e.Target) is not {} r ||
+           (e.Bit,e.Zone,e.Level,e.Action)!=(r.Bit,r.Zone,r.Level,r.Action))return -1;
+        return store.Mutate(op,new{kind="job-placed-action",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(e.Quest) || !log.Active.TryGetValue(e.Quest,out var p) ||
+               p.Seq!=e.Stage || p.PendingJobWin!=null || p.PendingJobPickup!=null ||
+               QRules().Catalog.Find(e.Quest) is not {} q || q.Step(p.Seq)?.Type!="unresolved" ||
+               q.NextSeq(p.Seq)!=r.Next || (p.Credited?.Count??0)!=e.Prior || e.Prior>=r.Need ||
+               p.Credited?.Contains(e.Level)==true || current(e.Owner,e.Actor,e.Quest)!=e)return -1;
+            p.Credited??=[];
+            p.Credited.Add(e.Level);
+            if(p.Credited.Count==r.Need)QuestRules.Advance(q,p);
+            return p.Seq;
+        });
+    }
+}

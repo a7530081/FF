@@ -1611,3 +1611,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [七條戰後回報](expansion-handoff/job-win-report/STATUS.md)　更正 68121，已有交付依據，場景派發仍 OPEN。七條合成路線至回報。
 
 [23 條戰後回報](expansion-handoff/job-release-sweep/STATUS.md)　含前次七條，23 條戰後路線均有條件式回報，交易場景待實測。
+
+[21 條返區回報](expansion-handoff/job-return-report/STATUS.md)　21 條返區到回報、17 段擺位動作，3 段擺位待核。

@@ -1,0 +1,59 @@
+diff --git a/src/Reimagined.Runs/JobPlacedAction.cs b/src/Reimagined.Runs/JobPlacedAction.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/JobPlacedAction.cs
+@@ -0,0 +1,54 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record PlacedAction(string Owner,string Actor,string Token,int Attempt,long Instance,
++        int Quest,int Stage,int Target,int Bit,int Zone,int Level,int Action,int Prior,
++        bool Match,bool Resolved,bool Cancelled,bool FlagBefore,bool FlagAfter);
++    private static (int Bit,int Zone,int Level,int Action,int Need,int Next)? PlacedRoute(int q,int s,int target)
++        =>(q,s,target) switch {
++            (67247,2,1014830)=>(1,419,5938052,2868,1,255),
++            (68451,8,2008661)=>(1,397,6945370,3632,1,255),
++            (68452,5,2008663)=>(1,398,6948466,3632,1,6),
++            (68453,7,2008665)=>(1,400,6945484,3632,1,8),
++            (68454,8,2008667)=>(1,612,6949500,3632,1,9),
++            (67557,3,1015146)=>(1,397,5938829,3595,1,4),
++            (67557,5,1015147)=>(1,397,5938832,3595,1,6),
++            (67558,2,1015169)=>(1,397,5939781,3595,3,3),
++            (67558,2,1015170)=>(2,397,5939782,3595,3,3),
++            (67558,2,1015171)=>(3,397,5939783,3595,3,3),
++            (67558,4,1015178)=>(1,397,5940376,3595,1,255),
++            (67559,2,1015092)=>(1,398,5935755,3595,3,3),
++            (67559,2,1015093)=>(2,398,5935756,3595,3,3),
++            (67559,2,1015094)=>(3,398,5935757,3595,3,3),
++            (67560,2,1015190)=>(1,397,5940561,3595,1,3),
++            (67560,3,1015191)=>(1,397,5940562,3595,1,4),
++            (67560,4,1015192)=>(1,397,5940563,3595,1,5),
++            (68758,6,1028390)=>(1,155,7876603,3595,1,255),
++            (68729,1,1026934)=>(1,135,7780599,11385,1,255),
++            (69606,3,1039276)=>(1,138,8911922,24284,1,4),
++            (69607,3,1039282)=>(1,399,8915508,24284,1,4),
++            _=>null
++        };
++
++    public int ObservePlacedAction(Operation op,PlacedAction e,Func<string,string,int,PlacedAction?>? current,bool enabled=false)
++    {
++        if(!enabled || current is null || e.Owner!=op.OwnerId || e.Actor!=op.CharacterId || e.Token!=op.Id ||
++           e.Instance<=0 || e.Attempt<=0 || e.FlagBefore || !e.FlagAfter || !e.Match || !e.Resolved || e.Cancelled ||
++           PlacedRoute(e.Quest,e.Stage,e.Target) is not {} r ||
++           (e.Bit,e.Zone,e.Level,e.Action)!=(r.Bit,r.Zone,r.Level,r.Action))return -1;
++        return store.Mutate(op,new{kind="job-placed-action",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(e.Quest) || !log.Active.TryGetValue(e.Quest,out var p) ||
++               p.Seq!=e.Stage || p.PendingJobWin!=null || p.PendingJobPickup!=null ||
++               QRules().Catalog.Find(e.Quest) is not {} q || q.Step(p.Seq)?.Type!="unresolved" ||
++               q.NextSeq(p.Seq)!=r.Next || (p.Credited?.Count??0)!=e.Prior || e.Prior>=r.Need ||
++               p.Credited?.Contains(e.Level)==true || current(e.Owner,e.Actor,e.Quest)!=e)return -1;
++            p.Credited??=[];
++            p.Credited.Add(e.Level);
++            if(p.Credited.Count==r.Need)QuestRules.Advance(q,p);
++            return p.Seq;
++        });
++    }
++}
