@@ -251,3 +251,4 @@ Quests 55/55、Python 67/67、61/61、12/12，四組戰鬥樣本同 09。清單 
 25 單人系統 天氣與時間：以本機表格實例重播規則與拒絕條件。實機待驗，詳見 systems/solo-round1/weather/。
 25 單人系統 陸行鳥夥伴與運輸：以本機表格實例重播規則與拒絕條件。實機待驗，詳見 systems/solo-round1/buddy/。
 25 單人系統 大國防聯軍與軍票：以本機表格實例重播規則與拒絕條件。實機待驗，詳見 systems/solo-round1/company/。
+25 單人系統 危命任務：以本機表格實例重播規則與拒絕條件。實機待驗，詳見 systems/solo-round1/fates/。
