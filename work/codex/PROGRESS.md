@@ -4,7 +4,7 @@
 
 [任務 26 範圍 A 交接](HANDOVER.md)　第二波[漁師覆核](takeover2/doh-fsh-proof/STATUS.md)與[第三波](takeover2/wave3/STATUS.md)及[第四、五波](takeover2/waves45/STATUS.md)提案已交，未整合。
 
-**下一項**　接續十二條職業鏈 4 個缺規則階段，先核對 67560、67598 的範圍觸發與物件結果。五版副本主線維持 46 件條件式整段、5 件末段、11 件缺證。其餘 675 站有 652 件核到條件式領獎（含 15 站固定獎勵品質 OPEN）、23 件待補證、0 件已分類待重播。所有提案預設關閉，原版實機另驗。
+**下一項**　接續十二條職業鏈 2 個缺規則階段，先查 70387 第 6 段第三物件結果與 70393 第 4 段交付。五版副本主線維持 46 件條件式整段、5 件末段、11 件缺證。其餘 675 站有 652 件核到條件式領獎（含 15 站固定獎勵品質 OPEN）、23 件待補證、0 件已分類待重播。所有提案預設關閉，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
@@ -607,3 +607,4 @@
 |25 職業鏈廣場情報|合成通過，實機 OPEN|[68099 廣場情報](expansion-handoff/job-planner-interview/STATUS.md)|
 |25 職業鏈總部入口|合成通過，實機 OPEN|[69609 總部到達](expansion-handoff/job-headquarters-entry/STATUS.md)|
 |25 職業鏈隔段救助|合成通過，實機 OPEN|[68119 隔段救助](expansion-handoff/job-talk-rescue/STATUS.md)|
+|25 職業鏈遭遇物件|合成通過，實機 OPEN|[範圍與物件雙重核對](expansion-handoff/job-range-objects/STATUS.md)|

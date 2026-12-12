@@ -1,0 +1,71 @@
+diff --git a/src/Reimagined.Runs/JobRangeObject.cs b/src/Reimagined.Runs/JobRangeObject.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/JobRangeObject.cs
+@@ -0,0 +1,66 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record RangeObject(JobObjectEvent Event,int RangeSlot,int Range,bool Entered,bool FlagAfter,int Item,int Received);
++    public int ObserveRangeObject(Operation op,RangeObject x,Func<string,RangeObject?>? host,bool enabled=false)
++    {
++        if(!enabled || host is null || x.Event is not {} e || e.Kills is not {Length:3} ||
++           op.OwnerId!=e.Owner || op.CharacterId!=e.Character || op.Id!=e.Token || e.Attempt<=0 ||
++           e.Encounter<=0 || !e.Active || !x.Entered || e.HighCounter!=0 || e.FlagBefore || !x.FlagAfter ||
++           !e.InteractionSucceeded || !e.Dispatched || e.Cancelled || !e.Confirmed || x.Received!=(x.Item==0?0:1))return -1;
++        (int,int)[] targets=(e.Quest,e.Stage,x.RangeSlot,x.Range,e.Slot,e.ObjectId,e.Zone,e.Placement,e.Marker,x.Item) switch {
++            (67560,5,33,5940569,34,2006415,397,5940566,5940577,0)=>[(5940570,4676),(5940571,4676),(5940572,4676)],
++            (67598,3,10,5931054,11,2006344,398,5931052,5931055,2001875)=>[(5931063,4685),(5931064,4685),(5931065,4685)],
++            _=>[]
++        };
++        if(targets.Length!=3)return -1;
++        e=e with{Kills=e.Kills.ToArray()};
++        var unique=new HashSet<long>();
++        var expected=targets.ToHashSet();
++        for(int i=0;i<3;i++){
++            var k=e.Kills[i];
++            if(k is null || !expected.Remove((k.Placement,k.Base)) || k.Encounter!=e.Encounter ||
++               k.Spawn<=0 || k.Spawn!=k.Death || !unique.Add(k.Spawn) || !k.Appeared || !k.Defeated ||
++               !k.Attributed || k.Before!=i || k.After!=i+1)return -1;
++        }
++        x=x with{Event=e};
++        return store.Mutate(op,new{kind="range-object",x},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(e.Quest) || !log.Active.TryGetValue(e.Quest,out var p) ||
++               p.Seq!=e.Stage || p.Credited is {Count:>0} || p.Counters.GetValueOrDefault("UI8AL")!=0 ||
++               QRules().Catalog.Find(e.Quest) is not {} q || q.Step(e.Stage)?.Type!="unresolved" ||
++               host(e.Token) is not {} h || h.Event?.Kills is null ||
++               (h with{Event=h.Event with{Kills=e.Kills}})!=x || !h.Event.Kills.SequenceEqual(e.Kills))return -1;
++            QuestRules.Advance(q,p);
++            if(x.Item!=0){
++                p.Counters["UI8BH"]=1;
++                p.Credited=[((long)e.Attempt<<32)|(uint)x.Item];
++            }
++            return p.Seq;
++        });
++    }
++
++    public int ObserveDragonTrade(Operation op,ItemCountEvent e,Func<string,ItemCountEvent?>? host,bool enabled=false)
++    {
++        if(!enabled || host is null || e.Owner!=op.OwnerId || e.Actor!=op.CharacterId || op.Id!=e.Token ||
++           e.Attempt<=0 || e.Quest!=67598 || e.Zone!=398 || e.Item!=2001875 || !e.Trade || e.Offered!=1 ||
++           e.Before!=1 || !e.Active || !e.Successful || e.Cancelled || e.Condition!=0 || e.Source!=0 ||
++           (e.Stage,e.Slot,e.Target,e.Place,e.After) is not ((4,21,1011935,5810995,1) or (5,24,1015046,5931060,0)))return -1;
++        return store.Mutate(op,new{kind="dragon-trade",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            long key=((long)e.Attempt<<32)|(uint)e.Item;
++            if(log.Completed.Contains(e.Quest) || !log.Active.TryGetValue(e.Quest,out var p) ||
++               p.Seq!=e.Stage || p.Credited is not {Count:1} || !p.Credited.Contains(key) ||
++               p.Counters.GetValueOrDefault("UI8BH")!=1 || QRules().Catalog.Find(e.Quest) is not {} q ||
++               q.Step(e.Stage)?.Type!="unresolved" || host(op.Id)!=e)return -1;
++            p.Counters.Remove("UI8BH");
++            QuestRules.Advance(q,p);
++            if(e.After==1){p.Counters["UI8BH"]=1;p.Credited=[key];}
++            return p.Seq;
++        });
++    }
++}

@@ -1591,3 +1591,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [69609 總部到達](expansion-handoff/job-headquarters-entry/STATUS.md)　三個候選 96 項檢查，餘 5 段。場景派發 OPEN。
 
 [68119 隔段救助](expansion-handoff/job-talk-rescue/STATUS.md)　11 路 284 項檢查，餘 4 段。正式派發 OPEN。
+
+[範圍與物件雙重核對](expansion-handoff/job-range-objects/STATUS.md)　12 路 348 項檢查，餘 2 段。事件派發順序及背包 OPEN。
