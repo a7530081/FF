@@ -1,0 +1,84 @@
+#nullable enable
+using System.Text.Json;
+using System.Security.Cryptography;
+using System.Text;
+using W=Reimagined.Runs.BattleTransition.Event;
+using L=Reimagined.Runs.DuskReturn.Ledger;
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    private static bool DuskActor(Operation op,RouteKey k)=>op.OwnerId==k.Owner && op.CharacterId==k.Actor &&
+        k.Attempt>0 && !string.IsNullOrWhiteSpace(op.Id);
+    private static object DuskWinPayload(W win)=>new {kind="dusk-observed-win",win};
+    private static object DuskBackPayload(L ledger)=>new {kind="dusk-observed-return",ledger};
+    private static bool DuskSaved(SaveState state,RouteKey k,string id,object payload,int expected)
+    {
+        if(!state.Receipts.TryGetValue(k.Owner+"\0"+id,out var rec) || rec.CharacterId!=k.Actor ||
+           rec.ResultJson is not {} data || expected<=0)return false;
+        var text=JsonSerializer.Serialize(payload,Json.Options);
+        if(Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)))!=rec.PayloadHash)return false;
+        try{return JsonSerializer.Deserialize<int>(data,Json.Options)==expected;}
+        catch(JsonException){return false;}
+    }
+    public sealed record DuskArrival(RouteKey Key,string Id,int Area,int Marker,int Slot,int Listener,
+        int PreviousNpc,bool? ConfirmedTransfer,bool? Arrived,bool? StageComplete,bool? Cancelled,int? SeqZero);
+    private static object DuskEntryPayload(DuskArrival a)=>new{kind="dusk-arrival",a};
+    public int DuskEntry(Operation op,DuskArrival a,Func<RouteKey,DuskArrival?> host,bool enabled=false)
+    {
+        if(!enabled || !DuskActor(op,a.Key) || op.Id!=a.Id || a.Key.Quest!=69311 ||
+            a is not {Area:918,Marker:8370981,Slot:5,Listener:5020000,PreviousNpc:1033827,ConfirmedTransfer:true,
+                Arrived:true,StageComplete:true,Cancelled:false,SeqZero:0})return -1;
+        return store.Mutate(op,DuskEntryPayload(a),state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(host(a.Key)!=a || QRules().Catalog.Find(69311) is not {} q || log.Completed.Contains(q.Id) ||
+                !log.Active.TryGetValue(q.Id,out var progress) || progress.Seq!=2 ||
+                q.Step(2) is not {Type:"unresolved"} step || !step.TargetNpcs.SequenceEqual(new[]{1033827}) ||
+                q.NextSeq(2)!=3)return -1;
+            QuestRules.Advance(q,progress);
+            return progress.Seq;
+        });
+    }
+    // Host-only. The callback must resolve authoritative evidence inside the same transaction.
+    public int DuskWin(Operation op,W w,Func<RouteKey,W?> authority,bool enabled=false,DuskArrival? inbound=null)
+    {
+        if(!enabled || !DuskActor(op,w.Key) || op.Id!=w.Result ||
+            DuskReturn.Find(w.Key.Quest,w.Stage+1)==null)return -1;
+        return store.Mutate(op,DuskWinPayload(w),state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            if(w.Key.Quest==69311 && (inbound==null || inbound.Key!=w.Key ||
+               !DuskSaved(state,w.Key,inbound.Id,DuskEntryPayload(inbound),3)))return -1;
+            return BattleTransition.Apply(QRules(),LogOf(c),w.Key,w,authority,true)?.Seq ?? -1;
+        });
+    }
+    public int DuskBack(Operation op,L l,Func<RouteKey,L?> authority,bool enabled=false)
+    {
+        var v=l.Current;
+        if(!enabled || !DuskActor(op,v.Key) || op.Id!=v.EventId || op.Id==v.ResultId)return -1;
+        return store.Mutate(op,DuskBackPayload(l),state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            if(authority(v.Key)!=l || !DuskSaved(state,v.Key,v.ResultId,DuskWinPayload(l.Victory),v.Stage))return -1;
+            return DuskReturn.Apply(QRules(),LogOf(c),v.Key,v,_=>l,true)?.Seq ?? -1;
+        });
+    }
+    public sealed record DuskClaim(L Return,int Npc,int Choice,string ClaimId,bool? Confirmed,bool? Cancelled);
+    public QuestOutcome DuskClaimReward(Operation op,DuskClaim claim,Func<RouteKey,DuskClaim?> authority,bool enabled=false)
+    {
+        var l=claim.Return;
+        var v=l.Current;
+        int id=v.Key.Quest;
+        QuestOutcome No()=>Refuse("complete",id,"dusk-proof");
+        if(!enabled || !DuskActor(op,v.Key) || claim.ClaimId!=op.Id || op.Id==v.EventId ||
+            op.Id==v.ResultId || claim.Confirmed!=true || claim.Cancelled!=false ||
+            DuskReturn.Find(id,v.Stage)?.Next!=255)return No();
+        return store.Mutate(op,new{kind="dusk-claim",claim},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            if(authority(v.Key)!=claim || !DuskSaved(state,v.Key,v.EventId,DuskBackPayload(l),255))return No();
+            return PayDusk(c,id,claim.Npc,claim.Choice,true);
+        });
+    }
+}
