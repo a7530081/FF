@@ -420,3 +420,5 @@ R10 的 303 個風脈條件與台服表逐筆相符；五版 30 區使用 302 �
 蒼天 621 個補冊中 611 個有原生 GetTodoArgs，2,309 個索引能輸出兩個值，涵蓋 75 個同角色物品查詢。69264/1 另回四欄，10 個無直接回呼。[目標顯示重播](hw-base/optional-objectives/STATUS.md)。
 
 蒼天 69264/1 的缺口已獨立核對：一般分支回四欄（同角色奶油黃染劑查詢量、2、5768、false），SEQ_0 分支回兩個零。原生 ToDoQty=1，不能代替回傳常數。[四欄驗證](hw-base/optional-objective-arity/STATUS.md)。
+
+五版補冊中 3,038 任務的 10,472 個索引已能重播目標顯示。260 個已定位缺口含 213 個物品查詢與 40 個自訂目標；12 個未知入口與 57 個無直接回呼另列。[逐版數字與函式位置](expansion-handoff/optional-objective-args/STATUS.md)。
