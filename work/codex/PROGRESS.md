@@ -179,3 +179,4 @@
 |紅蓮 68068 至 68069|已交離線重播，實機 OPEN|[地下祭壇重播](sb-base/68068-service/STATUS.md)|
 |漆黑 68876、69157 及後續|已交靜態核對，實機 OPEN|[兩個任務物件](shb-base/ritual-objects/STATUS.md)|
 |紅蓮 68080 至 68081|已交離線重播，實機 OPEN|[三組擊殺與兩次交件](sb-base/68080-service/STATUS.md)|
+|漆黑 68836 與 68837|已交靜態核對，實機 OPEN|[靈光衛雙前置](shb-base/68836-intro/STATUS.md)|
