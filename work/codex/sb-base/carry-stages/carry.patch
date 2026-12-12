@@ -1,0 +1,75 @@
+diff --git a/src/Reimagined.Runs/EventCarry.cs b/src/Reimagined.Runs/EventCarry.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventCarry.cs
+@@ -0,0 +1,70 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool carryEnabled;
++    public void AttachCarry(bool enabled=false)=>carryEnabled=enabled;
++    private bool CarryManaged(int id)=>carryEnabled && id is 68033 or 68471;
++    public sealed record CarryRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene);
++    private static readonly CarryRow[] CarryRows=[
++        new(68033,1,2,1,1020047,6782439,6782439,1,0),
++        new(68033,2,4,1,2007840,6791349,6948686,1,0),
++        new(68033,3,7,8,1020049,6782441,6782441,1,0),
++        new(68033,4,9,1,1020048,6782440,6782440,1,0),
++        new(68033,5,11,1,2007841,6791350,6948687,1,0),
++        new(68033,6,14,8,1020050,6782445,6782445,1,0),
++        new(68033,7,16,1,1020051,6782447,6791388,1,0),
++        new(68033,255,19,1,1023787,7021478,7021478,0,26),
++        new(68471,1,0,1,1020053,6782475,6954282,1,0),
++        new(68471,255,3,1,1020055,6782477,6782477,0,5),
++    ];
++    public sealed record CarryVisit(RouteKey Key,string Event,CarryRow Row,int Area,bool? Prior,
++        bool? Confirmed,bool? Cancelled,int? Payload=null,int? Item=null,int? Before=null,int? After=null,
++        int? Menu=null,int? MovieA=null,int? MovieB=null,int? Choice=null);
++    public QuestOutcome VisitCarry(Operation op,CarryVisit e,Func<RouteKey,CarryVisit?>? current,bool enabled=false)
++    {
++        var k=e.Key;var x=e.Row;
++        QuestOutcome No()=>Refuse("carry",k.Quest,"missing-proof");
++        bool first=x.Id==68033,claim=x.Stage==255;
++        if(!enabled || !CarryManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
++           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
++           e.Area!=614 || x.Id!=k.Quest || !CarryRows.Contains(x) ||
++           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
++           (first && claim?e.MovieA!=1428 || e.MovieB!=1429:e.MovieA!=null || e.MovieB!=null) ||
++           (!first && !claim?e.Menu is not (1 or 2):e.Menu!=null))return No();
++        int? payload=first?x.Stage switch{1 or 2=>2002072,4 or 5=>2002073,_=>(int?)null}:null;
++        if(e.Payload!=payload)return No();
++        if(first && x.Stage<=6){
++            if(e.Item!=2002070 || e.Before is not (1 or 2))return No();
++            if(x.Kind==8){
++                if(x.Stage==3?e.After!=1:e.Before!=1 || e.After!=0)return No();
++            }else if(e.After!=e.Before)return No();
++        }else if(e.Item!=null || e.Before!=null || e.After!=null)return No();
++        return store.Mutate(op,new{kind="carry",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if(x.Stage==1?seen.Count!=0:!seen.SetEquals([-k.Attempt]))return No();
++            if(claim)return PayCarry(c,k.Quest,x.Actor,e.Choice!.Value,true);
++            if(x.Actor>=2000000?!step.TargetEobjs.Contains(x.Actor):!step.TargetNpcs.Contains(x.Actor))return No();
++            if(p.Counters.GetValueOrDefault("UI8AL")!=0)return No();
++            if(first){
++                if(x.Stage is >=2 and <=6 && p.Counters.GetValueOrDefault("UI8BH")!=e.Before)return No();
++                if(p.Counters.GetValueOrDefault("UI8BL")!=(x.Stage==2?1:0) ||
++                   p.Counters.GetValueOrDefault("UI8CH")!=(x.Stage==5?1:0))return No();
++            }
++            QuestRules.Advance(q,p);
++            p.Credited=[-k.Attempt];
++            if(first && p.Seq<=6){
++                p.Counters["UI8BH"]=e.After!.Value;
++                if(p.Seq==2)p.Counters["UI8BL"]=1;
++                if(p.Seq==5)p.Counters["UI8CH"]=1;
++            }
++            return new QuestOutcome("carry",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}

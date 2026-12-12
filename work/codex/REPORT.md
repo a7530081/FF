@@ -1325,3 +1325,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [兩處戰鬥與四人訪談](sb-base/cliff-patrol/STATUS.md)　10,673 項檢查含 8,237 次預期拒絕，73 次領獎含 39 次 HQ，13 次檔案操作重試。實機 OPEN。
 
 [場景回執及五件穿裝](sb-base/watch-posts/STATUS.md)　3,156 項檢查含 2,340 次預期拒絕，24 次領獎含 9 次 HQ，5 次檔案操作重試。實機 OPEN。
+
+[搬運、放置與會合](sb-base/carry-stages/STATUS.md)　3,080 項檢查含 2,320 次預期拒絕，40 次領獎含 31 次 HQ，3 次檔案操作重試。實機 OPEN。

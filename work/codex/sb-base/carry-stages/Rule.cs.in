@@ -1,0 +1,61 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    private bool carryEnabled;
+    public void AttachCarry(bool enabled=false)=>carryEnabled=enabled;
+    private bool CarryManaged(int id)=>carryEnabled && id is 68033 or 68471;
+    public sealed record CarryRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene);
+    private static readonly CarryRow[] CarryRows=[
+__ROWS__
+    ];
+    public sealed record CarryVisit(RouteKey Key,string Event,CarryRow Row,int Area,bool? Prior,
+        bool? Confirmed,bool? Cancelled,int? Payload=null,int? Item=null,int? Before=null,int? After=null,
+        int? Menu=null,int? MovieA=null,int? MovieB=null,int? Choice=null);
+    public QuestOutcome VisitCarry(Operation op,CarryVisit e,Func<RouteKey,CarryVisit?>? current,bool enabled=false)
+    {
+        var k=e.Key;var x=e.Row;
+        QuestOutcome No()=>Refuse("carry",k.Quest,"missing-proof");
+        bool first=x.Id==68033,claim=x.Stage==255;
+        if(!enabled || !CarryManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
+           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
+           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
+           e.Area!=614 || x.Id!=k.Quest || !CarryRows.Contains(x) ||
+           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
+           (first && claim?e.MovieA!=1428 || e.MovieB!=1429:e.MovieA!=null || e.MovieB!=null) ||
+           (!first && !claim?e.Menu is not (1 or 2):e.Menu!=null))return No();
+        int? payload=first?x.Stage switch{1 or 2=>2002072,4 or 5=>2002073,_=>(int?)null}:null;
+        if(e.Payload!=payload)return No();
+        if(first && x.Stage<=6){
+            if(e.Item!=2002070 || e.Before is not (1 or 2))return No();
+            if(x.Kind==8){
+                if(x.Stage==3?e.After!=1:e.Before!=1 || e.After!=0)return No();
+            }else if(e.After!=e.Before)return No();
+        }else if(e.Item!=null || e.Before!=null || e.After!=null)return No();
+        return store.Mutate(op,new{kind="carry",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
+               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
+               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
+            var seen=p.Credited??[];
+            if(x.Stage==1?seen.Count!=0:!seen.SetEquals([-k.Attempt]))return No();
+            if(claim)return PayCarry(c,k.Quest,x.Actor,e.Choice!.Value,true);
+            if(x.Actor>=2000000?!step.TargetEobjs.Contains(x.Actor):!step.TargetNpcs.Contains(x.Actor))return No();
+            if(p.Counters.GetValueOrDefault("UI8AL")!=0)return No();
+            if(first){
+                if(x.Stage is >=2 and <=6 && p.Counters.GetValueOrDefault("UI8BH")!=e.Before)return No();
+                if(p.Counters.GetValueOrDefault("UI8BL")!=(x.Stage==2?1:0) ||
+                   p.Counters.GetValueOrDefault("UI8CH")!=(x.Stage==5?1:0))return No();
+            }
+            QuestRules.Advance(q,p);
+            p.Credited=[-k.Attempt];
+            if(first && p.Seq<=6){
+                p.Counters["UI8BH"]=e.After!.Value;
+                if(p.Seq==2)p.Counters["UI8BL"]=1;
+                if(p.Seq==5)p.Counters["UI8CH"]=1;
+            }
+            return new QuestOutcome("carry",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+        });
+    }
+}
