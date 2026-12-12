@@ -1365,3 +1365,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [捕獲與掉落](shb-base/capture-68847/STATUS.md)　1,611 項檢查含 1,185 次預期拒絕，27 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
 
 [指定動作與戰鬥歸屬](shb-base/emote-68853/STATUS.md)　2,916 項檢查含 2,214 次預期拒絕，36 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
+
+[到區與交付](shb-base/arrival-68858/STATUS.md)　502 項檢查含 376 次預期拒絕，6 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。

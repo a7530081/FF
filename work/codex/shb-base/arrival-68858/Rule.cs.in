@@ -1,0 +1,47 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    private bool arrivalgateEnabled;
+    public void AttachArrivalGate(bool enabled=false)=>arrivalgateEnabled=enabled;
+    private bool ArrivalGateManaged(int id)=>arrivalgateEnabled && id is 68858 or 68860;
+    public sealed record ArrivalGateRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
+    private static readonly ArrivalGateRow[] ArrivalGateRows=[
+__ROWS__
+    ];
+    public sealed record ArrivalReceipt(RouteKey Key,string Event,ArrivalGateRow Row,int Area,int Count,bool? Prior,
+        bool? Confirmed,bool? Cancelled,int? Menu=null,int? Source=null,bool? Arrived=null,
+        int? Talk=null,bool? Agreed=null,int? Action=null,int? Film=null,int? Choice=null);
+    public QuestOutcome VisitArrivalGate(Operation op,ArrivalReceipt e,Func<RouteKey,ArrivalReceipt?>? current,bool enabled=false)
+    {
+        var k=e.Key;var x=e.Row;
+        QuestOutcome No()=>Refuse("arrivalgate",k.Quest,"missing-proof");
+        bool claim=x.Stage==255;
+        bool travel=x.Kind==15,gate=x.Id==68860 && travel;
+        int? film=(x.Id,x.Stage) switch {(68858,1)=>2001,(68860,2)=>2002,(68860,4)=>2003,(68860,255)=>2004,_=>null};
+        if(!enabled || !ArrivalGateManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
+           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
+           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
+           e.Area!=x.Territory || x.Id!=k.Quest || !ArrivalGateRows.Contains(x) ||
+           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
+           e.Count!=0 || e.Film!=film ||
+           (travel?e.Arrived!=true || e.Source!=(gate?813:819):e.Arrived!=null || e.Source!=null) ||
+           (gate?e.Talk!=1028303 || e.Agreed!=true:e.Talk!=null || e.Agreed!=null) ||
+           (x.Actor==2009862?e.Action!=68:e.Action!=null) ||
+           (x.Id==68860 && x.Stage==3?e.Menu is not (1 or 2):e.Menu!=null))return No();
+        return store.Mutate(op,new{kind="arrivalgate",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
+               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
+               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
+            var seen=p.Credited??[];
+            if(x.Stage==1?seen.Count!=0:!seen.SetEquals([-k.Attempt]))return No();
+            if(claim)return PayArrivalGate(c,k.Quest,x.Actor,e.Choice!.Value,true);
+            if(!travel && !(x.Actor==2009862?step.TargetEobjs:step.TargetNpcs).Contains(x.Actor))return No();
+            QuestRules.Advance(q,p);
+            p.Credited=[-k.Attempt];
+            return new QuestOutcome("arrivalgate",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+        });
+    }
+}
