@@ -1635,3 +1635,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [五職套用順序](expansion-handoff/job-unlock-five/STATUS.md)　分開驗證合併版與追加版，程式雜湊及測試結果一致。
 
 [七職解鎖](expansion-handoff/job-unlock-seven/STATUS.md)　新增 GNB、DNC，含先前五職，救援與返區拒絕跨場次。
+
+[十一職解鎖](expansion-handoff/job-unlock-eleven/STATUS.md)　十一職共 651 項斷言。四職新增 163 個技能名稱與等級核對。
