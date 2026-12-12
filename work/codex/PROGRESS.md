@@ -2,7 +2,7 @@
 
 依據 handbook 5ddf4a1。[本輪 R10 來源、14 份修補的重播與實機優先順序](reference/r10-task25-replay/STATUS.md)・[5,239 筆相容重播](expansion-handoff/stable-books/STATUS.md)・[前次 R10 索引](reference/task25.md)。
 
-**下一項**　核對 69987 的效果條件。[67189、68816 的物品](expansion-handoff/multi-talk-items/STATUS.md) 與對話進度不可共用收據。[36 人原生實例](hw-base/multi-talk-placements/STATUS.md) 包括 67248 的四個搜尋標點，已逐人核對。[67159 五人交談](hw-base/mog-dialogues/STATUS.md) 已重播至交件，原版選場待驗。R10 已對到 [65855 的四個調查物件及另一個提示候選](arr-post/65855-objects/STATUS.md)，但第 3 至 6 階段的成功條件仍 OPEN。[65855 第 2 階段與第 7 階段共存](arr-post/two-talks/STATUS.md) 已驗。[12 個新發現的階段](expansion-handoff/multi-talk-audit/STATUS.md) 共 36 人已核對[本機計數與選場缺口](expansion-handoff/multi-talk-evidence/STATUS.md)。[66614 的選場衝突](arr-post/scene-dispatch-audit/STATUS.md)已確認，待實機。所有交付均預設關閉，原版實機另驗。Claude Code 可優先驗 66711、66245、66433 的首人對話，以及 58、61、830 第一次進入的落點。
+**下一項**　核對 67198、67248、67698、68064、68087、68089 與 69928 的場景及計數。[69987](ew-base/effect-talk/STATUS.md) 需核對兩個效果及兩個位元。[67189、68816 的物品](expansion-handoff/multi-talk-items/STATUS.md) 與對話進度不可共用收據。[36 人原生實例](hw-base/multi-talk-placements/STATUS.md) 包括 67248 的四個搜尋標點，已逐人核對。[67159 五人交談](hw-base/mog-dialogues/STATUS.md) 已重播至交件，原版選場待驗。R10 已對到 [65855 的四個調查物件及另一個提示候選](arr-post/65855-objects/STATUS.md)，但第 3 至 6 階段的成功條件仍 OPEN。[65855 第 2 階段與第 7 階段共存](arr-post/two-talks/STATUS.md) 已驗。[12 個新發現的階段](expansion-handoff/multi-talk-audit/STATUS.md) 共 36 人已核對[本機計數與選場缺口](expansion-handoff/multi-talk-evidence/STATUS.md)。[66614 的選場衝突](arr-post/scene-dispatch-audit/STATUS.md)已確認，待實機。所有交付均預設關閉，原版實機另驗。Claude Code 可優先驗 66711、66245、66433 的首人對話，以及 58、61、830 第一次進入的落點。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
