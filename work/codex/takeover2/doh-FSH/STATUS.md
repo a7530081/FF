@@ -10,7 +10,8 @@
 
 - 原補丁統一 LF 後核對固定摘要，再依指定變更重建 Git 檔案摘要與行數。輸出補丁逐位元組相符，JSON 含登記資料除換行外維持原樣。
 - 限原線的 11 個新增檔案，Python 語法、JSON、絕對路徑掃描、13 個任務名稱對照 `data/story/quests/quests/` 與 `git apply --check --no-index --whitespace=error-all` 均通過。未執行原程式、建置或實機測試。
-- 替代補丁 SHA-256 為 `bafa3b954eeea76e3c4e9a27b3079c9ffd8aadcf828f3b83c624064c8032efd4`。
+- 補上 `if __name__ == "__main__"` 匯入防護。`gen_register.py` 匯入時不再讀表或覆寫同目錄的 `register.json`。靜態 AST 核對只允許模組說明和這一個防護區塊出現在頂層，區塊內的語法樹逐項與原腳本一致。直接執行時仍保留原有功能。
+- 替代補丁 SHA-256 為 `fb6e350e4ddc2ebaad7b563135e7fa66865db6fc5bbde6e79468001b1d4bbf27`。
 
 ## OPEN
 

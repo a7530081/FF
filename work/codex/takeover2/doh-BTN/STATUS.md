@@ -10,7 +10,8 @@
 
 - 原補丁統一 LF 後核對固定摘要，再依指定變更重建 Git 檔案摘要與行數。輸出補丁逐位元組相符，JSON 含登記資料除換行外維持原樣。
 - 限原線的 18 個新增檔案，Python 語法、JSON、絕對路徑掃描、13 個任務名稱對照 `data/story/quests/quests/` 與 `git apply --check --no-index --whitespace=error-all` 均通過。未執行原程式、建置或實機測試。
-- 替代補丁 SHA-256 為 `8f7d6bfd78a24c6814119030099e1ef115df91693445dc912e60b098c06ed50e`。
+- 補上 `if __name__ == "__main__"` 匯入防護。`check_btn.py` 和 `build_btn.py` 匯入時不啟動 Python 子程序、不建立輸出目錄、不寫資料。靜態 AST 核對只允許模組說明和這一個防護區塊出現在頂層，區塊內的語法樹逐項與原腳本一致。直接執行時仍保留原有功能。
+- 替代補丁 SHA-256 為 `193dd70e4097c58a86af5ac93af4714ccb5f8ea5d1b964d8899dc99ae65197c9`。
 
 ## OPEN
 

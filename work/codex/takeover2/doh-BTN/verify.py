@@ -14,7 +14,29 @@ def once(text,old,new):
     assert text.count(old)==1,old
     return text.replace(old,new)
 
+def guard_entry(body):
+    # Keep the original module scope, including build_btn's wildcard import.
+    import io,tokenize
+    tree=ast.parse(body)
+    assert ast.get_docstring(tree)
+    start=tree.body[0].end_lineno
+    continuation=set()
+    for tok in tokenize.generate_tokens(io.StringIO(body).readline):
+        if tok.type==tokenize.STRING:
+            continuation.update(range(tok.start[0]+1,tok.end[0]+1))
+    lines=body.splitlines(keepends=True)
+    tail="".join(("    " if line.strip() and i not in continuation else "")+line
+                 for i,line in enumerate(lines[start:],start+1))
+    text="".join(lines[:start])+'\nif __name__ == "__main__":\n'+tail
+    doc,guard=ast.parse(text).body
+    assert ast.dump(doc)==ast.dump(tree.body[0]) and isinstance(guard,ast.If) and not guard.orelse
+    assert ast.dump(guard.test)==ast.dump(ast.parse('__name__ == "__main__"',mode="eval").body)
+    assert [ast.dump(n) for n in guard.body]==[ast.dump(n) for n in tree.body[1:]]
+    return text
+
 def edit(name,body):
+    if Path(name).name in ('check_btn.py', 'build_btn.py'):
+        return guard_entry(body)
     if name.endswith("/_sheets.py"):
         body=once(body,"import hashlib, json, sys","import hashlib, json, os, sys")
         body,num=re.subn(r'^(?:ASSETS|SCHEMA) = Path\(.+\)\n',"",body,flags=re.M)
@@ -58,7 +80,7 @@ def generate():
         sha=hashlib.sha1(b"blob %d\0"%len(blob)+blob).hexdigest()
         result.append(f"diff --git {paths}\n{mode}\nindex 0000000..{sha[:7]}\n{old}\n{new}\n@@ -0,0 +1,{len(updated.splitlines())} @@\n")
         result.extend("+"+x for x in updated.splitlines(keepends=True))
-    assert sorted(altered)==["_sheets.py"],altered
+    assert sorted(altered)==["_sheets.py","build_btn.py","check_btn.py"],altered
     reg=entries[DATA+"register.json"]
     assert reg["lane"]==LANE
     rows=reg["quests"]
@@ -82,7 +104,7 @@ def main():
     if sys.argv[1:]:
         PATCH.write_bytes(data)
         manifest.write_bytes(line)
-    assert PATCH.read_bytes()==data and manifest.read_bytes()==line
+    assert PATCH.read_bytes()==data and manifest.read_text(encoding="ascii")==line.decode("ascii")
     subprocess.run(["git","apply","--check","--no-index","--whitespace=error-all",str(PATCH)],cwd=ROOT,check=True)
     print(LANE,FILES,"new files, 13 story names, registration unchanged, git apply --check OK",digest)
 
