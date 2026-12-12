@@ -811,3 +811,5 @@ CFC 656、676 依本機文字定位候選。47 場缺唯一對應，實機勝利
 [40 件共用副本](expansion-handoff/forty-journeys/STATUS.md)　70 份提案、46 組、41,632 項檢查。與前次 42 組結果一致，新增四件曉月。
 
 [氣息的真相](ew-base/70210-intro/STATUS.md)　同一角色在場景 6 建立兩次。兩個問句指令相同，三選一與後續換人另接分開。
+
+[打開昏暗之門前的準備](ew-base/70272-intro/STATUS.md)　核對 16 個 QuestDefineClient 子列及兩處 unresolved。第五段不能用演出綁定者代替交談對象，留待實機。
