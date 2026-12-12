@@ -1,0 +1,8 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    // Read only the paid quest ledger. An aid-only completion never authorizes a spell.
+    public static int? PaidBlueSpell(Career c, bool enabled=false)
+        => enabled && c.ClientQuests?.Completed.Contains(68728)==true &&
+            c.RewardedQuestIds.Contains(68728) ? 11385 : null;
+}
