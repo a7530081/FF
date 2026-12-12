@@ -1,0 +1,37 @@
+diff --git a/src/Reimagined.Runs/JobSay.cs b/src/Reimagined.Runs/JobSay.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/JobSay.cs
+@@ -0,0 +1,32 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record JobSay(string Owner,string Actor,string Token,int Attempt,int Quest,int Stage,
++        int ObjectId,int Zone,int Place,string ResultKey,bool Near,bool SayChannel,bool Accepted,
++        bool Success,bool Cancelled,bool FlagBefore,bool FlagAfter);
++    private static readonly (int Q,int Stage,int Obj,int Zone,int Place,string Word,string ResultKey)[] SayTargets=[
++        (67594,1,2006305,155,5922993,"弗雷","SAY_SEQ1_EOBJECT0_0"),
++        (68757,7,2009979,155,7935152,"弗雷","SAY_SEQ7_EOBJECT2_0"),
++    ];
++    // Keep message text out of durable state and operation keys.
++    public int ObserveJobSay(Operation op,JobSay e,Func<string,string,string,(JobSay Event,string Text)?>? host,bool enabled=false)
++    {
++        if(!enabled || host is null || e.Owner!=op.OwnerId || e.Actor!=op.CharacterId || e.Token!=op.Id ||
++           e.Attempt<=0 || !e.Near || !e.SayChannel || !e.Accepted || !e.Success || e.Cancelled ||
++           e.FlagBefore || !e.FlagAfter)return -1;
++        var t=SayTargets.SingleOrDefault(x=>(x.Q,x.Stage,x.Obj,x.Zone,x.Place,x.ResultKey)==
++            (e.Quest,e.Stage,e.ObjectId,e.Zone,e.Place,e.ResultKey));
++        if(t.Obj==0 || host(e.Owner,e.Actor,e.Token) is not {} h || h.Event!=e ||
++            h.Text is null || !h.Text.Contains(t.Word,StringComparison.Ordinal))return -1;
++        return store.Mutate(op,new{kind="job-say",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(e.Quest) || !log.Active.TryGetValue(e.Quest,out var p) ||
++               p.Seq!=e.Stage || QRules().Catalog.Find(e.Quest) is not {} q ||
++               q.Step(e.Stage)?.Type!="unresolved")return -1;
++            QuestRules.Advance(q,p);
++            return p.Seq;
++        });
++    }
++}
