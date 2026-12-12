@@ -631,3 +631,4 @@
 |25 GNB 與 DNC 解鎖|431 項離線檢查，實機 OPEN|[七職解鎖](expansion-handoff/job-unlock-seven/STATUS.md)|
 |25 RPR、SGE、VPR、PCT 解鎖|651 項離線檢查，實機 OPEN|[十一職解鎖](expansion-handoff/job-unlock-eleven/STATUS.md)|
 |25 青魔道士|34 項離線檢查，68729 OPEN|[青魔道士回報與使用條件](expansion-handoff/job-limited-entry/STATUS.md)|
+|26 入會|已交靜態核對，實機 OPEN|[第二波入會核對](takeover2/wave2-entry/STATUS.md)|

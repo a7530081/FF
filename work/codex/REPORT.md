@@ -1639,3 +1639,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [十一職解鎖](expansion-handoff/job-unlock-eleven/STATUS.md)　十一職共 651 項斷言。四職新增 163 個技能名稱與等級核對。
 
 [青魔道士回報與使用條件](expansion-handoff/job-limited-entry/STATUS.md)　68728 回報及三件獎勵通過。68729 限定職業與水槍來源仍 OPEN。
+
+[第二波入會核對](takeover2/wave2-entry/STATUS.md)　六任務、三主手核對，解鎖 OPEN。
