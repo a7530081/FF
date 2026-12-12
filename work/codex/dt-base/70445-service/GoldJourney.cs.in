@@ -1,0 +1,202 @@
+using S=Reimagined.Runs.StoryDuty;
+using P=Reimagined.Runs.PhysicalDuty;
+using E=Reimagined.Runs.DutyObjective;
+using T=Reimagined.Runs.DutyTurnIn;
+namespace Reimagined.Runs;
+
+public sealed partial class RunService
+{
+    // Issued by a trusted host independently of the event being checked. Stages 2 and 3 have
+    // no native acceptance or announcement branch. The following quest has no offer branch.
+    public sealed record GoldPermission(RouteKey Key,int Stage,SceneActor Actor,int Scene,int? SeqZero,
+        bool? Eligible,bool? Accepted,bool? Dispatched,bool? Succeeded);
+    private Func<RouteKey,int,GoldPermission?>? goldPermission;
+    public void AttachGoldPermission(Func<RouteKey,int,GoldPermission?> source)=>
+        goldPermission=source??throw new ArgumentNullException(nameof(source));
+
+    private bool GoldSeen(RouteKey k,int stage,SceneVisit? v,SceneActor who,Appearance cast)
+    {
+        int? zero=k.Quest==70445?0:null;
+        return v?.SeqZero==zero && SeenAt(v,k,who,cast) &&
+            goldPermission?.Invoke(k,stage)==new GoldPermission(k,stage,who,cast.Scene,zero,true,true,true,true);
+    }
+
+    private bool GoldReady(Operation op,RouteKey k,WalkOffer? offer,bool first)
+    {
+        if(k?.Quest!=(first?70445:70446) || !SameRoute(op,k,0) ||
+           offer is not {OfferScene:0,Eligible:true,Offered:true,Accepted:true,
+             Event:{Markers:[],Hidden:[],Action:null,ActionSucceeded:null,Yes:null,Prompt:null}} ||
+           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all",Level:95} q ||
+           !q.Previous.SequenceEqual([k.Quest-1]) || q.NextSeq(0)!=(first?1:255))return false;
+        SceneActor npc=first?new(1047695,10321461,1189,null):new(1046541,10312631,1185,null);
+        SceneActor[] bound=first?[new(1047696,10321462,1189,0),new(1047697,10321465,1189,1),
+            new(1047698,10321467,1189,2),new(1047699,10321468,1189,3),new(1047700,10321470,1189,4)]:[];
+        return q.IssuerNpc==npc.Npc && q.IssuerTerritory==npc.Area &&
+            (first?offer.Event is {AL:0,Flag:false}:offer.Event is {AL:null,Flag:null}) &&
+            GoldSeen(k,0,offer.Event.Visit,npc,new(1,bound,[],[]));
+    }
+
+    public QuestOutcome TakeGold(Operation op,RouteKey k,WalkOffer? offer,bool enabled=false)=>
+        enabled && GoldReady(op,k,offer,true)?QuestAccept(op,70445,1047695):Refuse("accept",70445,"unconfirmed-offer");
+
+    // Every admitted step has a single fixed observation. Link each one to a committed predecessor.
+    private bool PriorGold(SaveState state,Operation op,RouteKey k,string id,int stage)
+    {
+        int step=stage-1;
+        var row=step==0
+            ?AfterContactRecord<QuestOutcome>(state,op,id,new {kind="quest-accept",op.CharacterId,questId=70445,npc=1047695})
+            :AfterContactRecord<QuestOutcome>(state,op,id,new {kind="gold-contact",op.CharacterId,k,step});
+        return row is {QuestId:70445,Accepted:true,Reward:null,Cleared:false,Entry:{Quest:70445}} && row.Entry.Seq==stage;
+    }
+
+    public QuestOutcome GoldContact(Operation op,RouteKey k,int step,string prior,WalkVisit? e,bool enabled=false)
+    {
+        if(!enabled || k?.Quest!=70445 || !SameRoute(op,k,step) || step is <1 or >3 ||
+           string.IsNullOrWhiteSpace(prior) || e is not {Markers:[],Hidden:[],Yes:null,Prompt:null} ||
+           (step==1?e is not {AL:0,Flag:false}:e is not {AL:null,Flag:null}) ||
+           (step==3?e is not {Action:12,ActionSucceeded:true}:e is not {Action:null,ActionSucceeded:null}))
+            return Refuse("talk",70445,"missing-contact");
+        SceneActor who=step switch {1=>new(1047701,10321480,1189,5),2=>new(1047623,10764814,1189,11),
+            _=>new(2013658,10321499,1189,12)};
+        Appearance cast=step switch
+        {
+            1=>new(7,[new(1047702,10321482,1189,6),new(1047703,10321483,1189,7),new(1047704,10321484,1189,8),
+                new(1047705,10321485,1189,9),new(1047706,10321486,1189,10)],[1047302,1036997],[]),
+            2=>new(13,[],[],[]),
+            _=>new(15,[],[1047302,1047302,1036997,1045158,1036118,1036119,1050363,1050362],[])
+        };
+        if(!GoldSeen(k,step,e.Visit,who,cast))return Refuse("talk",70445,"unconfirmed-contact");
+        return store.Mutate(op,new {kind="gold-contact",op.CharacterId,k,step},state=>
+        {
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var rules=QRules();
+            bool talk=step<3;
+            string kind=talk?"talk":"interact";
+            if(!PriorGold(state,op,k,prior,step) || rules.Catalog.Find(k.Quest) is not { } q ||
+               c.ClientQuests is not { } log || log.Completed.Contains(q.Id) || !log.Active.TryGetValue(q.Id,out var p) ||
+               p.Seq!=step || p.Counters.Count!=0 || p.Credited!=null ||
+               q.Step(step) is not {Qty:<=1,Kills.Count:0} st || st.Type!=(talk?"talk":"interact-eobj") ||
+               q.NextSeq(step)!=step+1 || q.Step(step+1) is not {Qty:<=1,Kills.Count:0} next ||
+               next.Type!=(step==1?"talk":step==2?"interact-eobj":"unresolved"))
+                return Refuse(kind,70445,"unexpected-contact");
+            var (ok,why,entry)=talk?rules.Talk(log,q,who.Npc):rules.Interact(log,q,who.Npc,who.Level);
+            return ok?new QuestOutcome(kind,q.Id,true,null,entry,false,false,null,[],entry!.Slot):
+                      Refuse(kind,q.Id,why??"failed");
+        });
+    }
+
+    public sealed record GoldRide(WalkVisit Ask,SceneVisit Flight,WalkVisit Land,int Mount,int[] Paths,int[] Hidden,
+        bool? Flying,bool? FirstPathEnded,bool? InOrder,bool? SameEvent,int Dismounted,
+        bool? RegainedControl,bool? DoorAvailable);
+
+    // Only the 16/17/18 variant. Other flights return true and have no equivalent player hide.
+    private bool GoldJourney(RouteKey k,GoldRide? e)
+    {
+        SceneActor npc=new(1047707,10321500,1189,13);
+        return e is {Ask:{Markers:[],Hidden:[],AL:0,Flag:false,Yes:true,Action:null,ActionSucceeded:null,Prompt:null},
+                Flight.SeqZero:0,Land:{Visit.SeqZero:0,Markers:[10804464],Hidden:[],AL:null,Flag:null,
+                    Yes:null,Action:null,ActionSucceeded:null},
+                Mount:281,Hidden:[1047707,1051626],Paths:[10319984,10319985],Flying:true,FirstPathEnded:true,InOrder:true,SameEvent:true,
+                Dismounted:0,RegainedControl:true,DoorAvailable:true} &&
+            GoldSeen(k,4,e.Ask.Visit,npc,new(16,[],[],[])) &&
+            SeenAt(e.Flight,k,npc,new(17,[],[],[])) &&
+            SeenAt(e.Land.Visit,k,npc,new(18,[],[1047302,1036997,1045158,1036118,1036119,1047302],[])) &&
+            e.Land.Prompt==new P.Open(18,"LogMessageContentOpen",96,1251);
+    }
+
+    public QuestOutcome RideGold(Operation op,RouteKey k,string prior,GoldRide? ride,bool enabled=false)
+    {
+        if(!enabled || k?.Quest!=70445 || !SameRoute(op,k,4) || !GoldJourney(k,ride) || string.IsNullOrWhiteSpace(prior))
+            return Refuse("ride",70445,"unconfirmed-ride");
+        int step=4;
+        return store.Mutate(op,new {kind="gold-contact",op.CharacterId,k,step},state=>
+        {
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            if(!PriorGold(state,op,k,prior,4) || QRules().Catalog.Find(k.Quest) is not { } q ||
+               c.ClientQuests is not { } log || log.Completed.Contains(q.Id) || !log.Active.TryGetValue(q.Id,out var p) ||
+               p.Seq!=4 || p.Counters.Count!=0 || p.Credited!=null || q.NextSeq(4)!=5 ||
+               q.Step(4) is not {Type:"unresolved",Qty:<=1,TodoCounter:null,Kills.Count:0,QuestBattleId:0} st ||
+               !st.TargetNpcs.SequenceEqual([1047707]) || !q.InstanceCfcIds.Contains(829) ||
+               q.Step(5) is not {Type:"unresolved",Qty:<=1,Kills.Count:0})
+                return Refuse("ride",70445,"unexpected-ride");
+            p.Seq=5;
+            return new QuestOutcome("ride",70445,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+        });
+    }
+
+    public S.Ack GoldWon(Operation op,RouteKey k,string rideId,P.Entry? e,P.Display? shown,E.Evidence? proof,bool enabled=false)
+    {
+        if(!enabled || k?.Quest!=70445 || e?.Registered is not {Stage:5,Cfc:829,Content:96,Zone:1194} t ||
+           !SameRoute(op,k,5,t) || !P.SameVictory(t.Session,5,e,proof?.Verdict,true) ||
+           P.MatchesDisplay(t.Session,5,shown,true) is not true ||
+           E.Consistent(t.Session,5,proof,true) is not true)
+            return S.Refused("unconfirmed-victory");
+        if(!store.Read(state=>PriorGold(state,op,k,rideId,5)))return S.Refused("missing-ride");
+        return StoryDutyVerified(op,t.Session,proof,true);
+    }
+
+    // Match the committed objective trace as well as the checkpoint. A bare victory receipt is insufficient.
+    private bool GoldHistory(Operation op,RouteKey k,DirectBack? b,E.Evidence? proof,int stage,string? returned)
+    {
+        if(k?.Quest!=70445 || b is not {Victory:{ArriveAt:6,Evidence.Registered:{Stage:5,Cfc:829} t},
+             Arrival:{Stage:6} a,BeforeScene:31,Movies:[3321],MovieEnded:true} ||
+           !SameRoute(op,k,stage,t,b.Victory,returned) || proof?.Verdict!=b.Victory.Evidence ||
+           E.Consistent(t.Session,5,proof,true) is not true ||
+           a!=new S.Arrival(t.Session,6,26,1,5020000,1185,1,false,true,0))return false;
+        var active=t.Session;
+        return store.Read(state=>
+        {
+            var row=AfterContactRecord<S.Ack>(state,op,b.Victory.ReceiptId,
+                new {kind="verified-story-duty",op.CharacterId,active,proof});
+            return row is {Accepted:true,Entry:{Seq:6,Quest:70445}} && row.Checkpoint==b.Victory;
+        });
+    }
+
+    public S.Ack GoldBack(Operation op,RouteKey k,DirectBack? b,E.Evidence? proof,bool enabled=false)
+    {
+        if(!enabled || b==null || !GoldHistory(op,k,b,proof,6,null))return S.Refused("unconfirmed-return");
+        return StoryDutyReturned(op,b.Arrival.Session,b.Victory,b.Arrival,true);
+    }
+
+    public sealed record GoldAward(DirectBack Back,string ReturnedId,E.Evidence Evidence,SceneVisit Visit,T.Proof Proof);
+    public QuestOutcome GoldReport(Operation op,RouteKey k,GoldAward? r,bool enabled=false)
+    {
+        if(!enabled || r is not {Back:not null,Visit.SeqZero:0,Proof:{SeqZero:0,Choice:-1}} ||
+           string.IsNullOrWhiteSpace(r.ReturnedId) || !GoldHistory(op,k,r.Back,r.Evidence,255,r.ReturnedId) ||
+           r.Proof.Last!=r.Back.Victory.Evidence.Registered ||
+           !SeenAt(r.Visit,k,new(1047718,10306322,1185,29),new(35,[new(1047719,10306323,1185,30),
+                new(1047720,10306324,1185,31),new(1047721,10306325,1185,32)],[],[])) ||
+           !T.Allows(op,r.Back.Arrival.Session,QRules().Catalog.Find(k.Quest)!,r.Proof,true))
+            return Refuse("complete",70445,"unconfirmed-reward");
+        return store.Mutate(op,new {kind="gold-report",op.CharacterId,k,r},state=>
+        {
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            if(!CommittedArrival(state,op,r.Back.Arrival.Session,r.ReturnedId,r.Back.Victory,r.Back.Arrival,255))
+                return Refuse("complete",70445,"unknown-arrival");
+            return PayObservedDuty(c,k.Quest,r.Proof.Npc,r.Proof.Choice);
+        });
+    }
+
+    // Read the same completed set as CurrentFlight.Progress. Never add field currents or enable flight.
+    public int? GoldQuestCurrent(Operation op,bool enabled=false)
+    {
+        if(!enabled || op is null)return null;
+        return store.Read(state=>Own(state,op).ClientQuests?.Completed.Contains(70445)==true?(int?)2818429:null);
+    }
+
+    public QuestOutcome AfterGold(Operation op,RouteKey next,WalkOffer? e,int[] warnings,RouteKey k,string payId,GoldAward? r,
+                                   bool enabled=false)
+    {
+        if(!enabled || warnings is not [48,49] || r==null || !GoldReady(op,next,e,false) || k is not {Quest:70445,Attempt:>0} ||
+           k.Owner!=next.Owner || k.Actor!=next.Actor)
+            return Refuse("accept",70446,"unconfirmed-next");
+        var paid=store.Read(state=>AfterContactRecord<QuestOutcome>(state,op,payId,
+            new {kind="gold-report",op.CharacterId,k,r}));
+        if(paid is not {Accepted:true,Cleared:true,QuestId:70445,Reward.Gil:1343})
+            return Refuse("accept",70446,"missing-committed-payment");
+        return QuestAccept(op,70446,1046541);
+    }
+}
