@@ -2,7 +2,7 @@
 
 依據 handbook 5ddf4a1。[本輪 R10 來源、14 份修補的重播與實機優先順序](reference/r10-task25-replay/STATUS.md)・[5,239 筆相容重播](expansion-handoff/stable-books/STATUS.md)・[前次 R10 索引](reference/task25.md)。
 
-**下一項**　2.0 實機支援的 24 項分包已核，續補三城各十站、直接證據與整包驗證，再回到 28 件合併重播與漆黑。所有提案預設關閉，原版實機另驗。
+**下一項**　續做 28 件合併重播與漆黑 68836、68856、68876、69157。五版 62 件副本主線有 28 件條件式離線整段，23 件只驗末段、11 件缺證。其餘 675 站另計。所有提案預設關閉，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
@@ -180,7 +180,7 @@
 |漆黑 68876、69157 及後續|已交靜態核對，實機 OPEN|[兩個任務物件](shb-base/ritual-objects/STATUS.md)|
 |紅蓮 68080 至 68081|已交離線重播，實機 OPEN|[三組擊殺與兩次交件](sb-base/68080-service/STATUS.md)|
 |漆黑 68836 與 68837|已交靜態核對，實機 OPEN|[靈光衛雙前置](shb-base/68836-intro/STATUS.md)|
-|2.0 實機支援|進行中|[24 項查核與三城清單](live-support/STATUS.md)|
+|2.0 實機支援|已交八份提案，實機 OPEN|[24 項查核與三城清單](live-support/STATUS.md)|
 |2.0 A1、A16|已交預設關閉修補，實機 OPEN|[編號與物件位置](live-support/targets/STATUS.md)|
 |2.0 A14、A15、A17|已交重播，派送及扣物 OPEN|[回報與交付](live-support/turn-in/STATUS.md)|
 |2.0 A6、A7、B3|已交預設關閉修補，實機 OPEN|[任務擺放與擊殺](live-support/field/STATUS.md)|
@@ -189,3 +189,4 @@
 |2.0 B5–B7|隔離提案已驗，放棄與能力待決|[試驗載入與能力](live-support/catalog/STATUS.md)|
 |2.0 實機 30 站|已交實機清單，30 站待驗|[三城入門後各十站](live-support/cities/STATUS.md)|
 |2.0 第一場三項問題|成因 OPEN|[給 Claude Code 的一頁核對](live-support/evidence.md)|
+|2.0 合併驗收|已驗 6f32a13|[修補順序與十件隱含交付](live-support/handoff/STATUS.md)|
