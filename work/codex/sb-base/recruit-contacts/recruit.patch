@@ -1,0 +1,80 @@
+diff --git a/src/Reimagined.Runs/EventRecruit.cs b/src/Reimagined.Runs/EventRecruit.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventRecruit.cs
+@@ -0,0 +1,75 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool recruitContacts;
++    public void AttachRecruitContacts(bool enabled=false)=>recruitContacts=enabled;
++    private sealed record RecruitRow(int Id,int Stage,int Npc,int Level,int Area,int Slot,int Marker,
++        int Origin,int Bit,int Action,int Scene);
++    private static readonly RecruitRow[] RecruitRows=[
++        new(67996,1,1020841,6794596,620,1,0,0,0,0,0),
++        new(67996,2,1020511,6841411,620,2,0,0,1,0,0),
++        new(67996,3,1020512,6841415,620,4,6841422,620,1,0,0),
++        new(67996,255,1020338,6829442,635,7,0,0,0,0,9),
++        new(68173,1,1021168,6840320,635,0,6840902,635,1,0,0),
++        new(68173,1,1021169,6840321,635,1,6840903,635,2,0,0),
++        new(68173,1,1021170,6840322,635,2,6840904,635,3,0,0),
++        new(68173,1,1021171,6840323,635,3,6840905,635,4,0,0),
++        new(68173,1,1021172,6840324,635,4,6840906,635,5,0,0),
++        new(68173,255,1021167,6840288,635,6,0,0,0,0,8),
++        new(68000,1,1020411,6844540,635,8,6846934,635,1,2002109,0),
++        new(68000,255,1020416,6844545,635,18,0,0,0,0,21),
++    ];
++    private bool RecruitManaged(int id)=>recruitContacts && RecruitRows.Any(r=>r.Id==id);
++    public sealed record RecruitProof(RouteKey Key,string Token,int Stage,int Npc,int Level,int Area,int Slot,
++        int Marker,int Origin,int Bit,int Action,int Scene,int Before,bool? Prior,bool? Confirmed,bool? Cancelled,
++        int? Choice=null,bool? Dispatched=null,int? Held=null,int? After=null);
++    public QuestOutcome RecruitContact(Operation op,RecruitProof e,Func<RouteKey,RecruitProof?>? current,
++        bool enabled=false)
++    {
++        var k=e.Key;
++        QuestOutcome No()=>Refuse("recruit",k.Quest,"unconfirmed-contact");
++        if(!enabled || !RecruitManaged(k.Quest) || k.Attempt<=0 || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Owner) || string.IsNullOrWhiteSpace(k.Actor) ||
++           string.IsNullOrWhiteSpace(op.Id) || e.Token!=op.Id || e.Confirmed!=true || e.Cancelled!=false)return No();
++        var group=RecruitRows.Where(r=>r.Id==k.Quest && r.Stage==e.Stage).ToArray();
++        bool trade=k.Quest==68000 && e.Stage==255 && e.Scene==20;
++        if(!group.Contains(new(k.Quest,e.Stage,e.Npc,e.Level,e.Area,e.Slot,e.Marker,e.Origin,e.Bit,trade?0:e.Action,trade?21:e.Scene)) ||
++           (e.Bit==0 ? e.Prior!=null : e.Prior!=false) ||
++           (k.Quest==67996 && e.Stage==1 ? e.Dispatched!=true : e.Dispatched!=null) ||
++           (trade ? e.Action!=2002109 || e.Held!=1 || e.After!=0 || e.Choice!=null :
++             e.Action==2002109 ? e.Held!=0 || e.After!=1 : e.Held!=null || e.After!=null))return No();
++        return store.Mutate(op,new{kind="recruit-contact",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=e.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if((e.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
++            if(trade){
++                if(e.Before!=0 || !seen.SetEquals([-k.Attempt]) || p.Counters.GetValueOrDefault("UI8BH")!=1)return No();
++                p.Counters["UI8BH"]=0;seen.Add(0);
++                return new QuestOutcome("recruit",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++            }
++            if(e.Stage==255){
++                if(e.Choice is not int choice || e.Before!=0 || !(k.Quest==68000?seen.SetEquals([-k.Attempt,0]):seen.SetEquals([-k.Attempt])))return No();
++                return PayRecruit(c,k.Quest,e.Npc,choice,true);
++            }
++            if(e.Choice!=null || step.Type is not ("talk" or "unresolved") ||
++               !step.TargetNpcs.ToHashSet().SetEquals(group.Select(x=>x.Npc)) ||
++               p.Counters.GetValueOrDefault("UI8AL")!=e.Before || e.Before!=seen.Count(x=>x>0) ||
++               seen.Any(x=>x!=-k.Attempt && !group.Any(g=>g.Npc==x)) || !seen.Add(e.Npc))return No();
++            seen.Add(-k.Attempt);
++            if(e.Before+1==group.Length){
++                QuestRules.Advance(q,p);
++                p.Credited=[-k.Attempt];
++                if(e.Action==2002109)p.Counters["UI8BH"]=1;
++            }else{
++                p.Credited=seen;
++                p.Counters["UI8AL"]=e.Before+1;
++            }
++            return new QuestOutcome("recruit",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}
