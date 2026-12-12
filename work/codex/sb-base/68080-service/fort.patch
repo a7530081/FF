@@ -1,0 +1,197 @@
+diff --git a/src/Reimagined.Runs/FortJourney.cs b/src/Reimagined.Runs/FortJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/FortJourney.cs
+@@ -0,0 +1,192 @@
++using S=Reimagined.Runs.StoryDuty;
++using P=Reimagined.Runs.PhysicalDuty;
++using T=Reimagined.Runs.DutyTurnIn;
++namespace Reimagined.Runs;
++
++public sealed partial class RunService
++{
++    // Supplied by an independent host. No spawner, enemy-name inference or passive kill hook.
++    public QuestOutcome TakeFort(Operation op,RouteKey k,OpeningVisit? offer,bool? eligible,bool enabled=false)
++    {
++        if(!enabled || !SameRoute(op,k,0) || k.Quest is not (68080 or 68081) || eligible is not true ||
++           offer is not {Visit.SeqZero:0,AL:0,Flag:false,OfferScene:0,Offered:true,Accepted:true,Prompt:null})
++            return Refuse("accept",k?.Quest??0,"missing-offer");
++        bool first=k.Quest==68080;
++        SceneActor giver=first?new(1023606,6992968,620,null):new(1020648,6858976,620,null);
++        SceneActor[] cast=first?[new(1020437,6905897,620,2),new(1023607,6992969,620,5),new(1022346,6905400,620,6)]
++                                :[new(1020647,6858974,620,0),new(1020650,6858978,620,1)];
++        if(!SeenAt(offer.Visit,k,giver,new(1,cast,[],[])) ||
++           QRules().Catalog.Find(k.Quest) is not {IssuerTerritory:620} q || q.IssuerNpc!=giver.Npc ||
++           !q.Previous.SequenceEqual([k.Quest-1]) || q.NextSeq(0)!=(first?1:255))
++            return Refuse("accept",k.Quest,"different-offer");
++        return QuestAccept(op,k.Quest,giver.Npc);
++    }
++
++    public sealed record FortTrigger(RouteKey Key,int Stage,SceneActor Object,long Serial,int? SeqZero,
++        bool? InReach,bool? Interacted,bool? Dispatched,bool? PriorFlag,bool? Activated);
++    public sealed record FortTarget(int Base,int Level,int Slot,int Handler,int Index);
++    public sealed record FortCredit(RouteKey Key,int Stage,long Trigger,int Area,FortTarget Target,long RuntimeId,
++        long DeathId,int? ALBefore,bool? Spawned,bool? Owned,bool? Defeated,bool? Credited);
++    public sealed record FortPair(FortTrigger Trigger,FortCredit[] Credits,int? ALAfter,bool? TodoConfirmed);
++    private sealed record FortGroup(SceneActor Object,FortTarget A,FortTarget B);
++    private static FortGroup? FortTargets(int stage)=>stage switch
++    {
++        1=>new(new(2009011,7021926,620,7),new(7553,7021931,8,853695,1),new(7554,7021932,9,853605,1)),
++        2=>new(new(2009012,7021927,620,15),new(8045,7021933,16,853701,2),new(8033,7021934,17,853702,1)),
++        4=>new(new(2009013,7021928,620,28),new(8040,7021935,29,853705,1),new(7568,7021936,30,853620,0)),
++        _=>null
++    };
++
++    // The loader projects Qty=0 when the counter name is missing. Each group requires two distinct credits.
++    // Consume a complete pair atomically. Partial observations stay with the host.
++    public QuestOutcome FortGroupCleared(Operation op,RouteKey k,int stage,FortPair? pair,bool enabled=false)
++    {
++        if(!enabled || !SameRoute(op,k,stage) || k.Quest!=68080 || FortTargets(stage) is not { } group ||
++           pair is not {Trigger:{Serial:>0,SeqZero:0,InReach:true,Interacted:true,Dispatched:true,
++                                PriorFlag:false,Activated:true} trigger,
++                        Credits:[{ } a,{ } b],ALAfter:>=2 and <=255,TodoConfirmed:true} ||
++           trigger.Key!=k || trigger.Stage!=stage || trigger.Object!=group.Object ||
++           a.RuntimeId==b.RuntimeId || a.DeathId==b.DeathId ||
++           !(a.Target==group.A && b.Target==group.B || a.Target==group.B && b.Target==group.A))
++            return Refuse("kill",k?.Quest??0,"unverified-pair");
++        foreach(var observed in pair.Credits)
++            if(observed is not {Area:620,RuntimeId:>0,DeathId:>0,ALBefore:0 or 1,
++               Spawned:true,Owned:true,Defeated:true,Credited:true} || observed.Key!=k ||
++               observed.Stage!=stage || observed.Trigger!=trigger.Serial)
++                return Refuse("kill",k.Quest,"unverified-member");
++        return store.Mutate(op,new {kind="fort-pair",op.CharacterId,k,stage,pair},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(QRules().Catalog.Find(k.Quest) is not { } q || c.ClientQuests is not { } log ||
++               log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=stage || p.Counters.Count!=0 || p.Credited!=null ||
++               q.Step(stage) is not {Type:"unresolved",Qty:0,TodoCounter:null,Kills.Count:0,QuestBattleId:0} st ||
++               !st.TargetEobjPlacements.Contains((group.Object.Npc,group.Object.Level)) ||
++               q.NextSeq(stage)!=stage+1 || q.Step(stage+1) is not {TodoCounter:null,Kills.Count:0} next ||
++               next.Type!=(stage==1?"unresolved":stage==2?"talk":"interact-eobj") ||
++               (stage==1?next.Qty!=0:next.Qty>1))
++                return Refuse("kill",k.Quest,"wrong-pair-stage");
++            p.Seq=stage+1;
++            return new QuestOutcome("kill",k.Quest,true,null,QuestRules.View(k.Quest,p),false,false,null,[],p.Slot);
++        });
++    }
++
++    public QuestOutcome FortContact(Operation op,RouteKey k,int stage,WalkVisit? e,bool? interacted,bool enabled=false)
++    {
++        if(!enabled || !SameRoute(op,k,stage) || k.Quest!=68080 || stage is not (3 or 5) ||
++           e is not {Visit.SeqZero:0,Markers:[],Hidden:[],AL:0,Flag:false,Action:null,ActionSucceeded:null,Yes:null})
++            return Refuse("talk",k?.Quest??0,"unconfirmed-contact");
++        bool talk=stage==3;
++        SceneActor target=talk?new(1020646,6858973,620,23):new(2008212,6865502,620,36);
++        Appearance cast=talk?new(31,[],[],[]):new(48,[],[1011887,1011887,1019541,1021989],[]);
++        if(!SeenAt(e.Visit,k,target,cast) || (talk?interacted!=null:interacted!=true) ||
++           e.Prompt!=(talk?null:new P.Open(48,"LogMessageContentOpen",55,495)))
++            return Refuse("talk",k.Quest,"wrong-contact");
++        return store.Mutate(op,new {kind="fort-step",op.CharacterId,k,stage,e,interacted},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var rules=QRules();
++            if(rules.Catalog.Find(k.Quest) is not { } q || c.ClientQuests is not { } log ||
++               log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=stage || p.Counters.Count!=0 || p.Credited!=null ||
++               q.Step(stage) is not {Qty:<=1,Kills.Count:0} st || st.Type!=(talk?"talk":"interact-eobj") ||
++               q.NextSeq(stage)!=stage+1 ||
++               q.Step(stage+1) is not {Type:"unresolved",TodoCounter:null,Kills.Count:0} next ||
++               (talk?next.Qty!=0:next.Qty>1))
++                return Refuse("talk",k.Quest,"wrong-contact-stage");
++            var (ok,why,entry)=talk?rules.Talk(log,q,target.Npc):rules.Interact(log,q,target.Npc,target.Level);
++            return ok?new QuestOutcome(talk?"talk":"interact",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
++                     :Refuse("talk",k.Quest,why??"failed");
++        });
++    }
++
++    public S.Ack FortWon(Operation op,RouteKey k,P.Entry? e,P.Display? display,S.Result? verdict,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=68080 || e?.Registered is not {Stage:6,Cfc:242,Content:55,Zone:1145} t ||
++           !SameRoute(op,k,6,t) || !P.SameVictory(t.Session,6,e,verdict,true) ||
++           P.MatchesDisplay(t.Session,6,display,true) is not true)
++            return S.Refused("unconfirmed-fort");
++        return StoryDutyWon(op,t.Session,verdict,true);
++    }
++    private static bool FortReturn(DirectBack? back)=>
++        back is {Victory:{ArriveAt:7,Evidence.Registered:{Stage:6,Cfc:242,Content:55,Zone:1145} t},
++                 Arrival:{ } a,BeforeScene:56,Movies:[1475,1476],MovieEnded:true} &&
++        a==new S.Arrival(t.Session,7,45,1,5020000,620,1,false,true,0);
++
++    public S.Ack FortBack(Operation op,RouteKey k,DirectBack? b,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=68080 || !FortReturn(b) ||
++           !SameRoute(op,k,7,b!.Victory.Evidence.Registered,b.Victory))
++            return S.Refused("unconfirmed-return");
++        return StoryDutyReturned(op,b.Arrival.Session,b.Victory,b.Arrival,true);
++    }
++
++    public QuestOutcome FortPay(Operation op,RouteKey k,DirectBack? b,string id,SceneVisit? report,T.Proof? p,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=68080 || !FortReturn(b) || string.IsNullOrWhiteSpace(id) ||
++           p is not {SeqZero:0,Choice:>=0 and <5} || p.Last!=b!.Victory.Evidence.Registered ||
++           !SameRoute(op,k,255,p.Last,b.Victory,id) || report?.SeqZero!=0 ||
++           !SeenAt(report,k,new(1020647,6858974,620,46),new(57,[],[],[])) ||
++           !T.Allows(op,b.Arrival.Session,QRules().Catalog.Find(k.Quest)!,p,true))
++            return Refuse("complete",k?.Quest??0,"unverified-report");
++        return store.Mutate(op,new {kind="fort-pay",op.CharacterId,k,b,id,report,p},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(!CommittedArrival(state,op,b.Arrival.Session,id,b.Victory,b.Arrival,255))
++                return Refuse("complete",k.Quest,"unknown-arrival");
++            return PayObservedDuty(c,k.Quest,p.Npc,p.Choice);
++        });
++    }
++
++    public sealed record PlanReport(SceneVisit Visit,int Stage,bool? Completed,bool? RewardAccepted,int Choice);
++    public QuestOutcome AfterFortPay(Operation op,RouteKey k,PlanReport? e,bool enabled=false)
++    {
++        if(!enabled || !SameRoute(op,k,255) || k.Quest!=68081 ||
++           e is not {Visit.SeqZero:0,Stage:255,Completed:true,RewardAccepted:true,Choice:>=0 and <4} ||
++           !SeenAt(e.Visit,k,new(1020656,6859093,620,4),new(6,[],[],[])))
++            return Refuse("complete",k?.Quest??0,"unconfirmed-plan");
++        return store.Mutate(op,new {kind="fort-after",op.CharacterId,k,e},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var rules=QRules();
++            if(rules.Catalog.Find(68081) is not {ReceiverNpc:1020656,ReceiverTerritory:620} q ||
++               q.NextSeq(0)!=255 || q.Step(255)?.Type!="report" || !q.Previous.SequenceEqual([68080]) ||
++               c.ClientQuests is not { } log || log.Completed.Contains(68081) || c.RewardedQuestIds.Contains(68081) ||
++               !log.Active.TryGetValue(68081,out var progress) || progress.Seq!=255 ||
++               rules.CompleteBlock(log,q,1020656)!=null)
++                return Refuse("complete",68081,"no-pending-report");
++            // The second quest is outside the duty payout list. Keep the four verified qualities local.
++            Award[] choices=[new(18694,1,true),new(18706,1,true),new(18712,1,true),new(5668,3,false)];
++            if(q.Rewards.Gil!=565 || q.Rewards.ExpFactor!=400 || q.Rewards.Items.Count!=0 ||
++               !choices.Select(x=>new QuestRewardItemDef(x.Id,x.Count)).SequenceEqual(q.Rewards.OptionalItems))
++                return Refuse("complete",68081,"wrong-plan");
++            var pick=choices[e.Choice];
++            var items=ItemRules();
++            if(items.Items.Find(pick.Id) is not { } item || item.CanHq!=pick.Hq)
++                return Refuse("complete",68081,"quality-unknown");
++            var notes=new List<string>();
++            var inv=InventoryOf(c,items,notes).Clone();
++            var credit=items.ChangeGil(inv,565);
++            if(!credit.Accepted)return Refuse("complete",68081,"gil-limit");
++            var add=items.Add(inv,pick.Id,pick.Count,pick.Hq);
++            if(!add.Accepted || !add.Changed.Any(s=>s.ItemId==pick.Id && s.Hq==pick.Hq) ||
++               add.Changed.Any(s=>s.ItemId==pick.Id && s.Hq!=pick.Hq))
++                return Refuse("complete",68081,"reward-failed");
++            var lvl=Level(c,c.SelectedJobId);
++            var needed=CareerExperienceToNext(lvl);
++            long exp=rules.Catalog.QuestExp is { } table && Environment.GetEnvironmentVariable("OF_QUEST_EXP_V0")!="1"
++                ?table.Career(q.Rewards.ExpFactor,q.Level,lvl,needed):needed*q.Rewards.ExpFactor/1000;
++            if(exp>0)AddExperienceToTrack(c,catalog.ProgressionTrack(c.SelectedJobId),exp);
++            c.ClientInventory=inv;c.Gil=inv.Gil;
++            c.RewardedQuestIds.Add(68081);
++            log.Active.Remove(68081);log.Completed.Add(68081);
++            var changed=credit.Changed.Concat(add.Changed).GroupBy(s=>(s.Container,s.Slot)).Select(g=>g.Last()).ToList();
++            var reward=new QuestRewardOutcome(exp,565,[new QuestRewardItemDef(pick.Id,pick.Count)],changed,c.Gil,notes);
++            return new QuestOutcome("complete",68081,true,null,null,true,true,reward,[],progress.Slot);
++        });
++    }
++}
