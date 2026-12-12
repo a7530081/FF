@@ -993,3 +993,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [黃金栽培者與遭遇](dt-base/encounter-routes/STATUS.md)　15,940 項檢查，9,904 次拒絕，38 次合成結算。70467 的八個綁定位置須獨立確認。
 
 [蒼天兩件巡查](hw-base/patrol-search/STATUS.md)　13,948 項檢查，8,620 次拒絕，42 次合成結算。Windows 測試檔案替換重試一次，不計中斷例。
+
+[67989 任務戰鬥](sb-base/67989-battle/STATUS.md)　2,756 項檢查，1,656 次拒絕，兩個擊倒順序各驗五個選獎。合成測試檔替換重試一次。
