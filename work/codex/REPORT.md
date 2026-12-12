@@ -365,3 +365,4 @@ R10 的 303 個風脈條件與台服表逐筆相符；五版 30 區使用 302 �
 1,179 個任務的 3,537 組固定經驗算例與台服表相符，舊公式的等級偏移及 60 級上限造成其中 590 個任務有差。70058 基礎值為 2,340 EXP；正式發獎與額外加成 OPEN。見 expansion-handoff/quest-experience/。
 70058 關聯到新生共用組 19 的 17 區。已與 66060 的坐騎條件分開，用正式 FlightSync 驗只完成其中一個任務、兩者皆完成與既有單區進度。見 expansion-handoff/arr-flight/。
 33 個單人劇情入口中，現有定義有 30 個會在詢問、到達與戰果前推進。獨立副本的防誤推進提案將此數降為 0，33 個來源仍可辨識。70058 對 1039201 交談不再直接進入階段 7。見 expansion-handoff/solo-entry-progress/。
+整本 518 筆可用正式 QuestCatalog.Load 載入。25 個任務的 32 段保留 unresolved；291 組錯殺不推進，另有 14 組既有精確名稱／擺位正例。以小型差異資料組合，不複製整本原件。見 expansion-handoff/arr-catalog/report.md。
