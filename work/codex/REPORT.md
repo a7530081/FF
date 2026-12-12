@@ -530,3 +530,6 @@ CFC 38 的至尊無影為 15783 候選，90 的 4211 只見後版線索。生成
 
 任務 25 [73 場圖層](expansion-handoff/duty-layout-filters/STATUS.md)核實 75 個同區鍵。41 區共用場景，兩場各有雙鍵，809 項合成檢查通過。
 CFC 60 的圖層 89848 與鍵 92165 吻合，實例數為零。32 筆舊資料沒有對應的台服擺位證據，保留 OPEN。
+
+任務 25 [副本共用群組](expansion-handoff/duty-shared-groups/STATUS.md)從 8 個目標引用擴查 984 處，共 257 份 SGB、1,083 個實例。沒有直接標為 BattleNPC 的物件。
+五場涉及 10 個未命名類型 70，缺少實際生成功能證據，維持 OPEN。

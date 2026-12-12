@@ -2,7 +2,7 @@
 
 依據 handbook 5ddf4a1。[本輪 R10 來源、14 份修補的重播與實機優先順序](reference/r10-task25-replay/STATUS.md)・[5,239 筆相容重播](expansion-handoff/stable-books/STATUS.md)・[前次 R10 索引](reference/task25.md)。
 
-**下一項**　查 CFC 88、1008 的 8 個 SharedGroup 子資源，核對是否含直接擺位，並保留 CFC 676、783 的雙鍵條件。[73 場過濾鍵](expansion-handoff/duty-layout-filters/STATUS.md)已驗。[副本身分與缺口](expansion-handoff/duty-identity/STATUS.md)已核對。所有提案預設關閉，原版實機另驗。
+**下一項**　核對 88、243、652、746、790 所涉類型 70 的用途，沿台服既有資料找直接擺位證據。[共用群組](expansion-handoff/duty-shared-groups/STATUS.md)已查四層。[73 場過濾鍵](expansion-handoff/duty-layout-filters/STATUS.md)已驗。[副本身分與缺口](expansion-handoff/duty-identity/STATUS.md)已核對。所有提案預設關閉，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
@@ -85,6 +85,6 @@
 |多人交談合併|14 組合成重播，4 組待證|[交接及實機順序](expansion-handoff/multi-talk-handoff/STATUS.md)、[56 人旗標](expansion-handoff/multi-talk-flags/STATUS.md)、[36 人實例](hw-base/multi-talk-placements/STATUS.md)、[67159](hw-base/mog-dialogues/STATUS.md)、[七組補充](expansion-handoff/multi-talk-rules/STATUS.md)、[物品](expansion-handoff/multi-talk-items/STATUS.md)、[效果](ew-base/effect-talk/STATUS.md)|
 |新生階段補充|仍有選場及生成缺口|[65855 第 2 階段](arr-post/two-talks/STATUS.md)、[中段物件](arr-post/65855-objects/STATUS.md)、[66614 選場衝突](arr-post/scene-dispatch-audit/STATUS.md)、[六版掃描](expansion-handoff/multi-talk-audit/STATUS.md)、[原始計數](expansion-handoff/multi-talk-evidence/STATUS.md)|
 |紅蓮雙副本與返區|合成重播已交，常數與派送 OPEN|[68089 路線](sb-base/68089-route/STATUS.md)、[服務重播](sb-base/68089-replay/STATUS.md)、[159 個返區位置](expansion-handoff/territory-branches/STATUS.md)、[服務補強](expansion-handoff/territory-dispatch/STATUS.md)|
-|五版主線副本與返區|已交觀察規則，實機 OPEN|[逐版核對](expansion-handoff/duty-return/STATUS.md)、[73 筆清單](expansion-handoff/duty-return/matrix.md)、[兩個交件](expansion-handoff/duty-finish/STATUS.md)、[R10 與入口圖層](reference/r10-duty-settings/STATUS.md)、[身分候選](expansion-handoff/duty-identity/STATUS.md)、[圖層過濾鍵](expansion-handoff/duty-layout-filters/STATUS.md)|
+|五版主線副本與返區|已交觀察規則，實機 OPEN|[逐版核對](expansion-handoff/duty-return/STATUS.md)、[73 筆清單](expansion-handoff/duty-return/matrix.md)、[兩個交件](expansion-handoff/duty-finish/STATUS.md)、[R10 與入口圖層](reference/r10-duty-settings/STATUS.md)、[身分候選](expansion-handoff/duty-identity/STATUS.md)、[圖層過濾鍵](expansion-handoff/duty-layout-filters/STATUS.md)、[共用群組](expansion-handoff/duty-shared-groups/STATUS.md)|
 |黃金風脈與同區返場|已交離線條件，實機 OPEN|[70430](dt-base/70430-current/STATUS.md)、[70907 與 70481](dt-base/70907-return/STATUS.md)|
 |蒼天兩場主線|六個擺位已交，第 2 段派送 OPEN|[67205](hw-base/67205-route/STATUS.md)|
