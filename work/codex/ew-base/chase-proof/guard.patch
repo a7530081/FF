@@ -1,0 +1,19 @@
+diff --git a/src/Reimagined.Runs/RunService.Quests.cs b/src/Reimagined.Runs/RunService.Quests.cs
+--- a/src/Reimagined.Runs/RunService.Quests.cs
++++ b/src/Reimagined.Runs/RunService.Quests.cs
+@@ -83,2 +83,3 @@
+         if (TransitProofManaged(questId)) return Refuse("talk",questId,"transitproof-proof-required");
++        if (ChaseProofManaged(questId)) return Refuse("talk",questId,"chaseproof-proof-required");
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("talk", questId, "unknown-quest");
+@@ -96,2 +97,3 @@
+         if (TransitProofManaged(questId)) return Refuse("interact",questId,"transitproof-proof-required");
++        if (ChaseProofManaged(questId)) return Refuse("interact",questId,"chaseproof-proof-required");
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("interact", questId, "unknown-quest");
+@@ -111,2 +113,3 @@
+         if (TransitProofManaged(questId)) return Refuse("event-enemy-kill",questId,"transitproof-proof-required");
++        if (ChaseProofManaged(questId)) return Refuse("event-enemy-kill",questId,"chaseproof-proof-required");
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("event-enemy-kill", questId, "unknown-quest");
+@@ -188,2 +191,3 @@
+         if (TransitProofManaged(questId)) return Refuse("complete",questId,"transitproof-proof-required");
++        if (ChaseProofManaged(questId)) return Refuse("complete",questId,"chaseproof-proof-required");
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("complete", questId, "unknown-quest");
