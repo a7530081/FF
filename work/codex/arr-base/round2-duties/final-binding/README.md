@@ -4,6 +4,6 @@
 
 57 泰坦的原生名稱 1801、Base 246／模型 306／Rank 2、觀測與舊配置實例 4039257 一致；同區另有同名 434／4145900。離線報名亦須當次地形載入、區域相符、同場有且只有一個匹配擺位；現況的 1046 地圖註冊未通過。6 靜語莊園經現版校正後只接受 422／14504／3632938；若同一擺位同時有兩個 Base，拒絕入場。8 布雷福洛克斯野營地經校正後接受 1279／14533／3977791；同名 429／3977798、989／3992822 是兩個各有座標觀測的敵人，擊倒時拒絕通關。校正與真實地形重播見各場 modern-binding。
 
-先套 cfc-6、8、11、57 資料補丁、6 和 8 的 modern-binding.patch、result-rule.patch，再用 git apply --check、git apply 套用 final-binding.patch。verify.py --base <主線提交> 在隔離索引中重跑四場，核對死亡、通關、返回與任務推進。對應任務階段為 66337 的 2→3、66368 的 3→4、66488 的 3→4 與 66393 的 2→255。正式介接與原版實機仍待驗收。
+先套 cfc-6、8、11、57 資料補丁、cfc-6/modern-binding/modern-binding.patch 與 cfc-8/modern-binding/cfc8-modern-binding.patch、result-rule.patch，再用 git apply --check、git apply 套用 final-binding.patch。verify.py --base <主線提交> 在隔離索引中重跑四場，核對死亡、通關、返回與任務推進。對應任務階段為 66337 的 2→3、66368 的 3→4、66488 的 3→4 與 66393 的 2→255。正式介接與原版實機仍待驗收。
 
 交接 Claude Code 時，先用實際載入的場地清單呼叫 CanRegister。只能從權威戰鬥世界的死亡物件取得 Name、Base 與穩定擺位 ID，再連同該敵人所屬 DutySession 呼叫 CreditDeath。避免採用客戶端自報三元組、重用舊 session、或把臨時物件 ID 當擺位 ID。正式 DutyHost 的 Name-only 入口仍存在，須完成替換與原版驗收後才能掛正式 index。本補丁沒有修改八份規格點名的入口。
