@@ -1,0 +1,123 @@
+using S=Reimagined.Runs.StoryDuty;
+using P=Reimagined.Runs.PhysicalDuty;
+using D=Reimagined.Runs.DutyObjective;
+namespace Reimagined.Runs;
+
+// Before a battle the host owns only the acceptance identity. An instance ID belongs to a later admission.
+public static class ContactPrologue
+{
+    public sealed record Session(string Owner,string Actor,int Quest,long Attempt);
+    public sealed record Person(int Npc,int Level,int Area,int? Slot);
+    public sealed record Offer(Session Session,Person Issuer,int OfferScene,int AcceptedScene,bool? Offered,bool? Accepted,
+        bool? Dispatched,int? SeqZero,int? AL,bool? Flag,Person[] Bindings);
+    public sealed record Step(Session Session,int Stage,int Area,int Slot,int Source,int Level,int? Scene,
+        int? OpenContent,int? Image,int? SeqZero,int? AL,bool? Flag,bool? Dispatched,bool? Succeeded,
+        bool? Cancelled,int? LocalActor,Person[] Bindings,int? PlayerKind=null);
+
+    public static bool Owns(Operation op,Session s)=>s is {Attempt:>0} && op is not null &&
+        op.OwnerId==s.Owner && op.CharacterId==s.Actor && !string.IsNullOrWhiteSpace(op.Id) &&
+        !string.IsNullOrWhiteSpace(s.Owner) && !string.IsNullOrWhiteSpace(s.Actor) &&
+        !s.Owner.Contains('\0') && !op.Id.Contains('\0');
+
+    private static bool Cast(Person[]? actual,int npc,int level,int slot) =>
+        actual is {Length:6} && actual.SequenceEqual(Enumerable.Range(0,6).Select(i=>new Person(npc+i,level+i,1192,slot+i)));
+
+    public static bool Accepted(Session s,Offer? o)
+    {
+        if(o is not {Offered:true,Accepted:true,Dispatched:true,OfferScene:0,AcceptedScene:1} || o.Session!=s ||
+           (s.Quest!=67152 && (o.SeqZero!=0 || o.AL!=0 || o.Flag is not false)))return false;
+        if(s.Quest==70907)return o.Issuer==new Person(1054569,11860609,1192,null) && Cast(o.Bindings,1054570,11860610,0);
+        if(o.Bindings is not {Length:0})return false;
+        return s.Quest switch
+        {
+            67152=>o.Issuer==new Person(1012638,5856632,398,null),
+            68025=>o.Issuer==new Person(1019985,6836816,613,null),
+            68719=>o.Issuer==new Person(1026823,7739100,829,null),
+            _=>false
+        };
+    }
+
+    public static bool Allows(Session s,int stage,Step e)
+    {
+        if(e is not {Dispatched:true,Succeeded:true,Cancelled:false} || e.Session!=s || stage!=e.Stage)return false;
+        if(s.Quest==70907)
+            return stage==1 && e.Area==1192 && e.Slot==6 && e.Source==1054576 && e.Level==11860618 &&
+                e.Scene==8 && e.OpenContent==102 && e.Image==1467 && e.SeqZero is >=0 and <=255 and not 1 &&
+                e.AL==0 && e.Flag is false && e.LocalActor==1054043 && Cast(e.Bindings,1054577,11860619,7);
+        if(e.Bindings is not {Length:0} || e.LocalActor!=null || e.Image!=null)return false;
+        if(s.Quest==68025)
+            return stage==1 && e.Area==613 && e.Slot==1 && e.Source==2007853 && e.Level==6913792 &&
+                   e.Scene==null && e.OpenContent==null;
+        if(s.Quest!=67152 || e.Area!=462 || e.Flag is not false)return false;
+        return stage switch
+        {
+            1=>e.PlayerKind==1 && e.Source==5020000 && e.Slot==0 && e.Level==0 && e.Scene==null && e.OpenContent==null,
+            2=>e.Source==5000000 && e.Slot==2 && e.Level==5857247 && e.AL==0 && e.Scene==6 && e.OpenContent==20031,
+            _=>false
+        };
+    }
+}
+
+public sealed partial class RunService
+{
+    public QuestOutcome ContactOffer(Operation op,ContactPrologue.Session s,ContactPrologue.Offer? o,bool enabled=false)
+    {
+        if(!enabled || !ContactPrologue.Owns(op,s) || !ContactPrologue.Accepted(s,o) ||
+           QRules().Catalog.Find(s.Quest) is not { } q || q.IssuerNpc!=o!.Issuer.Npc ||
+           q.IssuerTerritory!=o.Issuer.Area || q.NextSeq(0)!=1)
+            return Refuse("accept",s?.Quest??0,"offer-unverified");
+        return QuestAccept(op,q.Id,q.IssuerNpc);
+    }
+
+    public QuestOutcome ContactPrologueStep(Operation op,ContactPrologue.Session s,ContactPrologue.Step? observed,bool enabled=false)
+    {
+        if(!enabled || !ContactPrologue.Owns(op,s) || observed?.Bindings is not {Length:0 or 6})
+            return Refuse("talk",s?.Quest??0,"prologue-not-confirmed");
+        var e=observed with {Bindings=observed.Bindings.ToArray()};
+        return store.Mutate(op,new {kind="duty-prologue",op.CharacterId,s,e},state=>
+        {
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var rules=QRules();
+            int id=s.Quest;
+            if(rules.Catalog.Find(id) is not { } q || c.ClientQuests is not { } log ||
+               log.Completed.Contains(id) || !log.Active.TryGetValue(id,out var p) ||
+               !ContactPrologue.Allows(s,p.Seq,e) || p.Counters.Count!=0 || p.Credited is not null ||
+               q.NextSeq(p.Seq)!=p.Seq+1 || q.Step(p.Seq+1) is not {Type:"unresolved",Qty:<=1,Kills.Count:0})
+                return Refuse("talk",id,"invalid-prologue");
+            if(id==67152)
+            {
+                if(q.Step(p.Seq) is not {Type:"unresolved",Qty:<=1,Kills.Count:0})
+                    return Refuse("talk",id,"unexpected-step");
+                p.Seq++;
+                return new QuestOutcome("talk",id,true,null,QuestRules.View(id,p),false,false,null,[],p.Slot);
+            }
+            var (ok,why,entry)=id==68025 ? rules.Interact(log,q,e.Source,e.Level,0) : rules.Talk(log,q,e.Source);
+            return ok?new QuestOutcome(id==68025?"interact":"talk",id,true,null,entry,false,false,null,[],entry!.Slot)
+                     :Refuse("talk",id,why??"failed");
+        });
+    }
+}
+
+public sealed partial class RunService
+{
+    // A display-only observation is never a result. 68025 has no matching opening message.
+    // This adapter serves the physical route only. The acceptance identity must come from the host.
+    public S.Ack ContactBattleWon(Operation op,ContactPrologue.Session s,S.Active a,int stage,
+        P.Entry entry,P.Display? display,S.Result verdict,D.Evidence? objectives,bool enabled=false)
+    {
+        if(!enabled || !ContactPrologue.Owns(op,s) || a is null || a.Owner!=s.Owner || a.Actor!=s.Actor ||
+           a.Quest!=s.Quest || a.Attempt!=s.Attempt || s.Quest is not (67152 or 68025 or 68719 or 70907) ||
+           !P.SameVictory(a,stage,entry,verdict,true))return S.Refused("unmatched-admission");
+        if(s.Quest==68025 ? display!=null : P.MatchesDisplay(a,stage,display,true) is not true)
+            return S.Refused("unverified-opening");
+        if(s.Quest==70907 && stage==2)
+        {
+            if(objectives is null || objectives.Verdict!=verdict)return S.Refused("missing-objectives");
+            return PairedObjectiveWon(op,a,objectives,true);
+        }
+        if(objectives is not null)return S.Refused("unexpected-objectives");
+        if(s.Quest==70907)return PairedDutyWon(op,a,verdict,true);
+        return StoryDutyWon(op,a,verdict,true);
+    }
+}
