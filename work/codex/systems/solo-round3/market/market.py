@@ -5,8 +5,9 @@ class Listings:
         self.open={}
         self.used=set()
 
-    def list_item(self,actor,order,item,quantity,unit_price,bag,marketable):
+    def list_item(self,actor,order,item,quantity,unit_price,bag,marketable,*,retainer,retainer_owners):
         if not self.enabled or not actor or not order or order in self.used or item not in marketable:return False
+        if not retainer or retainer_owners.get(retainer)!=actor:return False
         if type(quantity)is not int or type(unit_price)is not int or min(quantity,unit_price)<=0 or bag.get(item,0)<quantity:return False
         self.open[order]=(actor,item,quantity,unit_price)
         self.used.add(order)
