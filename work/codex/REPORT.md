@@ -1317,3 +1317,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [飛行門檻對照](takeover2/flight-identity/STATUS.md)　三城現行路線採 70058，原表 66060 保留，未整合。
 
 [紅蓮十站合驗](sb-base/coast-coverage/STATUS.md)　262 份合編，五包 15,773 項檢查通過，出現 17 次檔案操作重試，實機 OPEN。
+
+[混合目標與雙件交易](sb-base/sea-contacts/STATUS.md)　12 名模擬角色各跑三站，3,852 項檢查，7 次檔案操作重試。實機 OPEN。

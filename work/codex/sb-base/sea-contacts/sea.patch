@@ -1,0 +1,106 @@
+diff --git a/src/Reimagined.Runs/EventSea.cs b/src/Reimagined.Runs/EventSea.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventSea.cs
+@@ -0,0 +1,101 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool seaEnabled;
++    public void AttachSea(bool enabled=false)=>seaEnabled=enabled;
++    private bool SeaManaged(int id)=>seaEnabled && id is 68015 or 68016 or 68489;
++    public sealed record SeaRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Bit,int Scene);
++    private static readonly SeaRow[] SeaRows=[
++        new(68015,1,3,1,1023683,7011054,1,0),
++        new(68015,2,8,1,1019915,6794080,1,0),
++        new(68015,3,13,1,1019919,6829373,1,0),
++        new(68015,4,18,1,1019923,6829377,1,0),
++        new(68015,5,20,1,1019925,6829383,1,0),
++        new(68015,6,26,10,5000000,6841399,0,0),
++        new(68015,6,27,5,8029,6829390,0,0),
++        new(68015,6,28,5,8029,6829391,0,0),
++        new(68015,7,36,1,1019928,6829393,1,0),
++        new(68015,255,44,1,1019930,6829396,0,49),
++        new(68016,1,1,1,1019931,6829409,1,0),
++        new(68016,2,4,1,1021505,6860855,1,0),
++        new(68016,3,8,1,1019938,6829416,1,0),
++        new(68016,4,12,1,2007852,6829418,1,0),
++        new(68016,4,13,1,2007854,6829420,2,0),
++        new(68016,4,18,1,1021508,6861872,3,0),
++        new(68016,255,19,1,1019939,6829417,0,24),
++        new(68489,1,0,10,5000000,7011338,0,0),
++        new(68489,1,1,5,8029,7011281,0,0),
++        new(68489,2,8,1,1023682,7011272,1,0),
++        new(68489,3,13,1,1023682,7011272,1,0),
++        new(68489,255,15,1,1021507,6861870,0,20),
++    ];
++    public sealed record SeaVisit(RouteKey Key,string Event,SeaRow Row,int Area,int Count,bool? Prior,
++        bool? Confirmed,bool? Cancelled,int? Range=null,int? Item=null,int? Other=null,int? Menu=null,
++        int? MovieA=null,int? MovieB=null,int? Choice=null,int? Remaining=null);
++    public QuestOutcome VisitSea(Operation op,SeaVisit e,Func<RouteKey,SeaVisit?>? current,bool enabled=false)
++    {
++        var k=e.Key;var x=e.Row;
++        QuestOutcome No()=>Refuse("sea",k.Quest,"missing-proof");
++        bool trade=k.Quest==68489 && x.Stage==255 && x.Scene==19;
++        if(!enabled || !SeaManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
++           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
++           e.Area!=613 || x.Id!=k.Quest || !SeaRows.Contains(trade?x with {Scene=20}:x) ||
++           (x.Bit==0?e.Prior!=null:e.Prior!=false))return No();
++        bool claim=x.Stage==255 && !trade;
++        if((claim?e.Choice==null:e.Choice!=null) ||
++           (claim && x.Id!=68489?e.Menu is not (1 or 2):e.Menu!=null) ||
++           (claim && x.Id==68015?e.MovieA!=1611 || e.MovieB!=1410:e.MovieA!=null || e.MovieB!=null))return No();
++        int? item=trade?2002387:x.Id==68489 && x.Stage is 2 or 3?2002385+x.Stage:null;
++        if(e.Item!=item || (trade?e.Other!=2002388 || e.Remaining!=0:e.Other!=null || e.Remaining!=null))return No();
++        return store.Mutate(op,new{kind="sea",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if((p.Seq!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
++            var group=SeaRows.Where(a=>a.Id==x.Id && a.Stage==x.Stage).ToArray();
++            var range=group.SingleOrDefault(a=>a.Kind==10);
++            if(e.Range!=range?.Level || e.Count!=seen.Count(i=>i>0))return No();
++            bool mixed=x.Id==68016 && x.Stage==4;
++            string counter=mixed?"UI8AH":"UI8AL";
++            if(p.Counters.GetValueOrDefault(counter)!=e.Count)return No();
++            if(trade){
++                if(!seen.SetEquals([-k.Attempt]) || p.Counters.GetValueOrDefault("UI8BH")!=1 ||
++                   p.Counters.GetValueOrDefault("UI8BL")!=1)return No();
++                p.Counters["UI8BH"]=p.Counters["UI8BL"]=0;seen.Add(0);
++            }else if(claim){
++                if(!(x.Id==68489?seen.SetEquals([-k.Attempt,0]):seen.SetEquals([-k.Attempt])))return No();
++                return PaySea(c,k.Quest,x.Actor,e.Choice!.Value,true);
++            }else if(x.Kind==10){
++                if(seen.Count>0 && !seen.SetEquals([-k.Attempt]))return No();
++                seen.Add(-k.Attempt);seen.Add(0);
++            }else{
++                if(range!=null && !seen.Contains(0))return No();
++                if(x.Kind==1 && !(x.Actor>=2000000?step.TargetEobjs:step.TargetNpcs).Contains(x.Actor))return No();
++                if(x.Id==68489 && x.Stage==3 && p.Counters.GetValueOrDefault("UI8BH")!=1)return No();
++                if(mixed){
++                    var field=x.Bit switch{1=>"UI8BL",2=>"UI8BH",_=>"UI8AL"};
++                    if(p.Counters.GetValueOrDefault(field)!=0)return No();
++                    p.Counters[field]=1;
++                }
++                if(!seen.Add(x.Level))return No();
++                seen.Add(-k.Attempt);
++                p.Counters[counter]=e.Count+1;
++                if(e.Count+1==group.Count(a=>a.Kind!=10)){
++                    QuestRules.Advance(q,p);
++                    seen=[-k.Attempt];
++                    if(x.Id==68489 && x.Stage is 2 or 3){
++                        p.Counters["UI8BH"]=1;
++                        if(x.Stage==3)p.Counters["UI8BL"]=1;
++                    }
++                }
++            }
++            p.Credited=seen;
++            return new QuestOutcome("sea",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}
