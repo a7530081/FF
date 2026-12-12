@@ -1,0 +1,64 @@
+diff --git a/src/Reimagined.Runs/TwoTalks.cs b/src/Reimagined.Runs/TwoTalks.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/TwoTalks.cs
+@@ -0,0 +1,59 @@
++namespace Reimagined.Runs;
++
++public static class TwoTalks
++{
++    public sealed record Receipt(int Quest, int Sequence, int Npc, int Instance, int Territory, int Scene, bool Confirmed);
++
++    // Only a verified host-side completion may supply this receipt.
++    public static string? Credit(QuestDef q, QuestProgress p, Receipt e, bool enabled = false)
++    {
++        if (!enabled) return "off";
++        if (q.Id != 65855 || e.Quest != q.Id || e.Sequence != 2 || p.Seq != 2 || q.NextSeq(2) != 3 ||
++            q.Step(2) is not { Type: "talk", Qty: 1 } s || s.TargetNpcs.Count != 2 ||
++            !s.TargetNpcs.ToHashSet().SetEquals([1002686, 1002713])) return "ineligible";
++        if (!e.Confirmed || e.Territory != 135) return "unconfirmed";
++        var field = (e.Npc, e.Instance, e.Scene) switch
++        {
++            (1002686, 4037153, 3) => "UI8AL",
++            (1002713, 4104708, 4) => "UI8BH",
++            _ => null
++        };
++        if (field == null) return "wrong-conversation";
++        var seen = p.Credited ?? [];
++        if (seen.Count > 1 || seen.Any(x => x is not (1002686 or 1002713)) ||
++            p.Counters.Any(x => x.Key is not ("UI8AL" or "UI8BH")) ||
++            p.Counters.GetValueOrDefault("UI8AL") != (seen.Contains(1002686) ? 1 : 0) ||
++            p.Counters.GetValueOrDefault("UI8BH") != (seen.Contains(1002713) ? 1 : 0))
++            return "unknown-progress";
++        if (seen.Contains(e.Npc)) return "already-credited";
++        if (seen.Count == 0)
++        {
++            p.Credited = [e.Npc];
++            p.Counters[field] = 1;
++        }
++        else
++        {
++            p.Seq = 3;
++            p.Credited = null;
++            p.Counters.Clear();
++        }
++        return null;
++    }
++}
++
++public sealed partial class RunService
++{
++    public QuestOutcome TwoTalksConfirmed(Operation op, TwoTalks.Receipt e, bool enabled = false) =>
++        store.Mutate(op, new { kind = "two-talks", op.CharacterId, e, enabled }, state =>
++        {
++            var owner = Own(state, op);
++            RequireOutsideRunOrField(state, owner);
++            if (!enabled) return Refuse("talk", e.Quest, "off");
++            if (QRules().Catalog.Find(e.Quest) is not { } q) return Refuse("talk", e.Quest, "unknown-quest");
++            if (owner.ClientQuests is not { } log || log.Completed.Contains(q.Id) ||
++                !log.Active.TryGetValue(q.Id, out var p)) return Refuse("talk", e.Quest, "not-active");
++            string? reason = TwoTalks.Credit(q, p, e, enabled);
++            return reason != null ? Refuse("talk", e.Quest, reason)
++                : new QuestOutcome("talk", q.Id, true, null, QuestRules.View(q.Id, p), false, false, null, [], p.Slot);
++        });
++}
