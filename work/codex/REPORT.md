@@ -1133,3 +1133,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [open-chocobo](takeover2/open-chocobo/STATUS.md)　純資料替代，九筆驛站僅七筆有實例，未呼叫建置器。
 
 [open-glamour](takeover2/open-glamour/STATUS.md)　兩份資料替代，去除固定路徑。
+
+[cities](takeover2/cities/STATUS.md)　三城各十站，16 件主表、5 件試驗檔、9 件未列。
