@@ -123,3 +123,4 @@
 |含五場的四個任務|已交離線驗證，實機 OPEN|[四條路線從接取到下一站](expansion-handoff/contact-complete/STATUS.md)|
 |副本與交件 17 份修補|已交離線驗證，實機 OPEN|[五版副本合併重播](expansion-handoff/contact-batch/STATUS.md)|
 |所有的孩子們第二入口定位|已交提案，實機 OPEN|[69985 圖層入口](ew-base/69985-gap/STATUS.md)|
+|黃金 70481 調查和交件|已交靜態核對，派送 OPEN|[奇蹟之子](dt-base/70481-receiver/STATUS.md)|
