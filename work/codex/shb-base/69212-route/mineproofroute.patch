@@ -1,0 +1,94 @@
+diff --git a/src/Reimagined.Runs/MineProofRouteJourney.cs b/src/Reimagined.Runs/MineProofRouteJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/MineProofRouteJourney.cs
+@@ -0,0 +1,89 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record MineStep(int Stage,SceneActor Actor,int[] Scenes,SceneActor[] Bound,int[] Made,int[] Movies,int Menu);
++    public sealed record MineRoute(int Id,MineStep[] Steps);
++    private static MineRoute? MineProofPath(int n)=>n switch {
++        69212=>new(69212,[new(0,new(1031732,8132192,815,null),[0,1],[new(1031733,8132193,815,0),new(1031734,8132194,815,1)],[1029471],[],3),new(1,new(1031732,8132192,815,2),[4],[],[],[],2),new(2,new(1031792,8136877,815,4),[6],[new(1030881,7970635,815,5),new(1030882,7970636,815,6)],[1028147],[],0),new(3,new(2010809,8132214,815,9),[],[],[],[],0),new(3,new(2010810,8132215,815,11),[],[],[],[],0),new(3,new(2010811,8132216,815,12),[],[],[],[],0),new(4,new(1031732,8132192,815,18),[24,25,26],[new(1031733,8132193,815,19),new(1031734,8132194,815,20),new(1031733,8132193,815,19),new(1031734,8132194,815,20)],[],[2189],2),new(255,new(1031734,8132194,815,25),[33],[new(1031732,8132192,815,26),new(1031733,8132193,815,27),new(1032282,8160746,815,29)],[1028121,1026567],[],3)]),
++        _=>null
++    };
++    public sealed record MineEnemy(int Base,int Level,int Slot,bool? Assigned,bool? OwnerConfirmed,bool? Defeated);
++    public sealed record MineSite(int Bit,bool? Used,int BeforeAH,int AfterAH,string? Field,int? Before,
++        int Item,int AfterCH,bool? Granted,MineEnemy? Enemy);
++    public sealed record MineTrade(int Receiver,int Item,int BeforeBH,int Quantity,int Remaining,int Result,
++        bool? Transferred,bool? Cancelled);
++    public sealed record MineObservation(RouteKey Key,int Stage,SceneActor Actor,bool? Active,bool? Success,bool? Cancelled,
++        int[] Scenes,int? Answer,bool? Alternate,int? AL,bool? Flag,MineSite? Site,MineTrade? Trade,bool? Reward,bool? Completed);
++    private Func<RouteKey,int,MineObservation?>? mineProofHost;
++    public void AttachMineProof(Func<RouteKey,int,MineObservation?> source)=>mineProofHost=source;
++    private static bool MineSiteValid(SceneActor actor,MineSite? s)
++    {
++        // AH and item observations are separate confirmations. Never infer a kill or AL from a bit.
++        if(s is not {Used:true,BeforeAH:>=0 and <3,Item:2002905,Granted:true} ||
++           s.AfterAH!=s.BeforeAH+1 || s.AfterCH!=s.AfterAH)return false;
++        return actor.Npc switch {
++            2010809=>s is {Bit:1,Field:null,Before:null,Enemy:{Base:11458,Level:8136782,Slot:10,
++                Assigned:true,OwnerConfirmed:true,Defeated:true}},
++            2010810=>s is {Bit:2,Field:"AL",Before:0,Enemy:null},
++            2010811=>s is {Bit:3,Field:"BH",Before:0,Enemy:null},
++            _=>false
++        };
++    }
++    public QuestOutcome MineProofVisit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,bool enabled=false)
++    {
++        if(!enabled || k==null || MineProofPath(k.Quest) is not {} path || !SameRoute(op,k,stage) ||
++           v==null || v.SeqZero!=0 || path.Steps.SingleOrDefault(x=>x.Stage==stage && x.Actor==v.Target) is not {} s ||
++           !SeenAt(v,k,s.Actor,new(s.Scenes.LastOrDefault(-1),s.Bound,s.Made,s.Movies)) ||
++           mineProofHost?.Invoke(k,stage) is not {Active:true,Success:true,Cancelled:false,Scenes:not null} r ||
++           r.Stage!=stage || r.Key!=k || r.Actor!=s.Actor || !r.Scenes.SequenceEqual(s.Scenes) ||
++           (stage==0 ? r.Alternate==null : r.Alternate!=null) ||
++           r.Answer!=answer || (s.Menu==0 ? answer!=null : answer==null || answer<1 || answer>(stage==0 && r.Alternate==false?2:s.Menu)) ||
++           (stage is 3 or 255 ? r.AL!=null : r.AL!=0) || (stage==255 ? r.Flag!=null : r.Flag!=false) ||
++           (stage==3 ? !MineSiteValid(s.Actor,r.Site) : r.Site!=null) ||
++           (stage==4 ? r.Trade is not {Receiver:1031732,Item:2002905,BeforeBH:3,Quantity:3,Remaining:0,
++                Result:1,Transferred:true,Cancelled:false} : r.Trade!=null) ||
++           (stage==255 ? r is not {Reward:true,Completed:true} : r is not {Reward:null,Completed:null}) ||
++           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all",Level:80} q || !q.Previous.SequenceEqual([69211]) ||
++           q.Rewards.Gil!=1407 || q.Rewards.ExpFactor!=20 || q.Rewards.Items.Any() || q.Rewards.OptionalItems.Any())
++            return Refuse("talk",k?.Quest??0,"unconfirmed-mine");
++        if(stage==0){
++            if(store.Read(state=>Own(state,op).ClientQuests?.Completed.Contains(68784)==true)!=r.Alternate)
++                return Refuse("accept",k.Quest,"wrong-menu-branch");
++            return QuestAccept(op,k.Quest,s.Actor.Npc);
++        }
++        if(stage==255)return QuestComplete(op,k.Quest,s.Actor.Npc,-1);
++        return store.Mutate(op,new {kind="mineproof",op.CharacterId,k,stage,v,r},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
++               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
++               q.Step(stage) is not {} st || q.NextSeq(stage)!=path.Steps.First(x=>x.Stage>stage).Stage)
++                return Refuse("talk",k.Quest,"wrong-sequence");
++            if(stage==3){
++                int[] targets=[2010809,2010810,2010811];
++                int count=p.Credited?.Count??0;
++                if(st.Type!="unresolved" || !st.TargetEobjs.Order().SequenceEqual(targets) ||
++                   st.Qty is not (0 or 3) || st.TodoCounter is not (null or "UI8AH") ||
++                   p.Credited?.Any(id=>!targets.Any(x=>x==id))==true || count!=r.Site!.BeforeAH ||
++                   p.Counters.GetValueOrDefault("UI8AH")!=count || p.Credited?.Contains(s.Actor.Npc)==true)
++                    return Refuse("interact",k.Quest,"wrong-credit");
++                var projected=q with {Steps=q.Steps.Select(x=>x.Seq==3?
++                    x with {Type="interact-eobj",Qty=3,TodoCounter="UI8AH"}:x).ToArray()};
++                var result=QRules().Interact(log,projected,s.Actor.Npc,s.Actor.Level);
++                return result.Ok?new QuestOutcome("interact",k.Quest,true,null,result.Entry,false,false,null,[],result.Entry!.Slot)
++                    :Refuse("interact",k.Quest,result.Reason??"rejected");
++            }
++            if(!st.TargetNpcs.SequenceEqual([s.Actor.Npc]))return Refuse("talk",k.Quest,"wrong-target");
++            if(stage==4){
++                // The host confirms an already completed event-item trade; never debit a second time.
++                if(st.Type!="unresolved" || p.Credited!=null || st.TargetEobjs.Any())
++                    return Refuse("trade",k.Quest,"wrong-trade");
++                p.Counters.Clear();p.Seq=255;
++                return new QuestOutcome("trade",k.Quest,true,null,QuestRules.View(k.Quest,p),false,false,null,[],p.Slot);
++            }
++            var (ok,reason,entry)=QRules().Talk(log,q,s.Actor.Npc);
++            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
++                :Refuse("talk",k.Quest,reason??"refused");
++        });
++    }
++}
