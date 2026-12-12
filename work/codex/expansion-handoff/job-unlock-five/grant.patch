@@ -1,0 +1,44 @@
+diff --git a/src/Reimagined.Runs/RunService.Quests.cs b/src/Reimagined.Runs/RunService.Quests.cs
+--- a/src/Reimagined.Runs/RunService.Quests.cs
++++ b/src/Reimagined.Runs/RunService.Quests.cs
+@@ -16,2 +16,12 @@
+ {
++    public bool GrantReviewedJobsOnReport { get; init; }
++    private (string Code,int Id,int Level)? ReviewedGrant(int quest) =>
++        !GrantReviewedJobsOnReport || !EnforceReviewedJobAcceptance ? null : quest switch {
++            67232 => ("MCH",31,30),
++            67589 => ("DRK",32,30),
++            67548 => ("AST",33,30),
++            68095 => ("SAM",34,50),
++            68112 => ("RDM",35,50),
++            _ => null
++        };
+     private QuestRules? questRules;
+@@ -179,3 +189,3 @@
+     public QuestOutcome QuestComplete(Operation operation, int questId, int npc, int choice) => store.Mutate(operation,
+-        new { kind = "quest-complete", operation.CharacterId, questId, npc, choice }, state =>
++        new { kind = ReviewedGrant(questId) is null ? "quest-complete" : "job-grant-complete", operation.CharacterId, questId, npc, choice }, state =>
+     {
+@@ -188,2 +198,13 @@
+         if (rules.CompleteBlock(log, q, npc) is { } why) return Refuse("complete", questId, why);
++        var grant = ReviewedGrant(questId);
++        if (grant is {} g0)
++        {
++            var job = catalog.Jobs.SingleOrDefault(j => j.Id == g0.Code);
++            if (job is null || job.SourceClassJobId != g0.Id || job.BaseJobId != null ||
++                !catalog.Kits.ContainsKey(g0.Code) || job.PromotionLevel != g0.Level ||
++                catalog.ProgressionTrack(g0.Code) != g0.Code || job.RequiredJobLevels.Count != 0 ||
++                job.RequiredUnlocks.Count != 1 || job.RequiredUnlocks[0] != $"jobquest.{questId}" ||
++                q.Level < g0.Level || q.ClassJobUnlock != 0)
++                return Refuse("complete", questId, "job-catalog-mismatch");
++        }
+         var optional = q.Rewards.OptionalItems;
+@@ -233,2 +254,8 @@
+         log.Completed.Add(questId);
++        if (grant is {} g1)
++        {
++            career.UnlockFlags.Add($"jobquest.{questId}");
++            career.UnlockedJobs.Add(g1.Code);
++            career.Progress.TryAdd(g1.Code, new JobProgress { Level = g1.Level });
++        }
+         var reward = new QuestRewardOutcome(exp, paid ? 0 : q.Rewards.Gil, granted, changed.Values.ToList(), career.Gil, notes);
