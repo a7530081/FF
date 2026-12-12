@@ -62,3 +62,5 @@ B8 是逐任務核對，jobs-other/audit.py 驗證 223 個非主線任務的前�
 * round2-trials/k2.patch
 * round2-trials/emote.patch
 * round2-trials/event_npc.patch
+
+round2-duties/result-rule/result-rule.patch — 未套用。候選結算規則限可信的當場完成結果，與任務步序及副本資料一起重播；正式來源與離場仍待驗。

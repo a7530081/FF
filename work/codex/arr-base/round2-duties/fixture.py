@@ -7,6 +7,7 @@ def fixture(root):
     defs = json.loads((root/"data/original-client/quests/definitions-e25d.json").read_bytes())
     selected = [q for q in defs["quests"] if q["questId"] in qids]
     assert {q["questId"] for q in selected} == qids
+    (root/"fixture-native.json").write_text(json.dumps({"quests":selected,"aliases":{}},ensure_ascii=False),encoding="utf8")
     for q in selected:
         for s in q["steps"]:
 

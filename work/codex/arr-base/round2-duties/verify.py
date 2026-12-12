@@ -31,12 +31,13 @@ def main():
         generated=json.loads((HERE/"local/rebuilt"/f"cfc-{cfc}.json").read_bytes())
         patched=json.loads((tree/f"data/original-client/duties/cfc-{cfc}.json").read_bytes())
         if patched!=generated: raise ValueError(f"native candidate changed: {cfc}")
+    run("git","apply","--ignore-space-change",HERE/"result-rule/result-rule.patch",cwd=tree)
     fixture(tree)
     copy_geometry(ROOT,tree)
     sdk=ROOT/"work/engine_route/dotnet/dotnet.exe"
     config=out/"NuGet.Config"
     config.write_text("<configuration><packageSources><clear /></packageSources></configuration>")
-    for folder,project in (("replay","Replay"),("terrain","Terrain")):
+    for folder,project in (("replay","Replay"),("terrain","Terrain"),("result-rule","Result")):
         d=tree/folder
         d.mkdir()
         for file in (HERE/folder).iterdir():
