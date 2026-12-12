@@ -547,3 +547,5 @@ CFC 656、676 依本機文字定位候選。47 場缺唯一對應，實機勝利
 結果與返區皆維持 unresolved。重入提示不可代替勝利或派送。
 
 [個人購地及房間資格](systems/housing/round25-prices/STATUS.md)　300 個門牌逐一核對，五區資格、抽選與直接購買共 8,647 項合成檢查通過。413 Gil 僅供重播，現價與轉籍軍銜仍 OPEN。
+
+[八個機台擺位與場次結算](systems/gold-saucer/round25-event/STATUS.md)　核對原生位置、兌換與單次入場，合成結算 28 筆、重試 64 筆。實際入場費、判分及正式帳務 OPEN。

@@ -90,3 +90,4 @@
 |蒼天兩場主線|六個擺位已交，第 2 段派送 OPEN|[67205](hw-base/67205-route/STATUS.md)|
 |副本末項及服務|26 個同區候選，勝利事件 OPEN|[原生目標與對話](expansion-handoff/duty-objective-roles/STATUS.md)、[共用服務](expansion-handoff/duty-service/STATUS.md)、[附帶互動](expansion-handoff/duty-stage-links/STATUS.md)|
 |五區住宅門牌|已交提案，實機 OPEN|[個人購地及房間資格](systems/housing/round25-prices/STATUS.md)|
+|金碟四種機台|已交提案，實機 OPEN|[八個機台擺位與場次結算](systems/gold-saucer/round25-event/STATUS.md)|
