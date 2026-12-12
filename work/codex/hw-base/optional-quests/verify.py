@@ -19,7 +19,15 @@ def run(args,cwd,env=None):
     return result.stdout
 
 def baseline(tree,base):
-    arr=module("arr_project",HANDOFF/"arr-catalog/project.py").project(ROOT,tree/"arr.json")
+    # Use the same committed quest source as playable, even during concurrent host edits.
+    isolated=tree/"arr-source"
+    rel="data/original-client/quests/definitions-e25d.json"
+    (isolated/rel).parent.mkdir(parents=True,exist_ok=True)
+    (isolated/rel).write_bytes(run(["git","show",base+":"+rel],ROOT))
+    target=isolated/"work/codex/arr.json"
+    target.parent.mkdir(parents=True,exist_ok=True)
+    arr=module("arr_project",HANDOFF/"arr-catalog/project.py").project(isolated,target)
+    (tree/"arr.json").write_bytes(target.read_bytes())
     published=json.loads(run(["git","show",base+":data/original-client/quests/playable.json"],ROOT))
     active={q["questId"]:q for q in published["quests"]}
     prior=[active.get(q["questId"],q) for q in arr["quests"]]

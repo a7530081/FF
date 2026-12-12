@@ -1,0 +1,129 @@
+diff --git a/src/Reimagined.Runs/HighlandObjectJourney.cs b/src/Reimagined.Runs/HighlandObjectJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/HighlandObjectJourney.cs
+@@ -0,0 +1,124 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record HighlandObjectStep(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
++        int[] Made,int[] Movies,bool Has,int Menu,bool Gate);
++    public sealed record HighlandObjectOption(int Id,int Count,bool Hq);
++    public sealed record HighlandObjectPath(int Id,int Level,int Factor,int[] Fixed,int[] Prior,int Gil,HighlandObjectOption[] Options,HighlandObjectStep[] Steps);
++    private static HighlandObjectPath? HighlandObject(int n)=>n switch {
++        67130=>new(67130,50,400,[],[67129],658,[new(10831,1,true),new(10915,1,true),new(10957,1,true),new(5825,5,false)],[new(0,"accept",new(1012060,5814139,401,null),[0,1],[],[],[],false,0,false),new(1,"talk",new(1011952,5811436,401,0),[2],[],[],[],true,0,false),new(2,"talk",new(1012354,5857463,401,4),[6],[new(1012355,5857464,401,5)],[],[],true,2,false),new(3,"talk",new(1012363,5857541,401,7),[9],[],[],[],true,0,false),new(4,"interact-eobj",new(2005412,5857545,401,10),[],[],[],[],true,0,false),new(255,"report",new(1012364,5857542,401,19),[28,29],[],[],[],false,0,false)]),
++        67141=>new(67141,51,400,[],[67140],438,[new(5677,1,false),new(5672,1,false),new(5667,1,false)],[new(0,"accept",new(1012592,5853265,397,null),[0,1],[new(1012594,5853380,397,0)],[],[],true,0,false),new(1,"interact-eobj",new(2005432,5853416,397,3),[],[],[],[],true,0,false),new(1,"interact-eobj",new(2005433,5853417,397,4),[],[],[],[],true,0,false),new(1,"interact-eobj",new(2005434,5853418,397,5),[],[],[],[],true,0,false),new(255,"report",new(1012601,5853406,397,10),[15,16],[],[],[],true,0,false)]),
++        67156=>new(67156,54,400,[],[67155],485,[new(10606,1,true),new(10594,1,true),new(10618,1,true),new(10666,1,true),new(5722,1,false)],[new(0,"accept",new(1012078,5814708,400,null),[0,1],[],[],[],false,0,false),new(1,"interact-eobj",new(2005455,5858370,400,0),[],[],[],[],true,0,false),new(1,"interact-eobj",new(2005454,5858371,400,1),[],[],[],[],true,0,false),new(1,"interact-eobj",new(2005453,5858372,400,2),[],[],[],[],true,0,false),new(255,"report",new(1012078,5814708,400,4),[9,10],[],[],[],false,0,false)]),
++        67163=>new(67163,54,400,[],[67162],755,[new(10700,1,true),new(10742,1,true),new(10784,1,true),new(10868,1,true),new(5825,5,false)],[new(0,"accept",new(1012759,5862292,400,null),[0,1],[new(1012756,5862293,400,0),new(1012757,5862296,400,1),new(1012758,5862294,400,2)],[],[],true,0,false),new(1,"interact-eobj",new(2005459,5858852,400,3),[5],[],[],[825,826,827],true,0,false),new(255,"report",new(1012694,5858853,400,8),[10],[],[],[],true,0,false)]),
++        67175=>new(67175,57,400,[],[67532],939,[],[new(0,"accept",new(1013260,5876299,418,null),[0,1],[],[],[],false,0,false),new(1,"interact-eobj",new(2005551,5865260,418,0),[3],[],[],[],true,0,false),new(2,"interact-eobj",new(2005550,5865259,418,2),[6],[],[1012453,1012434,1012433,1011887,1011887,1011887],[853],true,0,false),new(3,"talk",new(1012768,5913109,418,4),[9],[new(1014653,5913112,418,7),new(1014654,5913113,418,8),new(1012769,5913110,418,5),new(1012770,5913111,418,6)],[],[],true,0,false),new(4,"talk",new(1012773,5864722,418,9),[14],[],[],[],true,0,true),new(255,"report",new(1012780,5864734,418,15),[20],[new(1012776,5864726,418,18),new(1012777,5864729,418,19),new(1012778,5864731,418,20),new(1012779,5864732,418,21),new(1012781,5864735,418,16),new(1012782,5864736,418,17)],[],[],true,0,false)]),
++        67200=>new(67200,59,400,[],[67199],641,[new(5632,1,false),new(5677,1,false),new(5672,1,false),new(5667,1,false)],[new(0,"accept",new(1012792,5867075,402,null),[0,1],[new(1012789,5867072,402,1),new(1012790,5867073,402,2),new(1012791,5867074,402,3),new(1012793,5867076,402,4),new(1013268,5867468,402,0)],[],[],true,0,false),new(1,"interact-eobj",new(2006236,5916340,402,5),[8],[new(1013264,5867471,402,10)],[],[],true,0,false),new(1,"interact-eobj",new(2006237,5916341,402,6),[10],[new(1013267,5867474,402,9)],[],[],true,0,false),new(1,"interact-eobj",new(2006238,5916342,402,7),[12],[new(1013265,5867472,402,11)],[],[],true,0,false),new(2,"talk",new(1014675,5916695,402,13),[18],[],[],[],true,0,false),new(3,"interact-eobj",new(2005565,5868098,402,18),[24],[],[],[891],true,0,false),new(255,"report",new(1014675,5916695,402,24),[30,31,32],[new(1015135,5938230,402,26),new(1015136,5938226,402,27)],[],[892],true,0,false)]),
++        67201=>new(67201,59,400,[],[67200],545,[new(5682,1,false),new(5717,1,false),new(5722,1,false)],[new(0,"accept",new(1012796,5867475,402,null),[0,1],[],[],[],true,3,false),new(1,"talk",new(1014677,5916697,402,6),[8],[new(1014678,5916698,402,7),new(1014679,5916699,402,8),new(1014675,5916695,402,9),new(1014676,5916696,402,10),new(1012795,5867476,402,11)],[],[],true,0,false),new(2,"talk",new(1012797,5867511,402,12),[15],[],[],[1019],true,0,false),new(3,"interact-eobj",new(2006363,5933502,402,19),[22],[],[],[1037],true,0,false),new(255,"report",new(1012802,5867513,402,27),[30],[],[],[],true,0,false)]),
++        67694=>new(67694,60,20,[],[67693],824,[],[new(0,"accept",new(1015983,6080633,398,null),[0,1],[],[],[],true,0,false),new(1,"talk",new(1015987,6080649,478,2),[4],[new(1015986,6080650,478,5)],[],[],true,0,false),new(2,"interact-eobj",new(2006605,6083008,478,6),[9],[],[],[1047],true,0,false),new(255,"report",new(1015992,6080697,399,10),[13],[],[],[],true,0,false)]),
++        67777=>new(67777,60,20,[],[67776],1200,[new(20601,1,false),new(20602,1,false),new(20603,1,false),new(20605,1,false),new(5826,3,false)],[new(0,"accept",new(1016590,6185329,397,null),[0,1],[],[],[],false,0,false),new(1,"interact-eobj",new(2006864,6188047,395,0),[3],[],[],[1154],false,0,false),new(2,"talk",new(1016591,6185332,395,1),[4],[],[],[],false,0,false),new(255,"report",new(1013227,5865011,419,2),[5],[new(1012580,5852706,419,3),new(1015596,6212252,419,null)],[],[],true,0,false)]),
++        67887=>new(67887,60,20,[],[67886],1119,[],[new(0,"accept",new(1017788,6445551,351,null),[0,1],[],[],[],false,0,false),new(1,"interact-eobj",new(2007563,6584852,156,0),[3,4],[],[1012189,1018390,1018388,1018389,1018387,1008178,1008178],[1297],true,0,false),new(255,"report",new(1013167,5860710,418,2),[6,7],[],[1014558,1009751,1009751],[],true,0,false)]),
++        67888=>new(67888,60,20,[],[67887],885,[],[new(0,"accept",new(1016008,6080790,418,null),[0,1],[],[],[],false,0,false),new(1,"interact-eobj",new(2007472,6487080,155,0),[3],[new(1016075,6198443,155,1)],[1009751,1009751],[],true,0,false),new(2,"talk",new(1018013,6449947,155,3),[6],[new(1018014,6449949,155,4)],[],[],true,0,false),new(255,"report",new(1018015,6449974,132,5),[9],[],[],[],true,0,false)]),
++        _=>null
++    };
++    public sealed record HighlandObjectObservation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
++        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? Counter,bool? Confirmed,bool? Flag,int? Answer,int? Choice,
++        bool? Completed,bool? Reward,bool? Used,int? Instance,bool? Active,int? TradeItem,int? Given,bool? Transferred,int? Battle,bool? Entered,bool? Won,bool? Returned);
++    private Func<RouteKey,int,HighlandObjectObservation?>? highlandobjectHost;
++    public void AttachHighlandObject(Func<RouteKey,int,HighlandObjectObservation?> source)=>highlandobjectHost=source;
++    public QuestOutcome HighlandObjectVisit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)
++    {
++        if(!enabled || k==null || HighlandObject(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
++           v==null || path.Steps.SingleOrDefault(s=>s.Stage==stage && s.Actor==v.Target) is not { } s || v.SeqZero!=(path.Steps[0].Has?0:(int?)null) ||
++           !SeenAt(v,k,s.Actor,new(s.Scenes.LastOrDefault(-1),s.Bound,s.Made,s.Movies)) ||
++           highlandobjectHost?.Invoke(k,stage) is not {Eligible:true,Success:true,Cancelled:false,Arrived:true,
++             Scenes:not null,Films:not null} r ||
++           r.Key!=k || r.Stage!=stage || r.Actor!=s.Actor || !r.Scenes.SequenceEqual(s.Scenes) ||
++           !r.Films.SequenceEqual(s.Movies) ||
++           (stage!=255 && (s.Has || s.Kind=="interact-eobj") ? r.Flag!=false || (s.Kind=="interact-eobj"?r.Counter is null or <0:r.Counter!=0) : r is not {Counter:null,Flag:null}) ||
++           r.Confirmed!=(s.Gate?true:(bool?)null) ||
++           r.Answer!=answer || (s.Menu==0?answer!=null:answer==null || answer<1 || answer>s.Menu) ||
++           (s.Kind=="interact-eobj" ? r.Used!=true || r.Instance!=s.Actor.Level : r.Used!=null || r.Instance!=null) ||
++           r.Active!=(s.Kind=="interact-eobj" || (k.Quest==67201 && stage==2)?true:(bool?)null) ||
++           ((k.Quest,stage)==(67175,4) ? r is not {Battle:109,Entered:true,Won:true,Returned:true} :
++             r is not {Battle:null,Entered:null,Won:null,Returned:null}) ||
++           (stage==255 && k.Quest is 67130 or 67141 or 67156 ?
++             r.Transferred!=true || r.TradeItem!=(k.Quest==67130?2001574:k.Quest==67141?2001578:2001581) ||
++             r.Given!=(k.Quest==67130?1:3) : r is not {Transferred:null,TradeItem:null,Given:null}) ||
++           r.Choice!=choice || (stage==255 ? r is not {Reward:true,Completed:true} || choice==null ||
++              (path.Options.Length==0?choice!=-1:choice<0 || choice>=path.Options.Length)
++             : r is not {Reward:null,Completed:null,Choice:null}) ||
++           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all"} q ||
++           q.Rewards.ExpFactor!=path.Factor || !q.Rewards.Items.SequenceEqual(path.Fixed.Select(x=>new QuestRewardItemDef(x,1))) ||
++           path.Fixed.Any(x=>ItemRules().Items.Find(x)==null) || q.Level!=path.Level || !q.Previous.SequenceEqual(path.Prior) || q.Rewards.Gil!=path.Gil ||
++           !q.Rewards.OptionalItems.SequenceEqual(path.Options.Select(x=>new QuestRewardItemDef(x.Id,x.Count))) ||
++           path.Options.Any(x=>ItemRules().Items.Find(x.Id)==null))
++            return Refuse("talk",k?.Quest??0,"unconfirmed-highlandobject");
++        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
++        if(stage==255)return HighlandObjectPay(op,k,v,path,s.Actor,choice!.Value);
++        return store.Mutate(op,new {kind="highlandobject-talk",op.CharacterId,k,stage,v,r.Counter,answer},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
++               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
++               q.Step(stage) is not { } st || st.Type!=s.Kind || q.NextSeq(stage)!=path.Steps.First(x=>x.Stage>stage).Stage)
++                return Refuse("talk",k.Quest,"wrong-sequence");
++            var targets=path.Steps.Where(x=>x.Stage==stage).Select(x=>x.Actor.Npc).Order().ToArray();
++            if(s.Kind=="interact-eobj"){
++                if(!st.TargetEobjs.Order().SequenceEqual(targets) || (st.Qty!=0 && st.Qty!=targets.Length) ||
++                    r.Counter!=(p.Credited?.Count??0))
++                    return Refuse("interact",k.Quest,"wrong-object-count");
++                string counter=k.Quest==67200 && stage==1?"UI8AH":"UI8AL";
++                if(st.TodoCounter!=null && st.TodoCounter!=counter ||
++                   p.Counters.GetValueOrDefault(counter)!=(p.Credited?.Count??0))
++                    return Refuse("interact",k.Quest,"counter-conflict");
++                var projected=q with {Steps=q.Steps.Select(x=>x.Seq==stage
++                    ? x with {Qty=targets.Length,TodoCounter=counter} : x).ToArray()};
++                var response=QRules().Interact(log,projected,s.Actor.Npc,s.Actor.Level);
++                return response.Ok?new QuestOutcome("interact",k.Quest,true,null,response.Entry,false,false,null,[],response.Entry!.Slot)
++                     :Refuse("interact",k.Quest,response.Reason??"rejected");
++            }
++            if(st.Type!="talk" || !st.TargetNpcs.Order().SequenceEqual(targets))
++                return Refuse("talk",k.Quest,"wrong-person");
++            var (ok,reason,entry)=QRules().Talk(log,q,s.Actor.Npc);
++            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
++                :Refuse("talk",k.Quest,reason??"refused");
++        });
++    }
++    private QuestOutcome HighlandObjectPay(Operation op,RouteKey k,SceneVisit v,HighlandObjectPath p,SceneActor receiver,int choice)
++    {
++        if(p.Options.Length==0)return QuestComplete(op,p.Id,receiver.Npc,-1);
++        return store.Mutate(op,new {kind="highlandobject-payment",op.CharacterId,k,v,choice},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var rules=QRules();
++            if(rules.Catalog.Find(p.Id) is not { } q || c.ClientQuests is not { } log ||
++               log.Completed.Contains(p.Id) || c.RewardedQuestIds.Contains(p.Id) ||
++               !log.Active.TryGetValue(p.Id,out var progress) || progress.Seq!=255 ||
++               rules.CompleteBlock(log,q,receiver.Npc)!=null)
++                return Refuse("complete",p.Id,"no-pending-report");
++            var pick=p.Options[choice];
++            var items=ItemRules();
++            if(items.Items.Find(pick.Id) is not { } item || pick.Hq && !item.CanHq)
++                return Refuse("complete",p.Id,"quality-unknown");
++            var notes=new List<string>();
++            var inv=InventoryOf(c,items,notes).Clone();
++            var credit=items.ChangeGil(inv,p.Gil);
++            if(!credit.Accepted)return Refuse("complete",p.Id,"gil-limit");
++            var add=items.Add(inv,pick.Id,pick.Count,pick.Hq);
++            if(!add.Accepted || !add.Changed.Any(s=>s.ItemId==pick.Id && s.Hq==pick.Hq) ||
++               add.Changed.Any(s=>s.ItemId==pick.Id && s.Hq!=pick.Hq))
++                return Refuse("complete",p.Id,"reward-failed");
++            var lvl=Level(c,c.SelectedJobId);
++            var needed=CareerExperienceToNext(lvl);
++            long exp=rules.Catalog.QuestExp is { } table && Environment.GetEnvironmentVariable("OF_QUEST_EXP_V0")!="1"
++                ?table.Career(q.Rewards.ExpFactor,q.Level,lvl,needed):needed*q.Rewards.ExpFactor/1000;
++            if(exp>0)AddExperienceToTrack(c,catalog.ProgressionTrack(c.SelectedJobId),exp);
++            c.ClientInventory=inv;c.Gil=inv.Gil;
++            c.RewardedQuestIds.Add(p.Id);
++            log.Active.Remove(p.Id);log.Completed.Add(p.Id);
++            var changed=credit.Changed.Concat(add.Changed).GroupBy(s=>(s.Container,s.Slot)).Select(g=>g.Last()).ToList();
++            var reward=new QuestRewardOutcome(exp,p.Gil,[new QuestRewardItemDef(pick.Id,pick.Count)],changed,c.Gil,notes);
++            return new QuestOutcome("complete",p.Id,true,null,null,true,true,reward,[],progress.Slot);
++        });
++    }
++}
