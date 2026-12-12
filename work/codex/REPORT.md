@@ -1641,3 +1641,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [青魔道士回報與使用條件](expansion-handoff/job-limited-entry/STATUS.md)　68728 回報及三件獎勵通過。68729 限定職業與水槍來源仍 OPEN。
 
 [第二波入會核對](takeover2/wave2-entry/STATUS.md)　六任務、三主手核對，解鎖 OPEN。
+
+[三城實機觀察](takeover2/cities/STATUS.md)　依 live3 校正。30 站名單核對通過，未實機。

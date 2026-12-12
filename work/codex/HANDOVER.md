@@ -2,6 +2,12 @@
 
 **範圍 A。** Claude Code 是主程式、測試與實機的寫入者。Codex 只交 work/codex 提案，這批整合數為零。任務 25 接續點見 [PROGRESS](PROGRESS.md)。
 
+## 任務 26 範圍 A 複核至 74cfb7fe 與本次三城修訂
+
+MEASURED　Claude Code 負責主樹、套用及實機，最近交回 ca706a17。70ecea5d 盤點時有 40 個已追蹤檔變動及未追蹤項目，均保留。Codex 零整合。波次與 521 件舊表分布見下方 bc6a1a4b 節，已重新核對。第二波選版以 INTEGRATION-MANIFEST 為準，舊 11 件不再套用。[六項入會證據](takeover2/wave2-entry/STATUS.md) 重算與試套通過，未登記。三城舊檢查在 66086 失敗，依 35ea0b67 修正清單後重跑通過，17 常規、5 試驗、8 未列。
+
+[三城清單](takeover2/cities/STATUS.md) 已納入 live3。下一場以烏爾達哈 66207 → 66086 為先，66079 只有文字無選項，另驗。前次建議先查 66079 已更新。OPEN　CFC 12 選版、八人改編與實機時間待決。任務 25 回 [PROGRESS](PROGRESS.md) 的青魔法與十二職鏈。
+
 ## 範圍 A 複核至 5d0a75b2，另附本次重載檢查
 
 MEASURED　主樹仍由 Claude Code 負責，ca706a17 後另有未提交變動。Codex 零整合。任務 25 的 3519f49c、17dc8394 分別交 23 個戰後轉段與 17 個地點，獨立副本通過 736、513 項檢查。5d0a75b2 留兩個用物階段 OPEN。本次另交 [47 個單站快照測試](expansion-handoff/job-credit-resume/STATUS.md)。下步見 [PROGRESS](PROGRESS.md)。實機仍依 [三城](takeover2/cities/STATUS.md) 與 [E28](../e28/live-checklist.md)。CFC 12、八人改編、實機時間待決。
