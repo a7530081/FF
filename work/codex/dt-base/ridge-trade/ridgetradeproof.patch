@@ -1,0 +1,88 @@
+diff --git a/src/Reimagined.Runs/EventRidgeTradeProof.cs b/src/Reimagined.Runs/EventRidgeTradeProof.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventRidgeTradeProof.cs
+@@ -0,0 +1,83 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool ridgetradeproofEnabled;
++    public void AttachRidgeTradeProof(bool enabled=false)=>ridgetradeproofEnabled=enabled;
++    private bool RidgeTradeProofManaged(int id)=>ridgetradeproofEnabled && id is 70460 or 70461 or 70466;
++    public sealed record RidgeTradeProofRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
++    private static readonly RidgeTradeProofRow[] RidgeTradeProofRows=[
++        new(70460,1,4,1,1047089,10441666,10441666,0,0,1190),
++        new(70460,2,10,1,1047090,10441669,10441669,0,0,1190),
++        new(70460,3,15,1,1047355,10441664,10441698,0,0,1190),
++        new(70460,255,20,1,1046991,10438165,10438165,0,23,1190),
++        new(70461,1,5,1,1047356,10443232,10443232,0,0,1190),
++        new(70461,2,11,1,2013814,10443244,10443244,0,0,1190),
++        new(70461,3,18,1,2013815,10443246,10443246,0,0,1190),
++        new(70461,3,19,9,17699,10443288,10443246,0,0,1190),
++        new(70461,3,20,9,17699,10443293,10443246,0,0,1190),
++        new(70461,3,21,9,17700,10443301,10443246,0,0,1190),
++        new(70461,4,28,1,1047356,10443232,10443232,0,0,1190),
++        new(70461,5,34,1,1046979,10443308,10443308,0,0,1190),
++        new(70461,255,40,1,1047358,10443958,10443958,0,49,1190),
++        new(70466,1,1,1,1047412,10415980,10415980,0,0,1191),
++        new(70466,2,4,1,1047414,10415994,10415994,0,0,1191),
++        new(70466,3,9,1,1047419,10416001,10416001,0,0,1191),
++        new(70466,3,10,1,1047420,10416002,10416002,0,0,1191),
++        new(70466,3,11,1,1047421,10416004,10416004,0,0,1191),
++        new(70466,4,12,1,2013896,10499759,10499759,0,0,1191),
++        new(70466,5,16,1,2013822,10416024,10416024,0,0,1191),
++        new(70466,6,22,1,1047428,10416032,10416032,0,0,1191),
++        new(70466,7,27,1,1047433,10416038,10416038,0,0,1191),
++        new(70466,8,32,15,5020000,0,10501547,0,0,1171),
++        new(70466,255,38,1,1047438,10416144,10416144,0,46,1171),
++    ];
++    public sealed record RidgeTradeProofReceipt(RouteKey Key,string Event,RidgeTradeProofRow Row,int Area,int Count,bool? Prior,
++        bool? Confirmed,bool? Cancelled,bool? StageComplete=null,int? Source=null,bool? Defeated=null,int? Kills=null,int? Item=null,int? Qty=null,int? Answers=null,string? Film=null,int? Choice=null);
++    public QuestOutcome VisitRidgeTradeProof(Operation op,RidgeTradeProofReceipt e,Func<RouteKey,RidgeTradeProofReceipt?>? current,bool enabled=false)
++    {
++        var k=e.Key;var x=e.Row;
++        QuestOutcome No()=>Refuse("ridgetradeproof",k.Quest,"missing-proof");
++        bool claim=x.Stage==255;
++        string? film=(x.Id,x.Stage) switch {(70461,255)=>"3344",(70466,1)=>"3350",(70466,255)=>"3351",_=>null};
++        bool combat=x.Id==70461 && x.Stage==3;
++        bool trade=x.Id==70461 && x.Stage==4;
++        if((x.Id==70466 && x.Stage==8?e.Source!=1191:e.Source!=null) ||
++           (trade?e.Item!=2003508 || e.Qty!=1:e.Item!=null || e.Qty!=null) ||
++           (x.Kind==9?e.Defeated!=true:e.Defeated!=null) ||
++           (combat?e.Kills!=Math.Max(0,e.Count-1) || (x.Kind==9)!=(e.Count>0):e.Kills!=null) ||
++           (claim && x.Id==70460?e.Answers is not (>=0 and <8):e.Answers!=null))return No();
++        if(!enabled || !RidgeTradeProofManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
++           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
++           e.Area!=x.Territory || x.Id!=k.Quest || !RidgeTradeProofRows.Contains(x) ||
++           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
++           e.Film!=film || e.StageComplete==null)return No();
++        return store.Mutate(op,new{kind="ridgetradeproof",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
++            if(claim){
++                if(e.StageComplete!=true || e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
++                return PayRidgeTradeProof(c,k.Quest,x.Actor,e.Choice!.Value,true);
++            }
++            var group=RidgeTradeProofRows.Where(v=>v.Id==x.Id && v.Stage==x.Stage).ToArray();
++            if(e.Count!=seen.Count(i=>i>0) || seen.Contains(x.Slot+1))return No();
++            bool done=e.Count+1==group.Length;
++            if(done!=e.StageComplete)return No();
++            if(!done){
++                seen.Add(-k.Attempt);seen.Add(x.Slot+1);p.Credited=seen;
++                p.Counters["UI8AL"]=combat?e.Count:e.Count+1;
++                return new QuestOutcome("ridgetradeproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++            }
++            QuestRules.Advance(q,p);
++            p.Credited=[-k.Attempt];
++
++            return new QuestOutcome("ridgetradeproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}
