@@ -1531,3 +1531,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [七站副本同場核對](expansion-handoff/seven-receipts/STATUS.md)　13 種合成組合符合，1,930 組反例拒絕。未證實際 255 派送，七站維持 OPEN。
 
 [四站場景與勝敗核對](expansion-handoff/four-observations/STATUS.md)　159 場景、84 組戰鬥反例。67176 同文不同鍵，70000 缺獨立勝敗。
+
+[三站首場同角色重播](expansion-handoff/three-first-legs/STATUS.md)　105 項檢查。由接取至首場勝利、返區及第二場入場，第二場拒絕，維持末段分類。
