@@ -551,3 +551,5 @@ CFC 656、676 依本機文字定位候選。47 場缺唯一對應，實機勝利
 [八個機台擺位與場次結算](systems/gold-saucer/round25-event/STATUS.md)　核對原生位置、兌換與單次入場，合成結算 28 筆、重試 64 筆。實際入場費、判分及正式帳務 OPEN。
 
 [末項與死亡紀錄](expansion-handoff/duty-evidence/STATUS.md)　同一個體出現、死亡、目標完整及獨立勝利均匹配才推進。2,165 項離線檢查，26 場合成返區、47 場拒絕。生成與實機勝利 OPEN。
+
+[49 筆交件對照](expansion-handoff/duty-receivers/STATUS.md)　42 筆有直接標點、雙回呼與領獎場景候選。6 筆無結束回呼、1 筆僅範圍標點，待實機確認。
