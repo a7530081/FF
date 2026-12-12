@@ -1,0 +1,9 @@
+diff --git a/src/Reimagined.Runs/RunService.Quests.cs b/src/Reimagined.Runs/RunService.Quests.cs
+--- a/src/Reimagined.Runs/RunService.Quests.cs
++++ b/src/Reimagined.Runs/RunService.Quests.cs
+@@ -188,2 +188,5 @@
+         if (rules.CompleteBlock(log, q, npc) is { } why) return Refuse("complete", questId, why);
++        if (questId is 67148 or 67150 && log.Active.TryGetValue(questId,out var foothill) &&
++            foothill.Credited?.Any(key=>key<0)==true)
++            return Refuse("complete",questId,"pending-event-item-transfer");
+         var optional = q.Rewards.OptionalItems;

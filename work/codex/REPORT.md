@@ -1283,3 +1283,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [兩場野外事件](hw-base/patrol-events/STATUS.md)　1,588 項檢查，26 個領獎分支。67140 已接回先前的抵達提案，實機派送 OPEN。
 
 [山麓地三站](hw-base/ridge-events/STATUS.md)　4,848 項檢查，80 段模擬事件，45 次獨立領獎。
+
+[山麓地交件](hw-base/foothill-trades/STATUS.md)　718 項檢查，含四種選項、六種三人順序。

@@ -1,0 +1,67 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    public sealed record FoothillVisit(RouteKey Key,string Token,int Area,int Stage,int Npc,int Level,
+        int Before,int After,int Item,int Scene,bool? Confirmed,bool? Cancelled,
+        long Grant=0,int? Choice=null,bool? PriorFlag=null);
+
+    public QuestOutcome Foothill(Operation op,FoothillVisit e,Func<RouteKey,FoothillVisit?>? current,bool enabled=false)
+    {
+        var k=e.Key;
+        QuestOutcome No()=>Refuse("foothill",k.Quest,"missing-proof");
+        if(!enabled || k.Quest is not (67148 or 67150) || k.Attempt<=0 ||
+           string.IsNullOrWhiteSpace(k.Owner) || string.IsNullOrWhiteSpace(k.Actor) ||
+           string.IsNullOrWhiteSpace(e.Token) || op.Id!=e.Token || op.OwnerId!=k.Owner ||
+           op.CharacterId!=k.Actor || e.Area!=398 || e.Confirmed!=true || e.Cancelled!=false)return No();
+        bool early=k.Quest==67148;
+        var (at,item,need)=early?(2,2001580,3):(3,2001579,1);
+        return store.Mutate(op,new {kind="foothill-visit",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
+               p.Seq!=e.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
+               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
+            var seen=p.Credited??[];
+            if(seen.Count!=0 && !seen.Contains(-k.Attempt))return No();
+            if(p.Seq==255){
+                if(!seen.SetEquals([-k.Attempt,0]) || e.Choice is not int pick ||
+                   e.Before!=0 || e.After!=0 || e.Grant!=0 || e.Item!=0 || e.PriorFlag!=null ||
+                   (e.Npc,e.Level,e.Scene)!=(early?(1012629,5856606,7):(1013582,5887779,35)))return No();
+                return PayFoothill(c,k.Quest,e.Npc,pick,true);
+            }
+            if(e.Choice!=null)return No();
+            if(p.Seq==1 && !early){
+                (int,int)[] contacts=[(1011928,5802613),(1011929,5802616),(1011930,5802668)];
+                if(!contacts.Contains((e.Npc,e.Level)) || !step.TargetNpcs.Contains(e.Npc) ||
+                   e.Item!=0 || e.Grant!=0 || e.Scene!=0 || e.PriorFlag!=null ||
+                   e.Before!=seen.Count(x=>x>0) || e.After!=e.Before+1 ||
+                   p.Counters.GetValueOrDefault("UI8AL")!=e.Before || seen.Contains(e.Npc))return No();
+                seen.Add(-k.Attempt);seen.Add(e.Npc);
+                p.Counters["UI8AL"]=e.After;
+                if(e.After==3){QuestRules.Advance(q,p);seen=[-k.Attempt];}
+            }else if(p.Seq==at-1){
+                if((e.Npc,e.Level)!=(early?(1011916,5796581):(1011931,5802670)) ||
+                   !step.TargetNpcs.Contains(e.Npc) || step.Type!="talk" || e.Item!=0 ||
+                   e.Scene!=0 || e.Before!=0 || e.After!=1 || e.Grant!=0 ||
+                   (early?e.PriorFlag!=null:!seen.Contains(-k.Attempt) || e.PriorFlag!=false))return No();
+                QuestRules.Advance(q,p);seen=[-k.Attempt];
+            }else if(p.Seq==at && e.Grant>0){
+                if(step.Type!="unresolved" || !seen.Contains(-k.Attempt) || e.Npc!=4467 || e.Level!=5856638 ||
+                   e.Item!=item || e.Before!=p.Counters.GetValueOrDefault("UI8BH") || e.After<=e.Before ||
+                   e.After>need || e.Scene!=0 || e.PriorFlag!=null || !seen.Add(e.Grant))return No();
+                if(!early && e.After==need)QuestRules.Advance(q,p);
+                p.Counters["UI8BH"]=e.After;
+            }else{
+                if(p.Seq!=(early?2:4) || !seen.Contains(-k.Attempt) || !seen.Any(x=>x>0) ||
+                   e.Grant!=0 || e.Item!=item || e.Before!=need || e.After!=0 ||
+                   p.Counters.GetValueOrDefault("UI8BH")!=need ||
+                   (e.Npc,e.Level,e.Scene)!=(early?(1012629,5856606,6):(1011931,5802670,27)) ||
+                   (early?e.PriorFlag!=null:e.PriorFlag!=false) || q.NextSeq(p.Seq)!=255)return No();
+                QuestRules.Advance(q,p);seen=[-k.Attempt,0];
+            }
+            p.Credited=seen;
+            return new QuestOutcome("foothill",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+        });
+    }
+}
