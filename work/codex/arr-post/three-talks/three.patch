@@ -1,0 +1,66 @@
+diff --git a/src/Reimagined.Runs/ThreeTalks.cs b/src/Reimagined.Runs/ThreeTalks.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/ThreeTalks.cs
+@@ -0,0 +1,61 @@
++namespace Reimagined.Runs;
++
++// Receipts come from an already confirmed conversation on the host.
++public static class ThreeTalks
++{
++    public sealed record Contact(int Npc,int Instance,int Territory,int Scene,string Counter);
++    public sealed record Step(int Sequence,Contact[] People);
++    private static readonly Dictionary<int,Step> Plans=new()
++    {
++        [65855] = new(7, [new(1002689, 4056584, 135, 24, "UI8AL"), new(1002714, 4104709, 135, 25, "UI8BH"), new(1002715, 4104711, 135, 26, "UI8BL")]),
++        [66245] = new(1, [new(1000615, 2339560, 152, 2, "UI8AL"), new(1000557, 1146491, 152, 3, "UI8BH"), new(1000553, 1146486, 152, 4, "UI8BL")]),
++        [66433] = new(1, [new(1006395, 4261373, 155, 2, "UI8AL"), new(1006396, 4261439, 155, 3, "UI8BH"), new(1006377, 4260915, 155, 4, "UI8BL")]),
++        [66614] = new(3, [new(1007871, 4308985, 146, -1, "UI8BL"), new(1007872, 4308988, 146, -1, "UI8AL"), new(1007873, 4308989, 146, -1, "UI8BH")]),
++        [66638] = new(2, [new(1007838, 4305914, 139, 8, "UI8AL"), new(1007846, 4306145, 139, 9, "UI8BH"), new(1007847, 4306146, 139, 10, "UI8BL")]),
++    };
++    public sealed record Receipt(int Quest,int Npc,int Instance,int Territory,int Scene,bool Confirmed);
++
++    public static string? Credit(QuestDef q, QuestProgress p, Receipt e, bool enabled=false)
++    {
++        if (!enabled) return "off";
++        if (e.Quest!=q.Id || !Plans.TryGetValue(q.Id,out var s) || !e.Confirmed ||
++            p.Seq!=s.Sequence || q.NextSeq(p.Seq)!=255 ||
++            q.Step(p.Seq) is not {Type:"talk"} raw || raw.TargetNpcs.Count!=3 ||
++            !raw.TargetNpcs.ToHashSet().SetEquals(s.People.Select(x=>x.Npc))) return "ineligible";
++        if(s.People.Any(c=>c.Scene<0)) return "unmapped";
++        var contact=s.People.SingleOrDefault(c=>c.Npc==e.Npc && c.Instance==e.Instance &&
++                                             c.Territory==e.Territory && c.Scene==e.Scene);
++        if (contact==null) return "wrong-conversation";
++        var seen=p.Credited ?? [];
++        if (seen.Any(id=>s.People.All(c=>c.Npc!=id)) ||
++            p.Counters.Any(a=>a.Value!=0 && !s.People.Any(c=>c.Counter==a.Key)) ||
++            s.People.Any(c=>p.Counters.GetValueOrDefault(c.Counter)!=(seen.Contains(c.Npc)?1:0)))
++            return "unknown-progress";
++        if (!seen.Add(contact.Npc)) return "already-credited";
++        p.Credited=seen;
++        p.Counters[contact.Counter]=1;
++        if (seen.Count==3)
++        {
++            p.Seq=255;
++            p.Counters.Clear();
++            p.Credited=null;
++        }
++        return null;
++    }
++}
++
++public sealed partial class RunService
++{
++    public QuestOutcome ThreeTalksConfirmed(Operation op, ThreeTalks.Receipt e, bool enabled=false) =>
++        store.Mutate(op,new {kind="three-talks",op.CharacterId,e,enabled},state=>{
++            var owner=Own(state,op);
++            RequireOutsideRunOrField(state,owner);
++            if(!enabled) return Refuse("talk",e.Quest,"off");
++            if(QRules().Catalog.Find(e.Quest) is not { } q) return Refuse("talk",e.Quest,"unknown-quest");
++            if(owner.ClientQuests is not { } log || log.Completed.Contains(q.Id) || !log.Active.TryGetValue(q.Id,out var p))
++                return Refuse("talk",q.Id,"not-active");
++            string? why=ThreeTalks.Credit(q,p,e,enabled);
++            return why!=null ? Refuse("talk",q.Id,why)
++                :new QuestOutcome("talk",q.Id,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++}

@@ -1,0 +1,57 @@
+namespace Reimagined.Runs;
+
+// Receipts come from an already confirmed conversation on the host.
+public static class ThreeTalks
+{
+    public sealed record Contact(int Npc,int Instance,int Territory,int Scene,string Counter);
+    public sealed record Step(int Sequence,Contact[] People);
+    private static readonly Dictionary<int,Step> Plans=new()
+    {
+{{ROWS}}
+    };
+    public sealed record Receipt(int Quest,int Npc,int Instance,int Territory,int Scene,bool Confirmed);
+
+    public static string? Credit(QuestDef q, QuestProgress p, Receipt e, bool enabled=false)
+    {
+        if (!enabled) return "off";
+        if (e.Quest!=q.Id || !Plans.TryGetValue(q.Id,out var s) || !e.Confirmed ||
+            p.Seq!=s.Sequence || q.NextSeq(p.Seq)!=255 ||
+            q.Step(p.Seq) is not {Type:"talk"} raw || raw.TargetNpcs.Count!=3 ||
+            !raw.TargetNpcs.ToHashSet().SetEquals(s.People.Select(x=>x.Npc))) return "ineligible";
+        if(s.People.Any(c=>c.Scene<0)) return "unmapped";
+        var contact=s.People.SingleOrDefault(c=>c.Npc==e.Npc && c.Instance==e.Instance &&
+                                             c.Territory==e.Territory && c.Scene==e.Scene);
+        if (contact==null) return "wrong-conversation";
+        var seen=p.Credited ?? [];
+        if (seen.Any(id=>s.People.All(c=>c.Npc!=id)) ||
+            p.Counters.Any(a=>a.Value!=0 && !s.People.Any(c=>c.Counter==a.Key)) ||
+            s.People.Any(c=>p.Counters.GetValueOrDefault(c.Counter)!=(seen.Contains(c.Npc)?1:0)))
+            return "unknown-progress";
+        if (!seen.Add(contact.Npc)) return "already-credited";
+        p.Credited=seen;
+        p.Counters[contact.Counter]=1;
+        if (seen.Count==3)
+        {
+            p.Seq=255;
+            p.Counters.Clear();
+            p.Credited=null;
+        }
+        return null;
+    }
+}
+
+public sealed partial class RunService
+{
+    public QuestOutcome ThreeTalksConfirmed(Operation op, ThreeTalks.Receipt e, bool enabled=false) =>
+        store.Mutate(op,new {kind="three-talks",op.CharacterId,e,enabled},state=>{
+            var owner=Own(state,op);
+            RequireOutsideRunOrField(state,owner);
+            if(!enabled) return Refuse("talk",e.Quest,"off");
+            if(QRules().Catalog.Find(e.Quest) is not { } q) return Refuse("talk",e.Quest,"unknown-quest");
+            if(owner.ClientQuests is not { } log || log.Completed.Contains(q.Id) || !log.Active.TryGetValue(q.Id,out var p))
+                return Refuse("talk",q.Id,"not-active");
+            string? why=ThreeTalks.Credit(q,p,e,enabled);
+            return why!=null ? Refuse("talk",q.Id,why)
+                :new QuestOutcome("talk",q.Id,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+        });
+}
