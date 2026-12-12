@@ -130,3 +130,4 @@
 |黃金 70415 第 5 段|已交提案，實機 OPEN|[為了圖拉爾的人民](dt-base/70415-contact/STATUS.md)|
 |蒼天 67176 場景歧義|已交提案，實機 OPEN|[為了盟友](hw-base/67176-contact/STATUS.md)|
 |異界強者與奇蹟之子全段|已交離線驗證，實機 OPEN|[從接取到跨區交件及下一站](expansion-handoff/contact-journey/STATUS.md)|
+|漆黑 69190 第 11 段|已交提案，實機 OPEN|[漆黑反叛者](shb-base/69190-contact/STATUS.md)|
