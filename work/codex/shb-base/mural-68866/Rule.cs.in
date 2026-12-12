@@ -1,0 +1,63 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    private bool muralrouteEnabled;
+    public void AttachMuralRoute(bool enabled=false)=>muralrouteEnabled=enabled;
+    private bool MuralRouteManaged(int id)=>muralrouteEnabled && id is 68866 or 68868 or 68870;
+    public sealed record MuralRouteRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
+    private static readonly MuralRouteRow[] MuralRouteRows=[
+__ROWS__
+    ];
+    public sealed record MuralReceipt(RouteKey Key,string Event,MuralRouteRow Row,int Area,int Count,bool? Prior,
+        bool? Confirmed,bool? Cancelled,int? Menu=null,int? Film=null,bool? Dispatch=null,
+        int? Action=null,bool? Correct=null,int? Item=null,int? Qty=null,int? Choice=null);
+    public QuestOutcome VisitMuralRoute(Operation op,MuralReceipt e,Func<RouteKey,MuralReceipt?>? current,bool enabled=false)
+    {
+        var k=e.Key;var x=e.Row;
+        QuestOutcome No()=>Refuse("muralroute",k.Quest,"missing-proof");
+        bool claim=x.Stage==255;
+        bool ruin=x.Id==68868 && x.Stage is >=2 and <=5;
+        bool talks=x.Id==68870 && x.Stage==2;
+        bool dispatch=(x.Id,x.Stage) is (68866,3) or (68868,1);
+        int? item=(x.Id,x.Stage) switch {(68868,5 or 255)=>2002550,(68870,255)=>2002551,_=>null};
+        if(!enabled || !MuralRouteManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
+           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
+           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
+           e.Area!=x.Territory || x.Id!=k.Quest || !MuralRouteRows.Contains(x) ||
+           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
+           (claim && x.Id!=68866?e.Menu is not (1 or 2 or 3):e.Menu!=null) ||
+           (dispatch?e.Dispatch!=true:e.Dispatch!=null) ||
+           (x.Actor==2009877?e.Film!=2006:e.Film!=null) ||
+           (ruin && x.Stage<5?e.Action!=2 || e.Correct!=true:e.Action!=null || e.Correct!=null) ||
+           e.Item!=item || (item!=null?e.Qty!=1:e.Qty!=null))return No();
+        return store.Mutate(op,new{kind="muralroute",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
+               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
+               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
+            var seen=p.Credited??[];
+            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
+            int held=p.Counters.GetValueOrDefault("UI8BH");
+            if(x.Id==68868 && held!=(claim?1:0))return No();
+            if(claim){
+                if(e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
+                return PayMuralRoute(c,k.Quest,x.Actor,e.Choice!.Value,true);
+            }
+            if(!ruin && !(x.Actor>=2000000?step.TargetEobjs:step.TargetNpcs).Contains(x.Actor))return No();
+            if(talks){
+                if(e.Count!=seen.Count(i=>i>0) || e.Count!=p.Counters.GetValueOrDefault("UI8AH") || !seen.Add(x.Actor))return No();
+                p.Counters["UI8AH"]=e.Count+1;
+                if(e.Count<3){
+                    p.Credited=seen;
+                    return new QuestOutcome("muralroute",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+                }
+            }else if(e.Count!=0)return No();
+            QuestRules.Advance(q,p);
+            p.Credited=[-k.Attempt];
+            if(x.Id==68868 && x.Stage==5)p.Counters["UI8BH"]=1;
+            return new QuestOutcome("muralroute",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+        });
+    }
+}
