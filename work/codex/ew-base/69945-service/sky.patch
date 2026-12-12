@@ -1,0 +1,185 @@
+diff --git a/src/Reimagined.Runs/SkyJourney.cs b/src/Reimagined.Runs/SkyJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/SkyJourney.cs
+@@ -0,0 +1,180 @@
++using S=Reimagined.Runs.StoryDuty;
++using P=Reimagined.Runs.PhysicalDuty;
++using E=Reimagined.Runs.DutyObjective;
++using T=Reimagined.Runs.DutyTurnIn;
++namespace Reimagined.Runs;
++
++public sealed partial class RunService
++{
++    // First offer has no SEQ_0 branch. Use null for inapplicable inputs, never for an unknown required flag.
++    public QuestOutcome TakeSky(Operation op,RouteKey k,OpeningVisit? e,bool? eligible,bool enabled=false)
++    {
++        if(!enabled || k?.Quest is not (69945 or 69946) || !SameRoute(op,k,0) || eligible!=true ||
++           e is not {Visit:not null,OfferScene:0,Offered:true,Accepted:true,Prompt:null})
++            return Refuse("accept",k?.Quest??0,"unconfirmed-sky-offer");
++        bool first=k.Quest==69945;
++        var who=first?new SceneActor(1038969,8951431,962,null):new SceneActor(1038992,8951510,963,null);
++        SceneActor[] cast=first?[]:Enumerable.Range(0,7).Select(i=>new SceneActor(1038993+i,8951511+i,963,i)).ToArray();
++        if((first ? e is not {Visit.SeqZero:null,AL:null,Flag:null} : e is not {Visit.SeqZero:0,AL:0,Flag:false}) ||
++           !SeenAt(e.Visit,k,who,new(1,cast,[],[])) || QRules().Catalog.Find(k.Quest) is not { } q ||
++           q.IssuerTerritory!=who.Area || q.IssuerNpc!=who.Npc ||
++           !q.Previous.SequenceEqual([k.Quest-1]) || q.NextSeq(0)!=1)
++            return Refuse("accept",k.Quest,"wrong-sky-offer");
++        return QuestAccept(op,k.Quest,who.Npc);
++    }
++
++    public sealed record HallDoor(RouteKey Key,long Serial,int Zone,int Object,int Level,int Handler,int Option,
++        int Warp,int Destination,bool? InReach,bool? Confirmed,bool? Cancelled);
++    private static bool HallSelected(RouteKey k,HallDoor? d)=>d is {Serial:>0} &&
++        d==new HallDoor(k,d.Serial,962,2011936,8929654,854378,1,131403,8929915,true,true,false);
++    private static object DoorRequest(Operation op,RouteKey k,HallDoor? d)=>new {kind="sky-door",op.CharacterId,k,d};
++    private static bool SkyWait(QuestDef q,int stage)=>q.Step(stage) is
++        {Type:"unresolved",Qty:<=1,TodoCounter:null,Kills.Count:0,ActionIds.Count:0,EmoteIds.Count:0,
++         QuestBattleId:0,DutyClearCfcId:null} && q.NextSeq(stage)==stage+1;
++
++    // Record the selected warp only. Do not move the player and do not advance the quest.
++    public S.Ack SkyDoor(Operation op,RouteKey k,HallDoor? d,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=69945 || !SameRoute(op,k,1) || !HallSelected(k,d))
++            return S.Refused("unconfirmed-hall-door");
++        return store.Mutate(op,DoorRequest(op,k,d),state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(QRules().Catalog.Find(k.Quest) is not { } q || !SkyWait(q,1) ||
++               c.ClientQuests is not { } log || log.Completed.Contains(k.Quest) ||
++               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=1 || p.Counters.Count!=0 || p.Credited!=null)
++                return S.Refused("missing-sky-quest");
++            return new S.Ack(true,null,QuestRules.View(k.Quest,p),null);
++        });
++    }
++
++    // Independent area callback and completed event scene. Event placement is not the arrival position.
++    public sealed record SkyArea(RouteKey Key,string PriorId,long PriorSerial,long Serial,int Stage,int Slot,int Source,
++        int Kind,int Zone,int Bit,bool? PriorFlag,bool? Arrived,bool? Dispatched,bool? Finished,bool? Cancelled,
++        int Scene,int? ScenePosition,int[] Created,int[] Movies);
++    private static bool SkyObserved(RouteKey k,SkyArea? e)=>
++        e is {Stage:1 or 2,PriorSerial:>0,Source:5020000,Kind:1,Bit:1,PriorFlag:false,Arrived:true,Dispatched:true,
++              Finished:true,Cancelled:false} && e.Key==k && e.Serial>e.PriorSerial && !string.IsNullOrWhiteSpace(e.PriorId) &&
++        (e.Stage==1 ?
++          e is {Slot:0,Zone:987,Scene:2,ScenePosition:8951483,Movies:[],
++                Created:[1036118,1036118,1036119,1026569,1026571,1032779,1036120,1015833,1035457]} :
++          e is {Slot:2,Zone:957,Scene:4,ScenePosition:null,Created:[],Movies:[2656]});
++    private static object SkyRequest(Operation op,RouteKey k,SkyArea? e)=>new {kind="sky-area",op.CharacterId,k,e};
++
++    public S.Ack SkyArrived(Operation op,RouteKey k,SkyArea? e,HallDoor? door,SkyArea? hall,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=69945 || e==null || !SameRoute(op,k,e.Stage) || !SkyObserved(k,e) ||
++           (e.Stage==1 ? hall!=null || !HallSelected(k,door) || e.PriorSerial!=door!.Serial
++                       : door!=null || hall?.Stage!=1 || !SkyObserved(k,hall) || e.PriorSerial!=hall.Serial))
++            return S.Refused("missing-player-arrival");
++        return store.Mutate(op,SkyRequest(op,k,e),state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var request=e.Stage==1?DoorRequest(op,k,door):SkyRequest(op,k,hall);
++            var prior=AfterContactRecord<S.Ack>(state,op,e.PriorId,request);
++            int id=k.Quest;
++            if(prior is not {Accepted:true,Checkpoint:null,Entry.Quest:69945} || prior.Entry.Seq!=e.Stage ||
++               QRules().Catalog.Find(id) is not { } q || !SkyWait(q,e.Stage) || c.ClientQuests is not { } log ||
++               log.Completed.Contains(id) || !log.Active.TryGetValue(id,out var p) || p.Seq!=e.Stage ||
++               p.Counters.Count!=0 || p.Credited!=null || (e.Stage==1 ? !SkyWait(q,2) :
++               q.Step(3) is not {Type:"talk",Qty:<=1,Kills.Count:0}))
++                return S.Refused("uncommitted-sky-leg");
++            p.Seq++;
++            return new S.Ack(true,null,QuestRules.View(id,p),null);
++        });
++    }
++
++    public sealed record SkyBrief(SceneVisit Visit,int? AL,bool? Flag,P.Display Display,string PriorId,long ArrivalSerial);
++    private static bool SkySeen(RouteKey k,SkyBrief? e)=>
++        e is {Visit.SeqZero:null,AL:0,Flag:false,ArrivalSerial:>0} && !string.IsNullOrWhiteSpace(e.PriorId) &&
++        e.Display==new P.Display(k.Owner,k.Actor,k.Attempt,69945,4,new(13,"LogMessageContentOpen",83,998),true) &&
++        SeenAt(e.Visit,k,new(1038978,8951447,957,11),new(13,
++            Enumerable.Range(0,6).Select(i=>new SceneActor(1038979+i,8951448+i,957,12+i)).ToArray(),[1036118],[]));
++    private static object SkyBriefRequest(Operation op,RouteKey k,SkyBrief? e)=>new {kind="sky-brief",op.CharacterId,k,e};
++
++    public QuestOutcome SkyContact(Operation op,RouteKey k,SkyBrief? e,SkyArea? island,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=69945 || !SameRoute(op,k,3) || e==null || !SkySeen(k,e) ||
++           island?.Stage!=2 || !SkyObserved(k,island) || island.Serial!=e.ArrivalSerial)
++            return Refuse("talk",k?.Quest??0,"unconfirmed-sky-contact");
++        return store.Mutate(op,SkyBriefRequest(op,k,e),state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            int id=k.Quest;
++            var rules=QRules();
++            if(AfterContactRecord<S.Ack>(state,op,e.PriorId,SkyRequest(op,k,island))
++                    is not {Accepted:true,Checkpoint:null,Entry:{Quest:69945,Seq:3}} ||
++               rules.Catalog.Find(id) is not { } q || c.ClientQuests is not { } log || log.Completed.Contains(id) ||
++               !log.Active.TryGetValue(id,out var p) || p.Seq!=3 || p.Counters.Count!=0 || p.Credited!=null ||
++               q.Step(3) is not {Type:"talk",Qty:<=1,Kills.Count:0} || q.NextSeq(3)!=4 || !SkyWait(q,4))
++                return Refuse("talk",id,"missing-committed-island");
++            var (ok,why,entry)=rules.Talk(log,q,e.Visit.Target.Npc);
++            return ok?new QuestOutcome("talk",id,true,null,entry,false,false,null,[],entry!.Slot)
++                     :Refuse("talk",id,why??"failed");
++        });
++    }
++
++    // Require the physical selection and six marks, the same observed actor and a separate confirmed win.
++    public S.Ack SkyWon(Operation op,RouteKey k,SkyBrief? pilot,string id,P.Entry? entry,
++                              E.Evidence? evidence,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=69945 || pilot==null || !SkySeen(k,pilot) ||
++           string.IsNullOrWhiteSpace(id) || entry?.Registered is not {Stage:4,Cfc:789,Content:83,Zone:970} t ||
++           !SameRoute(op,k,4,t) || evidence?.Marks is not {Length:6} ||
++           !P.SameVictory(t.Session,4,entry,evidence.Verdict,true) ||
++           P.MatchesDisplay(t.Session,4,pilot.Display,true) is not true)
++            return S.Refused("unconfirmed-sky-entry");
++        var proof=evidence with {Marks=evidence.Marks.ToArray()};
++        var active=t.Session;
++        if(E.Consistent(active,4,proof,true) is not true)return S.Refused("unconfirmed-sky-objectives");
++        return store.Mutate(op,new {kind="sky-win",op.CharacterId,active,id,pilot,entry,proof},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var prior=AfterContactRecord<QuestOutcome>(state,op,id,SkyBriefRequest(op,k,pilot));
++            if(prior is not {Op:"talk",QuestId:69945,Accepted:true,Reward:null,Entry:{Quest:69945,Seq:4}} ||
++               QRules().Catalog.Find(k.Quest) is not { } q || c.ClientQuests is not { } log ||
++               log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=4)
++                return S.Refused("missing-committed-pilot");
++            return S.Victory(op,q,p,active,proof.Verdict,true);
++        });
++    }
++
++    private static bool SkyReturned(DirectBack? back)=>
++        back is {Victory:{ArriveAt:5,Evidence.Registered:{Stage:4,Cfc:789,Content:83,Zone:970} t},
++                 Arrival:{Stage:5,SeqZero:null} a,BeforeScene:41,Movies:[2657],MovieEnded:true} &&
++        a==new S.Arrival(t.Session,5,40,1,5020000,963,1,false,true,null);
++
++    public S.Ack SkyBack(Operation op,RouteKey k,DirectBack? back,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=69945 || !SkyReturned(back) ||
++           !SameRoute(op,k,5,back!.Victory.Evidence.Registered,back.Victory))
++            return S.Refused("unconfirmed-sky-return");
++        return StoryDutyReturned(op,back.Arrival.Session,back.Victory,back.Arrival,true);
++    }
++
++    public QuestOutcome GiveSky(Operation op,RouteKey k,DirectBack? back,string id,SceneVisit? report,
++                                   T.Proof? p,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=69945 || string.IsNullOrWhiteSpace(id) || !SkyReturned(back) ||
++           p is not {SeqZero:null,Choice:>=0 and <4} || p.Last!=back!.Victory.Evidence.Registered ||
++           !SameRoute(op,k,255,p.Last,back.Victory,id) || report is not {SeqZero:null} ||
++           !SeenAt(report,k,new(1038992,8951510,963,42),new(43,[new(1039000,8951519,963,50)],[],[])) ||
++           !T.Allows(op,back.Arrival.Session,QRules().Catalog.Find(k.Quest)!,p,true))
++            return Refuse("complete",k?.Quest??0,"unconfirmed-sky-reward");
++        var active=back.Arrival.Session;
++        var arrival=back.Arrival;
++        var checkpoint=back.Victory;
++        return store.Mutate(op,new {kind="sky-report",op.CharacterId,active,id,arrival,checkpoint,p,report},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(!CommittedArrival(state,op,active,id,checkpoint,arrival,255))
++                return Refuse("complete",k.Quest,"unknown-sky-arrival");
++            return PayObservedDuty(c,k.Quest,p.Npc,p.Choice);
++        });
++    }
++}
