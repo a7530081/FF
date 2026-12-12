@@ -1355,3 +1355,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [漆黑首四站](shb-base/crystal-68815/STATUS.md)　3,756 項檢查含 2,808 次預期拒絕，48 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
 
 [門前區與入境](shb-base/shore-68820/STATUS.md)　7,092 項檢查含 5,418 次預期拒絕，54 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
+
+[兩局比點與跳舞](shb-base/cards-68824/STATUS.md)　62,193 項檢查含 1,280 次預期拒絕，24 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。

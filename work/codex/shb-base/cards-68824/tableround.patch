@@ -1,0 +1,83 @@
+diff --git a/src/Reimagined.Runs/EventTableRound.cs b/src/Reimagined.Runs/EventTableRound.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventTableRound.cs
+@@ -0,0 +1,78 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool tableroundEnabled;
++    public void AttachTableRound(bool enabled=false)=>tableroundEnabled=enabled;
++    private bool TableRoundManaged(int id)=>tableroundEnabled && id is 68823 or 68824 or 68825;
++    public sealed record TableRoundRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
++    private static readonly TableRoundRow[] TableRoundRows=[
++        new(68823,1,1,1,1029833,7929635,7929635,1,0,820),
++        new(68823,2,3,1,1029834,7929700,7929701,1,0,820),
++        new(68823,255,7,1,1029833,7929635,7929635,0,10,820),
++        new(68824,1,1,1,1027575,7796234,7796234,1,0,820),
++        new(68824,2,4,1,1027575,7796234,7796234,0,0,820),
++        new(68824,3,5,1,1027575,7796234,7796234,0,0,820),
++        new(68824,4,6,1,1027574,7796233,7796233,0,0,820),
++        new(68824,5,8,2,5010000,7929707,7929709,1,0,820),
++        new(68824,6,12,1,1027574,7796233,7796233,0,0,820),
++        new(68824,255,13,1,1029830,7929632,7929632,0,18,820),
++        new(68825,1,0,1,1029838,7929715,7929716,1,0,820),
++        new(68825,2,2,1,1027588,7797431,7797431,1,0,820),
++        new(68825,3,5,1,1029838,7929715,7929715,1,0,820),
++        new(68825,255,8,1,1028990,7995786,7995786,0,12,820),
++    ];
++    public sealed record HandProof(int Scene,int Start,int A,int B,int C,int D,int E,int F,int Answer)
++    {
++        public bool Won(int stage){
++            int[] values=[A,B,C,D,E,F];
++            if(stage is not (2 or 3) || Scene!=2*stage+3 || Start!=1 ||
++               values.Any(i=>i<1 || i>9) || values.Distinct().Count()!=6)return false;
++            int delta=(D+E+F)-(A+B+C);
++            return delta!=0 && Answer==(delta>0?1:2);
++        }
++    }
++    public sealed record TableReceipt(RouteKey Key,string Event,TableRoundRow Row,int Area,int Count,bool? Prior,
++        bool? Confirmed,bool? Cancelled,int? Menu=null,HandProof? Hand=null,int? Emote=null,int? Range=null,
++        bool? Dispatched=null,int? ItemA=null,int? ItemB=null,int? Choice=null);
++    public QuestOutcome VisitTableRound(Operation op,TableReceipt e,Func<RouteKey,TableReceipt?>? current,bool enabled=false)
++    {
++        var k=e.Key;var x=e.Row;
++        QuestOutcome No()=>Refuse("tableround",k.Quest,"missing-proof");
++        bool claim=x.Stage==255;
++        bool game=x.Id==68824 && x.Stage is 2 or 3;
++        bool pair=x.Id==68825 && x.Stage is 1 or 2;
++        bool menu=x.Id==68823 && x.Stage is 2 or 255 || x.Id==68824 && claim || x.Id==68825 && x.Stage==3;
++        bool dispatch=x.Id==68824 && x.Stage is 2 or 3 or 4 or 6;
++        if(!enabled || !TableRoundManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
++           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
++           e.Area!=x.Territory || x.Id!=k.Quest || !TableRoundRows.Contains(x) ||
++           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
++           (game?e.Hand?.Won(x.Stage)!=true:e.Hand!=null) ||
++           (pair?e.ItemA!=2002576 || e.ItemB!=2002577:e.ItemA!=null || e.ItemB!=null) ||
++           (dispatch?e.Dispatched!=true:e.Dispatched!=null) ||
++           (menu?e.Menu is not (1 or 2):e.Menu!=null) ||
++           (x.Kind==2?e.Emote!=11 || e.Range!=7929707:e.Emote!=null || e.Range!=null))return No();
++        return store.Mutate(op,new{kind="tableround",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
++            if(claim){
++                if(e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
++                return PayTableRound(c,k.Quest,x.Actor,e.Choice!.Value,true);
++            }
++            if(e.Count!=0 || (x.Kind==1 && !step.TargetNpcs.Contains(x.Actor)))return No();
++            if(pair && x.Stage==2 && (p.Counters.GetValueOrDefault("UI8BH")!=1 ||
++                p.Counters.GetValueOrDefault("UI8BL")!=1))return No();
++            QuestRules.Advance(q,p);
++            p.Credited=[-k.Attempt];
++            if(pair && x.Stage==1)p.Counters["UI8BH"]=p.Counters["UI8BL"]=1;
++            return new QuestOutcome("tableround",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}
