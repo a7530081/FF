@@ -30,6 +30,8 @@ def main():
         run(sys.executable,"-B",HERE/"apply.py",tree,cfc)
         generated=json.loads((HERE/"local/rebuilt"/f"cfc-{cfc}.json").read_bytes())
         patched=json.loads((tree/f"data/original-client/duties/cfc-{cfc}.json").read_bytes())
+        from build import normalize_source
+        normalize_source(generated)
         if patched!=generated: raise ValueError(f"native candidate changed: {cfc}")
     run("git","apply","--ignore-space-change",HERE/"result-rule/result-rule.patch",cwd=tree)
     fixture(tree)

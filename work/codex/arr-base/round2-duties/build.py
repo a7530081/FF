@@ -21,6 +21,19 @@ def addition(path, value):
     return (f"diff --git a/{path} b/{path}\nnew file mode 100644\n--- /dev/null\n+++ b/{path}\n"
             + f"@@ -0,0 +1,{len(lines)} @@\n" + "".join("+" + line + "\n" for line in lines))
 
+def normalize_source(doc):
+    layout = doc["layout"]
+    raw = layout.get("source")
+    if isinstance(raw, str):
+        parts = raw.replace(chr(92), "/").split("/")
+        if "scenes" in parts:
+            relative = parts[parts.index("scenes"):]
+            if relative[:2] != ["scenes", "lgb"] or ".." in relative:
+                raise ValueError("unexpected layout source")
+            layout["source"] = "/".join(relative)
+        elif ":" in raw or parts[0] == "" or ".." in parts:
+            raise ValueError("unrecognized absolute layout source")
+
 def main():
     coverage = {r["cfc"]: r for r in read(HERE.parent/"15-duty-coverage/coverage.json")["rows"]}
     for cfc in ORDER:
@@ -28,6 +41,7 @@ def main():
         territory = row["territory"]
         doc = read(HERE/"local/rebuilt"/f"cfc-{cfc}.json")
         assert doc == read(HERE.parent/"15-duty-coverage/candidates"/f"cfc-{cfc}.json")
+        normalize_source(doc)
         qid, = [q["id"] for q in row["quests"]]
         q = read(ROOT/f"data/story/msq/quests/{qid}.json")
         duty, = [d for d in q["content"]["instanceContent"] if d["cfcId"] == cfc]
