@@ -2,7 +2,7 @@
 
 依據 handbook 5ddf4a1。[本輪 R10 來源、14 份修補的重播與實機優先順序](reference/r10-task25-replay/STATUS.md)・[5,239 筆相容重播](expansion-handoff/stable-books/STATUS.md)・[前次 R10 索引](reference/task25.md)。
 
-**下一項**　合併驗證主線副本服務、實體入場及高品質交件，接續 69313、70481 和 69985 缺口。所有提案預設關閉，原版實機另驗。
+**下一項**　接續 69313 和 70481 的第二次事件、交件與下一站，核對 69985 的圖層實體和領獎缺口。所有提案預設關閉，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
@@ -121,3 +121,4 @@
 |陸行鳥廣場追加挑戰|已交提案，實機 OPEN|[兩台機台追加挑戰](systems/gold-saucer/round25-challenge/STATUS.md)|
 |跨版本交件容量|已交提案，實機 OPEN|[背包容量預演](expansion-handoff/quest-item-plan/STATUS.md)|
 |含五場的四個任務|已交離線驗證，實機 OPEN|[四條路線從接取到下一站](expansion-handoff/contact-complete/STATUS.md)|
+|副本與交件 17 份修補|已交離線驗證，實機 OPEN|[五版副本合併重播](expansion-handoff/contact-batch/STATUS.md)|
