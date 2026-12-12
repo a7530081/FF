@@ -610,3 +610,4 @@
 |25 職業鏈遭遇物件|合成通過，實機 OPEN|[範圍與物件雙重核對](expansion-handoff/job-range-objects/STATUS.md)|
 |25 職業鏈搜尋|合成通過，實機 OPEN|[70387 三處搜尋](expansion-handoff/job-herb-search/STATUS.md)|
 |25 職業鏈比試交付|合成通過，實機 OPEN|[70393 比試與商人回報](expansion-handoff/job-contest-report/STATUS.md)|
+|25 職業鏈比試交付|合成通過，實機 OPEN|[70393 比試與商人回報](expansion-handoff/job-contest-report/STATUS.md)|
