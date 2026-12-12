@@ -1579,3 +1579,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [70385 同行與情報](expansion-handoff/job-escort-info/STATUS.md)　三段 108 項檢查，餘 15 段。第 7 段 TEST 配置啟用與效果編號 OPEN。
 
 [遭遇後救助兩路](expansion-handoff/job-range-rescue/STATUS.md)　十路 255 項檢查，新增三段，餘 12 段。實機 OPEN。
+
+[70392 取得與回報](expansion-handoff/job-drop-report/STATUS.md)　46 項檢查，重開後未交付仍擋回報。餘 11 段。

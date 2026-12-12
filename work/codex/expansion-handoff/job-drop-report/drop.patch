@@ -1,0 +1,65 @@
+diff --git a/src/Reimagined.Runs/JobDropReport.cs b/src/Reimagined.Runs/JobDropReport.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/JobDropReport.cs
+@@ -0,0 +1,45 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record JobDrop(string Owner,string Actor,string Token,int Attempt,long Encounter,int Quest,int Stage,
++        int Zone,int Range,int Marker,JobEnemyReceipt Kill,int Item,long Source,int Before,int After,
++        bool Entered,bool Active,bool Cancelled,bool FlagBefore,bool FlagAfter,bool Granted);
++    public sealed record JobDropTrade(JobDrop Drop,string Token,int Npc,int Place,int Zone,int Scene,int Item,
++        int Before,int After,bool Active,bool Committed,bool Cancelled);
++    public int ObserveJobDrop(Operation op,JobDrop e,Func<string,JobDrop?>? host,bool enabled=false)
++    {
++        if(!enabled || host is null || e.Owner!=op.OwnerId || e.Actor!=op.CharacterId || e.Token!=op.Id ||
++           e.Attempt<=0 || e.Encounter<=0 || (e.Quest,e.Stage,e.Zone,e.Range,e.Marker)!=(70392,4,155,10386763,10386796) ||
++           !e.Entered || !e.Active || e.Cancelled || e.FlagBefore || !e.FlagAfter || !e.Granted ||
++           e.Item!=2003499 || e.Before!=0 || e.After!=1 || e.Source<=0 ||
++           e.Kill is not {Placement:10401949,Base:17628,Appeared:true,Defeated:true,Attributed:true,Before:0,After:1} k ||
++           k.Encounter!=e.Encounter || k.Spawn!=e.Source || k.Death!=e.Source)return -1;
++        return store.Mutate(op,new{kind="job-drop",e},state=>{
++            var c=Own(state,op);RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(e.Quest) || !log.Active.TryGetValue(e.Quest,out var p) ||
++               p.Seq!=4 || p.AwaitingJobTrade is not null || p.Counters.GetValueOrDefault("UI8BH")!=0 ||
++               p.Counters.GetValueOrDefault("UI8AL")!=0 || p.Credited is {Count:>0} ||
++               QRules().Catalog.Find(e.Quest) is not {} q || q.Step(4)?.Type!="unresolved" ||
++               q.NextSeq(4)!=255 || host(op.Id)!=e)return -1;
++            QuestRules.Advance(q,p);
++            p.Counters["UI8BH"]=1;p.AwaitingJobTrade=e;
++            return p.Seq;
++        });
++    }
++    public int ObserveJobDropTrade(Operation op,JobDropTrade e,Func<string,JobDropTrade?>? host,bool enabled=false)
++    {
++        if(!enabled || host is null || e.Drop is not {} d || d.Quest!=70392 || d.Owner!=op.OwnerId ||
++           d.Actor!=op.CharacterId || e.Token!=op.Id || d.Token==op.Id || !e.Active || !e.Committed || e.Cancelled ||
++           (e.Npc,e.Place,e.Zone,e.Scene,e.Item,e.Before,e.After)!=(1049800,10386716,155,25,2003499,1,0))return -1;
++        return store.Mutate(op,new{kind="job-drop-trade",e},state=>{
++            var c=Own(state,op);RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(d.Quest) || !log.Active.TryGetValue(d.Quest,out var p) ||
++               p.Seq!=255 || p.AwaitingJobTrade!=d || p.Counters.GetValueOrDefault("UI8BH")!=1 ||
++               host(op.Id)!=e)return -1;
++            p.Counters.Remove("UI8BH");p.AwaitingJobTrade=null;
++            return p.Seq;
++        });
++    }
++}
+diff --git a/src/Reimagined.Runs/ClientQuests.cs b/src/Reimagined.Runs/ClientQuests.cs
+--- a/src/Reimagined.Runs/ClientQuests.cs
++++ b/src/Reimagined.Runs/ClientQuests.cs
+@@ -308,2 +308,4 @@
+     public SortedSet<long>? Credited { get; set; }
++    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
++    public RunService.JobDrop? AwaitingJobTrade { get; set; }
+
+diff --git a/src/Reimagined.Runs/ClientQuests.cs b/src/Reimagined.Runs/ClientQuests.cs
+--- a/src/Reimagined.Runs/ClientQuests.cs
++++ b/src/Reimagined.Runs/ClientQuests.cs
+@@ -647,2 +647,3 @@
+         if (st is null || st.Type != "report") return "not-ready";
++        if (q.Id==70392 && p.AwaitingJobTrade is not null) return "pending-job-trade";
+         if (!st.TargetNpcs.Contains(npc)) return "wrong-npc";
