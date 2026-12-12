@@ -10,14 +10,14 @@ index=get("accept-gate")["proof"]
 allq={x["q"]:x for x in index}
 stages=json.loads((h/"job-coverage/stages.json").read_bytes())["stages"]
 assert len(allq)==len(index)==153 and len(stages)==948 and {x["quest"] for x in stages}==set(allq)
-sets={"interview-reports":{x["q"] for x in get("interview-reports")["direct"]},"count-reports":{x["q"] for x in get("count-reports")["direct"]},"site-reports":{x["q"] for x in get("site-reports")["direct"]},"contact-reports":{x["q"] for x in get("contact-reports")["direct"]},"dialogue-actions":{x["q"] for x in get("dialogue-actions")["direct"]},"direct-four":{x["q"] for x in get("direct-four")["direct"]},"unlock-eleven":{r["q"] for x in get("unlock-eleven")["proof"] for r in x["chain"]},
+sets={"branch-reports":{x["q"] for x in get("branch-reports")["direct"]},"interview-reports":{x["q"] for x in get("interview-reports")["direct"]},"count-reports":{x["q"] for x in get("count-reports")["direct"]},"site-reports":{x["q"] for x in get("site-reports")["direct"]},"contact-reports":{x["q"] for x in get("contact-reports")["direct"]},"dialogue-actions":{x["q"] for x in get("dialogue-actions")["direct"]},"direct-four":{x["q"] for x in get("direct-four")["direct"]},"unlock-eleven":{r["q"] for x in get("unlock-eleven")["proof"] for r in x["chain"]},
       "native-accept":{x["identity"][0] for x in get("native-accept")["proof"]},
       "blue-reward":{get("blue-reward")["result"]["claim"]},
       "battle-sweep":{x["identity"][0] for x in get("battle-sweep")["proof"]},
       "item-progress":{x["q"] for x in get("item-progress")["proof"] if x["end"]==255}}
 for key,values in sets.items():
  assert values<=allq.keys() and not get(key)["live"]
-assert list(map(len,sets.values()))==[5,3,12,23,9,4,25,3,1,47,5]
+assert list(map(len,sets.values()))==[3,5,3,12,23,9,4,25,3,1,47,5]
 jobs=list(dict.fromkeys(x["job"] for x in index))
 assert len(jobs)==12
 titles=["接取至回報","戰鬥起段","物品起段","OPEN"]
@@ -30,7 +30,7 @@ for x in index:
  assert trace and all(r["job"]==x["job"] for r in stages if r["quest"]==q)
  rows.append(dict(q=q,job=x["job"],previous=x["prev"],coverage=titles[level],sources=evidence,stages=trace))
 counts=Counter(r["coverage"] for r in rows)
-assert [counts[k] for k in titles]==[85,35,5,28]
+assert [counts[k] for k in titles]==[88,35,5,25]
 sources=[h/("job-"+k)/"verified.json" for k in ["accept-gate",*sets]]+[h/"job-coverage/stages.json"]
 out=dict(live=False,sha256LF={p.relative_to(h).as_posix():hashlib.sha256(p.read_bytes().replace(b"\r\n",b"\n")).hexdigest() for p in sources},counts=counts,rows=rows)
 s=json.dumps(out,ensure_ascii=False,indent=1)+"\n"
