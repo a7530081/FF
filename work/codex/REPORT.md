@@ -929,3 +929,5 @@ CFC 656、676 依本機文字定位候選。47 場缺唯一對應，實機勝利
 [曉月分支物件](ew-base/object-branches/STATUS.md)　72,507 項檢查、45,108 次拒絕，254 組合成路徑各結算一次。
 
 [黃金物件](dt-base/object-routes/STATUS.md)　8,895 項檢查、5,396 次拒絕，31 組合成路徑各結算一次。
+
+[五版物件總表](expansion-handoff/object-coverage/STATUS.md)　53 件條件式結算、11 件待補證。新增 68829、68852、69971、69996 四件待補證。
