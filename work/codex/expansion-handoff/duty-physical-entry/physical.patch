@@ -1,0 +1,121 @@
+diff --git a/src/Reimagined.Runs/PhysicalDuty.cs b/src/Reimagined.Runs/PhysicalDuty.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/PhysicalDuty.cs
+@@ -0,0 +1,116 @@
++using S=Reimagined.Runs.StoryDuty;
++namespace Reimagined.Runs;
++
++// Pure correlation of observed host records. No permission, queueing, spawning or progression.
++public static class PhysicalDuty
++{
++    public sealed record Entrance(int Zone,int Level,int EObj,int Handler,int? ArraySlot,int Guide);
++    public sealed record Entry(S.Ticket Registered,S.Ticket Entered,Entrance Object,
++                               bool? InReach,bool? Interacted,bool? Selected,bool? Accepted,int ActualZone);
++    public sealed record Open(int Scene,string Method,int Content,int Image);
++    public sealed record Display(string Owner,string Actor,long Attempt,int Quest,int Stage,Open Message,bool? Seen);
++    private sealed record Rule(int Cfc,int Content,int Zone,int Listener,Open? Expected,Entrance[] Entrances);
++    private static readonly Dictionary<(int Quest,int Stage),Rule> Rules=new()
++    {
++        [(67152,3)]=new(86,20031,432,10,new(6,"LogMessageContentOpen",20031,312),[new(462,5857159,2005447,852812,0,1900616),new(398,5921850,2006309,854708,0,1900616)]),
++        [(67153,3)]=new(37,37,1064,8,new(10,"LogMessageContentOpen",37,306),[new(398,5857900,2005449,852813,0,1900617)]),
++        [(67170,2)]=new(39,39,1065,5,new(3,"LogMessageContentOpen",39,307),[new(418,5860760,2005463,852814,0,1900618)]),
++        [(67176,3)]=new(34,34,1066,15,new(15,"LogMessageContentOpen",34,305),[new(419,5864780,2005548,852836,0,1900621)]),
++        [(67183,4)]=new(88,20033,436,14,new(11,"LogMessageContentOpen",20033,314),[new(401,5861483,2005517,1900619,null,1900619)]),
++        [(67196,4)]=new(31,31,1109,15,new(13,"LogMessageContentOpen",31,308),[new(399,5860265,2005424,852829,0,1900620)]),
++        [(67205,3)]=new(38,38,1110,9,new(10,"LogMessageContentOpen",38,311),[new(402,5868100,2005549,852837,0,1900622)]),
++        [(67205,5)]=new(90,20035,437,14,new(13,"LogMessageContentOpen",20035,316),[new(402,5868100,2005549,852837,1,1900627),new(507,5941509,2005566,853364,0,1900627)]),
++        [(67768,3)]=new(141,43,1111,6,new(7,"LogMessageContentOpen",43,371),[new(463,6184381,2006859,853239,0,1900644)]),
++        [(67780,5)]=new(171,44,1112,12,new(11,"LogMessageContentOpen",44,402),[new(400,6275905,2006982,853292,0,1900653)]),
++        [(67781,2)]=new(169,20039,559,4,new(4,"LogMessageContentOpen",20039,404),[new(569,6349133,2007241,853294,0,1900654)]),
++        [(67878,3)]=new(182,46,1113,7,new(6,"LogMessageContentOpen",46,442),[new(155,6445302,2007427,853314,0,1900660)]),
++        [(67881,8)]=new(60,20005,293,36,null,[new(180,4374449,2002693,852444,0,1900565)]),
++        [(67890,6)]=new(219,48,1114,21,new(22,"LogMessageContentOpen",48,470),[new(152,6487393,2007503,853348,0,1900675)]),
++        [(68005,4)]=new(238,52,1142,16,new(13,"LogMessageContentOpen",52,491),[new(680,6957931,2008161,853506,0,1900688)]),
++        [(68025,2)]=new(243,20046,674,2,null,[new(613,6840275,2008026,853453,0,1900679)]),
++        [(68043,1)]=new(240,53,1143,2,new(1,"LogMessageContentOpen",53,493),[new(622,6864823,2008249,853545,0,1900694)]),
++        [(68060,4)]=new(241,54,1144,13,new(11,"LogMessageContentOpen",54,494),[new(614,6851132,2007933,853566,0,1900695)]),
++        [(68068,5)]=new(263,20048,719,17,new(15,"LogMessageContentOpen",20048,502),[new(683,6854480,2008201,853507,0,1900689)]),
++        [(68080,6)]=new(242,55,1145,42,new(48,"LogMessageContentOpen",55,495),[new(620,6865505,2008215,853508,0,1900690)]),
++        [(68089,1)]=new(247,56,1146,4,new(1,"LogMessageContentOpen",56,496),[new(621,6998816,2008286,853509,0,1900691)]),
++        [(68089,3)]=new(239,20045,679,12,new(12,"LogMessageContentOpen",20045,499),[new(727,6954770,2008798,853510,0,1900692)]),
++        [(68500,4)]=new(279,58,1172,5,new(8,"LogMessageContentOpen",58,544),[new(621,7074916,2009053,853726,0,1900698)]),
++        [(68610,3)]=new(537,20055,778,12,new(13,"LogMessageContentOpen",20055,600),[new(786,7397335,2009464,853825,0,1900716)]),
++        [(68680,2)]=new(585,63,1173,11,new(6,"LogMessageContentOpen",63,637),[new(614,7603507,2009596,853848,0,1900730)]),
++        [(68719,1)]=new(611,64,1174,1,new(2,"LogMessageContentOpen",64,687),[new(829,7738716,2009657,853858,0,1900735)]),
++        [(68836,4)]=new(676,72,837,6,new(4,"LogMessageContentOpen",72,742),[new(813,7929698,2009808,853991,0,1900745)]),
++        [(68848,2)]=new(649,65,821,11,new(8,"LogMessageContentOpen",65,743),[new(816,7929754,2009829,853993,0,1900746)]),
++        [(68856,2)]=new(657,20062,845,2,new(3,"LogMessageContentOpen",20062,751),[new(816,7935424,2009841,854019,0,1900751)]),
++        [(68876,2)]=new(651,66,823,19,new(12,"LogMessageContentOpen",66,744),[new(817,7928698,2009955,853927,0,1900747)]),
++        [(69157,2)]=new(656,69,836,12,new(8,"LogMessageContentOpen",69,745),[new(815,7980323,2010511,853928,0,1900748)]),
++        [(69179,3)]=new(659,70,822,14,new(8,"LogMessageContentOpen",70,746),[new(814,7952706,2010233,853908,0,1900749)]),
++        [(69179,5)]=new(666,20064,846,26,new(27,"LogMessageContentOpen",20064,753),[new(880,7955846,2010234,853909,0,1900753)]),
++        [(69190,7)]=new(652,67,838,21,new(24,"LogMessageContentOpen",67,747),[new(818,7952767,2010235,853910,0,1900750)]),
++        [(69190,9)]=new(687,20066,847,30,new(32,"LogMessageContentOpen",20066,750),[new(881,7955914,2010236,853911,0,1900757)]),
++        [(69210,2)]=new(692,73,884,9,new(6,"LogMessageContentOpen",73,834),[new(813,8132066,2010808,854172,0,1900759)]),
++        [(69305,2)]=new(714,74,898,7,new(5,"LogMessageContentOpen",74,861),[new(814,8260764,2010952,854212,0,1900760)]),
++        [(69313,3)]=new(737,75,916,18,new(12,"LogMessageContentOpen",75,903),[new(820,8371144,2011101,854268,0,1900770)]),
++        [(69314,2)]=new(738,20071,922,4,new(4,"LogMessageContentOpen",20071,904),[new(931,8386694,2011103,854269,0,1900771)]),
++        [(69547,4)]=new(746,76,933,18,new(15,"LogMessageContentOpen",76,938),[new(399,8538323,2011334,854301,0,1900781)]),
++        [(69598,3)]=new(777,77,938,16,new(11,"LogMessageContentOpen",77,974),[new(130,8680737,2011521,854316,0,1900784)]),
++        [(69913,3)]=new(783,78,952,5,new(6,"LogMessageContentOpen",78,996),[new(957,8945944,2011959,854437,0,1900788)]),
++        [(69931,4)]=new(785,80,969,23,new(24,"LogMessageContentOpen",80,997),[new(958,8951690,2012113,854434,0,1900786)]),
++        [(69934,2)]=new(802,20080,992,1,new(5,"LogMessageContentOpen",20080,1005),[new(1028,8981081,2012122,854542,0,1900802)]),
++        [(69945,4)]=new(789,83,970,25,new(13,"LogMessageContentOpen",83,998),[new(957,8951468,2012228,854519,0,1900789)]),
++        [(69973,2)]=new(787,82,974,13,new(4,"LogMessageContentOpen",82,999),[new(961,8962246,2012172,854435,0,1900787)]),
++        [(69985,2)]=new(786,81,978,17,new(10,"LogMessageContentOpen",81,1000),[new(956,8957150,2012229,854520,0,1900790)]),
++        [(69985,4)]=new(790,20077,995,31,new(29,"LogMessageContentOpen",20077,1007),[new(1030,8994535,2012230,854521,0,1900791)]),
++        [(70000,1)]=new(792,84,973,1,new(1,"LogMessageContentOpen",84,1001),[new(960,8961296,2012370,854527,0,1900793)]),
++        [(70000,3)]=new(796,20079,997,11,new(11,"LogMessageContentOpen",20079,1004),[new(1029,8962534,2012371,854528,0,1900792)]),
++        [(70065,1)]=new(844,87,1050,4,new(1,"LogMessageContentOpen",87,1092),[new(957,9160008,2012839,854591,0,1900808)]),
++        [(70128,4)]=new(869,88,1070,24,new(13,"LogMessageContentOpen",88,1113),[new(1056,9328257,2013041,854638,0,1900817)]),
++        [(70133,3)]=new(870,20084,1071,10,new(11,"LogMessageContentOpen",20084,1114),[new(1092,9331574,2013052,854639,0,1900818)]),
++        [(70210,3)]=new(896,89,1097,15,new(11,"LogMessageContentOpen",89,1155),[new(958,9553503,2013225,854656,0,1900820)]),
++        [(70213,4)]=new(886,20086,1095,9,new(8,"LogMessageContentOpen",20086,1156),[new(1125,9618770,2013240,854657,0,1900821)]),
++        [(70272,7)]=new(822,90,1126,28,new(29,"LogMessageContentOpen",90,1173),[new(962,9837804,2013359,854675,0,1900831)]),
++        [(70278,2)]=new(949,20089,1140,8,new(7,"LogMessageContentOpen",20089,1174),[new(1159,9906958,2013364,854676,0,1900832)]),
++        [(70284,1)]=new(823,91,1164,5,new(1,"LogMessageContentOpen",91,1212),[new(1162,10110212,2013410,854695,0,1900835)]),
++        [(70284,5)]=new(964,20091,1168,31,new(25,"LogMessageContentOpen",20091,1213),[new(1181,10110483,2013411,854696,0,1900836)]),
++        [(70415,3)]=new(826,94,1167,10,new(6,"LogMessageContentOpen",94,1249),[new(1185,10314690,2013686,854747,0,1900848)]),
++        [(70427,1)]=new(824,92,1193,4,new(2,"LogMessageContentOpen",92,1250),[new(1187,10284570,2013642,854744,0,1900849)]),
++        [(70430,4)]=new(832,20093,1195,7,new(8,"LogMessageContentOpen",20093,1258),[new(1187,10285011,2013643,854745,0,1900854)]),
++        [(70445,5)]=new(829,96,1194,19,new(18,"LogMessageContentOpen",96,1251),[new(1189,10321547,2013659,854746,0,1900850)]),
++        [(70462,3)]=new(831,97,1198,21,new(16,"LogMessageContentOpen",97,1252),[new(1219,10497638,2013687,854748,0,1900851)]),
++        [(70481,2)]=new(825,93,1208,10,new(6,"LogMessageContentOpen",93,1253),[new(1191,10573924,2013848,854749,0,1900852)]),
++        [(70481,4)]=new(995,20096,1200,19,new(19,"LogMessageContentOpen",20096,1260),[new(1220,10574233,2013849,854750,0,1900855)]),
++        [(70495,2)]=new(827,95,1199,7,new(5,"LogMessageContentOpen",95,1254),[new(1192,10406999,2013791,854751,0,1900853)]),
++        [(70495,4)]=new(984,20095,1202,14,new(13,"LogMessageContentOpen",20095,1257),[new(1221,10601213,2013792,854752,0,1900856)]),
++        [(70782,4)]=new(1008,100,1242,25,new(23,"InstanceDungeonOpenDisplay",100,1358),[new(1191,11107555,2014476,854936,0,1900859)]),
++        [(70840,2)]=new(1027,101,1266,12,new(7,"InstanceDungeonOpenDisplay",101,1387),[new(1186,11555207,2014676,854988,0,1900861)]),
++        [(70840,4)]=new(1030,20100,1270,22,new(21,"InstanceDungeonOpenDisplay",20100,1388),[new(1275,11556915,2014677,854992,0,1900870)]),
++        [(70907,2)]=new(1028,102,1292,13,new(8,"InstanceDungeonOpenDisplay",102,1467),[new(1192,11860628,2014845,855023,0,1900873)]),
++        [(70907,4)]=new(1061,20104,1295,23,new(22,"InstanceDungeonOpenDisplay",20104,1468),[new(1312,11941516,2014846,855024,0,1900874)]),
++    };
++
++    public static bool? MatchesDisplay(S.Active active,int stage,Display? observed,bool enabled=false)
++    {
++        if(!enabled || active is null || observed?.Seen is not true || active.Attempt<=0 ||
++           string.IsNullOrWhiteSpace(active.Owner) || string.IsNullOrWhiteSpace(active.Actor) ||
++           !Rules.TryGetValue((active.Quest,stage),out var rule) || rule.Expected is null)return null;
++        return observed==new Display(active.Owner,active.Actor,active.Attempt,active.Quest,stage,rule.Expected,true);
++    }
++
++    public static bool Admitted(S.Active active,int stage,Entry? e,bool enabled=false)
++    {
++        if(!enabled || active is null || active.Instance<=0 || active.Attempt<=0 ||
++           string.IsNullOrWhiteSpace(active.Owner) || string.IsNullOrWhiteSpace(active.Actor) ||
++           e is not {InReach:true,Interacted:true,Selected:true,Accepted:true} ||
++           !Rules.TryGetValue((active.Quest,stage),out var rule) || !rule.Entrances.Contains(e.Object))return false;
++        var expected=new S.Ticket(active,stage,rule.Cfc,rule.Content,rule.Zone);
++        return e.Registered==expected && e.Entered==expected && e.ActualZone==rule.Zone;
++    }
++
++    // Use only when the host has independently recorded the physical route and a separate result.
++    public static bool SameVictory(S.Active active,int stage,Entry? e,S.Result? verdict,bool enabled=false)
++    {
++        if(!Admitted(active,stage,e,enabled) || verdict is not {Won:true,Dispatched:true,PriorFlag:false,
++            Family:"DIRECTOR_RESULT_ID_INSTANCE_CONTENT"})return false;
++        return verdict.Listener==Rules[(active.Quest,stage)].Listener && verdict.Registered==e!.Registered &&
++               verdict.Entered==e.Entered && verdict.Reported==e.Entered;
++    }
++}

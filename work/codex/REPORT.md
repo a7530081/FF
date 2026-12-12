@@ -599,3 +599,5 @@ CFC 656、676 依本機文字定位候選。47 場缺唯一對應，實機勝利
 [開放訊息的原始呼叫](expansion-handoff/duty-open-messages/STATUS.md)　核對 2,019 個場景，補回經暫存器的五次呼叫。71 場相符，68025 衝突、67881 未見對應訊息。
 
 [入口、支援對象與副本](expansion-handoff/duty-dawn-bindings/STATUS.md)　76 條引導關係，75 條可定位，74 個實體，涵蓋 73 場。另對 176 位支援角色，其中 138 位有唯一同區擺位。
+
+[入場與選單核對](expansion-handoff/duty-physical-entry/STATUS.md)　8,018 項合成檢查，75 條可定位、1 條未定位拒絕。跨場替換與同入口不同選項都拒絕，提示不授予勝利。

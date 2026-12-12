@@ -116,3 +116,4 @@
 |主線物品品質與數量|已交提案，實機 OPEN|[737 件物品獎勵](expansion-handoff/quest-reward-quality-audit/STATUS.md)|
 |73 場開放提示|已交提案，實機 OPEN|[開放訊息的原始呼叫](expansion-handoff/duty-open-messages/STATUS.md)|
 |五版實體入口|已交提案，實機 OPEN|[入口、支援對象與副本](expansion-handoff/duty-dawn-bindings/STATUS.md)|
+|73 場的實體入場|已交提案，實機 OPEN|[入場與選單核對](expansion-handoff/duty-physical-entry/STATUS.md)|

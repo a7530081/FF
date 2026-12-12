@@ -1,0 +1,44 @@
+using S=Reimagined.Runs.StoryDuty;
+namespace Reimagined.Runs;
+
+// Pure correlation of observed host records. No permission, queueing, spawning or progression.
+public static class PhysicalDuty
+{
+    public sealed record Entrance(int Zone,int Level,int EObj,int Handler,int? ArraySlot,int Guide);
+    public sealed record Entry(S.Ticket Registered,S.Ticket Entered,Entrance Object,
+                               bool? InReach,bool? Interacted,bool? Selected,bool? Accepted,int ActualZone);
+    public sealed record Open(int Scene,string Method,int Content,int Image);
+    public sealed record Display(string Owner,string Actor,long Attempt,int Quest,int Stage,Open Message,bool? Seen);
+    private sealed record Rule(int Cfc,int Content,int Zone,int Listener,Open? Expected,Entrance[] Entrances);
+    private static readonly Dictionary<(int Quest,int Stage),Rule> Rules=new()
+    {
+{{ROWS}}
+    };
+
+    public static bool? MatchesDisplay(S.Active active,int stage,Display? observed,bool enabled=false)
+    {
+        if(!enabled || active is null || observed?.Seen is not true || active.Attempt<=0 ||
+           string.IsNullOrWhiteSpace(active.Owner) || string.IsNullOrWhiteSpace(active.Actor) ||
+           !Rules.TryGetValue((active.Quest,stage),out var rule) || rule.Expected is null)return null;
+        return observed==new Display(active.Owner,active.Actor,active.Attempt,active.Quest,stage,rule.Expected,true);
+    }
+
+    public static bool Admitted(S.Active active,int stage,Entry? e,bool enabled=false)
+    {
+        if(!enabled || active is null || active.Instance<=0 || active.Attempt<=0 ||
+           string.IsNullOrWhiteSpace(active.Owner) || string.IsNullOrWhiteSpace(active.Actor) ||
+           e is not {InReach:true,Interacted:true,Selected:true,Accepted:true} ||
+           !Rules.TryGetValue((active.Quest,stage),out var rule) || !rule.Entrances.Contains(e.Object))return false;
+        var expected=new S.Ticket(active,stage,rule.Cfc,rule.Content,rule.Zone);
+        return e.Registered==expected && e.Entered==expected && e.ActualZone==rule.Zone;
+    }
+
+    // Use only when the host has independently recorded the physical route and a separate result.
+    public static bool SameVictory(S.Active active,int stage,Entry? e,S.Result? verdict,bool enabled=false)
+    {
+        if(!Admitted(active,stage,e,enabled) || verdict is not {Won:true,Dispatched:true,PriorFlag:false,
+            Family:"DIRECTOR_RESULT_ID_INSTANCE_CONTENT"})return false;
+        return verdict.Listener==Rules[(active.Quest,stage)].Listener && verdict.Registered==e!.Registered &&
+               verdict.Entered==e.Entered && verdict.Reported==e.Entered;
+    }
+}
