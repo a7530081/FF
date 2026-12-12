@@ -1,0 +1,84 @@
+diff --git a/tools/duty-objective-roles/guard.py b/tools/duty-objective-roles/guard.py
+new file mode 100644
+--- /dev/null
++++ b/tools/duty-objective-roles/guard.py
+@@ -0,0 +1,73 @@
++"""Optional audit of host observations. Never emits a clear or infers a death."""
++from dataclasses import dataclass
++import json
++from pathlib import Path
++
++_INDEX={r["cfc"]:r for r in json.loads(Path(__file__).with_name("objectives.json").read_bytes())}
++
++
++@dataclass(frozen=True)
++class Session:
++    actor: int
++    attempt: int
++    instance: int
++    quest: int
++    stage: int
++    cfc: int
++    content: int
++    territory: int
++
++
++@dataclass(frozen=True)
++class Mark:
++    session: Session
++    todo: int
++    sub: int
++    text: int
++    completed: bool
++
++
++@dataclass(frozen=True)
++class Death:
++    session: Session
++    name: int
++    base: int
++    defeated: bool
++
++
++@dataclass(frozen=True)
++class Clear:
++    session: Session
++    won: bool
++
++
++def valid_session(s):
++    return type(s) is Session and all(type(v) is int and v>0 for v in vars(s).values())
++
++
++def agrees(expected,marks,death,clear,*,enabled=False):
++    """True requires an independent win, a death and matching objective history. None means unknown."""
++    if enabled is not True or not valid_session(expected):
++        return None
++    row=_INDEX.get(expected.cfc)
++    if row is None or not row["candidate"]:
++        return None
++    if (expected.quest,expected.stage,expected.content,expected.territory)!=tuple(row["binding"]):
++        return False
++    if type(marks) not in (list,tuple) or type(death) is not Death or type(clear) is not Clear:
++        return None
++    if len(marks)!=len(row["texts"]):
++        return False
++    if any(type(m) is not Mark for m in marks):
++        return None
++    if any(not valid_session(e.session) or e.session!=expected for e in (*marks,death,clear)):
++        return False
++    if clear.won is not True or death.defeated is not True:
++        return False
++    for i,m in enumerate(marks):
++        if any(type(n) is not int for n in (m.todo,m.sub,m.text)):
++            return False
++        if m.completed is not True or (m.todo,m.sub,m.text)!=(row["todo"],i,row["texts"][i]):
++            return False
++    return (type(death.name) is int and type(death.base) is int
++            and [death.name,death.base]==row["candidate"])
+diff --git a/tools/duty-objective-roles/objectives.json b/tools/duty-objective-roles/objectives.json
+new file mode 100644
+--- /dev/null
++++ b/tools/duty-objective-roles/objectives.json
+@@ -0,0 +1,1 @@
++[{"cfc":676,"binding":[68836,4,72,837],"todo":6,"texts":[22100,22101,22102,22103,22104,22105],"candidate":[8301,10124]},{"cfc":651,"binding":[68876,2,66,823],"todo":3,"texts":[21800,21801,21802,21803,21804,21808],"candidate":[8233,10161]},{"cfc":656,"binding":[69157,2,69,836],"todo":2,"texts":[21500,21501,21502,21503,21504,21505],"candidate":[8249,9851]},{"cfc":659,"binding":[69179,3,70,822],"todo":4,"texts":[20400,20401,20402,20403,20404,20414],"candidate":[8262,10190]},{"cfc":652,"binding":[69190,7,67,838],"todo":5,"texts":[21400,21401,21402,21403,21404,21419],"candidate":[8210,10177]},{"cfc":714,"binding":[69305,2,74,898],"todo":14,"texts":[24100,24101,24102,24103,24104,24105],"candidate":[9264,11519]},{"cfc":737,"binding":[69313,3,75,916],"todo":18,"texts":[25000,25001,25002,25003,25004,25005],"candidate":[9511,12029]},{"cfc":746,"binding":[69547,4,76,933],"todo":20,"texts":[25900,25901,25902,25903,25904,25905],"candidate":[9741,12299]},{"cfc":777,"binding":[69598,3,77,938],"todo":28,"texts":[25100,25101,25102,25103,25104,25105],"candidate":[10077,12650]},{"cfc":785,"binding":[69931,4,80,969],"todo":32,"texts":[30500,30501,30502,30503,30504,30505],"candidate":[10285,13309]},{"cfc":789,"binding":[69945,4,83,970],"todo":33,"texts":[30200,30201,30202,30203,30204,30205],"candidate":[10719,13291]},{"cfc":787,"binding":[69973,2,82,974],"todo":30,"texts":[30300,30301,30302,30303,30304,30305],"candidate":[10399,13450]},{"cfc":786,"binding":[69985,2,81,978],"todo":31,"texts":[30100,30101,30102,30103,30104,30105],"candidate":[10293,13422]},{"cfc":844,"binding":[70065,1,87,1050],"todo":45,"texts":[32800,32801,32802,32803,32804,32805],"candidate":[11238,14017]},{"cfc":869,"binding":[70128,4,88,1070],"todo":50,"texts":[33900,33901,33902,33903,33904,33905],"candidate":[11372,14789]},{"cfc":896,"binding":[70210,3,89,1097],"todo":58,"texts":[35221,35222,35223,35224,35225,35226],"candidate":[11995,15074]},{"cfc":822,"binding":[70272,7,90,1126],"todo":64,"texts":[36600,36601,36602,36603,36604,36605],"candidate":[12334,16042]},{"cfc":823,"binding":[70284,1,91,1164],"todo":67,"texts":[37800,37801,37802,37803,37804,37805],"candidate":[12584,16450]},{"cfc":826,"binding":[70415,3,94,1167],"todo":74,"texts":[38400,38401,38402,38403,38404,38405],"candidate":[12711,16741]},{"cfc":824,"binding":[70427,1,92,1193],"todo":72,"texts":[38100,38101,38102,38103,38104,38105],"candidate":[12705,16735]},{"cfc":829,"binding":[70445,5,96,1194],"todo":75,"texts":[38600,38601,38602,38603,38604,38605],"candidate":[12728,16839]},{"cfc":825,"binding":[70481,2,93,1208],"todo":73,"texts":[38200,38201,38202,38203,38204,38205,38206],"candidate":[12695,16765]},{"cfc":827,"binding":[70495,2,95,1199],"todo":77,"texts":[38700,38701,38702,38703,38704,38705],"candidate":[12729,16846]},{"cfc":1008,"binding":[70782,4,100,1242],"todo":87,"texts":[40900,40901,40902,40903,40904,40905],"candidate":[13610,17996]},{"cfc":1027,"binding":[70840,2,101,1266],"todo":96,"texts":[42114,42115,42116,42117,42118,42119],"candidate":[13749,18318]},{"cfc":1028,"binding":[70907,2,102,1292],"todo":97,"texts":[42603,42604,42605,42606,42607,42608],"candidate":[13974,18622]}]

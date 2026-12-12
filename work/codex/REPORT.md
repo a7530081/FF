@@ -536,3 +536,6 @@ CFC 60 的圖層 89848 與鍵 92165 吻合，實例數為零。32 筆舊資料�
 
 任務 25 [類型 70](expansion-handoff/duty-type70/STATUS.md)核實 5 份 LGB 的 23 個引用與 10 個子實例。LayerEntryType 的 70 為 ClickableRange，早期工具的 PrefetchRange 標記有誤。
 沒有直接敵人擺位。實際互動與召喚仍 OPEN。
+
+任務 25 [五版副本目標](expansion-handoff/duty-objective-roles/STATUS.md)比對 175 個目標及 295 個對話子列。末項有 6 個直接嵌入的名稱編號、20 個字面對應，2,102 個合成檢查通過。
+CFC 656、676 依本機文字定位候選。47 場缺唯一對應，實機勝利均 OPEN。
