@@ -1475,3 +1475,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [黃金觸發與逐次擊倒](dt-base/encounter-route/STATUS.md)　12,408 項檢查含 10,032 次預期拒絕，72 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
 
 [黃金交易與配對事件](dt-base/trade-chain/STATUS.md)　59,760 項檢查含 48,240 次預期拒絕，360 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
+
+[黃金雙前置與重複互動](dt-base/route-join/STATUS.md)　311 項檢查含 245 次預期拒絕，3 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。

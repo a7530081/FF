@@ -1,0 +1,15 @@
+namespace Reimagined.Runs;
+// Fixture only. All prerequisites must exist in the offline catalog.
+public sealed partial class RunService
+{
+    public void BeforeRouteJoin(Operation op,int level,int[] completed) =>
+        store.Mutate(op,new {kind="test-only-route-join",level,completed},state=>{
+            var c=Own(state,op);
+            var log=LogOf(c);
+            if(log.Active.Count+log.Completed.Count!=0 || completed.Any(id=>id is not (70406 or 70413 or 70416 or 70419) || QRules().Catalog.Find(id)==null))
+                throw new InvalidOperationException();
+            c.Progress[catalog.ProgressionTrack(c.SelectedJobId)]=new JobProgress{Level=level};
+            foreach(var id in completed)log.Completed.Add(id);
+            return true;
+        });
+}
