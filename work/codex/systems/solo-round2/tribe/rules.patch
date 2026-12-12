@@ -1,0 +1,20 @@
+diff --git a/tribe.py b/tribe.py
+new file mode 100644
+--- /dev/null
++++ b/tribe.py
+@@ -0,0 +1,15 @@
++class Reputation:
++    def __init__(self,enabled=False):
++        self.enabled=enabled;self.receipts=set();self.points={}
++    def complete(self,day,quest,definition,tribe,rank,accepted,quota_remaining):
++        if not self.enabled:raise PermissionError("disabled")
++        if not accepted or definition["BeastTribe"]!=tribe or rank<definition["BeastReputationRank"] or quota_remaining<=0:
++            raise ValueError("rank, clan, acceptance or quota")
++        key=(day,quest)
++        if key in self.receipts:return False
++        self.points[tribe]=self.points.get(tribe,0)+definition["ReputationReward"]
++        self.receipts.add(key);return True
++    def eligible_rankup(self,tribe,current_rank,tribes,ranks):
++        if not self.enabled:raise PermissionError("disabled")
++        if current_rank>=tribes[tribe]["MaxRank"]:return False
++        return self.points.get(tribe,0)>=ranks[current_rank]["RequiredReputation"]
