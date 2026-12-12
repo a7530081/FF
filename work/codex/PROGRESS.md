@@ -389,3 +389,4 @@
 |26 第二波 wave2|靜態核對，實機 OPEN|[wave2](takeover2/wave2/STATUS.md)|
 |26 第二波 quest-66241|靜態通過，實機 OPEN|[quest-66241](takeover2/quest-66241/STATUS.md)|
 |67124 戰前與返程證據|已交靜態核對，實機 OPEN|[67124 證據](hw-base/67124-field/STATUS.md)|
+|67131 兩處張望守衛|合成通過，實機 OPEN|[67131 張望](hw-base/67131-look/STATUS.md)|

@@ -1,0 +1,34 @@
+diff --git a/src/Reimagined.Runs/CloudLookout67131.cs b/src/Reimagined.Runs/CloudLookout67131.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/CloudLookout67131.cs
+@@ -0,0 +1,29 @@
++namespace Reimagined.Runs;
++
++// Receipt predicate only. No scene choice, action dispatch, credit or mutation.
++public static class CloudLookout67131
++{
++    public sealed record Key(string Owner,string Actor,long Attempt,int Quest,int Stage,string Operation);
++    public sealed record Point(int Slot,int Area,int Base,int Level,int TodoArea);
++    public sealed record Receipt(Key Route,Point Target,int Action,long Serial,bool? Active,bool? Inside,
++        bool? InReach,bool? Dispatched,bool? Succeeded,bool? Cancelled);
++    // Read from the host's current interaction ledger. BindingId identifies
++    // independent point-specific dispatch evidence, never the proposed order.
++    public sealed record Binding(Key Route,Point Target,int Action,string BindingId,bool? Verified);
++    public sealed record Ledger(Binding Bound,Receipt Current,bool? Consumed);
++
++    public static bool Accept(Key key,Receipt? observed,Func<string,string,Ledger?>? lookup,bool enabled=false)
++    {
++        if(!enabled || key is not {Quest:67131,Attempt:>0,Stage:1 or 2} ||
++            string.IsNullOrWhiteSpace(key.Owner) || string.IsNullOrWhiteSpace(key.Actor) ||
++            string.IsNullOrWhiteSpace(key.Operation) ||
++            observed is not {Action:41 or 50,Serial:>0,Active:true,Inside:true,InReach:true,
++                Dispatched:true,Succeeded:true,Cancelled:false} e || e.Route!=key)
++            return false;
++        Point exact=key.Stage==1?new(0,401,2005418,5857954,5936139):new(1,401,2005419,5857955,5936140);
++        if(e.Target!=exact || lookup?.Invoke(key.Owner,key.Actor) is not
++            {Consumed:false,Bound:{Verified:true} b} host)return false;
++        return host.Current==e && b.Route==key && b.Target==exact && b.Action==e.Action &&
++            !string.IsNullOrWhiteSpace(b.BindingId) && b.BindingId!=key.Operation;
++    }
++}
