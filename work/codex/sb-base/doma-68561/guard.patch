@@ -1,0 +1,19 @@
+diff --git a/src/Reimagined.Runs/RunService.Quests.cs b/src/Reimagined.Runs/RunService.Quests.cs
+--- a/src/Reimagined.Runs/RunService.Quests.cs
++++ b/src/Reimagined.Runs/RunService.Quests.cs
+@@ -83,2 +83,3 @@
+         if (HallInquiryManaged(questId)) return Refuse("talk",questId,"hallinquiry-proof-required");
++        if (DomaPassManaged(questId)) return Refuse("talk",questId,"domapass-proof-required");
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("talk", questId, "unknown-quest");
+@@ -96,2 +97,3 @@
+         if (HallInquiryManaged(questId)) return Refuse("interact",questId,"hallinquiry-proof-required");
++        if (DomaPassManaged(questId)) return Refuse("interact",questId,"domapass-proof-required");
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("interact", questId, "unknown-quest");
+@@ -111,2 +113,3 @@
+         if (HallInquiryManaged(questId)) return Refuse("event-enemy-kill",questId,"hallinquiry-proof-required");
++        if (DomaPassManaged(questId)) return Refuse("event-enemy-kill",questId,"domapass-proof-required");
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("event-enemy-kill", questId, "unknown-quest");
+@@ -188,2 +191,3 @@
+         if (HallInquiryManaged(questId)) return Refuse("complete",questId,"hallinquiry-proof-required");
++        if (DomaPassManaged(questId)) return Refuse("complete",questId,"domapass-proof-required");
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("complete", questId, "unknown-quest");

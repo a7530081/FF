@@ -1,0 +1,91 @@
+diff --git a/src/Reimagined.Runs/EventDomaPass.cs b/src/Reimagined.Runs/EventDomaPass.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventDomaPass.cs
+@@ -0,0 +1,86 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool domapassEnabled;
++    public void AttachDomaPass(bool enabled=false)=>domapassEnabled=enabled;
++    private bool DomaPassManaged(int id)=>domapassEnabled && id is 68561 or 68562 or 68565;
++    public sealed record DomaPassRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
++    private static readonly DomaPassRow[] DomaPassRows=[
++        new(68561,1,4,1,1024842,7186101,7186101,0,0,614),
++        new(68561,2,11,10,5000000,7327283,7186111,0,0,614),
++        new(68561,2,5,1,1019285,6844069,7186111,0,0,614),
++        new(68561,2,6,1,1019286,6844070,7186111,0,0,614),
++        new(68561,3,12,1,1024846,7186122,7186127,1,0,614),
++        new(68561,4,18,1,1024847,7186129,7186131,1,0,614),
++        new(68561,5,25,1,1024849,7186133,7186133,1,0,614),
++        new(68561,255,30,1,1020524,6843953,6843953,0,36,614),
++        new(68562,1,4,1,1024955,7207919,7207919,1,0,614),
++        new(68562,2,6,1,1024957,7226505,7226505,1,0,614),
++        new(68562,3,11,1,1024966,7226531,7226531,1,0,614),
++        new(68562,4,16,1,1024970,7226671,7226671,1,0,759),
++        new(68562,5,18,1,1024974,7226675,7226675,0,0,759),
++        new(68562,6,19,15,5020000,0,7227323,0,0,744),
++        new(68562,7,21,1,1025049,7226962,7226962,1,0,744),
++        new(68562,255,27,1,1024971,7226672,7226672,0,30,759),
++        new(68565,1,9,1,1025012,7226693,7226693,1,0,759),
++        new(68565,2,19,15,5020000,0,7231793,0,0,614),
++        new(68565,3,20,1,1025019,7226650,7226650,1,0,614),
++        new(68565,255,24,1,1020622,7021290,7021290,0,29,639),
++    ];
++    public sealed record DomaPassVisit(RouteKey Key,string Event,DomaPassRow Row,int Area,int Count,bool? Prior,
++        bool? Confirmed,bool? Cancelled,int? Movie=null,int? Second=null,int? Third=null,bool? Warp=null,int? Menu=null,
++        bool? Dispatched=null,int? Choice=null);
++    public QuestOutcome VisitDomaPass(Operation op,DomaPassVisit e,Func<RouteKey,DomaPassVisit?>? current,bool enabled=false)
++    {
++        var k=e.Key;var x=e.Row;
++        QuestOutcome No()=>Refuse("domapass",k.Quest,"missing-proof");
++        bool claim=x.Stage==255;
++        bool clues=x.Id==68561 && x.Stage==2;
++        bool warp=x.Id==68562 && x.Stage==5 || x.Id==68565 && x.Stage==1;
++        int? movie=(x.Id,x.Stage) switch{
++            (68561,1)=>1679,(68561,4)=>1680,(68562,2)=>1681,(68562,6)=>1682,
++            (68565,1)=>1686,(68565,2)=>1687,(68565,3)=>1690,_=>null
++        };
++        if(!enabled || !DomaPassManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
++           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
++           e.Area!=x.Territory || x.Id!=k.Quest || !DomaPassRows.Contains(x) ||
++           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
++           (warp?e.Warp!=true:e.Warp!=null) ||
++           (x.Id==68561 && x.Stage==1 || x.Id==68562 && x.Stage==5?e.Dispatched!=true:e.Dispatched!=null) ||
++           e.Movie!=movie || (movie==1687?e.Second!=1688 || e.Third!=1689:e.Second!=null || e.Third!=null) ||
++           (x.Id==68562 && x.Stage==4?e.Menu is not (1 or 2):e.Menu!=null))return No();
++        return store.Mutate(op,new{kind="domapass",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
++            if(claim){
++                if(e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
++                return PayDomaPass(c,k.Quest,x.Actor,e.Choice!.Value,true);
++            }
++            if(e.Count!=seen.Count(i=>i>0) || p.Counters.GetValueOrDefault("UI8AL")!=e.Count)return No();
++            if(x.Kind==1 && !step.TargetNpcs.Contains(x.Actor))return No();
++            if(x.Kind==10){
++                if(!seen.SetEquals([-k.Attempt]))return No();
++                seen.Add(0);
++            }else{
++                if(clues && !seen.Contains(0))return No();
++                if(!seen.Add(x.Level))return No();
++                seen.Add(-k.Attempt);
++                if(clues && e.Count==0){
++                    p.Credited=seen;
++                    p.Counters["UI8AL"]=1;
++                }else{
++                    QuestRules.Advance(q,p);
++                    p.Credited=[-k.Attempt];
++                }
++            }
++            return new QuestOutcome("domapass",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}
