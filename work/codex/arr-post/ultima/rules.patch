@@ -1,0 +1,13 @@
+diff --git a/ultima.py b/ultima.py
+new file mode 100644
+--- /dev/null
++++ b/ultima.py
+@@ -0,0 +1,8 @@
++"""Default-off recognizers. No event dispatch, encounter transition or progression writes."""
++def result_matches(*, enabled=False, quest, sequence, director_kind, content):
++    return (enabled is True and quest == 70058 and sequence == 6
++            and director_kind == "DIRECTOR_RESULT_ID_INSTANCE_CONTENT" and content == 5061)
++
++def accepts_actor5(*, enabled=False, quest, sequence, actor, ui8al, bit1):
++    return (enabled is True and quest == 70058 and sequence == 6 and actor == 1039201
++            and type(ui8al) is int and ui8al == 0 and bit1 is False)
