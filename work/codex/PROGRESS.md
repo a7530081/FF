@@ -2,7 +2,7 @@
 
 依據 handbook 5ddf4a1。[本輪 R10 來源、14 份修補的重播與實機優先順序](reference/r10-task25-replay/STATUS.md)・[5,239 筆相容重播](expansion-handoff/stable-books/STATUS.md)・[前次 R10 索引](reference/task25.md)。
 
-**下一項**　先做 2.0 實機支援 A1–A17、B1–B7、三城各十站與三項參考證據。交付後再回到 28 件合併重播與漆黑 68836、68856、68876、69157。所有提案預設關閉，原版實機另驗。
+**下一項**　2.0 實機支援的 24 項分包已核，續補三城各十站、直接證據與整包驗證，再回到 28 件合併重播與漆黑。所有提案預設關閉，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
@@ -186,3 +186,4 @@
 |2.0 A6、A7、B3|已交預設關閉修補，實機 OPEN|[任務擺放與擊殺](live-support/field/STATUS.md)|
 |2.0 A2、A5、A9–A11、B1、B2|已交條件觀察，進場 OPEN|[任務戰鬥與提示](live-support/battles/STATUS.md)|
 |2.0 A3、A4、A8、A12、A13、B4|已交預設關閉修補，時機 OPEN|[物件與計數](live-support/objectives/STATUS.md)|
+|2.0 B5–B7|隔離提案已驗，放棄與能力待決|[試驗載入與能力](live-support/catalog/STATUS.md)|

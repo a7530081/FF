@@ -20,7 +20,7 @@ def test(here,patches,setup):
     assert here.is_relative_to(WORK/"live-support") and __debug__
     with tempfile.TemporaryDirectory(dir=here) as tmp:
         tree=Path(tmp)
-        data=run(["git","archive","--format=zip",BASE,"src/Reimagined.Runs"])
+        data=run(["git","-c","core.autocrlf=false","archive","--format=zip",BASE,"src/Reimagined.Runs"])
         with zipfile.ZipFile(io.BytesIO(data)) as arc:
             for f in arc.namelist():
                 assert (tree/f).resolve().is_relative_to(tree)

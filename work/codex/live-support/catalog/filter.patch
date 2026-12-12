@@ -1,0 +1,51 @@
+diff --git a/src/Reimagined.Runs/ClientQuests.cs b/src/Reimagined.Runs/ClientQuests.cs
+--- a/src/Reimagined.Runs/ClientQuests.cs
++++ b/src/Reimagined.Runs/ClientQuests.cs
+@@ -134,5 +134,36 @@
+         npc.ValueKind == JsonValueKind.Object && npc.TryGetProperty("territoryId", out var t) && t.ValueKind == JsonValueKind.Number && t.TryGetInt32(out var id) ? id : 0;
+
+-    public static QuestCatalog Load(string playableJsonPath)
++    public static QuestCatalog Load(string playableJsonPath) => LoadCore(playableJsonPath, null);
++
++    // Offline review only. Host registration, admission and capabilities stay untouched.
++    public static QuestCatalog LoadStationReview(string path, Action<int,string> rejected, bool enabled=false)
++    {
++        if(!enabled)return Load(path);
++        ArgumentNullException.ThrowIfNull(rejected);
++        return LoadCore(path,rejected);
++    }
++
++    private static string? StationIssue(JsonElement q)
++    {
++        foreach(var step in q.GetProperty("steps").EnumerateArray())
++        foreach(var k in step.GetProperty("kills").EnumerateArray())
++        {
++            if(!k.TryGetProperty("bnpcNameId",out var name) || name.ValueKind!=JsonValueKind.Number ||
++               !name.TryGetInt32(out int id) || id<=0)return "missing-bnpc-name";
++            var counter=k.TryGetProperty("counter",out var cv) && cv.ValueKind==JsonValueKind.String?cv.GetString():null;
++            if(counter is null)
++            {
++                if(!k.TryGetProperty("eventEnemy",out var ev) || ev.ValueKind!=JsonValueKind.Object ||
++                   !ev.TryGetProperty("levelRow",out var lv) || lv.ValueKind!=JsonValueKind.Number ||
++                   !lv.TryGetInt32(out int row) || row<=0)return "missing-counter-or-event-placement";
++            }
++            else if(!CounterNames.Contains(counter))return "unknown-counter";
++            else if(!k.TryGetProperty("qty",out var qty) || qty.ValueKind!=JsonValueKind.Number ||
++                    !qty.TryGetInt32(out var required) || required<=0)return "missing-kill-quantity";
++        }
++        return null;
++    }
++
++    private static QuestCatalog LoadCore(string playableJsonPath, Action<int,string>? rejected)
+     {
+         using var doc = JsonDocument.Parse(File.ReadAllBytes(playableJsonPath));
+@@ -141,4 +172,9 @@
+         foreach (var q in root.GetProperty("quests").EnumerateArray())
+         {
++            if(rejected!=null && StationIssue(q) is { } issue)
++            {
++                rejected(q.GetProperty("questId").GetInt32(),issue);
++                continue;
++            }
+             var req = q.GetProperty("requirements");
+             var steps = new List<QuestStepDef>();
