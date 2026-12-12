@@ -1103,3 +1103,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [到區與戰鬥合驗](expansion-handoff/arrival-coverage/STATUS.md)　68 份補充修補合驗，87 條定義符合、41241 次無關查詢拒絕，另核 45 條戰鬥定義。
 
 [停用保護](sb-base/68089-off-guard/STATUS.md)　合成重播 291 項檢查，含 20 次停用呼叫，保留操作編號供啟用後重用。
+
+[曉月物件相容](ew-base/lunar-compat/STATUS.md)　兩組 32960 項檢查及 137 次合成領獎符合原基準。Windows 1175 共重試五次，未解決根因。

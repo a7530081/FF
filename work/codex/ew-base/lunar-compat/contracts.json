@@ -1,0 +1,119 @@
+{
+  "registered": false,
+  "live": false,
+  "static_only": true,
+  "patches": [
+    "expansion-handoff/duty-service/duty-service.patch",
+    "expansion-handoff/duty-talk-service/contact.patch",
+    "expansion-handoff/territory-dispatch/dispatch.patch",
+    "expansion-handoff/duty-turn-in/turn-in.patch",
+    "ew-base/70284-service/lunar.patch",
+    "expansion-handoff/duty-reward-quality/quality.patch",
+    "expansion-handoff/duty-evidence/objective-win.patch",
+    "expansion-handoff/duty-physical-entry/physical.patch",
+    "expansion-handoff/direct-start/direct.patch",
+    "ew-base/object-routes/lunarobject.patch",
+    "ew-base/lunar-compat/lunarpair.patch"
+  ],
+  "original_conflicts": {
+    "ew-base/object-routes/lunarobject.patch": [
+      "AttachLunarObject",
+      "LunarObject",
+      "LunarObjectJourney",
+      "LunarObjectObservation",
+      "LunarObjectPath",
+      "LunarObjectStep",
+      "LunarObjectVisit",
+      "lunarobjectHost"
+    ],
+    "dt-base/six-returns/dawntrail.patch": [
+      "AttachCastEvidence",
+      "AttachObjectEvent",
+      "ObjectEvent",
+      "ResolvedCast",
+      "castEvidence",
+      "eventSource"
+    ]
+  },
+  "mapping": {
+    "LunarObjectJourney": "LunarPairJourney",
+    "LunarObjectStep": "LunarPairStep",
+    "LunarObjectPath": "LunarPairPath",
+    "LunarObjectObservation": "LunarPairObservation",
+    "LunarObject": "LunarPair",
+    "ResolvedCast": "LunarPairResolvedCast",
+    "ObjectEvent": "LunarPairObjectEvent",
+    "lunarobjectHost": "lunarPairHost",
+    "castEvidence": "lunarPairCastEvidence",
+    "eventSource": "lunarPairEventSource",
+    "AttachLunarObject": "AttachLunarPair",
+    "LunarObjectVisit": "LunarPairVisit",
+    "AttachCastEvidence": "AttachLunarPairCastEvidence",
+    "AttachObjectEvent": "AttachLunarPairObjectEvent"
+  },
+  "contracts": {
+    "ew-base/object-routes/lunarobject.patch": {
+      "file": "src/Reimagined.Runs/LunarObjectJourney.cs",
+      "sha256_lf": "fdafaa1d2f1993bba7f63e1617b44b6aef1b338e9bd98d2c9047dd511bd10008",
+      "ids": [
+        69895,
+        69944,
+        69955,
+        69993,
+        70277
+      ],
+      "records": [
+        "public sealed record LunarObjectStep(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound, int[] Made,int[] Movies,bool Has,int[] Menu,bool Gate);",
+        "public sealed record LunarObjectOption(int Id,int Count,bool Hq);",
+        "public sealed record LunarObjectPath(int Id,int Level,int Factor,int[] Fixed,int[] Prior,int Gil,LunarObjectOption[] Options,LunarObjectStep[] Steps);",
+        "public sealed record LunarObjectObservation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success, bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? Counter,bool? Confirmed,bool? Flag,int? Answer,int? Choice, bool? Completed,bool? Reward,bool? Used,int? Instance,bool? Active,int? TradeItem,int? Given,bool? Transferred,int? Held,int[] Answers);"
+      ],
+      "methods": [
+        "public void AttachLunarObject(Func<RouteKey,int,LunarObjectObservation?> source)",
+        "public QuestOutcome LunarObjectVisit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)"
+      ]
+    },
+    "ew-base/two-objects/lunarobject.patch": {
+      "file": "src/Reimagined.Runs/LunarObjectJourney.cs",
+      "sha256_lf": "316b8f3d1425d5f6f2524d05735c85253d3d8ed764fe0bb6e59a86c254ec1c63",
+      "ids": [
+        70129,
+        70211
+      ],
+      "records": [
+        "public sealed record LunarObjectStep(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound, int[] Made,int[] Movies,bool HasBranch,bool Gate,bool Menu,int Choices,SceneActor[] Team,string[] Missing);",
+        "public sealed record LunarObjectPath(int Id,int Level,int Factor,int Prior,int Gil,int[] Fixed,int[] Options,int[] Counts,LunarObjectStep[] Steps);",
+        "public sealed record LunarObjectObservation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success, bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? AL,bool? Flag,bool? Yes,int? Answer,int? Choice, bool? Completed,bool? Reward);",
+        "public sealed record ResolvedCast(RouteKey Key,int Stage,string[] Tokens,bool? Verified);",
+        "public sealed record ObjectEvent(RouteKey Key,int Stage,SceneActor Target,bool? Done,bool? Cancelled, SceneActor[] People,int AL,int AH,int? Range,int[] Items);"
+      ],
+      "methods": [
+        "public void AttachCastEvidence(Func<RouteKey,int,ResolvedCast?> source)",
+        "public void AttachObjectEvent(Func<RouteKey,int,ObjectEvent?> source)",
+        "public void AttachLunarObject(Func<RouteKey,int,LunarObjectObservation?> source)",
+        "public QuestOutcome LunarObjectVisit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)"
+      ]
+    },
+    "ew-base/lunar-compat/lunarpair.patch": {
+      "file": "src/Reimagined.Runs/LunarPairJourney.cs",
+      "sha256_lf": "0547269e6f9e5a0b9ccffc05d92596773ce360e7a0ae0226b07dc87ee5c9bb40",
+      "ids": [
+        70129,
+        70211
+      ],
+      "records": [
+        "public sealed record LunarPairStep(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound, int[] Made,int[] Movies,bool HasBranch,bool Gate,bool Menu,int Choices,SceneActor[] Team,string[] Missing);",
+        "public sealed record LunarPairPath(int Id,int Level,int Factor,int Prior,int Gil,int[] Fixed,int[] Options,int[] Counts,LunarPairStep[] Steps);",
+        "public sealed record LunarPairObservation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success, bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? AL,bool? Flag,bool? Yes,int? Answer,int? Choice, bool? Completed,bool? Reward);",
+        "public sealed record LunarPairResolvedCast(RouteKey Key,int Stage,string[] Tokens,bool? Verified);",
+        "public sealed record LunarPairObjectEvent(RouteKey Key,int Stage,SceneActor Target,bool? Done,bool? Cancelled, SceneActor[] People,int AL,int AH,int? Range,int[] Items);"
+      ],
+      "methods": [
+        "public void AttachLunarPairCastEvidence(Func<RouteKey,int,LunarPairResolvedCast?> source)",
+        "public void AttachLunarPairObjectEvent(Func<RouteKey,int,LunarPairObjectEvent?> source)",
+        "public void AttachLunarPair(Func<RouteKey,int,LunarPairObservation?> source)",
+        "public QuestOutcome LunarPairVisit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)"
+      ]
+    }
+  }
+}
