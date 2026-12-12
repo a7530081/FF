@@ -1,0 +1,59 @@
+diff --git a/work/e27/lanes/wire-teleport/HOOKS.md b/work/e27/lanes/wire-teleport/HOOKS.md
+--- a/work/e27/lanes/wire-teleport/HOOKS.md
++++ b/work/e27/lanes/wire-teleport/HOOKS.md
+@@ -28,9 +28,12 @@
+ F1. AFTER `    tfl = tpk = None` (line 40, end of the travel import try/except):
+ ```
+-import e27_teleport_wire as e27tp   # noqa: E402  (E27 wire-teleport: every hook tests e27tp.on() = OF_E27_TELEPORT=1 first)
++try:
++    import e27_teleport_wire as e27tp
++except ImportError:
++    e27tp = None
+ ```
+ F2. BEFORE `            if meta.get('reply'):` (line 1500, inside `if op == 'teleport-query':` of `r_travel_result`):
+ ```
+-            if meta.get('reply') and not meta.get('testaid') and e27tp.on(): self._tsteps(e27tp.teleport_reply_steps(m, meta.get('aeth', 0)), 'teleport-query reply (ACS 203, E27 code guard)'); return
++            if meta.get('reply') and not meta.get('testaid') and e27tp is not None and e27tp.on(): self._tsteps(e27tp.teleport_reply_steps(m, meta.get('aeth', 0)), 'teleport-query reply (ACS 203, E27 code guard)'); return
+ ```
+
+@@ -39,9 +42,12 @@
+ F3. BEFORE `# ---------------------------------------------------------------- constants` (line 62, after the optional-module imports):
+ ```
+-import e27_teleport_wire as e27tp   # noqa: E402  (E27 wire-teleport: aethernet_note only when OF_E27_TELEPORT=1)
++try:
++    import e27_teleport_wire as e27tp
++except ImportError:
++    e27tp = None
+ ```
+ F4. AFTER `            step.travel.append({'op': 'aethernet', 'from': aid, 'to': int(params[1])})` (line 1219, `_aetheryte_return`):
+ ```
+-            if e27tp.on(): step.notes.append(e27tp.aethernet_note(self, aid, int(params[1])))
++            if e27tp is not None and e27tp.on(): step.notes.append(e27tp.aethernet_note(self, aid, int(params[1])))
+ ```
+
+diff --git a/work/e27/lanes/wire-teleport/harness/apply_hooks.py b/work/e27/lanes/wire-teleport/harness/apply_hooks.py
+--- a/work/e27/lanes/wire-teleport/harness/apply_hooks.py
++++ b/work/e27/lanes/wire-teleport/harness/apply_hooks.py
+@@ -11,11 +11,11 @@
+      '                if (e27Teleport?.Before(m, territory) is { } e27Refused) { Emit(e27Refused); Console.WriteLine($"TRAVEL {type} {(string?)m["op"]} -> {JsonSerializer.Serialize(e27Refused, json)} (E27 wire-teleport guard)"); break; }'),
+     ('work/original-client-run/bridge_front.py', '    tfl = tpk = None', 'after',
+-     'import e27_teleport_wire as e27tp   # noqa: E402  (E27 wire-teleport: every hook tests e27tp.on() = OF_E27_TELEPORT=1 first)'),
++     'try:\n    import e27_teleport_wire as e27tp\nexcept ImportError:\n    e27tp = None'),
+     ('work/original-client-run/bridge_front.py', "            if meta.get('reply'):\n                self._tsteps(tfl.teleport_reply_steps(m, meta.get('aeth', 0)), 'teleport-query reply (ACS 203)')", 'before',
+-     "            if meta.get('reply') and not meta.get('testaid') and e27tp.on(): self._tsteps(e27tp.teleport_reply_steps(m, meta.get('aeth', 0)), 'teleport-query reply (ACS 203, E27 code guard)'); return"),
++     "            if meta.get('reply') and not meta.get('testaid') and e27tp is not None and e27tp.on(): self._tsteps(e27tp.teleport_reply_steps(m, meta.get('aeth', 0)), 'teleport-query reply (ACS 203, E27 code guard)'); return"),
+     ('work/original-client-run/event_flow.py', '# ---------------------------------------------------------------- constants\nINVALID = ep.INVALID_ACTOR', 'before',
+-     'import e27_teleport_wire as e27tp   # noqa: E402  (E27 wire-teleport: aethernet_note only when OF_E27_TELEPORT=1)'),
++     'try:\n    import e27_teleport_wire as e27tp\nexcept ImportError:\n    e27tp = None'),
+     ('work/original-client-run/event_flow.py', "            step.travel.append({'op': 'aethernet', 'from': aid, 'to': int(params[1])})", 'after',
+-     "            if e27tp.on(): step.notes.append(e27tp.aethernet_note(self, aid, int(params[1])))"),
++     "            if e27tp is not None and e27tp.on(): step.notes.append(e27tp.aethernet_note(self, aid, int(params[1])))"),
+ ]
+
+@@ -37,5 +37,5 @@
+         else:
+             j = text.rfind(nl, 0, i) + len(nl)
+-        text = text[:j] + line + nl + text[j:]
++        text = text[:j] + line.replace('\n', nl) + nl + text[j:]
+         with open(p, 'w', encoding='utf-8', newline='') as f:
+             f.write(text)

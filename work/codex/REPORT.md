@@ -1197,3 +1197,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [67203 交談與計分](hw-base/67203-count/STATUS.md)　40320 種合成排列、403505 項檢查，推至第 3 段，尚未計入領獎。
 
 [67203→67204](hw-base/67203-payment/STATUS.md)　只給 67202 前置，兩次發獎共 1699 Gil。67204 已計入舊表，僅增加一件。
+
+[wire-teleport](takeover2/wire-teleport/STATUS.md)　可選匯入及空值保護，重驗兩種換行。
