@@ -272,3 +272,4 @@
 |曉月十一件多段交談|已交離線重播，實機 OPEN|[曉月多段交談](ew-base/multi-talk/STATUS.md)|
 |黃金十四件多段交談|已交離線重播，實機 OPEN|[黃金多段交談](dt-base/multi-talk/STATUS.md)|
 |五版多段交談與物件候選|已交靜態核對，實機 OPEN|[多段交談總表](expansion-handoff/multi-coverage/STATUS.md)|
+|2.0 第二輪補缺口與 30 份合驗|預設關閉，離線合驗，缺口見表|[2.0 第二輪補缺口](arr-base/round2-fixes/STATUS.md)|
