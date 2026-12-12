@@ -1235,3 +1235,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [c5-sys-treasure-hunt](takeover2/c5-sys-treasure-hunt/STATUS.md)　核對 45 處位置，修正 H2 拒絕說明，消耗道具仍待確認。
 
 [第四、五波](takeover2/waves45/STATUS.md) 16 線靜態複核，12 份分別試套，未整合。
+
+[蒼天後段返區](hw-base/late-returns/STATUS.md)　61 項檢查含 53 次拒絕。67775 需副本參數 5001。
