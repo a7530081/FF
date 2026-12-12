@@ -1,0 +1,19 @@
+diff --git a/src/Reimagined.Runs/RunService.Quests.cs b/src/Reimagined.Runs/RunService.Quests.cs
+--- a/src/Reimagined.Runs/RunService.Quests.cs
++++ b/src/Reimagined.Runs/RunService.Quests.cs
+@@ -83,2 +83,3 @@
+         if (PortEvidenceManaged(questId)) return Refuse("talk",questId,"portevidence-proof-required");
++        if (FieldEvidenceManaged(questId)) return Refuse("talk",questId,"fieldevidence-proof-required");
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("talk", questId, "unknown-quest");
+@@ -96,2 +97,3 @@
+         if (PortEvidenceManaged(questId)) return Refuse("interact",questId,"portevidence-proof-required");
++        if (FieldEvidenceManaged(questId)) return Refuse("interact",questId,"fieldevidence-proof-required");
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("interact", questId, "unknown-quest");
+@@ -111,2 +113,3 @@
+         if (PortEvidenceManaged(questId)) return Refuse("event-enemy-kill",questId,"portevidence-proof-required");
++        if (FieldEvidenceManaged(questId)) return Refuse("event-enemy-kill",questId,"fieldevidence-proof-required");
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("event-enemy-kill", questId, "unknown-quest");
+@@ -188,2 +191,3 @@
+         if (PortEvidenceManaged(questId)) return Refuse("complete",questId,"portevidence-proof-required");
++        if (FieldEvidenceManaged(questId)) return Refuse("complete",questId,"fieldevidence-proof-required");
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("complete", questId, "unknown-quest");
