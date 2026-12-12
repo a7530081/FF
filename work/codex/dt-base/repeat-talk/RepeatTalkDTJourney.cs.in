@@ -1,0 +1,63 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    public sealed record RepeatTalkDTStep(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
+        int[] Made,int[] Movies,bool Has,int Menu,bool Gate);
+    public sealed record RepeatTalkDTPath(int Id,int Level,int Factor,int[] Prior,int Gil,RepeatTalkDTStep[] Steps);
+    private static RepeatTalkDTPath? RepeatTalkDT(int n)=>n switch {
+        __ROWS__
+        _=>null
+    };
+    public sealed record RepeatTalkDTObservation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
+        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? Counter,bool? Confirmed,bool? Flag,int? Answer,int? Choice,
+        bool? Completed,bool? Reward,long EventId);
+    // Separate host confirmation is mandatory, including stages absent from IsAcceptEvent.
+    public sealed record RepeatTalkDTReceipt(RouteKey Key,int Stage,SceneActor Actor,long EventId,
+        int Scene,int? Answer,bool? Dispatched,bool? Fresh,bool? Cancelled,int? AfterAL,bool? Synced);
+    private Func<RouteKey,int,RepeatTalkDTReceipt?>? repeatTalkDTReceipts;
+    public void AttachRepeatTalkDTReceipt(Func<RouteKey,int,RepeatTalkDTReceipt?> source)=>repeatTalkDTReceipts=source;
+    private Func<RouteKey,int,RepeatTalkDTObservation?>? repeatTalkDTHost;
+    public void AttachRepeatTalkDT(Func<RouteKey,int,RepeatTalkDTObservation?> source)=>repeatTalkDTHost=source;
+    public QuestOutcome RepeatTalkDTVisit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)
+    {
+        if(!enabled || k==null || RepeatTalkDT(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
+           v==null || path.Steps.SingleOrDefault(s=>s.Stage==stage && s.Actor==v.Target) is not { } s || v.SeqZero!=(path.Steps[0].Has?0:(int?)null) ||
+           !SeenAt(v,k,s.Actor,new(s.Scenes[^1],s.Bound,s.Made,s.Movies)) ||
+           repeatTalkDTHost?.Invoke(k,stage) is not {Eligible:true,Success:true,Cancelled:false,Arrived:true,
+             Scenes:not null,Films:not null} r ||
+           r.Key!=k || r.Stage!=stage || r.Actor!=s.Actor || !r.Scenes.SequenceEqual(s.Scenes) ||
+           !r.Films.SequenceEqual(s.Movies) ||
+           (stage!=255 && s.Has ? r.Flag!=false || r.Counter!=0 : r is not {Counter:null,Flag:null}) ||
+           r.Confirmed!=(s.Gate?true:(bool?)null) ||
+           r.Answer!=answer || (s.Menu==0?answer!=null:answer==null || answer<1 || answer>s.Menu) ||
+           r.Choice!=choice || (stage==255 ? r is not {Reward:true,Completed:true} || choice!=-1
+             : r is not {Reward:null,Completed:null,Choice:null}) ||
+           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all"} q ||
+           q.Rewards.ExpFactor!=path.Factor || q.Level!=path.Level || !q.Previous.SequenceEqual(path.Prior) ||
+           q.Rewards.Gil!=path.Gil || q.Rewards.Items.Count!=0 || q.Rewards.OptionalItems.Count!=0)
+            return Refuse("talk",k?.Quest??0,"unconfirmed-repeat-talk-dt");
+        if(r.EventId<=0 || repeatTalkDTReceipts?.Invoke(k,stage) is not {Dispatched:true,Fresh:true,Cancelled:false} proof ||
+           proof.Key!=k || proof.Stage!=stage || proof.Actor!=s.Actor || proof.EventId!=r.EventId ||
+           proof.Scene!=s.Scenes[^1] || proof.Answer!=answer ||
+           (stage is 0 or 255 ? proof is not {AfterAL:null,Synced:null} : proof is not {AfterAL:1,Synced:true}))
+            return Refuse("talk",k.Quest,"missing-repeat-receipt");
+        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
+        if(stage==255)return QuestComplete(op,k.Quest,s.Actor.Npc,choice!.Value);
+        return store.Mutate(op,new {kind="repeat-talk-dt-talk",op.CharacterId,k,stage,v,r.Counter,proof},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
+               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
+               p.Counters.Count!=0 || p.Credited!=null ||
+               q.Step(stage) is not {QuestBattleId:0,Kills.Count:0,TargetEobjs.Count:0} st ||
+               st.Type!=s.Kind || st.Type is not ("talk" or "unresolved") || !st.TargetNpcs.SequenceEqual([s.Actor.Npc]) ||
+               q.NextSeq(stage)!=path.Steps.First(x=>x.Stage>stage).Stage)
+                return Refuse("talk",k.Quest,"wrong-sequence");
+            var local=s.Kind=="talk"?q:q with {Steps=q.Steps.Select(x=>x.Seq==stage?
+                x with {Type="talk",Qty=1,TodoCounter="UI8AL"}:x).ToArray()};
+            var (ok,reason,entry)=QRules().Talk(log,local,s.Actor.Npc);
+            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
+                :Refuse("talk",k.Quest,reason??"refused");
+        });
+    }
+}

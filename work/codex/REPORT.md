@@ -1049,3 +1049,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [69212 調查與交付](shb-base/69212-route/STATUS.md)　6 個順序、18 處調查、6 次交付，1425 項檢查、1233 次拒絕。
 
 [68822 監聽](shb-base/68822-listeners/STATUS.md)　核對兩段共用物件、交換、三個候選及道具使用範圍。實際落點與消耗 OPEN。
+
+[黃金再次對話](dt-base/repeat-talk/STATUS.md)　1518 項檢查、838 次拒絕，含 18 次跨段檢查，四條路線結算。
