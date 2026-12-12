@@ -1107,3 +1107,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [曉月物件相容](ew-base/lunar-compat/STATUS.md)　兩組 32960 項檢查及 137 次合成領獎符合原基準。Windows 1175 共重試五次，未解決根因。
 
 [天空路線相容](ew-base/sky-compat/STATUS.md)　相同 11 層各自重播合計 1032 項檢查，兩組結果完整符合原基準。
+
+[五版服務合驗](expansion-handoff/e27-service-order/STATUS.md)　整疊合編與 5239 件目錄查找通過。276 個 enabled 參數含 272 個預設關閉及 4 個必填。
