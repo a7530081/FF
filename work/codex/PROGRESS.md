@@ -1,6 +1,6 @@
 # 任務 25 進度
 
-依據 handbook 5ddf4a1。參考來源見 [R10 核對摘要](reference/task25.md)。下一項：補齊 521 清單與 518 定義的三筆差集，驗證完整目錄中的獎勵欄位。70058 的階段 6 已確認辨識 InstanceContent 5061，仍待同場觀察入口到返場。Claude Code 可同步驗 ARR 58、61、830 首次入場及尾王勝利事件。所有交付均為預設關閉提案，原版實機另驗。
+依據 handbook 5ddf4a1。參考來源見 [R10 核對摘要](reference/task25.md)。下一項：補齊缺少的 66053、66280、66282，驗證 521 筆整本載入與 1,258 個任務的獎勵資料對照。70058 的階段 6 已確認辨識 InstanceContent 5061，仍待同場觀察入口到返場。Claude Code 可同步驗 ARR 58、61、830 首次入場及尾王勝利事件。所有交付均為預設關閉提案，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
@@ -73,6 +73,6 @@
 |3 dt 新系統補充|已交分項提案|[原生資料及流程重播](dt-base/system-round2/README.md)|
 |五版合併重播|已驗副本與 737 站接取前置，實機 OPEN|[重播、套用順序與狀態表更正](expansion-handoff/README.md)|
 |跨版單人戰鬥|已核對原生結果條件，進度推進待驗|[155 個常數與 33 個 InstanceContent 判斷](expansion-handoff/director-families/README.md)、[其餘 32 場正式載入](expansion-handoff/solo-instances/README.md)、[33 場單人編隊](expansion-handoff/solo-party/README.md)、[42 職業與等級門檻](expansion-handoff/solo-eligibility/README.md)、[換職後的同場驗證](expansion-handoff/solo-registration/README.md)、[同場操作順序](expansion-handoff/solo-session/README.md)、[入口不再提早進階](expansion-handoff/solo-entry-progress/README.md)、[結果監聽範圍](expansion-handoff/solo-outcomes/README.md)、[戰鬥目標與退出點](expansion-handoff/solo-objectives/README.md)、[R10 路線與原生入口互動](expansion-handoff/r10-roundcheck/waypoints/README.md)、[R10 重號核對](expansion-handoff/r10-roundcheck/enemies/README.md)|
-|十二條新職鏈|153 筆定義可載入，未註冊|[逐職業、階段與接取測試](expansion-handoff/job-quests/README.md)、[職業資格重播](expansion-handoff/job-eligibility/README.md)、[818 個新增職業門檻整合重播](expansion-handoff/story-eligibility-combined/README.md)、[六個載入失敗的補充定義](expansion-handoff/arr-kill-load/README.md)、[1,179 個任務的固定經驗](expansion-handoff/quest-experience/README.md)、[20 個指定動作階段](expansion-handoff/job-objectives/README.md)|
+|十二條新職鏈|153 筆定義可載入，未註冊|[逐職業、階段與接取測試](expansion-handoff/job-quests/README.md)、[職業資格重播](expansion-handoff/job-eligibility/README.md)、[818 個新增職業門檻整合重播](expansion-handoff/story-eligibility-combined/README.md)、[六個載入失敗的補充定義](expansion-handoff/arr-kill-load/README.md)、[1,179 個任務的固定經驗](expansion-handoff/quest-experience/README.md)、[1,258 個任務的物品獎勵](expansion-handoff/quest-reward-items/README.md)、[20 個指定動作階段](expansion-handoff/job-objectives/README.md)|
 |曉月無人島採集|採材到製作已重播，逐點生成待核對|[採集列、工具與材料流轉](ew-base/system-round3/README.md)|
 |目標顯示|1,249 個任務的 5,480 個勾選分支與顯示參數已核對|[逐任務指令與適用限制](expansion-handoff/objective-display/README.md)、[R10 三組情境對照](expansion-handoff/r10-roundcheck/objective-counters/README.md)、[兩個顯示參數](expansion-handoff/objective-args/README.md)、[正式任務紀錄](expansion-handoff/objective-work/README.md)、[旗標、組合計數與物品數](expansion-handoff/objective-items/README.md)、[九個行會入門任務](expansion-handoff/objective-guilds/README.md)|
