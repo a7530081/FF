@@ -1,0 +1,58 @@
+diff --git a/src/Reimagined.Runs/Dawn70909Journey.cs b/src/Reimagined.Runs/Dawn70909Journey.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/Dawn70909Journey.cs
+@@ -0,0 +1,53 @@
++namespace Reimagined.Runs;
++
++public sealed partial class RunService
++{
++    public sealed record Dawn70909Step(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
++        int[] Made,int[] Movies,bool Has,int Menu,bool Gate);
++    public sealed record Dawn70909Option(int Id,int Count,bool Hq);
++    public sealed record Dawn70909Path(int Id,int Level,int Factor,int[] Fixed,int[] Prior,int Gil,Dawn70909Option[] Options,Dawn70909Step[] Steps);
++    private static Dawn70909Path? Dawn70909(int n)=>n switch {
++        70909=>new(70909,100,0,[46148],[70908],3000,[],[new(0,"accept",new(1054616,11860980,1207,null),[0,1],[new(1054617,11860981,1207,0)],[1054043],[],true,0,false),new(1,"talk",new(1054616,11860980,1207,1),[3,4],[],[],[3690,3691,3692,3693,3694,3695],false,0,true),new(2,"talk",new(1054618,11861004,1192,2),[5],[new(1054619,11861005,1192,3),new(1054620,11861006,1192,4),new(1054621,11861007,1192,5),new(1054622,11861008,1192,6),new(1054623,11861009,1192,7)],[],[],true,0,false),new(3,"talk",new(1054624,11861017,1185,8),[11],[new(1054625,11861018,1185,9),new(1054626,11861019,1185,10),new(1054627,11861020,1185,11)],[1054043],[],true,0,false),new(255,"report",new(1054628,11861036,1186,12),[15],[new(1054629,11861040,1186,13),new(1054630,11861041,1186,14),new(1054631,11861042,1186,15),new(1054632,11861043,1186,16),new(1054633,11861044,1186,17),new(1054634,11861045,1186,18)],[1045158,1032779,1036118,1036119,1026571,1050248,1054043],[],true,3,false)]),
++        _=>null
++    };
++    public sealed record Dawn70909Observation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
++        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? Counter,bool? Confirmed,bool? Flag,int? Answer,int? Choice,
++        bool? Completed,bool? Reward,int[]? ConfirmedActors);
++    private Func<RouteKey,int,Dawn70909Observation?>? dawn70909Host;
++    public void AttachDawn70909(Func<RouteKey,int,Dawn70909Observation?> source)=>dawn70909Host=source;
++    public QuestOutcome Dawn70909Visit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)
++    {
++        if(!enabled || k==null || Dawn70909(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
++           v==null || path.Steps.SingleOrDefault(s=>s.Stage==stage && s.Actor==v.Target) is not { } s ||
++           v.SeqZero!=(path.Steps[0].Has?0:(int?)null) ||
++           !SeenAt(v,k,s.Actor,new(s.Scenes[^1],s.Bound,s.Made,s.Movies)) ||
++           dawn70909Host?.Invoke(k,stage) is not {Eligible:true,Success:true,Cancelled:false,Arrived:true,
++             Scenes:not null,Films:not null,ConfirmedActors:not null} r ||
++           r.Key!=k || r.Stage!=stage || r.Actor!=s.Actor || !r.Scenes.SequenceEqual(s.Scenes) ||
++           !r.Films.SequenceEqual(s.Movies) || !r.ConfirmedActors.SequenceEqual(s.Made) ||
++           (stage!=255 && s.Has ? r.Flag!=false || r.Counter!=0 : r is not {Counter:null,Flag:null}) ||
++           r.Confirmed!=(s.Gate?true:(bool?)null) ||
++           r.Answer!=answer || (s.Menu==0?answer!=null:answer==null || answer<1 || answer>s.Menu) ||
++           r.Choice!=choice || (stage==255 ? r is not {Reward:true,Completed:true,Choice:-1}
++             : r is not {Reward:null,Completed:null,Choice:null}) ||
++           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all"} q ||
++           q.Rewards.ExpFactor!=path.Factor || !q.Rewards.Items.SequenceEqual(path.Fixed.Select(x=>new QuestRewardItemDef(x,1))) ||
++           path.Fixed.Any(x=>ItemRules().Items.Find(x)==null) || q.Level!=path.Level || !q.Previous.SequenceEqual(path.Prior) ||
++           q.Rewards.Gil!=path.Gil || q.Rewards.OptionalItems.Any() || path.Options.Length!=0)
++            return Refuse("talk",k?.Quest??0,"unconfirmed-dawn70909");
++        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
++        if(stage==255)return QuestComplete(op,k.Quest,s.Actor.Npc,-1);
++        return store.Mutate(op,new {kind="dawn70909-talk",op.CharacterId,k,stage,v,r.Counter,answer},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
++               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
++               q.Step(stage) is not {Type:"talk"} st || q.NextSeq(stage)!=path.Steps.First(x=>x.Stage>stage).Stage ||
++               !st.TargetNpcs.SequenceEqual(new[]{s.Actor.Npc}))
++                return Refuse("talk",k.Quest,"wrong-sequence");
++            var (ok,reason,entry)=QRules().Talk(log,q,s.Actor.Npc);
++            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
++                :Refuse("talk",k.Quest,reason??"refused");
++        });
++    }
++}

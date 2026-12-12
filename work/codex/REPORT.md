@@ -1029,3 +1029,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [70211 補證](ew-base/70211-bindings/STATUS.md)　1,184 項檢查，908 次拒絕，含 32 次跨區及 16 次角色拒絕。四個選獎均通過。
 
 [70783 補證](dt-base/70783-bindings/STATUS.md)　406 項檢查，358 次拒絕，兩種後段 BH 值均通過合成結算。
+
+[70909 補證](dt-base/70909-bindings/STATUS.md)　726 項檢查，453 次拒絕，三個選項各通過一次。
