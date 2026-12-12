@@ -1645,3 +1645,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [三城實機觀察](takeover2/cities/STATUS.md)　依 live3 校正。30 站名單核對通過，未實機。
 
 [青魔法水槍](expansion-handoff/job-blue-reward/STATUS.md)　核實 68728.ActionReward 11385。42 項副本檢查，68729 仍 OPEN。
+
+[十二職鏈去重](expansion-handoff/job-chain-audit/STATUS.md)　153 件去重後 29 件條件式接取至回報，40 件後段，84 件仍缺。
