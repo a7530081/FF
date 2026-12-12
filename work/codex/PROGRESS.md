@@ -94,3 +94,4 @@
 |26 場勝利核對|已交提案，實機 OPEN|[末項與死亡紀錄](expansion-handoff/duty-evidence/STATUS.md)|
 |副本交件靜態證據|已交提案，實機 OPEN|[49 筆交件對照](expansion-handoff/duty-receivers/STATUS.md)|
 |領獎風脈|已交提案，實機 OPEN|[交件與風脈對照](expansion-handoff/duty-aether/STATUS.md)|
+|同次接取進兩場副本|已交提案，實機 OPEN|[十組連續兩場](expansion-handoff/duty-double/STATUS.md)|

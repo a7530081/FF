@@ -555,3 +555,5 @@ CFC 656、676 依本機文字定位候選。47 場缺唯一對應，實機勝利
 [49 筆交件對照](expansion-handoff/duty-receivers/STATUS.md)　42 筆有直接標點、雙回呼與領獎場景候選。6 筆無結束回呼、1 筆僅範圍標點，待實機確認。
 
 [交件與風脈對照](expansion-handoff/duty-aether/STATUS.md)　49 件中 11 件有風脈，9 件可進合成重播，5 件收件區與風脈區不同。另 2 件仍無可採用的交件證據。
+
+[十組連續兩場](expansion-handoff/duty-double/STATUS.md)　505 項合成檢查，4 組到交件、5 組待交談、1 組另接單人戰鬥。兩場一致沿用首場實例識別時共用規則無法辨別，需另驗宿主紀錄。
