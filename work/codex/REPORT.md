@@ -1495,3 +1495,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [黃金同名擊倒與單件交付](dt-base/ridge-trade/STATUS.md)　6,702 項檢查含 5,352 次預期拒絕，54 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
 
 [黃金雙同行與引導者](dt-base/paired-escort/STATUS.md)　1,144 項檢查含 904 次預期拒絕，12 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
+
+[黃金道具使用與交付](dt-base/event-tools/STATUS.md)　1,092 項檢查含 870 次預期拒絕，9 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
