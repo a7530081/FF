@@ -1299,3 +1299,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [查看與等待](hw-base/cave-trades/STATUS.md)　3,066 項檢查，156 段、42 次領獎。實際物品數量與扣量 OPEN。
 
 [會合與進門](hw-base/hall-visits/STATUS.md)　三站 40 次領獎，僅測試副本補八列物品。實機 OPEN。
+
+[跨區與穿裝](hw-base/desert-contacts/STATUS.md)　四站 25 次領獎，兩件實際穿裝通過，服裝配發來源實機 OPEN。

@@ -1,0 +1,82 @@
+diff --git a/src/Reimagined.Runs/EventDesert.cs b/src/Reimagined.Runs/EventDesert.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventDesert.cs
+@@ -0,0 +1,77 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool desertContacts;
++    public void AttachDesertContacts(bool enabled=false)=>desertContacts=enabled;
++    private sealed record DesertRow(int Id,int Stage,int Npc,int Level,int Area,int Slot,int Marker,
++        int Origin,int Bit,int Action,int Scene);
++    private static readonly DesertRow[] DesertRows=[
++        new(67877,1,1017719,6432902,419,0,0,0,1,0,0),
++        new(67877,2,5020000,0,433,2,6433928,433,0,0,0),
++        new(67877,255,1017721,6432926,433,3,0,0,0,0,6),
++        new(67880,1,1017728,6433061,180,2,0,0,1,0,0),
++        new(67880,2,1017732,6433065,180,5,6445609,180,1,0,0),
++        new(67880,3,1017733,6433066,180,9,6445611,180,1,0,0),
++        new(67880,4,1017734,6433067,180,13,6445613,180,1,0,0),
++        new(67880,5,1017735,6433068,180,17,6445614,180,1,0,0),
++        new(67880,255,1017736,6433069,180,21,0,0,0,0,23),
++        new(67883,1,1006224,4251957,146,1,6445619,146,0,0,0),
++        new(67883,1,1006213,4251879,146,2,6445619,146,0,0,0),
++        new(67883,1,1006223,4251956,146,3,6445619,146,0,0,0),
++        new(67883,2,1017750,6433795,146,6,0,0,1,0,0),
++        new(67883,3,1006215,4251866,146,11,0,0,1,0,0),
++        new(67883,4,1017756,6433880,146,17,0,0,1,0,0),
++        new(67883,255,1017757,6433883,146,23,0,0,0,0,29),
++        new(67884,1,1006224,4251957,146,3,0,0,1,2001354,5),
++        new(67884,2,1017760,6433887,146,8,0,0,1,0,0),
++        new(67884,3,1017761,6433888,146,11,0,0,1,0,0),
++        new(67884,255,1017762,6433889,146,14,0,0,0,0,20),
++    ];
++    private bool DesertManaged(int id)=>desertContacts && DesertRows.Any(r=>r.Id==id);
++    public sealed record DesertProof(RouteKey Key,string Token,int Stage,int Npc,int Level,int Area,int Slot,
++        int Marker,int Origin,int Bit,int Action,int Scene,int Before,bool? Prior,bool? Confirmed,bool? Cancelled,
++        int? Menu=null,int? Choice=null,int? Held=null,int? Left=null);
++    public QuestOutcome DesertContact(Operation op,DesertProof e,Func<RouteKey,DesertProof?>? current,
++        bool enabled=false)
++    {
++        var k=e.Key;
++        QuestOutcome No()=>Refuse("desert",k.Quest,"unconfirmed-contact");
++        if(!enabled || !DesertManaged(k.Quest) || k.Attempt<=0 || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Owner) || string.IsNullOrWhiteSpace(k.Actor) ||
++           string.IsNullOrWhiteSpace(op.Id) || e.Token!=op.Id || e.Confirmed!=true || e.Cancelled!=false)return No();
++        var group=DesertRows.Where(r=>r.Id==k.Quest && r.Stage==e.Stage).ToArray();
++        if(!group.Contains(new(k.Quest,e.Stage,e.Npc,e.Level,e.Area,e.Slot,e.Marker,e.Origin,e.Bit,e.Action,e.Scene)) ||
++           (e.Bit==0 ? e.Prior!=null : e.Prior!=false) ||
++           (k.Quest==67877 && e.Stage==1 ? e.Menu is not (>=1 and <=3) : e.Menu!=null) ||
++           (e.Action==2001354 ? e.Held!=1 || e.Left!=0 : e.Held!=null || e.Left!=null))return No();
++        return store.Mutate(op,new{kind="desert-contact",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=e.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
++            if(k.Quest==67884 && e.Stage==3 && (c.ClientInventory?.Get(InvContainers.Equipped,3)?.ItemId!=2995 ||
++               c.ClientInventory?.Get(InvContainers.Equipped,6)?.ItemId!=3306))return No();
++            var seen=p.Credited??[];
++            if((e.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
++            if(e.Stage==255){
++                if(e.Choice is not int choice || e.Before!=0 || !seen.SetEquals([-k.Attempt]))return No();
++                return PayDesert(c,k.Quest,e.Npc,choice,true);
++            }
++            if(e.Choice!=null || step.Type is not ("talk" or "unresolved") ||
++               !step.TargetNpcs.Where(x=>!(k.Quest==67884 && e.Stage is 2 or 3 && x==1006224)).ToHashSet().SetEquals(group.Where(x=>x.Npc!=5020000).Select(x=>x.Npc)) ||
++               p.Counters.GetValueOrDefault("UI8AL")!=e.Before || e.Before!=seen.Count(x=>x>0) ||
++               seen.Any(x=>x!=-k.Attempt && !group.Any(g=>g.Npc==x)) || !seen.Add(e.Npc))return No();
++            seen.Add(-k.Attempt);
++            if(e.Before+1==group.Length){
++                QuestRules.Advance(q,p);
++                p.Credited=[-k.Attempt];
++            }else{
++                p.Credited=seen;
++                p.Counters["UI8AL"]=e.Before+1;
++            }
++            return new QuestOutcome("desert",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}
