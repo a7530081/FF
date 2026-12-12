@@ -2,7 +2,7 @@
 
 依據 handbook 5ddf4a1。[本輪 R10 來源、14 份修補的重播與實機優先順序](reference/r10-task25-replay/STATUS.md)・[5,239 筆相容重播](expansion-handoff/stable-books/STATUS.md)・[前次 R10 索引](reference/task25.md)。
 
-**下一項**　從接取連到 69313、70481 的交件與下一站，查 67176、69190、70415 的場景缺口。所有提案預設關閉，原版實機另驗。
+**下一項**　整合最新副本路徑與收據驗證，核對 69190、68848 及缺少結束回呼的七件。所有提案預設關閉，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
@@ -129,3 +129,4 @@
 |69313 與 70481 交件|已交離線驗證，實機 OPEN|[第二事件與收件](expansion-handoff/contact-sequel/STATUS.md)|
 |黃金 70415 第 5 段|已交提案，實機 OPEN|[為了圖拉爾的人民](dt-base/70415-contact/STATUS.md)|
 |蒼天 67176 場景歧義|已交提案，實機 OPEN|[為了盟友](hw-base/67176-contact/STATUS.md)|
+|異界強者與奇蹟之子全段|已交離線驗證，實機 OPEN|[從接取到跨區交件及下一站](expansion-handoff/contact-journey/STATUS.md)|
