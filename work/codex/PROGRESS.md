@@ -159,3 +159,4 @@
 |蒼天 67205 至 67692|已交離線重播，實機 OPEN|[蒼天雙副本](hw-base/67205-service/STATUS.md)|
 |蒼天 67890 與 67891|已交靜態核對，實機 OPEN|[終結來臨](hw-base/67890-intro/STATUS.md)|
 |紅蓮 68005 登船|已交靜態核對，實機 OPEN|[乘風破浪](sb-base/68005-intro/STATUS.md)|
+|曉月 70278 範圍目標|已交靜態核對，實機 OPEN|[70278 探索地點](ew-base/70278-intro/STATUS.md)|
