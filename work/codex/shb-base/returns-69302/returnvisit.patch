@@ -1,0 +1,77 @@
+diff --git a/src/Reimagined.Runs/EventReturnVisit.cs b/src/Reimagined.Runs/EventReturnVisit.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventReturnVisit.cs
+@@ -0,0 +1,72 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool returnvisitEnabled;
++    public void AttachReturnVisit(bool enabled=false)=>returnvisitEnabled=enabled;
++    private bool ReturnVisitManaged(int id)=>returnvisitEnabled && id is 69302 or 69318 or 69545;
++    public sealed record ReturnVisitRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
++    private static readonly ReturnVisitRow[] ReturnVisitRows=[
++        new(69302,1,3,1,1032263,8267141,8267141,1,0,817),
++        new(69302,2,8,1,1027750,7821208,7821208,1,0,817),
++        new(69302,3,13,1,1032513,8260011,8260011,1,0,817),
++        new(69302,255,18,1,1032515,8260014,8260014,0,22,817),
++        new(69318,1,1,1,1033888,8370933,8370933,1,0,844),
++        new(69318,2,10,15,5020000,0,8370947,1,0,351),
++        new(69318,255,20,1,1033896,8370941,8370941,0,23,351),
++        new(69545,1,2,1,1035355,8537693,8537693,1,0,351),
++        new(69545,2,7,1,2011332,8537701,8537701,1,0,351),
++        new(69545,3,13,1,1035360,8537702,8537702,1,0,351),
++        new(69545,4,20,1,1014578,5840380,5840380,1,0,418),
++        new(69545,255,27,1,1035363,8537840,8537840,0,35,419),
++    ];
++    public sealed record ReturnReceipt(RouteKey Key,string Event,ReturnVisitRow Row,int Area,int Count,bool? Prior,
++        bool? Confirmed,bool? Cancelled,int? Item=null,int? Qty=null,int? Trade=null,
++        string? Films=null,bool? First=null,bool? Second=null,bool? Arrived=null,bool? Agreed=null,int? Prompt=null,int? Choice=null);
++    public QuestOutcome VisitReturnVisit(Operation op,ReturnReceipt e,Func<RouteKey,ReturnReceipt?>? current,bool enabled=false)
++    {
++        var k=e.Key;var x=e.Row;
++        QuestOutcome No()=>Refuse("returnvisit",k.Quest,"missing-proof");
++        bool claim=x.Stage==255;
++        bool a=x.Id==69302,b=x.Id==69318,d=x.Id==69545;
++        int? item=a && x.Stage is 2 or 3?2002970:d && x.Stage>=3?2003057:null;
++        int? trade=a && x.Stage==3?15:d && x.Stage==4?25:d && claim?33:null;
++        string? films=(x.Id,x.Stage) switch {
++            (69302,3)=>"2241",(69302,255)=>"2242",(69318,2)=>"2334,2335,2336,2337,2338",
++            (69545,2)=>"2427",(69545,255)=>"2428,2429",_=>null
++        };
++        if(!enabled || !ReturnVisitManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
++           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
++           e.Area!=x.Territory || x.Id!=k.Quest || !ReturnVisitRows.Contains(x) ||
++           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
++           e.Item!=item || (item==null?e.Qty!=null:e.Qty!=1) || e.Trade!=trade || e.Films!=films ||
++           (b && x.Stage==1?e.Prompt is not (10 or 20 or 24):e.Prompt!=null) ||
++           (b && !claim?e.Agreed!=true:e.Agreed!=null) || (x.Kind==15?e.Arrived!=true:e.Arrived!=null))return No();
++        return store.Mutate(op,new{kind="returnvisit",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
++            bool? first=(x.Id,x.Stage) switch{
++                (69302,255)=>log.Completed.Contains(69328),
++                (69545,4)=>log.Completed.Contains(67248),
++                (69545,255)=>log.Completed.Contains(68693),_=>null
++            };
++            bool? second=d && claim?log.Completed.Contains(69372):null;
++            if(e.First!=first || e.Second!=second || trade!=null && p.Counters.GetValueOrDefault("UI8BH")!=1)return No();
++            if(claim){
++                if(e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
++                return PayReturnVisit(c,k.Quest,x.Actor,e.Choice!.Value,true);
++            }
++            if(e.Count!=0 || x.Kind!=15 && !(x.Actor>=2000000?step.TargetEobjs:step.TargetNpcs).Contains(x.Actor))return No();
++            QuestRules.Advance(q,p);
++            p.Credited=[-k.Attempt];
++            if(item!=null)p.Counters["UI8BH"]=trade==15?0:1;
++            return new QuestOutcome("returnvisit",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}
