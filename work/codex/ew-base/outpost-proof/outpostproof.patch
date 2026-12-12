@@ -1,0 +1,86 @@
+diff --git a/src/Reimagined.Runs/EventOutpostProof.cs b/src/Reimagined.Runs/EventOutpostProof.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventOutpostProof.cs
+@@ -0,0 +1,81 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool outpostproofEnabled;
++    public void AttachOutpostProof(bool enabled=false)=>outpostproofEnabled=enabled;
++    private bool OutpostProofManaged(int id)=>outpostproofEnabled && id is 69933 or 69935 or 69936;
++    public sealed record OutpostProofRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
++    private static readonly OutpostProofRow[] OutpostProofRows=[
++        new(69933,1,4,1,1039979,8951753,8951753,0,0,959),
++        new(69933,2,9,1,1039980,8951754,8951754,0,0,959),
++        new(69933,3,13,1,1039981,8951755,8951755,0,0,959),
++        new(69933,4,16,1,1039982,8951756,8951756,0,0,959),
++        new(69933,5,19,10,5000000,8951853,9031330,0,0,959),
++        new(69933,6,24,1,1039983,8951762,8951762,0,0,959),
++        new(69933,6,25,5,14076,8951774,8951762,0,0,959),
++        new(69933,6,26,5,14076,8951775,8951762,0,0,959),
++        new(69933,6,27,5,14076,8951776,8951762,0,0,959),
++        new(69933,7,30,1,1039983,8951762,8951762,0,0,959),
++        new(69933,8,34,10,5000000,8951860,9031331,0,0,959),
++        new(69933,255,39,1,1039984,8951764,8951764,0,41,959),
++        new(69935,1,0,1,1038872,8949226,9040558,0,0,959),
++        new(69935,2,4,1,2012173,8949776,8949268,0,0,959),
++        new(69935,3,9,1,2012174,8949777,9020520,0,0,959),
++        new(69935,4,14,1,2012175,8949778,9020521,0,0,959),
++        new(69935,5,19,1,2012176,8949779,9020522,0,0,959),
++        new(69935,255,24,1,1038876,8949236,8949236,0,31,959),
++        new(69936,1,3,1,1038884,8949276,8949276,0,0,959),
++        new(69936,2,7,1,1038888,8949280,8949280,0,0,959),
++        new(69936,3,11,1,2012177,8949780,8949780,0,0,959),
++        new(69936,4,16,1,1040516,8949309,8949309,0,0,959),
++        new(69936,5,24,1,1040518,8949318,8949318,0,0,959),
++        new(69936,255,32,1,1038894,8949630,8949630,0,37,959),
++    ];
++    public sealed record OutpostProofReceipt(RouteKey Key,string Event,OutpostProofRow Row,int Area,int Count,bool? Prior,
++        bool? Confirmed,bool? Cancelled,bool? StageComplete=null,int? Menu=null,bool? Defeated=null,int? Film=null,int? Choice=null);
++    public QuestOutcome VisitOutpostProof(Operation op,OutpostProofReceipt e,Func<RouteKey,OutpostProofReceipt?>? current,bool enabled=false)
++    {
++        var k=e.Key;var x=e.Row;
++        QuestOutcome No()=>Refuse("outpostproof",k.Quest,"missing-proof");
++        bool claim=x.Stage==255;
++        int? film=claim?x.Id switch {69933=>2641,69935=>2646,_=>2647}:null;
++
++        if(!enabled || !OutpostProofManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
++           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
++           e.Area!=x.Territory || x.Id!=k.Quest || !OutpostProofRows.Contains(x) ||
++           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
++
++           (claim && x.Id==69936?e.Menu is not (1 or 2):e.Menu!=null) ||
++           (x.Kind==5?e.Defeated!=true:e.Defeated!=null) ||
++           e.Film!=film || e.StageComplete==null)return No();
++        return store.Mutate(op,new{kind="outpostproof",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
++            if(claim){
++                if(e.StageComplete!=true || e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
++                return PayOutpostProof(c,k.Quest,x.Actor,e.Choice!.Value,true);
++            }
++            var group=OutpostProofRows.Where(v=>v.Id==x.Id && v.Stage==x.Stage).ToArray();
++            if(e.Count!=seen.Count(i=>i>0) || seen.Contains(x.Slot+1))return No();
++            if(x.Kind==5 && !seen.Contains(group[0].Slot+1))return No();
++            bool done=e.Count+1==group.Length;
++            if(done!=e.StageComplete)return No();
++            if(!done){
++                seen.Add(-k.Attempt);seen.Add(x.Slot+1);p.Credited=seen;
++                if(!group.Any(v=>v.Kind==5))p.Counters["UI8AL"]=e.Count+1;
++                return new QuestOutcome("outpostproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++            }
++            QuestRules.Advance(q,p);
++            p.Credited=[-k.Attempt];
++
++            return new QuestOutcome("outpostproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}
