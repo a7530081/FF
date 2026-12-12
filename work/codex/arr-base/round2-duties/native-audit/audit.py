@@ -43,6 +43,14 @@ for c,d in docs.items():
         for b in g['model']['observedBasesForThisName']:
             actors.append((g['placement']['bnpcNameId'],b,'observation',None))
         actors.append((g['placement']['bnpcNameId'],g['model']['bnpcBase'],'legacy',g['placement']['count']))
+    journal_source = None
+    if c == 32:
+        journal = json.loads((repo / "data/story/msq/quests/65902.json").read_bytes())["text"]["journal"]
+        completed, = [r for r in journal if r["key"] == "SEQ_04"]
+        name = names[3374][0]
+        assert ("討伐了甦醒過來的" + name) in completed["text"]
+        terms.add(name)
+        journal_source = "data/story/msq/quests/65902.json#text.journal[SEQ_04]"
     matches=[dict(nameId=n,name=names[n][0],base=b,model=bases.get(b,{}).get(5),rank=bases.get(b,{}).get(3),source=s,count=num)
              for n,b,s,num in sorted(set(actors),key=str) if n in names and any(names[n][0]==v or names[n][0].startswith(v+'・') for v in terms)]
     lvl=[dict(instance=i,base=r[6],pos=[r[0],r[1],r[2]]) for i,r in levels.items() if r[9]==terr and r[5]==9]
@@ -62,7 +70,7 @@ for c,d in docs.items():
         boss=re.search(r'^\s*Boss\s*=\s*(0x[\dA-Fa-f]+)',contentRef,re.M)
         if match and boss and int(match[1])==c and (int(match[2]),int(boss[1],16)) in pair:
             hints.append(dict(file=module.relative_to(reference).as_posix(),nameId=int(match[2]),base=int(boss[1],16)))
-    rows.append(dict(communityModuleMatches=sorted(hints,key=lambda x:x['file']),cfc=c,territory=terr,instanceContent=ic,title=title,nativeFields=ics[ic],defeatTexts=targets,comparedTerms=sorted(terms),matchedActors=matches,nativeLevelActors=lvl,layouts=layout))
+    rows.append(dict(journalSource=journal_source,communityModuleMatches=sorted(hints,key=lambda x:x['file']),cfc=c,territory=terr,instanceContent=ic,title=title,nativeFields=ics[ic],defeatTexts=targets,comparedTerms=sorted(terms),matchedActors=matches,nativeLevelActors=lvl,layouts=layout))
 (out/'rows.json').write_text(json.dumps(dict(nativeHeaders=headers,rows=rows),ensure_ascii=False,indent=2)+'\n',encoding='utf8')
 for r in rows:
     print(r['cfc'],r['defeatTexts'],len(r['nativeLevelActors']),sum(len(l['actors']) for l in r['layouts']),[(m['nameId'],m['base'],m['source']) for m in r['matchedActors']])
