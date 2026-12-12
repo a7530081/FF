@@ -1,0 +1,696 @@
+"""tools/suite/run.py: test runner for the current route (the owner's original client + the local rules host).
+
+Tiers (work/e27/suite/README.md explains each suite in Traditional Chinese):
+  fast     current-route protection only (after every implementation stage)
+  full     fast + the remaining current-route suites (before a commit)
+  legacy   delegates to the old runner's legacy tier: sh work/e14/run-suites.sh <out> legacy (old Godot-route checks)
+  changed  the suites that the changed paths need (git diff --name-only <base> + untracked files, map in tools/suite/map.json);
+           a path the map does not know selects the whole fast tier
+
+One incremental build of every needed .NET project into work/e27/suite/artifacts (persistent, reused between runs), then the built
+test programs run directly, in parallel, with serial groups for suites that share a resource. Each suite gets its own temp dirs.
+Results: work/e27/suite/results/<run>/{result.json, summary.txt, logs/<suite>.log}; results/latest-<tier>.json.
+Exit code: 0 = no real failure (flaky-pass and skip are not failures), 1 = any fail/stale/timeout/build-fail, 2 = usage / lock.
+Stdlib only; run it with work/original-client-study/venv/Scripts/python.exe.
+
+Never does: git writes, starting the game, binding 54992-54996/17431/17480 (python tests get tools/suite/pyguard on PYTHONPATH),
+installs, downloads, killing processes it did not start, deleting outside work/e27/suite/{results,tmp} of its own run.
+"""
+import argparse
+import datetime
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import threading
+import time
+import uuid
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
+SUITE_DIR = os.path.join(ROOT, 'work', 'e27', 'suite')
+ART = os.path.join(SUITE_DIR, 'artifacts')
+RESULTS = os.path.join(SUITE_DIR, 'results')
+LOCK = os.path.join(SUITE_DIR, 'run.lock')
+ENGINE = os.path.join(ROOT, 'work', 'engine_route')
+DOTNET = os.path.join(ENGINE, 'dotnet', 'dotnet.exe')
+PY = os.path.join(ROOT, 'work', 'original-client-study', 'venv', 'Scripts', 'python.exe')
+FRONT = os.path.join(ROOT, 'work', 'original-client-run')
+PYGUARD = os.path.join(HERE, 'pyguard')
+REPLAY = os.path.join(HERE, 'tests', 'replay_host')
+OLD_RUNNER = os.path.join(ROOT, 'work', 'e14', 'run-suites.sh')
+LANE_PATCH = os.path.join(ROOT, 'work', 'e27', 'lanes', 'replay-real-host', 'replay-real-host.patch')
+
+# --------------------------------------------------------------------------------------------------------------------------- suites
+PORT_GROUP = 'loopback-ports'      # tests that pick a free port, close it and let a child bind it later (bind/close/rebind window)
+PORT_TESTS = ('test_bridge.py', 'test_charamake.py', 'test_lobby_b.py', 'test_zone_c.py', 'test_e3.py', 'test_store_web.py')
+DESKTOP_TESTS = ('test_store_host.py', 'test_store_overlay.py')     # open real Edge/WebView2 windows that follow a fake game window
+SHIM_TESTS = ('test_bridge.py', 'test_charamake.py')               # hard-coded work/original-front-build DLL -> fresh build (pyshim.py)
+RETRY_ANY = ('py:test_e3.py',)                                      # audit 5.2: random port vs reserved port; one retry
+RUNS_FLAKE = 'deferred_writer_survives_process_kills_mid_write_and_replays_operations_once'   # audit 5.2: kill timing; retried only alone
+ESTIMATE = {'Server': 190, 'selftest': 140, 'JobEngine': 75, 'Combat': 72, 'roles': 105, 'starters': 77, 'rotation': 44,
+            'py:test_bridge.py': 43, 'py:test_e3.py': 31, 'py:test_charamake.py': 21}
+
+LANES = [  # name, tmp env var, tmp path marker the check insists on, takes <root> arg, extra env
+    ('Items', 'REIMAGINED_ITEMS_TMP', 'lane-items', False, {}),
+    ('Quests', 'REIMAGINED_QUESTS_TMP', 'lane-events', False, {}),
+    ('Travel', 'REIMAGINED_TRAVEL_TMP', 'lane-travel', False, {}),
+    ('Duty', 'REIMAGINED_DUTY_TMP', 'duty', False, {}),
+    ('Store', 'REIMAGINED_STORE_TMP', 'lane-store-impl', True, {'REIMAGINED_STORE_DATA': os.path.join(ROOT, 'data', 'original-client', 'store', 'catalogue.json')}),
+    ('IntroTour', 'REIMAGINED_INTRO_TMP', 'intro-checks', True, {}),
+    ('QuestTrial', 'REIMAGINED_TRIAL_TMP', 'trial-checks', True, {}),
+    ('QuestRange', 'REIMAGINED_RANGE_TMP', 'range-checks', True, {}),
+    ('RoomWarp', None, None, True, {}),
+    ('StationTrial', 'REIMAGINED_STATION_TMP', 'station-checks', True, {}),
+    ('TradeMulti', 'REIMAGINED_TRADE_TMP', 'trade-checks', True, {}),
+]
+
+
+def bin_dll(project):
+    return os.path.join(ART, 'bin', project, 'release', project + '.dll')
+
+
+def project_of(dll):
+    return os.path.basename(os.path.dirname(os.path.dirname(dll)))
+
+
+class Suite:
+    def __init__(self, name, tier, argv, project=None, cwd=ROOT, env=None, group=None, timeout=1800, protects='', retry=None,
+                 skip=None, after=None, needs_dll=()):
+        self.name, self.tier, self.argv, self.project, self.cwd = name, tier, argv, project, cwd
+        self.env = env or {}
+        self.group, self.timeout, self.protects, self.retry, self.skip, self.after = group, timeout, protects, retry, skip, after
+        self.needs_dll = tuple(needs_dll)
+
+
+def suites(args, rundir):
+    tmp = os.path.join(rundir, 'tmp')
+    out = []
+
+    def dotnet(name, project, tier, protects, argv=(), **kw):
+        dll = bin_dll(project)
+        out.append(Suite(name, tier, [DOTNET, dll] + list(argv), project=project, protects=protects, needs_dll=[dll], **kw))
+
+    dotnet('Combat', 'Reimagined.Combat.Checks', 'fast', 'CombatWorld 規則（詠唱、狀態、坦克、治療、範圍、極限技），前端整個戰鬥模擬都用它', [ROOT])
+    dotnet('Runs', 'Reimagined.Runs.Checks', 'fast', '存檔、晉升、外觀、結算只發一次、延遲寫入在程序被殺後重放', [ROOT], retry='runs-flake')
+    dotnet('JobEngine', 'Reimagined.JobEngine.Checks', 'fast', '各職業技能等級與任務鎖、威力表對 TC 表、Lv1/30/50 腳本戰鬥', [ROOT])
+    dotnet('JobQuests', 'Reimagined.JobQuests.Checks', 'fast', '職業任務編號與其解鎖的技能', [ROOT])
+    dotnet('Server', 'Reimagined.Server.Checks', 'fast', 'Server 行程內：territory／field／pacing／limit（＋town，無旗標可關）；不跑 story 與 HTTP',
+           env={'FFXIV_SERVER_CHECKS_SKIP_STORY': '1', 'FFXIV_SERVER_CHECKS_IN_PROCESS_ONLY': '1', 'FFXIV_SERVER_CHECKS_SKIP_WALK': '1'})
+    for name, var, marker, rootarg, extra in LANES:
+        env = dict(extra)
+        if var:
+            # each check refuses a path without its marker; a per-run dir keeps two runs (and run-suites.sh) apart
+            env[var] = os.path.join(tmp, 'lane', name, 'tmp', marker) + os.sep
+        dotnet(name, 'Reimagined.%s.Checks' % name, 'fast', LANE_TEXT.get(name, ''), [ROOT] if rootarg else [], env=env)
+    dotnet('selftest', 'Reimagined.OriginalFront', 'fast', '規則主機本體自我測試（怪物、數值、野外戰鬥、任務、副本、開場離場、道具欄、傳送、商城）',
+           ['--self-test', '--project-root', ROOT])
+    dotnet('route-rotation', 'Reimagined.RouteRotation', 'fast', '新：起始職業以前端實際的 OriginalKit＋SpecRotations＋client-timed 路徑自動施放的合法性',
+           [ROOT, os.path.join(rundir, 'route-rotation.json')])
+    host = bin_dll('Reimagined.ReplayHost')
+    out.append(Suite('replay-host', 'fast', [PY, '-B', os.path.join(REPLAY, 'py', 'test_live_replay_host.py')], cwd=FRONT,
+                     env={'FFXIV_REPLAYHOST_DLL': host, 'REPLAY_ALLOW_STALE': '1', 'REPLAY_PROJECT_ROOT': ROOT, 'REPLAY_FRONT_DIR': FRONT},
+                     protects='新：真規則主機（stdio，無埠）重放開場→66130 接取／回報→66105 入門任務目標計數', needs_dll=[host],
+                     after='replay-host'))
+    out.append(Suite('replay-kit', 'fast', [PY, '-B', os.path.join(REPLAY, 'py', 'test_real_host_kit.py')], cwd=FRONT,
+                     env={'REPLAY_PROJECT_ROOT': ROOT, 'REPLAY_FRONT_DIR': FRONT}, protects='新：重放工具本身（不開主機），含與 test_live_replay.py 封包一致'))
+    front = bin_dll('Reimagined.OriginalFront')
+    for path in sorted(os.listdir(FRONT)):
+        if not (path.startswith('test_') and path.endswith('.py')):
+            continue
+        argv = [PY, '-B', os.path.join(HERE, 'pyshim.py'), path] if path in SHIM_TESTS else [PY, '-B', path]
+        skip = None
+        if path in DESKTOP_TESTS and not args.desktop:
+            skip = 'opens real desktop windows (Edge/WebView2 following a fake game window); run with --desktop'
+        out.append(Suite('py:' + path, 'fast', argv, cwd=FRONT, env={'SUITE_FRONT_DLL': front} if path in SHIM_TESTS else {},
+                         group=PORT_GROUP if path in PORT_TESTS else None, timeout=1800, skip=skip,
+                         retry='any' if 'py:' + path in RETRY_ANY else None, needs_dll=[front] if path in SHIM_TESTS else (),
+                         protects=PY_TEXT.get(path, '前端模組 %s 的封包與流程' % path[5:-3])))
+    out.append(Suite('check_travel_data', 'fast', [PY, '-B', 'tools/original-client/travel/check_travel_data.py'], protects='旅行資料表自洽'))
+    out.append(Suite('check_duty_data', 'fast', [PY, '-B', 'tools/check_duty_data.py'], protects='副本資料表自洽'))
+    # full = fast + these
+    jobsim = 'Reimagined.JobSim'
+    for mode, text in (('rotation', 'JobSim THM/BLM 凍結輪替（舊 planner：FullKit、SpecRotations 關）'),
+                       ('roles', 'JobSim 坦克／治療凍結輪替（舊 planner）'), ('starters', 'JobSim 起始職業凍結輪替與可招募（舊 planner）')):
+        dll = bin_dll(jobsim)
+        out.append(Suite(mode, 'full', [DOTNET, dll, mode, ROOT], project=jobsim, protects=text, needs_dll=[dll]))
+    # extra (only with --only Geometry): not in the old routine run, 8+ min, and its real-data cases include non-2.0 maps (a2f1 fails today)
+    dotnet('Geometry', 'Reimagined.Geometry.Checks', 'extra', '幾何（碰撞、樓梯、卡點）；Combat 引用 Geometry，前端移動與碰撞都經過它')
+    tables = 'D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd'
+    out.append(Suite('check_enemy_names', 'full', [PY, '-B', 'check_enemy_names.py'], cwd=os.path.join(ROOT, 'tools', 'job_audit'),
+                     protects='可玩怪物名稱逐字對 TC BNpcName（AGENTS.md 規定）',
+                     skip=None if os.path.isdir(tables) else 'the TC sheet export is absent: ' + tables))
+    return out
+
+
+LANE_TEXT = {
+    'Items': '背包與物品：堆疊、雙手武器、裝備欄', 'Quests': '可玩任務的接取、計數器、完成與獎勵', 'Travel': '以太之光、換區線、坐騎、費用',
+    'Duty': '副本報名、入場、頭目、通關、寶箱、離開', 'Store': '商城目錄品項、名稱、解鎖、套裝', 'IntroTour': '冒險者入門七個任務的表與開關',
+    'QuestTrial': '試玩任務開關（預設不進正式目錄）', 'QuestRange': '任務範圍事件表與開關', 'RoomWarp': '室內房門傳送目的地在碰撞面上',
+    'StationTrial': '站點試玩任務與敵人事件開關', 'TradeMulti': '多件交付任務',
+}
+PY_TEXT = {
+    'test_bridge.py': '前端＋真規則主機（新建置的 DLL，經 pyshim）連線走通', 'test_charamake.py': '選角與規則主機（新建置的 DLL，經 pyshim）',
+    'test_live_replay.py': '擁有者實測封包重放（模型）', 'test_e3.py': '區伺服器 E3 流程（隨機埠，已知偶發：重試一次）',
+}
+
+
+# --------------------------------------------------------------------------------------------------------------------------- env
+def base_env():
+    env = {k: v for k, v in os.environ.items() if not (k.startswith('OF_') or k.startswith('REPLAY_') or k.startswith('FFXIV_')
+                                                       or k.startswith('SUITE_') or k.startswith('REIMAGINED_'))}
+    env.update(DOTNET_CLI_HOME=os.path.join(ENGINE, 'dotnet-home'), NUGET_PACKAGES=os.path.join(ENGINE, 'nuget'),
+               MSBuildEnableWorkloadResolver='false', DOTNET_NOLOGO='1', DOTNET_CLI_TELEMETRY_OPTOUT='1', PYTHONIOENCODING='utf-8',
+               PYTHONDONTWRITEBYTECODE='1')
+    env['PYTHONPATH'] = PYGUARD
+    return env
+
+
+# --------------------------------------------------------------------------------------------------------------------------- build
+_CSPROJ = {}
+
+
+def all_csproj():
+    if _CSPROJ:
+        return _CSPROJ
+    found = _CSPROJ
+    for top in ('src', 'tests', os.path.join('tools', 'suite', 'tests')):
+        for d, dirs, files in os.walk(os.path.join(ROOT, top)):
+            dirs[:] = [x for x in dirs if x not in ('bin', 'obj', '__pycache__')]
+            for f in files:
+                if f.endswith('.csproj'):
+                    found[f[:-7]] = os.path.join(d, f)
+    return found
+
+
+def write_sln(projects, path):
+    """a plain solution file (no tool needed): every listed project, Debug/Release Any CPU"""
+    kind = '{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}'
+    lines = ['', 'Microsoft Visual Studio Solution File, Format Version 12.00', '# Visual Studio Version 17',
+             'VisualStudioVersion = 17.0.31903.59', 'MinimumVisualStudioVersion = 10.0.40219.1']
+    ids = {}
+    for name, csproj in sorted(projects.items()):
+        g = '{%s}' % str(uuid.uuid5(uuid.NAMESPACE_URL, 'reimagined-suite/' + name)).upper()
+        ids[name] = g
+        rel = os.path.relpath(csproj, os.path.dirname(path)).replace('/', '\\')
+        lines += ['Project("%s") = "%s", "%s", "%s"' % (kind, name, rel, g), 'EndProject']
+    lines += ['Global', '\tGlobalSection(SolutionConfigurationPlatforms) = preSolution', '\t\tDebug|Any CPU = Debug|Any CPU',
+              '\t\tRelease|Any CPU = Release|Any CPU', '\tEndGlobalSection', '\tGlobalSection(ProjectConfigurationPlatforms) = postSolution']
+    for name in sorted(ids):
+        for c in ('Debug', 'Release'):
+            lines += ['\t\t%s.%s|Any CPU.ActiveCfg = %s|Any CPU' % (ids[name], c, c), '\t\t%s.%s|Any CPU.Build.0 = %s|Any CPU' % (ids[name], c, c)]
+    lines += ['\tEndGlobalSection', 'EndGlobal', '']
+    text = '\r\n'.join(lines)
+    if not os.path.isfile(path) or open(path, encoding='utf-8-sig').read().replace('\r\n', '\n') != text.replace('\r\n', '\n'):
+        with open(path, 'w', encoding='utf-8', newline='') as f:
+            f.write(text)
+
+
+def build(selected, rundir, args):
+    needed = sorted({s.project or '' for s in selected if s.project and not s.skip} |
+                    {project_of(d) for s in selected if not s.skip for d in s.needs_dll})
+    needed = [n for n in needed if n]
+    projects = all_csproj()
+    missing = [n for n in needed if n not in projects]
+    chosen = {n: projects[n] for n in needed if n in projects}
+    if not chosen:
+        return dict(status='skip', seconds=0.0, projects=[], missing=missing)
+    os.makedirs(ART, exist_ok=True)
+    sln = os.path.join(ART, 'suite-%s.sln' % hashlib.sha1('|'.join(sorted(chosen)).encode()).hexdigest()[:10])
+    write_sln(chosen, sln)
+    argv = [DOTNET, 'build', sln, '-c', 'Release', '--artifacts-path', ART, '-nologo', '-v:minimal', '-clp:ErrorsOnly;Summary',
+            '--disable-build-servers', '-p:UseSharedCompilation=false']
+    # measured on this machine (work/e27/suite/README.md): -m (all cores) measured ~18 s cold and for an immediate repeat (first build after a test run not measured, assumed similar); -m:1 is 3-5 s only for
+    # an immediate repeat and 33-41 s for a cold build or the first build after a test run. -m is not needed off for correctness
+    # (MSBuild coordinates the shared ProjectReferences of one solution). --build-m 1 forces the serial node.
+    warm = all(os.path.isfile(bin_dll(n)) for n in chosen)
+    m = args.build_m or ''
+    argv.append('-m:%s' % m if m else '-m')
+    log = os.path.join(rundir, 'logs', 'build.log')
+    t0 = time.time()
+    with open(log, 'wb') as f:
+        f.write(('$ ' + ' '.join(argv) + '\n').encode())
+        f.flush()
+        rc = subprocess.call(argv, cwd=ROOT, env=base_env(), stdout=f, stderr=subprocess.STDOUT)
+    secs = time.time() - t0
+    text = open(log, encoding='utf-8', errors='replace').read()
+    errors = [l.strip() for l in text.splitlines() if re.search(r'\berror\b', l, re.I) and 'warn' not in l.lower()]
+    return dict(status='pass' if rc == 0 else 'build-fail', seconds=round(secs, 1), exit=rc, projects=sorted(chosen), missing=missing,
+                errors=errors[:12], msbuild_m=m or 'all', warm=warm, log=os.path.relpath(log, ROOT), sln=os.path.relpath(sln, ROOT))
+
+
+# --------------------------------------------------------------------------------------------------------------------------- stale guard
+_SRC_CACHE = {}
+
+
+def project_sources(csproj):
+    """newest mtime over the project's own *.cs/*.csproj (no bin/obj) and its <Compile Include=...> files outside the folder"""
+    if csproj in _SRC_CACHE:
+        return _SRC_CACHE[csproj]
+    d = os.path.dirname(csproj)
+    best, best_path = os.path.getmtime(csproj), csproj
+    for root, dirs, files in os.walk(d):
+        dirs[:] = [x for x in dirs if x not in ('bin', 'obj')]
+        for f in files:
+            if f.endswith('.cs'):
+                p = os.path.join(root, f)
+                m = os.path.getmtime(p)
+                if m > best:
+                    best, best_path = m, p
+    for inc in re.findall(r'<Compile\s+Include="([^"]+)"', open(csproj, encoding='utf-8-sig').read()):
+        p = os.path.normpath(os.path.join(d, inc))
+        if os.path.isfile(p) and os.path.getmtime(p) > best:
+            best, best_path = os.path.getmtime(p), p
+    _SRC_CACHE[csproj] = (best, best_path)
+    return best, best_path
+
+
+def stale_check(dll):
+    """[(assembly, dll mtime, newest source)] for every project assembly next to the DLL that is older than its own sources"""
+    if not os.path.isfile(dll):
+        return [('missing', dll, '')]
+    projects = all_csproj()
+    bad = []
+    folder = os.path.dirname(dll)
+    for f in sorted(os.listdir(folder)):
+        if not (f.startswith('Reimagined.') and f.endswith('.dll')):
+            continue
+        name = f[:-4]
+        if name not in projects:
+            continue
+        newest, path = project_sources(projects[name])
+        built = os.path.getmtime(os.path.join(folder, f))
+        if built + 1 < newest:
+            bad.append((name, datetime.datetime.fromtimestamp(built).strftime('%H:%M:%S'),
+                        os.path.relpath(path, ROOT) + ' ' + datetime.datetime.fromtimestamp(newest).strftime('%H:%M:%S')))
+    return bad
+
+
+# --------------------------------------------------------------------------------------------------------------------------- running
+FAIL_RE = re.compile(r'(^|\s)(FAIL|FAILED|Unhandled exception|Traceback|Error:|Exception:|refusing)', re.I)
+
+
+def failing_lines(text, n=8):
+    lines = text.splitlines()
+    hits = [l.strip() for l in lines if FAIL_RE.search(l) and 'PASS' not in l[:6]]
+    names = re.findall(r'"name":\s*"([^"]+)",\s*"passed":\s*false', text)
+    out = (['failed check: ' + x for x in names] + hits)[:n]
+    return out or [l.strip() for l in lines[-n:] if l.strip()]
+
+
+def kill_tree(p):
+    if p.poll() is None:
+        subprocess.call(['taskkill', '/T', '/F', '/PID', str(p.pid)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def run_once(s, logpath, rundir):
+    env = base_env()
+    env.update(s.env)
+    for k, v in s.env.items():
+        if k.startswith('REIMAGINED_') and k.endswith('_TMP'):
+            os.makedirs(v, exist_ok=True)     # the per-run temp dir of a lane check (inside <run>/tmp)
+    t0 = time.time()
+    with open(logpath, 'wb') as f:
+        f.write(('$ ' + ' '.join(s.argv) + '\n').encode('utf-8'))
+        f.flush()
+        p = subprocess.Popen(s.argv, cwd=s.cwd, env=env, stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
+        try:
+            rc = p.wait(timeout=s.timeout)
+        except subprocess.TimeoutExpired:
+            kill_tree(p)
+            rc = 'timeout'
+    return rc, time.time() - t0, open(logpath, encoding='utf-8', errors='replace').read()
+
+
+def verdict(s, rc, text):
+    if rc == 'timeout':
+        return 'timeout'
+    if s.after == 'replay-host':
+        if re.search(r'^\s*SKIP\b', text, re.M) and 'REAL HOST REPLAY' not in text:
+            return 'fail'            # we gave it the DLL: a SKIP means it did not run (never a pass)
+    if 'SUITE_FRONT_DLL' in s.env and rc == 0:
+        # pyshim must have swapped at least one host launch, else the test ran (or skipped) on the stale work/original-front-build DLL
+        m = re.search(r'SUITE SHIM: (\d+) host launch', text)
+        if not m or int(m.group(1)) == 0:
+            return 'fail'
+    return 'pass' if rc == 0 else 'fail'
+
+
+def retry_allowed(s, text):
+    if s.retry == 'any':
+        return True
+    if s.retry == 'runs-flake':
+        names = set(re.findall(r'"name":\s*"([^"]+)",\s*"passed":\s*false', text))
+        return names == {RUNS_FLAKE}
+    return False
+
+
+def execute(s, rundir):
+    log = os.path.join(rundir, 'logs', re.sub(r'[^A-Za-z0-9_.-]', '_', s.name) + '.log')
+    rec = dict(name=s.name, tier=s.tier, group=s.group, protects=s.protects, log=os.path.relpath(log, ROOT))
+    if s.skip:
+        rec.update(status='skip', reason=s.skip, seconds=0.0)
+        return rec
+    for dll in s.needs_dll:
+        bad = stale_check(dll)
+        if bad:
+            rec.update(status='stale', seconds=0.0, first=['%s built %s, older than %s' % b for b in bad][:6])
+            return rec
+    rc, secs, text = run_once(s, log, rundir)
+    status = verdict(s, rc, text)
+    rec.update(status=status, exit=rc, seconds=round(secs, 1))
+    if status != 'pass':
+        rec['first'] = failing_lines(text)
+        if status == 'fail' and retry_allowed(s, text):
+            log2 = log[:-4] + '.retry.log'
+            rc2, secs2, text2 = run_once(s, log2, rundir)
+            rec['retry'] = dict(exit=rc2, seconds=round(secs2, 1), log=os.path.relpath(log2, ROOT))
+            rec['seconds'] = round(secs + secs2, 1)
+            if verdict(s, rc2, text2) == 'pass':
+                rec['status'] = 'flaky-pass'
+            else:
+                rec['retry']['first'] = failing_lines(text2)
+    return rec
+
+
+def run_pool(selected, rundir, workers, estimates, progress):
+    pending = sorted(selected, key=lambda s: -(estimates.get(s.name) or ESTIMATE.get(s.name) or 5))
+    busy_groups, results, lock = set(), [], threading.Lock()
+    cond = threading.Condition(lock)
+    running = [0]
+
+    def pick():
+        for i, s in enumerate(pending):
+            if s.group is None or s.group not in busy_groups:
+                return pending.pop(i)
+        return None
+
+    def worker(s):
+        try:
+            rec = execute(s, rundir)
+        except Exception as e:  # the runner itself must never hide a suite
+            rec = dict(name=s.name, tier=s.tier, status='fail', seconds=0.0, first=['runner error: %r' % e])
+        with cond:
+            results.append(rec)
+            if s.group:
+                busy_groups.discard(s.group)
+            running[0] -= 1
+            progress(rec, len(results), len(selected))
+            cond.notify_all()
+
+    with cond:
+        while pending or running[0]:
+            s = pick() if running[0] < workers else None
+            if s is None:
+                cond.wait(1.0)
+                continue
+            if s.group:
+                busy_groups.add(s.group)
+            running[0] += 1
+            threading.Thread(target=worker, args=(s,), daemon=True).start()
+    return results
+
+
+# --------------------------------------------------------------------------------------------------------------------------- changed tier
+def changed_paths(base):
+    def git(*a):
+        r = subprocess.run(['git'] + list(a), cwd=ROOT, capture_output=True, text=True, encoding='utf-8', errors='replace')
+        if r.returncode != 0:
+            raise SystemExit('git %s failed: %s' % (' '.join(a), r.stderr.strip()))
+        return [l.strip().strip('"') for l in r.stdout.splitlines() if l.strip()]
+    return sorted(set(git('-c', 'core.quotepath=off', 'diff', '--name-only', base)) |
+                  set(git('-c', 'core.quotepath=off', 'ls-files', '--others', '--exclude-standard')))
+
+
+def py_dependents(module):
+    """test_*.py in the front folder that import `module` directly or through other front modules (static import scan)"""
+    mods = {f[:-3] for f in os.listdir(FRONT) if f.endswith('.py')}
+    imports = {}
+    for m in mods:
+        try:
+            src = open(os.path.join(FRONT, m + '.py'), encoding='utf-8', errors='replace').read()
+        except OSError:
+            continue
+        found = set()
+        for line in src.splitlines():
+            line = line.strip()
+            if line.startswith('import ') or line.startswith('from '):
+                for tok in re.findall(r'[A-Za-z_][A-Za-z0-9_]*', line):
+                    if tok in mods:
+                        found.add(tok)
+        imports[m] = found
+    users, frontier = {module}, [module]
+    while frontier:
+        cur = frontier.pop()
+        for m, deps in imports.items():
+            if cur in deps and m not in users:
+                users.add(m)
+                frontier.append(m)
+    return sorted('py:%s.py' % m for m in users if m.startswith('test_'))
+
+
+def select_changed(paths, all_suites, base_fast):
+    data = json.load(open(os.path.join(HERE, 'map.json'), encoding='utf-8'))
+    rules = sorted(data['rules'], key=lambda r: -len(r['prefix']))
+    groups = data.get('groups', {})
+    names = {s.name for s in all_suites}
+    chosen, why, unknown = set(), {}, []
+
+    def expand(token, path):
+        if token == '@fast':
+            return set(base_fast)
+        if token == '@py-module':
+            return set(py_dependents(os.path.basename(path)[:-3])) if path.endswith('.py') else set()
+        if token in groups:
+            return set().union(*(expand(t, path) for t in groups[token]))
+        if token.endswith('*'):
+            return {n for n in names if n.startswith(token[:-1])}
+        return {token}
+
+    for path in paths:
+        rule = next((r for r in rules if path.replace('\\', '/').startswith(r['prefix'])), None)
+        if rule is None:
+            unknown.append(path)
+            picked = set(base_fast)
+        else:
+            picked = set().union(*(expand(t, path) for t in rule['suites'])) if rule['suites'] else set()
+        for n in picked:
+            why.setdefault(n, path)
+        chosen |= picked
+    return chosen, why, unknown
+
+
+# --------------------------------------------------------------------------------------------------------------------------- foreign runs
+FOREIGN = re.compile(r'run-suites\.sh|Reimagined\.[A-Za-z]+\.Checks\.dll|Reimagined\.JobSim\.dll|--self-test', re.I)
+
+
+def foreign_runs():
+    """read-only: command lines of suite processes this runner did not start (full command lines, not truncated)"""
+    try:
+        r = subprocess.run(['powershell', '-NoProfile', '-NonInteractive', '-Command',
+                            'Get-CimInstance Win32_Process | ForEach-Object { "$($_.ProcessId)`t$($_.ParentProcessId)`t$($_.CommandLine)" }'],
+                           capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
+        return []
+    mine = {os.getpid()}
+    rows = [l.split('\t', 2) for l in r.stdout.splitlines() if l.count('\t') >= 2]
+    children = {}
+    for pid, ppid, _ in rows:
+        children.setdefault(ppid, []).append(pid)
+    frontier = [str(os.getpid())]
+    while frontier:
+        cur = frontier.pop()
+        for c in children.get(cur, []):
+            if int(c) not in mine:
+                mine.add(int(c)); frontier.append(c)
+    def exe(cmd):
+        cmd = (cmd or '').strip()
+        first = cmd[1:].split('"', 1)[0] if cmd.startswith('"') else cmd.split(' ', 1)[0]
+        return os.path.basename(first).lower()
+    # only real test processes count (dotnet running a check, sh running run-suites.sh, its timeout wrapper); a shell or powershell whose
+    # command text merely mentions run-suites.sh (somebody's wait loop) is not a suite run
+    return ['%s %s' % (pid, cmd[:200]) for pid, ppid, cmd in rows
+            if exe(cmd) in ('dotnet.exe', 'dotnet', 'sh.exe', 'timeout.exe') and FOREIGN.search(cmd or '') and int(pid) not in mine]
+
+
+# --------------------------------------------------------------------------------------------------------------------------- main
+def take_lock(force):
+    os.makedirs(SUITE_DIR, exist_ok=True)
+    if os.path.isfile(LOCK) and not force:
+        try:
+            pid = int(open(LOCK).read().split()[0])
+            alive = subprocess.run(['tasklist', '/FI', 'PID eq %d' % pid, '/NH'], capture_output=True, text=True).stdout
+            if str(pid) in alive:
+                raise SystemExit('another tools/suite/run.py (pid %d) holds %s; wait or pass --force' % (pid, LOCK))
+        except (ValueError, IndexError):
+            pass
+    with open(LOCK, 'w') as f:
+        f.write('%d %s\n' % (os.getpid(), datetime.datetime.now().isoformat()))
+
+
+def drop_lock():
+    try:
+        if open(LOCK).read().split()[0] == str(os.getpid()):
+            os.remove(LOCK)
+    except (OSError, IndexError):
+        pass
+
+
+def legacy(args, rundir):
+    """the old runner's legacy tier, unchanged: its own build, output dir under this run, summary parsed for real failures"""
+    if not os.path.isfile(OLD_RUNNER) or 'legacy)' not in open(OLD_RUNNER, encoding='utf-8').read():
+        print('work/e14/run-suites.sh has no legacy tier; run the old full set with: sh work/e14/run-suites.sh <outdir> all')
+        return 2
+    if not args.desktop:
+        print('the legacy tier of run-suites.sh always runs test_store_host.py / test_store_overlay.py, which open real desktop windows;')
+        print('pass --desktop to run it (or run it yourself: sh work/e14/run-suites.sh <outdir> legacy)')
+        return 2
+    out = os.path.join(rundir, 'legacy').replace('\\', '/')
+    env = base_env()
+    # its Server HTTP part listens on 17449 by default; give it a free ephemeral loopback port instead
+    import socket
+    s = socket.socket(); s.bind(('127.0.0.1', 0)); env['FFXIV_SERVER_TEST_PORT'] = str(s.getsockname()[1]); s.close()
+    sh = shutil.which('sh') or 'C:/Program Files/Git/bin/sh.exe'
+    t0 = time.time()
+    rc = subprocess.call([sh, OLD_RUNNER.replace('\\', '/'), out, 'legacy'], cwd=ROOT, env=env)
+    summary = os.path.join(out, 'logs', 'summary.txt')
+    lines = open(summary, encoding='utf-8', errors='replace').read().splitlines() if os.path.isfile(summary) else []
+    bad = [l for l in lines if l.startswith('BUILD FAIL') or re.search(r' exit (?!0\b)\S+', l)]
+    print('legacy: %.1f min, %d summary lines, %d not passing (%s)' % ((time.time() - t0) / 60, len(lines), len(bad), summary))
+    for l in bad:
+        print('  ' + l)
+    return 1 if bad or rc != 0 or not lines else 0
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    ap.add_argument('tier', choices=('fast', 'full', 'legacy', 'changed'))
+    ap.add_argument('--base', default='HEAD', help='changed tier: git diff base (default HEAD)')
+    ap.add_argument('--desktop', action='store_true', help='also run the tests that open real desktop windows')
+    ap.add_argument('--workers', type=int, default=0, help='parallel suites (default: logical CPUs / 2, at most 16)')
+    ap.add_argument('--build-m', default='', help='msbuild -m value (default: msbuild decides)')
+    ap.add_argument('--only', default='', help='comma list of suite names (prefix* allowed) instead of the tier set')
+    ap.add_argument('--no-build', action='store_true', help='reuse the artifacts as they are (the stale guard still applies)')
+    ap.add_argument('--keep-tmp', action='store_true')
+    ap.add_argument('--wait-idle', type=float, default=0, help='minutes to wait until no foreign suite process runs')
+    ap.add_argument('--force', action='store_true', help='ignore a lock held by a live run.py')
+    ap.add_argument('--list', action='store_true', help='print the selected suites and exit')
+    args = ap.parse_args()
+
+    stamp = datetime.datetime.now().strftime('%Y%m%d-%H%M%S')
+    rundir = os.path.join(RESULTS, '%s-%s' % (stamp, args.tier))
+    if args.tier == 'legacy':
+        if args.list:
+            print('legacy: sh %s <run dir>/legacy legacy  (needs --desktop; FFXIV_SERVER_TEST_PORT = an ephemeral port)'
+                  % os.path.relpath(OLD_RUNNER, ROOT).replace('\\', '/'))
+            return 0
+        take_lock(args.force)
+        os.makedirs(rundir, exist_ok=True)
+        try:
+            return legacy(args, rundir)
+        finally:
+            drop_lock()
+            if os.path.isdir(rundir) and not os.listdir(rundir):
+                os.rmdir(rundir)     # refused before anything ran: leave no empty result folder
+    every = suites(args, rundir)
+    fast = [s.name for s in every if s.tier == 'fast']
+    why, unknown = {}, []
+    if args.only:
+        pats = [p.strip() for p in args.only.split(',') if p.strip()]
+        selected = [s for s in every if any(s.name == p or p.endswith('*') and s.name.startswith(p[:-1]) for p in pats)]
+    elif args.tier == 'changed':
+        paths = changed_paths(args.base)
+        chosen, why, unknown = select_changed(paths, every, fast)
+        selected = [s for s in every if s.name in chosen]
+        print('changed: %d paths vs %s, %d unknown to map.json (-> fast)%s' % (len(paths), args.base, len(unknown),
+              (': ' + ', '.join(unknown[:5]) + (' ...' if len(unknown) > 5 else '')) if unknown else ''))
+    else:
+        selected = [s for s in every if s.tier == 'fast' or args.tier == 'full' and s.tier == 'full']
+    if args.list:
+        for s in selected:
+            print('%-28s %-5s %-15s %s%s' % (s.name, s.tier, s.group or '', s.protects, ('  [skip: %s]' % s.skip) if s.skip else ''))
+        return 0
+    take_lock(args.force)
+    try:
+        if args.wait_idle:
+            deadline = time.time() + args.wait_idle * 60
+            while foreign_runs() and time.time() < deadline:
+                time.sleep(20)
+        foreign = foreign_runs()
+        if foreign:
+            print('NOTE: %d suite process(es) not started by this runner are running (timings will be slower; Combat/Runs/JobEngine/'
+                  'JobQuests/JobSim write fixed evidence/ files that a concurrent run-suites.sh also writes):' % len(foreign))
+            for f in foreign[:6]:
+                print('   ' + f)
+        os.makedirs(os.path.join(rundir, 'logs'), exist_ok=True)
+        if os.path.isfile(LANE_PATCH):
+            want = hashlib.sha256(open(LANE_PATCH, 'rb').read()).hexdigest()
+            have = open(os.path.join(REPLAY, 'SOURCE.txt'), encoding='utf-8').read() if os.path.isfile(os.path.join(REPLAY, 'SOURCE.txt')) else ''
+            if want not in have:
+                print('NOTE: the replay-real-host lane patch changed since tools/suite/tests/replay_host was extracted; run tools/suite/extract_replay.py')
+        t0 = time.time()
+        if args.no_build:
+            b = dict(status='skip', seconds=0.0, reason='--no-build')
+        else:
+            print('build: one incremental build into %s ...' % os.path.relpath(ART, ROOT), flush=True)
+            b = build(selected, rundir, args)
+            print('build: %s in %.1f s (%d projects)%s' % (b['status'], b['seconds'], len(b.get('projects', [])),
+                  ''.join('\n   ' + e for e in b.get('errors', [])[:6])), flush=True)
+        results = []
+        if b['status'] == 'build-fail':
+            results = [dict(name=s.name, tier=s.tier, status='build-fail' if s.needs_dll else 'not-run', seconds=0.0,
+                            first=['the build failed; see ' + b.get('log', '')]) for s in selected if s.needs_dll]
+            selected = [s for s in selected if not s.needs_dll]
+        workers = args.workers or max(2, min(16, (os.cpu_count() or 4) // 2))
+        estimates = {}
+        last = os.path.join(RESULTS, 'latest-full.json')
+        if os.path.isfile(last):
+            try:
+                estimates = {r['name']: r.get('seconds') for r in json.load(open(last, encoding='utf-8'))['suites']}
+            except (ValueError, KeyError):
+                pass
+
+        def progress(rec, done, total):
+            if rec['status'] != 'pass':
+                print('  [%d/%d] %-26s %-10s %6.1fs  %s' % (done, total, rec['name'], rec['status'], rec.get('seconds', 0),
+                      (rec.get('first') or [rec.get('reason', '')])[0][:110]), flush=True)
+        print('run: %d suites, %d workers' % (len(selected), workers), flush=True)
+        t1 = time.time()
+        results += run_pool(selected, rundir, workers, estimates, progress)
+        wall = time.time() - t0
+        order = {s.name: i for i, s in enumerate(every)}
+        results.sort(key=lambda r: order.get(r['name'], 999))
+        real = [r for r in results if r['status'] in ('fail', 'stale', 'timeout', 'build-fail')]
+        counts = {}
+        for r in results:
+            counts[r['status']] = counts.get(r['status'], 0) + 1
+        doc = dict(tier=args.tier, started=stamp, wall_seconds=round(wall, 1), test_seconds=round(time.time() - t1, 1),
+                   build=b, workers=workers, counts=counts, foreign_processes=foreign, changed_unknown=unknown, changed_reason=why,
+                   suites=results)
+        with open(os.path.join(rundir, 'result.json'), 'w', encoding='utf-8') as f:
+            json.dump(doc, f, ensure_ascii=False, indent=1)
+        shutil.copyfile(os.path.join(rundir, 'result.json'), os.path.join(RESULTS, 'latest-%s.json' % args.tier))
+        table = ['%-28s %-10s %7s  %s' % ('suite', 'status', 'seconds', 'first failing line / reason')]
+        for r in results:
+            first = (r.get('first') or [r.get('reason', '')])[0] if r['status'] != 'pass' else ''
+            table.append('%-28s %-10s %7.1f  %s' % (r['name'], r['status'], r.get('seconds', 0), first[:120]))
+        table.append('')
+        table.append('tier %s: wall %.1f min (build %.1f s), %s; result %s' % (
+            args.tier, wall / 60, b.get('seconds', 0), ', '.join('%s %d' % kv for kv in sorted(counts.items())),
+            os.path.relpath(os.path.join(rundir, 'result.json'), ROOT)))
+        text = '\n'.join(table)
+        with open(os.path.join(rundir, 'summary.txt'), 'w', encoding='utf-8') as f:
+            f.write(text + '\n')
+        print(text)
+        if not args.keep_tmp:
+            shutil.rmtree(os.path.join(rundir, 'tmp'), ignore_errors=True)
+        return 1 if real else 0
+    finally:
+        drop_lock()
+
+
+if __name__ == '__main__':
+    sys.exit(main())
