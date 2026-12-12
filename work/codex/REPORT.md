@@ -1131,3 +1131,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [open-aetheryte](takeover2/open-aetheryte/STATUS.md)　純資料替代，缺原複查。
 
 [open-chocobo](takeover2/open-chocobo/STATUS.md)　純資料替代，九筆驛站僅七筆有實例，未呼叫建置器。
+
+[open-glamour](takeover2/open-glamour/STATUS.md)　兩份資料替代，去除固定路徑。
