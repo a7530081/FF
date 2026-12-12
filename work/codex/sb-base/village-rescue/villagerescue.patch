@@ -1,0 +1,116 @@
+diff --git a/src/Reimagined.Runs/VillageRescueJourney.cs b/src/Reimagined.Runs/VillageRescueJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/VillageRescueJourney.cs
+@@ -0,0 +1,111 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record VillageRescueStep(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
++        int[] Made,int[] Movies);
++    public sealed record VillageRescueOption(int Id,int Count,bool Hq);
++    public sealed record VillageRescuePath(int Id,int Level,int Prior,int Gil,VillageRescueOption[] Options,SceneActor[] Team,VillageRescueStep[] Steps);
++    private static VillageRescuePath? VillageRescue(int n)=>n switch {
++        68026=>new(68026,63,68025,669,[new(18226,1,true),new(18238,1,true),new(18244,1,true),new(5668,3,false)],[new(1019990,6836873,613,4),new(1019991,6836876,613,5),new(1019992,6836883,613,6)],[new(0,"accept",new(1019988,6836864,613,null),[0,1],[new(1019989,6836865,613,0)],[],[]),new(255,"report",new(1019989,6836865,613,10),[18,19],[],[],[1421])]),
++        _=>null
++    };
++    public sealed record VillageRescueObservation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
++        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? AL,bool? Flag,int? Answer,int? Choice,
++        bool? Completed,bool? Reward);
++    private Func<RouteKey,int,VillageRescueObservation?>? villagerescueHost;
++    public void AttachVillageRescue(Func<RouteKey,int,VillageRescueObservation?> source)=>villagerescueHost=source;
++    public QuestOutcome VillageRescueVisit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)
++    {
++        if(!enabled || k==null || VillageRescue(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
++           path.Steps.SingleOrDefault(s=>s.Stage==stage) is not { } s ||
++           v==null || v.SeqZero!=0 ||
++           !SeenAt(v,k,s.Actor,new(s.Scenes[^1],s.Bound,s.Made,s.Movies)) ||
++           villagerescueHost?.Invoke(k,stage) is not {Eligible:true,Success:true,Cancelled:false,Arrived:true,
++             Scenes:not null,Films:not null} r ||
++           r.Key!=k || r.Stage!=stage || r.Actor!=s.Actor || !r.Scenes.SequenceEqual(s.Scenes) ||
++           !r.Films.SequenceEqual(s.Movies) ||
++           (stage!=255 ? r is not {AL:0,Flag:false} : r is not {AL:null,Flag:null}) ||
++           r.Answer!=answer || answer!=null ||
++           r.Choice!=choice || (stage==255 ? r is not {Reward:true,Completed:true} || choice==null ||
++              (path.Options.Length==0?choice!=-1:choice<0 || choice>=path.Options.Length)
++             : r is not {Reward:null,Completed:null,Choice:null}) ||
++           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all",Rewards:{ExpFactor:400,Items.Count:0}} q ||
++           q.Level!=path.Level || !q.Previous.SequenceEqual([path.Prior]) || q.Rewards.Gil!=path.Gil ||
++           !q.Rewards.OptionalItems.SequenceEqual(path.Options.Select(x=>new QuestRewardItemDef(x.Id,x.Count))) ||
++           path.Options.Any(x=>ItemRules().Items.Find(x.Id)==null))
++            return Refuse("talk",k?.Quest??0,"unconfirmed-villagerescue");
++        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
++        return VillageRescuePay(op,k,v,path,s.Actor,choice!.Value);
++    }
++    public sealed record VillageReceipt(RouteKey Key,int Stage,SceneActor Actor,bool? Finished,bool? Cancelled,
++        int BH,int AL);
++    private Func<RouteKey,VillageReceipt[]?>? villageEvidence;
++    public void AttachVillageEvidence(Func<RouteKey,VillageReceipt[]?> source)=>villageEvidence=source;
++    public QuestOutcome ConfirmVillage(Operation op,RouteKey k,bool enabled=false)
++    {
++        const int stage=1;
++        if(!enabled || k==null || VillageRescue(k.Quest) is not {} path || !SameRoute(op,k,stage) ||
++           villageEvidence?.Invoke(k) is not {Length:3} receipts || QRules().Catalog.Find(k.Quest) is not {} q)
++            return Refuse("talk",k?.Quest??0,"missing-rescue");
++        var seen=new HashSet<int>();
++        int bh=0,al=0;
++        foreach(var x in receipts){
++            if(x is not {Stage:1,Finished:true,Cancelled:false} || x.Key!=k ||
++               !path.Team.Contains(x.Actor) || !seen.Add(x.Actor.Npc))
++                return Refuse("talk",k.Quest,"invalid-witness");
++            if(x.Actor.Slot==6)al++;else bh++;
++            if(x.BH!=bh || x.AL!=al)return Refuse("talk",k.Quest,"counter-mismatch");
++        }
++        if(bh!=2 || al!=1)return Refuse("talk",k.Quest,"incomplete-rescue");
++        return store.Mutate(op,new {kind="villagerescue-transition",op.CharacterId,k,stage,receipts},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            const int next=255;
++            if(c.ClientQuests is not { } log || log.Completed.Contains(k.Quest) ||
++               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage || p.Counters.Count!=0 || p.Credited!=null ||
++               q.Step(stage) is not {Type:"unresolved",QuestBattleId:0,Kills.Count:0} step ||
++               !step.TargetNpcs.Order().SequenceEqual(path.Team.Select(x=>x.Npc)) || q.NextSeq(stage)!=next)
++                return Refuse("talk",k.Quest,"stale-villagerescue");
++            p.Seq=next;
++            return new QuestOutcome("talk",k.Quest,true,null,QuestRules.View(k.Quest,p),false,false,null,[],p.Slot);
++        });
++    }
++    private QuestOutcome VillageRescuePay(Operation op,RouteKey k,SceneVisit v,VillageRescuePath p,SceneActor receiver,int choice)
++    {
++        if(p.Options.Length==0)return QuestComplete(op,p.Id,receiver.Npc,-1);
++        return store.Mutate(op,new {kind="villagerescue-payment",op.CharacterId,k,v,choice},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var rules=QRules();
++            if(rules.Catalog.Find(p.Id) is not { } q || c.ClientQuests is not { } log ||
++               log.Completed.Contains(p.Id) || c.RewardedQuestIds.Contains(p.Id) ||
++               !log.Active.TryGetValue(p.Id,out var progress) || progress.Seq!=255 ||
++               rules.CompleteBlock(log,q,receiver.Npc)!=null)
++                return Refuse("complete",p.Id,"no-pending-report");
++            var pick=p.Options[choice];
++            var items=ItemRules();
++            if(items.Items.Find(pick.Id) is not { } item || pick.Hq && !item.CanHq)
++                return Refuse("complete",p.Id,"quality-unknown");
++            var notes=new List<string>();
++            var inv=InventoryOf(c,items,notes).Clone();
++            var credit=items.ChangeGil(inv,p.Gil);
++            if(!credit.Accepted)return Refuse("complete",p.Id,"gil-limit");
++            var add=items.Add(inv,pick.Id,pick.Count,pick.Hq);
++            if(!add.Accepted || !add.Changed.Any(s=>s.ItemId==pick.Id && s.Hq==pick.Hq) ||
++               add.Changed.Any(s=>s.ItemId==pick.Id && s.Hq!=pick.Hq))
++                return Refuse("complete",p.Id,"reward-failed");
++            var lvl=Level(c,c.SelectedJobId);
++            var needed=CareerExperienceToNext(lvl);
++            long exp=rules.Catalog.QuestExp is { } table && Environment.GetEnvironmentVariable("OF_QUEST_EXP_V0")!="1"
++                ?table.Career(q.Rewards.ExpFactor,q.Level,lvl,needed):needed*q.Rewards.ExpFactor/1000;
++            if(exp>0)AddExperienceToTrack(c,catalog.ProgressionTrack(c.SelectedJobId),exp);
++            c.ClientInventory=inv;c.Gil=inv.Gil;
++            c.RewardedQuestIds.Add(p.Id);
++            log.Active.Remove(p.Id);log.Completed.Add(p.Id);
++            var changed=credit.Changed.Concat(add.Changed).GroupBy(s=>(s.Container,s.Slot)).Select(g=>g.Last()).ToList();
++            var reward=new QuestRewardOutcome(exp,p.Gil,[new QuestRewardItemDef(pick.Id,pick.Count)],changed,c.Gil,notes);
++            return new QuestOutcome("complete",p.Id,true,null,null,true,true,reward,[],progress.Slot);
++        });
++    }
++}
