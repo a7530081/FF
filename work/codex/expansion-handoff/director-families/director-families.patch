@@ -1,0 +1,219 @@
+diff --git a/director_families.py b/director_families.py
+new file mode 100644
+--- /dev/null
++++ b/director_families.py
+@@ -0,0 +1,9 @@
++"""Opt-in check for native quest InstanceContent result predicates. No state mutation."""
++
++
++def accepts_instance(rows, quest, sequence, director, content, *, enabled=False):
++    if not enabled or director != "DIRECTOR_RESULT_ID_INSTANCE_CONTENT":
++        return False
++    if any(type(arg) is not int for arg in (quest, sequence, content)):
++        return False
++    return any((r["quest"], r["sequence"], r["content"]) == (quest, sequence, content) for r in rows)
+diff --git a/director_families.json b/director_families.json
+new file mode 100644
+--- /dev/null
++++ b/director_families.json
+@@ -0,0 +1,200 @@
++[
++  {
++    "quest": 67775,
++    "sequence": 2,
++    "content": 5001,
++    "cfc": 167
++  },
++  {
++    "quest": 67885,
++    "sequence": 2,
++    "content": 5003,
++    "cfc": 194
++  },
++  {
++    "quest": 67894,
++    "sequence": 1,
++    "content": 5004,
++    "cfc": 222
++  },
++  {
++    "quest": 68010,
++    "sequence": 4,
++    "content": 5005,
++    "cfc": 237
++  },
++  {
++    "quest": 68051,
++    "sequence": 3,
++    "content": 5008,
++    "cfc": 246
++  },
++  {
++    "quest": 68086,
++    "sequence": 4,
++    "content": 5017,
++    "cfc": 269
++  },
++  {
++    "quest": 68508,
++    "sequence": 3,
++    "content": 5024,
++    "cfc": 282
++  },
++  {
++    "quest": 68612,
++    "sequence": 1,
++    "content": 5025,
++    "cfc": 582
++  },
++  {
++    "quest": 68683,
++    "sequence": 4,
++    "content": 5026,
++    "cfc": 609
++  },
++  {
++    "quest": 68721,
++    "sequence": 1,
++    "content": 5028,
++    "cfc": 648
++  },
++  {
++    "quest": 68873,
++    "sequence": 1,
++    "content": 5032,
++    "cfc": 681
++  },
++  {
++    "quest": 69155,
++    "sequence": 2,
++    "content": 5031,
++    "cfc": 680
++  },
++  {
++    "quest": 69218,
++    "sequence": 2,
++    "content": 5035,
++    "cfc": 702
++  },
++  {
++    "quest": 69301,
++    "sequence": 2,
++    "content": 5038,
++    "cfc": 724
++  },
++  {
++    "quest": 69311,
++    "sequence": 3,
++    "content": 5041,
++    "cfc": 743
++  },
++  {
++    "quest": 69551,
++    "sequence": 2,
++    "content": 5042,
++    "cfc": 764
++  },
++  {
++    "quest": 69602,
++    "sequence": 2,
++    "content": 5044,
++    "cfc": 780
++  },
++  {
++    "quest": 69919,
++    "sequence": 1,
++    "content": 5051,
++    "cfc": 812
++  },
++  {
++    "quest": 69930,
++    "sequence": 1,
++    "content": 5045,
++    "cfc": 793
++  },
++  {
++    "quest": 69968,
++    "sequence": 2,
++    "content": 5046,
++    "cfc": 795
++  },
++  {
++    "quest": 69975,
++    "sequence": 1,
++    "content": 5049,
++    "cfc": 804
++  },
++  {
++    "quest": 70000,
++    "sequence": 5,
++    "content": 5047,
++    "cfc": 798
++  },
++  {
++    "quest": 70057,
++    "sequence": 3,
++    "content": 5060,
++    "cfc": 865
++  },
++  {
++    "quest": 70058,
++    "sequence": 6,
++    "content": 5061,
++    "cfc": 867
++  },
++  {
++    "quest": 70127,
++    "sequence": 1,
++    "content": 5063,
++    "cfc": 885
++  },
++  {
++    "quest": 70130,
++    "sequence": 3,
++    "content": 5062,
++    "cfc": 874
++  },
++  {
++    "quest": 70209,
++    "sequence": 1,
++    "content": 5065,
++    "cfc": 910
++  },
++  {
++    "quest": 70288,
++    "sequence": 1,
++    "content": 5067,
++    "cfc": 960
++  },
++  {
++    "quest": 70419,
++    "sequence": 2,
++    "content": 5068,
++    "cfc": 828
++  },
++  {
++    "quest": 70438,
++    "sequence": 1,
++    "content": 5070,
++    "cfc": 983
++  },
++  {
++    "quest": 70444,
++    "sequence": 3,
++    "content": 5069,
++    "cfc": 982
++  },
++  {
++    "quest": 70478,
++    "sequence": 2,
++    "content": 5075,
++    "cfc": 998
++  },
++  {
++    "quest": 70785,
++    "sequence": 1,
++    "content": 5081,
++    "cfc": 1009
++  }
++]
