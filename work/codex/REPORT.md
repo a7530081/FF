@@ -1169,3 +1169,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [gap-cap-4](takeover2/gap-cap-4/STATUS.md)　25 份來源排除 17 重疊或已登記，餘 8 份待複查。
 
 [gap-order-4](takeover2/gap-order-4/STATUS.md)　10 件 66 列，65665、65888 兩處分歧維持 OPEN。
+
+[gap-order-6](takeover2/gap-order-6/STATUS.md)　8 件 41 列與 72 筆證據核對，未提升場景信心。
