@@ -1291,3 +1291,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [十二站合驗](expansion-handoff/foothill-coverage/STATUS.md)　229 份合編，七包結果與單獨執行一致。
 
 [兩條分支](hw-base/branch-contacts/STATUS.md)　12 條同角色重播，兩種接續順序，36 次領獎。
+
+[連續範圍及雙目標](hw-base/forest-ranges/STATUS.md)　5,532 項檢查，108 段事件，六種雙目標交錯順序，兩次測試檔替換重試。
