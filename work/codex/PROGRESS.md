@@ -627,3 +627,4 @@
 |25 職業目錄正向測試|1692 項離線檢查，完整目錄 OPEN|[三職正向接取](expansion-handoff/job-native-accept/STATUS.md)|
 |25 三職解鎖|195 項離線檢查，實機 OPEN|[三職解鎖到下站](expansion-handoff/job-unlock-report/STATUS.md)|
 |25 占星與武士解鎖|315 項離線檢查，實機 OPEN|[五職解鎖](expansion-handoff/job-unlock-five/STATUS.md)|
+|25 五職雙路徑|兩份副本一致，實機 OPEN|[五職套用順序](expansion-handoff/job-unlock-five/STATUS.md)|

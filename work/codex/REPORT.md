@@ -1631,3 +1631,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [三職解鎖到下站](expansion-handoff/job-unlock-report/STATUS.md)　三職均由解鎖任務回報授予，重開後換職至下一站回報，測試目錄仍有裁減。
 
 [五職解鎖](expansion-handoff/job-unlock-five/STATUS.md)　新增 AST 與 SAM，含前三職共 315 項斷言。SAM 完整技能目錄仍缺處理鍵。
+
+[五職套用順序](expansion-handoff/job-unlock-five/STATUS.md)　分開驗證合併版與追加版，程式雜湊及測試結果一致。

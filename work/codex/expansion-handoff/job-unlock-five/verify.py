@@ -127,7 +127,9 @@ for id in (31,32,33,34,35):
   return result
  proof.append(dict(id=id,code=j,unlock=n,start=level,previous=qs[chain[0]]["requirements"]["previous"],chain=list(map(stage,chain))))
  rows.append(f'            {n} => ("{j}",{id},{level}),')
+compiled=[]
 def setup(tree):
+    compiled.append(hashlib.sha256((tree/namePath).read_bytes().replace(b"\r\n",b"\n")).hexdigest())
     jobs=tree/"data/jobs"
     manifest=jobs/"catalog-manifest.json"
     data=json.loads(manifest.read_bytes())
@@ -166,17 +168,7 @@ public sealed partial class RunService
 
 import hashlib
 name="src/Reimagined.Runs/RunService.Quests.cs"
-old=pinned(name).decode().replace("\r\n","\n")
-
-anchor="    private QuestRules? questRules;"
-assert old.count(anchor)==1
-prefix="""    public bool GrantReviewedJobsOnReport { get; init; }
-    private (string Code,int Id,int Level)? ReviewedGrant(int quest) =>
-        !GrantReviewedJobsOnReport || !EnforceReviewedJobAcceptance ? null : quest switch {
-"""+'\n'.join(rows)+"""
-            _ => null
-        };
-"""
+namePath=name
 path=HERE/"extend.patch"
 previous=h/"job-unlock-report/grant.patch"
 before=[v for v in rows if "AST" not in v and "SAM" not in v]
@@ -190,6 +182,8 @@ for x in json.loads((h/"job-items-sweep/verified.json").read_bytes())["stack"]:
  stack.append(p)
 stack.extend([h/"job-collection-report/link.patch",h/"job-eligibility/eligibility.patch",h/"class-job-identity/identity.patch",h/"job-accept-gate/accept.patch",h/"job-native-accept/snapshot.patch",previous,path])
 result=driver.replay(HERE,BASE,stack,setup,["data/jobs","data/original-client/items","data/original-client/charamake-tc.json",driver.BOOK/"quest-exp.json"])
+combined=driver.replay(HERE,BASE,stack[:-2]+[HERE/"grant.patch"],setup,["data/jobs","data/original-client/items","data/original-client/charamake-tc.json",driver.BOOK/"quest-exp.json"])
+assert combined==result and len(compiled)==2 and compiled[0]==compiled[1]
 assert result["unlocked"]==5 and result["followups"]==5
-(HERE/"verified.json").write_bytes((json.dumps(dict(audit=audit,base=BASE,registered=False,live=False,proof=proof,result=result),indent=2)+"\n").encode())
+(HERE/"verified.json").write_bytes((json.dumps(dict(sourceHashes=compiled,audit=audit,base=BASE,registered=False,live=False,proof=proof,result=result),indent=2)+"\n").encode())
 print(result)
