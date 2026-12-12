@@ -1023,3 +1023,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [68040 交件快照](sb-base/68040-trade/STATUS.md)　27,006 項檢查，17,765 次拒絕，60 次合成結算，未重試。替代 68040-hunt。
 
 [68030 交付回執](sb-base/68030-receipt/STATUS.md)　8,147 項檢查，5,067 次拒絕，20 次合成結算，未重試。替代 68030-rescue。
+
+[五版補充參數](expansion-handoff/extra-symbols/STATUS.md)　43 件、480 個符號，444 個直接讀取，三件角色缺口有 19 個對應。未調整結算數。

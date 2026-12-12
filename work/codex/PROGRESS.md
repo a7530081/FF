@@ -326,3 +326,4 @@
 |67989 勝利和返程回執|已交離線重播，實機 OPEN|[67989 勝利回執](sb-base/67989-receipt/STATUS.md)|
 |68040 同筆交件前後快照|已交離線重播，實機 OPEN|[68040 交件快照](sb-base/68040-trade/STATUS.md)|
 |68030 取得與交付回執|已交離線重播，實機 OPEN|[68030 交付回執](sb-base/68030-receipt/STATUS.md)|
+|五版 QuestDefineClient 參數|已交靜態核對，實機 OPEN|[五版補充參數](expansion-handoff/extra-symbols/STATUS.md)|
