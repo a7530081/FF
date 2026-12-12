@@ -11,6 +11,8 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--base",required=True)
     parser.add_argument("--label",required=True)
+    parser.add_argument("--variant",choices=["original","default-off"],default="original",
+                        help="choose the three mutually exclusive shop, teleport and mount proposals")
     args=parser.parse_args()
     if not re.fullmatch("[a-zA-Z0-9-]+",args.label):parser.error("simple label required")
     out=HERE/"local"/args.label
@@ -32,9 +34,11 @@ def main():
         target=tree/rel
         target.parent.mkdir(parents=True,exist_ok=True)
         if not target.exists():shutil.copyfile(ROOT/rel,target)
-    report={"base":run("git","rev-parse","HEAD",cwd=tree),"patches":{},"checks":{}}
+    report={"variant":args.variant,"base":run("git","rev-parse","HEAD",cwd=tree),"patches":{},"checks":{}}
     for package,stem in ORDER:
         patch=PACKS/package/(stem+".patch")
+        if args.variant=="default-off" and package in ("shops","teleport","mounts"):
+            patch=HERE/"default-off"/(package+".patch")
         for extra in (["--check"],[]):
             run("git","apply","--ignore-space-change","--whitespace=nowarn",*extra,patch,cwd=tree)
         report["patches"][package]=hashlib.sha256(patch.read_bytes().replace(b"\r\n",b"\n")).hexdigest()

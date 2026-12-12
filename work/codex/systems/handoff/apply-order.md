@@ -1,6 +1,7 @@
 # 八個單人系統的套用順序與驗收
 
-全部為離線提案。replay.py 只在本目錄 local 的新子資料夾建立本機稀疏副本，依序套用八份原修補，不登錄功能或新增實機開關。從此處執行 `py -3 -B -X utf8 replay.py --base 6bd6413 --label review1`。將 base 改成待審提交、label 改成新名稱即可重播。套用失敗會停止，保留已驗的副本。Python 包的完整原生表現場重建；製作、採集使用原包提交的 TC 樣本。主線與原始存檔一律未寫入。
+提交與測試均為離線提案。第 3、4、5 包有兩種互斥版本，每包擇一，勿疊套。建議交給正式宿主的是 [default-off 三包](default-off/README.md)：原有方法維持舊行為，只有可信宿主呼叫明確 opt-in 的 overload 才使用新規則。執行 replay.py 時加 --variant default-off 可驗此組；--variant original 則重播原始三包直接變更行為的版本，供歷史比對。其餘五包、八包順序與下表相同。
+replay.py 只在本目錄 local 的新子資料夾建立本機稀疏副本，依序套用八份原修補，不登錄功能或新增實機開關。從此處執行 `py -3 -B -X utf8 replay.py --base 6bd6413 --label review1`。將 base 改成待審提交、label 改成新名稱即可重播。套用失敗會停止，保留已驗的副本。Python 包的完整原生表現場重建；製作、採集使用原包提交的 TC 樣本。主線與原始存檔一律未寫入。
 
 |順序／包|依賴與重播材料|Claude Code 整合與原版驗收|
 |---|---|---|

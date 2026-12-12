@@ -1,0 +1,52 @@
+diff --git a/src/Reimagined.Runs/RunService.Travel.cs b/src/Reimagined.Runs/RunService.Travel.cs
+--- a/src/Reimagined.Runs/RunService.Travel.cs
++++ b/src/Reimagined.Runs/RunService.Travel.cs
+@@ -335,11 +335,21 @@
+     /// diveAllowed is supplied by the host from the territory's water data (gap: no sheet column).
+     /// <para>E17 (OF_DIVE=1 only; the front sends fromFlight only then): the client also dives from flight (dive gate 0x1721100 accepts flying or swimming,
+     /// MEASURED-STATIC); the mount is kept and Flying ends (implementation_choice). Default callers pass fromFlight false: unchanged.</para></summary>
+-    public TravelOutcome Water(Operation operation, string mode, bool diveAllowed, bool fromFlight = false) => store.Mutate(operation, fromFlight ? new { kind = "travel-water", operation.CharacterId, mode, diveAllowed, fromFlight } : (object)new { kind = "travel-water", operation.CharacterId, mode, diveAllowed }, state =>
++    public TravelOutcome Water(Operation operation, string mode, bool diveAllowed, bool fromFlight = false) => Water(operation, mode, diveAllowed, fromFlight, releasePartyMounts: false);
++
++    public TravelOutcome Water(Operation operation, string mode, bool diveAllowed, bool fromFlight, bool releasePartyMounts) => store.Mutate(operation, releasePartyMounts ? (object)new { kind = "travel-water-party-release", operation.CharacterId, mode, diveAllowed, fromFlight } : fromFlight ? new { kind = "travel-water", operation.CharacterId, mode, diveAllowed, fromFlight } : (object)new { kind = "travel-water", operation.CharacterId, mode, diveAllowed }, state =>
+     {
+         var career = Own(state, operation); var st = TravelOf(career);
+         switch (mode)
+         {
++            case "swim" when releasePartyMounts:
++                if (st.Mounted != 0 && st.Flying) return TravelOutcome.No("water", "flying");
++                var released = st.Passengers.Keys.ToList();
++                st.Mounted = 0;
++                st.Passengers.Clear();
++                st.CompanionMounts.Clear();
++                st.Swimming = true;
++                return Fill("water", career, st, TCat(), released: released);
+             case "swim": if (st.Mounted != 0 && st.Flying) return TravelOutcome.No("water", "flying"); st.Mounted = 0; st.Passengers.Clear(); st.Swimming = true; break;
+             case "dive" when fromFlight && st.Flying: if (!diveAllowed) return TravelOutcome.No("water", "diving-not-allowed"); st.Flying = false; st.Diving = true; break;
+             case "dive": if (!st.Swimming) return TravelOutcome.No("water", "not-swimming"); if (!diveAllowed) return TravelOutcome.No("water", "diving-not-allowed"); st.Diving = true; break;
+diff --git a/tests/Reimagined.Travel.Checks/Program.cs b/tests/Reimagined.Travel.Checks/Program.cs
+--- a/tests/Reimagined.Travel.Checks/Program.cs
++++ b/tests/Reimagined.Travel.Checks/Program.cs
+@@ -278,6 +278,22 @@
+ });
+ 
+ // ------------------------------------------------------------------------------------------------------ water
++Check("swimming_party_mount_release_is_opt_in", () =>
++{
++    foreach (var enabled in new[] { false, true })
++    {
++        var service = Fresh("swim-party-" + enabled);
++        service.UnlockMount(Op(), mountIds.Duo);
++        service.Mount(Op(), mountIds.Duo, Field());
++        var seated = service.SeatCompanions(Op(), ["seat", "other"], Field());
++        True(seated.Passengers.ContainsKey("seat") && seated.CompanionMounts!.ContainsKey("other"), "party mounted");
++        var result = enabled ? service.Water(Op(), "swim", true, false, releasePartyMounts: true) : service.Water(Op(), "swim", true);
++        True(result.Accepted && result.Mounted == 0 && result.Passengers.Count == 0, "both enter water");
++        Eq(enabled, result.Released.Contains("seat"), "release notification is opt-in");
++        Eq(!enabled, result.CompanionMounts!.ContainsKey("other"), "independent mount cleared only when enabled");
++    }
++});
++
+ Check("swim_dive_surface_states_and_speeds", () =>
+ {
+     var s = Fresh("w", 140); s.UnlockMount(Op(), mountIds.Gobu); s.Mount(Op(), mountIds.Gobu, Field());
