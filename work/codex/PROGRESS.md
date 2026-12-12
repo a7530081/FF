@@ -183,3 +183,4 @@
 |2.0 實機支援|進行中|[24 項查核與三城清單](live-support/STATUS.md)|
 |2.0 A1、A16|已交預設關閉修補，實機 OPEN|[編號與物件位置](live-support/targets/STATUS.md)|
 |2.0 A14、A15、A17|已交重播，派送及扣物 OPEN|[回報與交付](live-support/turn-in/STATUS.md)|
+|2.0 A6、A7、B3|已交預設關閉修補，實機 OPEN|[任務擺放與擊殺](live-support/field/STATUS.md)|
