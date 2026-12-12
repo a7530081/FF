@@ -1375,3 +1375,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [四件交付與八個分支](shb-base/four-items-68871/STATUS.md)　3,624 項檢查含 2,904 次預期拒絕，24 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
 
 [照顧與區域搜尋](shb-base/care-68874/STATUS.md)　1,160 項檢查含 864 次預期拒絕，16 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
+
+[救助與兩件交付](shb-base/aid-69143/STATUS.md)　3,528 項檢查含 2,664 次預期拒絕，48 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
