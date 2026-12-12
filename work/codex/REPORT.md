@@ -404,3 +404,5 @@ R10 的 303 個風脈條件與台服表逐筆相符；五版 30 區使用 302 �
 30 個莫古利修復團任務的精雕咕波果幣按當前部族等級顯示 1、2 或 3 枚。30×8 個 R10 情境對回原生 Quest、BeastTribe、BeastRankBonus、Item，實際發獎 OPEN。[部族獎勵](expansion-handoff/beast-rank-rewards/STATUS.md)。
 
 20 個性別分支與 6 個候選索引任務對回本機 42 個物品；64 個 R10 情境逐筆吻合。空槽與未核實選擇分列，候選的取得機率仍 OPEN。[條件顯示](expansion-handoff/conditional-item-preview/STATUS.md)。
+
+室內 189 個特殊傢俱已按撤除／從倉庫取回分辨 378 個警示，台服提示涵蓋魚缸內容、畫框、餐點、外貌與契約等。378 正例及 2,268 反例通過；實際背包與物品狀態仍 OPEN。[住宅撤除核對](systems/housing/removal-warnings/STATUS.md)。
