@@ -1,0 +1,26 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    public sealed record BattleTrade(string Owner,string Actor,string Token,int Attempt,int Quest,int Stage,int Slot,
+        int Npc,int Zone,int Place,int Scene,int Item,int Before,int After,bool Active,bool Committed,bool Cancelled);
+    private static long TradeKey(int attempt)=>-(((long)attempt<<32)|2002195L);
+    public int RecordBattleTrade(Operation op,BattleTrade e,Func<string,BattleTrade?>? host,bool enabled=false)
+    {
+        if(!enabled || host is null || op.Id!=e.Token || op.OwnerId!=e.Owner || op.CharacterId!=e.Actor ||
+           e.Attempt<=0 || !e.Active || !e.Committed || e.Cancelled ||
+           (e.Quest,e.Stage,e.Slot,e.Npc,e.Zone,e.Place,e.Scene,e.Item,e.Before,e.After)!=
+           (68098,5,16,1021866,137,6877305,22,2002195,1,0))return -1;
+        return store.Mutate(op,new{kind="battle-trade",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(e.Quest) || !log.Active.TryGetValue(e.Quest,out var p) ||
+               p.Seq!=5 || p.PendingJobWin!=null || p.Credited is {Count:>0} ||
+               p.Counters.GetValueOrDefault("UI8BH") is <0 or >1 ||
+               QRules().Catalog.Find(e.Quest)?.Step(5)?.Type!="job-battle-entry" || host(op.Id)!=e)return -1;
+            p.Counters.Remove("UI8BH");
+            p.Credited=[TradeKey(e.Attempt)];
+            return p.Seq;
+        });
+    }
+}

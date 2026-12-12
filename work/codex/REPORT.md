@@ -1583,3 +1583,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [70392 取得與回報](expansion-handoff/job-drop-report/STATUS.md)　46 項檢查，重開後未交付仍擋回報。餘 11 段。
 
 [返區及總部到達](expansion-handoff/job-return-targets/STATUS.md)　24 路 1061 項檢查，新增三段，餘 8 段。實機 OPEN。
+
+[68098 交付與戰鬥](expansion-handoff/job-trade-battle/STATUS.md)　24 條戰鬥返區 1100 項檢查，餘 7 段。實際背包與場景 OPEN。
