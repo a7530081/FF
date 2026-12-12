@@ -100,3 +100,4 @@
 |跨場實例補強|已交提案，實機 OPEN|[雙場入場與收據](expansion-handoff/duty-admission/STATUS.md)|
 |曉月之終途|已交提案，實機 OPEN|[70000 的單人戰鬥入口](ew-base/70000-follow/STATUS.md)|
 |13 個後續端點|已交提案，實機 OPEN|[副本後交談服務](expansion-handoff/duty-talk-service/STATUS.md)|
+|虛無界的英雄|已交提案，實機 OPEN|[70284 的兩場間隔](ew-base/70284-bridge/STATUS.md)|
