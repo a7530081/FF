@@ -1,0 +1,12 @@
+namespace Reimagined.Runs;
+// Disposable replay fixture only. Not included in the patch.
+public sealed partial class RunService
+{
+    public void Ready67137(Operation op)=>store.Mutate(op,new {kind="offline-67136",op.CharacterId},state=>
+    {
+        var c=Own(state,op);
+        c.Progress[catalog.ProgressionTrack(c.SelectedJobId)]=new JobProgress{Level=51};
+        LogOf(c).Completed.Add(67136);
+        return true;
+    });
+}

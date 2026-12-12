@@ -1,0 +1,88 @@
+diff --git a/src/Reimagined.Runs/RaubahnPayment.cs b/src/Reimagined.Runs/RaubahnPayment.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/RaubahnPayment.cs
+@@ -0,0 +1,83 @@
++using D=Reimagined.Runs.RaubahnDialogue;
++namespace Reimagined.Runs;
++
++// Offline projection only. The resolver must return an immutable, current pre-consumption
++// ledger from the host under its per-character lock. Never populate from a network request.
++public sealed partial class RunService
++{
++    public sealed record RaubahnClaim(RouteKey Key,long Instance,string Previous,string EventId,
++        int Npc,int LevelRow,int Territory,int Slot,int Scene,int Choice,int Item,bool? Hq,
++        bool? InRange,bool? Dispatched,bool? RewardAccepted,bool? Completed,bool? Cancelled);
++    public sealed record RaubahnLedger(D.Snapshot Path,RaubahnClaim Claim,bool? CurrentAttempt,
++        bool? Unspent,bool? Ordered,bool? OfferVerified,bool? ClassEligible);
++
++    public QuestOutcome RaubahnSettlement(Operation op,RouteKey key,string eventId,int choice,
++        Func<RouteKey,RaubahnLedger?>? resolve,bool enabled=false)
++    {
++        const int id=67137;
++        if(!enabled)return Refuse("complete",id,"off");
++        if(key is not {Quest:id,Attempt:>0} || key.Actor!=op.CharacterId || key.Owner!=op.OwnerId ||
++           string.IsNullOrWhiteSpace(eventId))return Refuse("complete",id,"identity");
++        return store.Mutate(op,new {kind="raubahn-settlement",op.CharacterId,key,eventId,choice},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var rules=QRules();
++            int[] ids=[10982,11006,11030,11054,11078];
++            if(choice<0 || choice>=ids.Length)return Refuse("complete",id,"bad-reward-choice");
++            if(rules.Catalog.Find(id) is not {} q || c.ClientQuests is not {} log ||
++               c.RewardedQuestIds.Contains(id) || log.Completed.Contains(id) ||
++               !log.Active.TryGetValue(id,out var p) || p.Seq!=1 || !log.Completed.Contains(67136) ||
++               q.Level!=51 || q.IssuerNpc!=1013028 || q.ReceiverNpc!=1013038 ||
++               !q.Previous.SequenceEqual([67136]) || q.Rewards.Gil!=1753 || q.Rewards.ExpFactor!=400 ||
++               q.Rewards.Items.Count!=0 || !q.Rewards.OptionalItems.SequenceEqual(ids.Select(i=>new QuestRewardItemDef(i,1))))
++                return Refuse("complete",id,"not-ready");
++            if(resolve?.Invoke(key) is not {CurrentAttempt:true,Unspent:true,Ordered:true,OfferVerified:true,ClassEligible:true} host ||
++               host.Claim is not {Npc:1013038,LevelRow:5853022,Territory:212,Slot:31,Scene:34,
++                   Hq:true,InRange:true,Dispatched:true,RewardAccepted:true,Completed:true,Cancelled:false} proof ||
++               proof.Key!=key || proof.EventId!=eventId || proof.Item!=ids[choice] || proof.Choice!=choice ||
++               host.Path is not {History:{Length:3},Current:{Stage:5},Victory:not null} route ||
++               proof.Instance!=route.Victory.Instance || proof.Previous!=route.Current.EventId ||
++               eventId==route.Victory.Confirmation || eventId==route.Victory.Result ||
++               eventId==route.Current.EventId || route.History.Any(e=>e==null || eventId==e.EventId))
++                return Refuse("complete",id,"missing-proof");
++
++            // Validate the complete linked trace without applying partial changes to the live log.
++            var projected=new ClientQuestLog();
++            projected.Active[id]=new QuestProgress{Slot=p.Slot,Seq=1,AcceptJob=p.AcceptJob};
++            if(BattleTransition.Apply(rules,projected,key,route.Victory,_=>route.Victory,true)?.Seq!=2)
++                return Refuse("complete",id,"invalid-battle");
++            for(int stage=2;stage<=5;stage++)
++            {
++                var e=stage==5?route.Current:route.History[stage-2];
++                var prefix=route with {History=route.History.Take(stage-2).ToArray(),Current=e};
++                if(D.Apply(rules,projected,key,stage,e.EventId,_=>prefix,true)?.Seq!=(stage==5?255:stage+1))
++                    return Refuse("complete",id,"invalid-path");
++            }
++            if(rules.CompleteBlock(projected,q,proof.Npc)!=null)return Refuse("complete",id,"invalid-report");
++            var items=ItemRules();
++            if(items.Items.Find(proof.Item) is not {CanHq:true})return Refuse("complete",id,"quality-unknown");
++            var notes=new List<string>();
++            var inv=InventoryOf(c,items,notes).Clone();
++            var gil=items.ChangeGil(inv,1753);
++            if(!gil.Accepted)return Refuse("complete",id,"reward-"+gil.Reason);
++            var add=items.Add(inv,proof.Item,1,true);
++            if(!add.Accepted)return Refuse("complete",id,"reward-"+add.Reason);
++            if(!add.Changed.Any(s=>s.ItemId==proof.Item && s.Hq) ||
++               add.Changed.Any(s=>s.ItemId==proof.Item && !s.Hq))return Refuse("complete",id,"quality-mismatch");
++            var level=Level(c,c.SelectedJobId);
++            var needed=CareerExperienceToNext(level);
++            long exp=rules.Catalog.QuestExp is {} table && Environment.GetEnvironmentVariable("OF_QUEST_EXP_V0")!="1"
++                ?table.Career(q.Rewards.ExpFactor,q.Level,level,needed):needed*q.Rewards.ExpFactor/1000;
++            if(exp>0)AddExperienceToTrack(c,catalog.ProgressionTrack(c.SelectedJobId),exp);
++            c.ClientInventory=inv;
++            c.Gil=inv.Gil;
++            c.RewardedQuestIds.Add(id);
++            log.Active.Remove(id);
++            log.Completed.Add(id);
++            var changed=gil.Changed.Concat(add.Changed).GroupBy(s=>(s.Container,s.Slot)).Select(g=>g.Last()).ToList();
++            var reward=new QuestRewardOutcome(exp,1753,[new QuestRewardItemDef(proof.Item,1)],changed,c.Gil,notes);
++            return new QuestOutcome("complete",id,true,null,null,true,true,reward,[],p.Slot);
++        });
++    }
++}
