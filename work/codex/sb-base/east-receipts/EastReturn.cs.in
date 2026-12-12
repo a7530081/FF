@@ -1,0 +1,42 @@
+namespace Reimagined.Runs;
+
+// In-memory projection only. Caller supplies a fresh, transaction-scoped ledger.
+// No registration, placement, reward or automatic scene dispatch.
+public static class EastReturn
+{
+    public sealed record Plan(int Quest,int Stage,int Next,int Slot,int Area,int Marker,bool Zero);
+    public static Plan? Find(int quest,int stage)=>(quest,stage) switch {
+__ROWS__
+        _=>null
+    };
+    public sealed record Visit(RunService.RouteKey Key,int Stage,int Listener,int Slot,int Area,int Marker,int? SeqZero,
+        long Instance,string ResultId,string EventId,bool? Active,bool? Accepted,bool? Arrived,bool? Finished,bool? Cancelled);
+    public sealed record Ledger(BattleTransition.Event Victory,Visit Current,bool? Consumed,bool? RecordedWin,bool? AfterVictory);
+    public static QuestEntry? Apply(QuestRules rules,ClientQuestLog log,RunService.RouteKey key,
+        Visit? visit,Func<RunService.RouteKey,Ledger?>? current,bool enabled=false)
+    {
+        if(!enabled || key is not {Attempt:>0} || string.IsNullOrWhiteSpace(key.Owner) ||
+            string.IsNullOrWhiteSpace(key.Actor) ||
+            visit is not {Listener:5020000,Instance:>0,Active:true,Accepted:true,Arrived:true,Finished:true,Cancelled:false} e ||
+            e.Key!=key || Find(key.Quest,e.Stage) is not {} p || e.Slot!=p.Slot || e.Area!=p.Area ||
+            e.Marker!=p.Marker || e.SeqZero!=(p.Zero?0:(int?)null) || string.IsNullOrWhiteSpace(e.EventId) ||
+            e.EventId==e.ResultId || current?.Invoke(key) is not {Consumed:false,RecordedWin:true,AfterVictory:true} l ||
+            l.Current!=e || l.Victory is not {} win || win.Key!=key || win.Instance!=e.Instance ||
+            e.ResultId!=win.Result || e.EventId==win.Confirmation ||
+            rules.Catalog.Find(key.Quest) is not {} q || log.Completed.Contains(key.Quest) ||
+            !log.Active.TryGetValue(key.Quest,out var progress) || progress.Seq!=p.Stage ||
+            q.Step(p.Stage) is not {Type:"unresolved"} step || step.TargetNpcs.Count!=0 ||
+            step.TargetEobjs.Count!=0 || q.NextSeq(p.Stage)!=p.Next)return null;
+        // Recheck family, quest, scene and confirmation on a detached progress record.
+        var scratch=new ClientQuestLog();
+        scratch.Active.Add(key.Quest,new QuestProgress{Seq=win.Stage,Slot=progress.Slot,AcceptJob=progress.AcceptJob});
+        if(BattleTransition.Apply(rules,scratch,key,win,_=>l.Victory,true)==null)return null;
+        // Use the documented enter-area transition only after validating a real territory event.
+        // This local projection is never published as an interactable EObj definition.
+        if(step.Qty>1)return null;
+        var local=q with {Steps=q.Steps.Select(x=>x.Seq==p.Stage?
+            x with {Type="enter-area",TargetEobjs=[e.Listener]}:x).ToArray()};
+        var result=rules.Interact(log,local,e.Listener);
+        return result.Ok?result.Entry:null;
+    }
+}

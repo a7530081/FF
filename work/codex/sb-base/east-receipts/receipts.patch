@@ -1,0 +1,98 @@
+diff --git a/src/Reimagined.Runs/EastReceipts.cs b/src/Reimagined.Runs/EastReceipts.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EastReceipts.cs
+@@ -0,0 +1,93 @@
++#nullable enable
++using System.Text.Json;
++using System.Security.Cryptography;
++using System.Text;
++using W=Reimagined.Runs.BattleTransition.Event;
++using L=Reimagined.Runs.EastReturn.Ledger;
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private static bool EastActor(Operation op,RouteKey k)=>op.OwnerId==k.Owner && op.CharacterId==k.Actor &&
++        k.Attempt>0 && !string.IsNullOrWhiteSpace(op.Id);
++    private static object EastWinPayload(W win)=>new {kind="east-observed-win",win};
++    private static object EastBackPayload(L ledger)=>new {kind="east-observed-return",ledger};
++    private static bool EastSaved(SaveState state,RouteKey k,string id,object payload,int expected)
++    {
++        if(!state.Receipts.TryGetValue(k.Owner+"\0"+id,out var rec) || rec.CharacterId!=k.Actor ||
++           rec.ResultJson is not {} data || expected<=0)return false;
++        var text=JsonSerializer.Serialize(payload,Json.Options);
++        if(Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)))!=rec.PayloadHash)return false;
++        try{return JsonSerializer.Deserialize<int>(data,Json.Options)==expected;}
++        catch(JsonException){return false;}
++    }
++    // Host-only. The callback must resolve authoritative evidence inside the same transaction.
++    public int EastWin(Operation op,W w,Func<RouteKey,W?> authority,bool enabled=false)
++    {
++        if(!enabled || !EastActor(op,w.Key) || op.Id!=w.Result ||
++            (w.Key.Quest!=68508 && EastReturn.Find(w.Key.Quest,w.Stage+1)==null))return -1;
++        return store.Mutate(op,EastWinPayload(w),state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            return BattleTransition.Apply(QRules(),LogOf(c),w.Key,w,authority,true)?.Seq ?? -1;
++        });
++    }
++    public int EastBack(Operation op,L l,Func<RouteKey,L?> authority,bool enabled=false)
++    {
++        var v=l.Current;
++        if(!enabled || !EastActor(op,v.Key) || op.Id!=v.EventId || op.Id==v.ResultId)return -1;
++        return store.Mutate(op,EastBackPayload(l),state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(authority(v.Key)!=l || !EastSaved(state,v.Key,v.ResultId,EastWinPayload(l.Victory),v.Stage))return -1;
++            return EastReturn.Apply(QRules(),LogOf(c),v.Key,v,_=>l,true)?.Seq ?? -1;
++        });
++    }
++    // Both observations must be confirmed by the current host before a dialogue can advance.
++    public sealed record EastTalk(L Return,int Stage,int Area,int Npc,int Level,string Token,string Prior,
++        bool? Dispatched,bool? Finished,bool? Cancelled,bool? FirstContact);
++    private static object EastPayload(EastTalk t)=>new{kind="east-contact",t};
++    public int EastVisit(Operation op,EastTalk t,EastTalk? previous,Func<RouteKey,EastTalk?> host,bool enabled=false)
++    {
++        var v=t.Return.Current;
++        if(!enabled || !EastActor(op,v.Key) || v.Key.Quest!=68560 || t.Token!=op.Id || t.Token==t.Prior ||
++            t.Dispatched!=true || t.Finished!=true || t.Cancelled!=false || t.FirstContact!=true || t.Area!=613 ||
++            (t.Stage,t.Npc,t.Level) is not ((4,1024826,7182486) or (5,1024830,7182494)))return -1;
++        return store.Mutate(op,EastPayload(t),state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(host(v.Key)!=t || !log.Active.TryGetValue(68560,out var p) || p.Seq!=t.Stage ||
++                QRules().Catalog.Find(68560) is not {} q || q.Step(p.Seq) is not {} step ||
++                step.TargetNpcs.Count!=1 || step.TargetNpcs[0]!=t.Npc || step.Qty>1)return -1;
++            if(t.Stage==4){
++                if(previous!=null || t.Prior!=v.EventId || !EastSaved(state,v.Key,t.Prior,EastBackPayload(t.Return),4))return -1;
++            }else{
++                if(previous is not {Stage:4} || previous.Return!=t.Return || previous.Token!=t.Prior ||
++                    !EastSaved(state,v.Key,t.Prior,EastPayload(previous),5))return -1;
++                if(step.Type!="unresolved" || step.TargetEobjs.Count!=0)return -1;
++                q=q with {Steps=q.Steps.Select(x=>x.Seq==5?x with {Type="talk"}:x).ToArray()};
++            }
++            return QRules().Talk(log,q,t.Npc).Entry?.Seq ?? -1;
++        });
++    }
++    public sealed record EastClaim(L Return,int Npc,int Choice,string ClaimId,bool? Confirmed,bool? Cancelled,EastTalk? Last=null);
++    public QuestOutcome EastClaimReward(Operation op,EastClaim claim,Func<RouteKey,EastClaim?> authority,bool enabled=false)
++    {
++        var l=claim.Return;
++        var v=l.Current;
++        int id=v.Key.Quest;
++        QuestOutcome No()=>Refuse("complete",id,"east-proof");
++        if(!enabled || !EastActor(op,v.Key) || claim.ClaimId!=op.Id || op.Id==v.EventId ||
++            op.Id==v.ResultId || claim.Confirmed!=true || claim.Cancelled!=false ||
++            (id!=68560 && EastReturn.Find(id,v.Stage)?.Next!=255))return No();
++        return store.Mutate(op,new{kind="east-claim",claim},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(authority(v.Key)!=claim)return No();
++            if(id==68560){
++                if(claim.Last is not {Stage:5} last || last.Return!=l || !EastSaved(state,v.Key,last.Token,EastPayload(last),255))return No();
++            }else if(claim.Last!=null || !EastSaved(state,v.Key,v.EventId,EastBackPayload(l),255))return No();
++            return PayEast(c,id,claim.Npc,claim.Choice,true);
++        });
++    }
++}

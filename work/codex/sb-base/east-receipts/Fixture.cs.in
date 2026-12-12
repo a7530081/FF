@@ -1,0 +1,8 @@
+namespace Reimagined.Runs;
+// Replay bridge for synthetic records only. Not part of the proposal.
+public sealed partial class RunService
+{
+    public bool TestOrdinary(Operation op,int id,int target)=>
+        store.Mutate(op,new{kind="probe-ordinary",op.CharacterId,id,target},state=>
+            QRules().Talk(LogOf(Own(state,op)),BattleTransition.Protect(QRules().Catalog.Find(id)!,true),target).Ok);
+}

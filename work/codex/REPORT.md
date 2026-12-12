@@ -1253,3 +1253,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [紅蓮五戰回執](sb-base/battle-receipts/STATUS.md)　677 項檢查，16 次合成結算，5 次過期拒付。新增五件條件式領獎。
 
 [紅蓮多人交談](sb-base/group-receipts/STATUS.md)　規則層 30 種排列，服務層 7 次結算、2 次過期拒付。68064 須有三個獨立 counter。
+
+[紅蓮後段三戰](sb-base/east-receipts/STATUS.md)　205 項檢查，兩次條件式領獎。68508 第 4 段欄位衝突仍 OPEN。
