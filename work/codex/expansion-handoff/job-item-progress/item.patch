@@ -1,0 +1,68 @@
+diff --git a/src/Reimagined.Runs/JobItemProgress.cs b/src/Reimagined.Runs/JobItemProgress.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/JobItemProgress.cs
+@@ -0,0 +1,63 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private sealed record StageLine(int Item,int Qty,string Counter);
++    private sealed record ItemStage(string Mode,int Target,int Zone,int Place,int Next,StageLine[] Lines);
++    public sealed record ItemProof(int Item,int Held,int Offered,int? After);
++    public sealed record ItemProgress(string Owner,string Actor,string Token,int Attempt,long Instance,
++        int Quest,int Stage,string Mode,int Target,int Zone,int Place,bool Active,bool Dispatched,
++        bool Resolved,bool Cancelled,bool? PriorFlag,ItemProof[] Lines);
++    private static ItemStage? ItemStageFor(int q,int s)=>(q,s) switch {
++            (67234,6)=>new("trade",1014748,137,5923348,255,[new(2001814,1,"UI8BH")]),
++            (67242,2)=>new("trade",1014577,418,5840378,3,[new(2001816,3,"UI8BH")]),
++            (67591,4)=>new("use",2006291,146,5922954,5,[new(2001812,1,"UI8BH")]),
++            (67599,3)=>new("trade",1012076,400,5814706,4,[new(2001876,4,"UI8BH")]),
++            (68104,4)=>new("trade",1022196,628,6901977,5,[new(2002238,1,"UI8BH")]),
++            (68115,5)=>new("show",1021459,138,6865761,6,[new(2002182,1,"UI8BH")]),
++            (68115,6)=>new("use",2008924,138,6981633,7,[new(2002182,1,"UI8BH")]),
++            (68120,3)=>new("trade",1021781,620,6872638,4,[new(2002189,1,"UI8BH"),new(2002190,1,"UI8BL"),new(2002191,1,"UI8CH")]),
++            (68442,3)=>new("trade",1014577,418,5840378,4,[new(2002232,1,"UI8BH")]),
++            (68442,5)=>new("trade",1022153,397,6895029,255,[new(2002233,1,"UI8BH")]),
++            (69527,4)=>new("trade",1035107,628,8505002,5,[new(2003047,1,"UI8BH")]),
++            (69611,3)=>new("trade",1036638,148,8791708,255,[new(2003078,1,"UI8BL")]),
++            (70393,1)=>new("use",2013741,628,10407520,2,[new(2003500,1,"UI8BH")]),
++            (70394,1)=>new("use",2013747,130,10394393,2,[new(2003503,1,"UI8BH")]),
++            _=>null
++        };
++    public int ObserveItemProgress(Operation op,ItemProgress e,Func<string,string,int,ItemProgress?>? current,bool enabled=false)
++    {
++        if(!enabled || current is null || e.Owner!=op.OwnerId || e.Actor!=op.CharacterId || e.Token!=op.Id ||
++           e.Instance<=0 || e.Attempt<=0 || e.Cancelled || !e.Active || !e.Dispatched || !e.Resolved ||
++           ItemStageFor(e.Quest,e.Stage) is not {} r ||
++           (e.Mode,e.Target,e.Zone,e.Place)!=(r.Mode,r.Target,r.Zone,r.Place) ||
++           (r.Mode=="use" ? e.PriorFlag!=false : e.PriorFlag!=null) ||
++           e.Lines is null || e.Lines.Length!=r.Lines.Length || e.Lines.Any(x=>x is null))return -1;
++        e=e with{Lines=e.Lines.ToArray()};
++        for(int i=0;i<r.Lines.Length;i++){
++            var x=e.Lines[i];var need=r.Lines[i];
++            if(x.Item!=need.Item || x.Held!=need.Qty || x.Offered!=need.Qty ||
++                x.After!=(r.Mode switch {"trade"=>0,"show"=>need.Qty,_=>(int?)null}))return -1;
++        }
++        return store.Mutate(op,new{kind="job-item-progress",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(e.Quest) || !log.Active.TryGetValue(e.Quest,out var p) ||
++               p.Seq!=e.Stage || p.PendingJobWin!=null || p.PendingJobPickup!=null ||
++               QRules().Catalog.Find(e.Quest) is not {} q || q.Step(p.Seq)?.Type!="unresolved" ||
++               q.NextSeq(p.Seq)!=r.Next || current(e.Owner,e.Actor,e.Quest) is not {} host ||
++               host.Lines is null || (host with{Lines=e.Lines})!=e || !host.Lines.SequenceEqual(e.Lines))return -1;
++            long key=((long)e.Attempt<<32)|(uint)e.Lines[0].Item;
++            if((e.Quest,e.Stage)==(68115,6)){
++                if(p.Credited is not {Count:1} || !p.Credited.Contains(key) ||
++                   p.Counters.GetValueOrDefault("UI8BH")!=1)return -1;
++            }else if(p.Credited is {Count:>0})return -1;
++            foreach(var line in r.Lines)
++                if(p.Counters.TryGetValue(line.Counter,out var held) && held!=line.Qty)return -1;
++            foreach(var line in r.Lines)p.Counters.Remove(line.Counter);
++            QuestRules.Advance(q,p);
++            if(r.Mode=="show"){p.Counters["UI8BH"]=1;p.Credited=[key];}
++            return p.Seq;
++        });
++    }
++}
