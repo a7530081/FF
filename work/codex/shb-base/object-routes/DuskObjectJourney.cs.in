@@ -1,0 +1,89 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    public sealed record DuskObjectStep(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
+        int[] Made,int[] Movies,bool Has,int Menu,bool Gate);
+    public sealed record DuskObjectOption(int Id,int Count,bool Hq);
+    public sealed record DuskObjectPath(int Id,int Level,int Factor,int[] Fixed,int[] Prior,int Gil,DuskObjectOption[] Options,DuskObjectStep[] Steps);
+    private static DuskObjectPath? DuskObject(int n)=>n switch {
+        __ROWS__
+        _=>null
+    };
+    public sealed record DuskObjectObservation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
+        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? Counter,bool? Confirmed,bool? Flag,int? Answer,int? Choice,
+        bool? Completed,bool? Reward,bool? Used,int? Instance,bool? Active,int? TradeItem,int? Given,bool? Transferred,int? Held,bool? ListenerConfirmed,int? UsedItem,int? FollowUp);
+    private Func<RouteKey,int,DuskObjectObservation?>? duskobjectHost;
+    public void AttachDuskObject(Func<RouteKey,int,DuskObjectObservation?> source)=>duskobjectHost=source;
+    private static bool DuskMatch(int q,int stage,SceneActor expected,SceneActor seen)
+    {
+        if(expected==seen)return true;
+        return (q==68843 && stage==1 || q==68846 && stage is 1 or 2 or 3 || q==68864 && stage==3) && seen==expected with {Slot=expected.Slot+1};
+    }
+    private static (int item,int count)? DuskTrade(int id)=>id switch {
+        68829=>(2002618,3),68842=>(2002533,1),68852=>(2002538,6),68855=>(2002578,1),_=>null
+    };
+    public QuestOutcome DuskObjectVisit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)
+    {
+        if(!enabled || k==null || DuskObject(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
+           v==null || path.Steps.SingleOrDefault(s=>s.Stage==stage && DuskMatch(k.Quest,stage,s.Actor,v.Target)) is not { } s || v.SeqZero!=(path.Steps[0].Has?0:(int?)null) ||
+           !SeenAt(v,k,v.Target,new(s.Scenes.LastOrDefault(-1),s.Bound,s.Made,s.Movies)) ||
+           duskobjectHost?.Invoke(k,stage) is not {Eligible:true,Success:true,Cancelled:false,Arrived:true,
+             Scenes:not null,Films:not null} r ||
+           r.Key!=k || r.Stage!=stage || r.Actor!=v.Target || !r.Scenes.SequenceEqual(s.Scenes) ||
+           !r.Films.SequenceEqual(s.Movies) ||
+           (stage!=255 && (s.Has || s.Kind=="interact-eobj") ? r.Flag!=false || (s.Kind=="interact-eobj"?r.Counter is null or <0:r.Counter!=0) : r is not {Counter:null,Flag:null}) ||
+           r.Confirmed!=(s.Gate?true:(bool?)null) ||
+           r.Answer!=answer || (s.Menu==0?answer!=null:answer==null || answer<1 || answer>s.Menu) ||
+           (s.Kind=="interact-eobj" ? r.Used!=true || r.Instance!=s.Actor.Level : r.Used!=null || r.Instance!=null) ||
+           r.Active!=(s.Kind=="interact-eobj"?true:(bool?)null) ||
+           r.UsedItem!=(k.Quest==68843 && stage==1?2002534:k.Quest==68864 && stage==3?2002546:(int?)null) ||
+           (k.Quest==68842 && stage==2 && answer==2 ? r.FollowUp is not (1 or 2 or 3) : r.FollowUp!=null) ||
+           r.ListenerConfirmed!=((k.Quest==68843 && stage==1 || k.Quest==68846 && stage is 1 or 2 or 3 || k.Quest==68864 && stage==3)?true:(bool?)null) ||
+           (stage==255 && DuskTrade(k.Quest) is {} trade ?
+             r.Transferred!=true || r.TradeItem!=trade.item || r.Given!=trade.count || r.Held==null || r.Held<trade.count || r.Held>255
+             : r is not {Transferred:null,TradeItem:null,Given:null,Held:null}) ||
+           r.Choice!=choice || (stage==255 ? r is not {Reward:true,Completed:true} || choice==null ||
+              (path.Options.Length==0?choice!=-1:choice<0 || choice>=path.Options.Length)
+             : r is not {Reward:null,Completed:null,Choice:null}) ||
+           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all"} q ||
+           q.Rewards.ExpFactor!=path.Factor || !q.Rewards.Items.SequenceEqual(path.Fixed.Select(x=>new QuestRewardItemDef(x,path.Id==68852?3:1))) ||
+           path.Fixed.Any(x=>ItemRules().Items.Find(x)==null) || q.Level!=path.Level || !q.Previous.SequenceEqual(path.Prior) || q.Rewards.Gil!=path.Gil ||
+           !q.Rewards.OptionalItems.SequenceEqual(path.Options.Select(x=>new QuestRewardItemDef(x.Id,x.Count))) ||
+           path.Options.Any(x=>ItemRules().Items.Find(x.Id)==null))
+            return Refuse("talk",k?.Quest??0,"unconfirmed-duskobject");
+        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
+        if(stage==255)return DuskObjectPay(op,k,v,path,s.Actor,choice!.Value);
+        return store.Mutate(op,new {kind="duskobject-talk",op.CharacterId,k,stage,v,r.Counter,answer},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
+               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
+               q.Step(stage) is not { } st || st.Type!=s.Kind || q.NextSeq(stage)!=path.Steps.First(x=>x.Stage>stage).Stage)
+                return Refuse("talk",k.Quest,"wrong-sequence");
+            var targets=path.Steps.Where(x=>x.Stage==stage).Select(x=>x.Actor.Npc).Order().ToArray();
+            if(s.Kind=="interact-eobj"){
+                if(!st.TargetEobjs.Order().SequenceEqual(targets) || (st.Qty!=0 && st.Qty!=targets.Length) ||
+                    r.Counter!=(p.Credited?.Count??0))
+                    return Refuse("interact",k.Quest,"wrong-object-count");
+                string counter=k.Quest is 68843 or 68852?"UI8AH":"UI8AL";
+                if(st.TodoCounter!=null && st.TodoCounter!=counter ||
+                   p.Counters.GetValueOrDefault(counter)!=(p.Credited?.Count??0))
+                    return Refuse("interact",k.Quest,"counter-conflict");
+                var projected=q with {Steps=q.Steps.Select(x=>x.Seq==stage
+                    ? x with {Qty=targets.Length,TodoCounter=counter} : x).ToArray()};
+                var response=QRules().Interact(log,projected,s.Actor.Npc,s.Actor.Level);
+                return response.Ok?new QuestOutcome("interact",k.Quest,true,null,response.Entry,false,false,null,[],response.Entry!.Slot)
+                     :Refuse("interact",k.Quest,response.Reason??"rejected");
+            }
+            if(st.Type!="talk" || !st.TargetNpcs.Order().SequenceEqual(targets))
+                return Refuse("talk",k.Quest,"wrong-person");
+            var (ok,reason,entry)=QRules().Talk(log,q,s.Actor.Npc);
+            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
+                :Refuse("talk",k.Quest,reason??"refused");
+        });
+    }
+    private QuestOutcome DuskObjectPay(Operation op,RouteKey k,SceneVisit v,DuskObjectPath p,SceneActor receiver,int choice)
+    {
+        return QuestComplete(op,p.Id,receiver.Npc,-1);
+    }
+}
