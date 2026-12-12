@@ -1,0 +1,84 @@
+using System.Collections.Frozen;
+using System.Collections.Immutable;
+
+namespace Reimagined.Runs;
+
+// One authenticated, active quest acceptance, identified by its original acceptance operation.
+public sealed record TradeAttempt(Operation Accepted, int Quest);
+public sealed record EventIssue(TradeAttempt Attempt, string Id, int Item, int Quantity);
+public sealed record EventTrade(TradeAttempt Attempt, string Id, string IssueId, int Item, int Quantity,
+    int Receiver, int LevelRow, int Territory, int Scene, int Result);
+public sealed record TradeReply(TradeAttempt Attempt, string TradeId, int Receiver, int Scene, bool Confirmed);
+public sealed record TradeDebit(TradeAttempt Attempt, string Id, string IssueId, string TradeId,
+    int Item, int Quantity);
+
+/// <summary>
+/// Immutable journal for use inside the host's existing serialized transaction.
+/// Receipts must be authoritative observations from the same acceptance and trade.
+/// A proposed journal is only published atomically with the debit, completion and award.
+/// </summary>
+public sealed class EventTradeJournal
+{
+    private sealed record Terms(int Item, int Receiver, int LevelRow, int Territory);
+
+    private static readonly FrozenDictionary<int, Terms> Rules = new Dictionary<int, Terms>
+    {
+        // Generated from Quest, EventItem and Level after verifying the native trade callbacks.
+{{RULES}}
+    }.ToFrozenDictionary();
+
+    private readonly ImmutableHashSet<TradeAttempt> reports;
+    private readonly ImmutableHashSet<string> receipts;
+
+    public EventTradeJournal() : this(ImmutableHashSet<TradeAttempt>.Empty, ImmutableHashSet<string>.Empty) { }
+
+    private EventTradeJournal(ImmutableHashSet<TradeAttempt> reports, ImmutableHashSet<string> receipts)
+    {
+        this.reports = reports;
+        this.receipts = receipts;
+    }
+
+    public EventTradeJournal? Propose(QuestRules rules, Career actor, TradeAttempt active,
+        Operation operation, int receiver, int levelRow, int territory, int? sequenceZero,
+        EventIssue? issue, EventTrade? trade, TradeReply? reply, TradeDebit? debit, bool enabled = false)
+    {
+        if (!enabled || issue == null || trade == null || reply == null || debit == null ||
+            sequenceZero is null or < 0 or >= 255 || !Rules.TryGetValue(active.Quest, out var expected))
+            return null;
+        var accepted = active.Accepted;
+        if (actor.ClientQuests is not { } log || actor.RewardedQuestIds.Contains(active.Quest) ||
+            actor.CharacterId != accepted.CharacterId || actor.OwnerId != accepted.OwnerId ||
+            string.IsNullOrWhiteSpace(accepted.CharacterId) || string.IsNullOrWhiteSpace(accepted.OwnerId) ||
+            operation.CharacterId != accepted.CharacterId || operation.OwnerId != accepted.OwnerId ||
+            issue.Attempt != active || trade.Attempt != active || reply.Attempt != active || debit.Attempt != active)
+            return null;
+
+        var quest = rules.Catalog.Find(active.Quest);
+        if (quest == null || quest.ReceiverNpc != expected.Receiver || receiver != expected.Receiver ||
+            levelRow != expected.LevelRow || territory != expected.Territory ||
+            log.Completed.Contains(active.Quest) || !log.Active.TryGetValue(active.Quest, out var progress) ||
+            progress.Seq != 255 || quest.Step(255)?.Type != "unresolved")
+            return null;
+
+        if (issue.Item != expected.Item || issue.Quantity != 1 || trade.IssueId != issue.Id ||
+            trade.Receiver != receiver || trade.LevelRow != levelRow || trade.Territory != territory ||
+            trade.Item != expected.Item || trade.Quantity != 1 || trade.Scene != 2 || trade.Result != 1 ||
+            reply.TradeId != trade.Id || reply.Receiver != receiver || reply.Scene != 3 || !reply.Confirmed ||
+            debit.IssueId != issue.Id || debit.TradeId != trade.Id || debit.Item != expected.Item || debit.Quantity != 1)
+            return null;
+
+        string[] ids = [accepted.Id, issue.Id, trade.Id, debit.Id, operation.Id];
+        if (reports.Contains(active) || ids.Any(string.IsNullOrWhiteSpace) ||
+            ids.Distinct(StringComparer.Ordinal).Count() != ids.Length || ids.Any(receipts.Contains))
+            return null;
+
+        // Run the normal report checks on a call-local copy. The catalog itself stays closed.
+        var report = quest with
+        {
+            Steps = quest.Steps.Select(step => step.Seq == 255 ? step with { Type = "report" } : step).ToArray()
+        };
+        if (rules.CompleteBlock(log, report, receiver) is not null)
+            return null;
+        return new EventTradeJournal(reports.Add(active), receipts.Union(ids));
+    }
+}

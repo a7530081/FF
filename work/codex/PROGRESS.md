@@ -1,6 +1,6 @@
 # 任務 25 進度
 
-依據 handbook 5ddf4a1。[全版本 5,239 個具名任務的單指令重播](expansion-handoff/full-named-catalog/STATUS.md)。參考來源見 [R10 核對摘要](reference/task25.md)。下一項：續查蒼天兩站候選的回報場景選擇條件，從 67747 的階段 255、收件者 1016135、Level 6084431 到場景 2 開始；67279 等情書取得與核銷證據。70058 的階段 6 已確認辨識 InstanceContent 5061，仍待同場觀察入口到返場。Claude Code 可同步驗 ARR 58、61、830 首次入場及尾王勝利事件。所有交付均為預設關閉提案，原版實機另驗。
+依據 handbook 5ddf4a1。[全版本 5,239 個具名任務的單指令重播](expansion-handoff/full-named-catalog/STATUS.md)。參考來源見 [R10 核對摘要](reference/task25.md)。下一項：續查蒼天兩站候選的回報場景選擇條件，從 67747 的階段 255、收件者 1016135、Level 6084431 到場景 2 開始；[9 個兩站事件物品交件](hw-base/two-step-trades/STATUS.md)已驗收據防護，67279 等仍缺原生取得與核銷證據。70058 的階段 6 已確認辨識 InstanceContent 5061，仍待同場觀察入口到返場。Claude Code 可同步驗 ARR 58、61、830 首次入場及尾王勝利事件。所有交付均為預設關閉提案，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
