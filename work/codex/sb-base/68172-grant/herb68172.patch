@@ -1,0 +1,102 @@
+diff --git a/src/Reimagined.Runs/Herb68172Journey.cs b/src/Reimagined.Runs/Herb68172Journey.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/Herb68172Journey.cs
+@@ -0,0 +1,97 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record Herb68172Step(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
++        int[] Made,int[] Movies,bool Has,int Menu,bool Gate);
++    public sealed record Herb68172Option(int Id,int Count,bool Hq);
++    public sealed record Herb68172Path(int Id,int Level,int Factor,int[] Fixed,int[] Prior,int Gil,Herb68172Option[] Options,Herb68172Step[] Steps);
++    private static Herb68172Path? Herb68172(int n)=>n switch {
++        68172=>new(68172,60,400,[],[67997],615,[],[new(0,"accept",new(1019476,6865846,635,null),[0,1],[],[],[],false,0,false),new(1,"talk",new(1019471,6865822,635,0),[2],[],[],[],true,0,false),new(2,"interact-eobj",new(2007951,6869657,635,2),[],[],[],[],true,0,false),new(2,"interact-eobj",new(2007952,6869658,635,3),[],[],[],[],true,0,false),new(2,"interact-eobj",new(2007953,6869659,635,4),[],[],[],[],true,0,false),new(2,"interact-eobj",new(2007954,6869662,635,5),[],[],[],[],true,0,false),new(255,"report",new(1019476,6865846,635,8),[14,15],[],[],[],false,0,false)]),
++        _=>null
++    };
++    // Both producers are supplied by the host: the action record and stock journal
++    // must independently identify the same operation, attempt, source and BH change.
++    public sealed record Herb68172Change(RouteKey Key,string Op,string? Previous,long Event,int Stage,SceneActor Source,
++        int Item,string Field,int Before,int Delta,int After,int? Bit,bool? Performed,bool? Committed,int? TradeResult);
++    public sealed record Herb68172Observation(RouteKey Key,string Op,int Stage,SceneActor Actor,int[] Scenes,
++        bool? Active,bool? Succeeded,bool? Cancelled,int? AL,bool? Flag,Herb68172Change? Change,bool? Reward,bool? Completed);
++    private Func<string,Herb68172Observation?>? herbActions;
++    private Func<string,Herb68172Change?>? herbStock;
++    public void AttachHerb68172(Func<string,Herb68172Observation?> actions,Func<string,Herb68172Change?> stock){
++        herbActions=actions;herbStock=stock;
++    }
++    private bool Herb68172Chain(Herb68172Path path,Herb68172Observation current,out HashSet<long> earlier){
++        earlier=[];
++        if(current.Stage==0)return current.Change==null;
++        var action=current;
++        var ops=new HashSet<string>();
++        long? later=null;
++        int? expectedAfter=null;
++        int depth=current.Stage switch {1=>1,2=>2+current.AL!.Value,255=>6,_=>0};
++        for(int j=depth;j>0;j--){
++            int seq=j==1?1:j==6?255:2;
++            if(action is not {Active:true,Succeeded:true,Cancelled:false,Scenes:not null} ||
++               action.Key!=current.Key || action.Stage!=seq || string.IsNullOrWhiteSpace(action.Op) || !ops.Add(action.Op) ||
++               path.Steps.SingleOrDefault(s=>s.Stage==seq && s.Actor==action.Actor) is not {} step ||
++               !action.Scenes.SequenceEqual(step.Scenes) ||
++               action.Change is not {Event:>0,Item:2002077,Field:"BH",Before:>=0 and <=6,After:>=0 and <=6,Performed:true,Committed:true} x ||
++               x.Key!=current.Key || x.Stage!=seq || x.Op!=action.Op || x.Source!=step.Actor ||
++               x.Delta!=x.After-x.Before || (later!=null && x.Event>=later) ||
++               (expectedAfter!=null && x.After!=expectedAfter) || herbStock?.Invoke(x.Op)!=x)return false;
++            if(seq==1)return x is {Before:0,Delta:2,After:2,Previous:null,Bit:null,TradeResult:null} &&
++                action is {AL:0,Flag:false,Reward:null,Completed:null};
++            if(seq==2){
++                // Positive receipts at four sites and a four-unit subtotal form a conservative test case.
++                // No per-site stock is generated from the AL objective count.
++                if(action.AL!=j-2 || action.Flag!=false || action.Reward!=null || action.Completed!=null ||
++                   x.Bit!=step.Actor.Npc-2007950 || x.TradeResult!=null || x.Delta<=0 ||
++                   x.After>6-(5-j) || (j==5 && x.After!=6) ||
++                   j<depth && !earlier.Add(step.Actor.Npc))return false;
++            }else if(x is not {Before:6,Delta:-6,After:0,Bit:null,TradeResult:1})return false;
++            if(string.IsNullOrWhiteSpace(x.Previous) || herbActions?.Invoke(x.Previous) is not {} prior ||
++                prior.Op!=x.Previous || prior.Actor==current.Actor && current.Stage==2)return false;
++            later=x.Event;expectedAfter=x.Before;action=prior;
++        }
++        return false;
++    }
++    public QuestOutcome Herb68172Visit(Operation op,RouteKey k,int stage,SceneVisit? v,bool enabled=false){
++        if(!enabled || k==null || Herb68172(k.Quest) is not {} path || !SameRoute(op,k,stage) ||
++           v==null || v.SeqZero!=null || path.Steps.SingleOrDefault(s=>s.Stage==stage && s.Actor==v.Target) is not {} step ||
++           !SeenAt(v,k,step.Actor,new(step.Scenes.LastOrDefault(-1),step.Bound,step.Made,step.Movies)) ||
++           string.IsNullOrWhiteSpace(op.Id) ||
++           herbActions?.Invoke(op.Id) is not {Active:true,Succeeded:true,Cancelled:false,Scenes:not null} r ||
++           r.Op!=op.Id || r.Key!=k || r.Stage!=stage || r.Actor!=step.Actor || !r.Scenes.SequenceEqual(step.Scenes) ||
++           (stage==2 ? r.AL is not (>=0 and <4) || r.Flag!=false : stage==1 ? r is not {AL:0,Flag:false}
++                : r is not {AL:null,Flag:null}) ||
++           (stage==255 ? r is not {Reward:true,Completed:true} : r is not {Reward:null,Completed:null}) ||
++           !Herb68172Chain(path,r,out var prior) ||
++           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all"} q ||
++           q.Rewards.ExpFactor!=path.Factor || q.Rewards.Items.Any() || q.Rewards.OptionalItems.Any() ||
++           q.Level!=path.Level || !q.Previous.SequenceEqual(path.Prior) || q.Rewards.Gil!=path.Gil)
++            return Refuse("talk",k?.Quest??0,"unconfirmed-herb");
++        if(stage==0)return QuestAccept(op,k.Quest,step.Actor.Npc);
++        if(stage==255)return QuestComplete(op,k.Quest,step.Actor.Npc,-1);
++        return store.Mutate(op,new {kind="herb68172",op.CharacterId,k,stage,v,r.Change},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
++               !log.Active.TryGetValue(k.Quest,out var progress) || progress.Seq!=stage ||
++               q.Step(stage) is not {} st || st.Type!=step.Kind || q.NextSeq(stage)!=(stage==1?2:255))
++                return Refuse("talk",k.Quest,"wrong-sequence");
++            if(stage==1){
++                var talk=QRules().Talk(log,q,step.Actor.Npc);
++                return talk.Ok?new QuestOutcome("talk",k.Quest,true,null,talk.Entry,false,false,null,[],talk.Entry!.Slot)
++                    :Refuse("talk",k.Quest,talk.Reason??"rejected");
++            }
++            if(!st.TargetEobjs.Order().SequenceEqual(path.Steps.Where(z=>z.Stage==2).Select(z=>z.Actor.Npc).Order()) ||
++               st.Qty is not (0 or 4) || st.TodoCounter is not (null or "UI8AL") ||
++               !prior.SetEquals(progress.Credited??[]) || prior.Count!=r.AL ||
++               progress.Counters.GetValueOrDefault("UI8AL")!=r.AL)
++                return Refuse("interact",k.Quest,"wrong-stock-history");
++            var route=q with {Steps=q.Steps.Select(x=>x.Seq==2?x with {Qty=4,TodoCounter="UI8AL"}:x).ToArray()};
++            var response=QRules().Interact(log,route,step.Actor.Npc,step.Actor.Level);
++            return response.Ok?new QuestOutcome("interact",k.Quest,true,null,response.Entry,false,false,null,[],response.Entry!.Slot)
++                 :Refuse("interact",k.Quest,response.Reason??"rejected");
++        });
++    }
++}
