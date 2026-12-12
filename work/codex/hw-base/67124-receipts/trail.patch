@@ -1,0 +1,120 @@
+diff --git a/src/Reimagined.Runs/SnowTrail67124.cs b/src/Reimagined.Runs/SnowTrail67124.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/SnowTrail67124.cs
+@@ -0,0 +1,115 @@
++using B=Reimagined.Runs.BattleTransition;
++using A=Reimagined.Runs.SnowfieldReturn;
++namespace Reimagined.Runs;
++
++public sealed partial class RunService
++{
++    public sealed record Trace67124(RouteKey Key,int Stage,string Id,int Object,int Level,int Area,int? Slot,
++        bool? Category142,bool? Active,bool? Arrived,bool? Success,bool? Cancelled,bool? SceneConfirmed,
++        int FirstScene,int LastScene,int? AL,bool? Flag,bool? Confirmed,int? Film,bool? Reward,bool? Completed,
++        B.Event? Battle,A.Visit? Return);
++    // Host must pin a single immutable chain for the transaction, changing Attempt on abandonment.
++    public sealed record Chain67124(Trace67124 Start,Trace67124? Fight,Trace67124? Back,Trace67124? End);
++    private Func<RouteKey,Chain67124?>? ledger67124;
++    public void Attach67124(Func<RouteKey,Chain67124?> lookup)=>ledger67124=lookup;
++    private Func<RouteKey,B.Event?>? win67124;
++    private Func<RouteKey,A.Ledger?>? arrival67124;
++    public void AttachEvents67124(Func<RouteKey,B.Event?> win,Func<RouteKey,A.Ledger?> arrival)
++    {win67124=win;arrival67124=arrival;}
++    private static object Payload67124(Chain67124 c)=>new {kind="snow-67124",chain=c};
++    private static bool Recorded67124(SaveState state,Chain67124 c,Trace67124 e,int next)
++    {
++        if(!state.Receipts.TryGetValue(e.Key.Owner+"\0"+e.Id,out var receipt) ||
++            receipt.CharacterId!=e.Key.Actor || receipt.ResultJson is not {} json)return false;
++        var text=System.Text.Json.JsonSerializer.Serialize(Payload67124(c),Json.Options);
++        var hash=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(text)));
++        if(receipt.PayloadHash!=hash)return false;
++        try{
++            return System.Text.Json.JsonSerializer.Deserialize<QuestOutcome>(json,Json.Options)
++                is {Accepted:true,QuestId:67124,Cleared:false,Entry:{} entry} && entry.Seq==next;
++        }catch(System.Text.Json.JsonException){return false;}
++    }
++    private static bool Fits67124(Trace67124 x,RouteKey k,int stage)
++    {
++        if(x is not {Category142:true,Active:true,Arrived:true,Success:true,Cancelled:false,SceneConfirmed:true} ||
++           x.Key!=k || x.Stage!=stage || string.IsNullOrWhiteSpace(x.Id) || x.Id.Length>128 || x.Id.Contains('\0'))return false;
++        if(stage!=255 && (x.Reward!=null || x.Completed!=null))return false;
++        if(stage!=1 && x.Battle!=null || stage!=2 && (x.Return!=null || x.Film!=null))return false;
++        if(stage<=1 ? x.AL!=0 || x.Flag!=false : x.AL!=null || x.Flag!=null)return false;
++        return stage switch {
++            0=>x is {Object:1012344,Level:5856592,Area:397,Slot:null,FirstScene:0,LastScene:1,Confirmed:true},
++            1=>x is {Object:2005408,Level:5856593,Area:397,Slot:1,FirstScene:3,LastScene:3,Confirmed:true,Battle:{} b}
++                && b.Key==k && b.Result==x.Id,
++            2=>x is {Object:5020000,Level:5856598,Area:397,Slot:6,FirstScene:8,LastScene:9,Film:792,Confirmed:null,Return:{} a}
++                && a.Key==k && a.EventId==x.Id,
++            255=>x is {Object:1012348,Level:5856624,Area:397,Slot:7,FirstScene:10,LastScene:10,Confirmed:true,Reward:true,Completed:true},
++            _=>false
++        };
++    }
++    public QuestOutcome Visit67124(Operation op,RouteKey key,int stage,bool enabled=false)
++    {
++        const int id=67124;
++        QuestOutcome Fail(string reason)=>Refuse("talk",id,reason);
++        if(!enabled || key is not {Quest:id} || !SameRoute(op,key,stage) ||
++            ledger67124?.Invoke(key) is not {Start:{} start} c || !Fits67124(start,key,0))return Fail("no-host");
++        Trace67124? last=stage switch {0=>start,1=>c.Fight,2=>c.Back,255=>c.End,_=>null};
++        if(last==null || last.Id!=op.Id || (stage>=1)!=(c.Fight!=null) || (stage>=2)!=(c.Back!=null) ||
++           (stage==255)!=(c.End!=null) ||
++           c.Fight!=null && !Fits67124(c.Fight,key,1) || c.Back!=null && !Fits67124(c.Back,key,2) ||
++           c.End!=null && !Fits67124(c.End,key,255))return Fail("bad-trace");
++        var ids=new[]{start.Id,c.Fight?.Id,c.Back?.Id,c.End?.Id,c.Fight?.Battle?.Confirmation}.OfType<string>().ToArray();
++        if(ids.Distinct().Count()!=ids.Length)return Fail("duplicate-event");
++        bool Live() => stage switch {
++            1=>win67124?.Invoke(key)==c.Fight!.Battle,
++            2=>arrival67124?.Invoke(key) is {RecordedWin:true,AfterVictory:true,Consumed:false} r &&
++                r.Current==c.Back!.Return && r.Victory==c.Fight!.Battle,
++            _=>true
++        };
++        if(!Live())return Fail("no-current-event");
++        return store.Mutate(op,Payload67124(c),state=>{
++            var career=Own(state,op);
++            RequireOutsideRunOrField(state,career);
++            var rules=QRules();
++            if(!SameRoute(op,key,stage) || ledger67124?.Invoke(key)!=c || !Live() ||
++               rules.Catalog.Find(id) is not {IssuerNpc:1012344,ReceiverNpc:1012348,PreviousJoin:"all",Level:50} q ||
++               !q.Previous.SequenceEqual([67123]) || q.Rewards is not {Gil:1399,ExpFactor:400} ||
++               q.Rewards.Items.Count!=0 || q.Rewards.OptionalItems.Count!=0 ||
++               career.RewardedQuestIds.Contains(id))return Fail("stale-or-drift");
++            var log=LogOf(career);
++            if(log.Completed.Contains(id))return Fail("closed");
++            if(stage==0){
++                if(rules.AcceptBlock(log,q,career.SelectedJobId,Level(career,career.SelectedJobId),OriginalClassJobId(career)) is {} why)
++                    return Fail(why);
++                var (p,entry)=rules.Accept(log,q,QuestCatalog.ClassJobIds.GetValueOrDefault(career.SelectedJobId,0));
++                return new QuestOutcome("accept",id,true,null,entry,false,false,null,[],p.Slot);
++            }
++            // Each accepted receipt binds the full immutable prefix. Older results may already be compacted.
++            if(!log.Active.TryGetValue(id,out var progress) || progress.Seq!=stage ||
++               stage==1 && !Recorded67124(state,new(start,null,null,null),start,1) ||
++               stage==2 && !Recorded67124(state,new(start,c.Fight,null,null),c.Fight!,2) ||
++               stage==255 && !Recorded67124(state,c with {End=null},c.Back!,255))return Fail("missing-receipt");
++            var win=c.Fight!.Battle!;
++            if(stage!=255){
++                var entry=stage==1 ? B.Apply(rules,log,key,win,win67124,true)
++                    : A.Apply(rules,log,key,c.Back!.Return,arrival67124,true);
++                return entry==null?Fail("event-mismatch"):
++                    new QuestOutcome(stage==1?"battle":"arrival",id,true,null,entry,false,false,null,[],entry.Slot);
++            }
++            if(rules.CompleteBlock(log,q,q.ReceiverNpc)!=null)return Fail("blocked");
++            var itemRules=ItemRules();
++            var notes=new List<string>();
++            var inv=InventoryOf(career,itemRules,notes).Clone();
++            var credit=itemRules.ChangeGil(inv,q.Rewards.Gil);
++            if(!credit.Accepted)return Fail("gil-limit");
++            var lvl=Level(career,career.SelectedJobId);
++            var needed=CareerExperienceToNext(lvl);
++            long exp=rules.Catalog.QuestExp is {} table && Environment.GetEnvironmentVariable("OF_QUEST_EXP_V0")!="1"
++                ?table.Career(q.Rewards.ExpFactor,q.Level,lvl,needed):needed*q.Rewards.ExpFactor/1000;
++            if(exp>0)AddExperienceToTrack(career,catalog.ProgressionTrack(career.SelectedJobId),exp);
++            career.ClientInventory=inv;career.Gil=inv.Gil;career.RewardedQuestIds.Add(id);
++            log.Active.Remove(id);log.Completed.Add(id);
++            var reward=new QuestRewardOutcome(exp,q.Rewards.Gil,[],credit.Changed.ToList(),career.Gil,notes);
++            return new QuestOutcome("complete",id,true,null,null,true,true,reward,[],progress.Slot);
++        });
++    }
++}
