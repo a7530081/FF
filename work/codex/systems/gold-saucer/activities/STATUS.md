@@ -13,3 +13,4 @@
 
 金碟指南 CmnGscEstablishmentGuidance_00241 的原生 Lua SHA 為 ca4fafe56b5ccfb9cd129e05e22ebb72f746e622db96630f44bd8c97beab474e。場景開頭 PC16–18 使用 VARARG／SETLIST 收取上游資料，第 36–38 條教學的分鐘參數尚無已驗的固定值。彩券與九宮幻卡另由同目錄上層交付。
 空軍裝甲駕駛員另核對 CFC 640、641、642 的排程與靶群，三條路線共九場重播。[逐場證據](gates/airforce/README.md)
+萌寵之王第 1 關已依 NpcYell 2584–2600 從召喚重播到敵方中央核石被毀與宿主確認結束。[17 個教學檢查點](minions/solo-tutorial/README.md)

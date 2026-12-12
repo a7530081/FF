@@ -33,7 +33,7 @@
 |3|金碟・定時活動|[驗收](gold-saucer/activities/gates/README.md)，[rules.patch](gold-saucer/activities/gates/rules.patch)|
 |3|狩獵與通緝|[驗收](solo-round2/hunts/README.md)，[rules.patch](solo-round2/hunts/rules.patch)|
 |3|金碟・陸行鳥競賽|[驗收](gold-saucer/activities/racing/solo-tutorial/README.md)，[rules.patch](gold-saucer/activities/racing/rules.patch)、[rules.patch](gold-saucer/activities/racing/solo-tutorial/rules.patch)|
-|3|金碟・萌寵之王|[驗收](gold-saucer/activities/minions/README.md)，[rules.patch](gold-saucer/activities/minions/rules.patch)|
+|3|金碟・萌寵之王|[驗收](gold-saucer/activities/minions/solo-tutorial/README.md)，[rules.patch](gold-saucer/activities/minions/rules.patch)、[tutorial.patch](gold-saucer/activities/minions/solo-tutorial/tutorial.patch)|
 |2|金碟・時尚品鑑|[驗收](gold-saucer/activities/fashion/README.md)，[rules.patch](gold-saucer/activities/fashion/rules.patch)|
 |2|理髮、改名與自訂 NPC 對話|[驗收](solo-round3/npc/README.md)，[npc.patch](solo-round3/npc/npc.patch)|
 |2|金碟・空軍裝甲駕駛員|[驗收](gold-saucer/activities/gates/airforce/README.md)，[rules.patch](gold-saucer/activities/gates/rules.patch)、[airforce.patch](gold-saucer/activities/gates/airforce/airforce.patch)|

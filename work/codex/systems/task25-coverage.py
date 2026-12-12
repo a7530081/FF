@@ -49,6 +49,9 @@ def main():
         if slug == 'airforce':
             patches.append(directory / 'airforce/airforce.patch')
             guide = directory / 'airforce/README.md'
+        if slug == 'verminion':
+            patches.append(directory / 'solo-tutorial/tutorial.patch')
+            guide = directory / 'solo-tutorial/README.md'
         assert guide.is_file() and patches and all(p.is_file() for p in patches), (slug, directory)
         rows.append((s["priority"],s["system"].replace("金蝶","金碟"),slug,guide.relative_to(HERE).as_posix(),
                      [p.relative_to(HERE).as_posix() for p in patches]))
