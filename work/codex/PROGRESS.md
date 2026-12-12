@@ -1,6 +1,6 @@
 # 任務 25 進度
 
-依據 handbook 5ddf4a1。下一項：補住宅僱員商店交易，並核對任務目標顯示欄位。70058 的階段 6 已確認辨識 InstanceContent 5061，仍待同場觀察入口到返場。Claude Code 可同步驗 ARR 58、61、830 首次入場及尾王勝利事件。所有交付均為預設關閉提案，原版實機另驗。
+依據 handbook 5ddf4a1。下一項：補住宅僱員商店交易，並將目標勾選與 GetTodoArgs 回傳的兩個顯示參數交叉驗證。70058 的階段 6 已確認辨識 InstanceContent 5061，仍待同場觀察入口到返場。Claude Code 可同步驗 ARR 58、61、830 首次入場及尾王勝利事件。所有交付均為預設關閉提案，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
@@ -79,3 +79,5 @@
 |十二條新職鏈|153 筆定義可載入，未註冊|[逐職業、階段與接取測試](expansion-handoff/job-quests/README.md)、[職業資格重播](expansion-handoff/job-eligibility/README.md)|
 
 |曉月無人島採集|採材到製作已重播，逐點生成待核對|[採集列、工具與材料流轉](ew-base/system-round3/README.md)|
+
+|目標顯示|1,214 個任務的原生勾選條件已核對|[逐任務指令與適用限制](expansion-handoff/objective-display/README.md)|
