@@ -595,3 +595,5 @@ CFC 656、676 依本機文字定位候選。47 場缺唯一對應，實機勝利
 [對話後交件與下一站](expansion-handoff/contact-settlement/STATUS.md)　384 項合成檢查，8 條成功領獎路徑重開後接下一站。68025 全選項對數量與品質。69985 缺結束回呼，維持拒絕。
 
 [737 件物品獎勵](expansion-handoff/quest-reward-quality-audit/STATUS.md)　349 件有可核對物品，364 件無物品，24 件品質或數量不明。969 個可核選項中有 432 個高品質。這是欄位核對，未驗證交件。
+
+[開放訊息的原始呼叫](expansion-handoff/duty-open-messages/STATUS.md)　核對 2,019 個場景，補回經暫存器的五次呼叫。71 場相符，68025 衝突、67881 未見對應訊息。

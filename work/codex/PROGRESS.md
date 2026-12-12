@@ -114,3 +114,4 @@
 |約定之刻|已交提案，實機 OPEN|[70907 的雙場入口](dt-base/70907-start/STATUS.md)|
 |四件交件及 69985 拒絕|已交離線驗證，實機 OPEN|[對話後交件與下一站](expansion-handoff/contact-settlement/STATUS.md)|
 |主線物品品質與數量|已交提案，實機 OPEN|[737 件物品獎勵](expansion-handoff/quest-reward-quality-audit/STATUS.md)|
+|73 場開放提示|已交提案，實機 OPEN|[開放訊息的原始呼叫](expansion-handoff/duty-open-messages/STATUS.md)|
