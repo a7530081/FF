@@ -533,3 +533,6 @@ CFC 60 的圖層 89848 與鍵 92165 吻合，實例數為零。32 筆舊資料�
 
 任務 25 [副本共用群組](expansion-handoff/duty-shared-groups/STATUS.md)從 8 個目標引用擴查 984 處，共 257 份 SGB、1,083 個實例。沒有直接標為 BattleNPC 的物件。
 五場涉及 10 個未命名類型 70，缺少實際生成功能證據，維持 OPEN。
+
+任務 25 [類型 70](expansion-handoff/duty-type70/STATUS.md)核實 5 份 LGB 的 23 個引用與 10 個子實例。LayerEntryType 的 70 為 ClickableRange，早期工具的 PrefetchRange 標記有誤。
+沒有直接敵人擺位。實際互動與召喚仍 OPEN。
