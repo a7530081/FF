@@ -1,0 +1,126 @@
+diff --git a/src/Reimagined.Runs/DirectJourney.cs b/src/Reimagined.Runs/DirectJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/DirectJourney.cs
+@@ -0,0 +1,121 @@
++using S=Reimagined.Runs.StoryDuty;
++using P=Reimagined.Runs.PhysicalDuty;
++using E=Reimagined.Runs.DutyObjective;
++using T=Reimagined.Runs.DutyTurnIn;
++namespace Reimagined.Runs;
++
++public sealed partial class RunService
++{
++    // Supplied by a trusted host, not by the event being checked. Changes on abandonment and reacceptance.
++    public sealed record RouteKey(string Owner,string Actor,int Quest,long Attempt);
++    public sealed record RouteLedger(RouteKey Key,int Stage,S.Ticket? Admission,S.Win? Victory,string? ReturnedId);
++    private Func<string,string,int,RouteLedger?>? activeRoute;
++    public void AttachRouteLedger(Func<string,string,int,RouteLedger?> lookup)=>
++        activeRoute=lookup??throw new ArgumentNullException(nameof(lookup));
++
++    private bool SameRoute(Operation op,RouteKey? k,int stage,S.Ticket? ticket=null,S.Win? won=null,string? back=null)
++    {
++        if(op is null || string.IsNullOrWhiteSpace(op.Id) || op.Id.Contains('\0') || op.Id.Length>128 ||
++           k is not {Attempt:>0} || string.IsNullOrWhiteSpace(k.Owner) || string.IsNullOrWhiteSpace(k.Actor) ||
++           k.Owner.Contains('\0') || k.Actor.Contains('\0') || k.Owner!=op.OwnerId || k.Actor!=op.CharacterId ||
++           (ticket!=null && (ticket.Session is not {Instance:>0} a ||
++            a!=new S.Active(k.Owner,k.Actor,k.Quest,k.Attempt,a.Instance))))return false;
++        return activeRoute?.Invoke(k.Owner,k.Actor,k.Quest)==new RouteLedger(k,stage,ticket,won,back);
++    }
++
++    public sealed record SceneActor(int Npc,int Level,int Area,int? Slot);
++    public sealed record Appearance(int Scene,SceneActor[] Bound,int[] Created,int[] Movies);
++    public sealed record SceneVisit(RouteKey Key,SceneActor Target,Appearance Cast,int? SeqZero,
++        bool? Arrived,bool? Dispatched,bool? Finished,bool? Cancelled);
++    public sealed record OpeningVisit(SceneVisit Visit,int? AL,bool? Flag,int OfferScene,bool? Offered,bool? Accepted,P.Open? Prompt);
++    private sealed record StartGate(int Previous,SceneActor Target,Appearance Cast,P.Open? Prompt);
++    private sealed record EndGate(int Cfc,int Content,int Zone,int Slot,int BeforeScene,int[] Movies);
++    private static readonly Dictionary<int,StartGate> DirectStarts=new()
++    {
++        [70065]=new(70064,new(1039586,9159992,957,null),new(1,[new(1039585,9159991,957,0),new(1039587,9159993,957,1),new(1039588,9159994,957,2),new(1039589,9159995,957,3)],[1038053],[]),new(1,"LogMessageContentOpen",87,1092)),
++        [70066]=new(70065,new(1039591,9159687,1056,null),new(1,[],[],[2816]),null),
++        [70427]=new(70426,new(1046851,10279367,1187,null),new(2,[],[],[3300]),new(2,"LogMessageContentOpen",92,1250)),
++        [70428]=new(70427,new(1046864,10279547,1187,null),new(1,[],[],[]),null),
++    };
++    private static readonly Dictionary<int,EndGate> DirectEnds=new()
++    {
++        [70065]=new(844,87,1050,10,11,[2815]),
++        [70427]=new(824,92,1193,13,15,[3301])
++    };
++    private static bool SeenAt(SceneVisit? seen,RouteKey k,SceneActor target,Appearance required) =>
++        seen is {Arrived:true,Dispatched:true,Finished:true,Cancelled:false,
++                 Cast:{Bound:not null,Created:not null,Movies:not null}} &&
++        seen.Key==k && seen.Target==target && seen.Cast.Scene==required.Scene &&
++        seen.Cast.Bound.SequenceEqual(required.Bound) && seen.Cast.Created.SequenceEqual(required.Created) &&
++        seen.Cast.Movies.SequenceEqual(required.Movies);
++
++    public QuestOutcome TakeDirect(Operation op,RouteKey k,OpeningVisit? first,bool enabled=false)
++    {
++        if(!enabled || !SameRoute(op,k,0) || !DirectStarts.TryGetValue(k.Quest,out var g) ||
++           first is not {Visit.SeqZero:0,AL:0,Flag:false,OfferScene:0,Offered:true,Accepted:true} ||
++           first.Prompt!=g.Prompt || !SeenAt(first.Visit,k,g.Target,g.Cast) ||
++           QRules().Catalog.Find(k.Quest) is not { } q || q.IssuerNpc!=g.Target.Npc || q.IssuerTerritory!=g.Target.Area ||
++           !q.Previous.SequenceEqual([g.Previous]) || q.NextSeq(0)!=1)
++            return Refuse("accept",k?.Quest??0,"unconfirmed-offer");
++        return QuestAccept(op,k.Quest,g.Target.Npc);
++    }
++
++    public S.Ack DirectWon(Operation op,RouteKey k,P.Entry? at,P.Display? prompt,E.Evidence? evidence,bool enabled=false)
++    {
++        if(!enabled || at?.Registered is not {Stage:1} t || !SameRoute(op,k,1,t) ||
++           !DirectEnds.TryGetValue(k.Quest,out var g) || t!=new S.Ticket(t.Session,1,g.Cfc,g.Content,g.Zone) ||
++           !P.SameVictory(t.Session,1,at,evidence?.Verdict,true) ||
++           P.MatchesDisplay(t.Session,1,prompt,true) is not true)
++            return S.Refused("unconfirmed-admission");
++        return StoryDutyVerified(op,t.Session,evidence,true);
++    }
++
++    public sealed record DirectBack(S.Win Victory,S.Arrival Arrival,int BeforeScene,int[] Movies,bool? MovieEnded);
++    private bool DirectHistory(Operation op,RouteKey k,DirectBack? observed,string? returnedId)
++    {
++        if(observed is not {Victory:{ArriveAt:2,Evidence.Registered:{Stage:1} t},
++            Arrival:{Stage:2,SeqZero:>=0 and <=255 and not 2},Movies:not null,MovieEnded:true} ||
++           !SameRoute(op,k,returnedId==null?2:255,t,observed.Victory,returnedId) ||
++           !DirectEnds.TryGetValue(k.Quest,out var g))return false;
++        var arrival=observed.Arrival;
++        return t==new S.Ticket(t.Session,1,g.Cfc,g.Content,g.Zone) && arrival.Session==t.Session &&
++            arrival.Slot==g.Slot && observed.BeforeScene==g.BeforeScene && observed.Movies.SequenceEqual(g.Movies);
++    }
++
++    public S.Ack DirectReturned(Operation op,RouteKey k,DirectBack? observed,bool enabled=false)
++    {
++        if(!enabled || !DirectHistory(op,k,observed,null))return S.Refused("missing-return-evidence");
++        return StoryDutyReturned(op,observed!.Arrival.Session,observed.Victory,observed.Arrival,true);
++    }
++
++    // Require a previously accepted return for this exact victory and observed arrival, including after a restart.
++    private bool CommittedArrival(SaveState state,Operation op,S.Active active,string id,S.Win checkpoint,
++                                  S.Arrival arrival,int expected)
++    {
++        var row=AfterContactRecord<S.Ack>(state,op,id,new {kind="story-duty",op.CharacterId,active,
++            result=(S.Result?)null,checkpoint,arrival,returning=true});
++        return row is {Accepted:true,Checkpoint:null,Entry:not null} &&
++            row.Entry.Quest==active.Quest && row.Entry.Seq==expected;
++    }
++
++    public QuestOutcome DeliverDirect(Operation op,RouteKey k,DirectBack? observed,string id,
++                                       SceneVisit? visit,T.Proof? proof,bool enabled=false)
++    {
++        if(!enabled || string.IsNullOrWhiteSpace(id) || !DirectHistory(op,k,observed,id) ||
++           proof?.Last!=observed!.Victory.Evidence.Registered ||
++           !T.Allows(op,observed.Arrival.Session,QRules().Catalog.Find(k.Quest)!,proof,true) ||
++           visit?.SeqZero!=proof!.SeqZero || !SeenAt(visit,k,new(proof.Npc,proof.Level,proof.Area,proof.Slot),
++              new(proof.Scene,[],[],[])))return Refuse("complete",k?.Quest??0,"unconfirmed-direct-report");
++        var active=observed.Arrival.Session;
++        var arrival=observed.Arrival;
++        var checkpoint=observed.Victory;
++        return store.Mutate(op,new {kind="direct-report",op.CharacterId,active,id,arrival,checkpoint,proof},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(!CommittedArrival(state,op,active,id,checkpoint,arrival,255))
++                return Refuse("complete",k.Quest,"missing-committed-arrival");
++            return PayObservedDuty(c,k.Quest,proof.Npc,proof.Choice);
++        });
++    }
++}
