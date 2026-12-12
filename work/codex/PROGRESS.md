@@ -234,3 +234,4 @@
 |黃金 70782 與 70783|已交靜態核對，實機 OPEN|[古魯加的冒險](dt-base/70782-intro/STATUS.md)|
 |黃金 70462 至 70463|已交離線重播，實機 OPEN|[黃金晨輝重播](dt-base/70462-service/STATUS.md)|
 |黃金 70445 與 70446|已交靜態核對，實機 OPEN|[通往黃金鄉的道路](dt-base/70445-intro/STATUS.md)|
+|五版僅有受理與回報的主線|已交靜態核對，實機 OPEN|[16 件短主線](expansion-handoff/short-main/STATUS.md)|
