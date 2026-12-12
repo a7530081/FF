@@ -4,7 +4,7 @@
 
 [任務 26 範圍 A 交接](HANDOVER.md)　第二波[漁師覆核](takeover2/doh-fsh-proof/STATUS.md)與[第三波](takeover2/wave3/STATUS.md)及[第四、五波](takeover2/waves45/STATUS.md)提案已交，未整合。
 
-**下一項**　十二條職業鏈已補 23 個條件式戰後轉段，17 地點，接續 2 物品及 47 個單站進度。五版副本主線維持 46 件條件式整段、5 件末段、11 件缺證。其餘 675 站有 652 件核到條件式領獎（含 15 站固定獎勵品質 OPEN）、23 件待補證、0 件已分類待重播。所有提案預設關閉，原版實機另驗。
+**下一項**　十二條職業鏈已補 23 個條件式戰後轉段，17 地點，2 個用物階段缺效果證據維持 OPEN。接續 47 個單站進度的持久化與重複事件核對。五版副本主線維持 46 件條件式整段、5 件末段、11 件缺證。其餘 675 站有 652 件核到條件式領獎（含 15 站固定獎勵品質 OPEN）、23 件待補證、0 件已分類待重播。所有提案預設關閉，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
@@ -613,3 +613,4 @@
 |25 職業鏈全表核對|靜態交叉核對，實機 OPEN|[948 站交叉核對](expansion-handoff/job-coverage/STATUS.md)|
 |25 職業鏈戰後轉段|736 項合成檢查，實機 OPEN|[23 段勝利與離場](expansion-handoff/job-direct-wins/STATUS.md)|
 |25 職業鏈地點|513 項合成檢查，實機 OPEN|[17 段地點記點](expansion-handoff/job-site-credit/STATUS.md)|
+|25 職業鏈用物|核對通過，完成條件 OPEN|[兩段用物與 12 筆配置](expansion-handoff/job-layout-gaps/STATUS.md)|

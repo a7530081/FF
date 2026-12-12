@@ -1603,3 +1603,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [23 段勝利與離場](expansion-handoff/job-direct-wins/STATUS.md)　23 段合成轉段、8 回報、8 對話、7 停在下一段，實機 OPEN。
 
 [17 段地點記點](expansion-handoff/job-site-credit/STATUS.md)　21 條路線，27 次條件記點，實機 OPEN。
+
+[兩段用物與 12 筆配置](expansion-handoff/job-layout-gaps/STATUS.md)　8 個物件及 12 筆 Level 交叉核對，完成條件 OPEN。
