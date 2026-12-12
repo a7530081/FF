@@ -402,3 +402,5 @@ R10 的 303 個風脈條件與台服表逐筆相符；五版 30 區使用 302 �
 94 個任務的職業獎勵從台服 33 列、467 子列解出，4,324 個 R10 情境逐筆覆核。42 具名職業中共 1,062 組對到子列、410 組列需求物品，僅預覽。[按職業查看獎勵](expansion-handoff/class-reward-preview/STATUS.md)。
 
 30 個莫古利修復團任務的精雕咕波果幣按當前部族等級顯示 1、2 或 3 枚。30×8 個 R10 情境對回原生 Quest、BeastTribe、BeastRankBonus、Item，實際發獎 OPEN。[部族獎勵](expansion-handoff/beast-rank-rewards/STATUS.md)。
+
+20 個性別分支與 6 個候選索引任務對回本機 42 個物品；64 個 R10 情境逐筆吻合。空槽與未核實選擇分列，候選的取得機率仍 OPEN。[條件顯示](expansion-handoff/conditional-item-preview/STATUS.md)。
