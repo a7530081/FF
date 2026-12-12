@@ -1,0 +1,14 @@
+diff --git a/work/e27/lanes/c5-sys-chocobo-companion/HOOKS.md b/work/e27/lanes/c5-sys-chocobo-companion/HOOKS.md
+--- a/work/e27/lanes/c5-sys-chocobo-companion/HOOKS.md
++++ b/work/e27/lanes/c5-sys-chocobo-companion/HOOKS.md
+@@ -24,5 +24,9 @@
+ H3. BEFORE the line containing `if (storeHost?.ItemUse(m) is { } storeUse)` (case "item-use"):
+ ```
+-                if (e27Chocobo?.ItemUse(m, () => runs.GetQuestSnapshot(Op("e27-chocobo-unlock")).Completed, InDuty, wantAllies, Now()) is { } e27Bird) { Emit(e27Bird); break; }   // E27 chocobo companion (summon item only; always a refusal while the spawn is OPEN)
++                if (e27Chocobo?.ItemUse(m, () =>
++                {
++                    try { return runs.GetQuestSnapshot(Op("e27-chocobo-unlock")).Completed; }
++                    catch (RuleException) { return System.Array.Empty<int>(); }
++                }, InDuty, wantAllies, Now()) is { } e27Bird) { Emit(e27Bird); break; }   // E27 chocobo companion (summon item only; always a refusal while the spawn is OPEN)
+ ```
+ Note on H3: `GetQuestSnapshot` goes through `store.Mutate` (it records a "quest-snapshot" operation, as the login batches do). It is only called
