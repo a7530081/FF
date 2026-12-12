@@ -1,0 +1,104 @@
+diff --git a/src/Reimagined.Runs/FullMoon.cs b/src/Reimagined.Runs/FullMoon.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/FullMoon.cs
+@@ -0,0 +1,99 @@
++using T=Reimagined.Runs.TerritoryDispatch;
++namespace Reimagined.Runs;
++
++// Proposal for quest 68610 only. These inputs are observations from trusted host state.
++public static class FullMoon
++{
++    public const int Quest=68610;
++    public sealed record Run(string Owner,string Actor,long Attempt);
++    public sealed record Node(int Stage,int Area,int Npc,int Level,int? Slot,int Scene);
++    public sealed record Link(int Npc,int Level,int Slot);
++    public sealed record Seen(Run Session,Node Target,int? SeqZero,int? AL,bool? FirstFlag,
++        bool? Arrived,bool? Dispatched,bool? Succeeded,bool? Cancelled);
++    public sealed record Offer(Seen Source,int AcceptedScene,bool? Offered,bool? Accepted);
++    public sealed record Contact(Seen Source,Link[] Bound);
++    public sealed record Landing(Run Session,T.Witness Witness,bool? PreviousCommitted,int? Scene,int? Content,
++        bool? Opened,bool? SceneCompleted);
++    public sealed record Turn(Seen Source,bool? RewardAccepted,bool? Completed);
++    public static bool Belongs(Operation op,Run r) =>
++        r is {Attempt:>0} && r.Owner==op.OwnerId && r.Actor==op.CharacterId &&
++        !string.IsNullOrWhiteSpace(op.OwnerId) && !string.IsNullOrWhiteSpace(op.CharacterId) &&
++        !string.IsNullOrWhiteSpace(op.Id) && !op.OwnerId.Contains('\0') && !op.Id.Contains('\0');
++
++    private static bool Valid(Run r,Seen? e,Node wanted) =>
++        e is {Arrived:true,Dispatched:true,Succeeded:true,Cancelled:false} && e.Session==r && e.Target==wanted &&
++        e.SeqZero is >=0 and <=255 && (wanted.Stage==0 ? e.SeqZero==0 : e.SeqZero!=wanted.Stage) &&
++        (wanted.Stage==255 || (e.AL==0 && e.FirstFlag is false));
++
++    public static bool Issuer(Run r,Offer? e) =>
++        e is {Offered:true,Accepted:true,AcceptedScene:1} && Valid(r,e.Source,new(0,744,1024999,7227008,null,0));
++
++    public static bool ContactAt(Run r,int stage,Contact? e)
++    {
++        if(e?.Bound is null)return false;
++        if(stage==1)return Valid(r,e.Source,new(1,614,1025523,7343497,4,6)) &&
++            e.Bound.SequenceEqual(new Link[]{new(1025574,7348605,9),new(1025575,7348609,7),new(1025524,7343505,5),
++                new(1025576,7348610,8),new(1025525,7343509,6)});
++        return stage==7 && Valid(r,e.Source,new(7,759,1025538,7348672,24,26)) &&
++            e.Bound.SequenceEqual(new Link[]{new(1025539,7348673,26),new(1025540,7348679,27)});
++    }
++    public static bool Landed(Run r,int stage,Landing? e)
++    {
++        if(e is not {PreviousCommitted:true} || e.Session!=r ||
++           T.Query(r.Actor,Quest,stage,r.Attempt,e.Witness,true) is not true)return false;
++        return stage switch
++        {
++            2=>e is {Scene:13,Content:20055,Opened:true,SceneCompleted:true},
++            6=>e is {Scene:null,Content:null,Opened:null,SceneCompleted:null},
++            _=>false
++        };
++    }
++    public static bool Receiver(Run r,Turn? e) =>
++        e is {RewardAccepted:true,Completed:true} && Valid(r,e.Source,new(255,744,1025597,7350474,28,30));
++}
++
++public sealed partial class RunService
++{
++    public QuestOutcome FullMoonAccept(Operation op,FullMoon.Run r,FullMoon.Offer? source,bool enabled=false) =>
++        enabled && FullMoon.Belongs(op,r) && FullMoon.Issuer(r,source) &&
++        QRules().Catalog.Find(68610) is {IssuerNpc:1024999,IssuerTerritory:744} q && q.NextSeq(0)==1
++            ? QuestAccept(op,68610,1024999) : Refuse("accept",68610,"missing-offer");
++
++    public QuestOutcome FullMoonStep(Operation op,FullMoon.Run r,FullMoon.Contact? contact,
++                                     FullMoon.Landing? area,bool enabled=false)
++    {
++        const int id=FullMoon.Quest;
++        if(!enabled || !FullMoon.Belongs(op,r) || (contact is null)==(area is null) ||
++           (contact is not null && contact.Bound is not {Length:2 or 5}))return Refuse("talk",id,"wrong-input");
++        var seen=contact is null ? null : contact with {Bound=contact.Bound.ToArray()};
++        return store.Mutate(op,new {kind="full-moon-step",op.CharacterId,r,seen,area},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var rules=QRules();
++            if(rules.Catalog.Find(id) is not { } q || c.ClientQuests is not { } log || log.Completed.Contains(id) ||
++               !log.Active.TryGetValue(id,out var p) || p.Counters.Count!=0 || p.Credited is not null)
++                return Refuse("talk",id,"not-active");
++            int stage=p.Seq;
++            if(seen is not null)
++            {
++                if(!FullMoon.ContactAt(r,stage,seen) || q.NextSeq(stage)!=(stage==1?2:255) ||
++                   q.Step(stage) is not {Type:"talk",Qty:<=1,Kills.Count:0})return Refuse("talk",id,"wrong-contact");
++                var (ok,why,entry)=rules.Talk(log,q,seen.Source.Target.Npc);
++                return ok ? new QuestOutcome("talk",id,true,null,entry,false,false,null,[],entry!.Slot)
++                          : Refuse("talk",id,why??"refused");
++            }
++            if(!FullMoon.Landed(r,stage,area) || q.Step(stage) is not {Type:"unresolved",Qty:<=1,Kills.Count:0} ||
++               q.NextSeq(stage)!=stage+1 || q.Step(stage+1) is not {Qty:<=1,Kills.Count:0} next ||
++               next.Type!=(stage==2?"unresolved":"talk"))return Refuse("area",id,"wrong-area");
++            p.Seq=stage+1;
++            return new QuestOutcome("area",id,true,null,QuestRules.View(id,p),false,false,null,[],p.Slot);
++        });
++    }
++
++    public QuestOutcome FullMoonComplete(Operation op,FullMoon.Run r,FullMoon.Turn? turn,bool enabled=false) =>
++        enabled && FullMoon.Belongs(op,r) && FullMoon.Receiver(r,turn) &&
++        QRules().Catalog.Find(68610) is {ReceiverNpc:1025597,ReceiverTerritory:744,Rewards.Gil:3000,
++            Rewards.Items.Count:0,Rewards.OptionalItems.Count:0}
++            ? QuestComplete(op,68610,1025597,-1) : Refuse("complete",68610,"missing-reward-scene");
++}
