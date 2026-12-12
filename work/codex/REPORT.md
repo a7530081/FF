@@ -1011,3 +1011,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [69171 兩次遭遇](shb-base/69171-encounters/STATUS.md)　617 項檢查，401 次拒絕，兩個擊倒排列均結算，未重試。
 
 [68865 物資](shb-base/68865-supplies/STATUS.md)　7,014 項檢查，4,974 次拒絕，12 次合成結算，未重試。
+
+[68830 職業分支](shb-base/68830-branch/STATUS.md)　5,759 項檢查，3,847 次拒絕，16 次合成結算，測試檔替換重試兩次。
