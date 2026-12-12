@@ -1,0 +1,40 @@
+diff --git a/src/Reimagined.Runs/ClawContact.cs b/src/Reimagined.Runs/ClawContact.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/ClawContact.cs
+@@ -0,0 +1,35 @@
++namespace Reimagined.Runs;
++
++public sealed partial class RunService
++{
++    // Read a completed host observation, never choose a scene by NPC name.
++    public sealed record ClawReceipt(RouteKey Key,int From,int To,int Slot,int Instance,
++        bool? Interacted,bool? Advanced,SceneVisit? Second,bool? InOrder);
++    public QuestOutcome ClawContact(Operation op,RouteKey k,int stage,WalkVisit? e,ClawReceipt? receipt,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=70430 || stage is <1 or >3 || !SameRoute(op,k,stage) ||
++           !WalkPlan.Claw.Step(k,stage,e) || receipt is not {Interacted:true,Advanced:true} ||
++           receipt.Key!=k || receipt.From!=stage || receipt.To!=stage+1 ||
++           receipt.Slot!=e!.Visit.Target.Slot || receipt.Instance!=e.Visit.Target.Level ||
++           (stage==3 ? receipt is not {InOrder:true,Second.SeqZero:0} ||
++               !SeenAt(receipt.Second,k,e.Visit.Target,new(8,[],[],[])) :
++               receipt.Second!=null || receipt.InOrder!=null))
++            return Refuse("talk",k?.Quest??0,"claw-observation");
++        if(stage==1)return AdvanceWalk(op,WalkPlan.Claw,k,stage,e,true);
++        // Two TC single-target rows remain unresolved in the generic catalog.
++        return store.Mutate(op,new {kind="claw-contact",op.CharacterId,k,stage,e,receipt},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(QRules().Catalog.Find(k.Quest) is not { } q || c.ClientQuests is not { } log ||
++               log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=stage || p.Counters.Count!=0 || p.Credited!=null ||
++               q.Step(stage) is not {Type:"unresolved",Qty:0,TodoCounter:null,Kills.Count:0,QuestBattleId:0,TargetEobjs.Count:0,TargetNpcs.Count:1} now ||
++               now.TargetNpcs[0]!=e.Visit.Target.Npc ||
++               q.NextSeq(stage)!=stage+1 || q.Step(stage+1) is not {Type:"unresolved",Qty:<=1,Kills.Count:0})
++                return Refuse("talk",k.Quest,"unexpected-stage");
++            p.Seq=stage+1;
++            return new QuestOutcome("talk",k.Quest,true,null,QuestRules.View(k.Quest,p),false,false,null,[],p.Slot);
++        });
++    }
++}
