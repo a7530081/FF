@@ -1,0 +1,67 @@
+diff --git a/src/Reimagined.Runs/GroupBattleReceipts.cs b/src/Reimagined.Runs/GroupBattleReceipts.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/GroupBattleReceipts.cs
+@@ -0,0 +1,62 @@
++#nullable enable
++using System.Text.Json;
++using System.Security.Cryptography;
++using System.Text;
++using W=Reimagined.Runs.BattleTransition.Event;
++using L=Reimagined.Runs.GroupBattleReturn.Ledger;
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private static bool GroupBattleActor(Operation op,RouteKey k)=>op.OwnerId==k.Owner && op.CharacterId==k.Actor &&
++        k.Attempt>0 && !string.IsNullOrWhiteSpace(op.Id);
++    private static object GroupBattleWinPayload(W win)=>new {kind="red-observed-win",win};
++    private static object GroupBattleBackPayload(L ledger)=>new {kind="red-observed-return",ledger};
++    private static bool GroupBattleSaved(SaveState state,RouteKey k,string id,object payload,int expected)
++    {
++        if(!state.Receipts.TryGetValue(k.Owner+"\0"+id,out var rec) || rec.CharacterId!=k.Actor ||
++           rec.ResultJson is not {} data || expected<=0)return false;
++        var text=JsonSerializer.Serialize(payload,Json.Options);
++        if(Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)))!=rec.PayloadHash)return false;
++        try{return JsonSerializer.Deserialize<int>(data,Json.Options)==expected;}
++        catch(JsonException){return false;}
++    }
++    // Host-only. The callback must resolve authoritative evidence inside the same transaction.
++    public int GroupBattleWin(Operation op,W w,Func<RouteKey,W?> authority,bool enabled=false)
++    {
++        if(!enabled || !GroupBattleActor(op,w.Key) || op.Id!=w.Result ||
++            GroupBattleReturn.Find(w.Key.Quest,w.Stage+1)==null)return -1;
++        return store.Mutate(op,GroupBattleWinPayload(w),state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            return BattleTransition.Apply(QRules(),LogOf(c),w.Key,w,authority,true)?.Seq ?? -1;
++        });
++    }
++    public int GroupBattleBack(Operation op,L l,Func<RouteKey,L?> authority,bool enabled=false)
++    {
++        var v=l.Current;
++        if(!enabled || !GroupBattleActor(op,v.Key) || op.Id!=v.EventId || op.Id==v.ResultId)return -1;
++        return store.Mutate(op,GroupBattleBackPayload(l),state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(authority(v.Key)!=l || !GroupBattleSaved(state,v.Key,v.ResultId,GroupBattleWinPayload(l.Victory),v.Stage))return -1;
++            return GroupBattleReturn.Apply(QRules(),LogOf(c),v.Key,v,_=>l,true)?.Seq ?? -1;
++        });
++    }
++    public sealed record GroupBattleClaim(L Return,int Npc,int Choice,string ClaimId,bool? Confirmed,bool? Cancelled);
++    public QuestOutcome GroupBattleClaimReward(Operation op,GroupBattleClaim claim,Func<RouteKey,GroupBattleClaim?> authority,bool enabled=false)
++    {
++        var l=claim.Return;
++        var v=l.Current;
++        int id=v.Key.Quest;
++        QuestOutcome No()=>Refuse("complete",id,"red-proof");
++        if(!enabled || !GroupBattleActor(op,v.Key) || claim.ClaimId!=op.Id || op.Id==v.EventId ||
++            op.Id==v.ResultId || claim.Confirmed!=true || claim.Cancelled!=false ||
++            GroupBattleReturn.Find(id,v.Stage)?.Next!=255)return No();
++        return store.Mutate(op,new{kind="red-claim",claim},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(authority(v.Key)!=claim || !GroupBattleSaved(state,v.Key,v.EventId,GroupBattleBackPayload(l),255))return No();
++            return PayGroupBattle(c,id,claim.Npc,claim.Choice,true);
++        });
++    }
++}

@@ -1,0 +1,66 @@
+#nullable enable
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    // A host observation, never an instruction supplied by a client.
+    public sealed record GroupVisit(RouteKey Key,int Stage,int Npc,int Placement,int Area,int Scene,
+        string Field,int Bit,long Revision,string EventId,int Before,int After,bool? PriorFlag,
+        bool? Complete,bool? Cancelled,bool? MenuAccepted,bool? BranchMatched,bool? StageDone);
+    private static (int Actor,int Level,int Scene,string Field,int Bit)[] Members(int id)=>id switch {
+        68051=>[(1019386,6826253,9,"UI8BL",1),(1021634,6871035,18,"UI8CH",2),
+                (1019388,6826255,21,"UI8AL",3),(1019396,6826427,23,"UI8BH",4)],
+        68064=>[(1023298,6958436,14,"UI8BL",1),(1023762,7021073,15,"UI8AL",2),(1023763,7021072,16,"UI8BH",3)],
+        _=>[]
+    };
+    // Reject ordinary Talk while the verified group is outstanding.
+    public static QuestDef GuardGroup(QuestDef q,bool enabled=false)
+    {
+        if(!enabled || q.Id is not (68051 or 68064))return q;
+        int stage=q.Id==68051?1:2;
+        return q with {Steps=q.Steps.Select(s=>s.Seq==stage?s with {Type="unresolved"}:s).ToArray()};
+    }
+    public static bool GroupCredit(QuestDef q,QuestProgress p,GroupVisit e,bool enabled=false)
+    {
+        if(!enabled || q.Id!=e.Key.Quest || e.Key.Attempt<=0 || p.Seq!=e.Stage || e.Revision<=0 ||
+            string.IsNullOrWhiteSpace(e.EventId) || e.Complete!=true || e.Cancelled!=false ||
+            e.PriorFlag!=false || q.Step(e.Stage) is not {Type:"talk"} step)return false;
+        var list=Members(q.Id);
+        bool shared=q.Id==68051;
+        if(list.Length==0 || e.Stage!=(shared?1:2) || e.Area!=(shared?622:635) ||
+            q.NextSeq(p.Seq)!=p.Seq+1 || !list.Contains((e.Npc,e.Placement,e.Scene,e.Field,e.Bit)) ||
+            !step.TargetNpcs.ToHashSet().SetEquals(list.Select(v=>v.Actor)))return false;
+        if(e.Scene is 18 or 21){
+            if(e.MenuAccepted!=true || e.BranchMatched!=true)return false;
+        }else if(e.MenuAccepted!=null || e.BranchMatched!=null)return false;
+        var seen=p.Credited??[];
+        if(seen.Contains(e.Npc) || seen.Count>=list.Length || e.Before!=seen.Count ||
+            e.After!=seen.Count+1 || e.StageDone!=(e.After==list.Length) ||
+            seen.Any(x=>!list.Any(v=>v.Actor==x)))return false;
+        if(!shared){
+            if(step.Qty!=1 || step.TodoCounter!="UI8BL")return false;
+            var sample=new TalkPredicate.Sample(e.Key.Actor,e.Revision,q.Id,p.Seq,e.Npc,e.Field,0,e.Bit,false);
+            var receipt=new CheckedConversation.Receipt(q.Id,p.Seq,e.Npc,e.Placement,e.Area,e.Scene,true,[],[],sample);
+            return CheckedConversation.Credit(q,p,e.Key.Actor,e.Revision,receipt,true)==null;
+        }
+        if(p.Counters.GetValueOrDefault("UI8AH")!=seen.Count ||
+            p.Counters.Keys.Any(k=>k!="UI8AH" && !list.Any(v=>v.Field==k)) ||
+            list.Any(v=>p.Counters.GetValueOrDefault(v.Field)!=(seen.Contains(v.Actor)?1:0)))return false;
+        if(e.After==list.Length){
+            p.Credited=null;p.Counters.Clear();p.Seq++;return true;
+        }
+        seen.Add(e.Npc);p.Credited=seen;p.Counters[e.Field]=1;p.Counters["UI8AH"]=e.After;
+        return true;
+    }
+    public int RecordGroup(Operation op,GroupVisit e,Func<RouteKey,GroupVisit?> host,bool enabled=false)
+    {
+        if(!enabled || op.OwnerId!=e.Key.Owner || op.CharacterId!=e.Key.Actor || op.Id!=e.EventId)return -1;
+        return store.Mutate(op,new{kind="group-confirm",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(host(e.Key)!=e || log.Completed.Contains(e.Key.Quest) ||
+                !log.Active.TryGetValue(e.Key.Quest,out var p) || QRules().Catalog.Find(e.Key.Quest) is not {} q)return -1;
+            return GroupCredit(q,p,e,true)?p.Seq:-1;
+        });
+    }
+}
