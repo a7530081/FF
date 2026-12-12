@@ -413,3 +413,4 @@
 |67203 交談與七實例排列|合成通過，實機 OPEN|[67203 交談與計分](hw-base/67203-count/STATUS.md)|
 |67203 接續 67204|合成通過，實機 OPEN|[67203→67204](hw-base/67203-payment/STATUS.md)|
 |26 第四波 wire-teleport|靜態通過，實機 OPEN|[wire-teleport](takeover2/wire-teleport/STATUS.md)|
+|26 第四波 x-hw-2|靜態通過，實機 OPEN|[x-hw-2](takeover2/x-hw-2/STATUS.md)|

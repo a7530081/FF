@@ -1,0 +1,5305 @@
+diff --git a/data/original-client/quests/e27-x-hw-2/67531.json b/data/original-client/quests/e27-x-hw-2/67531.json
+new file mode 100644
+--- /dev/null
++++ b/data/original-client/quests/e27-x-hw-2/67531.json
+@@ -0,0 +1,347 @@
++{
++ "questId": 67531,
++ "name": "令人懷念的香氣",
++ "nativeId": "HeaVna408_01995",
++ "level": 56,
++ "genre": "蒼天伊修加爾德",
++ "groups": [
++  "msq:heavensward"
++ ],
++ "requirements": {
++  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
++  "categoryId": 142,
++  "startClassJobId": null,
++  "previous": [
++   67530
++  ],
++  "previousJoin": "all",
++  "evidence": "client-sheet"
++ },
++ "issuer": {
++  "enpcBaseId": 1011192,
++  "name": "吉布里隆",
++  "territoryId": 418,
++  "levelRow": 5581899,
++  "position": [
++   88.396,
++   15.091,
++   31.296
++  ],
++  "evidence": "client-sheet"
++ },
++ "receiver": {
++  "enpcBaseId": 1011192,
++  "name": "吉布里隆",
++  "territoryId": 418,
++  "levelRow": 5581899,
++  "position": [
++   88.396,
++   15.091,
++   31.296
++  ],
++  "evidence": "client-sheet"
++ },
++ "steps": [
++  {
++   "seq": 0,
++   "type": "accept",
++   "targetEnpc": [
++    {
++     "enpcBaseId": 1011192,
++     "name": "吉布里隆",
++     "territoryId": 418,
++     "levelRow": 5581899,
++     "position": [
++      88.396,
++      15.091,
++      31.296
++     ],
++     "evidence": "client-sheet"
++    }
++   ],
++   "todos": [],
++   "kills": [],
++   "scenes": [
++    {
++     "scene": 0,
++     "offer": true,
++     "accepted": false,
++     "reward": false,
++     "completed": false
++    },
++    {
++     "scene": 1,
++     "offer": false,
++     "accepted": true,
++     "reward": false,
++     "completed": false
++    }
++   ],
++   "interactions": [
++    {
++     "actorId": 1011192,
++     "actorName": "吉布里隆",
++     "trigger": "talk-issuer",
++     "headScene": 0,
++     "confidence": "structure",
++     "playPlan": [
++      {
++       "scene": 0,
++       "playAfter": null,
++       "when": null
++      },
++      {
++       "scene": 1,
++       "playAfter": 0,
++       "when": {
++        "returnIndex": 0,
++        "op": "==",
++        "value": 1,
++        "meaning": "offer accepted"
++       }
++      }
++     ],
++     "hasCutscene": false,
++     "handsOverItems": false,
++     "tradeItems": [],
++     "startsQuestBattle": null,
++     "completesStep": true
++    }
++   ],
++   "targetEobj": [],
++   "areaRows": [],
++   "journalText": "忘憂騎士亭的吉布里隆想要讓冒險者將香料葡萄酒交給一位男性。"
++  },
++  {
++   "seq": 1,
++   "type": "deliver-item",
++   "targetEnpc": [
++    {
++     "enpcBaseId": 1012169,
++     "name": "熱拉迪厄",
++     "territoryId": 418,
++     "levelRow": 5839396,
++     "position": [
++      109.394,
++      -22.022,
++      29.963
++     ],
++     "evidence": "client-sheet"
++    }
++   ],
++   "todos": [
++    {
++     "index": 0,
++     "text": "將〔…〕交給熱拉迪厄",
++     "qty": 0,
++     "counter": "UI8AL",
++     "counterMax": 0
++    }
++   ],
++   "kills": [],
++   "scenes": [
++    {
++     "scene": 2,
++     "offer": false,
++     "accepted": false,
++     "reward": false,
++     "completed": false
++    },
++    {
++     "scene": 3,
++     "offer": false,
++     "accepted": false,
++     "reward": false,
++     "completed": false
++    }
++   ],
++   "interactions": [
++    {
++     "actorId": 1012169,
++     "actorName": "熱拉迪厄",
++     "trigger": "talk",
++     "headScene": 2,
++     "confidence": "order-exact",
++     "playPlan": [
++      {
++       "scene": 2,
++       "playAfter": null,
++       "when": null
++      },
++      {
++       "scene": 3,
++       "playAfter": 2,
++       "when": {
++        "returnIndex": 0,
++        "op": "==",
++        "value": 1,
++        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
++       }
++      }
++     ],
++     "hasCutscene": false,
++     "handsOverItems": true,
++     "tradeItems": [
++      {
++       "define": "ITEM0",
++       "eventItemId": 2001593,
++       "name": "特製香料葡萄酒"
++      }
++     ],
++     "startsQuestBattle": null,
++     "completesStep": true,
++     "e27Basis": [
++      "e27:hook-chain order (IsAcceptEvent true branches vs non-offer scenes, trade continuation consumed), validated by speaker key GERRALDIEUX"
++     ]
++    },
++    {
++     "actorId": 1011192,
++     "actorName": "吉布里隆",
++     "trigger": "talk",
++     "headScene": 4,
++     "confidence": "order-exact",
++     "playPlan": [
++      {
++       "scene": 4,
++       "playAfter": null,
++       "when": null
++      }
++     ],
++     "hasCutscene": false,
++     "handsOverItems": false,
++     "tradeItems": [],
++     "startsQuestBattle": null,
++     "completesStep": false,
++     "e27Basis": [
++      "e27:hook-chain order (IsAcceptEvent true branches vs non-offer scenes, trade continuation consumed), validated by speaker key GIBRILLONT"
++     ]
++    }
++   ],
++   "targetEobj": [],
++   "areaRows": [],
++   "journalText": "吉布里隆讓冒險者將香料葡萄酒交給一位名叫熱拉迪厄的精靈族男性，並從他那裡聽取詳情。將〔…〕交給伊修加爾德雲霧街的熱拉迪厄。"
++  },
++  {
++   "seq": 255,
++   "type": "report",
++   "targetEnpc": [
++    {
++     "enpcBaseId": 1011192,
++     "name": "吉布里隆",
++     "territoryId": 418,
++     "levelRow": 5581899,
++     "position": [
++      88.396,
++      15.091,
++      31.296
++     ],
++     "evidence": "client-sheet"
++    }
++   ],
++   "todos": [
++    {
++     "index": 1,
++     "text": "向吉布里隆報告",
++     "qty": 1,
++     "counter": "UI8AL",
++     "counterMax": 0
++    }
++   ],
++   "kills": [],
++   "scenes": [
++    {
++     "scene": 5,
++     "offer": false,
++     "accepted": false,
++     "reward": false,
++     "completed": false
++    }
++   ],
++   "interactions": [
++    {
++     "actorId": 1011192,
++     "actorName": "吉布里隆",
++     "trigger": "talk",
++     "headScene": 5,
++     "confidence": "order-exact",
++     "playPlan": [
++      {
++       "scene": 5,
++       "playAfter": null,
++       "when": null
++      }
++     ],
++     "hasCutscene": false,
++     "handsOverItems": false,
++     "tradeItems": [],
++     "startsQuestBattle": null,
++     "completesStep": true,
++     "e27Basis": [
++      "e27:hook-chain order (IsAcceptEvent true branches vs non-offer scenes, trade continuation consumed), validated by speaker key GIBRILLONT"
++     ]
++    },
++    {
++     "actorId": 1012169,
++     "actorName": "熱拉迪厄",
++     "trigger": "talk",
++     "headScene": 6,
++     "confidence": "order-exact",
++     "playPlan": [
++      {
++       "scene": 6,
++       "playAfter": null,
++       "when": null
++      }
++     ],
++     "hasCutscene": false,
++     "handsOverItems": false,
++     "tradeItems": [],
++     "startsQuestBattle": null,
++     "completesStep": false,
++     "e27Basis": [
++      "e27:hook-chain order (IsAcceptEvent true branches vs non-offer scenes, trade continuation consumed), validated by speaker key GERRALDIEUX"
++     ]
++    }
++   ],
++   "targetEobj": [],
++   "areaRows": [],
++   "journalText": "熱拉迪厄講述了有關他的人族女性朋友及其女兒的故事。向忘憂騎士亭的吉布里隆報告。"
++  }
++ ],
++ "rewards": {
++  "gil": 496,
++  "expFactor": 400,
++  "expAmount": null,
++  "items": [],
++  "optionalItems": [],
++  "systemRewards": [],
++  "evidence": "client-sheet"
++ },
++ "sceneDispatch": "order-exact",
++ "clientEvidenceComplete": false,
++ "routeOrder": 62,
++ "questBattles": [],
++ "instances": [],
++ "capabilities": [
++  "hand-over"
++ ],
++ "tier": "C",
++ "sceneMapFile": "scenes/67531.json",
++ "sceneSchema": 2,
++ "gates": [],
++ "order": -1,
++ "needsTestGrant": [
++  67530
++ ],
++ "prerequisitesInList": false,
++ "e27": {
++  "lane": "x-hw-2",
++  "station": 62,
++  "status": "REGISTRATION CANDIDATE (engineering data); never played",
++  "mergePreconditions": [
++   "playable.json selection.maxLevel is 50 and the front refuses a quest while mirror.level < quest level (event_flow._available): quest level 56",
++   "OF_SCENES_NEW=1 (scene docs attached) and OF_QUEST_ALLOW_HANDOVER=1 for the hand-over",
++   "previous quests not in playable.json: [67530] (use questgrant)"
++  ]
++ }
++}
+diff --git a/data/original-client/quests/e27-x-hw-2/register.json b/data/original-client/quests/e27-x-hw-2/register.json
+new file mode 100644
+--- /dev/null
++++ b/data/original-client/quests/e27-x-hw-2/register.json
+@@ -0,0 +1,3430 @@
++{
++ "schema": "e27-x-hw-2-register/1",
++ "lane": "x-hw-2",
++ "status": "ENGINEERING DATA; nothing was played in the original client; inert until merged",
++ "slice": {
++  "expansion": "ExVersion 1 蒼天伊修加爾德",
++  "total": 138,
++  "parts": 4,
++  "slice": 2,
++  "range0": [
++   34,
++   69
++  ],
++  "rule": "order = ScenarioTree.Column6, then Column0, then quest id; slice k = ordered[(k-1)*N//4 : k*N//4] (N=138 -> 0:34, 34:69, 69:103, 103:138)",
++  "firstStation": 35,
++  "lastStation": 69,
++  "previousInOrder": {
++   "station": 34,
++   "id": 67149,
++   "name": "離群一族"
++  },
++  "nextInOrder": {
++   "station": 70,
++   "id": 67181,
++   "name": "豁達的尊杜族"
++  }
++ },
++ "servedCapabilities": [
++  "cutscene",
++  "guild-join",
++  "hand-over",
++  "scene-zone-move"
++ ],
++ "servedTerritoriesBasis": "data/original-client/npcs/<territory>.json exists (work/original-client-run/bridge_front.py:818)",
++ "servedTerritories": [
++  128,
++  129,
++  130,
++  131,
++  132,
++  133,
++  134,
++  135,
++  137,
++  138,
++  139,
++  140,
++  141,
++  145,
++  146,
++  147,
++  148,
++  152,
++  153,
++  154,
++  155,
++  156,
++  180,
++  181,
++  182,
++  183,
++  198,
++  204,
++  205,
++  210,
++  212,
++  331,
++  335,
++  351,
++  395,
++  418,
++  1053
++ ],
++ "quests": [
++  {
++   "questId": 67531,
++   "name": "令人懷念的香氣",
++   "definition": "67531.json",
++   "sceneMap": "scenes/67531.json",
++   "station": 62,
++   "previous": [
++    67530
++   ],
++   "needsTestGrant": [
++    67530
++   ],
++   "prerequisitesInList": false,
++   "capabilities": [
++    "hand-over"
++   ],
++   "switches": []
++  }
++ ],
++ "open": [
++  {
++   "questId": 67150,
++   "name": "骨頜族蠻神",
++   "kind": "capability",
++   "blocker": "capability: event-enemies; territory: [398]"
++  },
++  {
++   "questId": 67151,
++   "name": "危險的賭注",
++   "kind": "capability",
++   "blocker": "capability: event-enemies; capability: enter-area; territory: [398]"
++  },
++  {
++   "questId": 67152,
++   "name": "武神降臨",
++   "kind": "capability",
++   "blocker": "capability: instance-duty; capability: event-enemies; capability: enter-area; territory: [398, 432, 462]"
++  },
++  {
++   "questId": 67153,
++   "name": "翻越靈峰",
++   "kind": "capability",
++   "blocker": "capability: instance-duty; capability: enter-area; territory: [398, 400, 1064]"
++  },
++  {
++   "questId": 67154,
++   "name": "雲間身影",
++   "kind": "capability",
++   "blocker": "capability: enter-area; territory: [400]"
++  },
++  {
++   "questId": 67155,
++   "name": "雲海莫古利族",
++   "kind": "territory",
++   "blocker": "territory: [400]"
++  },
++  {
++   "questId": 67156,
++   "name": "莫古唐的試煉",
++   "kind": "capability",
++   "blocker": "capability: enter-area; territory: [400]"
++  },
++  {
++   "questId": 67157,
++   "name": "莫古慕古的試煉",
++   "kind": "capability",
++   "blocker": "capability: event-enemies; territory: [400]"
++  },
++  {
++   "questId": 67158,
++   "name": "莫古嘭的試煉",
++   "kind": "capability",
++   "blocker": "capability: enter-area; territory: [400]"
++  },
++  {
++   "questId": 67159,
++   "name": "莫古靈的答覆",
++   "kind": "territory",
++   "blocker": "territory: [400]"
++  },
++  {
++   "questId": 67160,
++   "name": "嘉恩・艾・神納的疑慮",
++   "kind": "territory",
++   "blocker": "territory: [400]"
++  },
++  {
++   "questId": 67161,
++   "name": "架在雲海的橋樑",
++   "kind": "capability",
++   "blocker": "capability: event-enemies; territory: [400]"
++  },
++  {
++   "questId": 67162,
++   "name": "各自的思緒",
++   "kind": "capability",
++   "blocker": "capability: event-enemies; territory: [400]"
++  },
++  {
++   "questId": 67163,
++   "name": "殘酷的真相",
++   "kind": "capability",
++   "blocker": "capability: enter-area; territory: [400]"
++  },
++  {
++   "questId": 67164,
++   "name": "龍的巢穴",
++   "kind": "capability",
++   "blocker": "capability: event-enemies; territory: [400]"
++  },
++  {
++   "questId": 67165,
++   "name": "老朋友與新翅膀",
++   "kind": "capability",
++   "blocker": "capability: enter-area; territory: [400, 419, 433]"
++  },
++  {
++   "questId": 67166,
++   "name": "來自沙都的消息",
++   "kind": "capability",
++   "blocker": "capability: enter-area"
++  },
++  {
++   "questId": 67167,
++   "name": "甦醒",
++   "kind": "scene-dispatch",
++   "blocker": "scene-dispatch: unmatched scenes [6, 7] (branches 4, scenes [2, 3, 4, 5, 6, 7])"
++  },
++  {
++   "questId": 67168,
++   "name": "真正的朋友",
++   "kind": "capability",
++   "blocker": "capability: enter-area"
++  },
++  {
++   "questId": 67169,
++   "name": "血戰前夕",
++   "kind": "territory",
++   "blocker": "territory: [433]"
++  },
++  {
++   "questId": 67170,
++   "name": "狩獵邪龍",
++   "kind": "capability",
++   "blocker": "capability: instance-duty; territory: [400, 1065]"
++  },
++  {
++   "questId": 67171,
++   "name": "龍詩之始",
++   "kind": "territory",
++   "blocker": "territory: [400]"
++  },
++  {
++   "questId": 67172,
++   "name": "皇都騷動",
++   "kind": "territory",
++   "blocker": "territory: [400]"
++  },
++  {
++   "questId": 67173,
++   "name": "艾默里克的決心",
++   "kind": "capability",
++   "blocker": "capability: enter-area; territory: [433]"
++  },
++  {
++   "questId": 67174,
++   "name": "接觸反抗組織",
++   "kind": "territory",
++   "blocker": "territory: [433]"
++  },
++  {
++   "questId": 67529,
++   "name": "珍貴的香草",
++   "kind": "territory",
++   "blocker": "territory: [419]"
++  },
++  {
++   "questId": 67530,
++   "name": "悲傷往事",
++   "kind": "territory",
++   "blocker": "territory: [419]"
++  },
++  {
++   "questId": 67532,
++   "name": "長耳的去向",
++   "kind": "capability",
++   "blocker": "capability: enter-area"
++  },
++  {
++   "questId": 67175,
++   "name": "邁向變革的步伐",
++   "kind": "capability",
++   "blocker": "capability: quest-battle; capability: enter-area"
++  },
++  {
++   "questId": 67176,
++   "name": "為了盟友",
++   "kind": "capability",
++   "blocker": "capability: instance-duty; territory: [419, 1066]"
++  },
++  {
++   "questId": 67177,
++   "name": "真正的變革",
++   "kind": "territory",
++   "blocker": "territory: [419, 428]"
++  },
++  {
++   "questId": 67178,
++   "name": "追尋新蠻神",
++   "kind": "scene-dispatch",
++   "blocker": "scene-dispatch: scene 4 has no talk step (cutscene only)"
++  },
++  {
++   "questId": 67179,
++   "name": "前往高空層",
++   "kind": "capability",
++   "blocker": "capability: enter-area; territory: [401, 419]"
++  },
++  {
++   "questId": 67180,
++   "name": "教皇的行蹤",
++   "kind": "capability",
++   "blocker": "capability: quest-battle; territory: [401]"
++  }
++ ],
++ "installed": [],
++ "territories": [
++  {
++   "territoryType": 131,
++   "bg": "w1t2",
++   "placeName": "烏爾達哈來生回廊",
++   "exVersion": 0,
++   "served": true,
++   "levelRowQuests": [
++    67167,
++    67168
++   ],
++   "contentQuests": []
++  },
++  {
++   "territoryType": 133,
++   "bg": "f1t2",
++   "placeName": "格里達尼亞舊街",
++   "exVersion": 0,
++   "served": true,
++   "levelRowQuests": [
++    67155
++   ],
++   "contentQuests": []
++  },
++  {
++   "territoryType": 140,
++   "bg": "w1f1",
++   "placeName": "西薩納蘭",
++   "exVersion": 0,
++   "served": true,
++   "levelRowQuests": [
++    67166,
++    67167
++   ],
++   "contentQuests": []
++  },
++  {
++   "territoryType": 212,
++   "bg": "w1e6",
++   "placeName": "砂之家",
++   "exVersion": 0,
++   "served": true,
++   "levelRowQuests": [
++    67166
++   ],
++   "contentQuests": []
++  },
++  {
++   "territoryType": 351,
++   "bg": "l1e1",
++   "placeName": "石之家",
++   "exVersion": 0,
++   "served": true,
++   "levelRowQuests": [
++    67168,
++    67169
++   ],
++   "contentQuests": []
++  },
++  {
++   "territoryType": 398,
++   "bg": "d2f1",
++   "placeName": "德拉瓦尼亞山麓地",
++   "exVersion": 1,
++   "served": false,
++   "levelRowQuests": [
++    67150,
++    67151,
++    67152,
++    67153
++   ],
++   "contentQuests": []
++  },
++  {
++   "territoryType": 400,
++   "bg": "d2f3",
++   "placeName": "德拉瓦尼亞雲海",
++   "exVersion": 1,
++   "served": false,
++   "levelRowQuests": [
++    67153,
++    67154,
++    67155,
++    67156,
++    67157,
++    67158,
++    67159,
++    67160,
++    67161,
++    67162,
++    67163,
++    67164,
++    67165,
++    67170,
++    67171,
++    67172
++   ],
++   "contentQuests": []
++  },
++  {
++   "territoryType": 401,
++   "bg": "a2f1",
++   "placeName": "阿巴拉提亞雲海",
++   "exVersion": 1,
++   "served": false,
++   "levelRowQuests": [
++    67179,
++    67180
++   ],
++   "contentQuests": []
++  },
++  {
++   "territoryType": 418,
++   "bg": "r2t1",
++   "placeName": "伊修加爾德下層",
++   "exVersion": 1,
++   "served": true,
++   "levelRowQuests": [
++    67165,
++    67166,
++    67169,
++    67170,
++    67172,
++    67173,
++    67174,
++    67529,
++    67530,
++    67531,
++    67532,
++    67175,
++    67176,
++    67178,
++    67179
++   ],
++   "contentQuests": []
++  },
++  {
++   "territoryType": 419,
++   "bg": "r2t2",
++   "placeName": "伊修加爾德上層",
++   "exVersion": 1,
++   "served": false,
++   "levelRowQuests": [
++    67165,
++    67529,
++    67530,
++    67176,
++    67177,
++    67179
++   ],
++   "contentQuests": []
++  },
++  {
++   "territoryType": 428,
++   "bg": "r2e3",
++   "placeName": "神殿騎士團總騎士長室",
++   "exVersion": 1,
++   "served": false,
++   "levelRowQuests": [
++    67177
++   ],
++   "contentQuests": []
++  },
++  {
++   "territoryType": 432,
++   "bg": "d2fa",
++   "placeName": "武神鬥技場",
++   "exVersion": 1,
++   "served": false,
++   "levelRowQuests": [
++    67152
++   ],
++   "contentQuests": [
++    67152
++   ]
++  },
++  {
++   "territoryType": 433,
++   "bg": "r2e4",
++   "placeName": "福爾唐伯爵府",
++   "exVersion": 1,
++   "served": false,
++   "levelRowQuests": [
++    67165,
++    67169,
++    67173,
++    67174
++   ],
++   "contentQuests": []
++  },
++  {
++   "territoryType": 458,
++   "bg": "e0108",
++   "placeName": "伊修加爾德下層",
++   "exVersion": 1,
++   "served": false,
++   "levelRowQuests": [],
++   "contentQuests": [
++    67175
++   ]
++  },
++  {
++   "territoryType": 461,
++   "bg": "e0111",
++   "placeName": "阿巴拉提亞雲海",
++   "exVersion": 1,
++   "served": false,
++   "levelRowQuests": [],
++   "contentQuests": [
++    67180
++   ]
++  },
++  {
++   "territoryType": 462,
++   "bg": "d2e2",
++   "placeName": "供奉洞",
++   "exVersion": 1,
++   "served": false,
++   "levelRowQuests": [
++    67152
++   ],
++   "contentQuests": []
++  },
++  {
++   "territoryType": 1064,
++   "bg": "d2d1_re",
++   "placeName": "索姆阿爾靈峰",
++   "exVersion": 1,
++   "served": false,
++   "levelRowQuests": [
++    67153
++   ],
++   "contentQuests": [
++    67153
++   ]
++  },
++  {
++   "territoryType": 1065,
++   "bg": "d2d2_re",
++   "placeName": "龍巢神殿",
++   "exVersion": 1,
++   "served": false,
++   "levelRowQuests": [
++    67170
++   ],
++   "contentQuests": [
++    67170
++   ]
++  },
++  {
++   "territoryType": 1066,
++   "bg": "r2d2_re",
++   "placeName": "伊修加爾德教皇廳",
++   "exVersion": 1,
++   "served": false,
++   "levelRowQuests": [
++    67176
++   ],
++   "contentQuests": [
++    67176
++   ]
++  }
++ ],
++ "inventory": [
++  {
++   "station": 35,
++   "questId": 67150,
++   "name": "骨頜族蠻神",
++   "nativeId": "HeaVna313_01614",
++   "level": 53,
++   "orderKey": 10360,
++   "previous": [
++    67149
++   ],
++   "previousJoin": "all",
++   "issuer": {
++    "id": 1012636,
++    "name": "伊塞勒",
++    "territory": 398
++   },
++   "receiver": {
++    "id": 1013582,
++    "name": "阿爾菲諾"
++   },
++   "targets": [
++    {
++     "seq": 1,
++     "names": [
++      "講故事",
++      "跑得快",
++      "西布勒魯瓦"
++     ]
++    },
++    {
++     "seq": 2,
++     "names": [
++      "啥都吃"
++     ]
++    },
++    {
++     "seq": 3,
++     "names": []
++    },
++    {
++     "seq": 4,
++     "names": [
++      "啥都吃"
++     ]
++    },
++    {
++     "seq": 255,
++     "names": [
++      "阿爾菲諾"
++     ]
++    }
++   ],
++   "territories": [
++    398
++   ],
++   "unservedTerritories": [
++    398
++   ],
++   "stepKinds": {
++    "1": [
++     "talk"
++    ],
++    "2": [
++     "talk"
++    ],
++    "3": [
++     "kill"
++    ],
++    "4": [
++     "talk"
++    ],
++    "255": [
++     "report"
++    ]
++   },
++   "capabilities": [
++    "hand-over"
++   ],
++   "closedCapabilities": [
++    "event-enemies"
++   ],
++   "duties": [],
++   "questBattles": [],
++   "cutscenes": 0,
++   "enemyGroups": 1,
++   "inPlayable": false,
++   "status": "OPEN",
++   "blockers": [
++    {
++     "kind": "capability",
++     "detail": "event-enemies"
++    },
++    {
++     "kind": "territory",
++     "detail": [
++      398
++     ]
++    }
++   ]
++  },
++  {
++   "station": 36,
++   "questId": 67151,
++   "name": "危險的賭注",
++   "nativeId": "HeaVna314_01615",
++   "level": 53,
++   "orderKey": 10370,
++   "previous": [
++    67150
++   ],
++   "previousJoin": "all",
++   "issuer": {
++    "id": 1013582,
++    "name": "阿爾菲諾",
++    "territory": 398
++   },
++   "receiver": {
++    "id": 2006423,
++    "name": "EObj 指定地點"
++   },
++   "targets": [
++    {
++     "seq": 1,
++     "names": [
++      "骨頜族雜兵"
++     ]
++    },
++    {
++     "seq": 2,
++     "names": [
++      "伊塞勒"
++     ]
++    },
++    {
++     "seq": 3,
++     "names": []
++    },
++    {
++     "seq": 255,
++     "names": []
++    }
++   ],
++   "territories": [
++    398
++   ],
++   "unservedTerritories": [
++    398
++   ],
++   "stepKinds": {
++    "1": [
++     "kill",
++     "talk"
++    ],
++    "2": [
++     "talk"
++    ],
++    "3": [
++     "kill"
++    ],
++    "255": [
++     "enter-area"
++    ]
++   },
++   "capabilities": [],
++   "closedCapabilities": [
++    "event-enemies",
++    "enter-area"
++   ],
++   "duties": [],
++   "questBattles": [],
++   "cutscenes": 0,
++   "enemyGroups": 10,
++   "inPlayable": false,
++   "status": "OPEN",
++   "blockers": [
++    {
++     "kind": "capability",
++     "detail": "event-enemies"
++    },
++    {
++     "kind": "capability",
++     "detail": "enter-area"
++    },
++    {
++     "kind": "territory",
++     "detail": [
++      398
++     ]
++    }
++   ]
++  },
++  {
++   "station": 37,
++   "questId": 67152,
++   "name": "武神降臨",
++   "nativeId": "HeaVna315_01616",
++   "level": 53,
++   "orderKey": 10380,
++   "previous": [
++    67151
++   ],
++   "previousJoin": "all",
++   "issuer": {
++    "id": 1012638,
++    "name": "伊塞勒",
++    "territory": 398
++   },
++   "receiver": {
++    "id": 1014544,
++    "name": "阿爾菲諾"
++   },
++   "targets": [
++    {
++     "seq": 1,
++     "names": []
++    },
++    {
++     "seq": 2,
++     "names": []
++    },
++    {
++     "seq": 3,
++     "names": []
++    },
++    {
++     "seq": 4,
++     "names": []
++    },
++    {
++     "seq": 5,
++     "names": [
++      "伊塞勒"
++     ]
++    },
++    {
++     "seq": 255,
++     "names": [
++      "阿爾菲諾"
++     ]
++    }
++   ],
++   "territories": [
++    398,
++    432,
++    462
++   ],
++   "unservedTerritories": [
++    398,
++    432,
++    462
++   ],
++   "stepKinds": {
++    "1": [
++     "content-result",
++     "enter-area"
++    ],
++    "2": [
++     "enter-area",
++     "kill"
++    ],
++    "3": [
++     "content-entry",
++     "enter-area"
++    ],
++    "4": [
++     "content-result"
++    ],
++    "5": [
++     "talk"
++    ],
++    "255": [
++     "report"
++    ]
++   },
++   "capabilities": [
++    "cutscene"
++   ],
++   "closedCapabilities": [
++    "instance-duty",
++    "event-enemies",
++    "enter-area"
++   ],
++   "duties": [
++    {
++     "cfc": 86,
++     "instanceContentId": 20031,
++     "name": "真 羅波那殲滅戰",
++     "territoryId": 432,
++     "contentType": "討伐殲滅戰",
++     "levelRequired": 53,
++     "dataFile": false
++    }
++   ],
++   "questBattles": [],
++   "cutscenes": 3,
++   "enemyGroups": 0,
++   "inPlayable": false,
++   "status": "OPEN",
++   "blockers": [
++    {
++     "kind": "capability",
++     "detail": "instance-duty"
++    },
++    {
++     "kind": "capability",
++     "detail": "event-enemies"
++    },
++    {
++     "kind": "capability",
++     "detail": "enter-area"
++    },
++    {
++     "kind": "territory",
++     "detail": [
++      398,
++      432,
++      462
++     ]
++    }
++   ]
++  },
++  {
++   "station": 38,
++   "questId": 67153,
++   "name": "翻越靈峰",
++   "nativeId": "HeaVna316_01617",
++   "level": 53,
++   "orderKey": 10390,
++   "previous": [
++    67152
++   ],
++   "previousJoin": "all",
++   "issuer": {
++    "id": 1013584,
++    "name": "阿爾菲諾",
++    "territory": 398
++   },
++   "receiver": {
++    "id": 1012661,
++    "name": "阿爾菲諾"
++   },
++   "targets": [
++    {
++     "seq": 1,
++     "names": [
++      "維德弗尼爾"
++     ]
++    },
++    {
++     "seq": 2,
++     "names": []
++    },
++    {
++     "seq": 3,
++     "names": []
++    },
++    {
++     "seq": 4,
++     "names": []
++    },
++    {
++     "seq": 255,
++     "names": [
++      "阿爾菲諾"
++     ]
++    }
++   ],
++   "territories": [
++    398,
++    400,
++    1064
++   ],
++   "unservedTerritories": [
++    398,
++    400,
++    1064
++   ],
++   "stepKinds": {
++    "1": [
++     "talk"
++    ],
++    "2": [
++     "enter-area"
++    ],
++    "3": [
++     "content-entry"
++    ],
++    "4": [
++     "content-result"
++    ],
++    "255": [
++     "report"
++    ]
++   },
++   "capabilities": [
++    "cutscene"
++   ],
++   "closedCapabilities": [
++    "instance-duty",
++    "enter-area"
++   ],
++   "duties": [
++    {
++     "cfc": 37,
++     "instanceContentId": 37,
++     "name": "天山絕頂索姆阿爾靈峰",
++     "territoryId": 1064,
++     "contentType": "迷宮挑戰",
++     "levelRequired": 53,
++     "dataFile": false
++    }
++   ],
++   "questBattles": [],
++   "cutscenes": 4,
++   "enemyGroups": 0,
++   "inPlayable": false,
++   "status": "OPEN",
++   "blockers": [
++    {
++     "kind": "capability",
++     "detail": "instance-duty"
++    },
++    {
++     "kind": "capability",
++     "detail": "enter-area"
++    },
++    {
++     "kind": "territory",
++     "detail": [
++      398,
++      400,
++      1064
++     ]
++    }
++   ]
++  },
++  {
++   "station": 39,
++   "questId": 67154,
++   "name": "雲間身影",
++   "nativeId": "HeaVna317_01618",
++   "level": 53,
++   "orderKey": 10400,
++   "previous": [
++    67153
++   ],
++   "previousJoin": "all",
++   "issuer": {
++    "id": 1012661,
++    "name": "阿爾菲諾",
++    "territory": 400
++   },
++   "receiver": {
++    "id": 1012664,
++    "name": "阿爾菲諾"
++   },
++   "targets": [
++    {
++     "seq": 1,
++     "names": [
++      "阿爾菲諾"
++     ]
++    },
++    {
++     "seq": 2,
++     "names": []
++    },
++    {
++     "seq": 255,
++     "names": [
++      "阿爾菲諾"
++     ]
++    }
++   ],
++   "territories": [
++    400
++   ],
++   "unservedTerritories": [
++    400
++   ],
++   "stepKinds": {
++    "1": [
++     "talk"
++    ],
++    "2": [
++     "enter-area"
++    ],
++    "255": [
++     "report"
++    ]
++   },
++   "capabilities": [],
++   "closedCapabilities": [
++    "enter-area"
++   ],
++   "duties": [],
++   "questBattles": [],
++   "cutscenes": 0,
++   "enemyGroups": 0,
++   "inPlayable": false,
++   "status": "OPEN",
++   "blockers": [
++    {
++     "kind": "capability",
++     "detail": "enter-area"
++    },
++    {
++     "kind": "territory",
++     "detail": [
++      400
++     ]
++    }
++   ]
++  },
++  {
++   "station": 40,
++   "questId": 67155,
++   "name": "雲海莫古利族",
++   "nativeId": "HeaVna318_01619",
++   "level": 54,
++   "orderKey": 10410,
++   "previous": [
++    67154
++   ],
++   "previousJoin": "all",
++   "issuer": {
++    "id": 1012664,
++    "name": "阿爾菲諾",
++    "territory": 400
++   },
++   "receiver": {
++    "id": 1012077,
++    "name": "莫古靈"
++   },
++   "targets": [
++    {
++     "seq": 1,
++     "names": [
++      "阿爾菲諾"
++     ]
++    },
++    {
++     "seq": 2,
++     "names": [
++      "寂靜的魔道士"
++     ]
++    },
++    {
++     "seq": 3,
++     "names": [
++      "阿爾菲諾"
++     ]
++    },
++    {
++     "seq": 4,
++     "names": [
++      "艾斯蒂尼安"
++     ]
++    },
++    {
++     "seq": 255,
++     "names": [
++      "莫古靈"
++     ]
++    }
++   ],
++   "territories": [
++    133,
++    400
++   ],
++   "unservedTerritories": [
++    400
++   ],
++   "stepKinds": {
++    "1": [
++     "talk"
++    ],
++    "2": [
++     "talk"
++    ],
++    "3": [
++     "talk"
++    ],
++    "4": [
++     "talk"
++    ],
++    "255": [
++     "report"
++    ]
++   },
++   "capabilities": [
++    "cutscene"
++   ],
++   "closedCapabilities": [],
++   "duties": [],
++   "questBattles": [],
++   "cutscenes": 2,
++   "enemyGroups": 0,
++   "inPlayable": false,
++   "status": "OPEN",
++   "blockers": [
++    {
++     "kind": "territory",
++     "detail": [
++      400
++     ]
++    }
++   ]
++  },
++  {
++   "station": 41,
++   "questId": 67156,
++   "name": "莫古唐的試煉",
++   "nativeId": "HeaVna319_01620",
++   "level": 54,
++   "orderKey": 10420,
++   "previous": [
++    67155
++   ],
++   "previousJoin": "all",
++   "issuer": {
++    "id": 1012078,
++    "name": "莫古唐",
++    "territory": 400
++   },
++   "receiver": {
++    "id": 1012078,
++    "name": "莫古唐"
++   },
++   "targets": [
++    {
++     "seq": 1,
++     "names": []
++    },
++    {
++     "seq": 255,
++     "names": [
++      "莫古唐"
++     ]
++    }
++   ],
++   "territories": [
++    400
++   ],
++   "unservedTerritories": [
++    400
++   ],
++   "stepKinds": {
++    "1": [
++     "enter-area"
++    ],
++    "255": [
++     "report"
++    ]
++   },
++   "capabilities": [
++    "hand-over"
++   ],
++   "closedCapabilities": [
++    "enter-area"
++   ],
++   "duties": [],
++   "questBattles": [],
++   "cutscenes": 0,
++   "enemyGroups": 0,
++   "inPlayable": false,
++   "status": "OPEN",
++   "blockers": [
++    {
++     "kind": "capability",
++     "detail": "enter-area"
++    },
++    {
++     "kind": "territory",
++     "detail": [
++      400
++     ]
++    }
++   ]
++  },
++  {
++   "station": 42,
++   "questId": 67157,
++   "name": "莫古慕古的試煉",
++   "nativeId": "HeaVna320_01621",
++   "level": 54,
++   "orderKey": 10430,
++   "previous": [
++    67155
++   ],
++   "previousJoin": "all",
++   "issuer": {
++    "id": 1012080,
++    "name": "莫古慕古",
++    "territory": 400
++   },
++   "receiver": {
++    "id": 1012080,
++    "name": "莫古慕古"
++   },
++   "targets": [
++    {
++     "seq": 1,
++     "names": []
++    },
++    {
++     "seq": 255,
++     "names": [
++      "莫古慕古"
++     ]
++    }
++   ],
++   "territories": [
++    400
++   ],
++   "unservedTerritories": [
++    400
++   ],
++   "stepKinds": {
++    "1": [
++     "kill"
++    ],
++    "255": [
++     "report"
++    ]
++   },
++   "capabilities": [],
++   "closedCapabilities": [
++    "event-enemies"
++   ],
++   "duties": [],
++   "questBattles": [],
++   "cutscenes": 0,
++   "enemyGroups": 3,
++   "inPlayable": false,
++   "status": "OPEN",
++   "blockers": [
++    {
++     "kind": "capability",
++     "detail": "event-enemies"
++    },
++    {
++     "kind": "territory",
++     "detail": [
++      400
++     ]
++    }
++   ]
++  },
++  {
++   "station": 43,
++   "questId": 67158,
++   "name": "莫古嘭的試煉",
++   "nativeId": "HeaVna321_01622",
++   "level": 54,
++   "orderKey": 10440,
++   "previous": [
++    67155
++   ],
++   "previousJoin": "all",
++   "issuer": {
++    "id": 1012083,
++    "name": "莫古嘭",
++    "territory": 400
++   },
++   "receiver": {
++    "id": 1012083,
++    "name": "莫古嘭"
++   },
++   "targets": [
++    {
++     "seq": 1,
++     "names": [
++      "惴惴不安的莫古利",
++      "莫古特",
++      "莫古莫莫"
++     ]
++    },
++    {
++     "seq": 2,
++     "names": [
++      "莫古嘭"
++     ]
++    },
++    {
++     "seq": 3,
++     "names": []
++    },
++    {
++     "seq": 255,
++     "names": [
++      "莫古嘭"
++     ]
++    }
++   ],
++   "territories": [
++    400
++   ],
++   "unservedTerritories": [
++    400
++   ],
++   "stepKinds": {
++    "1": [
++     "talk"
++    ],
++    "2": [
++     "talk"
++    ],
++    "3": [
++     "enter-area"
++    ],
++    "255": [
++     "report"
++    ]
++   },
++   "capabilities": [
++    "hand-over"
++   ],
++   "closedCapabilities": [
++    "enter-area"
++   ],
++   "duties": [],
++   "questBattles": [],
++   "cutscenes": 0,
++   "enemyGroups": 0,
++   "inPlayable": false,
++   "status": "OPEN",
++   "blockers": [
++    {
++     "kind": "capability",
++     "detail": "enter-area"
++    },
++    {
++     "kind": "territory",
++     "detail": [
++      400
++     ]
++    }
++   ]
++  },
++  {
++   "station": 44,
++   "questId": 67159,
++   "name": "莫古靈的答覆",
++   "nativeId": "HeaVna322_01623",
++   "level": 54,
++   "orderKey": 10450,
++   "previous": [
++    67156,
++    67157,
++    67158
++   ],
++   "previousJoin": "all",
++   "issuer": {
++    "id": 1012077,
++    "name": "莫古靈",
++    "territory": 400
++   },
++   "receiver": {
++    "id": 1012078,
++    "name": "莫古唐"
++   },
++   "targets": [
++    {
++     "seq": 1,
++     "names": [
++      "阿爾菲諾",
++      "艾斯蒂尼安",
++      "伊塞勒",
++      "嘉恩・艾・神納",
++      "咕波洛・叩普"
++     ]
++    },
++    {
++     "seq": 2,
++     "names": [
++      "莫古靈"
++     ]
++    },
++    {
++     "seq": 255,
++     "names": [
++      "莫古唐"
++     ]
++    }
++   ],
++   "territories": [
++    400
++   ],
++   "unservedTerritories": [
++    400
++   ],
++   "stepKinds": {
++    "1": [
++     "talk"
++    ],
++    "2": [
++     "talk"
++    ],
++    "255": [
++     "report"
++    ]
++   },
++   "capabilities": [
++    "cutscene"
++   ],
++   "closedCapabilities": [],
++   "duties": [],
++   "questBattles": [],
++   "cutscenes": 1,
++   "enemyGroups": 0,
++   "inPlayable": false,
++   "status": "OPEN",
++   "blockers": [
++    {
++     "kind": "territory",
++     "detail": [
++      400
++     ]
++    }
++   ]
++  },
++  {
++   "station": 45,
++   "questId": 67160,
++   "name": "嘉恩・艾・神納的疑慮",
++   "nativeId": "HeaVna323_01624",
++   "level": 54,
++   "orderKey": 10460,
++   "previous": [
++    67159
++   ],
++   "previousJoin": "all",
++   "issuer": {
++    "id": 1012078,
++    "name": "莫古唐",
++    "territory": 400
++   },
++   "receiver": {
++    "id": 1012682,
++    "name": "莫古唐"
++   },
++   "targets": [
++    {
++     "seq": 1,
++     "names": [
++      "阿爾菲諾"
++     ]
++    },
++    {
++     "seq": 2,
++     "names": [
++      "嘉恩・艾・神納"
++     ]
++    },
++    {
++     "seq": 255,
++     "names": [
++      "莫古唐"
++     ]
++    }
++   ],
++   "territories": [
++    400
++   ],
++   "unservedTerritories": [
++    400
++   ],
++   "stepKinds": {
++    "1": [
++     "talk"
++    ],
++    "2": [
++     "talk"
++    ],
++    "255": [
++     "report"
++    ]
++   },
++   "capabilities": [],
++   "closedCapabilities": [],
++   "duties": [],
++   "questBattles": [],
++   "cutscenes": 0,
++   "enemyGroups": 0,
++   "inPlayable": false,
++   "status": "OPEN",
++   "blockers": [
++    {
++     "kind": "territory",
++     "detail": [
++      400
++     ]
++    }
++   ]
++  },
++  {
++   "station": 46,
++   "questId": 67161,
++   "name": "架在雲海的橋樑",
++   "nativeId": "HeaVna324_01625",
++   "level": 54,
++   "orderKey": 10470,
++   "previous": [
++    67160
++   ],
++   "previousJoin": "all",
++   "issuer": {
++    "id": 1012682,
++    "name": "莫古唐",
++    "territory": 400
++   },
++   "receiver": {
++    "id": 1013202,
++    "name": "莫古唐"
++   },
++   "targets": [
++    {
++     "seq": 1,
++     "names": []
++    },
++    {
++     "seq": 2,
++     "names": []
++    },
++    {
++     "seq": 255,
++     "names": [
++      "莫古唐"
++     ]
++    }
++   ],
++   "territories": [
++    400
++   ],
++   "unservedTerritories": [
++    400
++   ],
++   "stepKinds": {
++    "1": [
++     "kill"
++    ],
++    "2": [
++     "kill"
++    ],
++    "255": [
++     "report"
++    ]
++   },
++   "capabilities": [],
++   "closedCapabilities": [
++    "event-enemies"
++   ],
++   "duties": [],
++   "questBattles": [],
++   "cutscenes": 0,
++   "enemyGroups": 5,
++   "inPlayable": false,
++   "status": "OPEN",
++   "blockers": [
++    {
++     "kind": "capability",
++     "detail": "event-enemies"
++    },
++    {
++     "kind": "territory",
++     "detail": [
++      400
++     ]
++    }
++   ]
++  },
++  {
++   "station": 47,
++   "questId": 67162,
++   "name": "各自的思緒",
++   "nativeId": "HeaVna325_01626",
++   "level": 54,
++   "orderKey": 10480,
++   "previous": [
++    67161
++   ],
++   "previousJoin": "all",
++   "issuer": {
++    "id": 1013202,
++    "name": "莫古唐",
++    "territory": 400
++   },
++   "receiver": {
++    "id": 1012757,
++    "name": "艾斯蒂尼安"
++   },
++   "targets": [
++    {
++     "seq": 1,
++     "names": [
++      "莫古唐"
++     ]
++    },
++    {
++     "seq": 2,
++     "names": []
++    },
++    {
++     "seq": 255,
++     "names": [
++      "艾斯蒂尼安"
++     ]
++    }
++   ],
++   "territories": [
++    400
++   ],
++   "unservedTerritories": [
++    400
++   ],
++   "stepKinds": {
++    "1": [
++     "talk"
++    ],
++    "2": [
++     "kill"
++    ],
++    "255": [
++     "report"
++    ]
++   },
++   "capabilities": [
++    "cutscene"
++   ],
++   "closedCapabilities": [
++    "event-enemies"
++   ],
++   "duties": [],
++   "questBattles": [],
++   "cutscenes": 2,
++   "enemyGroups": 2,
++   "inPlayable": false,
++   "status": "OPEN",
++   "blockers": [
++    {
++     "kind": "capability",
++     "detail": "event-enemies"
++    },
++    {
++     "kind": "territory",
++     "detail": [
++      400
++     ]
++    }
++   ]
++  },
++  {
++   "station": 48,
++   "questId": 67163,
++   "name": "殘酷的真相",
++   "nativeId": "HeaVna326_01627",
++   "level": 54,
++   "orderKey": 11010,
++   "previous": [
++    67162
++   ],
++   "previousJoin": "all",
++   "issuer": {
++    "id": 1012759,
++    "name": "莫古唐",
++    "territory": 400
++   },
++   "receiver": {
++    "id": 1012694,
++    "name": "阿爾菲諾"
++   },
++   "targets": [
++    {
++     "seq": 1,
++     "names": []
++    },
++    {
++     "seq": 255,
++     "names": [
++      "阿爾菲諾"
++     ]
++    }
++   ],
++   "territories": [
++    400
++   ],
++   "unservedTerritories": [
++    400
++   ],
++   "stepKinds": {
++    "1": [
++     "enter-area"
++    ],
++    "255": [
++     "report"
++    ]
++   },
++   "capabilities": [
++    "cutscene"
++   ],
++   "closedCapabilities": [
++    "enter-area"
++   ],
++   "duties": [],
++   "questBattles": [],
++   "cutscenes": 3,
++   "enemyGroups": 0,
++   "inPlayable": false,
++   "status": "OPEN",
++   "blockers": [
++    {
++     "kind": "capability",
++     "detail": "enter-area"
++    },
++    {
++     "kind": "territory",
++     "detail": [
++      400
++     ]
++    }
++   ]
++  },
++  {
++   "station": 49,
++   "questId": 67164,
++   "name": "龍的巢穴",
++   "nativeId": "HeaVna327_01628",
++   "level": 54,
++   "orderKey": 11020,
++   "previous": [
++    67163
++   ],
++   "previousJoin": "all",
++   "issuer": {
++    "id": 1012694,
++    "name": "阿爾菲諾",
++    "territory": 400
++   },
++   "receiver": {
++    "id": 1012698,
++    "name": "艾斯蒂尼安"
++   },
++   "targets": [
++    {
++     "seq": 1,
++     "names": []
++    },
++    {
++     "seq": 2,
++     "names": []
++    },
++    {
++     "seq": 3,
++     "names": []
++    },
++    {
++     "seq": 255,
++     "names": [
++      "艾斯蒂尼安"
++     ]
++    }
++   ],
++   "territories": [
++    400
++   ],
++   "unservedTerritories": [
++    400
++   ],
++   "stepKinds": {
++    "1": [
++     "kill"
++    ],
++    "2": [
++     "kill"
++    ],
++    "3": [
++     "kill"
++    ],
++    "255": [
++     "report"
++    ]
++   },
++   "capabilities": [
++    "cutscene"
++   ],
++   "closedCapabilities": [
++    "event-enemies"
++   ],
++   "duties": [],
++   "questBattles": [],
++   "cutscenes": 2,
++   "enemyGroups": 7,
++   "inPlayable": false,
++   "status": "OPEN",
++   "blockers": [
++    {
++     "kind": "capability",
++     "detail": "event-enemies"
++    },
++    {
++     "kind": "territory",
++     "detail": [
++      400
++     ]
++    }
++   ]
++  },
++  {
++   "station": 50,
++   "questId": 67165,
++   "name": "老朋友與新翅膀",
++   "nativeId": "HeaVna328_01629",
++   "level": 54,
++   "orderKey": 11030,
++   "previous": [
++    67164
++   ],
++   "previousJoin": "all",
++   "issuer": {
++    "id": 1012698,
++    "name": "艾斯蒂尼安",
++    "territory": 400
++   },
++   "receiver": {
++    "id": 1012714,
++    "name": "畢格斯"
++   },
++   "targets": [
++    {
++     "seq": 1,
++     "names": [
++      "阿爾菲諾"
++     ]
++    },
++    {
++     "seq": 2,
++     "names": [
++      "艾馬內蘭"
++     ]
++    },
++    {
++     "seq": 3,
++     "names": []
++    },
++    {
++     "seq": 255,
++     "names": [
++      "畢格斯"
++     ]
++    }
++   ],
++   "territories": [
++    400,
++    418,
++    419,
++    433
++   ],
++   "unservedTerritories": [
++    400,
++    419,
++    433
++   ],
++   "stepKinds": {
++    "1": [
++     "talk"
++    ],
++    "2": [
++     "talk"
++    ],
++    "3": [
++     "enter-area"
++    ],
++    "255": [
++     "report"
++    ]
++   },
++   "capabilities": [
++    "cutscene"
++   ],
++   "closedCapabilities": [
++    "enter-area"
++   ],
++   "duties": [],
++   "questBattles": [],
++   "cutscenes": 1,
++   "enemyGroups": 0,
++   "inPlayable": false,
++   "status": "OPEN",
++   "blockers": [
++    {
++     "kind": "capability",
++     "detail": "enter-area"
++    },
++    {
++     "kind": "territory",
++     "detail": [
++      400,
++      419,
++      433
++     ]
++    }
++   ]
++  },
++  {
++   "station": 51,
++   "questId": 67166,
++   "name": "來自沙都的消息",
++   "nativeId": "HeaVna329_01630",
++   "level": 54,
++   "orderKey": 11040,
++   "previous": [
++    67165
++   ],
++   "previousJoin": "all",
++   "issuer": {
++    "id": 1012721,
++    "name": "塔塔露",
++    "territory": 418
++   },
++   "receiver": {
++    "id": 1012729,
++    "name": "阿爾菲諾"
++   },
++   "targets": [
++    {
++     "seq": 1,
++     "names": []
++    },
++    {
++     "seq": 2,
++     "names": [
++      "夕霧"
++     ]
++    },
++    {
++     "seq": 3,
++     "names": [
++      "琪琪普",
++      "丹尼爾",
++      "斯珀提得・梅德烏"
++     ]
++    },
++    {
++     "seq": 4,
++     "names": []
++    },
++    {
++     "seq": 255,
++     "names": [
++      "阿爾菲諾"
++     ]
++    }
++   ],
++   "territories": [
++    140,
++    212,
++    418
++   ],
++   "unservedTerritories": [],
++   "stepKinds": {
++    "1": [
++     "content-result"
++    ],
++    "2": [
++     "talk"
++    ],
++    "3": [
++     "talk"
++    ],
++    "4": [
++     "enter-area"
++    ],
++    "255": [
++     "report"
++    ]
++   },
++   "capabilities": [
++    "cutscene"
++   ],
++   "closedCapabilities": [
++    "enter-area"
++   ],
++   "duties": [],
++   "questBattles": [],
++   "cutscenes": 2,
++   "enemyGroups": 0,
++   "inPlayable": false,
++   "status": "OPEN",
++   "blockers": [
++    {
++     "kind": "capability",
++     "detail": "enter-area"
++    }
++   ]
++  },
++  {
++   "station": 52,
++   "questId": 67167,
++   "name": "甦醒",
++   "nativeId": "HeaVna330_01631",
++   "level": 54,
++   "orderKey": 11050,
++   "previous": [
++    67166
++   ],
++   "previousJoin": "all",
++   "issuer": {
++    "id": 1012729,
++    "name": "阿爾菲諾",
++    "territory": 140
++   },
++   "receiver": {
++    "id": 1012731,
++    "name": "阿爾菲諾"
++   },
++   "targets": [
++    {
++     "seq": 1,
++     "names": [
++      "巴薩羅繆"
++     ]
++    },
++    {
++     "seq": 255,
++     "names": [
++      "阿爾菲諾"
++     ]
++    }
++   ],
++   "territories": [
++    131,
++    140
++   ],
++   "unservedTerritories": [],
++   "stepKinds": {
++    "1": [
++     "talk"
++    ],
++    "255": [
++     "report"
++    ]
++   },
++   "capabilities": [
++    "cutscene"
++   ],
++   "closedCapabilities": [],
++   "duties": [],
++   "questBattles": [],
++   "cutscenes": 3,
++   "enemyGroups": 0,
++   "inPlayable": false,
++   "status": "OPEN",
++   "blockers": [
++    {
++     "kind": "scene-dispatch",
++     "detail": "unmatched scenes [6, 7] (branches 4, scenes [2, 3, 4, 5, 6, 7])"
++    }
++   ]
++  },
++  {
++   "station": 53,
++   "questId": 67168,
++   "name": "真正的朋友",
++   "nativeId": "HeaVna331_01632",
++   "level": 54,
++   "orderKey": 11060,
++   "previous": [
++    67167
++   ],
++   "previousJoin": "all",
++   "issuer": {
++    "id": 1012731,
++    "name": "阿爾菲諾",
++    "territory": 131
++   },
++   "receiver": {
++    "id": 1012733,
++    "name": "阿爾菲諾"
++   },
++   "targets": [
++    {
++     "seq": 1,
++     "names": []
++    },
++    {
++     "seq": 255,
++     "names": [
++      "阿爾菲諾"
++     ]
++    }
++   ],
++   "territories": [
++    131,
++    351
++   ],
++   "unservedTerritories": [],
++   "stepKinds": {
++    "1": [
++     "content-result"
++    ],
++    "255": [
++     "report"
++    ]
++   },
++   "capabilities": [
++    "cutscene"
++   ],
++   "closedCapabilities": [
++    "enter-area"
++   ],
++   "duties": [],
++   "questBattles": [],
++   "cutscenes": 1,
++   "enemyGroups": 0,
++   "inPlayable": false,
++   "status": "OPEN",
++   "blockers": [
++    {
++     "kind": "capability",
++     "detail": "enter-area"
++    }
++   ]
++  },
++  {
++   "station": 54,
++   "questId": 67169,
++   "name": "血戰前夕",
++   "nativeId": "HeaVna332_01633",
++   "level": 55,
++   "orderKey": 11070,
++   "previous": [
++    67168
++   ],
++   "previousJoin": "all",
++   "issuer": {
++    "id": 1012733,
++    "name": "阿爾菲諾",
++    "territory": 351
++   },
++   "receiver": {
++    "id": 1012589,
++    "name": "艾斯蒂尼安"
++   },
++   "targets": [
++    {
++     "seq": 1,
++     "names": [
++      "希德"
++     ]
++    },
++    {
++     "seq": 2,
++     "names": [
++      "艾斯蒂尼安"
++     ]
++    },
++    {
++     "seq": 3,
++     "names": [
++      "神殿騎士團的衛兵"
++     ]
++    },
++    {
++     "seq": 255,
++     "names": [
++      "艾斯蒂尼安"
++     ]
++    }
++   ],
++   "territories": [
++    351,
++    418,
++    433
++   ],
++   "unservedTerritories": [
++    433
++   ],
++   "stepKinds": {
++    "1": [
++     "talk"
++    ],
++    "2": [
++     "talk"
++    ],
++    "3": [
++     "talk"
++    ],
++    "255": [
++     "report"
++    ]
++   },
++   "capabilities": [
++    "cutscene"
++   ],
++   "closedCapabilities": [],
++   "duties": [],
++   "questBattles": [],
++   "cutscenes": 1,
++   "enemyGroups": 0,
++   "inPlayable": false,
++   "status": "OPEN",
++   "blockers": [
++    {
++     "kind": "territory",
++     "detail": [
++      433
++     ]
++    }
++   ]
++  },
++  {
++   "station": 55,
++   "questId": 67170,
++   "name": "狩獵邪龍",
++   "nativeId": "HeaVna333_01634",
++   "level": 55,
++   "orderKey": 11080,
++   "previous": [
++    67169
++   ],
++   "previousJoin": "all",
++   "issuer": {
++    "id": 1012589,
++    "name": "艾斯蒂尼安",
++    "territory": 418
++   },
++   "receiver": {
++    "id": 1012746,
++    "name": "艾斯蒂尼安"
++   },
++   "targets": [
++    {
++     "seq": 1,
++     "names": [
++      "希德"
++     ]
++    },
++    {
++     "seq": 2,
++     "names": []
++    },
++    {
++     "seq": 3,
++     "names": []
++    },
++    {
++     "seq": 255,
++     "names": [
++      "艾斯蒂尼安"
++     ]
++    }
++   ],
++   "territories": [
++    400,
++    418,
++    1065
++   ],
++   "unservedTerritories": [
++    400,
++    1065
++   ],
++   "stepKinds": {
++    "1": [
++     "talk"
++    ],
++    "2": [
++     "content-entry"
++    ],
++    "3": [
++     "content-result"
++    ],
++    "255": [
++     "report"
++    ]
++   },
++   "capabilities": [
++    "cutscene"
++   ],
++   "closedCapabilities": [
++    "instance-duty"
++   ],
++   "duties": [
++    {
++     "cfc": 39,
++     "instanceContentId": 39,
++     "name": "邪龍王座龍巢神殿",
++     "territoryId": 1065,
++     "contentType": "迷宮挑戰",
++     "levelRequired": 55,
++     "dataFile": false
++    }
++   ],
++   "questBattles": [],
++   "cutscenes": 6,
++   "enemyGroups": 0,
++   "inPlayable": false,
++   "status": "OPEN",
++   "blockers": [
++    {
++     "kind": "capability",
++     "detail": "instance-duty"
++    },
++    {
++     "kind": "territory",
++     "detail": [
++      400,
++      1065
++     ]
++    }
++   ]
++  },
++  {
++   "station": 56,
++   "questId": 67171,
++   "name": "龍詩之始",
++   "nativeId": "HeaVna334_01635",
++   "level": 55,
++   "orderKey": 11090,
++   "previous": [
++    67170
++   ],
++   "previousJoin": "all",
++   "issuer": {
++    "id": 1012746,
++    "name": "艾斯蒂尼安",
++    "territory": 400
++   },
++   "receiver": {
++    "id": 1013172,
++    "name": "伊塞勒"
++   },
++   "targets": [
++    {
++     "seq": 255,
++     "names": [
++      "伊塞勒"
++     ]
++    }
++   ],
++   "territories": [
++    400
++   ],
++   "unservedTerritories": [
++    400
++   ],
++   "stepKinds": {
++    "255": [
++     "report"
++    ]
++   },
++   "capabilities": [
++    "cutscene"
++   ],
++   "closedCapabilities": [],
++   "duties": [],
++   "questBattles": [],
++   "cutscenes": 3,
++   "enemyGroups": 0,
++   "inPlayable": false,
++   "status": "OPEN",
++   "blockers": [
++    {
++     "kind": "territory",
++     "detail": [
++      400
++     ]
++    }
++   ]
++  },
++  {
++   "station": 57,
++   "questId": 67172,
++   "name": "皇都騷動",
++   "nativeId": "HeaVna335_01636",
++   "level": 56,
++   "orderKey": 11100,
++   "previous": [
++    67171
++   ],
++   "previousJoin": "all",
++   "issuer": {
++    "id": 1014110,
++    "name": "艾斯蒂尼安",
++    "territory": 400
++   },
++   "receiver": {
++    "id": 1012750,
++    "name": "奧爾什方"
++   },
++   "targets": [
++    {
++     "seq": 255,
++     "names": [
++      "奧爾什方"
++     ]
++    }
++   ],
++   "territories": [
++    400,
++    418
++   ],
++   "unservedTerritories": [
++    400
++   ],
++   "stepKinds": {
++    "255": [
++     "report"
++    ]
++   },
++   "capabilities": [
++    "cutscene"
++   ],
++   "closedCapabilities": [],
++   "duties": [],
++   "questBattles": [],
++   "cutscenes": 5,
++   "enemyGroups": 0,
++   "inPlayable": false,
++   "status": "OPEN",
++   "blockers": [
++    {
++     "kind": "territory",
++     "detail": [
++      400
++     ]
++    }
++   ]
++  },
++  {
++   "station": 58,
++   "questId": 67173,
++   "name": "艾默里克的決心",
++   "nativeId": "HeaVna401_01637",
++   "level": 56,
++   "orderKey": 11110,
++   "previous": [
++    67172
++   ],
++   "previousJoin": "all",
++   "issuer": {
++    "id": 1012750,
++    "name": "奧爾什方",
++    "territory": 418
++   },
++   "receiver": {
++    "id": 1012753,
++    "name": "露琪亞"
++   },
++   "targets": [
++    {
++     "seq": 1,
++     "names": []
++    },
++    {
++     "seq": 255,
++     "names": [
++      "露琪亞"
++     ]
++    }
++   ],
++   "territories": [
++    418,
++    433
++   ],
++   "unservedTerritories": [
++    433
++   ],
++   "stepKinds": {
++    "1": [
++     "content-result"
++    ],
++    "255": [
++     "report"
++    ]
++   },
++   "capabilities": [
++    "cutscene"
++   ],
++   "closedCapabilities": [
++    "enter-area"
++   ],
++   "duties": [],
++   "questBattles": [],
++   "cutscenes": 2,
++   "enemyGroups": 0,
++   "inPlayable": false,
++   "status": "OPEN",
++   "blockers": [
++    {
++     "kind": "capability",
++     "detail": "enter-area"
++    },
++    {
++     "kind": "territory",
++     "detail": [
++      433
++     ]
++    }
++   ]
++  },
++  {
++   "station": 59,
++   "questId": 67174,
++   "name": "接觸反抗組織",
++   "nativeId": "HeaVna402_01638",
++   "level": 56,
++   "orderKey": 11120,
++   "previous": [
++    67173
++   ],
++   "previousJoin": "all",
++   "issuer": {
++    "id": 1012751,
++    "name": "阿爾菲諾",
++    "territory": 433
++   },
++   "receiver": {
++    "id": 1013332,
++    "name": "阿爾菲諾"
++   },
++   "targets": [
++    {
++     "seq": 1,
++     "names": [
++      "塔塔露"
++     ]
++    },
++    {
++     "seq": 2,
++     "names": [
++      "雲霧街的女子",
++      "雲霧街的老人",
++      "雲霧街的少年"
++     ]
++    },
++    {
++     "seq": 255,
++     "names": [
++      "阿爾菲諾"
++     ]
++    }
++   ],
++   "territories": [
++    418,
++    433
++   ],
++   "unservedTerritories": [
++    433
++   ],
++   "stepKinds": {
++    "1": [
++     "talk"
++    ],
++    "2": [
++     "talk"
++    ],
++    "255": [
++     "report"
++    ]
++   },
++   "capabilities": [],
++   "closedCapabilities": [],
++   "duties": [],
++   "questBattles": [],
++   "cutscenes": 0,
++   "enemyGroups": 0,
++   "inPlayable": false,
++   "status": "OPEN",
++   "blockers": [
++    {
++     "kind": "territory",
++     "detail": [
++      433
++     ]
++    }
++   ]
++  },
++  {
++   "station": 60,
++   "questId": 67529,
++   "name": "珍貴的香草",
++   "nativeId": "HeaVna406_01993",
++   "level": 56,
++   "orderKey": 11130,
++   "previous": [
++    67174
++   ],
++   "previousJoin": "all",
++   "issuer": {
++    "id": 1013332,
++    "name": "阿爾菲諾",
++    "territory": 418
++   },
++   "receiver": {
++    "id": 1011192,
++    "name": "吉布里隆"
++   },
++   "targets": [
++    {
++     "seq": 1,
++     "names": [
++      "吉布里隆"
++     ]
++    },
++    {
++     "seq": 2,
++     "names": [
++      "強壯的獵人"
++     ]
++    },
++    {
++     "seq": 255,
++     "names": [
++      "吉布里隆"
++     ]
++    }
++   ],
++   "territories": [
++    418,
++    419
++   ],
++   "unservedTerritories": [
++    419
++   ],
++   "stepKinds": {
++    "1": [
++     "talk"
++    ],
++    "2": [
++     "talk"
++    ],
++    "255": [
++     "report"
++    ]
++   },
++   "capabilities": [
++    "hand-over"
++   ],
++   "closedCapabilities": [],
++   "duties": [],
++   "questBattles": [],
++   "cutscenes": 0,
++   "enemyGroups": 0,
++   "inPlayable": false,
++   "status": "OPEN",
++   "blockers": [
++    {
++     "kind": "territory",
++     "detail": [
++      419
++     ]
++    }
++   ]
++  },
++  {
++   "station": 61,
++   "questId": 67530,
++   "name": "悲傷往事",
++   "nativeId": "HeaVna407_01994",
++   "level": 56,
++   "orderKey": 11140,
++   "previous": [
++    67529
++   ],
++   "previousJoin": "all",
++   "issuer": {
++    "id": 1011192,
++    "name": "吉布里隆",
++    "territory": 418
++   },
++   "receiver": {
++    "id": 1011192,
++    "name": "吉布里隆"
++   },
++   "targets": [
++    {
++     "seq": 1,
++     "names": [
++      "希麗莎"
++     ]
++    },
++    {
++     "seq": 255,
++     "names": [
++      "吉布里隆"
++     ]
++    }
++   ],
++   "territories": [
++    418,
++    419
++   ],
++   "unservedTerritories": [
++    419
++   ],
++   "stepKinds": {
++    "1": [
++     "talk"
++    ],
++    "255": [
++     "report"
++    ]
++   },
++   "capabilities": [
++    "hand-over"
++   ],
++   "closedCapabilities": [],
++   "duties": [],
++   "questBattles": [],
++   "cutscenes": 0,
++   "enemyGroups": 0,
++   "inPlayable": false,
++   "status": "OPEN",
++   "blockers": [
++    {
++     "kind": "territory",
++     "detail": [
++      419
++     ]
++    }
++   ]
++  },
++  {
++   "station": 62,
++   "questId": 67531,
++   "name": "令人懷念的香氣",
++   "nativeId": "HeaVna408_01995",
++   "level": 56,
++   "orderKey": 11150,
++   "previous": [
++    67530
++   ],
++   "previousJoin": "all",
++   "issuer": {
++    "id": 1011192,
++    "name": "吉布里隆",
++    "territory": 418
++   },
++   "receiver": {
++    "id": 1011192,
++    "name": "吉布里隆"
++   },
++   "targets": [
++    {
++     "seq": 1,
++     "names": [
++      "熱拉迪厄"
++     ]
++    },
++    {
++     "seq": 255,
++     "names": [
++      "吉布里隆"
++     ]
++    }
++   ],
++   "territories": [
++    418
++   ],
++   "unservedTerritories": [],
++   "stepKinds": {
++    "1": [
++     "talk"
++    ],
++    "255": [
++     "report"
++    ]
++   },
++   "capabilities": [
++    "hand-over"
++   ],
++   "closedCapabilities": [],
++   "duties": [],
++   "questBattles": [],
++   "cutscenes": 0,
++   "enemyGroups": 0,
++   "inPlayable": false,
++   "status": "REGISTERED",
++   "blockers": []
++  },
++  {
++   "station": 63,
++   "questId": 67532,
++   "name": "長耳的去向",
++   "nativeId": "HeaVna409_01996",
++   "level": 56,
++   "orderKey": 11160,
++   "previous": [
++    67531
++   ],
++   "previousJoin": "all",
++   "issuer": {
++    "id": 1011192,
++    "name": "吉布里隆",
++    "territory": 418
++   },
++   "receiver": {
++    "id": 1013260,
++    "name": "阿爾菲諾"
++   },
++   "targets": [
++    {
++     "seq": 1,
++     "names": []
++    },
++    {
++     "seq": 255,
++     "names": [
++      "阿爾菲諾"
++     ]
++    }
++   ],
++   "territories": [
++    418
++   ],
++   "unservedTerritories": [],
++   "stepKinds": {
++    "1": [
++     "enter-area"
++    ],
++    "255": [
++     "report"
++    ]
++   },
++   "capabilities": [],
++   "closedCapabilities": [
++    "enter-area"
++   ],
++   "duties": [],
++   "questBattles": [],
++   "cutscenes": 0,
++   "enemyGroups": 0,
++   "inPlayable": false,
++   "status": "OPEN",
++   "blockers": [
++    {
++     "kind": "capability",
++     "detail": "enter-area"
++    }
++   ]
++  },
++  {
++   "station": 64,
++   "questId": 67175,
++   "name": "邁向變革的步伐",
++   "nativeId": "HeaVna403_01639",
++   "level": 57,
++   "orderKey": 11170,
++   "previous": [
++    67532
++   ],
++   "previousJoin": "all",
++   "issuer": {
++    "id": 1013260,
++    "name": "阿爾菲諾",
++    "territory": 418
++   },
++   "receiver": {
++    "id": 1012780,
++    "name": "希爾妲"
++   },
++   "targets": [
++    {
++     "seq": 1,
++     "names": []
++    },
++    {
++     "seq": 2,
++     "names": []
++    },
++    {
++     "seq": 3,
++     "names": [
++      "希爾妲"
++     ]
++    },
++    {
++     "seq": 4,
++     "names": [
++      "希爾妲"
++     ]
++    },
++    {
++     "seq": 255,
++     "names": [
++      "希爾妲"
++     ]
++    }
++   ],
++   "territories": [
++    418
++   ],
++   "unservedTerritories": [],
++   "stepKinds": {
++    "1": [
++     "enter-area"
++    ],
++    "2": [
++     "enter-area"
++    ],
++    "3": [
++     "talk"
++    ],
++    "4": [
++     "talk"
++    ],
++    "255": [
++     "report"
++    ]
++   },
++   "capabilities": [
++    "cutscene"
++   ],
++   "closedCapabilities": [
++    "quest-battle",
++    "enter-area"
++   ],
++   "duties": [],
++   "questBattles": [
++    {
++     "questBattleId": 109,
++     "territoryIds": [
++      458
++     ],
++     "dataFile": false
++    }
++   ],
++   "cutscenes": 3,
++   "enemyGroups": 0,
++   "inPlayable": false,
++   "status": "OPEN",
++   "blockers": [
++    {
++     "kind": "capability",
++     "detail": "quest-battle"
++    },
++    {
++     "kind": "capability",
++     "detail": "enter-area"
++    }
++   ]
++  },
++  {
++   "station": 65,
++   "questId": 67176,
++   "name": "為了盟友",
++   "nativeId": "HeaVna404_01640",
++   "level": 57,
++   "orderKey": 11180,
++   "previous": [
++    67175
++   ],
++   "previousJoin": "all",
++   "issuer": {
++    "id": 1012780,
++    "name": "希爾妲",
++    "territory": 418
++   },
++   "receiver": {
++    "id": 1013227,
++    "name": "阿爾菲諾"
++   },
++   "targets": [
++    {
++     "seq": 1,
++     "names": [
++      "露琪亞"
++     ]
++    },
++    {
++     "seq": 2,
++     "names": [
++      "神殿騎士團侍從騎士"
++     ]
++    },
++    {
++     "seq": 3,
++     "names": []
++    },
++    {
++     "seq": 4,
++     "names": []
++    },
++    {
++     "seq": 5,
++     "names": [
++      "神殿騎士團侍從騎士"
++     ]
++    },
++    {
++     "seq": 6,
++     "names": [
++      "福爾唐家的門衛"
++     ]
++    },
++    {
++     "seq": 255,
++     "names": [
++      "阿爾菲諾"
++     ]
++    }
++   ],
++   "territories": [
++    418,
++    419,
++    1066
++   ],
++   "unservedTerritories": [
++    419,
++    1066
++   ],
++   "stepKinds": {
++    "1": [
++     "talk"
++    ],
++    "2": [
++     "talk"
++    ],
++    "3": [
++     "content-entry"
++    ],
++    "4": [
++     "content-result"
++    ],
++    "5": [
++     "talk"
++    ],
++    "6": [
++     "talk"
++    ],
++    "255": [
++     "report"
++    ]
++   },
++   "capabilities": [
++    "cutscene"
++   ],
++   "closedCapabilities": [
++    "instance-duty"
++   ],
++   "duties": [
++    {
++     "cfc": 34,
++     "instanceContentId": 34,
++     "name": "聖教中樞伊修加爾德教皇廳",
++     "territoryId": 1066,
++     "contentType": "迷宮挑戰",
++     "levelRequired": 57,
++     "dataFile": false
++    }
++   ],
++   "questBattles": [],
++   "cutscenes": 2,
++   "enemyGroups": 0,
++   "inPlayable": false,
++   "status": "OPEN",
++   "blockers": [
++    {
++     "kind": "capability",
++     "detail": "instance-duty"
++    },
++    {
++     "kind": "territory",
++     "detail": [
++      419,
++      1066
++     ]
++    }
++   ]
++  },
++  {
++   "station": 66,
++   "questId": 67177,
++   "name": "真正的變革",
++   "nativeId": "HeaVna405_01641",
++   "level": 57,
++   "orderKey": 11190,
++   "previous": [
++    67176
++   ],
++   "previousJoin": "all",
++   "issuer": {
++    "id": 1013227,
++    "name": "阿爾菲諾",
++    "territory": 419
++   },
++   "receiver": {
++    "id": 1013183,
++    "name": "艾默里克"
++   },
++   "targets": [
++    {
++     "seq": 255,
++     "names": [
++      "艾默里克"
++     ]
++    }
++   ],
++   "territories": [
++    419,
++    428
++   ],
++   "unservedTerritories": [
++    419,
++    428
++   ],
++   "stepKinds": {
++    "255": [
++     "report"
++    ]
++   },
++   "capabilities": [
++    "cutscene"
++   ],
++   "closedCapabilities": [],
++   "duties": [],
++   "questBattles": [],
++   "cutscenes": 4,
++   "enemyGroups": 0,
++   "inPlayable": false,
++   "status": "OPEN",
++   "blockers": [
++    {
++     "kind": "territory",
++     "detail": [
++      419,
++      428
++     ]
++    }
++   ]
++  },
++  {
++   "station": 67,
++   "questId": 67178,
++   "name": "追尋新蠻神",
++   "nativeId": "HeaVna501_01642",
++   "level": 57,
++   "orderKey": 11210,
++   "previous": [
++    67177
++   ],
++   "previousJoin": "all",
++   "issuer": {
++    "id": 1013384,
++    "name": "露琪亞",
++    "territory": 418
++   },
++   "receiver": {
++    "id": 1013261,
++    "name": "希德"
++   },
++   "targets": [
++    {
++     "seq": 255,
++     "names": [
++      "希德"
++     ]
++    }
++   ],
++   "territories": [
++    418
++   ],
++   "unservedTerritories": [],
++   "stepKinds": {
++    "255": [
++     "report"
++    ]
++   },
++   "capabilities": [
++    "cutscene"
++   ],
++   "closedCapabilities": [],
++   "duties": [],
++   "questBattles": [],
++   "cutscenes": 1,
++   "enemyGroups": 0,
++   "inPlayable": false,
++   "status": "OPEN",
++   "blockers": [
++    {
++     "kind": "scene-dispatch",
++     "detail": "scene 4 has no talk step (cutscene only)"
++    }
++   ]
++  },
++  {
++   "station": 68,
++   "questId": 67179,
++   "name": "前往高空層",
++   "nativeId": "HeaVna502_01643",
++   "level": 57,
++   "orderKey": 11220,
++   "previous": [
++    67178
++   ],
++   "previousJoin": "all",
++   "issuer": {
++    "id": 1013385,
++    "name": "阿爾菲諾",
++    "territory": 418
++   },
++   "receiver": {
++    "id": 1013085,
++    "name": "阿爾菲諾"
++   },
++   "targets": [
++    {
++     "seq": 1,
++     "names": [
++      "希德"
++     ]
++    },
++    {
++     "seq": 2,
++     "names": [
++      "威吉"
++     ]
++    },
++    {
++     "seq": 3,
++     "names": []
++    },
++    {
++     "seq": 255,
++     "names": [
++      "阿爾菲諾"
++     ]
++    }
++   ],
++   "territories": [
++    401,
++    418,
++    419
++   ],
++   "unservedTerritories": [
++    401,
++    419
++   ],
++   "stepKinds": {
++    "1": [
++     "talk"
++    ],
++    "2": [
++     "talk"
++    ],
++    "3": [
++     "content-result",
++     "enter-area"
++    ],
++    "255": [
++     "report"
++    ]
++   },
++   "capabilities": [
++    "cutscene"
++   ],
++   "closedCapabilities": [
++    "enter-area"
++   ],
++   "duties": [],
++   "questBattles": [],
++   "cutscenes": 1,
++   "enemyGroups": 0,
++   "inPlayable": false,
++   "status": "OPEN",
++   "blockers": [
++    {
++     "kind": "capability",
++     "detail": "enter-area"
++    },
++    {
++     "kind": "territory",
++     "detail": [
++      401,
++      419
++     ]
++    }
++   ]
++  },
++  {
++   "station": 69,
++   "questId": 67180,
++   "name": "教皇的行蹤",
++   "nativeId": "HeaVna503_01644",
++   "level": 57,
++   "orderKey": 11230,
++   "previous": [
++    67179
++   ],
++   "previousJoin": "all",
++   "issuer": {
++    "id": 1013085,
++    "name": "阿爾菲諾",
++    "territory": 401
++   },
++   "receiver": {
++    "id": 1013089,
++    "name": "羅努瓦努"
++   },
++   "targets": [
++    {
++     "seq": 1,
++     "names": []
++    },
++    {
++     "seq": 2,
++     "names": []
++    },
++    {
++     "seq": 255,
++     "names": [
++      "羅努瓦努"
++     ]
++    }
++   ],
++   "territories": [
++    401
++   ],
++   "unservedTerritories": [
++    401
++   ],
++   "stepKinds": {
++    "1": [
++     "content-entry"
++    ],
++    "2": [
++     "content-entry"
++    ],
++    "255": [
++     "report"
++    ]
++   },
++   "capabilities": [],
++   "closedCapabilities": [
++    "quest-battle"
++   ],
++   "duties": [],
++   "questBattles": [
++    {
++     "questBattleId": 107,
++     "territoryIds": [
++      461
++     ],
++     "dataFile": false
++    }
++   ],
++   "cutscenes": 0,
++   "enemyGroups": 0,
++   "inPlayable": false,
++   "status": "OPEN",
++   "blockers": [
++    {
++     "kind": "capability",
++     "detail": "quest-battle"
++    },
++    {
++     "kind": "territory",
++     "detail": [
++      401
++     ]
++    }
++   ]
++  }
++ ]
++}
+diff --git a/data/original-client/quests/e27-x-hw-2/scenes/67531.json b/data/original-client/quests/e27-x-hw-2/scenes/67531.json
+new file mode 100644
+--- /dev/null
++++ b/data/original-client/quests/e27-x-hw-2/scenes/67531.json
+@@ -0,0 +1,468 @@
++{
++ "schema": "original-client-quest-scenes/1",
++ "questId": 67531,
++ "nativeId": "HeaVna408_01995",
++ "name": "令人懷念的香氣",
++ "level": 56,
++ "method": "work/e27/lanes/x-hw-2 build_x_hw_2.py (hook-chain alignment, speaker-validated)",
++ "evidence": {
++  "slots": "client-sheet",
++  "scenes": "client-lua-static",
++  "alignment": "INFERRED",
++  "validationKeys": "decoded TC script speaker keys (data/story/scenes); no reference tier used"
++ },
++ "sequences": [
++  0,
++  1,
++  255
++ ],
++ "interactions": [
++  {
++   "sequence": 0,
++   "actor": {
++    "id": 1011192,
++    "define": "ACTOR0",
++    "name": "吉布里隆",
++    "listenerKind": "offer",
++    "listenerRow": null,
++    "condition": [
++     0,
++     0
++    ]
++   },
++   "trigger": "talk-issuer",
++   "stepType": "accept",
++   "headScene": 0,
++   "scenes": [
++    {
++     "scene": 0,
++     "role": "offer",
++     "returns": [
++      {
++       "cond": "ret#1",
++       "args": "[1]"
++      },
++      {
++       "cond": "not (ret#1)",
++       "args": "[0]"
++      },
++      {
++       "cond": null,
++       "args": "[]"
++      }
++     ],
++     "isCutscene": false,
++     "cutscenes": [],
++     "fadeOutWithoutFadeIn": false,
++     "hasFade": false,
++     "handsOverItems": false,
++     "startsQuestBattle": null,
++     "speakers": [],
++     "talkLines": 0,
++     "offer": true,
++     "accepted": false,
++     "reward": false,
++     "completed": false,
++     "empty": true
++    },
++    {
++     "scene": 1,
++     "role": "accepted",
++     "returns": [
++      {
++       "cond": null,
++       "args": "[]"
++      }
++     ],
++     "isCutscene": false,
++     "cutscenes": [],
++     "fadeOutWithoutFadeIn": false,
++     "hasFade": false,
++     "handsOverItems": false,
++     "startsQuestBattle": null,
++     "speakers": [
++      "GIBRILLONT"
++     ],
++     "talkLines": 2,
++     "offer": false,
++     "accepted": true,
++     "reward": false,
++     "completed": false,
++     "empty": false
++    }
++   ],
++   "confidence": "structure",
++   "basis": [
++    "structure:offer"
++   ],
++   "alignCost": 0,
++   "completesStep": true,
++   "nextSequenceOnComplete": 1,
++   "playPlan": [
++    {
++     "scene": 0,
++     "playAfter": null,
++     "when": null
++    },
++    {
++     "scene": 1,
++     "playAfter": 0,
++     "when": {
++      "returnIndex": 0,
++      "op": "==",
++      "value": 1,
++      "meaning": "offer accepted"
++     }
++    }
++   ],
++   "hasCutscene": false,
++   "needsFadeOrZoneMove": false,
++   "handsOverItems": false,
++   "tradeItems": [],
++   "startsQuestBattle": null,
++   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (hook-chain alignment, speaker-validated)"
++  },
++  {
++   "sequence": 1,
++   "actor": {
++    "id": 1012169,
++    "define": "ACTOR1",
++    "name": "熱拉迪厄",
++    "listenerKind": "npc",
++    "listenerRow": 0,
++    "condition": [
++     0,
++     0
++    ]
++   },
++   "trigger": "talk",
++   "stepType": "deliver-item",
++   "headScene": 2,
++   "scenes": [
++    {
++     "scene": 2,
++     "role": "item-hand-over",
++     "returns": [
++      {
++       "cond": "ret#10 == 1",
++       "args": "[{\"result\": 10}]"
++      },
++      {
++       "cond": null,
++       "args": "[]"
++      }
++     ],
++     "isCutscene": false,
++     "cutscenes": [],
++     "fadeOutWithoutFadeIn": false,
++     "hasFade": false,
++     "handsOverItems": true,
++     "startsQuestBattle": null,
++     "speakers": [
++      "GERRALDIEUX"
++     ],
++     "talkLines": 1,
++     "offer": false,
++     "accepted": false,
++     "reward": false,
++     "completed": false,
++     "empty": false
++    },
++    {
++     "scene": 3,
++     "role": "talk",
++     "returns": [
++      {
++       "cond": null,
++       "args": "[]"
++      }
++     ],
++     "isCutscene": false,
++     "cutscenes": [],
++     "fadeOutWithoutFadeIn": false,
++     "hasFade": false,
++     "handsOverItems": false,
++     "startsQuestBattle": null,
++     "speakers": [
++      "GERRALDIEUX"
++     ],
++     "talkLines": 4,
++     "offer": false,
++     "accepted": false,
++     "reward": false,
++     "completed": false,
++     "empty": false
++    }
++   ],
++   "confidence": "order-exact",
++   "basis": [
++    "e27:hook-chain order (IsAcceptEvent true branches vs non-offer scenes, trade continuation consumed), validated by speaker key GERRALDIEUX"
++   ],
++   "alignCost": 0,
++   "completesStep": true,
++   "nextSequenceOnComplete": 255,
++   "playPlan": [
++    {
++     "scene": 2,
++     "playAfter": null,
++     "when": null
++    },
++    {
++     "scene": 3,
++     "playAfter": 2,
++     "when": {
++      "returnIndex": 0,
++      "op": "==",
++      "value": 1,
++      "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
++     }
++    }
++   ],
++   "hasCutscene": false,
++   "needsFadeOrZoneMove": false,
++   "handsOverItems": true,
++   "tradeItems": [
++    {
++     "define": "ITEM0",
++     "eventItemId": 2001593,
++     "name": "特製香料葡萄酒"
++    }
++   ],
++   "startsQuestBattle": null,
++   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (hook-chain alignment, speaker-validated)"
++  },
++  {
++   "sequence": 1,
++   "actor": {
++    "id": 1011192,
++    "define": "ACTOR0",
++    "name": "吉布里隆",
++    "listenerKind": "npc",
++    "listenerRow": 1,
++    "condition": [
++     0,
++     0
++    ]
++   },
++   "trigger": "talk",
++   "stepType": "talk",
++   "headScene": 4,
++   "scenes": [
++    {
++     "scene": 4,
++     "role": "talk",
++     "returns": [
++      {
++       "cond": null,
++       "args": "[]"
++      }
++     ],
++     "isCutscene": false,
++     "cutscenes": [],
++     "fadeOutWithoutFadeIn": false,
++     "hasFade": false,
++     "handsOverItems": false,
++     "startsQuestBattle": null,
++     "speakers": [
++      "GIBRILLONT"
++     ],
++     "talkLines": 2,
++     "offer": false,
++     "accepted": false,
++     "reward": false,
++     "completed": false,
++     "empty": false
++    }
++   ],
++   "confidence": "order-exact",
++   "basis": [
++    "e27:hook-chain order (IsAcceptEvent true branches vs non-offer scenes, trade continuation consumed), validated by speaker key GIBRILLONT"
++   ],
++   "alignCost": 0,
++   "completesStep": false,
++   "nextSequenceOnComplete": 255,
++   "playPlan": [
++    {
++     "scene": 4,
++     "playAfter": null,
++     "when": null
++    }
++   ],
++   "hasCutscene": false,
++   "needsFadeOrZoneMove": false,
++   "handsOverItems": false,
++   "tradeItems": [],
++   "startsQuestBattle": null,
++   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (hook-chain alignment, speaker-validated)"
++  },
++  {
++   "sequence": 255,
++   "actor": {
++    "id": 1011192,
++    "define": "ACTOR0",
++    "name": "吉布里隆",
++    "listenerKind": "npc",
++    "listenerRow": 2,
++    "condition": [
++     0,
++     0
++    ]
++   },
++   "trigger": "talk",
++   "stepType": "report",
++   "headScene": 5,
++   "scenes": [
++    {
++     "scene": 5,
++     "role": "reward",
++     "returns": [
++      {
++       "cond": null,
++       "args": "[{\"result\": 4}, {\"expr\": \"ret#4[1]\"}]"
++      },
++      {
++       "cond": null,
++       "args": "[]"
++      }
++     ],
++     "isCutscene": false,
++     "cutscenes": [],
++     "fadeOutWithoutFadeIn": false,
++     "hasFade": false,
++     "handsOverItems": false,
++     "startsQuestBattle": null,
++     "speakers": [
++      "GIBRILLONT"
++     ],
++     "talkLines": 2,
++     "offer": false,
++     "accepted": false,
++     "reward": true,
++     "completed": true,
++     "empty": false
++    }
++   ],
++   "confidence": "order-exact",
++   "basis": [
++    "e27:hook-chain order (IsAcceptEvent true branches vs non-offer scenes, trade continuation consumed), validated by speaker key GIBRILLONT"
++   ],
++   "alignCost": 0,
++   "completesStep": true,
++   "nextSequenceOnComplete": null,
++   "playPlan": [
++    {
++     "scene": 5,
++     "playAfter": null,
++     "when": null
++    }
++   ],
++   "hasCutscene": false,
++   "needsFadeOrZoneMove": false,
++   "handsOverItems": false,
++   "tradeItems": [],
++   "startsQuestBattle": null,
++   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (hook-chain alignment, speaker-validated)"
++  },
++  {
++   "sequence": 255,
++   "actor": {
++    "id": 1012169,
++    "define": "ACTOR1",
++    "name": "熱拉迪厄",
++    "listenerKind": "npc",
++    "listenerRow": 3,
++    "condition": [
++     0,
++     0
++    ]
++   },
++   "trigger": "talk",
++   "stepType": "talk",
++   "headScene": 6,
++   "scenes": [
++    {
++     "scene": 6,
++     "role": "talk",
++     "returns": [
++      {
++       "cond": null,
++       "args": "[]"
++      }
++     ],
++     "isCutscene": false,
++     "cutscenes": [],
++     "fadeOutWithoutFadeIn": false,
++     "hasFade": false,
++     "handsOverItems": false,
++     "startsQuestBattle": null,
++     "speakers": [
++      "GERRALDIEUX"
++     ],
++     "talkLines": 1,
++     "offer": false,
++     "accepted": false,
++     "reward": false,
++     "completed": false,
++     "empty": false
++    }
++   ],
++   "confidence": "order-exact",
++   "basis": [
++    "e27:hook-chain order (IsAcceptEvent true branches vs non-offer scenes, trade continuation consumed), validated by speaker key GERRALDIEUX"
++   ],
++   "alignCost": 0,
++   "completesStep": false,
++   "nextSequenceOnComplete": null,
++   "playPlan": [
++    {
++     "scene": 6,
++     "playAfter": null,
++     "when": null
++    }
++   ],
++   "hasCutscene": false,
++   "needsFadeOrZoneMove": false,
++   "handsOverItems": false,
++   "tradeItems": [],
++   "startsQuestBattle": null,
++   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (hook-chain alignment, speaker-validated)"
++  }
++ ],
++ "noScene": [],
++ "unusedScenes": [],
++ "readiness": {
++  "stepsWithoutMapping": [],
++  "stepsWithOrderDpOnly": [],
++  "mappedForPlay": true,
++  "mappedButUnconfirmed": true
++ },
++ "alignCost": 0,
++ "previousBuildDisagreements": [],
++ "override": null,
++ "sapphireReferenceChain": {},
++ "questBattleIds": [],
++ "eventItemVars": [
++  {
++   "sequence": 0,
++   "items": [
++    {
++     "define": "ITEM0",
++     "eventItemId": 2001593,
++     "var": "UI8BH"
++    }
++   ],
++   "label": "client-lua-static"
++  },
++  {
++   "sequence": 0,
++   "items": [
++    {
++     "define": "ITEM0",
++     "eventItemId": 2001593,
++     "var": "UI8BH"
++    }
++   ],
++   "label": "client-lua-static"
++  }
++ ]
++}
+diff --git a/data/original-client/quests/e27-x-hw-2/tools/build_x_hw_2.py b/data/original-client/quests/e27-x-hw-2/tools/build_x_hw_2.py
+new file mode 100644
+--- /dev/null
++++ b/data/original-client/quests/e27-x-hw-2/tools/build_x_hw_2.py
+@@ -0,0 +1,371 @@
++"""e27 lane x-hw-2: build data/original-client/quests/e27-x-hw-2/ (Heavensward main story 3.0-3.56, slice 2 of 4). Read-only on the repo,
++writes only below --out (a folder that receives data/original-client/quests/e27-x-hw-2/).
++Usage: python -I -B -X utf8 build_x_hw_2.py --repo-root <repo> --out <dir> [--md <inventory.md>]
++Engineering data only: nothing here was played in the original client."""
++import argparse
++import glob
++import json
++import os
++import re
++import sys
++from pathlib import Path
++
++HERE = Path(__file__).resolve().parent
++sys.path.insert(0, str(HERE))
++import xhw2_common as X   # noqa: E402
++
++LANE = X.FOLDER
++SPECIAL_REWARD_KEYS = ['CurrencyReward', 'InstanceContentUnlock', 'EmoteReward', 'ActionReward', 'SystemReward[0]', 'SystemReward[1]', 'GCTypeReward']
++
++
++def jdump(obj, p):
++    os.makedirs(os.path.dirname(p), exist_ok=True)
++    with open(p, 'w', encoding='utf-8', newline='\n') as f:
++        json.dump(obj, f, ensure_ascii=False, indent=1)
++        f.write('\n')
++
++
++def todo_levels(row):
++    out = []
++    for i in range(24):
++        for j in range(8):
++            v = row.get('TodoParams[%d].ToDoLocation[%d]' % (i, j))
++            if v:
++                out.append(v)
++    return out
++
++
++def listener_index(row, seq, actor):
++    for i in range(64):
++        if row.get('QuestListenerParams[%d].Listener' % i) == actor and row.get('QuestListenerParams[%d].ActorSpawnSeq' % i) == seq:
++            return i
++    return None
++
++
++def placement(enpc, lv, base, level_row):
++    l_ = lv[level_row]
++    assert l_['Object'] == base, (base, level_row)
++    return {'enpcBaseId': base, 'name': enpc[base]['Singular'], 'territoryId': l_['Territory'], 'levelRow': level_row,
++            'position': [round(l_['X'], 3), round(l_['Y'], 3), round(l_['Z'], 3)], 'evidence': 'client-sheet'}
++
++
++def returns_of(sc):
++    return [{'cond': s.get('condition'), 'args': json.dumps(s.get('args'), ensure_ascii=False)} for s in sc['steps'] if s['kind'] == 'return']
++
++
++def scene_entry(sc, role, info):
++    kinds = [s['kind'] for s in sc['steps']]
++    methods = [s.get('method') for s in sc['steps'] if s['kind'] == 'fade']
++    keys = []
++    for s in sc['steps']:
++        k = s.get('speakerKey')
++        if s['kind'] == 'talk' and k:
++            k = re.sub(r'_\d+$', '', k)
++            if k not in keys:
++                keys.append(k)
++    cuts = [c for s in sc['steps'] if s['kind'] == 'cutscene' for c in s.get('cutsceneIds', [])]
++    return {'scene': sc['scene'], 'role': role, 'returns': returns_of(sc), 'isCutscene': 'cutscene' in kinds, 'cutscenes': cuts,
++            'fadeOutWithoutFadeIn': 'FadeOut' in methods and 'FadeIn' not in methods, 'hasFade': bool(methods),
++            'handsOverItems': 'trade' in kinds, 'startsQuestBattle': None, 'speakers': keys,
++            'talkLines': sum(1 for k in kinds if k == 'talk'), 'offer': info['offer'], 'accepted': info['accepted'],
++            'reward': info['reward'], 'completed': 'quest_completed' in kinds,
++            'empty': not any(k in ('talk', 'cutscene', 'trade', 'yes_no') for k in kinds)}
++
++
++def event_item_vars(story):
++    out = []
++    for st in (story['hooks'].get('GetEventItems') or {}).get('steps', []):
++        c = st.get('condition') or ''
++        m = re.search(r'== SEQ_(\d+)', c)
++        a = st.get('args') or []
++        if not m or len(a) < 2 or not isinstance(a[0], dict) or 'define' not in a[0]:
++            continue
++        v = re.search(r'Get(Quest\w+)\(', a[1].get('expr', '')) if isinstance(a[1], dict) else None
++        if not v:
++            continue
++        out.append({'sequence': int(m.group(1)), 'items': [{'define': a[0]['define'], 'eventItemId': story['defines'][a[0]['define']]['value'],
++                                                           'var': v.group(1).replace('Quest', '')}], 'label': 'client-lua-static'})
++    return out
++
++
++def main():
++    ap = argparse.ArgumentParser()
++    ap.add_argument('--repo-root', required=True)
++    ap.add_argument('--out', required=True)
++    ap.add_argument('--md')
++    a = ap.parse_args()
++    repo = Path(a.repo_root)
++    S = X.Sheets(repo)
++    ids, (lo, hi), msq, tree = X.order_and_slice(S, repo)
++    slice_ids = ids[lo:hi]
++    served_terr = X.served_territories(repo)
++    served_caps = X.served_capabilities(repo)
++    playable = X.jload(repo / 'data/original-client/quests/playable.json')
++    listed = {q['questId'] for q in playable['quests']}
++    qrows = S.read('Quest', rows=set(slice_ids) | {ids[lo - 1], ids[hi]})
++    lvl_ids = set()
++    for qid in slice_ids:
++        r = qrows[qid]
++        lvl_ids |= {r['IssuerLocation']} | set(todo_levels(r))
++        t = msq[qid]['target']
++        if t.get('placement'):
++            lvl_ids.add(t['placement']['levelId'])
++    lvl_ids.discard(0)
++    lv = S.read('Level', rows=lvl_ids)
++    npc_ids = set()
++    for qid in slice_ids:
++        r = qrows[qid]
++        npc_ids |= {r['IssuerStart'], r['TargetEnd']}
++        for sq in msq[qid]['objectives']['sequences']:
++            npc_ids |= {l['id'] for l in sq['listeners'] if l['kind'] == 'ENpcResident'}
++        story = X.jload(repo / ('data/story/scenes/%d.json' % qid))
++        npc_ids |= {v['value'] for k, v in story['defines'].items() if k.startswith('ACTOR') and isinstance(v, dict) and v.get('value')}
++    enpc = S.read('ENpcResident', rows={i for i in npc_ids if i < 2000000}, want={'Singular', 'Title'})
++    eobjn = S.read('EObjName', rows={i for i in npc_ids if i >= 2000000}, schema=False, want={'Column0'})
++
++    def who(i):
++        return enpc[i]['Singular'] if i in enpc else ('EObj ' + eobjn.get(i, {}).get('Column0', '?'))
++    qterr, terr_all = {}, set()
++    for qid in slice_ids:
++        r = qrows[qid]
++        rows_ = {r['IssuerLocation']} | set(todo_levels(r))
++        t = msq[qid]['target']
++        if t.get('placement'):
++            rows_.add(t['placement']['levelId'])
++        rows_.discard(0)
++        qterr[qid] = sorted({lv[x]['Territory'] for x in rows_ if x in lv})
++        terr_all |= set(qterr[qid])
++        cont = msq[qid]['content']
++        terr_all |= {c['territoryId'] for c in cont['instanceContent']}
++        for b in cont['questBattles']:
++            terr_all |= set(b['territoryIds'])
++    tt = S.read('TerritoryType', rows=terr_all)
++    pn = S.read('PlaceName', rows={v['PlaceName'] for v in tt.values()}, schema=False, want={'Column0'})
++    cjc = S.read('ClassJobCategory', schema=False, want={'Column0'})
++    duty_idx = {d['cfc'] for d in X.jload(repo / 'data/original-client/duties/index.json')['duties']}
++    qb_files = {int(os.path.basename(f)[:-5]) for f in glob.glob(str(repo / 'data/original-client/quest-battles/*.json')) if os.path.basename(f)[:-5].isdigit()}
++
++    def tname(t):
++        r = tt.get(t)
++        return pn.get(r['PlaceName'], {}).get('Column0', '') if r else ''
++
++    inventory, quests, openq = [], [], []
++    for n, qid in enumerate(slice_ids):
++        q, row = msq[qid], qrows[qid]
++        story = X.jload(repo / ('data/story/scenes/%d.json' % qid))
++        req, closed = X.quest_capabilities(q, story)
++        kinds = X.seq_kinds(q)
++        station = lo + n + 1
++        prev = [row['PreviousQuest[%d]' % i] for i in range(3) if row['PreviousQuest[%d]' % i]]
++        unserved = [t for t in qterr[qid] if t not in served_terr]
++        duties = [{'cfc': c['cfcId'], 'instanceContentId': c['instanceContentId'], 'name': c['name'], 'territoryId': c['territoryId'],
++                   'contentType': c['contentType'], 'levelRequired': c['levelRequired'], 'dataFile': c['cfcId'] in duty_idx}
++                  for c in q['content']['instanceContent']]
++        qbs = [{'questBattleId': b['questBattleId'], 'territoryIds': b['territoryIds'], 'dataFile': b['questBattleId'] in qb_files}
++               for b in q['content']['questBattles']]
++        blockers = [{'kind': 'capability', 'detail': c} for c in closed]
++        if unserved:
++            blockers.append({'kind': 'territory', 'detail': unserved})
++        special = [k for k in SPECIAL_REWARD_KEYS if row.get(k)]
++        if special:
++            blockers.append({'kind': 'reward', 'detail': special})
++        solved = None
++        if not closed and not unserved and not special:
++            solved, why = X.solve_dispatch(story, row['IssuerStart'])
++            if solved is None:
++                blockers.append({'kind': 'scene-dispatch', 'detail': why})
++            else:
++                actors = {row['IssuerStart'], row['TargetEnd']} | {p_[2] for p_ in solved['pairs']}
++                bad = X.placement_gate(repo, qid, q, actors)
++                if bad:
++                    solved = None
++                    blockers.append({'kind': 'placement', 'detail': 'no standing / quest-gated npcs row for %s' % bad})
++        inv = {'station': station, 'questId': qid, 'name': row['Name'], 'nativeId': row['Id'], 'level': row['ClassJobLevel[0]'],
++               'orderKey': tree[qid]['Column6'], 'previous': prev, 'previousJoin': {1: 'all', 2: 'any'}.get(row['PreviousQuestJoin']),
++               'issuer': {'id': row['IssuerStart'], 'name': who(row['IssuerStart']), 'territory': lv[row['IssuerLocation']]['Territory']},
++               'receiver': {'id': row['TargetEnd'], 'name': who(row['TargetEnd'])},
++               'targets': [{'seq': sq['seq'], 'names': [l['name'] for l in sq['listeners'] if l['kind'] == 'ENpcResident' and l['role'] == 'target']}
++                           for sq in q['objectives']['sequences'] if sq['seq'] != 0],
++               'territories': qterr[qid], 'unservedTerritories': unserved,
++               'stepKinds': {str(k): v for k, v in sorted(kinds.items(), key=lambda kv: (kv[0] == 255, kv[0]))},
++               'capabilities': req, 'closedCapabilities': closed, 'duties': duties, 'questBattles': qbs,
++               'cutscenes': len(q['cutscenes']), 'enemyGroups': len(q['enemies']), 'inPlayable': qid in listed,
++               'status': 'REGISTERED' if solved else 'OPEN', 'blockers': blockers}
++        inventory.append(inv)
++        if solved is None:
++            kind = blockers[0]['kind'] if blockers else 'scene-dispatch'
++            openq.append({'questId': qid, 'name': row['Name'], 'kind': kind,
++                          'blocker': '; '.join('%s: %s' % (b['kind'], b['detail']) for b in blockers)})
++            continue
++        quests.append(register_quest(repo, a.out, S, qid, q, story, row, solved, station, enpc, lv, cjc, prev, listed))
++
++    terr_rows = []
++    for t in sorted(terr_all):
++        r = tt.get(t, {})
++        users = [qid for qid in slice_ids if t in qterr[qid]]
++        duty_users = [qid for qid in slice_ids if any(c['territoryId'] == t for c in msq[qid]['content']['instanceContent'])
++                      or any(t in b['territoryIds'] for b in msq[qid]['content']['questBattles'])]
++        terr_rows.append({'territoryType': t, 'bg': r.get('Name'), 'placeName': tname(t), 'exVersion': r.get('ExVersion'), 'served': t in served_terr,
++                          'levelRowQuests': users, 'contentQuests': duty_users})
++    reg = {'schema': 'e27-x-hw-2-register/1', 'lane': 'x-hw-2', 'status': 'ENGINEERING DATA; nothing was played in the original client; inert until merged',
++           'slice': {'expansion': 'ExVersion 1 蒼天伊修加爾德', 'total': len(ids), 'parts': X.SLICES, 'slice': X.SLICE_NO, 'range0': [lo, hi],
++                     'rule': 'order = ScenarioTree.Column6, then Column0, then quest id; slice k = ordered[(k-1)*N//4 : k*N//4] (N=138 -> 0:34, 34:69, 69:103, 103:138)',
++                     'firstStation': lo + 1, 'lastStation': hi,
++                     'previousInOrder': {'station': lo, 'id': ids[lo - 1], 'name': qrows[ids[lo - 1]]['Name']},
++                     'nextInOrder': {'station': hi + 1, 'id': ids[hi], 'name': qrows[ids[hi]]['Name']}},
++           'servedCapabilities': sorted(served_caps), 'servedTerritoriesBasis': 'data/original-client/npcs/<territory>.json exists (work/original-client-run/bridge_front.py:818)',
++           'servedTerritories': sorted(served_terr), 'quests': quests, 'open': openq, 'installed': [i['questId'] for i in inventory if i['inPlayable']],
++           'territories': terr_rows, 'inventory': inventory}
++    jdump(reg, os.path.join(a.out, 'data/original-client/quests', LANE, 'register.json'))
++    if a.md:
++        write_md(a.md, reg)
++    print('slice stations %d-%d: %d quests, %d registered, %d open' % (lo + 1, hi, len(slice_ids), len(quests), len(openq)))
++
++
++def register_quest(repo, out, S, qid, q, story, row, solved, station, enpc, lv, cjc, prev, listed):
++    """Definition (playable.json entry shape) + scene map for one plain talk / report / hand-over quest."""
++    info = X.scene_info(story)
++    scenes = {sc['scene']: sc for sc in story['scenes']}
++    text = S.text(row['Id'])
++    pre = 'TEXT_%s_' % row['Id'].upper()
++    seq_text = [text.get('%sSEQ_%02d' % (pre, i)) for i in range(8)]
++    seqs = sorted({sq['seq'] for sq in q['objectives']['sequences']} | {0}, key=lambda s: (s == 255, s))
++    defs = story['defines']
++    define_of = {v['value']: k for k, v in defs.items() if k.startswith('ACTOR') and isinstance(v, dict) and v.get('value')}
++    ivars = event_item_vars(story)
++    trade_items = [{'define': it['instruction'], 'eventItemId': it['eventItemId'], 'name': it['name']} for it in q['itemsUsed']]
++    cont, accept = solved['cont'], solved['accept']
++    issuer = placement(enpc, lv, row['IssuerStart'], row['IssuerLocation'])
++    receiver = placement(enpc, lv, row['TargetEnd'], q['target']['placement']['levelId'])
++    todo_by_seq = {t_['completesSeq']: t_ for t_ in q['objectives']['todos']}
++
++    def targets_of(seq):
++        res = []
++        for sq in q['objectives']['sequences']:
++            if sq['seq'] == seq:
++                res += [l['id'] for l in sq['listeners'] if l['kind'] == 'ENpcResident' and l['role'] == 'target']
++        return res
++
++    steps, interactions_doc = [], []
++    for si, seq in enumerate(seqs):
++        pairs = [p for p in solved['pairs'] if p[0] == seq]
++        tg = targets_of(seq) if seq else [row['IssuerStart']]
++        step_type = 'accept' if seq == 0 else ('report' if seq == 255 else 'talk')
++        its = []
++        if seq == 0:
++            sc0 = [scene_entry(scenes[s], 'offer' if info[s]['offer'] else 'accepted', info[s]) for s in accept]
++            plan = [{'scene': accept[0], 'playAfter': None, 'when': None},
++                    {'scene': accept[1], 'playAfter': accept[0], 'when': {'returnIndex': 0, 'op': '==', 'value': 1, 'meaning': 'offer accepted'}}]
++            its.append({'actorId': row['IssuerStart'], 'actorName': issuer['name'], 'trigger': 'talk-issuer', 'headScene': accept[0], 'confidence': 'structure',
++                        'playPlan': plan, 'hasCutscene': False, 'handsOverItems': False, 'tradeItems': [], 'startsQuestBattle': None, 'completesStep': True,
++                        'scenes': sc0, 'listenerRow': None, 'define': define_of.get(row['IssuerStart'])})
++        for (_, define, aid, s) in pairs:
++            hand = info[s]['trade']
++            plan = [{'scene': s, 'playAfter': None, 'when': None}]
++            sl = [scene_entry(scenes[s], 'item-hand-over' if hand else ('reward' if info[s]['reward'] else 'talk'), info[s])]
++            if hand:
++                c = cont[s]
++                plan.append({'scene': c, 'playAfter': s, 'when': {'returnIndex': 0, 'op': '==', 'value': 1,
++                                                                  'meaning': 'hand-over confirmed (ret#NpcTrade == 1 in the Lua)'}})
++                sl.append(scene_entry(scenes[c], 'talk', info[c]))
++                if aid in tg:
++                    step_type = 'deliver-item'
++            its.append({'actorId': aid, 'actorName': enpc[aid]['Singular'], 'trigger': 'talk', 'headScene': s, 'confidence': 'order-exact', 'playPlan': plan,
++                        'hasCutscene': info[s]['cutscene'], 'handsOverItems': hand, 'tradeItems': trade_items if hand else [], 'startsQuestBattle': None,
++                        'completesStep': aid in tg, 'scenes': sl, 'listenerRow': listener_index(row, seq, aid), 'define': define,
++                        'e27Basis': ['e27:hook-chain order (IsAcceptEvent true branches vs non-offer scenes, trade continuation consumed), '
++                                     'validated by speaker key %s' % solved['speakers'][aid]]})
++        tgt_places = []
++        for aid in tg:
++            if seq == 0:
++                lrow = row['IssuerLocation']
++            elif seq == 255 and aid == row['TargetEnd']:
++                lrow = receiver['levelRow']
++            else:
++                td = todo_by_seq.get(seq)
++                cand = [x for x in (td['levels'] if td else []) if lv.get(x, {}).get('Object') == aid]
++                lrow = cand[0] if cand else None
++            if lrow:
++                tgt_places.append(placement(enpc, lv, aid, lrow))
++        if seq != 0:
++            td = todo_by_seq.get(seq)
++            todos = [{'index': td['index'], 'text': td['text'], 'qty': 0 if step_type == 'deliver-item' else td['qty'], 'counter': 'UI8AL', 'counterMax': 0}] if td else []
++        else:
++            todos = []
++        comp = [i for i in its if i['completesStep']]
++        steps.append({'seq': seq, 'type': step_type, 'targetEnpc': tgt_places, 'todos': todos, 'kills': [],
++                      'scenes': [{'scene': p['scene'], 'offer': seq == 0 and p['scene'] == accept[0], 'accepted': seq == 0 and p['scene'] == accept[1],
++                                  'reward': False, 'completed': False} for p in (comp[0]['playPlan'] if comp else [])],
++                      'interactions': [{k: v for k, v in i.items() if k not in ('scenes', 'listenerRow', 'define')} for i in its],
++                      'targetEobj': [], 'areaRows': [], 'journalText': seq_text[si] if si < len(seq_text) else None})
++        for i in its:
++            interactions_doc.append({'sequence': seq, 'actor': {'id': i['actorId'], 'define': i['define'], 'name': i['actorName'],
++                                                                'listenerKind': 'offer' if seq == 0 else 'npc', 'listenerRow': i['listenerRow'],
++                                                                'condition': [0, 0]},
++                                     'trigger': i['trigger'], 'stepType': step_type if i['completesStep'] else 'talk', 'headScene': i['headScene'],
++                                     'scenes': i['scenes'], 'confidence': i['confidence'], 'basis': i.get('e27Basis', ['structure:offer']), 'alignCost': 0,
++                                     'completesStep': i['completesStep'], 'nextSequenceOnComplete': seqs[si + 1] if si + 1 < len(seqs) else None,
++                                     'playPlan': i['playPlan'], 'hasCutscene': i['hasCutscene'],
++                                     'needsFadeOrZoneMove': any(s_['fadeOutWithoutFadeIn'] for s_ in i['scenes']),
++                                     'handsOverItems': i['handsOverItems'], 'tradeItems': i['tradeItems'], 'startsQuestBattle': None,
++                                     'label': 'client-sheet (slot) + client-lua-static (scene) + INFERRED (hook-chain alignment, speaker-validated)'})
++
++    def slots(k, c):
++        out_, i = [], 0
++        while '%s[%d]' % (k, i) in row:
++            if row['%s[%d]' % (k, i)]:
++                out_.append((row['%s[%d]' % (k, i)], row.get('%s[%d]' % (c, i), 0)))
++            i += 1
++        return out_
++    items, opt = slots('Reward', 'ItemCountReward'), slots('OptionalItemReward', 'OptionalItemCountReward')
++    names = S.read('Item', rows={i for i, _ in items + opt}, schema=False, want={'Column9'}) if (items or opt) else {}
++    rewards = {'gil': row['GilReward'], 'expFactor': row['ExpFactor'], 'expAmount': None,
++               'items': [{'itemId': i, 'name': names[i]['Column9'], 'count': c} for i, c in items],
++               'optionalItems': [{'itemId': i, 'name': names[i]['Column9'], 'count': c} for i, c in opt], 'systemRewards': [], 'evidence': 'client-sheet'}
++    caps = X.quest_capabilities(q, story)[0]
++    tier = 'C' if 'hand-over' in caps else ('B' if 'cutscene' in caps else 'A')
++    prev_missing = [p for p in prev if p not in listed]
++    d = {'questId': qid, 'name': row['Name'], 'nativeId': row['Id'], 'level': row['ClassJobLevel[0]'], 'genre': '蒼天伊修加爾德', 'groups': ['msq:heavensward'],
++         'requirements': {'categoryName': cjc[row['ClassJobCategory0']]['Column0'], 'categoryId': row['ClassJobCategory0'], 'startClassJobId': None,
++                          'previous': prev, 'previousJoin': {1: 'all', 2: 'any'}.get(row['PreviousQuestJoin']), 'evidence': 'client-sheet'},
++         'issuer': issuer, 'receiver': receiver, 'steps': steps, 'rewards': rewards, 'sceneDispatch': 'order-exact',
++         'clientEvidenceComplete': False, 'routeOrder': station, 'questBattles': [], 'instances': [], 'capabilities': caps, 'tier': tier,
++         'sceneMapFile': 'scenes/%d.json' % qid, 'sceneSchema': 2, 'gates': [],
++         'order': -1, 'needsTestGrant': prev_missing, 'prerequisitesInList': False,
++         'e27': {'lane': 'x-hw-2', 'station': station, 'status': 'REGISTRATION CANDIDATE (engineering data); never played',
++                 'mergePreconditions': [
++                     'playable.json selection.maxLevel is 50 and the front refuses a quest while mirror.level < quest level (event_flow._available): quest level %d'
++                     % row['ClassJobLevel[0]'],
++                     'OF_SCENES_NEW=1 (scene docs attached) and OF_QUEST_ALLOW_HANDOVER=1 for the hand-over',
++                     'previous quests not in playable.json: %s (use questgrant)' % prev_missing]}}
++    smap = {'schema': 'original-client-quest-scenes/1', 'questId': qid, 'nativeId': row['Id'], 'name': row['Name'], 'level': row['ClassJobLevel[0]'],
++            'method': 'work/e27/lanes/x-hw-2 build_x_hw_2.py (hook-chain alignment, speaker-validated)',
++            'evidence': {'slots': 'client-sheet', 'scenes': 'client-lua-static', 'alignment': 'INFERRED',
++                         'validationKeys': 'decoded TC script speaker keys (data/story/scenes); no reference tier used'},
++            'sequences': seqs, 'interactions': interactions_doc, 'noScene': [], 'unusedScenes': [],
++            'readiness': {'stepsWithoutMapping': [], 'stepsWithOrderDpOnly': [], 'mappedForPlay': True, 'mappedButUnconfirmed': True},
++            'alignCost': 0, 'previousBuildDisagreements': [], 'override': None, 'sapphireReferenceChain': {}, 'questBattleIds': [], 'eventItemVars': ivars}
++    base = os.path.join(out, 'data/original-client/quests', LANE)
++    jdump(d, os.path.join(base, '%d.json' % qid))
++    jdump(smap, os.path.join(base, 'scenes', '%d.json' % qid))
++    return {'questId': qid, 'name': row['Name'], 'definition': '%d.json' % qid, 'sceneMap': 'scenes/%d.json' % qid, 'station': station,
++            'previous': prev, 'needsTestGrant': prev_missing, 'prerequisitesInList': False, 'capabilities': caps, 'switches': []}
++
++
++def write_md(path, reg):
++    lines = ['| st | id | TC name | Lv | issuer -> receiver | steps | caps | closed | territories (* = not served) | duties / QB / cutscenes | status |',
++             '|---|---|---|---|---|---|---|---|---|---|---|']
++    for i in reg['inventory']:
++        steps = '; '.join('%s:%s' % (k, '+'.join(v)) for k, v in i['stepKinds'].items())
++        terr = ','.join(('%d*' % t) if t in i['unservedTerritories'] else str(t) for t in i['territories'])
++        du = ', '.join('%s (CFC %d, IC %d, t%d%s)' % (d['name'], d['cfc'], d['instanceContentId'], d['territoryId'], '' if d['dataFile'] else ', no duty file') for d in i['duties'])
++        qb = ', '.join('QB%d t%s%s' % (b['questBattleId'], b['territoryIds'], '' if b['dataFile'] else ' no qb file') for b in i['questBattles'])
++        lines.append('| %d | %d | %s | %d | %s -> %s | %s | %s | %s | %s | %s%s%s; cut %d | %s |' % (
++            i['station'], i['questId'], i['name'], i['level'], i['issuer']['name'], i['receiver']['name'], steps, ','.join(i['capabilities']) or '-',
++            ','.join(i['closedCapabilities']) or '-', terr, du, ' / ' if du and qb else '', qb, i['cutscenes'],
++            i['status'] if i['status'] == 'REGISTERED' else 'OPEN: ' + '; '.join('%s %s' % (b['kind'], b['detail']) for b in i['blockers'])))
++    Path(path).write_text('\n'.join(lines) + '\n', encoding='utf-8', newline='\n')
++
++
++if __name__ == '__main__':
++    main()
+diff --git a/data/original-client/quests/e27-x-hw-2/tools/check_x_hw_2.py b/data/original-client/quests/e27-x-hw-2/tools/check_x_hw_2.py
+new file mode 100644
+--- /dev/null
++++ b/data/original-client/quests/e27-x-hw-2/tools/check_x_hw_2.py
+@@ -0,0 +1,379 @@
++"""e27 lane x-hw-2 checker: validates data/original-client/quests/e27-x-hw-2/ against the local TC sheets (read-only; engineering check, never client behaviour).
++Sheets are re-read through tools/story/_msq_schema.py (as tools/story/build_msq.py does); data/story/** is used only for the decoded script and the
++per-quest listener / content facts, and every name, id, level, previous quest, NPC, Level row, position, reward and text row is compared with the sheets.
++
++  slice      order (ScenarioTree.Column6, Column0, id) of the Expansion-1 main quests, slice 2 of 4 = ordered[N//4 : N//2], neighbours, station numbers
++  inventory  Quest sheet: Name / Id / ClassJobLevel / PreviousQuest / join verbatim; issuer + receiver names (ENpcResident / EObjName)
++  open       no definition file, not in playable.json, blocker kinds equal the recomputed ones (capability / territory / reward / scene-dispatch / placement)
++  quests     LoadCore keys, sheet agreement, NPC + Level rows, listener membership, ToDo + journal text, scene ids, scene map == definition, step types limited
++             to accept/talk/deliver-item/report, capabilities within FrontServedCapabilities, hook-chain dispatch re-solved, npcs rows, chain / needsTestGrant
++  territory  rows equal the sheet (bg name, PlaceName, ExVersion); served flag == data/original-client/npcs/<t>.json exists
++  inert      nothing under src/ or work/original-client-run/ names the folder
++Usage: python -I -B -X utf8 check_x_hw_2.py --defs <e27-x-hw-2 dir> --repo-root <repo> [--merged] [--selftest]
++Exit 0 = no error."""
++import argparse
++import json
++import math
++import re
++import shutil
++import sys
++import tempfile
++from pathlib import Path
++
++HERE = Path(__file__).resolve().parent
++sys.path.insert(0, str(HERE))
++import xhw2_common as X   # noqa: E402
++
++SERVED_STEP_TYPES = {'accept', 'talk', 'deliver-item', 'report'}
++LOADCORE_QUEST_KEYS = ['questId', 'name', 'level', 'requirements', 'issuer', 'receiver', 'steps', 'rewards']
++LOADCORE_REQ_KEYS = ['categoryName', 'previous', 'previousJoin']
++LOADCORE_STEP_KEYS = ['seq', 'type', 'targetEnpc', 'kills', 'interactions', 'todos', 'scenes', 'targetEobj']
++LOADCORE_REWARD_KEYS = ['gil', 'expFactor', 'items', 'optionalItems']
++FRONT_KEYS = ['capabilities', 'sceneMapFile', 'nativeId', 'needsTestGrant', 'prerequisitesInList']
++SPECIAL_REWARD_KEYS = ['CurrencyReward', 'InstanceContentUnlock', 'EmoteReward', 'ActionReward', 'SystemReward[0]', 'SystemReward[1]', 'GCTypeReward']
++
++
++def todo_levels(row):
++    return [row['TodoParams[%d].ToDoLocation[%d]' % (i, j)] for i in range(24) for j in range(8) if row.get('TodoParams[%d].ToDoLocation[%d]' % (i, j))]
++
++
++def check(defs_dir, repo, merged=False, sheets=None):
++    errors = []
++    E = errors.append
++    defs_dir, repo = Path(defs_dir), Path(repo)
++    reg = X.jload(defs_dir / 'register.json')
++    S = sheets or X.Sheets(repo)
++    served_caps = X.served_capabilities(repo)
++    served_terr = X.served_territories(repo)
++    listed = {q['questId'] for q in X.jload(repo / 'data/original-client/quests/playable.json')['quests']}
++    if sorted(reg.get('servedCapabilities', [])) != sorted(served_caps):
++        E('servedCapabilities %r != ClientQuests.cs FrontServedCapabilities %r' % (reg.get('servedCapabilities'), sorted(served_caps)))
++    if sorted(reg.get('servedTerritories', [])) != sorted(served_terr):
++        E('servedTerritories differ from data/original-client/npcs/*.json')
++    # ---- slice
++    ids, (lo, hi), msq, tree = X.order_and_slice(S, repo)
++    sl = reg['slice']
++    if sl['total'] != len(ids) or sl['range0'] != [lo, hi] or sl['parts'] != 4 or sl['slice'] != 2:
++        E('slice header %r != recomputed total %d range [%d,%d]' % (sl, len(ids), lo, hi))
++    if (lo, hi) != (len(ids) // 4, len(ids) // 2):
++        E('slice 2 must be ordered[N//4 : N//2]')
++    want = ids[lo:hi]
++    inv = reg['inventory']
++    if [r['questId'] for r in inv] != want:
++        E('inventory ids/order != recomputed slice %s' % want)
++    if [r['station'] for r in inv] != list(range(lo + 1, hi + 1)):
++        E('inventory stations are not %d..%d' % (lo + 1, hi))
++    qrows = S.read('Quest', rows=set(want) | {ids[lo - 1], ids[hi]})
++    for k, qid, st in (('previousInOrder', ids[lo - 1], lo), ('nextInOrder', ids[hi], hi + 1)):
++        if sl[k] != {'station': st, 'id': qid, 'name': qrows[qid]['Name']}:
++            E('%s %r != sheet' % (k, sl[k]))
++    for qid in want:
++        if tree[qid]['Column6'] != next(r['orderKey'] for r in inv if r['questId'] == qid):
++            E('%d: orderKey differs from ScenarioTree' % qid)
++    keys = [tree[q_]['Column6'] for q_ in want]
++    if keys != sorted(keys):
++        E('slice is not in ScenarioTree order')
++    reg_ids = [r['questId'] for r in reg['quests']]
++    open_ids = [o['questId'] for o in reg['open']]
++    if sorted(reg_ids + open_ids) != sorted(want) or set(reg_ids) & set(open_ids):
++        E('quests + open != slice (or they overlap)')
++    # ---- sheets for inventory rows
++    lvl_ids = set()
++    for qid in want:
++        r = qrows[qid]
++        lvl_ids |= {r['IssuerLocation']} | set(todo_levels(r))
++        if msq[qid]['target'].get('placement'):
++            lvl_ids.add(msq[qid]['target']['placement']['levelId'])
++    lvl_ids.discard(0)
++    lv = S.read('Level', rows=lvl_ids)
++    npc_ids = {qrows[q_]['IssuerStart'] for q_ in want} | {qrows[q_]['TargetEnd'] for q_ in want}
++    enpc = S.read('ENpcResident', rows={i for i in npc_ids if i < 2000000}, want={'Singular', 'Title'})
++    eobjn = S.read('EObjName', rows={i for i in npc_ids if i >= 2000000}, schema=False, want={'Column0'})
++
++    def who(i):
++        return enpc[i]['Singular'] if i in enpc else ('EObj ' + eobjn.get(i, {}).get('Column0', '?'))
++    for r in inv:
++        qid, row = r['questId'], qrows[r['questId']]
++        if row['Name'] != r['name'] or row['Id'] != r['nativeId']:
++            E('%d: name/nativeId not verbatim from the Quest sheet (%r)' % (qid, row['Name']))
++        if r['level'] != row['ClassJobLevel[0]']:
++            E('%d: level %r != %r' % (qid, r['level'], row['ClassJobLevel[0]']))
++        prev = [row['PreviousQuest[%d]' % i] for i in range(3) if row['PreviousQuest[%d]' % i]]
++        if r['previous'] != prev or (prev and r['previousJoin'] != {1: 'all', 2: 'any'}.get(row['PreviousQuestJoin'])):
++            E('%d: previous/join != sheet %r' % (qid, prev))
++        if (r['issuer']['id'], r['issuer']['name']) != (row['IssuerStart'], who(row['IssuerStart'])) or (r['receiver']['id'], r['receiver']['name']) != (row['TargetEnd'], who(row['TargetEnd'])):
++            E('%d: issuer/receiver != Quest sheet + ENpcResident/EObjName' % qid)
++        if r['issuer']['territory'] != lv[row['IssuerLocation']]['Territory']:
++            E('%d: issuer territory != Level row %d' % (qid, row['IssuerLocation']))
++        rows_ = {row['IssuerLocation']} | set(todo_levels(row))
++        if msq[qid]['target'].get('placement'):
++            rows_.add(msq[qid]['target']['placement']['levelId'])
++        rows_.discard(0)
++        terr = sorted({lv[x]['Territory'] for x in rows_})
++        if r['territories'] != terr or r['unservedTerritories'] != [t for t in terr if t not in served_terr]:
++            E('%d: territories %r != Level rows %r' % (qid, r['territories'], terr))
++        if r['inPlayable'] != (qid in listed) and not merged:
++            E('%d: inPlayable flag stale' % qid)
++        # recompute blockers
++        story = X.jload(repo / ('data/story/scenes/%d.json' % qid))
++        req, closed = X.quest_capabilities(msq[qid], story)
++        if r['capabilities'] != req or r['closedCapabilities'] != closed:
++            E('%d: capabilities differ from recomputation' % qid)
++        if set(closed) & served_caps:
++            E('%d: a closed capability is in FrontServedCapabilities' % qid)
++        if set(req) - served_caps:
++            E('%d: required capability %r not served but not listed as closed' % (qid, set(req) - served_caps))
++        kinds = [b['kind'] for b in r['blockers']]
++        want_k = ['capability'] * len(closed) + (['territory'] if r['unservedTerritories'] else []) + (['reward'] if [k for k in SPECIAL_REWARD_KEYS if row.get(k)] else [])
++        got_early = [k for k in kinds if k in ('capability', 'territory', 'reward')]
++        if got_early != want_k:
++            E('%d: blockers %r != recomputed %r' % (qid, got_early, want_k))
++        if (r['status'] == 'REGISTERED') != (qid in reg_ids):
++            E('%d: status vs quests[] mismatch' % qid)
++        if r['status'] == 'OPEN' and not r['blockers']:
++            E('%d: OPEN without blocker' % qid)
++        if not want_k:
++            solved, why = X.solve_dispatch(story, row['IssuerStart'])
++            if solved is None and 'scene-dispatch' not in kinds:
++                E('%d: dispatch cannot be solved (%s) but no scene-dispatch blocker' % (qid, why))
++            if solved is not None and 'scene-dispatch' in kinds:
++                E('%d: scene-dispatch blocker but the dispatch solves' % qid)
++            if solved is not None:
++                bad = X.placement_gate(repo, qid, msq[qid], {row['IssuerStart'], row['TargetEnd']} | {p[2] for p in solved['pairs']})
++                if bool(bad) != ('placement' in kinds):
++                    E('%d: placement blocker flag differs from the npcs rows (%s)' % (qid, bad))
++    for o in reg['open']:
++        qid = o['questId']
++        if (defs_dir / ('%d.json' % qid)).exists() or (defs_dir / 'scenes' / ('%d.json' % qid)).exists():
++            E('OPEN quest %d has a definition file' % qid)
++        if qid in listed and not merged:
++            E('OPEN quest %d is in playable.json' % qid)
++        if o['name'] != qrows[qid]['Name']:
++            E('OPEN quest %d name != sheet' % qid)
++        r = next(x for x in inv if x['questId'] == qid)
++        if o['kind'] != r['blockers'][0]['kind']:
++            E('OPEN quest %d kind %r != first blocker %r' % (qid, o['kind'], r['blockers'][0]['kind']))
++    # ---- territories
++    tt = S.read('TerritoryType', rows={t['territoryType'] for t in reg['territories']})
++    pn = S.read('PlaceName', rows={v['PlaceName'] for v in tt.values()}, schema=False, want={'Column0'})
++    need = {t for r in inv for t in r['territories']} | {d['territoryId'] for r in inv for d in r['duties']} | {t for r in inv for b in r['questBattles'] for t in b['territoryIds']}
++    if {t['territoryType'] for t in reg['territories']} != need:
++        E('territories table != union over the slice')
++    for t in reg['territories']:
++        row = tt.get(t['territoryType'])
++        if row is None or row['Name'] != t['bg'] or pn.get(row['PlaceName'], {}).get('Column0') != t['placeName'] or row['ExVersion'] != t['exVersion']:
++            E('territory %d: row != TerritoryType/PlaceName sheet' % t['territoryType'])
++        if t['served'] != (t['territoryType'] in served_terr):
++            E('territory %d: served flag != npcs file presence' % t['territoryType'])
++    # ---- registered
++    for r in reg['quests']:
++        check_quest(defs_dir, repo, S, r, reg, listed, served_caps, served_terr, msq, merged, E)
++    # ---- inert
++    if not merged:
++        for base in ('src', 'work/original-client-run'):
++            for p in (repo / base).rglob('*'):
++                if p.suffix in ('.cs', '.py') and p.is_file() and X.FOLDER in p.read_text(encoding='utf-8', errors='ignore'):
++                    E('inert violated: %s names %s' % (p, X.FOLDER))
++    return errors
++
++
++def check_quest(defs_dir, repo, S, r, reg, listed, served_caps, served_terr, msq, merged, E):
++    qid = r['questId']
++    q = X.jload(defs_dir / r['definition'])
++    smap = X.jload(defs_dir / r['sceneMap'])
++    story = X.jload(repo / ('data/story/scenes/%d.json' % qid))
++    row = S.read('Quest', rows={qid})[qid]
++    for k in LOADCORE_QUEST_KEYS + FRONT_KEYS:
++        if k not in q:
++            E('%d: missing key %s' % (qid, k))
++    for k in LOADCORE_REQ_KEYS:
++        if k not in q['requirements']:
++            E('%d: missing requirements.%s' % (qid, k))
++    for k in LOADCORE_REWARD_KEYS:
++        if k not in q['rewards']:
++            E('%d: missing rewards.%s' % (qid, k))
++    for st in q['steps']:
++        for k in LOADCORE_STEP_KEYS:
++            if k not in st:
++                E('%d seq %s: missing step key %s' % (qid, st.get('seq'), k))
++    if q['name'] != row['Name'] or q['nativeId'] != row['Id'] or q['level'] != row['ClassJobLevel[0]']:
++        E('%d: name/nativeId/level != Quest sheet' % qid)
++    prev = [row['PreviousQuest[%d]' % i] for i in range(3) if row['PreviousQuest[%d]' % i]]
++    if q['requirements']['previous'] != prev or r['previous'] != prev:
++        E('%d: previous != sheet %r' % (qid, prev))
++    if q['requirements']['previousJoin'] != {1: 'all', 2: 'any'}.get(row['PreviousQuestJoin']):
++        E('%d: previousJoin != sheet' % qid)
++    cjc = S.read('ClassJobCategory', rows={row['ClassJobCategory0']}, schema=False, want={'Column0'})[row['ClassJobCategory0']]['Column0']
++    if q['requirements']['categoryName'] != cjc:
++        E('%d: categoryName != ClassJobCategory' % qid)
++    # rewards
++    def slots(k, c):
++        out, i = [], 0
++        while '%s[%d]' % (k, i) in row:
++            if row['%s[%d]' % (k, i)]:
++                out.append((row['%s[%d]' % (k, i)], row.get('%s[%d]' % (c, i), 0)))
++            i += 1
++        return out
++    rw = q['rewards']
++    if rw['gil'] != row['GilReward'] or rw['expFactor'] != row['ExpFactor']:
++        E('%d: gil/expFactor != sheet' % qid)
++    if [(i['itemId'], i['count']) for i in rw['items']] != slots('Reward', 'ItemCountReward') or \
++            [(i['itemId'], i['count']) for i in rw['optionalItems']] != slots('OptionalItemReward', 'OptionalItemCountReward'):
++        E('%d: reward items != sheet' % qid)
++    for k in SPECIAL_REWARD_KEYS:
++        if row.get(k):
++            E('%d: special reward column %s is set (not representable here)' % (qid, k))
++    names = S.read('Item', rows={i['itemId'] for i in rw['items'] + rw['optionalItems']}, schema=False, want={'Column9'}) if rw['items'] + rw['optionalItems'] else {}
++    for i in rw['items'] + rw['optionalItems']:
++        if names.get(i['itemId'], {}).get('Column9') != i['name']:
++            E('%d: item %d name != Item sheet' % (qid, i['itemId']))
++    # npc / level rows
++    people = [('issuer', q['issuer']), ('receiver', q['receiver'])] + [('seq %d target' % st['seq'], n) for st in q['steps'] for n in st['targetEnpc']]
++    actor_ids = {it['actorId'] for st in q['steps'] for it in st['interactions']}
++    enpc = S.read('ENpcResident', rows={n['enpcBaseId'] for _, n in people} | actor_ids, want={'Singular', 'Title'})
++    lv = S.read('Level', rows={n['levelRow'] for _, n in people})
++    for where, n in people:
++        e = enpc.get(n['enpcBaseId'])
++        if e is None or e['Singular'] != n['name']:
++            E('%d %s: NPC %d name %r != ENpcResident %r' % (qid, where, n['enpcBaseId'], n['name'], e and e['Singular']))
++        l_ = lv.get(n['levelRow'])
++        if l_ is None or l_['Object'] != n['enpcBaseId'] or l_['Territory'] != n['territoryId']:
++            E('%d %s: Level row %r Object/Territory mismatch' % (qid, where, n['levelRow']))
++        elif math.dist([l_['X'], l_['Y'], l_['Z']], n['position']) > 0.01:
++            E('%d %s: position != Level row' % (qid, where))
++        if n['territoryId'] not in served_terr:
++            E('%d %s: territory %d is not served' % (qid, where, n['territoryId']))
++    if q['issuer']['enpcBaseId'] != row['IssuerStart'] or q['issuer']['levelRow'] != row['IssuerLocation'] or q['receiver']['enpcBaseId'] != row['TargetEnd']:
++        E('%d: issuer/receiver != Quest.IssuerStart/IssuerLocation/TargetEnd' % qid)
++    for st in q['steps']:
++        for it in st['interactions']:
++            e = enpc.get(it['actorId'])
++            if e is None or e['Singular'] != it['actorName']:
++                E('%d seq %d: actor %d name != ENpcResident' % (qid, st['seq'], it['actorId']))
++    # listeners
++    lis = {}
++    for i in range(64):
++        who_ = row.get('QuestListenerParams[%d].Listener' % i)
++        if who_:
++            lis.setdefault(row['QuestListenerParams[%d].ActorSpawnSeq' % i], set()).add(who_)
++    for st in q['steps']:
++        if st['seq'] and any(n['enpcBaseId'] not in lis.get(st['seq'], set()) for n in st['targetEnpc']):
++            E('%d seq %d: a target is not a listener of that sequence' % (qid, st['seq']))
++        if st['type'] not in SERVED_STEP_TYPES:
++            E('%d seq %d: step type %r is not served' % (qid, st['seq'], st['type']))
++        if st['kills'] or st['targetEobj'] or st['areaRows']:
++            E('%d seq %d: kills / EObj / area rows present' % (qid, st['seq']))
++    # text
++    text = S.text(row['Id'])
++    pre = 'TEXT_%s_' % row['Id'].upper()
++    seq_texts = {v for k, v in text.items() if k.startswith(pre + 'SEQ_')}
++    for st in q['steps']:
++        for t in st['todos']:
++            if text.get('%sTODO_%02d' % (pre, t['index'])) != t['text']:
++                E('%d seq %d: ToDo text != sheet' % (qid, st['seq']))
++        if st.get('journalText') not in seq_texts:
++            E('%d seq %d: journalText is not a SEQ_ row' % (qid, st['seq']))
++    # capabilities
++    caps = set(q['capabilities'])
++    if caps - served_caps:
++        E('%d: capabilities %r outside FrontServedCapabilities' % (qid, caps - served_caps))
++    if sorted(caps) != X.quest_capabilities(msq[qid], story)[0] or X.quest_capabilities(msq[qid], story)[1]:
++        E('%d: capabilities != recomputation (or a closed capability exists)' % qid)
++    if q['questBattles'] or q['instances'] or q['gates']:
++        E('%d: questBattles/instances/gates must be empty' % qid)
++    # scene dispatch re-solved
++    solved, why = X.solve_dispatch(story, row['IssuerStart'])
++    if solved is None:
++        E('%d: dispatch no longer solves: %s' % (qid, why))
++        return
++    story_scenes = {s['scene'] for s in story['scenes']}
++    want_pairs = {(p[0], p[2]): p[3] for p in solved['pairs']}
++    got_pairs = {(st['seq'], it['actorId']): it['headScene'] for st in q['steps'] if st['seq'] for it in st['interactions']}
++    if want_pairs != got_pairs:
++        E('%d: interactions %r != solved hook chain %r' % (qid, got_pairs, want_pairs))
++    for st in q['steps']:
++        for it in st['interactions']:
++            for pp in [{'scene': it['headScene']}] + it['playPlan']:
++                if pp['scene'] not in story_scenes:
++                    E('%d: scene %r not in the decoded script' % (qid, pp['scene']))
++            if it['handsOverItems'] and it['playPlan'][1]['scene'] != solved['cont'].get(it['headScene']):
++                E('%d: hand-over continuation scene mismatch' % qid)
++            m = next((x for x in smap['interactions'] if x['sequence'] == st['seq'] and x['actor']['id'] == it['actorId']), None)
++            if m is None or m['headScene'] != it['headScene'] or [p['scene'] for p in m['playPlan']] != [p['scene'] for p in it['playPlan']] \
++                    or bool(m['completesStep']) != bool(it['completesStep']) or m['confidence'] != it['confidence']:
++                E('%d seq %d actor %d: step interaction and scene map disagree' % (qid, st['seq'], it['actorId']))
++        if st['seq']:
++            tg = {n['enpcBaseId'] for n in st['targetEnpc']}
++            comp = [i for i in st['interactions'] if i['completesStep']]
++            if not comp or not all(i['actorId'] in tg for i in comp):
++                E('%d seq %d: completing interaction missing / not a target' % (qid, st['seq']))
++            elif [s['scene'] for s in st['scenes']] != [p['scene'] for p in comp[0]['playPlan']]:
++                E('%d seq %d: step scenes != completing interaction play plan' % (qid, st['seq']))
++    if {(st['seq'], it['actorId']) for st in q['steps'] for it in st['interactions']} != {(m['sequence'], m['actor']['id']) for m in smap['interactions']}:
++        E('%d: interaction sets differ between definition and scene map' % qid)
++    if smap['questId'] != qid or smap['name'] != row['Name']:
++        E('%d: scene map identity mismatch' % qid)
++    # chain
++    need = [p for p in prev if p not in listed]
++    if sorted(q['needsTestGrant']) != sorted(need) or sorted(r['needsTestGrant']) != sorted(need):
++        E('%d: needsTestGrant %r != previous quests missing from playable.json %r' % (qid, q['needsTestGrant'], need))
++    if q['prerequisitesInList'] != (not need):
++        E('%d: prerequisitesInList disagrees' % qid)
++    if qid in listed and not merged:
++        E('%d: already in playable.json' % qid)
++
++
++def selftest(defs_dir, repo):
++    """Mutate a copy and require the checker to notice: renamed quest, wrong blocker kind, wrong scene id, wrong territory flag."""
++    bad = 0
++    muts = {
++        'rename': lambda reg, tmp: reg['inventory'][0].__setitem__('name', reg['inventory'][0]['name'] + 'X'),
++        'blocker': lambda reg, tmp: reg['open'][0].__setitem__('kind', 'scene-dispatch' if reg['open'][0]['kind'] != 'scene-dispatch' else 'capability'),
++        'served': lambda reg, tmp: reg['territories'][0].__setitem__('served', not reg['territories'][0]['served']),
++        'scene': lambda reg, tmp: _mut_scene(tmp, reg),
++    }
++    for name, fn in muts.items():
++        with tempfile.TemporaryDirectory() as t:
++            tmp = Path(t) / X.FOLDER
++            shutil.copytree(defs_dir, tmp, ignore=shutil.ignore_patterns('tools', '__pycache__'))
++            reg = X.jload(tmp / 'register.json')
++            fn(reg, tmp)
++            with open(tmp / 'register.json', 'w', encoding='utf-8', newline='\n') as f:
++                json.dump(reg, f, ensure_ascii=False, indent=1)
++            errs = check(tmp, repo, merged=True)
++            if not errs:
++                print('SELFTEST FAIL: mutation %s was not detected' % name)
++                bad += 1
++            else:
++                print('selftest ok: %s -> %d error(s)' % (name, len(errs)))
++    return bad
++
++
++def _mut_scene(tmp, reg):
++    if not reg['quests']:
++        return
++    p = tmp / reg['quests'][0]['definition']
++    d = X.jload(p)
++    d['steps'][1]['interactions'][0]['headScene'] += 1
++    with open(p, 'w', encoding='utf-8', newline='\n') as f:
++        json.dump(d, f, ensure_ascii=False, indent=1)
++
++
++def main():
++    ap = argparse.ArgumentParser()
++    ap.add_argument('--defs', required=True)
++    ap.add_argument('--repo-root', required=True)
++    ap.add_argument('--merged', action='store_true')
++    ap.add_argument('--selftest', action='store_true')
++    a = ap.parse_args()
++    errs = check(a.defs, a.repo_root, merged=a.merged)
++    for e in errs:
++        print('ERROR', e)
++    reg = X.jload(Path(a.defs) / 'register.json')
++    print('%d registered, %d open, %d inventory rows, %d errors' % (len(reg['quests']), len(reg['open']), len(reg['inventory']), len(errs)))
++    bad = selftest(a.defs, a.repo_root) if a.selftest else 0
++    sys.exit(1 if errs or bad else 0)
++
++
++if __name__ == '__main__':
++    main()
+diff --git a/data/original-client/quests/e27-x-hw-2/tools/xhw2_common.py b/data/original-client/quests/e27-x-hw-2/tools/xhw2_common.py
+new file mode 100644
+--- /dev/null
++++ b/data/original-client/quests/e27-x-hw-2/tools/xhw2_common.py
+@@ -0,0 +1,280 @@
++"""e27 lane x-hw-2 shared helpers (read-only on the repo; engineering data, never client behaviour).
++
++Population and order come from the local TC sheets (Quest + ScenarioTree via tools/story/_msq_schema.py), the per-quest facts from
++data/story/quests/quests/<id>.json (built from the same sheets by tools/story/build_msq.py --all-quests) and the decoded client script
++data/story/scenes/<id>.json. Names are verbatim from the sheets; every value is re-read from the sheets by check_x_hw_2.py.
++"""
++import glob
++import json
++import os
++import re
++import sys
++from pathlib import Path
++
++SCHEMA = {
++    'Quest': 'state/test-work/story-schemas/04c6c0831280e8ece7442cbd10b13e6715f9cd24.Quest.yml',
++    'Level': 'tools/engine_route/town_schemas/Level.yml',
++    'ENpcResident': 'tools/engine_route/town_schemas/ENpcResident.yml',
++    'TerritoryType': 'state/test-work/story-schemas/TerritoryType.yml',
++    'ContentFinderCondition': 'state/test-work/story-schemas/ContentFinderCondition.yml',
++}
++HW_EXPANSION = 1          # ExVersion row 1 = 蒼天伊修加爾德 (TerritoryType.ExVersion 1 for r2t1/r2t2; story record expansion.id 1)
++SLICES = 4
++SLICE_NO = 2
++FOLDER = 'e27-x-hw-2'
++CLOSED_ORDER = ['quest-battle', 'instance-duty', 'event-enemies', 'enter-area', 'unclassified-step']
++
++
++def jload(p):
++    with open(p, encoding='utf-8') as f:
++        return json.load(f)
++
++
++class Sheets:
++    def __init__(self, repo, exd=None):
++        if exd is None:
++            exd = os.environ.get("E27_EXD", "").strip()
++        if not exd:
++            raise ValueError("Set E27_EXD to the local named_tables/exd directory")
++        sys.path.insert(0, str(Path(repo) / 'tools' / 'story'))
++        import _msq_schema as S   # noqa: E402
++        self.S, self.repo, self.exd = S, Path(repo), Path(exd)
++        self._c = {}
++
++    def read(self, name, rows=None, want=None, schema=True):
++        key = (name, None if rows is None else tuple(sorted(rows)), None if want is None else tuple(sorted(want)))
++        if key not in self._c:
++            sch = self.repo / SCHEMA[name] if schema and name in SCHEMA else None
++            self._c[key] = self.S.read(self.exd, name, sch, rows=None if rows is None else set(rows), want=want)
++        return self._c[key]
++
++    def text(self, native):
++        serial = int(native.rsplit('_', 1)[1])
++        return {r.get('Column0', ''): r.get('Column1', '') for r in self.S.read(self.exd, 'quest/%03d/%s' % (serial // 100, native)).values()}
++
++
++def served_capabilities(repo):
++    src = (Path(repo) / 'src' / 'Reimagined.Runs' / 'ClientQuests.cs').read_text(encoding='utf-8')
++    m = re.search(r'FrontServedCapabilities\s*=\s*new HashSet<string>\([^)]*\)\s*\{([^}]*)\}', src)
++    if not m:
++        raise SystemExit('FrontServedCapabilities not found in ClientQuests.cs')
++    return set(re.findall(r'"([^"]+)"', m.group(1)))
++
++
++def served_territories(repo):
++    """A territory is served when the front can load data/original-client/npcs/<territory>.json (work/original-client-run/bridge_front.py:818,
++    event_flow.py:301-306). INFERRED proxy: no other 'served territory' list exists in the repo."""
++    return {int(os.path.basename(f)[:-5]) for f in glob.glob(str(Path(repo) / 'data/original-client/npcs/*.json'))}
++
++
++def slice_bounds(n, k=SLICE_NO, parts=SLICES):
++    return ((k - 1) * n // parts, k * n // parts)
++
++
++def load_story_msq(repo):
++    out = {}
++    for f in glob.glob(str(Path(repo) / 'data/story/quests/quests/*.json')):
++        q = jload(f)
++        if q.get('inMsq') and q['expansion']['id'] == HW_EXPANSION:
++            out[q['id']] = q
++    return out
++
++
++def order_and_slice(sheets, repo):
++    tree = sheets.read('ScenarioTree', schema=False)
++    msq = load_story_msq(repo)
++    missing = sorted(set(msq) - set(tree))
++    if missing:
++        raise SystemExit('story MSQ quests missing from ScenarioTree: %s' % missing)
++    ids = sorted(msq, key=lambda i: (tree[i]['Column6'], tree[i]['Column0'], i))
++    lo, hi = slice_bounds(len(ids))
++    return ids, (lo, hi), msq, tree
++
++
++# ----------------------------------------------------------------- step classification (from the story record)
++def seq_kinds(q):
++    """seq -> list of (kind, detail). kinds: talk, report, kill, enter-area, content-entry, content-result, unclassified."""
++    out = {}
++    content = bool(q['content']['instanceContent'] or q['content']['questBattles'])
++    for sq in q['objectives']['sequences']:
++        seq = sq['seq']
++        if seq == 0:
++            continue
++        ks = []
++        for l in sq['listeners']:
++            kind, role = l['kind'], l['role']
++            if role in ('present', 'present-indexed'):
++                continue
++            if kind == 'ENpcResident' and role == 'target':
++                ks.append('report' if seq == 255 else 'talk')
++            elif role in ('enemy', 'enemy-target') or (kind == 'special' and role == 'enemy-group'):
++                ks.append('kill')
++            elif role == 'area-target':
++                ks.append('enter-area')
++            elif kind == 'special' and role == 'content-result':
++                nm = l.get('name') or ''
++                if 'duty-or-battle-entry' in nm:
++                    ks.append('content-entry')
++                else:
++                    ks.append('content-result')
++            else:
++                ks.append('unclassified')
++        if not ks:
++            ks = ['unclassified']
++        out[seq] = sorted(set(ks))
++    return out
++
++
++def quest_capabilities(q, story):
++    """(required, closed) capability tags. Tag names follow definitions-e25d.json / FrontServedCapabilities where one exists."""
++    req, closed = set(), set()
++    kinds = seq_kinds(q)
++    allk = {k for v in kinds.values() for k in v}
++    if q['cutscenes']:
++        req.add('cutscene')
++    if 'GetNpcTradeItems' in story['hooks'] and any(st['kind'] == 'trade' for sc in story['scenes'] for st in sc['steps']):
++        req.add('hand-over')
++    if q['content']['questBattles']:
++        closed.add('quest-battle')
++    if q['content']['instanceContent']:
++        closed.add('instance-duty')
++    if 'kill' in allk:
++        closed.add('event-enemies')
++    if 'enter-area' in allk:
++        closed.add('enter-area')
++    if 'content-result' in allk and not (q['content']['instanceContent'] or q['content']['questBattles']):
++        closed.add('enter-area')      # zone/area arrival listener (pseudo listener 5020000 with a POPRANGE): range event, OF_QUEST_RANGE
++    if 'content-entry' in allk and not q['content']['instanceContent'] and not q['content']['questBattles']:
++        closed.add('quest-battle')    # entry pseudo listener without a content link: emote/area-type entry, no served path
++    if 'unclassified' in allk:
++        closed.add('unclassified-step')
++    return sorted(req), sorted(closed, key=lambda c: CLOSED_ORDER.index(c))
++
++
++# ----------------------------------------------------------------- scene dispatch (hook chain with speaker validation)
++def _strip_not(c):
++    """Remove every `not ( ... )` group (balanced parentheses, any depth)."""
++    out, i = [], 0
++    while i < len(c):
++        if c.startswith('not (', i):
++            depth, j = 0, i + 4
++            while j < len(c):
++                if c[j] == '(':
++                    depth += 1
++                elif c[j] == ')':
++                    depth -= 1
++                    if depth == 0:
++                        break
++                j += 1
++            i = j + 1
++            continue
++        out.append(c[i])
++        i += 1
++    return ''.join(out)
++
++
++def hook_chain(story):
++    """IsAcceptEvent branches that return true: [(seq, actorDefine, actorId, guardedByUI8AL)] in script order."""
++    h = story['hooks'].get('IsAcceptEvent')
++    out = []
++    for st in (h or {}).get('steps', []):
++        if st.get('args') != [True]:
++            continue
++        pos = _strip_not(st.get('condition') or '')
++        sq = re.findall(r'== (SEQ_\w+)', pos)
++        ac = re.findall(r'p3 == (ACTOR\d+)', pos)
++        if len(sq) != 1 or len(ac) != 1:
++            return None
++        seq = 255 if sq[0] == 'SEQ_FINISH' else int(sq[0].split('_')[1])
++        out.append((seq, ac[0], story['defines'][ac[0]]['value']))
++    return out
++
++
++def scene_info(story):
++    info = {}
++    for sc in story['scenes']:
++        kinds = [s['kind'] for s in sc['steps']]
++        keys = []
++        for s in sc['steps']:
++            k = s.get('speakerKey')
++            if s['kind'] == 'talk' and k and k not in keys:
++                keys.append(k)
++        info[sc['scene']] = dict(kinds=kinds, speakers=keys, offer='quest_offer' in kinds, accepted='quest_accepted' in kinds,
++                                 reward='quest_reward' in kinds, trade='trade' in kinds, cutscene='cutscene' in kinds,
++                                 talk='talk' in kinds)
++    return info
++
++
++def solve_dispatch(story, issuer_id):
++    """Exact dispatch for plain talk / report / hand-over quests, or (None, reason).
++    Rule (INFERRED from the script structure, validated by speaker keys; never a client observation):
++      - scenes that call QuestOffer / QuestAccepted are the issuer's accept scenes (script order);
++      - the remaining scenes, in numeric order, are consumed one per IsAcceptEvent true-branch (script order) after dropping the issuer@SEQ_0
++        pair; a scene that contains the NpcTrade call (hand-over) also consumes the next scene as its post-hand-over continuation;
++      - every branch/scene pair must agree on the speaker key: one key per actor, a different key for a different actor, a key whose
++        decoded name (story speakers, basis R1-R3) exists must equal the actor's ACTOR define name;
++      - a scene with no talk (cutscene only) cannot be matched to a branch -> not exact.
++    """
++    chain = hook_chain(story)
++    if chain is None:
++        return None, 'IsAcceptEvent has a branch with extra conditions'
++    info = scene_info(story)
++    accept = sorted(s for s, i in info.items() if i['offer'] or i['accepted'])
++    rest = [s for s in sorted(info) if s not in accept]
++    if issuer_id is not None:
++        chain = [c for c in chain if not (c[0] == 0 and c[2] == issuer_id)]
++    pairs, scenes_used, i = [], [], 0
++    cont = {}
++    sc_iter = list(rest)
++    k = 0
++    for c in chain:
++        if k >= len(sc_iter):
++            return None, 'more branches (%d) than scenes' % len(chain)
++        s = sc_iter[k]
++        k += 1
++        if info[s]['trade'] and k < len(sc_iter):
++            cont[s] = sc_iter[k]
++            k += 1
++        pairs.append((c, s))
++    if k != len(sc_iter):
++        return None, 'unmatched scenes %s (branches %d, scenes %s)' % (sc_iter[k:], len(chain), rest)
++    # speaker validation
++    actor_key, key_actor = {}, {}
++    spk = story.get('speakers', {})
++    for (seq, define, aid), s in pairs:
++        if not info[s]['talk']:
++            return None, 'scene %d has no talk step (cutscene only)' % s
++        keys = [x for x in info[s]['speakers']]
++        if len(keys) != 1:
++            return None, 'scene %d has %d speaker keys' % (s, len(keys))
++        key = re.sub(r'_\d+$', '', keys[0])
++        if actor_key.setdefault(aid, key) != key or key_actor.setdefault(key, aid) != aid:
++            return None, 'speaker key %s conflicts for actor %d' % (key, aid)
++        nm = (spk.get(key) or {}).get('name')
++        if nm and nm != story['defines'][define]['name']:
++            return None, 'speaker %s name %r != actor %r' % (key, nm, story['defines'][define]['name'])
++    return dict(pairs=[(c[0], c[1], c[2], s) for c, s in pairs], accept=accept, cont=cont, speakers=actor_key), None
++
++
++def placement_gate(repo, qid, q, actor_ids):
++    """Every actor of the dispatch must stand in a served territory: a Level-row candidate (data/story record, from the Level sheet) with a row in
++    data/original-client/npcs/<territory>.json whose spawn policy is standing, or quest-gated with this quest id. Returns a list of problems."""
++    served = served_territories(repo)
++    cands = {a['id']: a.get('placementCandidates', []) for a in q['scriptActors'] if a['kind'] == 'ENpcResident'}
++    docs, problems = {}, []
++    for aid in sorted(actor_ids):
++        ok = False
++        for c in cands.get(aid, []):
++            t = c['territoryId']
++            if t not in served:
++                continue
++            if t not in docs:
++                docs[t] = jload(Path(repo) / ('data/original-client/npcs/%d.json' % t))['npcs']
++            for n in docs[t]:
++                if n['enpcBaseId'] == aid and (n.get('levelRow') or {}).get('row') == c['levelId']:
++                    sp = n.get('spawn') or {}
++                    if sp.get('policy') == 'standing' or (sp.get('policy') == 'quest-gated' and qid in sp.get('questIds', [])):
++                        ok = True
++        if not ok:
++            problems.append(aid)
++    return problems
