@@ -6,6 +6,8 @@ var quests = QuestCatalog.Load(Path.Combine(root, "selected-native.json"));
 var result = new DutyQuestResults(Path.Combine(root, "data/original-client/duties/result-contracts"));
 void Check(bool value) { if(!value) throw new InvalidDataException(); }
 foreach(var (cfc, zone, qid, seq, right, wrong) in new[] {
+    (6,1040,66337,2,new DutyPlacedEnemy(422,14504,3632938),new DutyPlacedEnemy(422,255,99999)),
+    (8,1041,66368,3,new DutyPlacedEnemy(1279,14533,3977791),new DutyPlacedEnemy(1279,429,3977798)),
     (11,1042,66488,3,new DutyPlacedEnemy(1680,1455,4001014),new DutyPlacedEnemy(1680,434,4270034)),
     (57,1046,66393,2,new DutyPlacedEnemy(1801,246,4039257),new DutyPlacedEnemy(1801,434,4145900))
 }) {

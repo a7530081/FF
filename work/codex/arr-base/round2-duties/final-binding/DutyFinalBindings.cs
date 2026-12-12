@@ -7,6 +7,8 @@ public static class DutyFinalBindings
 {
     private static (int Territory, DutyPlacedEnemy Boss)? For(int cfc) => cfc switch
     {
+        6 => (1040, new(422, 14504, 3632938)),
+        8 => (1041, new(1279, 14533, 3977791)),
         11 => (1042, new(1680, 1455, 4001014)),
         57 => (1046, new(1801, 246, 4039257)),
         _ => null

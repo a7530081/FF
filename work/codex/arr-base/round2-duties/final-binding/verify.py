@@ -1,4 +1,4 @@
-"""Replay the two final identities against production DutySession, DutyCatalog and QuestRules."""
+"""Replay the four final identities against production DutySession, DutyCatalog and QuestRules."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import argparse
@@ -27,13 +27,17 @@ def main():
     with TemporaryDirectory(dir=HERE) as temp:
         repo=Path(temp)/'private'
         run(G+['clone','--quiet','--shared','--no-checkout',ROOT,repo],HERE)
-        run(G+['sparse-checkout','set','--no-cone','/src/','/data/original-client/duties/','/data/original-client/quests/'],repo)
+        run(G+['sparse-checkout','set','--no-cone','/src/','/data/original-client/spawns/encounters/','/data/original-client/duties/','/data/original-client/quests/'],repo)
         run(G+['checkout','--quiet','--detach',args.base],repo)
-        for p in [*(PARENT/f'cfc-{n}/cfc-{n}.patch' for n in (6,11,57)),PARENT/'result-rule/result-rule.patch']:
+        for p in [*(PARENT/f'cfc-{n}/cfc-{n}.patch' for n in (6,8,11,57)),PARENT/'result-rule/result-rule.patch']:
             run(G+['apply','--index',p],repo)
+        for n in (6,8):
+            filename = 'cfc8-modern-binding.patch' if n == 8 else 'modern-binding.patch'
+            patch=PARENT/f'cfc-{n}/modern-binding'/filename
+            run(G+['apply','--index','--ignore-space-change',patch],repo)
         d=repo/'data/original-client/duties'
         proof={}
-        for n,b,inst,name in [(11,1455,4001014,1680),(57,246,4039257,1801)]:
+        for n,b,inst,name in [(6,14504,3632938,422),(8,14533,3977791,1279),(11,1455,4001014,1680),(57,246,4039257,1801)]:
             record=read(d/f'cfc-{n}.json')
             groups=record['monsterGroups']
             points=[p['instanceId'] for g in groups if g['placement']['bnpcNameId']==name and g['model']['bnpcBase']==b for p in g['placement']['points']]
@@ -43,6 +47,10 @@ def main():
             assert any(m['nameId']==name and m['base']==b for m in row['communityModuleMatches'])
             proof[n]=dict(nativeObjective=row['defeatTexts'],name=name,base=b,legacyInstance=inst,
                           loadedField=terrain[n],module=row['communityModuleMatches'])
+            if n in (6,8):
+                replay=read(PARENT/f'cfc-{n}/modern-binding/replay.json')
+                assert (replay['BNpcNameId'],replay['BNpcBaseId'],replay['InstanceId'])==(name,b,inst)
+                proof[n]['correctedField']=replay
             if n==11:
                 assert sum((p['BNpcNameId'],p['BNpcBaseId'],p['InstanceId'])==(name,b,inst) for p in terrain[n]['finals'])==1
         proposal='src/Reimagined.Runs/DutyFinalBindings.cs'
@@ -59,13 +67,13 @@ def main():
         # Explicitly exercise the deliverable against the isolated index (prior 3 duty data layers applied).
         run(G+['apply','--cached','--check',HERE/'final-binding.patch'],repo)
         index=read(d/'index.json')
-        for n in (6,11,57):
+        for n in (6,8,11,57):
             assert n not in [r['cfc'] for r in index['duties']]
             index['duties'].append(dict(cfc=n,file=f'cfc-{n}.json'))
         write(d/'index.json',index)  # fixture index only, never included in the admission proposal
         original=read(repo/'data/original-client/quests/definitions-e25d.json')
-        selected=[q for q in original['quests'] if q['questId'] in (66488,66393)]
-        assert len(selected)==2
+        selected=[q for q in original['quests'] if q['questId'] in (66337,66368,66488,66393)]
+        assert len(selected)==4
         write(repo/'selected-native.json',dict(quests=selected))
         proj=repo/'probe'
         proj.mkdir()

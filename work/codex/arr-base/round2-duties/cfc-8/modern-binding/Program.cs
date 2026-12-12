@@ -1,0 +1,36 @@
+using System.Text.Json;
+using Reimagined.Server;
+using Reimagined.Runs;
+
+var src=args[0];
+var layer=args[1];
+var cat=TerritoryCatalog.Load(src,false);
+if(!cat.RegisterInstance(1041,"s1d2","布雷福洛克斯野營地"))throw new Exception("unregistered collision");
+var map=cat.FieldMaps[1041];
+var enc=Path.Combine(layer,"data/original-client/spawns/encounters/1041.json");
+var field=FieldTerritory.Load(map,src,[],datasetPath:enc);
+var boss=field.Spawns.Single(s=>s.InstanceId==3977791);
+if(boss.InstanceId!=3977791 || boss.BNpcBaseId!=14533 || field.Spawns.Count!=80)throw new Exception("unexpected placement");
+var data=Path.Combine(layer,"data/original-client/duties");
+var duty=DutyCatalog.Load(data).Duties[8];
+if(duty.Entrance==null || duty.Bosses.Single(x=>x.Role=="final").BNpcNameId!=boss.BNpcNameId)throw new Exception("duty");
+DutyPlacedEnemy Id(FieldSpawn s)=>new(s.BNpcNameId,s.BNpcBaseId,checked((int)s.InstanceId));
+if(!DutyFinalBindings.CanRegister(duty,1041,field.Spawns.Select(Id)))throw new Exception("real field admission");
+var quest=QuestCatalog.Load(Path.Combine(layer,"native-quest.json"));
+var rules=new DutyQuestResults(Path.Combine(data,"result-contracts"));
+var log=new ClientQuestLog();
+var progress=new QuestProgress{Seq=3};
+log.Active.Add(66368,progress);
+var session=new DutySession(duty,1,[],(148,10,11,12,0));
+session.Enter(0);
+session.BossDown(1);
+if(rules.Apply(quest,log,session,1041).Count!=0)throw new Exception("wrong boss");
+var decoys=field.Spawns.Where(s=>s.BNpcNameId==1279 && s.InstanceId!=3977791).OrderBy(s=>s.InstanceId).ToList();
+if(!decoys.Select(Id).SequenceEqual([new(1279,429,3977798),new(1279,989,3992822)]))throw new Exception("same-name controls");
+foreach(var other in decoys)
+    if(DutyFinalBindings.CreditDeath(session,session,1041,Id(other)))throw new Exception("wrong same-name boss");
+if(!DutyFinalBindings.CreditDeath(session,session,1041,Id(boss)))throw new Exception("right identity");
+if(session.Phase!=DutyPhase.Cleared || rules.Apply(quest,log,session,148).Count!=0 || rules.Apply(quest,log,session,1041).Count!=1 || progress.Seq!=quest.Find(66368)!.NextSeq(3) || rules.Apply(quest,log,session,1041).Count!=0)throw new Exception("clear sequence");
+session.Leave();
+if(rules.Apply(quest,log,session,1041).Count!=0)throw new Exception("post-leave");
+Console.WriteLine(JsonSerializer.Serialize(new {spawnCount=field.Spawns.Count,boss.InstanceId,boss.BNpcBaseId,boss.BNpcNameId,stand=new[]{boss.Home.X,boss.Home.Y,boss.Home.Z},sameNameDeathsRefused=decoys.Count,from=3,to=progress.Seq,repeatedClearRefused=true,wrongTerritoryRefused=true,left=session.Phase.ToString()}));
