@@ -1,0 +1,46 @@
+diff --git a/src/Reimagined.Runs/CheerVisit.cs b/src/Reimagined.Runs/CheerVisit.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/CheerVisit.cs
+@@ -0,0 +1,41 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record CheerProof(RouteKey Key,string Event,int Stage,int Area,int Npc,int Level,
++        int? Action,int? Bit,string? Field,int? Value,bool? PriorFlag,int Before,int After,
++        bool? Confirmed,bool? Cancelled,int? Choice);
++    public QuestOutcome CheerVisit(Operation op,CheerProof e,Func<RouteKey,CheerProof?> current,bool enabled=false)
++    {
++        QuestOutcome Deny()=>Refuse("cheer",67129,"unconfirmed");
++        if(!enabled || e.Key is not {Quest:67129,Attempt:>0} k || k.Actor!=op.CharacterId ||
++            k.Owner!=op.OwnerId || string.IsNullOrWhiteSpace(op.Id) || op.Id!=e.Event ||
++            e.Area!=401 || e.Confirmed!=true || e.Cancelled!=false)return Deny();
++        return store.Mutate(op,new {kind="cheer-event",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=e.Stage || QRules().Catalog.Find(k.Quest) is not {} q || current(k)!=e)return Deny();
++            if(e.Stage==255)
++                return e is {Npc:1012060,Level:5814139,Action:null,Bit:null,Field:null,Value:null,
++                    PriorFlag:null,Before:3,After:3,Choice:int pick}
++                    ?PayCheer(c,k.Quest,e.Npc,pick,true):Deny();
++            (int npc,int level,int bit,string field)[] targets=[
++                (1013498,5885258,1,"UI8BL"),(1012359,5857497,2,"UI8AL"),(1012360,5857501,3,"UI8BH")];
++            if(e is not {Stage:1,Action:30,Value:0,PriorFlag:false,Choice:null} ||
++                !targets.Any(x=>x.npc==e.Npc && x.level==e.Level && x.bit==e.Bit && x.field==e.Field) ||
++                q.Step(1) is not {Type:"unresolved"} s || q.NextSeq(1)!=255 ||
++                !s.TargetNpcs.ToHashSet().SetEquals(targets.Select(x=>x.npc)))return Deny();
++            var seen=p.Credited??[];
++            if(seen.Count!=e.Before || e.After!=e.Before+1 || seen.Contains(e.Npc) ||
++                seen.Any(a=>!targets.Any(x=>x.npc==a)) || p.Counters.GetValueOrDefault("UI8AH")!=seen.Count ||
++                targets.Any(x=>p.Counters.GetValueOrDefault(x.field)!=(seen.Contains(x.npc)?1:0)))return Deny();
++            if(e.After==3)QuestRules.Advance(q,p);
++            else{
++                seen.Add(e.Npc);p.Credited=seen;
++                p.Counters[e.Field!]=1;p.Counters["UI8AH"]=e.After;
++            }
++            return new QuestOutcome("cheer",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}

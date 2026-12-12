@@ -1275,3 +1275,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [蒼天六站](hw-base/early-evidence/STATUS.md)　七段、五筆位置資料核對，未放行。
 
 [共用標記](hw-base/shared-marker/STATUS.md)　56 項檢查，67138 一次領獎，67140 停在第 5 段。
+
+[三名士兵](hw-base/cheer-67129/STATUS.md)　六種順序、五種獎項均核對，動作 30 為候選。
