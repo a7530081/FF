@@ -1561,3 +1561,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [職業道具取得與交付](expansion-handoff/job-item-pairs/STATUS.md)　三組收發共 137 項檢查。70393 只見數量查詢，維持 OPEN。餘 51 站。
 
 任務 26 再核第二波，補漁師四景與兩件複查，重產商店測試入口，維持 HOLD。
+
+[分組交談與同行 5 站](expansion-handoff/job-split-contacts/STATUS.md)　9 條合成路線 618 項檢查，餘 46 站。同行效果編號 OPEN。

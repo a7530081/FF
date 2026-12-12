@@ -1,0 +1,58 @@
+diff --git a/src/Reimagined.Runs/JobSplitContacts.cs b/src/Reimagined.Runs/JobSplitContacts.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/JobSplitContacts.cs
+@@ -0,0 +1,53 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record SplitContact(string Owner,string Actor,int Attempt,string Token,int Quest,int Stage,
++        int Slot,int Npc,int Zone,int Place,int Bit,int Before,int After,bool Active,bool Accepted,
++        bool Dispatched,bool Success,bool Cancelled,int Escort,int Effect,bool Qualified,bool Following);
++    private static readonly (int Quest,int Stage,int Slot,int Npc,int Zone,int Place,int Bit,string Field,int Limit)[] SplitTargets=[
++        (67552,3,5,1014947,129,5927071,1,"UI8BH",1),
++        (67552,3,6,1003282,128,4102426,2,"UI8AL",2),
++        (67552,3,7,1002680,128,4029236,3,"UI8AL",2),
++        (67560,7,54,1015181,397,5940552,1,"UI8AL",1),
++        (70310,2,3,1045584,129,9924161,1,"UI8AL",1),
++        (70310,3,5,1045585,129,9924163,1,"UI8AL",2),
++        (70310,3,6,1045586,129,9924162,2,"UI8AL",2),
++        (70310,4,10,1000837,129,1694995,1,"UI8AL",1),
++    ];
++    public int ObserveSplitContact(Operation op,SplitContact e,Func<string,string,int,SplitContact?>? current,bool enabled=false)
++    {
++        if(!enabled || current is null || op.Id!=e.Token || op.OwnerId!=e.Owner || op.CharacterId!=e.Actor ||
++           e.Attempt<=0 || !e.Active || !e.Accepted || !e.Dispatched || !e.Success || e.Cancelled)return -1;
++        var targets=SplitTargets.Where(t=>t.Quest==e.Quest && t.Stage==e.Stage).ToArray();
++        var target=targets.SingleOrDefault(t=>(t.Slot,t.Npc,t.Zone,t.Place,t.Bit)==(e.Slot,e.Npc,e.Zone,e.Place,e.Bit));
++        if(target.Npc==0)return -1;
++        bool escort=e.Quest==70310;
++        if(escort && (e.Escort!=1045584 || e.Effect<=0 || !e.Qualified || !e.Following))return -1;
++        if(!escort && (e.Escort!=0 || e.Effect!=0 || e.Following))return -1;
++        return store.Mutate(op,new{kind="job-split-contact",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(e.Quest) || !log.Active.TryGetValue(e.Quest,out var p) ||
++               p.Seq!=e.Stage || QRules().Catalog.Find(e.Quest) is not {} q ||
++               q.Step(e.Stage)?.Type!="unresolved" || current(e.Owner,e.Actor,e.Quest)!=e)return -1;
++            long Key(int id)=>((long)e.Attempt<<32)|(uint)id;
++            // Positive credits are stage targets. A negative credit binds the two escort stages.
++            var seen=p.Credited??new SortedSet<long>();
++            int carry=escort && e.Stage>2?1:0;
++            if(carry==1 && !seen.Contains(-Key(e.Effect)))return -1;
++            var done=targets.Where(t=>seen.Contains(Key(t.Npc))).ToArray();
++            int mask=done.Sum(t=>1<<(t.Bit-1));
++            if(seen.Count!=done.Length+carry || seen.Contains(Key(e.Npc)) || mask!=e.Before ||
++               e.After!=(mask|(1<<(e.Bit-1))) || targets.Any(t=>p.Counters.GetValueOrDefault(t.Field)!=done.Count(d=>d.Field==t.Field)))return -1;
++            if(done.Length+1==targets.Length){
++                QuestRules.Advance(q,p);
++                if(escort && e.Stage<4)p.Credited=[-Key(e.Effect)];
++            }else{
++                seen.Add(Key(e.Npc));p.Credited=seen;
++                p.Counters[target.Field]=done.Count(t=>t.Field==target.Field)+1;
++            }
++            return p.Seq;
++        });
++    }
++}
