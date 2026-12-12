@@ -1,0 +1,106 @@
+diff --git a/src/Reimagined.Runs/EventLabObjectsProof.cs b/src/Reimagined.Runs/EventLabObjectsProof.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventLabObjectsProof.cs
+@@ -0,0 +1,101 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool labobjectsproofEnabled;
++    public void AttachLabObjectsProof(bool enabled=false)=>labobjectsproofEnabled=enabled;
++    private bool LabObjectsProofManaged(int id)=>labobjectsproofEnabled && id is 70903 or 70904 or 70905;
++    public sealed record LabObjectsProofRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
++    private static readonly LabObjectsProofRow[] LabObjectsProofRows=[
++        new(70903,1,0,1,1054546,11860384,11860384,0,0,1191),
++        new(70903,2,5,1,1054547,11860385,11860385,0,0,1191),
++        new(70903,2,6,1,1054548,11860386,11860386,0,0,1191),
++        new(70903,2,7,1,1054549,11860387,11860387,0,0,1191),
++        new(70903,3,9,1,1054546,11860384,11860384,0,0,1191),
++        new(70903,4,13,15,5020000,0,11860531,0,0,1186),
++        new(70903,255,14,1,1054550,11860525,11860525,0,19,1186),
++        new(70904,1,1,1,1054936,11962286,11962286,0,0,1186),
++        new(70904,2,2,15,5020000,0,11874075,0,0,1299),
++        new(70904,3,4,1,2014875,0,11874075,0,0,1299),
++        new(70904,3,5,1,2014876,0,11874075,0,0,1299),
++        new(70904,3,6,1,2014877,0,11874075,0,0,1299),
++        new(70904,3,7,1,2014878,0,11874075,0,0,1299),
++        new(70904,3,8,1,2014899,12084563,11874075,0,0,1299),
++        new(70904,4,15,8,2014879,11873601,11873601,1,0,1299),
++        new(70904,5,22,8,2014880,11873628,11873628,1,0,1299),
++        new(70904,6,23,1,1054888,11873560,11873560,0,0,1299),
++        new(70904,7,28,1,2014883,11873630,11873630,0,0,1299),
++        new(70904,8,35,8,2014881,11873629,11873629,1,0,1299),
++        new(70904,9,36,1,1054901,11873576,11873576,0,0,1299),
++        new(70904,10,41,1,1054907,11873578,11873578,0,0,1299),
++        new(70904,11,50,1,2014884,11873631,11873631,0,0,1299),
++        new(70904,11,51,1,2014885,11873632,11873632,0,0,1299),
++        new(70904,11,52,1,2014886,11873633,11873633,0,0,1299),
++        new(70904,11,53,1,2014887,11873634,11873634,0,0,1299),
++        new(70904,255,63,1,1054916,11873588,11873588,0,77,1299),
++        new(70905,1,0,1,2014889,0,12022050,0,0,1299),
++        new(70905,1,1,1,2014905,12084650,12022050,0,0,1299),
++        new(70905,1,2,1,2014906,12084652,12022050,0,0,1299),
++        new(70905,2,9,1,1054918,11873725,11873725,0,0,1299),
++        new(70905,3,16,8,2014909,11875701,11875701,1,0,1299),
++        new(70905,4,17,1,1054928,11873692,11873692,0,0,1299),
++        new(70905,5,24,1,2014890,0,11874062,1,0,1299),
++        new(70905,5,25,1,2014891,0,11874062,2,0,1299),
++        new(70905,5,26,1,2014892,0,11874062,3,0,1299),
++        new(70905,5,27,1,2014913,0,11874062,4,0,1299),
++        new(70905,6,35,1,1054928,11873692,11873692,0,0,1299),
++        new(70905,7,43,1,2014893,11873647,11873647,0,0,1299),
++        new(70905,8,54,1,1054938,11874026,11874026,0,0,1299),
++        new(70905,255,56,1,1054560,11860538,11860538,0,72,1207),
++    ];
++    public sealed record LabObjectsProofReceipt(RouteKey Key,string Event,LabObjectsProofRow Row,int Area,int Count,bool? Prior,
++        bool? Confirmed,bool? Cancelled,bool? StageComplete=null,int? Source=null,int? Item=null,bool? Used=null,int? Qty=null,bool? Phase=null,int? Answer=null,string? Film=null,int? Choice=null);
++    public QuestOutcome VisitLabObjectsProof(Operation op,LabObjectsProofReceipt e,Func<RouteKey,LabObjectsProofReceipt?>? current,bool enabled=false)
++    {
++        var k=e.Key;var x=e.Row;
++        QuestOutcome No()=>Refuse("labobjectsproof",k.Quest,"missing-proof");
++        bool claim=x.Stage==255;
++        string? film=claim?x.Id switch {70903=>"3677",70904=>"LOC_NCUT_01",_=>"LOC_NCUT_01,LOC_NCUT_02,LOC_NCUT_03"}:null;
++        bool search=x.Id==70904 && x.Stage is 3 or 11 || x.Id==70905 && x.Stage==1;
++        bool phase=search || x.Id==70904 && x.Stage is 1 or 7 || x.Id==70905 && x.Stage is 5 or 7;
++        int? source=(x.Id,x.Stage) switch {(70903,1)=>1171,(70903,4)=>1191,(70904,2)=>1186,(70905,255)=>1299,_=>null};
++        int? item=(x.Id,x.Stage) switch {(70904,4)=>2003767,(70904,5)=>2003789,(70904,8)=>2003768,(70905,3)=>2003769,(70905,6)=>2003770,_=>null};
++        if(e.Source!=source || e.Item!=item || (phase?e.Phase!=true:e.Phase!=null) ||
++           (x.Kind==8?e.Used!=true:e.Used!=null) ||
++           (item==2003770?e.Qty!=1:e.Qty!=null) ||
++           (claim && x.Id==70903?e.Answer is not (1 or 2):e.Answer!=null))return No();
++        if(!enabled || !LabObjectsProofManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
++           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
++           e.Area!=x.Territory || x.Id!=k.Quest || !LabObjectsProofRows.Contains(x) ||
++           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
++           e.Film!=film || e.StageComplete==null)return No();
++        return store.Mutate(op,new{kind="labobjectsproof",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
++            if(claim){
++                if(e.StageComplete!=true || e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
++                return PayLabObjectsProof(c,k.Quest,x.Actor,e.Choice!.Value,true);
++            }
++            var group=LabObjectsProofRows.Where(v=>v.Id==x.Id && v.Stage==x.Stage).ToArray();
++            if(e.Count!=seen.Count(i=>i>0) || seen.Contains(x.Slot+1))return No();
++            bool done=search || e.Count+1==group.Length;
++            if(done!=e.StageComplete)return No();
++            if(!done){
++                seen.Add(-k.Attempt);seen.Add(x.Slot+1);p.Credited=seen;
++                if(x.Id==70905)p.Counters[x.Bit switch {1=>"UI8CH",2=>"UI8BH",3=>"UI8BL",_=>"UI8AL"}]=1;
++                else p.Counters["UI8AL"]=e.Count+1;
++                return new QuestOutcome("labobjectsproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++            }
++            QuestRules.Advance(q,p);
++            p.Credited=[-k.Attempt];
++
++            return new QuestOutcome("labobjectsproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}

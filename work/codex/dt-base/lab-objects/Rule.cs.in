@@ -1,0 +1,62 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    private bool labobjectsproofEnabled;
+    public void AttachLabObjectsProof(bool enabled=false)=>labobjectsproofEnabled=enabled;
+    private bool LabObjectsProofManaged(int id)=>labobjectsproofEnabled && id is 70903 or 70904 or 70905;
+    public sealed record LabObjectsProofRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
+    private static readonly LabObjectsProofRow[] LabObjectsProofRows=[
+__ROWS__
+    ];
+    public sealed record LabObjectsProofReceipt(RouteKey Key,string Event,LabObjectsProofRow Row,int Area,int Count,bool? Prior,
+        bool? Confirmed,bool? Cancelled,bool? StageComplete=null,int? Source=null,int? Item=null,bool? Used=null,int? Qty=null,bool? Phase=null,int? Answer=null,string? Film=null,int? Choice=null);
+    public QuestOutcome VisitLabObjectsProof(Operation op,LabObjectsProofReceipt e,Func<RouteKey,LabObjectsProofReceipt?>? current,bool enabled=false)
+    {
+        var k=e.Key;var x=e.Row;
+        QuestOutcome No()=>Refuse("labobjectsproof",k.Quest,"missing-proof");
+        bool claim=x.Stage==255;
+        string? film=claim?x.Id switch {70903=>"3677",70904=>"LOC_NCUT_01",_=>"LOC_NCUT_01,LOC_NCUT_02,LOC_NCUT_03"}:null;
+        bool search=x.Id==70904 && x.Stage is 3 or 11 || x.Id==70905 && x.Stage==1;
+        bool phase=search || x.Id==70904 && x.Stage is 1 or 7 || x.Id==70905 && x.Stage is 5 or 7;
+        int? source=(x.Id,x.Stage) switch {(70903,1)=>1171,(70903,4)=>1191,(70904,2)=>1186,(70905,255)=>1299,_=>null};
+        int? item=(x.Id,x.Stage) switch {(70904,4)=>2003767,(70904,5)=>2003789,(70904,8)=>2003768,(70905,3)=>2003769,(70905,6)=>2003770,_=>null};
+        if(e.Source!=source || e.Item!=item || (phase?e.Phase!=true:e.Phase!=null) ||
+           (x.Kind==8?e.Used!=true:e.Used!=null) ||
+           (item==2003770?e.Qty!=1:e.Qty!=null) ||
+           (claim && x.Id==70903?e.Answer is not (1 or 2):e.Answer!=null))return No();
+        if(!enabled || !LabObjectsProofManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
+           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
+           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
+           e.Area!=x.Territory || x.Id!=k.Quest || !LabObjectsProofRows.Contains(x) ||
+           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
+           e.Film!=film || e.StageComplete==null)return No();
+        return store.Mutate(op,new{kind="labobjectsproof",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
+               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
+               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
+            var seen=p.Credited??[];
+            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
+            if(claim){
+                if(e.StageComplete!=true || e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
+                return PayLabObjectsProof(c,k.Quest,x.Actor,e.Choice!.Value,true);
+            }
+            var group=LabObjectsProofRows.Where(v=>v.Id==x.Id && v.Stage==x.Stage).ToArray();
+            if(e.Count!=seen.Count(i=>i>0) || seen.Contains(x.Slot+1))return No();
+            bool done=search || e.Count+1==group.Length;
+            if(done!=e.StageComplete)return No();
+            if(!done){
+                seen.Add(-k.Attempt);seen.Add(x.Slot+1);p.Credited=seen;
+                if(x.Id==70905)p.Counters[x.Bit switch {1=>"UI8CH",2=>"UI8BH",3=>"UI8BL",_=>"UI8AL"}]=1;
+                else p.Counters["UI8AL"]=e.Count+1;
+                return new QuestOutcome("labobjectsproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+            }
+            QuestRules.Advance(q,p);
+            p.Credited=[-k.Attempt];
+
+            return new QuestOutcome("labobjectsproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+        });
+    }
+}
