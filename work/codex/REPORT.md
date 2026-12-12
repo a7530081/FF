@@ -1401,3 +1401,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [患者、話題與選單](shb-base/patients-69211/STATUS.md)　11,280 項檢查含 8,544 次預期拒絕，144 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
 
 [演出分支與回歸](shb-base/returns-69302/STATUS.md)　1,291 項檢查含 961 次預期拒絕，21 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
+
+[三座終端與連續領獎](shb-base/terminal-69596/STATUS.md)　13,248 項檢查含 10,224 次預期拒絕，144 次領獎含 54 次 HQ，0 次檔案操作重試。實機 OPEN。

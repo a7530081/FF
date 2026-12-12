@@ -1,0 +1,65 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    private bool terminalvisitEnabled;
+    public void AttachTerminalVisit(bool enabled=false)=>terminalvisitEnabled=enabled;
+    private bool TerminalVisitManaged(int id)=>terminalvisitEnabled && id is 69596 or 69597;
+    public sealed record TerminalVisitRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
+    private static readonly TerminalVisitRow[] TerminalVisitRows=[
+__ROWS__
+    ];
+    public sealed record TerminalReceipt(RouteKey Key,string Event,TerminalVisitRow Row,int Area,int Count,bool? Prior,
+        bool? Confirmed,bool? Cancelled,int? Menu=null,int? Second=null,
+        int? Trade=null,int? Film=null,int? Item=null,int? Qty=null,int? Choice=null);
+    public QuestOutcome VisitTerminalVisit(Operation op,TerminalReceipt e,Func<RouteKey,TerminalReceipt?>? current,bool enabled=false)
+    {
+        var k=e.Key;var x=e.Row;
+        QuestOutcome No()=>Refuse("terminalvisit",k.Quest,"missing-proof");
+        bool claim=x.Stage==255;
+        bool first=x.Id==69596,term=x.Stage==4;
+        bool carry=first && x.Stage>=2;
+        if(!enabled || !TerminalVisitManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
+           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
+           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
+           e.Area!=x.Territory || x.Id!=k.Quest || !TerminalVisitRows.Contains(x) ||
+           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
+           (carry?e.Item!=2003070 || e.Qty!=1:e.Item!=null || e.Qty!=null) ||
+           (first && claim?e.Trade!=36:e.Trade!=null) ||
+           (first && x.Stage==1?e.Film!=2480:!first && x.Stage==3?e.Film!=2481:e.Film!=null) ||
+           (first && claim?e.Second is not (1 or 2):e.Second!=null) ||
+           ((x.Id,x.Stage) switch{
+               (69596,5)=>e.Menu!=2,
+               (69596,255) or (69597,1)=>e.Menu is not (1 or 2 or 3),
+               (69597,2)=>e.Menu is not (1 or 2),
+               _=>e.Menu!=null
+           }))return No();
+        return store.Mutate(op,new{kind="terminalvisit",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
+               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
+               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
+            var seen=p.Credited??[];
+            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
+            if(carry && p.Counters.GetValueOrDefault("UI8BH")!=(x.Stage==2?0:1))return No();
+            if(claim){
+                if(e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
+                return PayTerminalVisit(c,k.Quest,x.Actor,e.Choice!.Value,true);
+            }
+            if(!(x.Actor>=2000000?step.TargetEobjs:step.TargetNpcs).Contains(x.Actor))return No();
+            if(term){
+                if(e.Count!=seen.Count(i=>i>0) || e.Count!=p.Counters.GetValueOrDefault("UI8AL") || !seen.Add(x.Actor))return No();
+                p.Counters["UI8AL"]=e.Count+1;
+                if(e.Count<2){
+                    p.Credited=seen;
+                    return new QuestOutcome("terminalvisit",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+                }
+            }else if(e.Count!=0)return No();
+            QuestRules.Advance(q,p);
+            p.Credited=[-k.Attempt];
+            if(carry)p.Counters["UI8BH"]=1;
+            return new QuestOutcome("terminalvisit",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+        });
+    }
+}
