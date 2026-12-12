@@ -2,6 +2,10 @@
 
 **範圍 A。** Claude Code 是主程式、測試與實機的寫入者。Codex 只交 work/codex 提案，這批整合數為零。任務 25 接續點見 [PROGRESS](PROGRESS.md)。
 
+## MEASURED　接回任務 25
+
+範圍 A 持續。到 ef3918ba，[五版戰鬥](expansion-handoff/battle-coverage/STATUS.md) 214 份合編、45 筆相符，未整合。最後的 qualify.patch 解決同名遮蔽。實機仍看下方三城清單。第一波摘要尚未見到。[蒼天六站](hw-base/early-evidence/STATUS.md) 只核到七段資料，下一項先驗兩個共用標記的不同到達段。待決策不變。
+
 ## MEASURED　第四、五波回報
 
 至 b4082776，[兩波複查](takeover2/waves45/STATUS.md) 16 條、12 份差異檔分別試套通過。第一波尚未看到摘要。待決策與保守預設見該表及下方歷史清單。主線實作輪由 Claude Code 於 3f535ad8 提交，Codex 未整合任何線。下方時間點僅供追溯。

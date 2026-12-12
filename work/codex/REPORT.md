@@ -1271,3 +1271,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [黃金五戰](dt-base/sun-receipts/STATUS.md)　五件條件式推進，九個領獎分支，五次過期拒付。70478、70785 仍需現場核對。
 
 [五版戰鬥合編](expansion-handoff/battle-coverage/STATUS.md)　修正三處同名遮蔽，214 份合編，45 筆映射相符。38 筆條件式領獎，7 筆缺證。
+
+[蒼天六站](hw-base/early-evidence/STATUS.md)　七段、五筆位置資料核對，未放行。
