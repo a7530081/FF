@@ -2,7 +2,7 @@
 
 依據 handbook 5ddf4a1。[本輪 R10 來源、14 份修補的重播與實機優先順序](reference/r10-task25-replay/STATUS.md)・[5,239 筆相容重播](expansion-handoff/stable-books/STATUS.md)・[前次 R10 索引](reference/task25.md)。
 
-**下一項**　核 62 個物件段，再驗 70835。五版副本主線維持 46 件條件式整段、5 件末段、11 件缺證。其餘 675 站有 251 件核到條件式領獎、27 件待補證、397 件已分類待重播。所有提案預設關閉，原版實機另驗。
+**下一項**　驗黃金 70835 的物件跨區，再處理 69932 與其餘物件缺口。五版副本主線維持 46 件條件式整段、5 件末段、11 件缺證。其餘 675 站有 251 件核到條件式領獎、27 件待補證、397 件已分類待重播。所有提案預設關閉，原版實機另驗。
 
 |項目|狀態|下一步或交付依據|
 |---|---|---|
@@ -297,3 +297,4 @@
 |黃金 70409|已交離線重播，實機 OPEN|[黃金商人交件](dt-base/trade-routes/STATUS.md)|
 |黃金 70476 事件物件|已交離線重播，實機 OPEN|[黃金五件收集](dt-base/70476-delivery/STATUS.md)|
 |E26-live2 主線合驗|已交離線重播，實機 OPEN|[第二場後移動與交件合驗](expansion-handoff/live2-transfers/STATUS.md)|
+|五版事件物件位置|已交靜態核對，實機 OPEN|[事件圖層核對](expansion-handoff/event-layouts/STATUS.md)|
