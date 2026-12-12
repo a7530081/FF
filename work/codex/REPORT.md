@@ -1279,3 +1279,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [三名士兵](hw-base/cheer-67129/STATUS.md)　六種順序、五種獎項均核對，動作 30 為候選。
 
 [事件物品交件](hw-base/early-trades/STATUS.md)　479 項離線檢查，兩種取得方式、10 次領獎，掉落仍 OPEN。
+
+[兩場野外事件](hw-base/patrol-events/STATUS.md)　1,588 項檢查，26 個領獎分支。67140 已接回先前的抵達提案，實機派送 OPEN。

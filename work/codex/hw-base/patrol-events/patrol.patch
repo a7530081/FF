@@ -1,0 +1,64 @@
+diff --git a/src/Reimagined.Runs/EventPatrol.cs b/src/Reimagined.Runs/EventPatrol.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventPatrol.cs
+@@ -0,0 +1,59 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record PatrolEvent(RouteKey Key,string Token,int Area,int Stage,int Range,int Slot,
++        int Actor,int Level,int AL,bool? PriorFlag,bool? Confirmed,bool? Cancelled,
++        int? Choice=null,int? Rescue=null,bool? ReportReady=null);
++
++    // Key.Attempt denotes a unique encounter for this character, including the trigger.
++    public QuestOutcome Patrol(Operation op,PatrolEvent e,Func<RouteKey,PatrolEvent?>? authority,bool enabled=false)
++    {
++        var k=e.Key;
++        QuestOutcome No()=>Refuse("patrol",k.Quest,"missing-proof");
++        if(!enabled || k.Quest is not (67123 or 67140) || k.Attempt<=0 || op.OwnerId!=k.Owner ||
++           op.CharacterId!=k.Actor || string.IsNullOrWhiteSpace(k.Owner) || string.IsNullOrWhiteSpace(k.Actor) ||
++           e.Token!=op.Id || string.IsNullOrWhiteSpace(op.Id) || e.Area!=397 ||
++           e.Confirmed!=true || e.Cancelled!=false)return No();
++        bool patrol=k.Quest==67123;
++        var (stage,range,slot,npc,level)=patrol?(4,5856600,4,1012340,5856583):(5,5853266,10,1012592,5853265);
++        (int actor,int place)[] targets=patrol?[(4377,5856587),(4378,5856588),(4379,5856589)]
++            :[(4383,5887477),(4384,5887478)];
++        if(e.Range!=range || e.Stage!=stage)return No();
++        return store.Mutate(op,new{kind="patrol-proof",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++                p.Seq!=stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++                q.Step(stage) is not {Type:"unresolved"} || q.NextSeq(stage)!=255 ||
++                p.Counters.GetValueOrDefault("UI8AL")!=e.AL || authority?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if(e.Choice is int choice){
++                if(e.Slot!=-1 || e.Actor!=npc || e.Level!=level || e.PriorFlag!=null || e.ReportReady!=true ||
++                   e.Rescue!=(patrol?26:(int?)null) || e.AL!=targets.Length ||
++                   !seen.SetEquals(targets.Select(x=>(long)x.place).Append(-k.Attempt)))return No();
++                // Keep generic completion unavailable until independent report evidence exists.
++                var copy=new QuestProgress{Slot=p.Slot,Seq=p.Seq,Flags=p.Flags,AcceptJob=p.AcceptJob};
++                QuestRules.Advance(q,copy);
++                log.Active[k.Quest]=copy;
++                var outcome=PayPatrol(c,k.Quest,npc,choice,true);
++                if(!outcome.Cleared)log.Active[k.Quest]=p;
++                return outcome;
++            }
++            if(e.Rescue!=null || e.ReportReady!=null)return No();
++            if(e.Slot==slot){
++                if(e.PriorFlag!=false || e.Actor!=5000000 || e.Level!=range || e.AL!=0 || seen.Count!=0)return No();
++                seen.Add(-k.Attempt);
++            }else{
++                int index=e.Slot-slot-1;
++                if(e.Slot<=slot || index<0 || index>=targets.Length || e.PriorFlag!=null ||
++                   targets[index]!=(e.Actor,e.Level) || !seen.Contains(-k.Attempt) ||
++                   seen.Count!=1+e.AL || e.AL>=targets.Length ||
++                   seen.Any(x=>x!=-k.Attempt && !targets.Any(t=>t.place==x)) || !seen.Add(e.Level))return No();
++                p.Counters["UI8AL"]=e.AL+1;
++            }
++            p.Credited=seen;
++            return new QuestOutcome("patrol",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}
