@@ -1,0 +1,5784 @@
+diff --git a/data/original-client/quests/e27-doh-BTN/65539.json b/data/original-client/quests/e27-doh-BTN/65539.json
+new file mode 100644
+index 0000000..653c1d9
+--- /dev/null
++++ b/data/original-client/quests/e27-doh-BTN/65539.json
+@@ -0,0 +1,143 @@
++{
++ "schema": "e27-doh-quest/1",
++ "lane": "doh-BTN",
++ "questId": 65539,
++ "nativeId": "ClsHrv001_00003",
++ "name": "首席園藝師弗弗茶",
++ "level": 1,
++ "genre": "園藝師任務",
++ "kind": "class-quest",
++ "requirements": {
++  "previous": [
++   65729
++  ],
++  "previousJoin": "all",
++  "classJobRequired": null,
++  "classJobCategory": {
++   "id": 1,
++   "name": "所有職業"
++  },
++  "evidence": "MEASURED data/story/quests/quests/65539.json (local Quest sheet)"
++ },
++ "issuer": {
++  "id": 1000294,
++  "name": "萊昂索",
++  "title": "行會接待員",
++  "territoryId": 133,
++  "levelRow": 1143529,
++  "position": [
++   -238.025,
++   8.0,
++   -142.931
++  ]
++ },
++ "todos": [
++  {
++   "index": 0,
++   "completesSeq": 255,
++   "text": "和弗弗茶對話",
++   "target": [
++    "弗弗茶"
++   ],
++   "targetIds": [
++    1000815
++   ],
++   "qty": 1,
++   "kind": "talk"
++  }
++ ],
++ "itemRequirements": [],
++ "rewards": {
++  "gil": 0,
++  "expFactor": 100,
++  "items": [
++   {
++    "itemId": 2545,
++    "name": "風化手斧",
++    "count": 1,
++    "stain": 0
++   }
++  ],
++  "optionalItems": [],
++  "unlocks": [
++   {
++    "instruction": "UNLOCK_IMAGE_GATHER_BOOK",
++    "value": 17
++   },
++   {
++    "instruction": "UNLOCK_IMAGE_CLASS_HRV",
++    "value": 26
++   },
++   {
++    "instruction": "HOW_TO_CLASS_CHANGE",
++    "value": 10
++   },
++   {
++    "instruction": "HOW_TO_GEAR_SET",
++    "value": 38
++   },
++   {
++    "instruction": "UNLOCK_IMAGE_GEAR_SET",
++    "value": 29
++   },
++   {
++    "instruction": "HOW_TO_JOB",
++    "value": 94
++   }
++  ],
++  "evidence": "MEASURED local Quest sheet via data/story/quests"
++ },
++ "journal": [
++  "若想成為園藝師行會的一員，就需要辦理好相關的手續，將想加入行會的意願，傳達給園藝師行會接待處的萊昂索。",
++  "若想正式加入園藝師行會，就必須獲得行會會長弗弗茶的認可。去和園藝師行會的弗弗茶打聲招呼。",
++  "弗弗茶已認可冒險者成為園藝師行會的一員。她似乎要介紹一下園藝師的工作內容。裝備上從弗弗茶那裡獲得的〔…〕，並再次和她對話。"
++ ],
++ "scenes": {
++  "source": "data/story/scenes/65539.json (client-lua-static)",
++  "list": [
++   {
++    "scene": 0,
++    "roles": [
++     "offer",
++     "accepted"
++    ],
++    "talkLines": 6,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 1,
++    "roles": [
++     "yes-no",
++     "reward",
++     "completed"
++    ],
++    "talkLines": 10,
++    "yesNoReturn": [
++     {
++      "kind": "return",
++      "method": "return",
++      "args": [
++       {
++        "result": 14
++       },
++       {
++        "expr": "ret#14[1]"
++       }
++      ],
++      "condition": "ret#8 == true and ret#14",
++      "i": 25
++     }
++    ]
++   }
++  ],
++  "npcTradeScenes": [],
++  "sceneToStepMapping": "INFERRED (order only; not run through work/lane-scenes/scene_mapper.py, no scenes/<id>.json produced)"
++ },
++ "capabilities": [],
++ "unservedCapabilities": [],
++ "multipleTradeScenes": false,
++ "blockers": [
++  "ClassJobIds has no BTN (src/Reimagined.Runs/ClientQuests.cs CategoryJobs/ClassJobIds list is combat-only); requirement classJobRequired=None / category=1"
++ ],
++ "status": "DATA ONLY; nothing played in the client; not in playable.json"
++}
+diff --git a/data/original-client/quests/e27-doh-BTN/65540.json b/data/original-client/quests/e27-doh-BTN/65540.json
+new file mode 100644
+index 0000000..756a695
+--- /dev/null
++++ b/data/original-client/quests/e27-doh-BTN/65540.json
+@@ -0,0 +1,780 @@
++{
++ "schema": "e27-doh-quest/1",
++ "lane": "doh-BTN",
++ "questId": 65540,
++ "nativeId": "ClsHrv002_00004",
++ "name": "帶上笑容",
++ "level": 5,
++ "genre": "園藝師任務",
++ "kind": "class-quest",
++ "requirements": {
++  "previous": [
++   65744
++  ],
++  "previousJoin": "all",
++  "classJobRequired": 17,
++  "classJobCategory": {
++   "id": 18,
++   "name": "園藝師"
++  },
++  "evidence": "MEASURED data/story/quests/quests/65540.json (local Quest sheet)"
++ },
++ "issuer": {
++  "id": 1000815,
++  "name": "弗弗茶",
++  "title": "行會會長",
++  "territoryId": 133,
++  "levelRow": 1565640,
++  "position": [
++   -233.936,
++   6.689,
++   -171.038
++  ]
++ },
++ "todos": [
++  {
++   "index": 0,
++   "completesSeq": 255,
++   "text": "將〔…〕交給園藝師行會的西塞莉",
++   "target": [
++    "西塞莉"
++   ],
++   "targetIds": [
++    1000295
++   ],
++   "qty": 1,
++   "kind": "hand-over"
++  }
++ ],
++ "itemRequirements": [
++  {
++   "param": "RITEM0",
++   "item": 5498,
++   "name": "楓樹樹汁",
++   "count": 10,
++   "countBasis": "text-parsed from the TC journal text of this quest (MEASURED text; the quantity column itself is not read: OPEN)",
++   "allCountsInText": [
++    10
++   ],
++   "sources": {
++    "item": 5498,
++    "name": "楓樹樹汁",
++    "gatherable": [
++     {
++      "gatheringItemRow": 134,
++      "hidden": false,
++      "itemLevelRow": 2,
++      "itemLevel": 2,
++      "stars": 0,
++      "base": 13,
++      "slot": 0,
++      "gatheringType": 2,
++      "typeName": "採伐",
++      "botanistType": true,
++      "baseLevel": 5,
++      "places": [
++       {
++        "territory": 154,
++        "place": "私語巨木",
++        "placeNameRow": 83,
++        "points": [
++         30019,
++         30020,
++         30021,
++         30082
++        ],
++        "placeless": false
++       }
++      ],
++      "pointCount": 4
++     }
++    ],
++    "gatherableByBotanist": true,
++    "recipes": [],
++    "gilShops": [
++     {
++      "shop": 262174,
++      "price": 3,
++      "sellers": [
++       {
++        "enpcBase": 1003249,
++        "name": "喬西",
++        "title": "行會供應商",
++        "path": "ENpcData->GilShop",
++        "territories": [
++         {
++          "id": 128,
++          "code": "s1t1",
++          "placeNameIds": [
++           22,
++           500,
++           28
++          ],
++          "placeNames": [
++           "拉諾西亞",
++           "利姆薩・羅敏薩城區",
++           "利姆薩・羅敏薩上層甲板"
++          ]
++         }
++        ],
++        "sceneTerritories": [
++         {
++          "bg": "s1t1",
++          "territoryId": 128
++         }
++        ]
++       }
++      ]
++     },
++     {
++      "shop": 262182,
++      "price": 3,
++      "sellers": [
++       {
++        "enpcBase": 1000236,
++        "name": "奧・洛約德",
++        "title": "素材商",
++        "path": "ENpcData->GilShop",
++        "territories": [
++         {
++          "id": 133,
++          "code": "f1t2",
++          "placeNameIds": [
++           23,
++           506,
++           53
++          ],
++          "placeNames": [
++           "黑衣森林",
++           "格里達尼亞城區",
++           "格里達尼亞舊街"
++          ]
++         }
++        ],
++        "sceneTerritories": [
++         {
++          "bg": "f1t2",
++          "territoryId": 133
++         }
++        ]
++       }
++      ]
++     },
++     {
++      "shop": 262192,
++      "price": 3,
++      "sellers": [
++       {
++        "enpcBase": 1001204,
++        "name": "艾恩蓋蘭德",
++        "title": "素材商",
++        "path": "ENpcData->GilShop",
++        "territories": [
++         {
++          "id": 129,
++          "code": "s1t2",
++          "placeNameIds": [
++           22,
++           500,
++           29
++          ],
++          "placeNames": [
++           "拉諾西亞",
++           "利姆薩・羅敏薩城區",
++           "利姆薩・羅敏薩下層甲板"
++          ]
++         }
++        ],
++        "sceneTerritories": [
++         {
++          "bg": "s1t2",
++          "territoryId": 129
++         }
++        ]
++       }
++      ]
++     },
++     {
++      "shop": 262202,
++      "price": 3,
++      "sellers": [
++       {
++        "enpcBase": 1001966,
++        "name": "弗里德烏里希",
++        "title": "素材商",
++        "path": "ENpcData->GilShop",
++        "territories": [
++         {
++          "id": 131,
++          "code": "w1t2",
++          "placeNameIds": [
++           24,
++           504,
++           41
++          ],
++          "placeNames": [
++           "薩納蘭",
++           "烏爾達哈城區",
++           "烏爾達哈來生回廊"
++          ]
++         }
++        ],
++        "sceneTerritories": [
++         {
++          "bg": "w1t2",
++          "territoryId": 131
++         }
++        ]
++       }
++      ]
++     },
++     {
++      "shop": 262462,
++      "price": 3,
++      "sellers": [
++       {
++        "enpcBase": 1008837,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1008838,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1008839,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1008840,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1008841,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1008842,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1008843,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1008844,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1008845,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1008846,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1013117,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1013118,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1018662,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1018663,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1018664,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1018665,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1018666,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1018667,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1018668,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1018669,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1018670,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1018671,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1018672,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1018673,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1024548,
++        "name": "素材商人",
++        "title": "素材商",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1024549,
++        "name": "素材商人",
++        "title": "素材商",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1024550,
++        "name": "素材商人",
++        "title": "素材商",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1024551,
++        "name": "素材商人",
++        "title": "素材商",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1024552,
++        "name": "素材商人",
++        "title": "素材商",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1024553,
++        "name": "素材商人",
++        "title": "素材商",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1024554,
++        "name": "素材商人",
++        "title": "素材商",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1024555,
++        "name": "素材商人",
++        "title": "素材商",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1024556,
++        "name": "素材商人",
++        "title": "素材商",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1024557,
++        "name": "素材商人",
++        "title": "素材商",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1024558,
++        "name": "素材商人",
++        "title": "素材商",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1024559,
++        "name": "素材商人",
++        "title": "素材商",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1025039,
++        "name": "素材系統",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1025043,
++        "name": "阿難陀族素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1025717,
++        "name": "鯰魚精素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1026169,
++        "name": "鯰魚精素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1027015,
++        "name": "甲人族素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1045242,
++        "name": "兔兔族素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1045256,
++        "name": "兔兔族素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       }
++      ]
++     },
++     {
++      "shop": 262509,
++      "price": 3,
++      "sellers": [
++       {
++        "enpcBase": 1011201,
++        "name": "帕德維萊",
++        "title": "素材商",
++        "path": "ENpcData->GilShop",
++        "territories": [
++         {
++          "id": 419,
++          "code": "r2t2",
++          "placeNameIds": [
++           25,
++           512,
++           2301
++          ],
++          "placeNames": [
++           "庫爾札斯",
++           "伊修加爾德城區",
++           "伊修加爾德上層"
++          ]
++         }
++        ],
++        "sceneTerritories": []
++       }
++      ]
++     },
++     {
++      "shop": 262862,
++      "price": 3,
++      "sellers": [
++       {
++        "enpcBase": 1018984,
++        "name": "白橿",
++        "title": "素材商",
++        "path": "ENpcData->GilShop",
++        "territories": [
++         {
++          "id": 628,
++          "code": "e3t1",
++          "placeNameIds": [
++           2402,
++           513,
++           2404
++          ],
++          "placeNames": [
++           "遠東之國",
++           "黃金港城區",
++           "黃金港"
++          ]
++         }
++        ],
++        "sceneTerritories": []
++       }
++      ]
++     },
++     {
++      "shop": 262865,
++      "price": 3,
++      "sellers": [
++       {
++        "enpcBase": 1019333,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       }
++      ]
++     },
++     {
++      "shop": 262987,
++      "price": 3,
++      "sellers": [
++       {
++        "enpcBase": 1027992,
++        "name": "維拉爾",
++        "title": "素材商",
++        "path": "ENpcData->GilShop",
++        "territories": [
++         {
++          "id": 819,
++          "code": "n4t1",
++          "placeNameIds": [
++           2950,
++           516,
++           2951
++          ],
++          "placeNames": [
++           "諾弗蘭特",
++           "水晶都",
++           "水晶都"
++          ]
++         }
++        ],
++        "sceneTerritories": []
++       }
++      ]
++     }
++    ]
++   }
++  }
++ ],
++ "rewards": {
++  "gil": 194,
++  "expFactor": 410,
++  "items": [
++   {
++    "itemId": 2546,
++    "name": "青銅手斧",
++    "count": 1,
++    "stain": 0
++   }
++  ],
++  "optionalItems": [
++   {
++    "itemId": 3310,
++    "name": "鞣革及膝褲",
++    "count": 1,
++    "hq": false
++   },
++   {
++    "itemId": 3532,
++    "name": "草布工作手套",
++    "count": 1,
++    "hq": false
++   },
++   {
++    "itemId": 5823,
++    "name": "亞拉戈錫幣",
++    "count": 2,
++    "hq": false
++   }
++  ],
++  "unlocks": [],
++  "evidence": "MEASURED local Quest sheet via data/story/quests"
++ },
++ "journal": [
++  "園藝師行會的弗弗茶為有所進步的冒險者準備了新的任務。",
++  "獲得10杯弗弗茶所委託的〔…〕，去交給園藝師行會的西塞莉。在私語巨木附近可以取到這種樹汁。",
++  "〔…〕是西塞莉給孤兒們做糖果用的。冒險者透過自己的努力，現在可採集道具的樹木又增多了。為了能獲得新的道具，請繼續磨練自己的本領。\n\n※園藝師等級達到10級以上時，可以從弗弗茶那裡領取下一個園藝師任務。"
++ ],
++ "scenes": {
++  "source": "data/story/scenes/65540.json (client-lua-static)",
++  "list": [
++   {
++    "scene": 0,
++    "roles": [
++     "offer",
++     "accepted"
++    ],
++    "talkLines": 5,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 1,
++    "roles": [
++     "npc-trade"
++    ],
++    "talkLines": 1,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 2,
++    "roles": [
++     "reward",
++     "completed",
++     "staged-cutscene"
++    ],
++    "talkLines": 12,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 3,
++    "roles": [
++     "empty"
++    ],
++    "talkLines": 0,
++    "yesNoReturn": null
++   }
++  ],
++  "npcTradeScenes": [
++   1
++  ],
++  "sceneToStepMapping": "INFERRED (order only; not run through work/lane-scenes/scene_mapper.py, no scenes/<id>.json produced)"
++ },
++ "capabilities": [
++  "hand-over"
++ ],
++ "unservedCapabilities": [],
++ "multipleTradeScenes": false,
++ "blockers": [
++  "ClassJobIds has no BTN (src/Reimagined.Runs/ClientQuests.cs CategoryJobs/ClassJobIds list is combat-only); requirement classJobRequired=17 / category=18",
++  "server has no gathering rules wired (codex gathering pack default-off, not applied) so the required item cannot be obtained in play",
++  "scenes [2] are in-engine staged cutscenes (CreateCharacter/PlayCamera); whether the front plays them without the PlayCutScene capability is OPEN"
++ ],
++ "status": "DATA ONLY; nothing played in the client; not in playable.json"
++}
+diff --git a/data/original-client/quests/e27-doh-BTN/65541.json b/data/original-client/quests/e27-doh-BTN/65541.json
+new file mode 100644
+index 0000000..9bb29a2
+--- /dev/null
++++ b/data/original-client/quests/e27-doh-BTN/65541.json
+@@ -0,0 +1,596 @@
++{
++ "schema": "e27-doh-quest/1",
++ "lane": "doh-BTN",
++ "questId": 65541,
++ "nativeId": "ClsHrv003_00005",
++ "name": "戰前的準備",
++ "level": 10,
++ "genre": "園藝師任務",
++ "kind": "class-quest",
++ "requirements": {
++  "previous": [
++   65540
++  ],
++  "previousJoin": "all",
++  "classJobRequired": 17,
++  "classJobCategory": {
++   "id": 18,
++   "name": "園藝師"
++  },
++  "evidence": "MEASURED data/story/quests/quests/65541.json (local Quest sheet)"
++ },
++ "issuer": {
++  "id": 1000815,
++  "name": "弗弗茶",
++  "title": "行會會長",
++  "territoryId": 133,
++  "levelRow": 1565640,
++  "position": [
++   -233.936,
++   6.689,
++   -171.038
++  ]
++ },
++ "todos": [
++  {
++   "index": 0,
++   "completesSeq": 255,
++   "text": "將〔…〕交給園藝師行會的西塞莉",
++   "target": [
++    "西塞莉"
++   ],
++   "targetIds": [
++    1000295
++   ],
++   "qty": 1,
++   "kind": "hand-over"
++  }
++ ],
++ "itemRequirements": [
++  {
++   "param": "RITEM0",
++   "item": 5352,
++   "name": "烏鴉之羽",
++   "count": 10,
++   "countBasis": "text-parsed from the TC journal text of this quest (MEASURED text; the quantity column itself is not read: OPEN)",
++   "allCountsInText": [
++    10
++   ],
++   "sources": {
++    "item": 5352,
++    "name": "烏鴉之羽",
++    "gatherable": [
++     {
++      "gatheringItemRow": 114,
++      "hidden": false,
++      "itemLevelRow": 10,
++      "itemLevel": 10,
++      "stars": 0,
++      "base": 16,
++      "slot": 3,
++      "gatheringType": 2,
++      "typeName": "採伐",
++      "botanistType": true,
++      "baseLevel": 10,
++      "places": [
++       {
++        "territory": 148,
++        "place": "翠淚擇伐區",
++        "placeNameRow": 69,
++        "points": [
++         30027,
++         30028,
++         30029,
++         30030
++        ],
++        "placeless": false
++       }
++      ],
++      "pointCount": 4
++     }
++    ],
++    "gatherableByBotanist": true,
++    "recipes": [],
++    "gilShops": [
++     {
++      "shop": 262171,
++      "price": 21,
++      "sellers": [
++       {
++        "enpcBase": 1000392,
++        "name": "費雷奧爾",
++        "title": "行會供應商",
++        "path": "ENpcData->GilShop",
++        "territories": [],
++        "sceneTerritories": [
++         {
++          "bg": "f1t1",
++          "territoryId": 132
++         }
++        ]
++       }
++      ]
++     },
++     {
++      "shop": 262462,
++      "price": 21,
++      "sellers": [
++       {
++        "enpcBase": 1008837,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1008838,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1008839,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1008840,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1008841,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1008842,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1008843,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1008844,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1008845,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1008846,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1013117,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1013118,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1018662,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1018663,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1018664,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1018665,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1018666,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1018667,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1018668,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1018669,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1018670,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1018671,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1018672,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1018673,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1024548,
++        "name": "素材商人",
++        "title": "素材商",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1024549,
++        "name": "素材商人",
++        "title": "素材商",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1024550,
++        "name": "素材商人",
++        "title": "素材商",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1024551,
++        "name": "素材商人",
++        "title": "素材商",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1024552,
++        "name": "素材商人",
++        "title": "素材商",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1024553,
++        "name": "素材商人",
++        "title": "素材商",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1024554,
++        "name": "素材商人",
++        "title": "素材商",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1024555,
++        "name": "素材商人",
++        "title": "素材商",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1024556,
++        "name": "素材商人",
++        "title": "素材商",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1024557,
++        "name": "素材商人",
++        "title": "素材商",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1024558,
++        "name": "素材商人",
++        "title": "素材商",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1024559,
++        "name": "素材商人",
++        "title": "素材商",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1025039,
++        "name": "素材系統",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1025043,
++        "name": "阿難陀族素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1025717,
++        "name": "鯰魚精素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1026169,
++        "name": "鯰魚精素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1027015,
++        "name": "甲人族素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1045242,
++        "name": "兔兔族素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1045256,
++        "name": "兔兔族素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       }
++      ]
++     },
++     {
++      "shop": 262693,
++      "price": 21,
++      "sellers": [
++       {
++        "enpcBase": 1005569,
++        "name": "風精靈族雜用商人",
++        "title": "貿易人員",
++        "path": "ENpcData->GilShop",
++        "territories": [
++         {
++          "id": 152,
++          "code": "f1f2",
++          "placeNameIds": [
++           23,
++           507,
++           55
++          ],
++          "placeNames": [
++           "黑衣森林",
++           "黑衣森林",
++           "黑衣森林東部林區"
++          ]
++         }
++        ],
++        "sceneTerritories": [
++         {
++          "bg": "f1f2",
++          "territoryId": 152
++         }
++        ]
++       }
++      ]
++     }
++    ]
++   }
++  }
++ ],
++ "rewards": {
++  "gil": 289,
++  "expFactor": 690,
++  "items": [
++   {
++    "itemId": 2560,
++    "name": "青銅鐮刀",
++    "count": 1,
++    "stain": 0
++   }
++  ],
++  "optionalItems": [
++   {
++    "itemId": 2658,
++    "name": "草帽",
++    "count": 1,
++    "hq": false
++   },
++   {
++    "itemId": 3771,
++    "name": "硬革皮靴",
++    "count": 1,
++    "hq": false
++   },
++   {
++    "itemId": 5824,
++    "name": "亞拉戈銅幣",
++    "count": 2,
++    "hq": false
++   }
++  ],
++  "unlocks": [],
++  "evidence": "MEASURED local Quest sheet via data/story/quests"
++ },
++ "journal": [
++  "園藝師行會的弗弗茶接到一個訂單，因此想讓冒險者來幫忙。",
++  "得到弗弗茶所委託的10根〔…〕，去交給園藝師行會的西塞莉。在吉爾伯特哨塔的南邊就能得到〔…〕。",
++  "交給西塞莉的〔…〕是做武器及防具的材料。一場大戰即將打響，這使得西塞莉很傷心。\n\n※園藝師等級達到15級以上時，可以從弗弗茶那裡領取下一個園藝師任務。"
++ ],
++ "scenes": {
++  "source": "data/story/scenes/65541.json (client-lua-static)",
++  "list": [
++   {
++    "scene": 0,
++    "roles": [
++     "offer",
++     "accepted"
++    ],
++    "talkLines": 7,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 1,
++    "roles": [
++     "npc-trade"
++    ],
++    "talkLines": 1,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 2,
++    "roles": [
++     "reward",
++     "completed",
++     "staged-cutscene"
++    ],
++    "talkLines": 10,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 3,
++    "roles": [
++     "empty"
++    ],
++    "talkLines": 0,
++    "yesNoReturn": null
++   }
++  ],
++  "npcTradeScenes": [
++   1
++  ],
++  "sceneToStepMapping": "INFERRED (order only; not run through work/lane-scenes/scene_mapper.py, no scenes/<id>.json produced)"
++ },
++ "capabilities": [
++  "hand-over"
++ ],
++ "unservedCapabilities": [],
++ "multipleTradeScenes": false,
++ "blockers": [
++  "ClassJobIds has no BTN (src/Reimagined.Runs/ClientQuests.cs CategoryJobs/ClassJobIds list is combat-only); requirement classJobRequired=17 / category=18",
++  "server has no gathering rules wired (codex gathering pack default-off, not applied) so the required item cannot be obtained in play",
++  "scenes [2] are in-engine staged cutscenes (CreateCharacter/PlayCamera); whether the front plays them without the PlayCutScene capability is OPEN"
++ ],
++ "status": "DATA ONLY; nothing played in the client; not in playable.json"
++}
+diff --git a/data/original-client/quests/e27-doh-BTN/65542.json b/data/original-client/quests/e27-doh-BTN/65542.json
+new file mode 100644
+index 0000000..7a56cac
+--- /dev/null
++++ b/data/original-client/quests/e27-doh-BTN/65542.json
+@@ -0,0 +1,265 @@
++{
++ "schema": "e27-doh-quest/1",
++ "lane": "doh-BTN",
++ "questId": 65542,
++ "nativeId": "ClsHrv004_00006",
++ "name": "自私自利的下場",
++ "level": 15,
++ "genre": "園藝師任務",
++ "kind": "class-quest",
++ "requirements": {
++  "previous": [
++   65541
++  ],
++  "previousJoin": "all",
++  "classJobRequired": 17,
++  "classJobCategory": {
++   "id": 18,
++   "name": "園藝師"
++  },
++  "evidence": "MEASURED data/story/quests/quests/65542.json (local Quest sheet)"
++ },
++ "issuer": {
++  "id": 1000815,
++  "name": "弗弗茶",
++  "title": "行會會長",
++  "territoryId": 133,
++  "levelRow": 1565640,
++  "position": [
++   -233.936,
++   6.689,
++   -171.038
++  ]
++ },
++ "todos": [
++  {
++   "index": 0,
++   "completesSeq": 1,
++   "text": "和阿爾巴加斯特對話",
++   "target": [
++    "阿爾巴加斯特"
++   ],
++   "targetIds": [
++    1000239
++   ],
++   "qty": 1,
++   "kind": "talk"
++  },
++  {
++   "index": 1,
++   "completesSeq": 2,
++   "text": "將〔…〕交給黑檀商店街的阿爾巴加斯特",
++   "target": [
++    "阿爾巴加斯特"
++   ],
++   "targetIds": [
++    1000239
++   ],
++   "qty": 1,
++   "kind": "hand-over"
++  },
++  {
++   "index": 2,
++   "completesSeq": 255,
++   "text": "和弗弗茶對話",
++   "target": [
++    "弗弗茶"
++   ],
++   "targetIds": [
++    1000815
++   ],
++   "qty": 1,
++   "kind": "talk"
++  }
++ ],
++ "itemRequirements": [
++  {
++   "param": "RITEM0",
++   "item": 4832,
++   "name": "馬鬱蘭",
++   "count": 10,
++   "countBasis": "text-parsed from the TC journal text of this quest (MEASURED text; the quantity column itself is not read: OPEN)",
++   "allCountsInText": [
++    10
++   ],
++   "sources": {
++    "item": 4832,
++    "name": "馬鬱蘭",
++    "gatherable": [
++     {
++      "gatheringItemRow": 190,
++      "hidden": false,
++      "itemLevelRow": 15,
++      "itemLevel": 15,
++      "stars": 0,
++      "base": 19,
++      "slot": 0,
++      "gatheringType": 3,
++      "typeName": "割草",
++      "botanistType": true,
++      "baseLevel": 15,
++      "places": [
++       {
++        "territory": 1,
++        "place": "",
++        "placeNameRow": 0,
++        "points": [
++         30008
++        ],
++        "placeless": true
++       },
++       {
++        "territory": 148,
++        "place": "彎枝",
++        "placeNameRow": 70,
++        "points": [
++         30034,
++         30035,
++         30036,
++         30320
++        ],
++        "placeless": false
++       }
++      ],
++      "pointCount": 5
++     }
++    ],
++    "gatherableByBotanist": true,
++    "recipes": [],
++    "gilShops": []
++   }
++  }
++ ],
++ "rewards": {
++  "gil": 382,
++  "expFactor": 900,
++  "items": [
++   {
++    "itemId": 2561,
++    "name": "新兵鐮刀",
++    "count": 1,
++    "stain": 0
++   }
++  ],
++  "optionalItems": [
++   {
++    "itemId": 3023,
++    "name": "棉布束腰牧衣",
++    "count": 1,
++    "hq": false
++   },
++   {
++    "itemId": 3322,
++    "name": "棉布牧羊褲",
++    "count": 1,
++    "hq": false
++   },
++   {
++    "itemId": 3549,
++    "name": "山羊革護腕",
++    "count": 1,
++    "hq": false
++   },
++   {
++    "itemId": 3774,
++    "name": "硬革便鞋",
++    "count": 1,
++    "hq": false
++   },
++   {
++    "itemId": 5824,
++    "name": "亞拉戈銅幣",
++    "count": 2,
++    "hq": false
++   }
++  ],
++  "unlocks": [],
++  "evidence": "MEASURED local Quest sheet via data/story/quests"
++ },
++ "journal": [
++  "園藝師行會的弗弗茶想讓冒險者幫她去解決問題。",
++  "某個園藝師行會會員惹出了點麻煩。為了解決此事，去黑檀商店街，找阿爾巴加斯特問問詳情。",
++  "藥品商阿爾巴加斯特說，他用來製藥的藥草不夠了，工作無法進展下去。得到10束〔…〕，交給黑檀商店街的阿爾巴加斯特。在地母神忘跡周圍的草叢中就能得到〔…〕。",
++  "弗弗茶好像很想知道事情的原委。回到園藝師行會，向弗弗茶報告。",
++  "給阿爾巴加斯特帶來麻煩的園藝師，已經被弗弗茶開除出園藝師行會了。弗弗茶說，園藝師不能為一己之利工作。由此認識到她高尚的一面。\n\n※園藝師等級達到20級以上時，可以從弗弗茶那裡領取下一個園藝師任務。"
++ ],
++ "scenes": {
++  "source": "data/story/scenes/65542.json (client-lua-static)",
++  "list": [
++   {
++    "scene": 0,
++    "roles": [
++     "offer",
++     "accepted"
++    ],
++    "talkLines": 5,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 1,
++    "roles": [
++     "empty"
++    ],
++    "talkLines": 0,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 2,
++    "roles": [
++     "talk"
++    ],
++    "talkLines": 8,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 3,
++    "roles": [
++     "npc-trade"
++    ],
++    "talkLines": 5,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 4,
++    "roles": [
++     "empty"
++    ],
++    "talkLines": 0,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 5,
++    "roles": [
++     "empty"
++    ],
++    "talkLines": 0,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 6,
++    "roles": [
++     "reward",
++     "completed",
++     "staged-cutscene"
++    ],
++    "talkLines": 9,
++    "yesNoReturn": null
++   }
++  ],
++  "npcTradeScenes": [
++   3
++  ],
++  "sceneToStepMapping": "INFERRED (order only; not run through work/lane-scenes/scene_mapper.py, no scenes/<id>.json produced)"
++ },
++ "capabilities": [
++  "hand-over"
++ ],
++ "unservedCapabilities": [],
++ "multipleTradeScenes": false,
++ "blockers": [
++  "ClassJobIds has no BTN (src/Reimagined.Runs/ClientQuests.cs CategoryJobs/ClassJobIds list is combat-only); requirement classJobRequired=17 / category=18",
++  "server has no gathering rules wired (codex gathering pack default-off, not applied) so the required item cannot be obtained in play",
++  "scenes [6] are in-engine staged cutscenes (CreateCharacter/PlayCamera); whether the front plays them without the PlayCutScene capability is OPEN"
++ ],
++ "status": "DATA ONLY; nothing played in the client; not in playable.json"
++}
+diff --git a/data/original-client/quests/e27-doh-BTN/65543.json b/data/original-client/quests/e27-doh-BTN/65543.json
+new file mode 100644
+index 0000000..639e2a3
+--- /dev/null
++++ b/data/original-client/quests/e27-doh-BTN/65543.json
+@@ -0,0 +1,232 @@
++{
++ "schema": "e27-doh-quest/1",
++ "lane": "doh-BTN",
++ "questId": 65543,
++ "nativeId": "ClsHrv005_00007",
++ "name": "園藝師的修養",
++ "level": 20,
++ "genre": "園藝師任務",
++ "kind": "class-quest",
++ "requirements": {
++  "previous": [
++   65542
++  ],
++  "previousJoin": "all",
++  "classJobRequired": 17,
++  "classJobCategory": {
++   "id": 18,
++   "name": "園藝師"
++  },
++  "evidence": "MEASURED data/story/quests/quests/65543.json (local Quest sheet)"
++ },
++ "issuer": {
++  "id": 1000815,
++  "name": "弗弗茶",
++  "title": "行會會長",
++  "territoryId": 133,
++  "levelRow": 1565640,
++  "position": [
++   -233.936,
++   6.689,
++   -171.038
++  ]
++ },
++ "todos": [
++  {
++   "index": 0,
++   "completesSeq": 255,
++   "text": "將〔…〕交給園藝師行會的桑德雷",
++   "target": [
++    "桑德雷"
++   ],
++   "targetIds": [
++    1000292
++   ],
++   "qty": 1,
++   "kind": "hand-over"
++  }
++ ],
++ "itemRequirements": [
++  {
++   "param": "RITEM0",
++   "item": 5599,
++   "name": "1級碳化黑暗物質",
++   "count": 15,
++   "countBasis": "text-parsed from the TC journal text of this quest (MEASURED text; the quantity column itself is not read: OPEN)",
++   "allCountsInText": [
++    15
++   ],
++   "sources": {
++    "item": 5599,
++    "name": "1級碳化黑暗物質",
++    "gatherable": [
++     {
++      "gatheringItemRow": 24,
++      "hidden": false,
++      "itemLevelRow": 20,
++      "itemLevel": 20,
++      "stars": 0,
++      "base": 35,
++      "slot": 5,
++      "gatheringType": 2,
++      "typeName": "採伐",
++      "botanistType": true,
++      "baseLevel": 20,
++      "places": [
++       {
++        "territory": 138,
++        "place": "骷髏谷",
++        "placeNameRow": 171,
++        "points": [
++         30098,
++         30099,
++         30100,
++         30101
++        ],
++        "placeless": false
++       }
++      ],
++      "pointCount": 4
++     },
++     {
++      "gatheringItemRow": 24,
++      "hidden": false,
++      "itemLevelRow": 20,
++      "itemLevel": 20,
++      "stars": 0,
++      "base": 164,
++      "slot": 4,
++      "gatheringType": 1,
++      "typeName": "碎石",
++      "botanistType": false,
++      "baseLevel": 20,
++      "places": [
++       {
++        "territory": 134,
++        "place": "三星里彎陷",
++        "placeNameRow": 163,
++        "points": [
++         30453,
++         30454,
++         30455,
++         30456
++        ],
++        "placeless": false
++       }
++      ],
++      "pointCount": 4
++     }
++    ],
++    "gatherableByBotanist": true,
++    "recipes": [],
++    "gilShops": []
++   }
++  }
++ ],
++ "rewards": {
++  "gil": 470,
++  "expFactor": 1400,
++  "items": [
++   {
++    "itemId": 2549,
++    "name": "新來者手斧",
++    "count": 1,
++    "stain": 0
++   }
++  ],
++  "optionalItems": [
++   {
++    "itemId": 2700,
++    "name": "棉布大地兜帽",
++    "count": 1,
++    "hq": false
++   },
++   {
++    "itemId": 3341,
++    "name": "新來者工作褲",
++    "count": 1,
++    "hq": false
++   },
++   {
++    "itemId": 3561,
++    "name": "棉布工作手套",
++    "count": 1,
++    "hq": false
++   },
++   {
++    "itemId": 3790,
++    "name": "內襯鞣革大地鴨嘴靴",
++    "count": 1,
++    "hq": false
++   },
++   {
++    "itemId": 5824,
++    "name": "亞拉戈銅幣",
++    "count": 4,
++    "hq": false
++   }
++  ],
++  "unlocks": [],
++  "evidence": "MEASURED local Quest sheet via data/story/quests"
++ },
++ "journal": [
++  "園藝師行會的弗弗茶好像很在意冒險者的裝備。",
++  "據說，如果換上與能力相符的裝備，那麼工作效率也將大大提升。除了去買新裝備，魔晶石工藝也是一種升級裝備的辦法。去西拉諾西亞的小麥酒港附近收集15個從前鑲嵌魔晶石需要的〔…〕，交給園藝師行會的桑德雷。",
++  "只要從用舊了的裝備上精製出魔晶石，就能提升裝備的效能了。如果想更詳細地了解魔晶石，最好去中薩納蘭的狼煙丘詢問那裡的人。等有機會挑戰魔晶石鑲嵌時，就去拜訪他們。\n\n※園藝師等級達到25級以上時，可以從弗弗茶那裡領取下一個園藝師任務。"
++ ],
++ "scenes": {
++  "source": "data/story/scenes/65543.json (client-lua-static)",
++  "list": [
++   {
++    "scene": 0,
++    "roles": [
++     "offer",
++     "accepted"
++    ],
++    "talkLines": 7,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 1,
++    "roles": [
++     "npc-trade"
++    ],
++    "talkLines": 1,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 2,
++    "roles": [
++     "reward",
++     "completed",
++     "staged-cutscene"
++    ],
++    "talkLines": 9,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 3,
++    "roles": [
++     "empty"
++    ],
++    "talkLines": 0,
++    "yesNoReturn": null
++   }
++  ],
++  "npcTradeScenes": [
++   1
++  ],
++  "sceneToStepMapping": "INFERRED (order only; not run through work/lane-scenes/scene_mapper.py, no scenes/<id>.json produced)"
++ },
++ "capabilities": [
++  "hand-over"
++ ],
++ "unservedCapabilities": [],
++ "multipleTradeScenes": false,
++ "blockers": [
++  "ClassJobIds has no BTN (src/Reimagined.Runs/ClientQuests.cs CategoryJobs/ClassJobIds list is combat-only); requirement classJobRequired=17 / category=18",
++  "server has no gathering rules wired (codex gathering pack default-off, not applied) so the required item cannot be obtained in play",
++  "scenes [2] are in-engine staged cutscenes (CreateCharacter/PlayCamera); whether the front plays them without the PlayCutScene capability is OPEN"
++ ],
++ "status": "DATA ONLY; nothing played in the client; not in playable.json"
++}
+diff --git a/data/original-client/quests/e27-doh-BTN/65544.json b/data/original-client/quests/e27-doh-BTN/65544.json
+new file mode 100644
+index 0000000..ec189b7
+--- /dev/null
++++ b/data/original-client/quests/e27-doh-BTN/65544.json
+@@ -0,0 +1,213 @@
++{
++ "schema": "e27-doh-quest/1",
++ "lane": "doh-BTN",
++ "questId": 65544,
++ "nativeId": "ClsHrv006_00008",
++ "name": "飄上雲海的芳香",
++ "level": 25,
++ "genre": "園藝師任務",
++ "kind": "class-quest",
++ "requirements": {
++  "previous": [
++   65543
++  ],
++  "previousJoin": "all",
++  "classJobRequired": 17,
++  "classJobCategory": {
++   "id": 18,
++   "name": "園藝師"
++  },
++  "evidence": "MEASURED data/story/quests/quests/65544.json (local Quest sheet)"
++ },
++ "issuer": {
++  "id": 1000815,
++  "name": "弗弗茶",
++  "title": "行會會長",
++  "territoryId": 133,
++  "levelRow": 1565640,
++  "position": [
++   -233.936,
++   6.689,
++   -171.038
++  ]
++ },
++ "todos": [
++  {
++   "index": 0,
++   "completesSeq": 255,
++   "text": "將〔…〕交給園藝師行會的桑德雷",
++   "target": [
++    "桑德雷"
++   ],
++   "targetIds": [
++    1000292
++   ],
++   "qty": 1,
++   "kind": "hand-over"
++  }
++ ],
++ "itemRequirements": [
++  {
++   "param": "RITEM0",
++   "item": 5542,
++   "name": "甘菊",
++   "count": 15,
++   "countBasis": "text-parsed from the TC journal text of this quest (MEASURED text; the quantity column itself is not read: OPEN)",
++   "allCountsInText": [
++    15,
++    15
++   ],
++   "sources": {
++    "item": 5542,
++    "name": "甘菊",
++    "gatherable": [
++     {
++      "gatheringItemRow": 150,
++      "hidden": false,
++      "itemLevelRow": 24,
++      "itemLevel": 24,
++      "stars": 0,
++      "base": 41,
++      "slot": 1,
++      "gatheringType": 3,
++      "typeName": "割草",
++      "botanistType": true,
++      "baseLevel": 25,
++      "places": [
++       {
++        "territory": 139,
++        "place": "橡樹原",
++        "placeNameRow": 174,
++        "points": [
++         30150,
++         30151,
++         30308,
++         30315
++        ],
++        "placeless": false
++       }
++      ],
++      "pointCount": 4
++     }
++    ],
++    "gatherableByBotanist": true,
++    "recipes": [],
++    "gilShops": []
++   }
++  }
++ ],
++ "rewards": {
++  "gil": 557,
++  "expFactor": 2000,
++  "items": [
++   {
++    "itemId": 2564,
++    "name": "初學者鐮刀",
++    "count": 1,
++    "stain": 0
++   }
++  ],
++  "optionalItems": [
++   {
++    "itemId": 3092,
++    "name": "棉絨大地短上衣",
++    "count": 1,
++    "hq": false
++   },
++   {
++    "itemId": 3351,
++    "name": "棉絨大地垮褲",
++    "count": 1,
++    "hq": false
++   },
++   {
++    "itemId": 3578,
++    "name": "山羊革大地半指護手",
++    "count": 1,
++    "hq": false
++   },
++   {
++    "itemId": 3810,
++    "name": "山羊革大地尖頭靴",
++    "count": 1,
++    "hq": false
++   },
++   {
++    "itemId": 5824,
++    "name": "亞拉戈銅幣",
++    "count": 4,
++    "hq": false
++   }
++  ],
++  "unlocks": [],
++  "evidence": "MEASURED local Quest sheet via data/story/quests"
++ },
++ "journal": [
++  "園藝師行會的弗弗茶想要委託給冒險者一件工作，此工作與一筆重要的交易有關。",
++  "隨著災後復興的進行，與其他城市的貿易往來也愈加繁盛。其中就不乏有機會向烏爾達哈的人們展示格里達尼亞香草的魅力。在拉諾西亞高地的橡樹原一帶採集15束〔…〕，去交給園藝師行會的桑德雷。",
++  "將15束〔…〕交給了桑德雷。雖說機會增加，能與其他城市頻繁進行貿易了，但格里達尼亞人似乎對其他城市的人抱有很大的偏見……\n\n※園藝師等級達到30級以上時，可以從弗弗茶那裡領取下一個園藝師任務。"
++ ],
++ "scenes": {
++  "source": "data/story/scenes/65544.json (client-lua-static)",
++  "list": [
++   {
++    "scene": 0,
++    "roles": [
++     "offer",
++     "accepted"
++    ],
++    "talkLines": 5,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 1,
++    "roles": [
++     "empty"
++    ],
++    "talkLines": 0,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 2,
++    "roles": [
++     "npc-trade"
++    ],
++    "talkLines": 1,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 3,
++    "roles": [
++     "reward",
++     "completed",
++     "staged-cutscene"
++    ],
++    "talkLines": 6,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 4,
++    "roles": [
++     "empty"
++    ],
++    "talkLines": 0,
++    "yesNoReturn": null
++   }
++  ],
++  "npcTradeScenes": [
++   2
++  ],
++  "sceneToStepMapping": "INFERRED (order only; not run through work/lane-scenes/scene_mapper.py, no scenes/<id>.json produced)"
++ },
++ "capabilities": [
++  "hand-over"
++ ],
++ "unservedCapabilities": [],
++ "multipleTradeScenes": false,
++ "blockers": [
++  "ClassJobIds has no BTN (src/Reimagined.Runs/ClientQuests.cs CategoryJobs/ClassJobIds list is combat-only); requirement classJobRequired=17 / category=18",
++  "server has no gathering rules wired (codex gathering pack default-off, not applied) so the required item cannot be obtained in play",
++  "scenes [3] are in-engine staged cutscenes (CreateCharacter/PlayCamera); whether the front plays them without the PlayCutScene capability is OPEN"
++ ],
++ "status": "DATA ONLY; nothing played in the client; not in playable.json"
++}
+diff --git a/data/original-client/quests/e27-doh-BTN/65545.json b/data/original-client/quests/e27-doh-BTN/65545.json
+new file mode 100644
+index 0000000..5e388ba
+--- /dev/null
++++ b/data/original-client/quests/e27-doh-BTN/65545.json
+@@ -0,0 +1,242 @@
++{
++ "schema": "e27-doh-quest/1",
++ "lane": "doh-BTN",
++ "questId": 65545,
++ "nativeId": "ClsHrv007_00009",
++ "name": "自然的洗禮",
++ "level": 30,
++ "genre": "園藝師任務",
++ "kind": "class-quest",
++ "requirements": {
++  "previous": [
++   65544
++  ],
++  "previousJoin": "all",
++  "classJobRequired": 17,
++  "classJobCategory": {
++   "id": 18,
++   "name": "園藝師"
++  },
++  "evidence": "MEASURED data/story/quests/quests/65545.json (local Quest sheet)"
++ },
++ "issuer": {
++  "id": 1000815,
++  "name": "弗弗茶",
++  "title": "行會會長",
++  "territoryId": 133,
++  "levelRow": 1565640,
++  "position": [
++   -233.936,
++   6.689,
++   -171.038
++  ]
++ },
++ "todos": [
++  {
++   "index": 0,
++   "completesSeq": 1,
++   "text": "和彎枝牧場的索琉斯對話",
++   "target": [
++    "索琉斯"
++   ],
++   "targetIds": [
++    1000129
++   ],
++   "qty": 1,
++   "kind": "talk"
++  },
++  {
++   "index": 1,
++   "completesSeq": 255,
++   "text": "將〔…〕交給園藝師行會的弗弗茶",
++   "target": [
++    "弗弗茶"
++   ],
++   "targetIds": [
++    1000815
++   ],
++   "qty": 1,
++   "kind": "hand-over"
++  }
++ ],
++ "itemRequirements": [
++  {
++   "param": "RITEM0",
++   "item": 4813,
++   "name": "鱷梨",
++   "count": 15,
++   "countBasis": "text-parsed from the TC journal text of this quest (MEASURED text; the quantity column itself is not read: OPEN)",
++   "allCountsInText": [
++    15
++   ],
++   "sources": {
++    "item": 4813,
++    "name": "鱷梨",
++    "gatherable": [
++     {
++      "gatheringItemRow": 106,
++      "hidden": false,
++      "itemLevelRow": 30,
++      "itemLevel": 30,
++      "stars": 0,
++      "base": 27,
++      "slot": 0,
++      "gatheringType": 2,
++      "typeName": "採伐",
++      "botanistType": true,
++      "baseLevel": 30,
++      "places": [
++       {
++        "territory": 153,
++        "place": "沉默花壇",
++        "placeNameRow": 81,
++        "points": [
++         30057,
++         30058,
++         30059,
++         30317
++        ],
++        "placeless": false
++       }
++      ],
++      "pointCount": 4
++     }
++    ],
++    "gatherableByBotanist": true,
++    "recipes": [],
++    "gilShops": []
++   }
++  }
++ ],
++ "rewards": {
++  "gil": 639,
++  "expFactor": 2200,
++  "items": [
++   {
++    "itemId": 2552,
++    "name": "白鋼手斧",
++    "count": 1,
++    "stain": 0
++   }
++  ],
++  "optionalItems": [
++   {
++    "itemId": 2758,
++    "name": "白鋼護目鏡",
++    "count": 1,
++    "hq": false
++   },
++   {
++    "itemId": 3369,
++    "name": "巨蟾蜍革及膝褲",
++    "count": 1,
++    "hq": false
++   },
++   {
++    "itemId": 3601,
++    "name": "棉絨工作手套",
++    "count": 1,
++    "hq": false
++   },
++   {
++    "itemId": 3829,
++    "name": "巨蟾蜍革工作靴",
++    "count": 1,
++    "hq": false
++   },
++   {
++    "itemId": 5825,
++    "name": "亞拉戈銀幣",
++    "count": 3,
++    "hq": false
++   }
++  ],
++  "unlocks": [],
++  "evidence": "MEASURED local Quest sheet via data/story/quests"
++ },
++ "journal": [
++  "園藝師行會的弗弗茶好像有什麼煩惱，一籌莫展……",
++  "由於遭受蟲害，園藝師行會所種植的〔…〕絕收了。弗弗茶說，也許其他地方還有希望。去彎枝牧場找索琉斯問問情況。",
++  "據索琉斯所說，在石場水車的東北方能採到〔…〕。採集15個〔…〕，交給園藝師行會的弗弗茶。",
++  "總算能夠順利向繆恩交貨了。弗弗茶說，即使天不如人願，身為園藝師，也要謙虛地接受這一切。將弗弗茶的教誨銘記於心，好好磨練自己的園藝師本領。\n\n※園藝師的等級達到35級以上時，可以從弗弗茶那裡領取下一個園藝師任務。"
++ ],
++ "scenes": {
++  "source": "data/story/scenes/65545.json (client-lua-static)",
++  "list": [
++   {
++    "scene": 0,
++    "roles": [
++     "offer",
++     "accepted"
++    ],
++    "talkLines": 6,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 1,
++    "roles": [
++     "empty"
++    ],
++    "talkLines": 0,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 2,
++    "roles": [
++     "talk"
++    ],
++    "talkLines": 4,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 3,
++    "roles": [
++     "npc-trade"
++    ],
++    "talkLines": 1,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 4,
++    "roles": [
++     "reward",
++     "completed",
++     "staged-cutscene"
++    ],
++    "talkLines": 7,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 5,
++    "roles": [
++     "empty"
++    ],
++    "talkLines": 0,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 6,
++    "roles": [
++     "talk"
++    ],
++    "talkLines": 1,
++    "yesNoReturn": null
++   }
++  ],
++  "npcTradeScenes": [
++   3
++  ],
++  "sceneToStepMapping": "INFERRED (order only; not run through work/lane-scenes/scene_mapper.py, no scenes/<id>.json produced)"
++ },
++ "capabilities": [
++  "hand-over"
++ ],
++ "unservedCapabilities": [],
++ "multipleTradeScenes": false,
++ "blockers": [
++  "ClassJobIds has no BTN (src/Reimagined.Runs/ClientQuests.cs CategoryJobs/ClassJobIds list is combat-only); requirement classJobRequired=17 / category=18",
++  "server has no gathering rules wired (codex gathering pack default-off, not applied) so the required item cannot be obtained in play",
++  "scenes [4] are in-engine staged cutscenes (CreateCharacter/PlayCamera); whether the front plays them without the PlayCutScene capability is OPEN"
++ ],
++ "status": "DATA ONLY; nothing played in the client; not in playable.json"
++}
+diff --git a/data/original-client/quests/e27-doh-BTN/65546.json b/data/original-client/quests/e27-doh-BTN/65546.json
+new file mode 100644
+index 0000000..2c18fcc
+--- /dev/null
++++ b/data/original-client/quests/e27-doh-BTN/65546.json
+@@ -0,0 +1,256 @@
++{
++ "schema": "e27-doh-quest/1",
++ "lane": "doh-BTN",
++ "questId": 65546,
++ "nativeId": "ClsHrv008_00010",
++ "name": "凱旋的晚宴",
++ "level": 35,
++ "genre": "園藝師任務",
++ "kind": "class-quest",
++ "requirements": {
++  "previous": [
++   65545
++  ],
++  "previousJoin": "all",
++  "classJobRequired": 17,
++  "classJobCategory": {
++   "id": 18,
++   "name": "園藝師"
++  },
++  "evidence": "MEASURED data/story/quests/quests/65546.json (local Quest sheet)"
++ },
++ "issuer": {
++  "id": 1000815,
++  "name": "弗弗茶",
++  "title": "行會會長",
++  "territoryId": 133,
++  "levelRow": 1565640,
++  "position": [
++   -233.936,
++   6.689,
++   -171.038
++  ]
++ },
++ "todos": [
++  {
++   "index": 0,
++   "completesSeq": 1,
++   "text": "讓弗弗茶查看〔…〕",
++   "target": [
++    "弗弗茶"
++   ],
++   "targetIds": [
++    1000815
++   ],
++   "qty": 1,
++   "kind": "hand-over"
++  },
++  {
++   "index": 1,
++   "completesSeq": 2,
++   "text": "將〔…〕交給亞妮",
++   "target": [
++    "亞妮"
++   ],
++   "targetIds": [
++    1000774
++   ],
++   "qty": 1,
++   "kind": "hand-over"
++  },
++  {
++   "index": 2,
++   "completesSeq": 255,
++   "text": "向弗弗茶報告",
++   "target": [
++    "弗弗茶"
++   ],
++   "targetIds": [
++    1000815
++   ],
++   "qty": 0,
++   "kind": "report"
++  }
++ ],
++ "itemRequirements": [
++  {
++   "param": "RITEM0",
++   "item": 4839,
++   "name": "月桂",
++   "count": 20,
++   "countBasis": "text-parsed from the TC journal text of this quest (MEASURED text; the quantity column itself is not read: OPEN)",
++   "allCountsInText": [
++    20,
++    20
++   ],
++   "sources": {
++    "item": 4839,
++    "name": "月桂",
++    "gatherable": [
++     {
++      "gatheringItemRow": 207,
++      "hidden": false,
++      "itemLevelRow": 34,
++      "itemLevel": 34,
++      "stars": 0,
++      "base": 133,
++      "slot": 1,
++      "gatheringType": 3,
++      "typeName": "割草",
++      "botanistType": true,
++      "baseLevel": 35,
++      "places": [
++       {
++        "territory": 146,
++        "place": "穢水",
++        "placeNameRow": 254,
++        "points": [
++         30333,
++         30334,
++         30335,
++         30336
++        ],
++        "placeless": false
++       }
++      ],
++      "pointCount": 4
++     }
++    ],
++    "gatherableByBotanist": true,
++    "recipes": [],
++    "gilShops": []
++   }
++  }
++ ],
++ "rewards": {
++  "gil": 0,
++  "expFactor": 2600,
++  "items": [
++   {
++    "itemId": 2553,
++    "name": "白鋼陸行鳥手斧",
++    "count": 1,
++    "stain": 0
++   }
++  ],
++  "optionalItems": [
++   {
++    "itemId": 3129,
++    "name": "學徒工作服",
++    "count": 1,
++    "hq": false
++   },
++   {
++    "itemId": 2778,
++    "name": "鮟鱇草帽",
++    "count": 1,
++    "hq": false
++   },
++   {
++    "itemId": 3613,
++    "name": "野豬革大地半指護手",
++    "count": 1,
++    "hq": false
++   },
++   {
++    "itemId": 3843,
++    "name": "野豬革大地尖頭靴",
++    "count": 1,
++    "hq": false
++   },
++   {
++    "itemId": 5825,
++    "name": "亞拉戈銀幣",
++    "count": 4,
++    "hq": false
++   }
++  ],
++  "unlocks": [],
++  "evidence": "MEASURED local Quest sheet via data/story/quests"
++ },
++ "journal": [
++  "園藝師行會的弗弗茶，想委託給冒險者一件工作。",
++  "接受了弗弗茶的委託。讓格里達尼亞園藝師行會的弗弗茶查看20束〔…〕。可以在南薩納蘭小阿拉米格東北方的草場裡採到〔…〕。",
++  "讓弗弗茶查看了〔…〕。將20束〔…〕交給格里達尼亞格雷洛姆農場的亞妮。",
++  "將〔…〕交給了亞妮。她說，如果戰爭不停息，她們就一直要麻煩園藝師行會。向園藝師行會的弗弗茶報告。",
++  "向弗弗茶報告完畢。格里達尼亞人民與鳥人族的戰鬥傷害了森林，對此弗弗茶感到很痛心。為了幫她分擔煩惱，努力修行，爭取成為一名能獨當一面的園藝師。\n\n※園藝師等級達到40級以上時，可以從弗弗茶那裡領取下一個園藝師任務。"
++ ],
++ "scenes": {
++  "source": "data/story/scenes/65546.json (client-lua-static)",
++  "list": [
++   {
++    "scene": 0,
++    "roles": [
++     "offer"
++    ],
++    "talkLines": 0,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 1,
++    "roles": [
++     "accepted"
++    ],
++    "talkLines": 4,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 2,
++    "roles": [
++     "npc-trade"
++    ],
++    "talkLines": 1,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 3,
++    "roles": [
++     "staged-cutscene"
++    ],
++    "talkLines": 5,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 4,
++    "roles": [
++     "npc-trade"
++    ],
++    "talkLines": 1,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 5,
++    "roles": [
++     "staged-cutscene"
++    ],
++    "talkLines": 5,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 6,
++    "roles": [
++     "reward",
++     "completed"
++    ],
++    "talkLines": 4,
++    "yesNoReturn": null
++   }
++  ],
++  "npcTradeScenes": [
++   2,
++   4
++  ],
++  "sceneToStepMapping": "INFERRED (order only; not run through work/lane-scenes/scene_mapper.py, no scenes/<id>.json produced)"
++ },
++ "capabilities": [
++  "hand-over"
++ ],
++ "unservedCapabilities": [],
++ "multipleTradeScenes": true,
++ "blockers": [
++  "ClassJobIds has no BTN (src/Reimagined.Runs/ClientQuests.cs CategoryJobs/ClassJobIds list is combat-only); requirement classJobRequired=17 / category=18",
++  "server has no gathering rules wired (codex gathering pack default-off, not applied) so the required item cannot be obtained in play",
++  "scenes [3, 5] are in-engine staged cutscenes (CreateCharacter/PlayCamera); whether the front plays them without the PlayCutScene capability is OPEN"
++ ],
++ "status": "DATA ONLY; nothing played in the client; not in playable.json"
++}
+diff --git a/data/original-client/quests/e27-doh-BTN/65547.json b/data/original-client/quests/e27-doh-BTN/65547.json
+new file mode 100644
+index 0000000..27db8b8
+--- /dev/null
++++ b/data/original-client/quests/e27-doh-BTN/65547.json
+@@ -0,0 +1,268 @@
++{
++ "schema": "e27-doh-quest/1",
++ "lane": "doh-BTN",
++ "questId": 65547,
++ "nativeId": "ClsHrv009_00011",
++ "name": "菜餚中的回憶",
++ "level": 40,
++ "genre": "園藝師任務",
++ "kind": "class-quest",
++ "requirements": {
++  "previous": [
++   65546
++  ],
++  "previousJoin": "all",
++  "classJobRequired": 17,
++  "classJobCategory": {
++   "id": 18,
++   "name": "園藝師"
++  },
++  "evidence": "MEASURED data/story/quests/quests/65547.json (local Quest sheet)"
++ },
++ "issuer": {
++  "id": 1000815,
++  "name": "弗弗茶",
++  "title": "行會會長",
++  "territoryId": 133,
++  "levelRow": 1565640,
++  "position": [
++   -233.936,
++   6.689,
++   -171.038
++  ]
++ },
++ "todos": [
++  {
++   "index": 0,
++   "completesSeq": 1,
++   "text": "讓弗弗茶查看〔…〕",
++   "target": [
++    "弗弗茶"
++   ],
++   "targetIds": [
++    1000815
++   ],
++   "qty": 1,
++   "kind": "hand-over"
++  },
++  {
++   "index": 1,
++   "completesSeq": 2,
++   "text": "將〔…〕交給亞妮",
++   "target": [
++    "亞妮"
++   ],
++   "targetIds": [
++    1000775
++   ],
++   "qty": 1,
++   "kind": "hand-over"
++  },
++  {
++   "index": 2,
++   "completesSeq": 255,
++   "text": "將〔…〕交給弗弗茶",
++   "target": [
++    "弗弗茶"
++   ],
++   "targetIds": [
++    1000815
++   ],
++   "qty": 0,
++   "kind": "hand-over"
++  }
++ ],
++ "itemRequirements": [
++  {
++   "param": "RITEM0",
++   "item": 4792,
++   "name": "櫛瓜",
++   "count": 20,
++   "countBasis": "text-parsed from the TC journal text of this quest (MEASURED text; the quantity column itself is not read: OPEN)",
++   "allCountsInText": [
++    20,
++    20
++   ],
++   "sources": {
++    "item": 4792,
++    "name": "櫛瓜",
++    "gatherable": [
++     {
++      "gatheringItemRow": 160,
++      "hidden": false,
++      "itemLevelRow": 39,
++      "itemLevel": 39,
++      "stars": 0,
++      "base": 141,
++      "slot": 2,
++      "gatheringType": 3,
++      "typeName": "割草",
++      "botanistType": true,
++      "baseLevel": 40,
++      "places": [
++       {
++        "territory": 137,
++        "place": "接雨草樹林",
++        "placeNameRow": 168,
++        "points": [
++         30361,
++         30362,
++         30363,
++         30364
++        ],
++        "placeless": false
++       }
++      ],
++      "pointCount": 4
++     }
++    ],
++    "gatherableByBotanist": true,
++    "recipes": [],
++    "gilShops": []
++   }
++  }
++ ],
++ "rewards": {
++  "gil": 0,
++  "expFactor": 2900,
++  "items": [
++   {
++    "itemId": 2567,
++    "name": "學徒鐮刀",
++    "count": 1,
++    "stain": 0
++   }
++  ],
++  "optionalItems": [
++   {
++    "itemId": 2819,
++    "name": "秘銀口罩",
++    "count": 1,
++    "hq": false
++   },
++   {
++    "itemId": 3410,
++    "name": "呢絨大地垮褲",
++    "count": 1,
++    "hq": false
++   },
++   {
++    "itemId": 3627,
++    "name": "毒蜥蜴革大地半指護手",
++    "count": 1,
++    "hq": false
++   },
++   {
++    "itemId": 3853,
++    "name": "毒蜥蜴革大地尖頭靴",
++    "count": 1,
++    "hq": false
++   },
++   {
++    "itemId": 5825,
++    "name": "亞拉戈銀幣",
++    "count": 6,
++    "hq": false
++   }
++  ],
++  "unlocks": [],
++  "evidence": "MEASURED local Quest sheet via data/story/quests"
++ },
++ "journal": [
++  "園藝師行會的弗弗茶，想委託給冒險者一份工作。",
++  "接受了弗弗茶的委託。讓格里達尼亞園藝師行會的弗弗茶查看20個〔…〕。可以在東拉諾西亞接雨草樹林碼頭南邊的草場裡採到〔…〕。",
++  "讓弗弗茶查看了〔…〕。將20個〔…〕交給格里達尼亞格雷洛姆農場的亞妮。",
++  "將〔…〕交給了亞妮。將〔…〕交給園藝師行會的弗弗茶。",
++  "將〔…〕交給了弗弗茶。烹調師亞妮參考弗弗茶母親的食譜，做出了香燴時蔬。弗弗茶收下〔…〕，回想起了森林和平的日子，她的煩惱有增無減……為了能幫她分擔工作，繼續修練園藝師的本領。\n\n※園藝師等級達到45級以上時，可以從弗弗茶那裡領取下一個園藝師任務。"
++ ],
++ "scenes": {
++  "source": "data/story/scenes/65547.json (client-lua-static)",
++  "list": [
++   {
++    "scene": 0,
++    "roles": [
++     "offer"
++    ],
++    "talkLines": 0,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 1,
++    "roles": [
++     "accepted"
++    ],
++    "talkLines": 4,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 2,
++    "roles": [
++     "npc-trade"
++    ],
++    "talkLines": 1,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 3,
++    "roles": [
++     "talk"
++    ],
++    "talkLines": 4,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 4,
++    "roles": [
++     "npc-trade"
++    ],
++    "talkLines": 1,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 5,
++    "roles": [
++     "staged-cutscene"
++    ],
++    "talkLines": 5,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 6,
++    "roles": [
++     "npc-trade"
++    ],
++    "talkLines": 1,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 7,
++    "roles": [
++     "reward",
++     "completed"
++    ],
++    "talkLines": 2,
++    "yesNoReturn": null
++   }
++  ],
++  "npcTradeScenes": [
++   2,
++   4,
++   6
++  ],
++  "sceneToStepMapping": "INFERRED (order only; not run through work/lane-scenes/scene_mapper.py, no scenes/<id>.json produced)"
++ },
++ "capabilities": [
++  "hand-over"
++ ],
++ "unservedCapabilities": [
++  "event-item/eobj"
++ ],
++ "multipleTradeScenes": true,
++ "blockers": [
++  "ClassJobIds has no BTN (src/Reimagined.Runs/ClientQuests.cs CategoryJobs/ClassJobIds list is combat-only); requirement classJobRequired=17 / category=18",
++  "server has no gathering rules wired (codex gathering pack default-off, not applied) so the required item cannot be obtained in play",
++  "event item(s) ['特製香燴時蔬'] are produced by another step (event item grant not a served capability)",
++  "scenes [5] are in-engine staged cutscenes (CreateCharacter/PlayCamera); whether the front plays them without the PlayCutScene capability is OPEN"
++ ],
++ "status": "DATA ONLY; nothing played in the client; not in playable.json"
++}
+diff --git a/data/original-client/quests/e27-doh-BTN/65548.json b/data/original-client/quests/e27-doh-BTN/65548.json
+new file mode 100644
+index 0000000..02d8508
+--- /dev/null
++++ b/data/original-client/quests/e27-doh-BTN/65548.json
+@@ -0,0 +1,225 @@
++{
++ "schema": "e27-doh-quest/1",
++ "lane": "doh-BTN",
++ "questId": 65548,
++ "nativeId": "ClsHrv010_00012",
++ "name": "戰火仍未平息",
++ "level": 45,
++ "genre": "園藝師任務",
++ "kind": "class-quest",
++ "requirements": {
++  "previous": [
++   65547
++  ],
++  "previousJoin": "all",
++  "classJobRequired": 17,
++  "classJobCategory": {
++   "id": 18,
++   "name": "園藝師"
++  },
++  "evidence": "MEASURED data/story/quests/quests/65548.json (local Quest sheet)"
++ },
++ "issuer": {
++  "id": 1000815,
++  "name": "弗弗茶",
++  "title": "行會會長",
++  "territoryId": 133,
++  "levelRow": 1565640,
++  "position": [
++   -233.936,
++   6.689,
++   -171.038
++  ]
++ },
++ "todos": [
++  {
++   "index": 0,
++   "completesSeq": 1,
++   "text": "和雙蛇黨統合司令部的加文對話",
++   "target": [
++    "加文"
++   ],
++   "targetIds": [
++    1000193
++   ],
++   "qty": 1,
++   "kind": "talk"
++  },
++  {
++   "index": 1,
++   "completesSeq": 255,
++   "text": "將〔…〕交給園藝師行會的弗弗茶",
++   "target": [
++    "弗弗茶"
++   ],
++   "targetIds": [
++    1000815
++   ],
++   "qty": 1,
++   "kind": "hand-over"
++  }
++ ],
++ "itemRequirements": [
++  {
++   "param": "RITEM0",
++   "item": 5536,
++   "name": "槲寄生",
++   "count": 20,
++   "countBasis": "text-parsed from the TC journal text of this quest (MEASURED text; the quantity column itself is not read: OPEN)",
++   "allCountsInText": [
++    20
++   ],
++   "sources": {
++    "item": 5536,
++    "name": "槲寄生",
++    "gatherable": [
++     {
++      "gatheringItemRow": 131,
++      "hidden": false,
++      "itemLevelRow": 44,
++      "itemLevel": 44,
++      "stars": 0,
++      "base": 142,
++      "slot": 1,
++      "gatheringType": 2,
++      "typeName": "採伐",
++      "botanistType": true,
++      "baseLevel": 45,
++      "places": [
++       {
++        "territory": 155,
++        "place": "白雲崖",
++        "placeNameRow": 383,
++        "points": [
++         30365,
++         30366,
++         30367,
++         30368
++        ],
++        "placeless": false
++       }
++      ],
++      "pointCount": 4
++     }
++    ],
++    "gatherableByBotanist": true,
++    "recipes": [],
++    "gilShops": []
++   }
++  }
++ ],
++ "rewards": {
++  "gil": 0,
++  "expFactor": 3300,
++  "items": [
++   {
++    "itemId": 2555,
++    "name": "鈷鐵手斧",
++    "count": 1,
++    "stain": 0
++   }
++  ],
++  "optionalItems": [
++   {
++    "itemId": 2837,
++    "name": "纖維大地兜帽",
++    "count": 1,
++    "hq": false
++   },
++   {
++    "itemId": 3909,
++    "name": "盜龍革工作靴",
++    "count": 1,
++    "hq": false
++   },
++   {
++    "itemId": 3188,
++    "name": "呢絨工作服",
++    "count": 1,
++    "hq": false
++   },
++   {
++    "itemId": 3653,
++    "name": "盜龍革大地半指護手",
++    "count": 1,
++    "hq": false
++   },
++   {
++    "itemId": 5826,
++    "name": "亞拉戈金幣",
++    "count": 2,
++    "hq": false
++   }
++  ],
++  "unlocks": [],
++  "evidence": "MEASURED local Quest sheet via data/story/quests"
++ },
++ "journal": [
++  "園藝師行會的弗弗茶，想委託給冒險者一份工作。",
++  "接受了弗弗茶的委託。和格里達尼亞雙蛇黨統合司令部的加文對話。",
++  "和加文進行了交談。將20束〔…〕交給格里達尼亞園藝師行會的弗弗茶。可以在庫爾札斯中央高地巨龍首營地附近的良材上採到〔…〕。",
++  "將〔…〕交給了弗弗茶。她對戰爭傷害森林一事深感痛心，並思考了園藝師存在的意義。不要受弗弗茶心中迷惘的影響，堅定信念，鍛鍊園藝師的本領。\n\n※園藝師等級達到50級以上時，可以從弗弗茶那裡領取下一個園藝師任務。"
++ ],
++ "scenes": {
++  "source": "data/story/scenes/65548.json (client-lua-static)",
++  "list": [
++   {
++    "scene": 0,
++    "roles": [
++     "offer"
++    ],
++    "talkLines": 0,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 1,
++    "roles": [
++     "accepted"
++    ],
++    "talkLines": 4,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 2,
++    "roles": [
++     "talk"
++    ],
++    "talkLines": 6,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 3,
++    "roles": [
++     "npc-trade"
++    ],
++    "talkLines": 1,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 4,
++    "roles": [
++     "reward",
++     "completed",
++     "staged-cutscene"
++    ],
++    "talkLines": 5,
++    "yesNoReturn": null
++   }
++  ],
++  "npcTradeScenes": [
++   3
++  ],
++  "sceneToStepMapping": "INFERRED (order only; not run through work/lane-scenes/scene_mapper.py, no scenes/<id>.json produced)"
++ },
++ "capabilities": [
++  "hand-over"
++ ],
++ "unservedCapabilities": [],
++ "multipleTradeScenes": false,
++ "blockers": [
++  "ClassJobIds has no BTN (src/Reimagined.Runs/ClientQuests.cs CategoryJobs/ClassJobIds list is combat-only); requirement classJobRequired=17 / category=18",
++  "server has no gathering rules wired (codex gathering pack default-off, not applied) so the required item cannot be obtained in play",
++  "scenes [4] are in-engine staged cutscenes (CreateCharacter/PlayCamera); whether the front plays them without the PlayCutScene capability is OPEN"
++ ],
++ "status": "DATA ONLY; nothing played in the client; not in playable.json"
++}
+diff --git a/data/original-client/quests/e27-doh-BTN/65549.json b/data/original-client/quests/e27-doh-BTN/65549.json
+new file mode 100644
+index 0000000..e277efb
+--- /dev/null
++++ b/data/original-client/quests/e27-doh-BTN/65549.json
+@@ -0,0 +1,397 @@
++{
++ "schema": "e27-doh-quest/1",
++ "lane": "doh-BTN",
++ "questId": 65549,
++ "nativeId": "ClsHrv011_00013",
++ "name": "希望的種子",
++ "level": 50,
++ "genre": "園藝師任務",
++ "kind": "class-quest",
++ "requirements": {
++  "previous": [
++   65548
++  ],
++  "previousJoin": "all",
++  "classJobRequired": 17,
++  "classJobCategory": {
++   "id": 18,
++   "name": "園藝師"
++  },
++  "evidence": "MEASURED data/story/quests/quests/65549.json (local Quest sheet)"
++ },
++ "issuer": {
++  "id": 1000815,
++  "name": "弗弗茶",
++  "title": "行會會長",
++  "territoryId": 133,
++  "levelRow": 1565640,
++  "position": [
++   -233.936,
++   6.689,
++   -171.038
++  ]
++ },
++ "todos": [
++  {
++   "index": 0,
++   "completesSeq": 1,
++   "text": "和亞妮對話",
++   "target": [
++    "亞妮"
++   ],
++   "targetIds": [
++    1000774
++   ],
++   "qty": 1,
++   "kind": "talk"
++  },
++  {
++   "index": 1,
++   "completesSeq": 2,
++   "text": "和樹王山莊的魯瓦泰盧安對話",
++   "target": [
++    "魯瓦泰盧安"
++   ],
++   "targetIds": [
++    1000776
++   ],
++   "qty": 1,
++   "kind": "talk"
++  },
++  {
++   "index": 2,
++   "completesSeq": 3,
++   "text": "讓魯瓦泰盧安查看〔…〕",
++   "target": [
++    "魯瓦泰盧安"
++   ],
++   "targetIds": [
++    1000776
++   ],
++   "qty": 1,
++   "kind": "hand-over"
++  },
++  {
++   "index": 3,
++   "completesSeq": 4,
++   "text": "尋找困擾的木工師",
++   "target": [
++    "困擾的木工師"
++   ],
++   "targetIds": [
++    1000777
++   ],
++   "qty": 0,
++   "kind": "talk"
++  },
++  {
++   "index": 4,
++   "completesSeq": 255,
++   "text": "和園藝師行會的弗弗茶對話",
++   "target": [
++    "弗弗茶"
++   ],
++   "targetIds": [
++    1000815
++   ],
++   "qty": 0,
++   "kind": "talk"
++  }
++ ],
++ "itemRequirements": [
++  {
++   "param": "RITEM0",
++   "item": 5395,
++   "name": "雲杉原木",
++   "count": 3,
++   "countBasis": "text-parsed from the TC journal text of this quest (MEASURED text; the quantity column itself is not read: OPEN)",
++   "allCountsInText": [
++    3
++   ],
++   "sources": {
++    "item": 5395,
++    "name": "雲杉原木",
++    "gatherable": [
++     {
++      "gatheringItemRow": 120,
++      "hidden": false,
++      "itemLevelRow": 51,
++      "itemLevel": 50,
++      "stars": 1,
++      "base": 211,
++      "slot": 0,
++      "gatheringType": 2,
++      "typeName": "採伐",
++      "botanistType": true,
++      "baseLevel": 50,
++      "places": [
++       {
++        "territory": 155,
++        "place": "神意之地",
++        "placeNameRow": 381,
++        "points": [
++         30999
++        ],
++        "placeless": false
++       }
++      ],
++      "pointCount": 1
++     },
++     {
++      "gatheringItemRow": 120,
++      "hidden": false,
++      "itemLevelRow": 51,
++      "itemLevel": 50,
++      "stars": 1,
++      "base": 402,
++      "slot": 1,
++      "gatheringType": 2,
++      "typeName": "採伐",
++      "botanistType": true,
++      "baseLevel": 60,
++      "places": [
++       {
++        "territory": 1,
++        "place": "",
++        "placeNameRow": 0,
++        "points": [
++         31718,
++         31719,
++         31720,
++         31721
++        ],
++        "placeless": true
++       }
++      ],
++      "pointCount": 4
++     },
++     {
++      "gatheringItemRow": 120,
++      "hidden": false,
++      "itemLevelRow": 51,
++      "itemLevel": 50,
++      "stars": 1,
++      "base": 406,
++      "slot": 1,
++      "gatheringType": 2,
++      "typeName": "採伐",
++      "botanistType": true,
++      "baseLevel": 60,
++      "places": [
++       {
++        "territory": 1,
++        "place": "",
++        "placeNameRow": 0,
++        "points": [
++         31734,
++         31735,
++         31736,
++         31737
++        ],
++        "placeless": true
++       }
++      ],
++      "pointCount": 4
++     },
++     {
++      "gatheringItemRow": 120,
++      "hidden": false,
++      "itemLevelRow": 51,
++      "itemLevel": 50,
++      "stars": 1,
++      "base": 425,
++      "slot": 1,
++      "gatheringType": 2,
++      "typeName": "採伐",
++      "botanistType": true,
++      "baseLevel": 60,
++      "places": [
++       {
++        "territory": 1,
++        "place": "",
++        "placeNameRow": 0,
++        "points": [
++         31791,
++         31792,
++         31793
++        ],
++        "placeless": true
++       }
++      ],
++      "pointCount": 3
++     }
++    ],
++    "gatherableByBotanist": true,
++    "recipes": [],
++    "gilShops": []
++   }
++  }
++ ],
++ "rewards": {
++  "gil": 0,
++  "expFactor": 1800,
++  "items": [
++   {
++    "itemId": 2558,
++    "name": "勞尼神斧",
++    "count": 1,
++    "stain": 0
++   }
++  ],
++  "optionalItems": [
++   {
++    "itemId": 2929,
++    "name": "樵夫尖角帽",
++    "count": 1,
++    "hq": false
++   },
++   {
++    "itemId": 3490,
++    "name": "樵夫工作褲",
++    "count": 1,
++    "hq": false
++   },
++   {
++    "itemId": 3715,
++    "name": "樵夫手套",
++    "count": 1,
++    "hq": false
++   },
++   {
++    "itemId": 3936,
++    "name": "樵夫工作靴",
++    "count": 1,
++    "hq": false
++   },
++   {
++    "itemId": 5826,
++    "name": "亞拉戈金幣",
++    "count": 3,
++    "hq": false
++   }
++  ],
++  "unlocks": [
++   {
++    "instruction": "HOWTO_55",
++    "value": 55
++   }
++  ],
++  "evidence": "MEASURED local Quest sheet via data/story/quests"
++ },
++ "journal": [
++  "園藝師行會的弗弗茶，想委託給冒險者一份工作。",
++  "接受了弗弗茶的委託。和格里達尼亞格雷洛姆農場的亞妮對話。",
++  "和亞妮進行了交談。和庫爾札斯中央高地樹王山莊的園藝師魯瓦泰盧安對話。",
++  "和魯瓦泰盧安進行了交談。讓庫爾札斯中央高地樹王山莊的魯瓦泰盧安查看3根〔…〕。〔…〕可以在庫爾札斯中央高地神意之地的未知的良材上採集。未知的良材會在艾奧傑亞時間上午9點短時間出現。技能「叢林之相」可以在未知的良材出現時將位置顯示在導向地圖上。",
++  "讓魯瓦泰盧安查看了〔…〕。在庫爾札斯中央高地阿德內爾占星台的西側尋找困擾的木工師。",
++  "和困擾的木工師進行了交談。向格里達尼亞園藝師行會的弗弗茶報告。",
++  "向弗弗茶報告完畢。弗弗茶回想起了園藝師的職責，因此放棄了引退的想法。她認為，比起自己，冒險者才是一名合格的園藝師，並發誓今後要以冒險者為榜樣，繼續努力。為弗弗茶樹立榜樣，今後也繼續完成園藝師的任務。\n\n※滿足下列條件後，可以從園藝師行會的弗弗茶那裡領取新的職業任務。\n完成「第七星曆主線任務」中「希望的燈火」。"
++ ],
++ "scenes": {
++  "source": "data/story/scenes/65549.json (client-lua-static)",
++  "list": [
++   {
++    "scene": 0,
++    "roles": [
++     "offer"
++    ],
++    "talkLines": 0,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 1,
++    "roles": [
++     "accepted"
++    ],
++    "talkLines": 5,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 2,
++    "roles": [
++     "talk"
++    ],
++    "talkLines": 8,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 3,
++    "roles": [
++     "talk"
++    ],
++    "talkLines": 8,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 4,
++    "roles": [
++     "talk"
++    ],
++    "talkLines": 1,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 5,
++    "roles": [
++     "npc-trade"
++    ],
++    "talkLines": 3,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 6,
++    "roles": [
++     "talk"
++    ],
++    "talkLines": 5,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 7,
++    "roles": [
++     "cutscene-file"
++    ],
++    "talkLines": 0,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 8,
++    "roles": [
++     "empty"
++    ],
++    "talkLines": 0,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 9,
++    "roles": [
++     "reward",
++     "completed",
++     "staged-cutscene"
++    ],
++    "talkLines": 7,
++    "yesNoReturn": null
++   }
++  ],
++  "npcTradeScenes": [
++   5
++  ],
++  "sceneToStepMapping": "INFERRED (order only; not run through work/lane-scenes/scene_mapper.py, no scenes/<id>.json produced)"
++ },
++ "capabilities": [
++  "hand-over",
++  "cutscene"
++ ],
++ "unservedCapabilities": [
++  "event-item/eobj"
++ ],
++ "multipleTradeScenes": false,
++ "blockers": [
++  "ClassJobIds has no BTN (src/Reimagined.Runs/ClientQuests.cs CategoryJobs/ClassJobIds list is combat-only); requirement classJobRequired=17 / category=18",
++  "server has no gathering rules wired (codex gathering pack default-off, not applied) so the required item cannot be obtained in play",
++  "cutscene file ['cut/ffxiv/clshrv/clshrv50010/clshrv50010.cutb']",
++  "script event object [2001899] (EObj interaction not a served capability; sheet name empty)",
++  "scenes [9] are in-engine staged cutscenes (CreateCharacter/PlayCamera); whether the front plays them without the PlayCutScene capability is OPEN"
++ ],
++ "status": "DATA ONLY; nothing played in the client; not in playable.json"
++}
+diff --git a/data/original-client/quests/e27-doh-BTN/65729.json b/data/original-client/quests/e27-doh-BTN/65729.json
+new file mode 100644
+index 0000000..4266f78
+--- /dev/null
++++ b/data/original-client/quests/e27-doh-BTN/65729.json
+@@ -0,0 +1,82 @@
++{
++ "schema": "e27-doh-quest/1",
++ "lane": "doh-BTN",
++ "questId": 65729,
++ "nativeId": "ClsHrv999_00193",
++ "name": "如何加入園藝師行會",
++ "level": 1,
++ "genre": "",
++ "kind": "guild-join",
++ "requirements": {
++  "previous": [],
++  "previousJoin": "all",
++  "classJobRequired": null,
++  "classJobCategory": {
++   "id": 1,
++   "name": "所有職業"
++  },
++  "evidence": "MEASURED data/story/quests/quests/65729.json (local Quest sheet)"
++ },
++ "issuer": {
++  "id": 1000294,
++  "name": "萊昂索",
++  "title": "行會接待員",
++  "territoryId": 133,
++  "levelRow": 1143529,
++  "position": [
++   -238.025,
++   8.0,
++   -142.931
++  ]
++ },
++ "todos": [],
++ "itemRequirements": [],
++ "rewards": {
++  "gil": 0,
++  "expFactor": 0,
++  "items": [],
++  "optionalItems": [],
++  "unlocks": [],
++  "evidence": "MEASURED local Quest sheet via data/story/quests"
++ },
++ "journal": [],
++ "scenes": {
++  "source": "data/story/scenes/65729.json (client-lua-static)",
++  "list": [
++   {
++    "scene": 0,
++    "roles": [
++     "yes-no"
++    ],
++    "talkLines": 18,
++    "yesNoReturn": [
++     {
++      "kind": "return",
++      "method": "return",
++      "args": [
++       {
++        "select": {
++         "if": "0 <= p1:GetClassLevel(CLASS_JOB_HARVESTER)",
++         "then": {
++          "result": 6
++         },
++         "else": false
++        }
++       }
++      ],
++      "i": 31
++     }
++    ]
++   }
++  ],
++  "npcTradeScenes": [],
++  "sceneToStepMapping": "INFERRED (order only; not run through work/lane-scenes/scene_mapper.py, no scenes/<id>.json produced)"
++ },
++ "capabilities": [
++  "guild-join"
++ ],
++ "unservedCapabilities": [],
++ "multipleTradeScenes": false,
++ "blockers": [],
++ "status": "DATA ONLY; nothing played in the client; not in playable.json"
++}
+diff --git a/data/original-client/quests/e27-doh-BTN/65744.json b/data/original-client/quests/e27-doh-BTN/65744.json
+new file mode 100644
+index 0000000..9e9ea1d
+--- /dev/null
++++ b/data/original-client/quests/e27-doh-BTN/65744.json
+@@ -0,0 +1,580 @@
++{
++ "schema": "e27-doh-quest/1",
++ "lane": "doh-BTN",
++ "questId": 65744,
++ "nativeId": "ClsHrv100_00208",
++ "name": "園藝的恩惠",
++ "level": 1,
++ "genre": "園藝師任務",
++ "kind": "class-quest",
++ "requirements": {
++  "previous": [
++   65539
++  ],
++  "previousJoin": "all",
++  "classJobRequired": 17,
++  "classJobCategory": {
++   "id": 18,
++   "name": "園藝師"
++  },
++  "evidence": "MEASURED data/story/quests/quests/65744.json (local Quest sheet)"
++ },
++ "issuer": {
++  "id": 1000815,
++  "name": "弗弗茶",
++  "title": "行會會長",
++  "territoryId": 133,
++  "levelRow": 1565640,
++  "position": [
++   -233.936,
++   6.689,
++   -171.038
++  ]
++ },
++ "todos": [
++  {
++   "index": 0,
++   "completesSeq": 255,
++   "text": "將〔…〕交給園藝師行會的弗弗茶",
++   "target": [
++    "弗弗茶"
++   ],
++   "targetIds": [
++    1000815
++   ],
++   "qty": 1,
++   "kind": "hand-over"
++  }
++ ],
++ "itemRequirements": [
++  {
++   "param": "RITEM0",
++   "item": 5509,
++   "name": "乳膠",
++   "count": 10,
++   "countBasis": "text-parsed from the TC journal text of this quest (MEASURED text; the quantity column itself is not read: OPEN)",
++   "allCountsInText": [
++    10
++   ],
++   "sources": {
++    "item": 5509,
++    "name": "乳膠",
++    "gatherable": [
++     {
++      "gatheringItemRow": 137,
++      "hidden": false,
++      "itemLevelRow": 1,
++      "itemLevel": 1,
++      "stars": 0,
++      "base": 11,
++      "slot": 0,
++      "gatheringType": 2,
++      "typeName": "採伐",
++      "botanistType": true,
++      "baseLevel": 5,
++      "places": [
++       {
++        "territory": 1,
++        "place": "",
++        "placeNameRow": 0,
++        "points": [
++         30005
++        ],
++        "placeless": true
++       },
++       {
++        "territory": 148,
++        "place": "翡翠湖濱",
++        "placeNameRow": 68,
++        "points": [
++         30012,
++         30013,
++         30014,
++         30015
++        ],
++        "placeless": false
++       }
++      ],
++      "pointCount": 5
++     },
++     {
++      "gatheringItemRow": 137,
++      "hidden": false,
++      "itemLevelRow": 1,
++      "itemLevel": 1,
++      "stars": 0,
++      "base": 12,
++      "slot": 0,
++      "gatheringType": 2,
++      "typeName": "採伐",
++      "botanistType": true,
++      "baseLevel": 5,
++      "places": [
++       {
++        "territory": 154,
++        "place": "私語巨木",
++        "placeNameRow": 83,
++        "points": [
++         30016,
++         30017,
++         30018,
++         30081
++        ],
++        "placeless": false
++       }
++      ],
++      "pointCount": 4
++     }
++    ],
++    "gatherableByBotanist": true,
++    "recipes": [],
++    "gilShops": [
++     {
++      "shop": 262177,
++      "price": 7,
++      "sellers": [
++       {
++        "enpcBase": 1004418,
++        "name": "艾絲米奈特",
++        "title": "行會供應商",
++        "path": "ENpcData->GilShop",
++        "territories": [],
++        "sceneTerritories": [
++         {
++          "bg": "w1t2",
++          "territoryId": 131
++         }
++        ]
++       }
++      ]
++     },
++     {
++      "shop": 262462,
++      "price": 7,
++      "sellers": [
++       {
++        "enpcBase": 1008837,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1008838,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1008839,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1008840,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1008841,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1008842,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1008843,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1008844,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1008845,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1008846,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1013117,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1013118,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1018662,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1018663,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1018664,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1018665,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1018666,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1018667,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1018668,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1018669,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1018670,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1018671,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1018672,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1018673,
++        "name": "素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1024548,
++        "name": "素材商人",
++        "title": "素材商",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1024549,
++        "name": "素材商人",
++        "title": "素材商",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1024550,
++        "name": "素材商人",
++        "title": "素材商",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1024551,
++        "name": "素材商人",
++        "title": "素材商",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1024552,
++        "name": "素材商人",
++        "title": "素材商",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1024553,
++        "name": "素材商人",
++        "title": "素材商",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1024554,
++        "name": "素材商人",
++        "title": "素材商",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1024555,
++        "name": "素材商人",
++        "title": "素材商",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1024556,
++        "name": "素材商人",
++        "title": "素材商",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1024557,
++        "name": "素材商人",
++        "title": "素材商",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1024558,
++        "name": "素材商人",
++        "title": "素材商",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1024559,
++        "name": "素材商人",
++        "title": "素材商",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1025039,
++        "name": "素材系統",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1025043,
++        "name": "阿難陀族素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1025717,
++        "name": "鯰魚精素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1026169,
++        "name": "鯰魚精素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1027015,
++        "name": "甲人族素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1045242,
++        "name": "兔兔族素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       },
++       {
++        "enpcBase": 1045256,
++        "name": "兔兔族素材商人",
++        "title": "",
++        "path": "ENpcData->PreHandler(3538947)->GilShop",
++        "territories": [],
++        "sceneTerritories": []
++       }
++      ]
++     }
++    ]
++   }
++  }
++ ],
++ "rewards": {
++  "gil": 115,
++  "expFactor": 300,
++  "items": [
++   {
++    "itemId": 2959,
++    "name": "草布大地厚袍",
++    "count": 1,
++    "stain": 10
++   }
++  ],
++  "optionalItems": [],
++  "unlocks": [],
++  "evidence": "MEASURED local Quest sheet via data/story/quests"
++ },
++ "journal": [
++  "得到了認可的冒險者加入了園藝師行會。裝備上已獲得的手斧，去和弗弗茶談談。",
++  "為了能儘快掌握園藝師的工作，去收集10個〔…〕，交給園藝師行會的弗弗茶。在青貉門或黃蛇門附近的樹上就能採集到〔…〕。",
++  "順利把〔…〕交給了弗弗茶。今後也請努力磨練園藝師的手藝。\n\n※園藝師的等級達到5級以上時，可以從弗弗茶那裡領取下一個園藝師任務。"
++ ],
++ "scenes": {
++  "source": "data/story/scenes/65744.json (client-lua-static)",
++  "list": [
++   {
++    "scene": 0,
++    "roles": [
++     "offer",
++     "accepted"
++    ],
++    "talkLines": 6,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 1,
++    "roles": [
++     "npc-trade"
++    ],
++    "talkLines": 1,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 2,
++    "roles": [
++     "reward",
++     "completed",
++     "staged-cutscene"
++    ],
++    "talkLines": 5,
++    "yesNoReturn": null
++   },
++   {
++    "scene": 3,
++    "roles": [
++     "empty"
++    ],
++    "talkLines": 0,
++    "yesNoReturn": null
++   }
++  ],
++  "npcTradeScenes": [
++   1
++  ],
++  "sceneToStepMapping": "INFERRED (order only; not run through work/lane-scenes/scene_mapper.py, no scenes/<id>.json produced)"
++ },
++ "capabilities": [
++  "hand-over"
++ ],
++ "unservedCapabilities": [],
++ "multipleTradeScenes": false,
++ "blockers": [
++  "ClassJobIds has no BTN (src/Reimagined.Runs/ClientQuests.cs CategoryJobs/ClassJobIds list is combat-only); requirement classJobRequired=17 / category=18",
++  "server has no gathering rules wired (codex gathering pack default-off, not applied) so the required item cannot be obtained in play",
++  "scenes [2] are in-engine staged cutscenes (CreateCharacter/PlayCamera); whether the front plays them without the PlayCutScene capability is OPEN"
++ ],
++ "status": "DATA ONLY; nothing played in the client; not in playable.json"
++}
+diff --git a/data/original-client/quests/e27-doh-BTN/codex-gathering-crosscheck.json b/data/original-client/quests/e27-doh-BTN/codex-gathering-crosscheck.json
+new file mode 100644
+index 0000000..20ace1b
+--- /dev/null
++++ b/data/original-client/quests/e27-doh-BTN/codex-gathering-crosscheck.json
+@@ -0,0 +1,642 @@
++{
++ "schema": "e27-doh-BTN-codex-crosscheck/1",
++ "pack": "work/codex/systems/gathering/out/points.json",
++ "packHeaders": {
++  "GatheringPoint": "5fd20781baec8bcb8ef0dc3648ff87fb2d97798b88039fd7d1ea8b626a86ac3e",
++  "GatheringPointBase": "d2f18c4bb87055cbd786d31d581adc840b800eca835f05deb584cfe79009a641",
++  "GatheringItem": "ccab8ac12c0184868b2ccd1a43a037d0880dc2abe52da1314f86b395e3e37d6d",
++  "Item": "8e1c5cf4115d7a4762c65463d21ef6ab282d631639cfe89f6e9fc20e891b623b",
++  "GatheringType": "06a73450a27c5ad713f786d06807971c4460dc59d106d9ab385b1710233d7c82"
++ },
++ "localHeaders": {
++  "Item": "8e1c5cf4115d7a4762c65463d21ef6ab282d631639cfe89f6e9fc20e891b623b",
++  "GatheringItem": "ccab8ac12c0184868b2ccd1a43a037d0880dc2abe52da1314f86b395e3e37d6d",
++  "GatheringPointBase": "d2f18c4bb87055cbd786d31d581adc840b800eca835f05deb584cfe79009a641",
++  "GatheringPoint": "5fd20781baec8bcb8ef0dc3648ff87fb2d97798b88039fd7d1ea8b626a86ac3e",
++  "GatheringType": "06a73450a27c5ad713f786d06807971c4460dc59d106d9ab385b1710233d7c82"
++ },
++ "headersMatch": true,
++ "pointsChecked": 3,
++ "mismatches": [],
++ "rows": [
++  {
++   "point": 30012,
++   "checks": [
++    {
++     "field": "base",
++     "pack": 11,
++     "sheet": 11,
++     "ok": true
++    },
++    {
++     "field": "territory",
++     "pack": 148,
++     "sheet": 148,
++     "ok": true
++    },
++    {
++     "field": "type",
++     "pack": 2,
++     "sheet": 2,
++     "ok": true
++    },
++    {
++     "field": "typeName",
++     "pack": "採伐",
++     "sheet": "採伐",
++     "ok": true
++    },
++    {
++     "field": "level",
++     "pack": 5,
++     "sheet": 5,
++     "ok": true
++    },
++    {
++     "field": "place",
++     "pack": 68,
++     "sheet": 68,
++     "ok": true
++    },
++    {
++     "field": "pointType",
++     "pack": 1,
++     "sheet": 1,
++     "ok": true
++    },
++    {
++     "field": "countColumn",
++     "pack": 4,
++     "sheet": 4,
++     "ok": true
++    },
++    {
++     "field": "subcategory",
++     "pack": 0,
++     "sheet": 0,
++     "ok": true
++    },
++    {
++     "field": "slot0.base-item-row",
++     "pack": 137,
++     "sheet": 137,
++     "ok": true
++    },
++    {
++     "field": "slot0.item",
++     "pack": 5509,
++     "sheet": 5509,
++     "ok": true
++    },
++    {
++     "field": "slot0.itemLevelRow",
++     "pack": 1,
++     "sheet": 1,
++     "ok": true
++    },
++    {
++     "field": "slot0.hidden",
++     "pack": false,
++     "sheet": false,
++     "ok": true
++    },
++    {
++     "field": "slot0.name",
++     "pack": "乳膠",
++     "sheet": "乳膠",
++     "ok": true
++    },
++    {
++     "field": "slot1.base-item-row",
++     "pack": 133,
++     "sheet": 133,
++     "ok": true
++    },
++    {
++     "field": "slot1.item",
++     "pack": 5380,
++     "sheet": 5380,
++     "ok": true
++    },
++    {
++     "field": "slot1.itemLevelRow",
++     "pack": 3,
++     "sheet": 3,
++     "ok": true
++    },
++    {
++     "field": "slot1.hidden",
++     "pack": false,
++     "sheet": false,
++     "ok": true
++    },
++    {
++     "field": "slot1.name",
++     "pack": "楓木原木",
++     "sheet": "楓木原木",
++     "ok": true
++    },
++    {
++     "field": "slot2.base-item-row",
++     "pack": 132,
++     "sheet": 132,
++     "ok": true
++    },
++    {
++     "field": "slot2.item",
++     "pack": 5396,
++     "sheet": 5396,
++     "ok": true
++    },
++    {
++     "field": "slot2.itemLevelRow",
++     "pack": 5,
++     "sheet": 5,
++     "ok": true
++    },
++    {
++     "field": "slot2.hidden",
++     "pack": false,
++     "sheet": false,
++     "ok": true
++    },
++    {
++     "field": "slot2.name",
++     "pack": "楓樹枝",
++     "sheet": "楓樹枝",
++     "ok": true
++    },
++    {
++     "field": "slot3.base-item-row",
++     "pack": 105,
++     "sheet": 105,
++     "ok": true
++    },
++    {
++     "field": "slot3.item",
++     "pack": 5050,
++     "sheet": 5050,
++     "ok": true
++    },
++    {
++     "field": "slot3.itemLevelRow",
++     "pack": 2,
++     "sheet": 2,
++     "ok": true
++    },
++    {
++     "field": "slot3.hidden",
++     "pack": false,
++     "sheet": false,
++     "ok": true
++    },
++    {
++     "field": "slot3.name",
++     "pack": "亞拉戈蝸牛",
++     "sheet": "亞拉戈蝸牛",
++     "ok": true
++    },
++    {
++     "field": "slot6.base-item-row",
++     "pack": 2,
++     "sheet": 2,
++     "ok": true
++    },
++    {
++     "field": "slot6.item",
++     "pack": 3,
++     "sheet": 3,
++     "ok": true
++    },
++    {
++     "field": "slot6.itemLevelRow",
++     "pack": 1,
++     "sheet": 1,
++     "ok": true
++    },
++    {
++     "field": "slot6.hidden",
++     "pack": false,
++     "sheet": false,
++     "ok": true
++    },
++    {
++     "field": "slot6.name",
++     "pack": "冰之碎晶",
++     "sheet": "冰之碎晶",
++     "ok": true
++    },
++    {
++     "field": "slot7.base-item-row",
++     "pack": 3,
++     "sheet": 3,
++     "ok": true
++    },
++    {
++     "field": "slot7.item",
++     "pack": 4,
++     "sheet": 4,
++     "ok": true
++    },
++    {
++     "field": "slot7.itemLevelRow",
++     "pack": 1,
++     "sheet": 1,
++     "ok": true
++    },
++    {
++     "field": "slot7.hidden",
++     "pack": false,
++     "sheet": false,
++     "ok": true
++    },
++    {
++     "field": "slot7.name",
++     "pack": "風之碎晶",
++     "sheet": "風之碎晶",
++     "ok": true
++    }
++   ],
++   "botanistType": true,
++   "pointsPackSlotCount": 6
++  },
++  {
++   "point": 30013,
++   "checks": [
++    {
++     "field": "base",
++     "pack": 11,
++     "sheet": 11,
++     "ok": true
++    },
++    {
++     "field": "territory",
++     "pack": 148,
++     "sheet": 148,
++     "ok": true
++    },
++    {
++     "field": "type",
++     "pack": 2,
++     "sheet": 2,
++     "ok": true
++    },
++    {
++     "field": "typeName",
++     "pack": "採伐",
++     "sheet": "採伐",
++     "ok": true
++    },
++    {
++     "field": "level",
++     "pack": 5,
++     "sheet": 5,
++     "ok": true
++    },
++    {
++     "field": "place",
++     "pack": 68,
++     "sheet": 68,
++     "ok": true
++    },
++    {
++     "field": "pointType",
++     "pack": 1,
++     "sheet": 1,
++     "ok": true
++    },
++    {
++     "field": "countColumn",
++     "pack": 4,
++     "sheet": 4,
++     "ok": true
++    },
++    {
++     "field": "subcategory",
++     "pack": 0,
++     "sheet": 0,
++     "ok": true
++    },
++    {
++     "field": "slot0.base-item-row",
++     "pack": 137,
++     "sheet": 137,
++     "ok": true
++    },
++    {
++     "field": "slot0.item",
++     "pack": 5509,
++     "sheet": 5509,
++     "ok": true
++    },
++    {
++     "field": "slot0.itemLevelRow",
++     "pack": 1,
++     "sheet": 1,
++     "ok": true
++    },
++    {
++     "field": "slot0.hidden",
++     "pack": false,
++     "sheet": false,
++     "ok": true
++    },
++    {
++     "field": "slot0.name",
++     "pack": "乳膠",
++     "sheet": "乳膠",
++     "ok": true
++    },
++    {
++     "field": "slot1.base-item-row",
++     "pack": 133,
++     "sheet": 133,
++     "ok": true
++    },
++    {
++     "field": "slot1.item",
++     "pack": 5380,
++     "sheet": 5380,
++     "ok": true
++    },
++    {
++     "field": "slot1.itemLevelRow",
++     "pack": 3,
++     "sheet": 3,
++     "ok": true
++    },
++    {
++     "field": "slot1.hidden",
++     "pack": false,
++     "sheet": false,
++     "ok": true
++    },
++    {
++     "field": "slot1.name",
++     "pack": "楓木原木",
++     "sheet": "楓木原木",
++     "ok": true
++    },
++    {
++     "field": "slot2.base-item-row",
++     "pack": 132,
++     "sheet": 132,
++     "ok": true
++    },
++    {
++     "field": "slot2.item",
++     "pack": 5396,
++     "sheet": 5396,
++     "ok": true
++    },
++    {
++     "field": "slot2.itemLevelRow",
++     "pack": 5,
++     "sheet": 5,
++     "ok": true
++    },
++    {
++     "field": "slot2.hidden",
++     "pack": false,
++     "sheet": false,
++     "ok": true
++    },
++    {
++     "field": "slot2.name",
++     "pack": "楓樹枝",
++     "sheet": "楓樹枝",
++     "ok": true
++    },
++    {
++     "field": "slot3.base-item-row",
++     "pack": 105,
++     "sheet": 105,
++     "ok": true
++    },
++    {
++     "field": "slot3.item",
++     "pack": 5050,
++     "sheet": 5050,
++     "ok": true
++    },
++    {
++     "field": "slot3.itemLevelRow",
++     "pack": 2,
++     "sheet": 2,
++     "ok": true
++    },
++    {
++     "field": "slot3.hidden",
++     "pack": false,
++     "sheet": false,
++     "ok": true
++    },
++    {
++     "field": "slot3.name",
++     "pack": "亞拉戈蝸牛",
++     "sheet": "亞拉戈蝸牛",
++     "ok": true
++    },
++    {
++     "field": "slot6.base-item-row",
++     "pack": 2,
++     "sheet": 2,
++     "ok": true
++    },
++    {
++     "field": "slot6.item",
++     "pack": 3,
++     "sheet": 3,
++     "ok": true
++    },
++    {
++     "field": "slot6.itemLevelRow",
++     "pack": 1,
++     "sheet": 1,
++     "ok": true
++    },
++    {
++     "field": "slot6.hidden",
++     "pack": false,
++     "sheet": false,
++     "ok": true
++    },
++    {
++     "field": "slot6.name",
++     "pack": "冰之碎晶",
++     "sheet": "冰之碎晶",
++     "ok": true
++    },
++    {
++     "field": "slot7.base-item-row",
++     "pack": 3,
++     "sheet": 3,
++     "ok": true
++    },
++    {
++     "field": "slot7.item",
++     "pack": 4,
++     "sheet": 4,
++     "ok": true
++    },
++    {
++     "field": "slot7.itemLevelRow",
++     "pack": 1,
++     "sheet": 1,
++     "ok": true
++    },
++    {
++     "field": "slot7.hidden",
++     "pack": false,
++     "sheet": false,
++     "ok": true
++    },
++    {
++     "field": "slot7.name",
++     "pack": "風之碎晶",
++     "sheet": "風之碎晶",
++     "ok": true
++    }
++   ],
++   "botanistType": true,
++   "pointsPackSlotCount": 6
++  },
++  {
++   "point": 32843,
++   "checks": [
++    {
++     "field": "base",
++     "pack": 654,
++     "sheet": 654,
++     "ok": true
++    },
++    {
++     "field": "territory",
++     "pack": 134,
++     "sheet": 134,
++     "ok": true
++    },
++    {
++     "field": "type",
++     "pack": 0,
++     "sheet": 0,
++     "ok": true
++    },
++    {
++     "field": "typeName",
++     "pack": "採掘",
++     "sheet": "採掘",
++     "ok": true
++    },
++    {
++     "field": "level",
++     "pack": 5,
++     "sheet": 5,
++     "ok": true
++    },
++    {
++     "field": "place",
++     "pack": 161,
++     "sheet": 161,
++     "ok": true
++    },
++    {
++     "field": "pointType",
++     "pack": 1,
++     "sheet": 1,
++     "ok": true
++    },
++    {
++     "field": "countColumn",
++     "pack": 4,
++     "sheet": 4,
++     "ok": true
++    },
++    {
++     "field": "subcategory",
++     "pack": 2200,
++     "sheet": 2200,
++     "ok": true
++    },
++    {
++     "field": "slot0.base-item-row",
++     "pack": 10377,
++     "sheet": 10377,
++     "ok": true
++    },
++    {
++     "field": "slot0.item",
++     "pack": 28766,
++     "sheet": 28766,
++     "ok": true
++    },
++    {
++     "field": "slot0.itemLevelRow",
++     "pack": 5,
++     "sheet": 5,
++     "ok": true
++    },
++    {
++     "field": "slot0.hidden",
++     "pack": false,
++     "sheet": false,
++     "ok": true
++    },
++    {
++     "field": "slot0.name",
++     "pack": "重建用的鐵礦",
++     "sheet": "重建用的鐵礦",
++     "ok": true
++    }
++   ],
++   "botanistType": false,
++   "pointsPackSlotCount": 1
++  }
++ ],
++ "botanistClassQuestItemsCoveredByPackNodes": {
++  "5509": [
++   30012,
++   30013
++  ]
++ },
++ "botanistClassQuestItems": [
++  4792,
++  4813,
++  4832,
++  4839,
++  5352,
++  5395,
++  5498,
++  5509,
++  5536,
++  5542,
++  5599
++ ],
++ "classJob": {
++  "17": {
++   "Name": "園藝師",
++   "Abbreviation": "BTN",
++   "NameEnglish": "Botanist",
++   "UnlockQuest": 0,
++   "ClassJobCategory": 32,
++   "StartingLevel": 1,
++   "DohDolJobIndex": 1
++  }
++ },
++ "classJobCategory": {
++  "18": {
++   "Name": "園藝師",
++   "MIN": false,
++   "BTN": true,
++   "FSH": false
++  },
++  "32": {
++   "Name": "大地使者",
++   "MIN": true,
++   "BTN": true,
++   "FSH": true
++  }
++ },
++ "typeToClass": "INFERRED: GatheringType rows 2 採伐 / 3 割草 are the Botanist tools; no local sheet column links GatheringType to ClassJob (GatheringType has Name/IconMain/IconOff only)",
++ "evidence": "MEASURED: local sheets (EXH sha256 + offset/type checked against the R10 schema header by _sheets.table)"
++}
+diff --git a/data/original-client/quests/e27-doh-BTN/register.json b/data/original-client/quests/e27-doh-BTN/register.json
+new file mode 100644
+index 0000000..cc9ab5a
+--- /dev/null
++++ b/data/original-client/quests/e27-doh-BTN/register.json
+@@ -0,0 +1,420 @@
++{
++ "schema": "e27-doh-register/1",
++ "lane": "doh-BTN",
++ "defaultOff": true,
++ "note": "INERT: nothing here is read by the host. An integrator merges \"quests\" into a playable.json-shaped list only after the gates in \"gates\" are closed. No quest is claimed live-playable.",
++ "classJob": {
++  "id": 17,
++  "abbr": "BTN",
++  "nameTC": "園藝師",
++  "evidence": "MEASURED ClassJob row 17"
++ },
++ "guildJoin": {
++  "questId": 65729,
++  "name": "如何加入園藝師行會",
++  "issuer": "ENpc 萊昂索 (1000294, MEASURED issuer of 65729 in data/story/quests/quests/65729.json)",
++  "sceneReturns": [
++   {
++    "cond": null,
++    "args": "[{\"select\": {\"if\": \"0 <= p1:GetClassLevel(CLASS_JOB_HARVESTER)\", \"then\": {\"result\": 6}, \"else\": false}}]"
++   },
++   {
++    "cond": null,
++    "args": "[]"
++   }
++  ],
++  "evidence": "client-lua-static (data/story/scenes/65729.json scene 0 returns)"
++ },
++ "gates": [
++  "G1 ClassJobIds/CategoryJobs must learn BTN=17 (code change, not in this patch)",
++  "G2 scene->step mapping for DoL/DoH quests (scene_mapper over data/story/scenes) must be generated and reviewed (INFERRED here)",
++  "G3 hand-over quantity: the amount the NpcTrade window needs per RITEM is text-parsed here; the sheet column is unread (OPEN)",
++  "G4 item supply: gathering rules (codex gathering pack, default-off) or an equivalent must be wired before any RITEM can be held",
++  "G5 OF_QUEST_ALLOW_HANDOVER=1 on host and front (hand-over is gated default-off)"
++ ],
++ "quests": [
++  {
++   "questId": 65729,
++   "name": "如何加入園藝師行會",
++   "level": 1,
++   "file": "65729.json",
++   "capabilities": [
++    "guild-join"
++   ],
++   "unservedCapabilities": [],
++   "servedOnly": true,
++   "previous": [],
++   "multipleTradeScenes": false,
++   "itemRequirements": [],
++   "registerNow": false,
++   "blockers": []
++  },
++  {
++   "questId": 65539,
++   "name": "首席園藝師弗弗茶",
++   "level": 1,
++   "file": "65539.json",
++   "capabilities": [],
++   "unservedCapabilities": [],
++   "servedOnly": true,
++   "previous": [
++    65729
++   ],
++   "multipleTradeScenes": false,
++   "itemRequirements": [],
++   "registerNow": false,
++   "blockers": [
++    "ClassJobIds has no BTN (src/Reimagined.Runs/ClientQuests.cs CategoryJobs/ClassJobIds list is combat-only); requirement classJobRequired=None / category=1"
++   ]
++  },
++  {
++   "questId": 65744,
++   "name": "園藝的恩惠",
++   "level": 1,
++   "file": "65744.json",
++   "capabilities": [
++    "hand-over"
++   ],
++   "unservedCapabilities": [],
++   "servedOnly": true,
++   "previous": [
++    65539
++   ],
++   "multipleTradeScenes": false,
++   "itemRequirements": [
++    {
++     "item": 5509,
++     "name": "乳膠",
++     "count": 10,
++     "gatherableByBotanist": true,
++     "recipes": 0,
++     "gilShops": 2
++    }
++   ],
++   "registerNow": false,
++   "blockers": [
++    "ClassJobIds has no BTN (src/Reimagined.Runs/ClientQuests.cs CategoryJobs/ClassJobIds list is combat-only); requirement classJobRequired=17 / category=18",
++    "server has no gathering rules wired (codex gathering pack default-off, not applied) so the required item cannot be obtained in play",
++    "scenes [2] are in-engine staged cutscenes (CreateCharacter/PlayCamera); whether the front plays them without the PlayCutScene capability is OPEN"
++   ]
++  },
++  {
++   "questId": 65540,
++   "name": "帶上笑容",
++   "level": 5,
++   "file": "65540.json",
++   "capabilities": [
++    "hand-over"
++   ],
++   "unservedCapabilities": [],
++   "servedOnly": true,
++   "previous": [
++    65744
++   ],
++   "multipleTradeScenes": false,
++   "itemRequirements": [
++    {
++     "item": 5498,
++     "name": "楓樹樹汁",
++     "count": 10,
++     "gatherableByBotanist": true,
++     "recipes": 0,
++     "gilShops": 9
++    }
++   ],
++   "registerNow": false,
++   "blockers": [
++    "ClassJobIds has no BTN (src/Reimagined.Runs/ClientQuests.cs CategoryJobs/ClassJobIds list is combat-only); requirement classJobRequired=17 / category=18",
++    "server has no gathering rules wired (codex gathering pack default-off, not applied) so the required item cannot be obtained in play",
++    "scenes [2] are in-engine staged cutscenes (CreateCharacter/PlayCamera); whether the front plays them without the PlayCutScene capability is OPEN"
++   ]
++  },
++  {
++   "questId": 65541,
++   "name": "戰前的準備",
++   "level": 10,
++   "file": "65541.json",
++   "capabilities": [
++    "hand-over"
++   ],
++   "unservedCapabilities": [],
++   "servedOnly": true,
++   "previous": [
++    65540
++   ],
++   "multipleTradeScenes": false,
++   "itemRequirements": [
++    {
++     "item": 5352,
++     "name": "烏鴉之羽",
++     "count": 10,
++     "gatherableByBotanist": true,
++     "recipes": 0,
++     "gilShops": 3
++    }
++   ],
++   "registerNow": false,
++   "blockers": [
++    "ClassJobIds has no BTN (src/Reimagined.Runs/ClientQuests.cs CategoryJobs/ClassJobIds list is combat-only); requirement classJobRequired=17 / category=18",
++    "server has no gathering rules wired (codex gathering pack default-off, not applied) so the required item cannot be obtained in play",
++    "scenes [2] are in-engine staged cutscenes (CreateCharacter/PlayCamera); whether the front plays them without the PlayCutScene capability is OPEN"
++   ]
++  },
++  {
++   "questId": 65542,
++   "name": "自私自利的下場",
++   "level": 15,
++   "file": "65542.json",
++   "capabilities": [
++    "hand-over"
++   ],
++   "unservedCapabilities": [],
++   "servedOnly": true,
++   "previous": [
++    65541
++   ],
++   "multipleTradeScenes": false,
++   "itemRequirements": [
++    {
++     "item": 4832,
++     "name": "馬鬱蘭",
++     "count": 10,
++     "gatherableByBotanist": true,
++     "recipes": 0,
++     "gilShops": 0
++    }
++   ],
++   "registerNow": false,
++   "blockers": [
++    "ClassJobIds has no BTN (src/Reimagined.Runs/ClientQuests.cs CategoryJobs/ClassJobIds list is combat-only); requirement classJobRequired=17 / category=18",
++    "server has no gathering rules wired (codex gathering pack default-off, not applied) so the required item cannot be obtained in play",
++    "scenes [6] are in-engine staged cutscenes (CreateCharacter/PlayCamera); whether the front plays them without the PlayCutScene capability is OPEN"
++   ]
++  },
++  {
++   "questId": 65543,
++   "name": "園藝師的修養",
++   "level": 20,
++   "file": "65543.json",
++   "capabilities": [
++    "hand-over"
++   ],
++   "unservedCapabilities": [],
++   "servedOnly": true,
++   "previous": [
++    65542
++   ],
++   "multipleTradeScenes": false,
++   "itemRequirements": [
++    {
++     "item": 5599,
++     "name": "1級碳化黑暗物質",
++     "count": 15,
++     "gatherableByBotanist": true,
++     "recipes": 0,
++     "gilShops": 0
++    }
++   ],
++   "registerNow": false,
++   "blockers": [
++    "ClassJobIds has no BTN (src/Reimagined.Runs/ClientQuests.cs CategoryJobs/ClassJobIds list is combat-only); requirement classJobRequired=17 / category=18",
++    "server has no gathering rules wired (codex gathering pack default-off, not applied) so the required item cannot be obtained in play",
++    "scenes [2] are in-engine staged cutscenes (CreateCharacter/PlayCamera); whether the front plays them without the PlayCutScene capability is OPEN"
++   ]
++  },
++  {
++   "questId": 65544,
++   "name": "飄上雲海的芳香",
++   "level": 25,
++   "file": "65544.json",
++   "capabilities": [
++    "hand-over"
++   ],
++   "unservedCapabilities": [],
++   "servedOnly": true,
++   "previous": [
++    65543
++   ],
++   "multipleTradeScenes": false,
++   "itemRequirements": [
++    {
++     "item": 5542,
++     "name": "甘菊",
++     "count": 15,
++     "gatherableByBotanist": true,
++     "recipes": 0,
++     "gilShops": 0
++    }
++   ],
++   "registerNow": false,
++   "blockers": [
++    "ClassJobIds has no BTN (src/Reimagined.Runs/ClientQuests.cs CategoryJobs/ClassJobIds list is combat-only); requirement classJobRequired=17 / category=18",
++    "server has no gathering rules wired (codex gathering pack default-off, not applied) so the required item cannot be obtained in play",
++    "scenes [3] are in-engine staged cutscenes (CreateCharacter/PlayCamera); whether the front plays them without the PlayCutScene capability is OPEN"
++   ]
++  },
++  {
++   "questId": 65545,
++   "name": "自然的洗禮",
++   "level": 30,
++   "file": "65545.json",
++   "capabilities": [
++    "hand-over"
++   ],
++   "unservedCapabilities": [],
++   "servedOnly": true,
++   "previous": [
++    65544
++   ],
++   "multipleTradeScenes": false,
++   "itemRequirements": [
++    {
++     "item": 4813,
++     "name": "鱷梨",
++     "count": 15,
++     "gatherableByBotanist": true,
++     "recipes": 0,
++     "gilShops": 0
++    }
++   ],
++   "registerNow": false,
++   "blockers": [
++    "ClassJobIds has no BTN (src/Reimagined.Runs/ClientQuests.cs CategoryJobs/ClassJobIds list is combat-only); requirement classJobRequired=17 / category=18",
++    "server has no gathering rules wired (codex gathering pack default-off, not applied) so the required item cannot be obtained in play",
++    "scenes [4] are in-engine staged cutscenes (CreateCharacter/PlayCamera); whether the front plays them without the PlayCutScene capability is OPEN"
++   ]
++  },
++  {
++   "questId": 65546,
++   "name": "凱旋的晚宴",
++   "level": 35,
++   "file": "65546.json",
++   "capabilities": [
++    "hand-over"
++   ],
++   "unservedCapabilities": [],
++   "servedOnly": true,
++   "previous": [
++    65545
++   ],
++   "multipleTradeScenes": true,
++   "itemRequirements": [
++    {
++     "item": 4839,
++     "name": "月桂",
++     "count": 20,
++     "gatherableByBotanist": true,
++     "recipes": 0,
++     "gilShops": 0
++    }
++   ],
++   "registerNow": false,
++   "blockers": [
++    "ClassJobIds has no BTN (src/Reimagined.Runs/ClientQuests.cs CategoryJobs/ClassJobIds list is combat-only); requirement classJobRequired=17 / category=18",
++    "server has no gathering rules wired (codex gathering pack default-off, not applied) so the required item cannot be obtained in play",
++    "scenes [3, 5] are in-engine staged cutscenes (CreateCharacter/PlayCamera); whether the front plays them without the PlayCutScene capability is OPEN"
++   ]
++  },
++  {
++   "questId": 65547,
++   "name": "菜餚中的回憶",
++   "level": 40,
++   "file": "65547.json",
++   "capabilities": [
++    "hand-over"
++   ],
++   "unservedCapabilities": [
++    "event-item/eobj"
++   ],
++   "servedOnly": false,
++   "previous": [
++    65546
++   ],
++   "multipleTradeScenes": true,
++   "itemRequirements": [
++    {
++     "item": 4792,
++     "name": "櫛瓜",
++     "count": 20,
++     "gatherableByBotanist": true,
++     "recipes": 0,
++     "gilShops": 0
++    }
++   ],
++   "registerNow": false,
++   "blockers": [
++    "ClassJobIds has no BTN (src/Reimagined.Runs/ClientQuests.cs CategoryJobs/ClassJobIds list is combat-only); requirement classJobRequired=17 / category=18",
++    "server has no gathering rules wired (codex gathering pack default-off, not applied) so the required item cannot be obtained in play",
++    "event item(s) ['特製香燴時蔬'] are produced by another step (event item grant not a served capability)",
++    "scenes [5] are in-engine staged cutscenes (CreateCharacter/PlayCamera); whether the front plays them without the PlayCutScene capability is OPEN"
++   ]
++  },
++  {
++   "questId": 65548,
++   "name": "戰火仍未平息",
++   "level": 45,
++   "file": "65548.json",
++   "capabilities": [
++    "hand-over"
++   ],
++   "unservedCapabilities": [],
++   "servedOnly": true,
++   "previous": [
++    65547
++   ],
++   "multipleTradeScenes": false,
++   "itemRequirements": [
++    {
++     "item": 5536,
++     "name": "槲寄生",
++     "count": 20,
++     "gatherableByBotanist": true,
++     "recipes": 0,
++     "gilShops": 0
++    }
++   ],
++   "registerNow": false,
++   "blockers": [
++    "ClassJobIds has no BTN (src/Reimagined.Runs/ClientQuests.cs CategoryJobs/ClassJobIds list is combat-only); requirement classJobRequired=17 / category=18",
++    "server has no gathering rules wired (codex gathering pack default-off, not applied) so the required item cannot be obtained in play",
++    "scenes [4] are in-engine staged cutscenes (CreateCharacter/PlayCamera); whether the front plays them without the PlayCutScene capability is OPEN"
++   ]
++  },
++  {
++   "questId": 65549,
++   "name": "希望的種子",
++   "level": 50,
++   "file": "65549.json",
++   "capabilities": [
++    "hand-over",
++    "cutscene"
++   ],
++   "unservedCapabilities": [
++    "event-item/eobj"
++   ],
++   "servedOnly": false,
++   "previous": [
++    65548
++   ],
++   "multipleTradeScenes": false,
++   "itemRequirements": [
++    {
++     "item": 5395,
++     "name": "雲杉原木",
++     "count": 3,
++     "gatherableByBotanist": true,
++     "recipes": 0,
++     "gilShops": 0
++    }
++   ],
++   "registerNow": false,
++   "blockers": [
++    "ClassJobIds has no BTN (src/Reimagined.Runs/ClientQuests.cs CategoryJobs/ClassJobIds list is combat-only); requirement classJobRequired=17 / category=18",
++    "server has no gathering rules wired (codex gathering pack default-off, not applied) so the required item cannot be obtained in play",
++    "cutscene file ['cut/ffxiv/clshrv/clshrv50010/clshrv50010.cutb']",
++    "script event object [2001899] (EObj interaction not a served capability; sheet name empty)",
++    "scenes [9] are in-engine staged cutscenes (CreateCharacter/PlayCamera); whether the front plays them without the PlayCutScene capability is OPEN"
++   ]
++  }
++ ]
++}
+diff --git a/tests/e27-doh-BTN/check_btn.py b/tests/e27-doh-BTN/check_btn.py
+new file mode 100644
+index 0000000..2f7c9a4
+--- /dev/null
++++ b/tests/e27-doh-BTN/check_btn.py
+@@ -0,0 +1,42 @@
++"""Checker for the doh-BTN lane data. Read-only; run from anywhere:
++  work/original-client-study/venv/Scripts/python.exe -I -B -X utf8 tests/e27-doh-BTN/check_btn.py
++1. regeneration: tools/e27-doh-BTN/build_btn.py into a scratch dir must reproduce every committed file byte for byte;
++2. consistency: register.json vs per-quest files vs data/story/quests (names, levels, RITEM ids), counts present, nothing registered live,
++   unservedCapabilities never intersect the served set, every claimed gatherable item really has a Botanist-type gathering row;
++3. the Codex gathering pack cross-check reports zero mismatches and a matching header set."""
++import json, subprocess, sys, tempfile, filecmp
++from pathlib import Path
++REPO = next(p for p in Path(__file__).resolve().parents if (p / 'AGENTS.md').exists())
++D = REPO / 'data/original-client/quests/e27-doh-BTN'
++PY = sys.executable
++fails = []
++def check(name, ok, info=''):
++    print(('PASS ' if ok else 'FAIL ') + name + (' ' + str(info) if info and not ok else ''))
++    if not ok: fails.append(name)
++with tempfile.TemporaryDirectory() as t:
++    subprocess.run([PY, '-I', '-B', '-X', 'utf8', str(REPO / 'tools/e27-doh-BTN/build_btn.py'), '--out-root', t], check=True, capture_output=True)
++    gen = Path(t) / 'data/original-client/quests/e27-doh-BTN'
++    names = sorted(p.name for p in gen.iterdir())
++    check('regenerated file set equals committed', names == sorted(p.name for p in D.iterdir()), names)
++    check('regenerated bytes identical', all(filecmp.cmp(gen / n, D / n, shallow=False) for n in names))
++reg = json.loads((D / 'register.json').read_text(encoding='utf-8'))
++SERVED = {'guild-join', 'hand-over', 'cutscene', 'scene-zone-move'}
++check('register is default-off and registers nothing', reg['defaultOff'] and all(q['registerNow'] is False for q in reg['quests']))
++check('13 quests, chain order', [q['questId'] for q in reg['quests']] == [65729, 65539, 65744, 65540, 65541, 65542, 65543, 65544, 65545, 65546, 65547, 65548, 65549])
++for q in reg['quests']:
++    f = json.loads((D / q['file']).read_text(encoding='utf-8'))
++    src = json.loads((REPO / f"data/story/quests/quests/{q['questId']}.json").read_text(encoding='utf-8'))
++    check(f"{q['questId']} name/level match local quest data", f['name'] == src['name'] and f['level'] == src['requirements']['classJobLevel'])
++    ritem = [p['value'] for p in src['questParams'] if p['instruction'].startswith('RITEM')]
++    check(f"{q['questId']} RITEM ids match", [r['item'] for r in f['itemRequirements']] == ritem)
++    check(f"{q['questId']} item names resolved and counts parsed", all(r['name'] and r['count'] for r in f['itemRequirements']))
++    check(f"{q['questId']} capabilities consistent", set(q['capabilities']) <= SERVED and q['servedOnly'] == (not q['unservedCapabilities']))
++    for r in f['itemRequirements']:
++        s = r['sources']
++        check(f"{q['questId']} {r['item']} source claim", s['gatherableByBotanist'] == any(g['botanistType'] and g['gatheringType'] in (2, 3) for g in s['gatherable']))
++        check(f"{q['questId']} {r['item']} has a supply", s['gatherableByBotanist'] or s['recipes'] or s['gilShops'])
++x = json.loads((D / 'codex-gathering-crosscheck.json').read_text(encoding='utf-8'))
++check('codex pack: headers match local sheets', x['headersMatch'])
++check('codex pack: no mismatches', not x['mismatches'] and x['pointsChecked'] == 3, x['mismatches'])
++print('FAILED' if fails else 'ALL PASS', len(fails))
++sys.exit(1 if fails else 0)
+diff --git a/tools/e27-doh-BTN/_sheets.py b/tools/e27-doh-BTN/_sheets.py
+new file mode 100644
+index 0000000..dad3168
+--- /dev/null
++++ b/tools/e27-doh-BTN/_sheets.py
+@@ -0,0 +1,36 @@
++"""Read-only sheet helper (copied from the doh-ALC lane scratch helper; same validation as work/codex/systems/crafting/extract.py (same validation as work/codex/systems/crafting/extract.py:
++EXH sha256 against the R10 schema header hash, physical offset/type per field, then names)."""
++from pathlib import Path
++import hashlib, json, os, sys
++def _repo():
++    for p in Path(__file__).resolve().parents:
++        if (p / "AGENTS.md").exists() and (p / "tools/job_audit").exists():
++            return p
++    raise RuntimeError("repo root not found")
++REPO = _repo()
++sys.path.insert(0, str(REPO / "tools/job_audit"))
++from local_excel import read_sheet
++HEADERS = {}
++def table(name, keys, ids=None):
++    if not all(os.environ.get(key, "").strip() for key in ("E27_EXD", "E27_SCHEMA")):
++        raise ValueError("Set E27_EXD and E27_SCHEMA to the local sheet and schema directories")
++    ASSETS = Path(os.environ["E27_EXD"])
++    SCHEMA = Path(os.environ["E27_SCHEMA"])
++    layout = json.loads((SCHEMA / (name + ".json")).read_bytes())
++    h = hashlib.sha256((ASSETS / (name + ".exh")).read_bytes()).hexdigest()
++    if h != layout["header_sha256"]:
++        raise ValueError("EXH differs: " + name)
++    fields = {f["name"]: f for f in layout["fields"] if f["name"] in keys}
++    if fields.keys() != set(keys):
++        raise ValueError((name, set(keys) - fields.keys()))
++    sheet = read_sheet(ASSETS, name, row_ids=None if ids is None else set(ids),
++                       source_columns={f["original_index"] for f in fields.values()})
++    phys = {c["sourceColumn"]: c for c in sheet.columns}
++    mp = {}
++    for k, f in fields.items():
++        c = phys[f["original_index"]]
++        if (c["offset"], c["type"]) != (f["original_offset"], f["original_type_code"]):
++            raise ValueError((name, k))
++        mp[k] = c["name"]
++    HEADERS[name] = h
++    return {i: {k: d[v] for k, v in mp.items()} for i, d in sheet.rows.items()}
+diff --git a/tools/e27-doh-BTN/build_btn.py b/tools/e27-doh-BTN/build_btn.py
+new file mode 100644
+index 0000000..901f906
+--- /dev/null
++++ b/tools/e27-doh-BTN/build_btn.py
+@@ -0,0 +1,257 @@
++"""doh-BTN lane builder: Botanist (ClassJob 17, TC name 園藝師) class quests Lv1-50 -> per-quest definition files + register.json +
++Codex gathering-pack cross-check.  Read-only on all sources.
++  python -I -B -X utf8 build_btn.py --out-root <dir>     (writes <dir>/data/original-client/quests/e27-doh-BTN/*.json)
++Evidence labels in every output: MEASURED (sheet row / file), INFERRED, OPEN."""
++import sys, json, re
++from pathlib import Path
++HERE = Path(__file__).resolve().parent
++sys.path.insert(0, str(HERE))
++from _sheets import *   # REPO, table, HEADERS
++
++CHAIN = [65729, 65539, 65744, 65540, 65541, 65542, 65543, 65544, 65545, 65546, 65547, 65548, 65549]
++BTN = 17
++BTN_TYPES = {2: "採伐", 3: "割草"}   # GatheringType rows (names MEASURED from the sheet; the type->class link is INFERRED, no sheet column)
++out_root = Path(sys.argv[sys.argv.index('--out-root') + 1]) if '--out-root' in sys.argv else HERE / 'out'
++OUT = out_root / 'data/original-client/quests/e27-doh-BTN'
++OUT.mkdir(parents=True, exist_ok=True)
++
++quests = {q: json.load(open(REPO / f'data/story/quests/quests/{q}.json', encoding='utf-8')) for q in CHAIN}
++scenes = {q: json.load(open(REPO / f'data/story/scenes/{q}.json', encoding='utf-8')) for q in CHAIN}
++ritem = {q: [p['value'] for p in d['questParams'] if re.fullmatch(r'RITEM\d+', p['instruction'])] for q, d in quests.items()}
++
++need = {i for l in ritem.values() for i in l}
++for d in quests.values():
++    for it in d['rewards']['items'] + d['rewards']['optionalItems']:
++        need.add(it['itemId'])
++items = table('Item', ['Name'], need)
++gi = table('GatheringItem', ['Item', 'GatheringItemLevel', 'IsHidden'])
++gb = table('GatheringPointBase', ['GatheringType', 'GatheringLevel'] + [f'Item[{i}]' for i in range(8)])
++gp = table('GatheringPoint', ['GatheringPointBase', 'TerritoryType', 'PlaceName', 'Type', 'Count', 'GatheringSubCategory'])
++gt = table('GatheringType', ['Name'])
++pn = table('PlaceName', ['Name'])
++glc = table('GatheringItemLevelConvertTable', ['GatheringItemLevel', 'Stars'])
++rec = table('Recipe', ['CraftType', 'ItemResult'])
++cjc = table('ClassJobCategory', ['Name', 'BTN', 'MIN', 'FSH'], {18, 32})
++cj = table('ClassJob', ['Name', 'Abbreviation', 'NameEnglish', 'UnlockQuest', 'StartingLevel', 'DohDolJobIndex', 'ClassJobCategory'], {17})
++shops = json.load(open(REPO / 'data/original-client/items/shops.json', encoding='utf-8'))['shops']
++shop_of = {}
++for s in shops:
++    for it in s['items']:
++        shop_of.setdefault(it['item'], []).append({'shop': s['shop'], 'price': it.get('price'), 'sellers': s.get('sellers') or []})
++item_to_gi = {}
++for g, v in gi.items():
++    item_to_gi.setdefault(v['Item'], []).append(g)
++base_has = {}
++for b, v in gb.items():
++    for i in range(8):
++        if v[f'Item[{i}]']:
++            base_has.setdefault(v[f'Item[{i}]'], []).append((b, i))
++pts_by_base = {}
++for p, v in gp.items():
++    pts_by_base.setdefault(v['GatheringPointBase'], []).append(p)
++recipes_by_result = {}
++for r, v in rec.items():
++    if v['ItemResult']:
++        recipes_by_result.setdefault(v['ItemResult'], []).append({'recipe': r, 'craftType': v['CraftType']})
++
++def gathering(item):
++    res = []
++    for g in item_to_gi.get(item, []):
++        for b, slot in base_has.get(g, []):
++            bb = gb[b]
++            places = {}
++            for p in pts_by_base.get(b, []):
++                k = (gp[p]['TerritoryType'], gp[p]['PlaceName'])
++                e = places.setdefault(k, {'territory': k[0], 'place': pn.get(k[1], {}).get('Name'), 'placeNameRow': k[1], 'points': [],
++                                          'placeless': k[0] <= 1 or not pn.get(k[1], {}).get('Name')})
++                e['points'].append(p)
++            lvl = glc.get(gi[g]['GatheringItemLevel'], {})
++            res.append({'gatheringItemRow': g, 'hidden': gi[g]['IsHidden'], 'itemLevelRow': gi[g]['GatheringItemLevel'],
++                        'itemLevel': lvl.get('GatheringItemLevel'), 'stars': lvl.get('Stars'),
++                        'base': b, 'slot': slot, 'gatheringType': bb['GatheringType'], 'typeName': gt.get(bb['GatheringType'], {}).get('Name'),
++                        'botanistType': bb['GatheringType'] in BTN_TYPES, 'baseLevel': bb['GatheringLevel'],
++                        'places': sorted(places.values(), key=lambda e: (e['territory'], e['placeNameRow'])), 'pointCount': sum(len(e['points']) for e in places.values())})
++    return res
++
++def item_info(i):
++    gath = gathering(i)
++    return {'item': i, 'name': items.get(i, {}).get('Name'), 'gatherable': gath,
++            'gatherableByBotanist': any(x['botanistType'] for x in gath),
++            'recipes': recipes_by_result.get(i, []), 'gilShops': shop_of.get(i, [])}
++
++COUNT_RE = re.compile(r'(\d+)\s*(?:個|束|杯|根|片|枚|把|顆)')
++def scene_roles(q):
++    out = []
++    for s in scenes[q]['scenes']:
++        m = {x['method'] for x in s['steps']}
++        role = []
++        if 'QuestOffer' in m: role.append('offer')
++        if 'QuestAccepted' in m: role.append('accepted')
++        if 'YesNo' in m: role.append('yes-no')
++        if 'NpcTrade' in m: role.append('npc-trade')
++        if 'QuestReward' in m: role.append('reward')
++        if 'QuestCompleted' in m: role.append('completed')
++        if 'PlayCutScene' in m: role.append('cutscene-file')
++        if 'CreateCharacter' in m or 'CreateObject' in m or 'PlayCamera' in m: role.append('staged-cutscene')
++        if not role: role.append('talk' if 'Talk' in m else 'empty')
++        out.append({'scene': s['scene'], 'roles': role, 'talkLines': sum(1 for x in s['steps'] if x['method'] == 'Talk'),
++                    'yesNoReturn': [x for x in s['steps'] if x['method'] == 'return' and x.get('args')][:2] if 'yes-no' in role else None})
++    return out
++
++def build(q):
++    d = quests[q]
++    rq = d['requirements']
++    journal = [j['text'] for j in d['text']['journal']]
++    todos = d['objectives']['todos']
++    seq_item = {}
++    for t in todos:
++        if '〔…〕' in t['text']:
++            seq_item[t['index']] = t['text']
++    counts = [int(m.group(1)) for j in journal if '〔…〕' in j for m in COUNT_RE.finditer(j.split('※')[0])]
++    sr = scene_roles(q)
++    trade_scenes = [s['scene'] for s in sr if 'npc-trade' in s['roles']]
++    reqs = []
++    for k, it in enumerate(ritem[q]):
++        info = item_info(it)
++        reqs.append({'param': f'RITEM{k}', 'item': it, 'name': info['name'], 'count': counts[0] if counts else None,
++                     'countBasis': 'text-parsed from the TC journal text of this quest (MEASURED text; the quantity column itself is not read: OPEN)' if counts else 'OPEN: no quantity in text',
++                     'allCountsInText': counts, 'sources': info})
++    blockers = []
++    if d['nativeId'].startswith('ClsHrv999'):
++        kind = 'guild-join'
++    else:
++        kind = 'class-quest'
++    if kind == 'class-quest':
++        blockers.append('ClassJobIds has no BTN (src/Reimagined.Runs/ClientQuests.cs CategoryJobs/ClassJobIds list is combat-only); requirement classJobRequired=%s / category=%s' % (rq['classJobRequired'], (rq['classJobCategory'] or {}).get('id')))
++    if reqs:
++        if not any(r['sources']['gatherableByBotanist'] or r['sources']['recipes'] or r['sources']['gilShops'] for r in reqs):
++            blockers.append('required item has no gathering point / recipe / shop in local sheets')
++        blockers.append('server has no gathering rules wired (codex gathering pack default-off, not applied) so the required item cannot be obtained in play')
++    if d['itemsUsed']:
++        blockers.append('event item(s) %s are produced by another step (event item grant not a served capability)' % [i['name'] for i in d['itemsUsed']])
++    if d['cutscenes']:
++        blockers.append('cutscene file %s' % [c['path'] for c in d['cutscenes']])
++    if d['scriptEventObjects']:
++        blockers.append('script event object %s (EObj interaction not a served capability; sheet name empty)' % [e['id'] for e in d['scriptEventObjects']])
++    multi_trade = len(trade_scenes) > 1
++    staged = [x['scene'] for x in sr if 'staged-cutscene' in x['roles']]
++    if staged:
++        blockers.append('scenes %s are in-engine staged cutscenes (CreateCharacter/PlayCamera); whether the front plays them without the PlayCutScene capability is OPEN' % staged)
++    todo_kinds = []
++    for t in todos:
++        todo_kinds.append({'index': t['index'], 'completesSeq': t['completesSeq'], 'text': t['text'], 'target': [x['name'] for x in t['targets']],
++                           'targetIds': [x['id'] for x in t['targets']], 'qty': t['qty'],
++                           'kind': 'hand-over' if '交給' in t['text'] or '查看' in t['text'] else ('report' if '報告' in t['text'] else 'talk')})
++    caps = []
++    if kind == 'guild-join': caps.append('guild-join')
++    else:
++        if any(t['kind'] == 'hand-over' for t in todo_kinds): caps.append('hand-over')
++        # talk/report need no capability tag (implicit in FrontServedCapabilities)
++        if d['cutscenes']: caps.append('cutscene')
++    served = {'guild-join', 'hand-over', 'cutscene', 'scene-zone-move'}   # = ClientQuests.FrontServedCapabilities (MEASURED src/Reimagined.Runs/ClientQuests.cs:105)
++    unserved = [c for c in caps if c not in served]
++    if d['scriptEventObjects'] or d['itemsUsed']:
++        unserved.append('event-item/eobj')
++    return {
++        'schema': 'e27-doh-quest/1', 'lane': 'doh-BTN', 'questId': q, 'nativeId': d['nativeId'], 'name': d['name'], 'level': rq['classJobLevel'],
++        'genre': d['journal']['genre'], 'kind': kind,
++        'requirements': {'previous': [p['id'] for p in rq['previousQuests']], 'previousJoin': rq['previousQuestJoinMeaning'],
++                         'classJobRequired': rq['classJobRequired'], 'classJobCategory': rq['classJobCategory'],
++                         'evidence': 'MEASURED data/story/quests/quests/%d.json (local Quest sheet)' % q},
++        'issuer': {k: d['issuer'][k] for k in ('id', 'name', 'title')} | {'territoryId': d['issuer']['placement']['territoryId'], 'levelRow': d['issuer']['placement']['levelId'], 'position': d['issuer']['placement']['position']},
++        'todos': todo_kinds,
++        'itemRequirements': reqs,
++        'rewards': {'gil': d['rewards']['gil'], 'expFactor': d['rewards']['expFactor'], 'items': d['rewards']['items'], 'optionalItems': d['rewards']['optionalItems'],
++                    'unlocks': d['unlockParams'], 'evidence': 'MEASURED local Quest sheet via data/story/quests'},
++        'journal': journal,
++        'scenes': {'source': 'data/story/scenes/%d.json (client-lua-static)' % q, 'list': sr, 'npcTradeScenes': trade_scenes,
++                   'sceneToStepMapping': 'INFERRED (order only; not run through work/lane-scenes/scene_mapper.py, no scenes/<id>.json produced)'},
++        'capabilities': caps, 'unservedCapabilities': unserved, 'multipleTradeScenes': multi_trade,
++        'blockers': blockers,
++        'status': 'DATA ONLY; nothing played in the client; not in playable.json',
++    }
++
++defs = {q: build(q) for q in CHAIN}
++for q, v in defs.items():
++    (OUT / f'{q}.json').write_text(json.dumps(v, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
++
++# --- guild-join return (ClsHrv999 scene 0), same shape as guild-join-results.json classes[*]
++gj = next(s for s in scenes[65729]['scenes'] if s['scene'] == 0)
++gj_ret = [x for x in gj['steps'] if x['method'] == 'return']
++guild_join = {'questId': 65729, 'name': scenes[65729]['name'], 'issuer': 'ENpc 萊昂索 (1000294, MEASURED issuer of 65729 in data/story/quests/quests/65729.json)',
++              'sceneReturns': [{'cond': x.get('condition'), 'args': json.dumps(x.get('args'), ensure_ascii=False)} for x in gj_ret],
++              'evidence': 'client-lua-static (data/story/scenes/65729.json scene 0 returns)'}
++
++# --- Codex gathering pack cross-check
++pts = json.load(open(REPO / 'work/codex/systems/gathering/out/points.json', encoding='utf-8'))
++need2 = {m['item'] for r in pts['rows'] for m in r['members']}
++items2 = table('Item', ['Name'], need2)
++mism = []
++rows_out = []
++for r in pts['rows']:
++    p = gp.get(r['id'])
++    row = {'point': r['id'], 'checks': []}
++    def chk(name, got, exp):
++        ok = got == exp
++        row['checks'].append({'field': name, 'pack': got, 'sheet': exp, 'ok': ok})
++        if not ok: mism.append({'point': r['id'], 'field': name, 'pack': got, 'sheet': exp})
++    if p is None:
++        mism.append({'point': r['id'], 'field': 'row', 'pack': 'present', 'sheet': 'missing'}); rows_out.append(row); continue
++    b = gb[p['GatheringPointBase']]
++    chk('base', r['base'], p['GatheringPointBase']); chk('territory', r['territory'], p['TerritoryType'])
++    chk('type', r['type'], b['GatheringType']); chk('typeName', r['typeName'], gt[b['GatheringType']]['Name'])
++    chk('level', r['level'], b['GatheringLevel']); chk('place', r['place'], p['PlaceName']); chk('pointType', r['pointType'], p['Type'])
++    chk('countColumn', r['countColumn'], p['Count']); chk('subcategory', r['subcategory'], p['GatheringSubCategory'])
++    for m in r['members']:
++        g = gi.get(m['gatherRow'])
++        chk(f"slot{m['slot']}.base-item-row", m['gatherRow'], b[f"Item[{m['slot']}]"])
++        chk(f"slot{m['slot']}.item", m['item'], g['Item'] if g else None)
++        chk(f"slot{m['slot']}.itemLevelRow", m['itemLevelRow'], g['GatheringItemLevel'] if g else None)
++        chk(f"slot{m['slot']}.hidden", m['hidden'], bool(g['IsHidden']) if g else None)
++        chk(f"slot{m['slot']}.name", m['name'], items2.get(m['item'], {}).get('Name'))
++    row['botanistType'] = b['GatheringType'] in BTN_TYPES
++    row['pointsPackSlotCount'] = len(r['members'])
++    # slots the pack omitted (non-empty in the Base)
++    present = {m['slot'] for m in r['members']}
++    om = [i for i in range(8) if b[f'Item[{i}]'] and i not in present]
++    if om:
++        mism.append({'point': r['id'], 'field': 'omitted-nonempty-slots', 'pack': sorted(present), 'sheet': om})
++    rows_out.append(row)
++rq_items = {it for q in CHAIN for it in ritem[q]}
++cov = {}
++for r in pts['rows']:
++    ids = {m['item'] for m in r['members']}
++    for it in rq_items & ids:
++        cov.setdefault(it, []).append(r['id'])
++cross = {'schema': 'e27-doh-BTN-codex-crosscheck/1', 'pack': 'work/codex/systems/gathering/out/points.json', 'packHeaders': pts.get('headers'),
++         'localHeaders': {k: HEADERS[k] for k in HEADERS if k in pts.get('headers', {})},
++         'headersMatch': all(HEADERS.get(k) == v for k, v in pts.get('headers', {}).items()),
++         'pointsChecked': len(rows_out), 'mismatches': mism, 'rows': rows_out,
++         'botanistClassQuestItemsCoveredByPackNodes': {str(k): v for k, v in cov.items()},
++         'botanistClassQuestItems': sorted(rq_items),
++         'classJob': cj, 'classJobCategory': cjc,
++         'typeToClass': 'INFERRED: GatheringType rows 2 採伐 / 3 割草 are the Botanist tools; no local sheet column links GatheringType to ClassJob (GatheringType has Name/IconMain/IconOff only)',
++         'evidence': 'MEASURED: local sheets (EXH sha256 + offset/type checked against the R10 schema header by _sheets.table)'}
++(OUT / 'codex-gathering-crosscheck.json').write_text(json.dumps(cross, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
++
++# --- register.json: nothing is registered into playable.json; this lists what an integrator may merge and why not yet
++reg = {'schema': 'e27-doh-register/1', 'lane': 'doh-BTN', 'defaultOff': True,
++       'note': 'INERT: nothing here is read by the host. An integrator merges "quests" into a playable.json-shaped list only after the gates in "gates" are closed. No quest is claimed live-playable.',
++       'classJob': {'id': BTN, 'abbr': 'BTN', 'nameTC': cj[17]['Name'], 'evidence': 'MEASURED ClassJob row 17'},
++       'guildJoin': guild_join,
++       'gates': ['G1 ClassJobIds/CategoryJobs must learn BTN=17 (code change, not in this patch)',
++                 'G2 scene->step mapping for DoL/DoH quests (scene_mapper over data/story/scenes) must be generated and reviewed (INFERRED here)',
++                 'G3 hand-over quantity: the amount the NpcTrade window needs per RITEM is text-parsed here; the sheet column is unread (OPEN)',
++                 'G4 item supply: gathering rules (codex gathering pack, default-off) or an equivalent must be wired before any RITEM can be held',
++                 'G5 OF_QUEST_ALLOW_HANDOVER=1 on host and front (hand-over is gated default-off)'],
++       'quests': []}
++for q in CHAIN:
++    v = defs[q]
++    reg['quests'].append({'questId': q, 'name': v['name'], 'level': v['level'], 'file': f'{q}.json', 'capabilities': v['capabilities'],
++                          'unservedCapabilities': v['unservedCapabilities'], 'servedOnly': not v['unservedCapabilities'],
++                          'previous': v['requirements']['previous'], 'multipleTradeScenes': v['multipleTradeScenes'],
++                          'itemRequirements': [{'item': r['item'], 'name': r['name'], 'count': r['count'], 'gatherableByBotanist': r['sources']['gatherableByBotanist'],
++                                                'recipes': len(r['sources']['recipes']), 'gilShops': len(r['sources']['gilShops'])} for r in v['itemRequirements']],
++                          'registerNow': False, 'blockers': v['blockers']})
++(OUT / 'register.json').write_text(json.dumps(reg, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
++print('quests', len(defs), 'mismatches', len(mism), 'headersMatch', cross['headersMatch'])
