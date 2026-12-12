@@ -69,3 +69,4 @@
 |2.3 market|已交預設關閉提案|[資料、驗收與待驗](systems/solo-round3/market/README.md)|
 |3 sb 新系統補充|已交分項提案|[原生資料及流程重播](sb-base/system-round2/README.md)|
 |3 shb 新系統補充|已交分項提案|[原生資料及流程重播](shb-base/system-round2/README.md)|
+|3 ew 新系統補充|已交分項提案|[原生資料及流程重播](ew-base/system-round2/README.md)|

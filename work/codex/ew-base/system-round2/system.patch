@@ -1,0 +1,1167 @@
+diff --git a/tools/expansion-proposals/ew-native-system/rule.py b/tools/expansion-proposals/ew-native-system/rule.py
+new file mode 100644
+--- /dev/null
++++ b/tools/expansion-proposals/ew-native-system/rule.py
+@@ -0,0 +1,21 @@
++"""Project one island craft into a new inventory snapshot. Callers persist the snapshot atomically."""
++def craft(catalog, pouch, key_items, *, enabled=False, recipe_id, unlocked):
++    recipe=next((r for r in catalog['recipes'] if r['recipe']==recipe_id),None)
++    if not enabled or not unlocked or recipe is None or not recipe['resolved']:
++        return None
++    if recipe['key'] is not None and recipe['key'] in key_items:
++        return None
++    costs={}
++    for mat in recipe['ingredients']:
++        key=mat['pouch']
++        costs[key]=costs.get(key,0)+mat['amount']
++    if any(pouch.get(key,0)<amount for key,amount in costs.items()):
++        return None
++    after=dict(pouch)
++    for key,amount in costs.items():
++        after[key]-=amount
++    if recipe['key'] is not None:
++        return after,key_items|{recipe['key']}
++    result=recipe['output']
++    after[result]=after.get(result,0)+recipe['yield']
++    return after,set(key_items)
+diff --git a/tools/expansion-proposals/ew-native-system/native.json b/tools/expansion-proposals/ew-native-system/native.json
+new file mode 100644
+--- /dev/null
++++ b/tools/expansion-proposals/ew-native-system/native.json
+@@ -0,0 +1,1136 @@
++{
++ "recipes": [
++  {
++   "recipe": 0,
++   "key": 1,
++   "output": null,
++   "outputItem": 37679,
++   "name": "開拓用石斧",
++   "ingredients": [
++    {
++     "material": 3,
++     "pouch": 2,
++     "item": 37553,
++     "name": "無人島小樹枝",
++     "amount": 2,
++     "other": 0
++    },
++    {
++     "material": 4,
++     "pouch": 3,
++     "item": 37554,
++     "name": "無人島石材",
++     "amount": 2,
++     "other": 0
++    },
++    {
++     "material": 21,
++     "pouch": 0,
++     "item": 37551,
++     "name": "無人島棕櫚葉",
++     "amount": 3,
++     "other": 0
++    }
++   ],
++   "yield": 1,
++   "resolved": true
++  },
++  {
++   "recipe": 1,
++   "key": 2,
++   "output": null,
++   "outputItem": 37680,
++   "name": "開拓用石錘",
++   "ingredients": [
++    {
++     "material": 4,
++     "pouch": 3,
++     "item": 37554,
++     "name": "無人島石材",
++     "amount": 3,
++     "other": 0
++    },
++    {
++     "material": 7,
++     "pouch": 9,
++     "item": 37560,
++     "name": "無人島原木",
++     "amount": 2,
++     "other": 0
++    },
++    {
++     "material": 9,
++     "pouch": 11,
++     "item": 37562,
++     "name": "無人島藤蔓",
++     "amount": 4,
++     "other": 0
++    }
++   ],
++   "yield": 1,
++   "resolved": true
++  },
++  {
++   "recipe": 2,
++   "key": 3,
++   "output": null,
++   "outputItem": 37681,
++   "name": "開拓用銅鏟",
++   "ingredients": [
++    {
++     "material": 7,
++     "pouch": 9,
++     "item": 37560,
++     "name": "無人島原木",
++     "amount": 3,
++     "other": 0
++    },
++    {
++     "material": 9,
++     "pouch": 11,
++     "item": 37562,
++     "name": "無人島藤蔓",
++     "amount": 3,
++     "other": 0
++    },
++    {
++     "material": 11,
++     "pouch": 13,
++     "item": 37564,
++     "name": "無人島銅礦",
++     "amount": 4,
++     "other": 0
++    }
++   ],
++   "yield": 1,
++   "resolved": true
++  },
++  {
++   "recipe": 3,
++   "key": 4,
++   "output": null,
++   "outputItem": 37682,
++   "name": "開拓用銅鐮",
++   "ingredients": [
++    {
++     "material": 7,
++     "pouch": 9,
++     "item": 37560,
++     "name": "無人島原木",
++     "amount": 3,
++     "other": 0
++    },
++    {
++     "material": 16,
++     "pouch": 19,
++     "item": 37570,
++     "name": "無人島黏土",
++     "amount": 3,
++     "other": 0
++    },
++    {
++     "material": 11,
++     "pouch": 13,
++     "item": 37564,
++     "name": "無人島銅礦",
++     "amount": 4,
++     "other": 0
++    }
++   ],
++   "yield": 1,
++   "resolved": true
++  },
++  {
++   "recipe": 4,
++   "key": 5,
++   "output": null,
++   "outputItem": 37683,
++   "name": "開拓用青銅魚叉",
++   "ingredients": [
++    {
++     "material": 7,
++     "pouch": 9,
++     "item": 37560,
++     "name": "無人島原木",
++     "amount": 3,
++     "other": 0
++    },
++    {
++     "material": 11,
++     "pouch": 13,
++     "item": 37564,
++     "name": "無人島銅礦",
++     "amount": 3,
++     "other": 0
++    },
++    {
++     "material": 12,
++     "pouch": 20,
++     "item": 37571,
++     "name": "無人島錫砂",
++     "amount": 3,
++     "other": 0
++    },
++    {
++     "material": 13,
++     "pouch": 18,
++     "item": 37569,
++     "name": "無人島麻",
++     "amount": 3,
++     "other": 0
++    }
++   ],
++   "yield": 1,
++   "resolved": true
++  },
++  {
++   "recipe": 5,
++   "key": 6,
++   "output": null,
++   "outputItem": 37684,
++   "name": "開拓用十字鎬",
++   "ingredients": [
++    {
++     "material": 7,
++     "pouch": 9,
++     "item": 37560,
++     "name": "無人島原木",
++     "amount": 3,
++     "other": 0
++    },
++    {
++     "material": 11,
++     "pouch": 13,
++     "item": 37564,
++     "name": "無人島銅礦",
++     "amount": 4,
++     "other": 0
++    },
++    {
++     "material": 12,
++     "pouch": 20,
++     "item": 37571,
++     "name": "無人島錫砂",
++     "amount": 4,
++     "other": 0
++    },
++    {
++     "material": 17,
++     "pouch": 17,
++     "item": 37568,
++     "name": "無人島棉花",
++     "amount": 3,
++     "other": 0
++    }
++   ],
++   "yield": 1,
++   "resolved": true
++  },
++  {
++   "recipe": 6,
++   "key": 7,
++   "output": null,
++   "outputItem": 37685,
++   "name": "魔法人偶用耕種設備",
++   "ingredients": [
++    {
++     "material": 8,
++     "pouch": 10,
++     "item": 37561,
++     "name": "無人島棕櫚原木",
++     "amount": 6,
++     "other": 0
++    },
++    {
++     "material": 11,
++     "pouch": 13,
++     "item": 37564,
++     "name": "無人島銅礦",
++     "amount": 6,
++     "other": 0
++    },
++    {
++     "material": 12,
++     "pouch": 20,
++     "item": 37571,
++     "name": "無人島錫砂",
++     "amount": 6,
++     "other": 0
++    },
++    {
++     "material": 13,
++     "pouch": 18,
++     "item": 37569,
++     "name": "無人島麻",
++     "amount": 6,
++     "other": 0
++    }
++   ],
++   "yield": 1,
++   "resolved": true
++  },
++  {
++   "recipe": 7,
++   "key": 8,
++   "output": null,
++   "outputItem": 37686,
++   "name": "魔法人偶用飼養設備",
++   "ingredients": [
++    {
++     "material": 7,
++     "pouch": 9,
++     "item": 37560,
++     "name": "無人島原木",
++     "amount": 6,
++     "other": 0
++    },
++    {
++     "material": 11,
++     "pouch": 13,
++     "item": 37564,
++     "name": "無人島銅礦",
++     "amount": 6,
++     "other": 0
++    },
++    {
++     "material": 12,
++     "pouch": 20,
++     "item": 37571,
++     "name": "無人島錫砂",
++     "amount": 6,
++     "other": 0
++    },
++    {
++     "material": 21,
++     "pouch": 0,
++     "item": 37551,
++     "name": "無人島棕櫚葉",
++     "amount": 6,
++     "other": 0
++    }
++   ],
++   "yield": 1,
++   "resolved": true
++  },
++  {
++   "recipe": 8,
++   "key": null,
++   "output": 61,
++   "outputItem": 37612,
++   "name": "無人島果實飼料",
++   "ingredients": [
++    {
++     "material": 2,
++     "pouch": 1,
++     "item": 37552,
++     "name": "無人島蘋果",
++     "amount": 3,
++     "other": 0
++    }
++   ],
++   "yield": 3,
++   "resolved": true
++  },
++  {
++   "recipe": 9,
++   "key": null,
++   "output": 62,
++   "outputItem": 37613,
++   "name": "無人島蔬菜飼料",
++   "ingredients": [
++    {
++     "material": 1,
++     "pouch": 0,
++     "item": 37551,
++     "name": "無人島棕櫚葉",
++     "amount": 2,
++     "other": 4
++    }
++   ],
++   "yield": 3,
++   "resolved": false
++  },
++  {
++   "recipe": 10,
++   "key": null,
++   "output": 63,
++   "outputItem": 37614,
++   "name": "無人島高級蔬菜飼料",
++   "ingredients": [
++    {
++     "material": 1,
++     "pouch": 0,
++     "item": 37551,
++     "name": "無人島棕櫚葉",
++     "amount": 2,
++     "other": 4
++    },
++    {
++     "material": 1,
++     "pouch": 0,
++     "item": 37551,
++     "name": "無人島棕櫚葉",
++     "amount": 2,
++     "other": 4
++    }
++   ],
++   "yield": 3,
++   "resolved": false
++  },
++  {
++   "recipe": 11,
++   "key": null,
++   "output": 64,
++   "outputItem": 37615,
++   "name": "捕獸網",
++   "ingredients": [
++    {
++     "material": 3,
++     "pouch": 2,
++     "item": 37553,
++     "name": "無人島小樹枝",
++     "amount": 1,
++     "other": 0
++    },
++    {
++     "material": 9,
++     "pouch": 11,
++     "item": 37562,
++     "name": "無人島藤蔓",
++     "amount": 2,
++     "other": 0
++    }
++   ],
++   "yield": 1,
++   "resolved": true
++  },
++  {
++   "recipe": 12,
++   "key": null,
++   "output": 65,
++   "outputItem": 37616,
++   "name": "捕獸繩",
++   "ingredients": [
++    {
++     "material": 13,
++     "pouch": 18,
++     "item": 37569,
++     "name": "無人島麻",
++     "amount": 3,
++     "other": 0
++    },
++    {
++     "material": 11,
++     "pouch": 13,
++     "item": 37564,
++     "name": "無人島銅礦",
++     "amount": 1,
++     "other": 0
++    }
++   ],
++   "yield": 1,
++   "resolved": true
++  },
++  {
++   "recipe": 13,
++   "key": null,
++   "output": 66,
++   "outputItem": 37617,
++   "name": "捕獸用睡眠球",
++   "ingredients": [
++    {
++     "material": 5,
++     "pouch": 5,
++     "item": 37556,
++     "name": "無人島球藻",
++     "amount": 2,
++     "other": 0
++    },
++    {
++     "material": 10,
++     "pouch": 12,
++     "item": 37563,
++     "name": "無人島樹液",
++     "amount": 1,
++     "other": 0
++    },
++    {
++     "material": 14,
++     "pouch": 26,
++     "item": 37577,
++     "name": "無人島水母",
++     "amount": 2,
++     "other": 0
++    }
++   ],
++   "yield": 1,
++   "resolved": true
++  },
++  {
++   "recipe": 14,
++   "key": 9,
++   "output": null,
++   "outputItem": 37687,
++   "name": "魔法人偶用開拓設備",
++   "ingredients": [
++    {
++     "material": 8,
++     "pouch": 10,
++     "item": 37561,
++     "name": "無人島棕櫚原木",
++     "amount": 10,
++     "other": 0
++    },
++    {
++     "material": 9,
++     "pouch": 11,
++     "item": 37562,
++     "name": "無人島藤蔓",
++     "amount": 10,
++     "other": 0
++    },
++    {
++     "material": 11,
++     "pouch": 13,
++     "item": 37564,
++     "name": "無人島銅礦",
++     "amount": 10,
++     "other": 0
++    },
++    {
++     "material": 15,
++     "pouch": 14,
++     "item": 37565,
++     "name": "無人島石灰岩",
++     "amount": 10,
++     "other": 0
++    }
++   ],
++   "yield": 1,
++   "resolved": true
++  },
++  {
++   "recipe": 15,
++   "key": 10,
++   "output": null,
++   "outputItem": 37688,
++   "name": "真厲害級魔法人偶用開拓設備",
++   "ingredients": [
++    {
++     "material": 16,
++     "pouch": 19,
++     "item": 37570,
++     "name": "無人島黏土",
++     "amount": 10,
++     "other": 0
++    },
++    {
++     "material": 12,
++     "pouch": 20,
++     "item": 37571,
++     "name": "無人島錫砂",
++     "amount": 10,
++     "other": 0
++    },
++    {
++     "material": 8,
++     "pouch": 10,
++     "item": 37561,
++     "name": "無人島棕櫚原木",
++     "amount": 10,
++     "other": 0
++    },
++    {
++     "material": 11,
++     "pouch": 13,
++     "item": 37564,
++     "name": "無人島銅礦",
++     "amount": 10,
++     "other": 0
++    },
++    {
++     "material": 15,
++     "pouch": 14,
++     "item": 37565,
++     "name": "無人島石灰岩",
++     "amount": 10,
++     "other": 0
++    }
++   ],
++   "yield": 1,
++   "resolved": true
++  },
++  {
++   "recipe": 16,
++   "key": 11,
++   "output": null,
++   "outputItem": 37689,
++   "name": "十分厲害級魔法人偶用開拓設備",
++   "ingredients": [
++    {
++     "material": 17,
++     "pouch": 17,
++     "item": 37568,
++     "name": "無人島棉花",
++     "amount": 10,
++     "other": 0
++    },
++    {
++     "material": 13,
++     "pouch": 18,
++     "item": 37569,
++     "name": "無人島麻",
++     "amount": 10,
++     "other": 0
++    },
++    {
++     "material": 16,
++     "pouch": 19,
++     "item": 37570,
++     "name": "無人島黏土",
++     "amount": 10,
++     "other": 0
++    },
++    {
++     "material": 12,
++     "pouch": 20,
++     "item": 37571,
++     "name": "無人島錫砂",
++     "amount": 10,
++     "other": 0
++    },
++    {
++     "material": 7,
++     "pouch": 9,
++     "item": 37560,
++     "name": "無人島原木",
++     "amount": 10,
++     "other": 0
++    }
++   ],
++   "yield": 1,
++   "resolved": true
++  },
++  {
++   "recipe": 17,
++   "key": 12,
++   "output": null,
++   "outputItem": 37690,
++   "name": "非常厲害級魔法人偶用開拓設備",
++   "ingredients": [
++    {
++     "material": 18,
++     "pouch": 21,
++     "item": 37572,
++     "name": "無人島鐵礦",
++     "amount": 10,
++     "other": 0
++    },
++    {
++     "material": 19,
++     "pouch": 22,
++     "item": 37573,
++     "name": "無人島石英",
++     "amount": 10,
++     "other": 0
++    },
++    {
++     "material": 20,
++     "pouch": 23,
++     "item": 37574,
++     "name": "無人島花崗岩",
++     "amount": 10,
++     "other": 0
++    },
++    {
++     "material": 13,
++     "pouch": 18,
++     "item": 37569,
++     "name": "無人島麻",
++     "amount": 10,
++     "other": 0
++    },
++    {
++     "material": 16,
++     "pouch": 19,
++     "item": 37570,
++     "name": "無人島黏土",
++     "amount": 10,
++     "other": 0
++    }
++   ],
++   "yield": 1,
++   "resolved": true
++  },
++  {
++   "recipe": 18,
++   "key": 13,
++   "output": null,
++   "outputItem": 39233,
++   "name": "開拓用鐵斧",
++   "ingredients": [
++    {
++     "material": 7,
++     "pouch": 9,
++     "item": 37560,
++     "name": "無人島原木",
++     "amount": 3,
++     "other": 0
++    },
++    {
++     "material": 18,
++     "pouch": 21,
++     "item": 37572,
++     "name": "無人島鐵礦",
++     "amount": 2,
++     "other": 0
++    },
++    {
++     "material": 19,
++     "pouch": 22,
++     "item": 37573,
++     "name": "無人島石英",
++     "amount": 3,
++     "other": 0
++    }
++   ],
++   "yield": 1,
++   "resolved": true
++  },
++  {
++   "recipe": 19,
++   "key": 15,
++   "output": null,
++   "outputItem": 39904,
++   "name": "魔法人偶用碎岩設備",
++   "ingredients": [
++    {
++     "material": 8,
++     "pouch": 10,
++     "item": 37561,
++     "name": "無人島棕櫚原木",
++     "amount": 10,
++     "other": 0
++    },
++    {
++     "material": 18,
++     "pouch": 21,
++     "item": 37572,
++     "name": "無人島鐵礦",
++     "amount": 10,
++     "other": 0
++    },
++    {
++     "material": 19,
++     "pouch": 22,
++     "item": 37573,
++     "name": "無人島石英",
++     "amount": 10,
++     "other": 0
++    },
++    {
++     "material": 22,
++     "pouch": 67,
++     "item": 39224,
++     "name": "無人島天然樹脂",
++     "amount": 10,
++     "other": 0
++    },
++    {
++     "material": 23,
++     "pouch": 70,
++     "item": 39227,
++     "name": "無人島木化石",
++     "amount": 10,
++     "other": 0
++    }
++   ],
++   "yield": 1,
++   "resolved": true
++  },
++  {
++   "recipe": 20,
++   "key": 14,
++   "output": null,
++   "outputItem": 39903,
++   "name": "開拓用鋼錘",
++   "ingredients": [
++    {
++     "material": 7,
++     "pouch": 9,
++     "item": 37560,
++     "name": "無人島原木",
++     "amount": 3,
++     "other": 0
++    },
++    {
++     "material": 18,
++     "pouch": 21,
++     "item": 37572,
++     "name": "無人島鐵礦",
++     "amount": 3,
++     "other": 0
++    },
++    {
++     "material": 23,
++     "pouch": 70,
++     "item": 39227,
++     "name": "無人島木化石",
++     "amount": 3,
++     "other": 0
++    },
++    {
++     "material": 24,
++     "pouch": 76,
++     "item": 39887,
++     "name": "無人島石炭",
++     "amount": 4,
++     "other": 0
++    }
++   ],
++   "yield": 1,
++   "resolved": true
++  },
++  {
++   "recipe": 21,
++   "key": 16,
++   "output": null,
++   "outputItem": 39905,
++   "name": "空前絕後級魔法人偶用開拓設備",
++   "ingredients": [
++    {
++     "material": 7,
++     "pouch": 9,
++     "item": 37560,
++     "name": "無人島原木",
++     "amount": 10,
++     "other": 0
++    },
++    {
++     "material": 24,
++     "pouch": 76,
++     "item": 39887,
++     "name": "無人島石炭",
++     "amount": 10,
++     "other": 0
++    },
++    {
++     "material": 26,
++     "pouch": 79,
++     "item": 39890,
++     "name": "無人島大理石",
++     "amount": 10,
++     "other": 0
++    },
++    {
++     "material": 25,
++     "pouch": 80,
++     "item": 39891,
++     "name": "無人島靈銀礦",
++     "amount": 10,
++     "other": 0
++    },
++    {
++     "material": 27,
++     "pouch": 82,
++     "item": 39893,
++     "name": "無人島幻影石",
++     "amount": 10,
++     "other": 0
++    }
++   ],
++   "yield": 1,
++   "resolved": true
++  },
++  {
++   "recipe": 22,
++   "key": 19,
++   "output": null,
++   "outputItem": 41648,
++   "name": "真厲害級魔法人偶用碎岩設備",
++   "ingredients": [
++    {
++     "material": 8,
++     "pouch": 10,
++     "item": 37561,
++     "name": "無人島棕櫚原木",
++     "amount": 10,
++     "other": 0
++    },
++    {
++     "material": 22,
++     "pouch": 67,
++     "item": 39224,
++     "name": "無人島天然樹脂",
++     "amount": 10,
++     "other": 0
++    },
++    {
++     "material": 23,
++     "pouch": 70,
++     "item": 39227,
++     "name": "無人島木化石",
++     "amount": 10,
++     "other": 0
++    },
++    {
++     "material": 26,
++     "pouch": 79,
++     "item": 39890,
++     "name": "無人島大理石",
++     "amount": 10,
++     "other": 0
++    },
++    {
++     "material": 25,
++     "pouch": 80,
++     "item": 39891,
++     "name": "無人島靈銀礦",
++     "amount": 10,
++     "other": 0
++    }
++   ],
++   "yield": 1,
++   "resolved": true
++  },
++  {
++   "recipe": 23,
++   "key": 17,
++   "output": null,
++   "outputItem": 41646,
++   "name": "開拓用秘銀十字鎬",
++   "ingredients": [
++    {
++     "material": 18,
++     "pouch": 21,
++     "item": 37572,
++     "name": "無人島鐵礦",
++     "amount": 3,
++     "other": 0
++    },
++    {
++     "material": 22,
++     "pouch": 67,
++     "item": 39224,
++     "name": "無人島天然樹脂",
++     "amount": 3,
++     "other": 0
++    },
++    {
++     "material": 25,
++     "pouch": 80,
++     "item": 39891,
++     "name": "無人島靈銀礦",
++     "amount": 4,
++     "other": 0
++    },
++    {
++     "material": 37,
++     "pouch": 95,
++     "item": 41633,
++     "name": "無人島鷹眼砂",
++     "amount": 3,
++     "other": 0
++    }
++   ],
++   "yield": 1,
++   "resolved": true
++  },
++  {
++   "recipe": 24,
++   "key": 18,
++   "output": null,
++   "outputItem": 41647,
++   "name": "開拓用鑿子",
++   "ingredients": [
++    {
++     "material": 24,
++     "pouch": 76,
++     "item": 39887,
++     "name": "無人島石炭",
++     "amount": 3,
++     "other": 0
++    },
++    {
++     "material": 34,
++     "pouch": 92,
++     "item": 41630,
++     "name": "無人島翠銀沙",
++     "amount": 3,
++     "other": 0
++    },
++    {
++     "material": 36,
++     "pouch": 94,
++     "item": 41632,
++     "name": "無人島金礦",
++     "amount": 4,
++     "other": 0
++    },
++    {
++     "material": 37,
++     "pouch": 95,
++     "item": 41633,
++     "name": "無人島鷹眼砂",
++     "amount": 3,
++     "other": 0
++    }
++   ],
++   "yield": 1,
++   "resolved": true
++  },
++  {
++   "recipe": 25,
++   "key": null,
++   "output": 105,
++   "outputItem": 41643,
++   "name": "高級捕獸網",
++   "ingredients": [
++    {
++     "material": 18,
++     "pouch": 21,
++     "item": 37572,
++     "name": "無人島鐵礦",
++     "amount": 25,
++     "other": 0
++    },
++    {
++     "material": 34,
++     "pouch": 92,
++     "item": 41630,
++     "name": "無人島翠銀沙",
++     "amount": 25,
++     "other": 0
++    },
++    {
++     "material": 29,
++     "pouch": 28,
++     "item": 37579,
++     "name": "無人島石榴石原石",
++     "amount": 25,
++     "other": 0
++    },
++    {
++     "material": 30,
++     "pouch": 29,
++     "item": 37580,
++     "name": "無人島雲杉原木",
++     "amount": 25,
++     "other": 0
++    },
++    {
++     "material": 32,
++     "pouch": 31,
++     "item": 37582,
++     "name": "無人島銀礦",
++     "amount": 25,
++     "other": 0
++    }
++   ],
++   "yield": 1,
++   "resolved": true
++  },
++  {
++   "recipe": 26,
++   "key": null,
++   "output": 106,
++   "outputItem": 41644,
++   "name": "高級捕獸繩",
++   "ingredients": [
++    {
++     "material": 13,
++     "pouch": 18,
++     "item": 37569,
++     "name": "無人島麻",
++     "amount": 25,
++     "other": 0
++    },
++    {
++     "material": 35,
++     "pouch": 93,
++     "item": 41631,
++     "name": "無人島黃銅礦",
++     "amount": 25,
++     "other": 0
++    },
++    {
++     "material": 28,
++     "pouch": 27,
++     "item": 37578,
++     "name": "無人島香薺",
++     "amount": 25,
++     "other": 0
++    },
++    {
++     "material": 30,
++     "pouch": 29,
++     "item": 37580,
++     "name": "無人島雲杉原木",
++     "amount": 25,
++     "other": 0
++    },
++    {
++     "material": 32,
++     "pouch": 31,
++     "item": 37582,
++     "name": "無人島銀礦",
++     "amount": 25,
++     "other": 0
++    }
++   ],
++   "yield": 1,
++   "resolved": true
++  },
++  {
++   "recipe": 27,
++   "key": null,
++   "output": 107,
++   "outputItem": 41645,
++   "name": "高級捕獸用睡眠球",
++   "ingredients": [
++    {
++     "material": 14,
++     "pouch": 26,
++     "item": 37577,
++     "name": "無人島水母",
++     "amount": 25,
++     "other": 0
++    },
++    {
++     "material": 37,
++     "pouch": 95,
++     "item": 41633,
++     "name": "無人島鷹眼砂",
++     "amount": 25,
++     "other": 0
++    },
++    {
++     "material": 28,
++     "pouch": 27,
++     "item": 37578,
++     "name": "無人島香薺",
++     "amount": 25,
++     "other": 0
++    },
++    {
++     "material": 31,
++     "pouch": 30,
++     "item": 37581,
++     "name": "無人島錘頭鯊",
++     "amount": 25,
++     "other": 0
++    },
++    {
++     "material": 33,
++     "pouch": 83,
++     "item": 39894,
++     "name": "無人島長臂蝦",
++     "amount": 25,
++     "other": 0
++    }
++   ],
++   "yield": 1,
++   "resolved": true
++  }
++ ]
++}
