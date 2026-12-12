@@ -1,0 +1,34 @@
+diff --git a/src/Reimagined.Runs/JobTalkTrade.cs b/src/Reimagined.Runs/JobTalkTrade.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/JobTalkTrade.cs
+@@ -0,0 +1,29 @@
++namespace Reimagined.Runs;
++
++public sealed partial class RunService
++{
++    private static int TalkDeliveryNext(PostWinTrade e)
++        =>(e.Quest,e.Stage,e.Slot,e.Npc,e.Zone,e.Placement,e.Scene,e.Item) switch {
++            (67593,4,9,1014898,135,5922974,12,2001813)=>5,
++            (67555,4,12,1014961,155,5933340,17,2001879)=>255,
++            _=>-1
++        };
++    public int ObserveTalkDelivery(Operation op,PostWinTrade e,Func<string,string,int,PostWinTrade?>? current,bool enabled=false)
++    {
++        if(!enabled || current is null || e.Owner!=op.OwnerId || e.Actor!=op.CharacterId || e.Token!=op.Id ||
++            e.Attempt<=0 || !e.Offered || !e.Dispatched || !e.Committed || e.Cancelled ||
++            e.Before!=1 || e.After!=0 || TalkDeliveryNext(e)<0)return -1;
++        return store.Mutate(op,new{kind="job-talk-delivery",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(e.Quest) || !log.Active.TryGetValue(e.Quest,out var p) ||
++                p.Seq!=e.Stage || p.PendingJobPickup!=null || p.PendingJobWin!=null ||
++                QRules().Catalog.Find(e.Quest) is not {} q || q.Step(2)?.Type!="job-battle-entry" || q.Step(3)?.Type!="talk" ||
++                q.Step(4)?.Type!="unresolved" || q.NextSeq(4)!=TalkDeliveryNext(e) || q.Step(255)?.Type!="report" ||
++                current(e.Owner,e.Actor,e.Quest)!=e)return -1;
++            QuestRules.Advance(q,p);
++            return p.Seq;
++        });
++    }
++}
