@@ -1,0 +1,73 @@
+using S=Reimagined.Runs.StoryDuty;
+using P=Reimagined.Runs.PhysicalDuty;
+using T=Reimagined.Runs.DutyTurnIn;
+namespace Reimagined.Runs;
+
+public sealed partial class RunService
+{
+    public sealed partial class WalkPlan
+    {
+        // No public plan. The menu, missing dispatch branches and next offer have dedicated checks.
+        internal static WalkPlan Star {get;}=new(67768,67767,67769,
+            new(new(1016534,6184283,351,null),new(1,[new(1016535,6184223,351,0)],[],[]),[],[],null,false,true,null),
+            [
+                new(new(1016558,6184368,478,1),
+                    new(3,[new(1015987,6080649,478,2),new(1016559,6184373,478,3)],[1011887,1015833],[]),
+                    [],[],null,false,true,null),
+                new(new(1012138,5851082,463,5),new(7,[],[1011887,1011889,1015842,1015833,1011887,1011887],[]),
+                    [],[],null,false,false,new(7,"LogMessageContentOpen",43,371))
+            ],13,[1141,1142,3003,1143],
+            new(new(1016560,6184557,463,13),new(14,[],[],[]),[],[],null,false,false,null),
+            new(new(1016560,6184557,463,null),new(1,[],[],[]),[],[],null,false,false,null));
+    }
+
+    public QuestOutcome TakeStar(Operation op,RouteKey k,WalkOffer? first,bool enabled=false)
+    {
+        if(!enabled || k?.Quest!=67768)return Refuse("accept",k?.Quest??0,"off");
+        return BeginWalk(op,WalkPlan.Star,k,first,true);
+    }
+
+    public QuestOutcome StarContact(Operation op,RouteKey k,int stage,WalkVisit? v,bool? accepted,bool enabled=false)
+    {
+        if(!enabled || accepted is not true)return Refuse("talk",k?.Quest??0,"unconfirmed-dispatch");
+        return AdvanceWalk(op,WalkPlan.Star,k,stage,v,true);
+    }
+
+    public S.Ack StarWon(Operation op,RouteKey k,P.Entry e,P.Display d,S.Result r,bool enabled=false)=>
+        WalkWon(op,WalkPlan.Star,k,e,d,r,null,enabled);
+    public S.Ack StarBack(Operation op,RouteKey k,DirectBack b,bool enabled=false)=>
+        WalkBack(op,WalkPlan.Star,k,b,enabled);
+
+    public sealed record StarAnswer(S.Ticket Ticket,int Scene,int? Option,bool? Selected,bool? Cancelled);
+    public QuestOutcome GiveStar(Operation op,RouteKey k,DirectBack? b,string id,WalkVisit? v,
+                                  StarAnswer? answer,T.Proof? p,bool enabled=false)
+    {
+        if(!enabled || k==null || string.IsNullOrWhiteSpace(id) || p==null || !WalkPlan.Star.Return(k,b) ||
+           answer is not {Scene:14,Option:>=0 and <3,Selected:true,Cancelled:false} || answer.Ticket!=p.Last ||
+           p.Last!=b!.Victory.Evidence.Registered || !SameRoute(op,k,255,p.Last,b.Victory,id) ||
+           !WalkPlan.Star.Report(k,v,p,null) || !T.Allows(op,b.Arrival.Session,QRules().Catalog.Find(k.Quest)!,p,true))
+            return Refuse("complete",k?.Quest??0,"unconfirmed-answer");
+        var active=b.Arrival.Session;
+        var checkpoint=b.Victory;
+        var arrival=b.Arrival;
+        return store.Mutate(op,new {kind="star-report",op.CharacterId,active,id,checkpoint,arrival,p,answer},state=>
+        {
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            if(!CommittedArrival(state,op,active,id,checkpoint,arrival,255))
+                return Refuse("complete",k.Quest,"missing-return");
+            return PayObservedDuty(c,k.Quest,p.Npc,p.Choice);
+        });
+    }
+
+    public QuestOutcome TakeAfterStar(Operation op,RouteKey k,OpeningVisit? e,bool? eligible,bool enabled=false)
+    {
+        if(!enabled || !SameRoute(op,k,0) || k.Quest!=67769 || eligible!=true ||
+           e is not {AL:null,Flag:null,OfferScene:0,Offered:true,Accepted:true,Prompt:null,Visit.SeqZero:null} ||
+           !SeenAt(e.Visit,k,new(1016560,6184557,463,null),new(1,[],[],[])) ||
+           QRules().Catalog.Find(k.Quest) is not {IssuerNpc:1016560,IssuerTerritory:463} q ||
+           !q.Previous.SequenceEqual([67768]) || q.NextSeq(0)!=1)
+            return Refuse("accept",k?.Quest??0,"unconfirmed-offer");
+        return QuestAccept(op,k.Quest,1016560);
+    }
+}
