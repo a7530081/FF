@@ -1463,3 +1463,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [曉月同行範圍與人物辨識](ew-base/guidepair-proof/STATUS.md)　10,488 項檢查含 8,472 次預期拒絕，72 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
 
 [曉月任務物品與五人計分](ew-base/supplies-proof/STATUS.md)　20,575 項檢查含 16,360 次預期拒絕，165 次領獎含 36 次 HQ，0 次檔案操作重試。實機 OPEN。
+
+[曉月雙計數與成對監聽列](ew-base/dualcount-proof/STATUS.md)　8,904 項檢查含 7,104 次預期拒絕，72 次領獎含 20 次 HQ，0 次檔案操作重試。實機 OPEN。
