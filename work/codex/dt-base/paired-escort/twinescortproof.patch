@@ -1,0 +1,73 @@
+diff --git a/src/Reimagined.Runs/EventTwinEscortProof.cs b/src/Reimagined.Runs/EventTwinEscortProof.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventTwinEscortProof.cs
+@@ -0,0 +1,68 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool twinescortproofEnabled;
++    public void AttachTwinEscortProof(bool enabled=false)=>twinescortproofEnabled=enabled;
++    private bool TwinEscortProofManaged(int id)=>twinescortproofEnabled && id is 70470 or 70471 or 70472;
++    public sealed record TwinEscortProofRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
++    private static readonly TwinEscortProofRow[] TwinEscortProofRows=[
++        new(70470,1,1,1,1048233,10555828,10555828,0,0,1186),
++        new(70470,2,3,1,1048066,10413057,10413057,0,0,1186),
++        new(70470,3,5,1,1048065,10413056,10413056,0,0,1186),
++        new(70470,4,7,1,1048065,10413056,10508706,0,0,1186),
++        new(70470,5,11,1,1048065,10413056,10554525,0,0,1186),
++        new(70470,6,15,1,1048065,10413056,10508710,0,0,1186),
++        new(70470,255,21,1,1048067,10413109,10413109,0,25,1186),
++        new(70471,1,1,1,1048071,10413158,10413158,0,0,1186),
++        new(70471,2,3,1,1048073,10413574,10413574,0,0,1186),
++        new(70471,3,5,1,1051346,10760154,10760154,0,0,1186),
++        new(70471,255,6,1,1048075,10413577,10413577,0,9,1186),
++        new(70472,1,0,1,1048172,10414122,10414122,0,0,1186),
++        new(70472,2,1,1,2013839,10414124,10414124,0,0,1186),
++        new(70472,3,3,1,1048078,10555852,10555852,0,0,1186),
++        new(70472,4,5,10,5000000,10414073,10414073,0,0,1186),
++        new(70472,255,10,1,1048080,10414062,10414062,0,15,1186),
++    ];
++    public sealed record TwinEscortProofReceipt(RouteKey Key,string Event,TwinEscortProofRow Row,int Area,int Count,bool? Prior,
++        bool? Confirmed,bool? Cancelled,bool? StageComplete=null,int? Source=null,int? Companion=null,int? Guide=null,int? Range=null,bool? Phase=null,string? Film=null,int? Choice=null);
++    public QuestOutcome VisitTwinEscortProof(Operation op,TwinEscortProofReceipt e,Func<RouteKey,TwinEscortProofReceipt?>? current,bool enabled=false)
++    {
++        var k=e.Key;var x=e.Row;
++        QuestOutcome No()=>Refuse("twinescortproof",k.Quest,"missing-proof");
++        bool claim=x.Stage==255;
++        string? film=(x.Id,x.Stage) switch {(70471,255)=>"3358",(70472,1)=>"3359",_=>null};
++        bool pair=x.Id==70470 && x.Stage is 4 or 5 or 6;
++        bool guide=x.Id==70472 && x.Stage==4;
++        bool phase=pair || guide || x.Id==70471 && x.Stage is 3 or 255 || x.Id==70472 && x.Stage==1;
++        if((pair?e.Companion!=1048066 || e.Guide!=1048065 ||
++                e.Range!= (x.Stage switch {4=>10413065,5=>10554534,_=>10413075})
++            :guide?e.Companion!=1048077 || e.Guide!=1048079 || e.Range!=10414073
++            :e.Companion!=null || e.Guide!=null || e.Range!=null) ||
++            (phase?e.Phase!=true:e.Phase!=null))return No();
++        if(!enabled || !TwinEscortProofManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
++           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
++           e.Area!=x.Territory || x.Id!=k.Quest || !TwinEscortProofRows.Contains(x) ||
++           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
++           e.Film!=film || e.StageComplete==null)return No();
++        return store.Mutate(op,new{kind="twinescortproof",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
++            if(claim){
++                if(e.StageComplete!=true || e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
++                return PayTwinEscortProof(c,k.Quest,x.Actor,e.Choice!.Value,true);
++            }
++            if(e.Count!=0 || e.StageComplete!=true)return No();
++            QuestRules.Advance(q,p);
++            p.Credited=[-k.Attempt];
++
++            return new QuestOutcome("twinescortproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}
