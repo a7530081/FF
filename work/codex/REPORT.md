@@ -943,3 +943,5 @@ CFC 656、676 依本機文字定位候選。47 場缺唯一對應，實機勝利
 [漆黑抵達](shb-base/arrival-routes/STATUS.md)　6,434 項檢查、3,878 次拒絕，20 組合成路徑各結算一次。
 
 [曉月抵達](ew-base/arrival-routes/STATUS.md)　2,806 項檢查、1,695 次拒絕，14 組合成路徑各結算一次。
+
+[黃金抵達](dt-base/arrival-routes/STATUS.md)　6,036 項檢查、3,431 次拒絕，21 組合成路徑各結算一次。
