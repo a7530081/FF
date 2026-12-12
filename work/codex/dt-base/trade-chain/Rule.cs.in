@@ -1,0 +1,67 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    private bool tradechainproofEnabled;
+    public void AttachTradeChainProof(bool enabled=false)=>tradechainproofEnabled=enabled;
+    private bool TradeChainProofManaged(int id)=>tradechainproofEnabled && id is 70410 or 70411 or 70412;
+    public sealed record TradeChainProofRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
+    private static readonly TradeChainProofRow[] TradeChainProofRows=[
+__ROWS__
+    ];
+    public sealed record TradeChainProofReceipt(RouteKey Key,string Event,TradeChainProofRow Row,int Area,int Count,bool? Prior,
+        bool? Confirmed,bool? Cancelled,bool? StageComplete=null,int? Item=null,int? Quantity=null,bool? Traded=null,bool? Activated=null,bool? Defeated=null,int? Answer=null,string? Film=null,int? Choice=null);
+    public QuestOutcome VisitTradeChainProof(Operation op,TradeChainProofReceipt e,Func<RouteKey,TradeChainProofReceipt?>? current,bool enabled=false)
+    {
+        var k=e.Key;var x=e.Row;
+        QuestOutcome No()=>Refuse("tradechainproof",k.Quest,"missing-proof");
+        bool claim=x.Stage==255;
+        string? film=claim && x.Id==70412?"3282,3283":null;
+        int? item=(x.Id,x.Stage) switch {(70410,2)=>2003480,(70410,255)=>2003481,(70411,255)=>2003482,(70412,1)=>2003486,_=>null};
+        bool combat=x.Id==70411 && x.Stage==6;
+        if(e.Item!=item || (item.HasValue?e.Traded!=true || e.Quantity!=(x.Id==70410 && claim?5:1):e.Traded!=null || e.Quantity!=null) ||
+           (x.Level==0?e.Activated!=true:e.Activated!=null) ||
+           (x.Kind==5?e.Defeated!=true:e.Defeated!=null))return No();
+        if(claim && x.Id!=70412){
+            if(e.Answer is not (1 or 2) && !(x.Id==70411 && e.Answer==3))return No();
+        }else if(e.Answer!=null)return No();
+        if(!enabled || !TradeChainProofManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
+           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
+           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
+           e.Area!=x.Territory || x.Id!=k.Quest || !TradeChainProofRows.Contains(x) ||
+           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
+           e.Film!=film || e.StageComplete==null)return No();
+        return store.Mutate(op,new{kind="tradechainproof",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
+               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
+               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
+            var seen=p.Credited??[];
+            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
+            if(claim){
+                if(e.StageComplete!=true || e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
+                return PayTradeChainProof(c,k.Quest,x.Actor,e.Choice!.Value,true);
+            }
+            var group=TradeChainProofRows.Where(v=>v.Id==x.Id && v.Stage==x.Stage).ToArray();
+            if(e.Count!=seen.Count(i=>i>0) || seen.Contains(x.Slot+1))return No();
+            if(combat && x.Kind==5 && !seen.Contains(x.Slot))return No();
+            bool done=e.Count+1==group.Length;
+            if(done!=e.StageComplete)return No();
+            if(!done){
+                seen.Add(-k.Attempt);seen.Add(x.Slot+1);p.Credited=seen;
+                if(combat){
+                    if(x.Kind==5)p.Counters[new[]{"UI8BL","UI8AL","UI8BH"}[(x.Slot-21)/2]]=1;
+                }else if(x.Bit>0){
+                    var fields=x.Id==70410?new[]{"UI8CL","UI8AL","UI8BH","UI8BL","UI8CH"}:new[]{"UI8BL","UI8AL","UI8BH"};
+                    p.Counters[fields[x.Bit-1]]=1;
+                }
+                return new QuestOutcome("tradechainproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+            }
+            QuestRules.Advance(q,p);
+            p.Credited=[-k.Attempt];
+
+            return new QuestOutcome("tradechainproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+        });
+    }
+}
