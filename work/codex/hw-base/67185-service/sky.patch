@@ -1,0 +1,59 @@
+diff --git a/src/Reimagined.Runs/SkyJourney.cs b/src/Reimagined.Runs/SkyJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/SkyJourney.cs
+@@ -0,0 +1,54 @@
++namespace Reimagined.Runs;
++
++public sealed partial class RunService
++{
++    // The host supplies one immutable snapshot for this exact attempt and observation.
++    public sealed record SkyContact(RouteKey Key,int Stage,int Kind,int Base,int Instance,int Zone,int? Slot,
++        bool? Arrived,bool? Allowed,bool? Triggered,bool? Finished,bool? Cancelled,int? SeqZero,int? AL,bool? Flag);
++    public sealed record SkyOpening(SkyContact Source,int Offer,int AcceptedScene,bool? Accepted,int[] Created);
++    public sealed record SkyEnding(SkyContact Source,int MovieScene,int[] Movies,int RewardScene,int CompletionScene,
++        bool? RewardAccepted,bool? Completed,bool? CreditPending,int Choice);
++    private Func<RouteKey,int,SkyContact?>? skyHost;
++    public void AttachSkyHost(Func<RouteKey,int,SkyContact?> source)=>skyHost=source;
++
++    private bool SkySource(Operation op,RouteKey k,int stage,SkyContact? e)
++    {
++        if(k is not {Quest:67185 or 67204} || !SameRoute(op,k,stage))return false;
++        bool cid=k.Quest==67185;
++        var t=(cid,stage) switch {
++            (true,0)=>(8,1013386,5883615,401,(int?)null),
++            (true,255)=>(8,1013111,5862283,419,(int?)5),
++            (false,0)=>(8,1012834,5868094,402,(int?)null),
++            _=>(45,2005465,5854603,402,(int?)0)
++        };
++        return e==new SkyContact(k,stage,t.Item1,t.Item2,t.Item3,t.Item4,t.Item5,true,true,true,true,false,
++                    cid?0:null,cid && stage==0?0:null,cid && stage==0?false:null)
++            && skyHost?.Invoke(k,stage)==e;
++    }
++
++    public QuestOutcome TakeSky(Operation op,RouteKey k,SkyOpening? e,bool enabled=false)
++    {
++        if(!enabled || e is not {Offer:0,AcceptedScene:1,Accepted:true,Created:not null} ||
++           !SkySource(op,k,0,e.Source) ||
++           !e.Created.SequenceEqual(k.Quest==67185 ? new[]{1011887,1008193,1012494,1012492,1012125} : new[]{1012464}) ||
++           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all"} q ||
++           q.Level!=(k.Quest==67185?57:59) || !q.Previous.SequenceEqual([k.Quest-1]) ||
++           q.NextSeq(0)!=255 || q.IssuerNpc!=e.Source.Base || q.IssuerTerritory!=e.Source.Zone)
++            return Refuse("accept",k?.Quest??0,"missing-sky-offer");
++        return QuestAccept(op,k.Quest,e.Source.Base);
++    }
++
++    public QuestOutcome FinishSky(Operation op,RouteKey k,SkyEnding? e,bool enabled=false)
++    {
++        if(!enabled || e is not {RewardAccepted:true,Completed:true,CreditPending:true,Choice:-1,Movies:not null} ||
++           !SkySource(op,k,255,e.Source) ||
++           (k.Quest==67185 ? e is not {MovieScene:2,Movies:[872,873],RewardScene:8,CompletionScene:8}
++                            : e is not {MovieScene:3,Movies:[897,898,899],RewardScene:2,CompletionScene:3}) ||
++           QRules().Catalog.Find(k.Quest) is not {Rewards:{ExpFactor:400,Items.Count:0,OptionalItems.Count:0}} q ||
++           q.ReceiverNpc!=e.Source.Base || q.ReceiverTerritory!=e.Source.Zone ||
++           q.Step(255)?.Type!="report" || q.Rewards.Gil!=(k.Quest==67185?564:705))
++            return Refuse("complete",k?.Quest??0,"missing-sky-completion");
++        // The shared completion method takes the catalog target id. The Type 45 check above remains mandatory.
++        return QuestComplete(op,k.Quest,e.Source.Base,-1);
++    }
++}
