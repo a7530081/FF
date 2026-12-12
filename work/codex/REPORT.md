@@ -1063,3 +1063,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [五版明細合驗](expansion-handoff/receipt-coverage/STATUS.md)　50 份修補合驗，40 套、61 條定義符合，2419 次跨路線拒絕。累計 298 件條件式領獎。
 
 [三件明細重播](shb-base/field-visits/STATUS.md)　69212、69308、69544 各一次完整結算。11 個核對點共 266 項檢查、106 次拒絕，其中 24 次單筆事件不符。
+
+[69172 作答回執](shb-base/69172-receipt/STATUS.md)　1648 項檢查、114 次拒絕。97 條達標、86 條取消，另驗一條完整領獎。

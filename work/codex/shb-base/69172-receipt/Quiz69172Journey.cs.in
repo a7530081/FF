@@ -1,0 +1,94 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    public sealed record Quiz69172Step(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
+        int[] Made,int[] Movies,bool Has,int Menu,bool Gate);
+    public sealed record Quiz69172Option(int Id,int Count,bool Hq);
+    public sealed record Quiz69172Path(int Id,int Level,int Factor,int[] Fixed,int[] Prior,int Gil,Quiz69172Option[] Options,Quiz69172Step[] Steps);
+    private static Quiz69172Path? Quiz69172(int n)=>n switch {
+        __ROWS__
+        _=>null
+    };
+    public sealed record Quiz69172Observation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
+        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? Counter,bool? Confirmed,bool? Flag,int? Answer,int? Choice,
+        bool? Completed,bool? Reward,bool? PuzzleSolved,long? EventId);
+    public sealed record Quiz69172Receipt(RouteKey Key,int Stage,SceneActor Actor,long EventId,int Scene,
+        int[] Answers,bool? Dispatched,bool? Cancelled,bool? ReachedThreshold,bool? Synced,int? AfterAL);
+    private Func<RouteKey,int,Quiz69172Receipt?>? receipt69172;
+    public void AttachQuiz69172Receipt(Func<RouteKey,int,Quiz69172Receipt?> source)=>receipt69172=source;
+
+    public enum Quiz69172State { Waiting, Threshold, Cancel, Invalid }
+    public static Quiz69172State Quiz69172Score(int[]? answers,out int score)
+    {
+        score=2;
+        if(answers==null)return Quiz69172State.Invalid;
+        int question=0;
+        var state=Quiz69172State.Waiting;
+        foreach(int answer in answers){
+            if(state!=Quiz69172State.Waiting || answer is <0 or >3)return Quiz69172State.Invalid;
+            if(answer==0)continue;
+            question++;
+            int delta=question switch {
+                1=>answer==1?2:answer==2?1:-1,
+                2=>answer==1?1:answer==2?-1:2,
+                3=>answer==1?1:answer==2?3:-2,
+                4=>answer==1?-2:answer==2?3:1,
+                5=>answer==1?10:answer==2?(score>=5?10:5-score):-10,
+                _=>throw new InvalidOperationException()
+            };
+            score+=delta;
+            if(score>=10)state=Quiz69172State.Threshold;
+            else if(score<=0 || question==5)state=Quiz69172State.Cancel;
+        }
+        return state;
+    }
+    private Func<RouteKey,int,Quiz69172Observation?>? quiz69172Host;
+    public void AttachQuiz69172(Func<RouteKey,int,Quiz69172Observation?> source)=>quiz69172Host=source;
+    public QuestOutcome Quiz69172Visit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)
+    {
+        if(!enabled || k==null || Quiz69172(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
+           v==null || path.Steps.SingleOrDefault(s=>s.Stage==stage && s.Actor==v.Target) is not { } s || v.SeqZero!=(path.Steps[0].Has?0:(int?)null) ||
+           !SeenAt(v,k,s.Actor,new(s.Scenes[^1],s.Bound,s.Made,s.Movies)) ||
+           quiz69172Host?.Invoke(k,stage) is not {Eligible:true,Success:true,Cancelled:false,Arrived:true,
+             Scenes:not null,Films:not null} r ||
+           r.Key!=k || r.Stage!=stage || r.Actor!=s.Actor || !r.Scenes.SequenceEqual(s.Scenes) ||
+           !r.Films.SequenceEqual(s.Movies) ||
+           (stage!=255 && s.Has ? r.Flag!=false || r.Counter!=0 : r is not {Counter:null,Flag:null}) ||
+           r.Confirmed!=(s.Gate?true:(bool?)null) ||
+           r.Answer!=answer || (s.Menu==0?answer!=null:answer==null || answer<1 || answer>s.Menu) ||
+           r.PuzzleSolved!=(stage==2?true:(bool?)null) || (stage==2?r.EventId is not >0:r.EventId!=null) ||
+           r.Choice!=choice || (stage==255 ? r is not {Reward:true,Completed:true} || choice==null ||
+              (path.Options.Length==0?choice!=-1:choice<0 || choice>=path.Options.Length)
+             : r is not {Reward:null,Completed:null,Choice:null}) ||
+           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all"} q ||
+           q.Rewards.ExpFactor!=path.Factor || !q.Rewards.Items.SequenceEqual(path.Fixed.Select(x=>new QuestRewardItemDef(x,1))) ||
+           path.Fixed.Any(x=>ItemRules().Items.Find(x)==null) || q.Level!=path.Level || !q.Previous.SequenceEqual(path.Prior) || q.Rewards.Gil!=path.Gil ||
+           !q.Rewards.OptionalItems.SequenceEqual(path.Options.Select(x=>new QuestRewardItemDef(x.Id,x.Count))) ||
+           path.Options.Any(x=>ItemRules().Items.Find(x.Id)==null))
+            return Refuse("talk",k?.Quest??0,"unconfirmed-quiz69172");
+        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
+        if(stage==255)return QuestComplete(op,k.Quest,s.Actor.Npc,choice!.Value);
+        Quiz69172Receipt? receipt=null;
+        if(stage==2){
+            if(receipt69172?.Invoke(k,stage) is not {Stage:2,Scene:14,Answers:not null,Dispatched:true,Cancelled:false,
+                ReachedThreshold:true,Synced:true,AfterAL:1} observed || observed.Key!=k ||
+                observed.Actor!=s.Actor || observed.EventId!=r.EventId)
+                return Refuse("talk",k.Quest,"missing-quiz-receipt");
+            receipt=observed with {Answers=observed.Answers.ToArray()};
+            if(Quiz69172Score(receipt.Answers,out _)!=Quiz69172State.Threshold)
+                return Refuse("talk",k.Quest,"unconfirmed-quiz-score");
+        }
+        return store.Mutate(op,new {kind="quiz69172-talk",op.CharacterId,k,stage,v,r.Counter,answer,receipt},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
+               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
+               q.Step(stage) is not {Type:"talk"} st || q.NextSeq(stage)!=path.Steps.First(x=>x.Stage>stage).Stage ||
+               !st.TargetNpcs.Order().SequenceEqual(path.Steps.Where(x=>x.Stage==stage).Select(x=>x.Actor.Npc).Order()))
+                return Refuse("talk",k.Quest,"wrong-sequence");
+            var (ok,reason,entry)=QRules().Talk(log,q,s.Actor.Npc);
+            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
+                :Refuse("talk",k.Quest,reason??"refused");
+        });
+    }
+}
