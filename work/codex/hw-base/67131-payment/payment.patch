@@ -1,0 +1,144 @@
+diff --git a/src/Reimagined.Runs/CloudPayment67131.cs b/src/Reimagined.Runs/CloudPayment67131.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/CloudPayment67131.cs
+@@ -0,0 +1,139 @@
++using C=Reimagined.Runs.CloudBridge67131;
++using L=Reimagined.Runs.CloudLookout67131;
++using S=Reimagined.Runs.SnowfieldReturn;
++namespace Reimagined.Runs;
++
++public sealed partial class RunService
++{
++    public sealed record Offer67131(RouteKey Key,string Id,SceneActor Actor,int Category,bool? Eligible,
++        bool? Dispatched,int Offer,int Accept,bool? Accepted,bool? Finished,bool? Cancelled);
++    public sealed record Leg67131(C.Observation First,C.Observation Second,C.Encounter Encounter,S.Ledger Arrival);
++    public sealed record Claim67131(RouteKey Key,string Id,string ReturnId,SceneActor Actor,int FilmScene,int Film,
++        int RewardScene,int Object,int CompletionScene,int Choice,bool? Authorized,bool? Dispatched,
++        bool? RewardAccepted,bool? Completed,bool? Finished,bool? Cancelled,bool? CreditPending);
++    public sealed record Chain67131(Offer67131 Open,Leg67131? Leg,Claim67131? End);
++    private sealed record Signed67131(Chain67131 Chain,L.Binding? First,L.Binding? Second);
++    private Func<RouteKey,int,Chain67131?>? journey67131;
++    private Func<RouteKey,C.Host?>? proof67131;
++    public static bool Category67131(int job)=>job is >=1 and <=7 or >=19 and <=35 or >=37 and <=42;
++    // Host pins the observation chain and independent action bindings for the transaction.
++    public void Attach67131(Func<RouteKey,int,Chain67131?> chain,Func<RouteKey,C.Host?> proofs)
++    {journey67131=chain;proof67131=proofs;}
++
++    private static object Payload67131(Signed67131 facts)=>new {kind="cloud-67131",facts};
++    private static bool Prior67131(SaveState state,Signed67131 facts,string id,QuestProgress progress)
++    {
++        var key=facts.Chain.Open.Key;
++        if(!state.Receipts.TryGetValue(key.Owner+"\0"+id,out var ack) || ack.CharacterId!=key.Actor ||
++           ack.ResultJson is not {} json)return false;
++        var raw=System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(Payload67131(facts),Json.Options);
++        if(ack.PayloadHash!=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(raw)))return false;
++        try{
++            var saved=System.Text.Json.JsonSerializer.Deserialize<QuestOutcome>(json,Json.Options);
++            return saved is {QuestId:67131,Accepted:true,Cleared:false,Reward:null,Entry:{} entry} &&
++                System.Text.Json.JsonSerializer.Serialize(entry,Json.Options)==
++                System.Text.Json.JsonSerializer.Serialize(QuestRules.View(67131,progress),Json.Options);
++        }catch(System.Text.Json.JsonException){return false;}
++    }
++
++    // Evaluate a complete host transcript on a detached log. No partial progress on any rejection.
++    private static QuestEntry? Cross67131(Signed67131 facts,QuestRules rules,QuestProgress initial,out QuestProgress? arrived)
++    {
++        arrived=null;
++        if(facts.Chain.Leg is not {First:{Current:{} first},Second:{Current:{} second},
++            Encounter:{Current:{} battle},Arrival:{Current:{} back}} leg ||
++            facts.First==null || facts.Second==null)return null;
++        var key=facts.Chain.Open.Key;
++        var scratch=new ClientQuestLog();
++        scratch.Active.Add(67131,new QuestProgress{Seq=initial.Seq,Slot=initial.Slot,AcceptJob=initial.AcceptJob,
++            Flags=initial.Flags,Counters=new(initial.Counters,StringComparer.Ordinal),
++            Credited=initial.Credited==null?null:new(initial.Credited)});
++        var host=new C.Host((k,s)=>k!=key?null:s==1?facts.First:s==2?facts.Second:null,
++            (k,s)=>k!=key?null:s==1?leg.First:s==2?leg.Second:null,
++            k=>k==key?leg.Encounter:null,k=>k==key?leg.Arrival:null);
++        var bridge=C.Start(key,rules,scratch,host,true);
++        if(bridge==null || bridge.Look(first,true)?.Seq!=2 || bridge.Look(second,true)?.Seq!=3 ||
++           bridge.Win(battle,true)?.Seq!=4 || bridge.Return(back,true) is not {Seq:255} entry)return null;
++        arrived=scratch.Active[67131];
++        return entry;
++    }
++
++    // Stage 1 consumes the complete two-lookout, battle and return transcript in one transaction.
++    public QuestOutcome Visit67131(Operation op,RouteKey k,int stage,bool enabled=false)
++    {
++        QuestOutcome Fail(string why)=>Refuse("cloud",67131,why);
++        if(!enabled || k is not {Quest:67131} || stage is not (0 or 1 or 255) || !SameRoute(op,k,stage) ||
++            journey67131?.Invoke(k,stage) is not {Open:{} start} c ||
++            start!=new Offer67131(k,start.Id,new(1012364,5857542,401,null),142,true,true,0,1,true,true,false) ||
++            (stage!=0)!=(c.Leg!=null) || (stage==255)!=(c.End!=null))return Fail("no-host");
++        var authority=stage==0?null:proof67131?.Invoke(k);
++        bool Matches(C.Host? h)=>stage==0 || h is {Sight:not null,Binding:not null,Battle:not null,Arrival:not null} &&
++            c.Leg is {} x && h.Sight(k,1)==x.First && h.Sight(k,2)==x.Second &&
++            h.Battle(k)==x.Encounter && h.Arrival(k)==x.Arrival;
++        if(!Matches(authority))return Fail("missing-history");
++        var facts=new Signed67131(c,authority?.Binding(k,1),authority?.Binding(k,2));
++        string? back=c.Leg?.Arrival?.Current?.EventId;
++        if((stage==0?start.Id:stage==1?back:c.End?.Id)!=op.Id ||
++           (c.End!=null && (back==null || c.End!=new Claim67131(k,op.Id,back,new(1012367,5858018,401,7),
++                10,794,11,2006048,11,-1,true,true,true,true,true,false,true))))return Fail("scene");
++        var ids=new List<string?>{start.Id};
++        if(c.Leg is {} leg)ids.AddRange(new[]{leg.First?.Current?.Route?.Operation,leg.Second?.Current?.Route?.Operation,
++            leg.Encounter?.Current?.Confirmation,leg.Encounter?.Current?.Result,back});
++        if(c.End!=null)ids.Add(c.End.Id);
++        if(ids.Any(i=>string.IsNullOrWhiteSpace(i) || i.Length>128 || i.Contains('\0')) ||
++           ids.Distinct().Count()!=ids.Count)return Fail("bad-id");
++        var rules=QRules();
++        if(stage!=0 && Cross67131(facts,rules,new QuestProgress{Seq=1},out _)==null)return Fail("unverified-leg");
++        return store.Mutate(op,Payload67131(facts),state=>{
++            var now=stage==0?null:proof67131?.Invoke(k);
++            if(!SameRoute(op,k,stage) || journey67131?.Invoke(k,stage)!=c ||
++               !Matches(now) || now?.Binding(k,1)!=facts.First || now?.Binding(k,2)!=facts.Second)
++                return Fail("changed-host");
++            var actor=Own(state,op);
++            RequireOutsideRunOrField(state,actor);
++            var job=QuestCatalog.ClassJobIds.GetValueOrDefault(actor.SelectedJobId,0);
++            if(!Category67131(job) ||
++               rules.Catalog.Find(67131) is not {Level:50,CategoryName:"戰鬥精英和魔法導師（除設限特職）",
++                 PreviousJoin:"all",IssuerNpc:1012364,IssuerTerritory:401,ReceiverNpc:1012367,ReceiverTerritory:401,
++                 Rewards:{Gil:1220,ExpFactor:400,Items.Count:0,OptionalItems.Count:0}} q ||
++               !q.Previous.SequenceEqual([67130]) || q.NextSeq(0)!=1 || actor.RewardedQuestIds.Contains(67131))
++                return Fail("ineligible");
++            var log=LogOf(actor);
++            if(log.Completed.Contains(67131))return Fail("closed");
++            if(stage==0){
++                if(rules.Catalog.Aliases.TryGetValue(67131,out var aliases) &&
++                   aliases.Any(a=>log.Completed.Contains(a) || log.Active.ContainsKey(a)))return Fail("alias");
++                if(rules.AcceptBlock(log,q,actor.SelectedJobId,Level(actor,actor.SelectedJobId),OriginalClassJobId(actor)) is {} reason)
++                    return Fail(reason);
++                var (p,entry)=rules.Accept(log,q,job);
++                return new QuestOutcome("accept",67131,true,null,entry,false,false,null,[],p.Slot);
++            }
++            if(!log.Active.TryGetValue(67131,out var progress) || progress.Seq!=stage || progress.AcceptJob!=job ||
++               !log.Completed.Contains(67130))return Fail("inactive");
++            if(stage==1){
++                if(!Prior67131(state,new(new(start,null,null),null,null),start.Id,progress))return Fail("offer-receipt");
++                var result=Cross67131(facts,rules,progress,out var arrived);
++                if(result==null || arrived==null)return Fail("route");
++                log.Active[67131]=arrived;
++                return new QuestOutcome("arrival",67131,true,null,result,false,false,null,[],arrived.Slot);
++            }
++            // The arrival receipt covers the exact offer, two independent bindings, victory and return.
++            if(!Prior67131(state,facts with {Chain=c with {End=null}},back!,progress) ||
++               rules.CompleteBlock(log,q,1012367)!=null)return Fail("arrival-receipt");
++            var inventory=ItemRules();
++            var notes=new List<string>();
++            var inv=InventoryOf(actor,inventory,notes).Clone();
++            var credit=inventory.ChangeGil(inv,1220);
++            if(!credit.Accepted)return Fail("gil-limit");
++            var level=Level(actor,actor.SelectedJobId);
++            var needed=CareerExperienceToNext(level);
++            long exp=rules.Catalog.QuestExp is {} table && Environment.GetEnvironmentVariable("OF_QUEST_EXP_V0")!="1"
++                ?table.Career(400,50,level,needed):needed*400/1000;
++            if(exp>0)AddExperienceToTrack(actor,catalog.ProgressionTrack(actor.SelectedJobId),exp);
++            actor.ClientInventory=inv;actor.Gil=inv.Gil;actor.RewardedQuestIds.Add(67131);
++            log.Active.Remove(67131);log.Completed.Add(67131);
++            var reward=new QuestRewardOutcome(exp,1220,[],credit.Changed.ToList(),actor.Gil,notes);
++            return new QuestOutcome("complete",67131,true,null,null,true,true,reward,[],progress.Slot);
++        });
++    }
++}
