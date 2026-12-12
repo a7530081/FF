@@ -1529,3 +1529,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [黃金五站與零數量異常](dt-base/reward-outlier/STATUS.md)　5,417 列首欄中 70493 為唯一類型 1 零數量且物品有值，未代填。
 
 [七站副本同場核對](expansion-handoff/seven-receipts/STATUS.md)　13 種合成組合符合，1,930 組反例拒絕。未證實際 255 派送，七站維持 OPEN。
+
+[四站場景與勝敗核對](expansion-handoff/four-observations/STATUS.md)　159 場景、84 組戰鬥反例。67176 同文不同鍵，70000 缺獨立勝敗。
