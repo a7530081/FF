@@ -1,0 +1,146 @@
+diff --git a/src/Reimagined.Runs/DepthsJourney.cs b/src/Reimagined.Runs/DepthsJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/DepthsJourney.cs
+@@ -0,0 +1,141 @@
++using S=Reimagined.Runs.StoryDuty;
++using P=Reimagined.Runs.PhysicalDuty;
++using E=Reimagined.Runs.DutyObjective;
++using T=Reimagined.Runs.DutyTurnIn;
++namespace Reimagined.Runs;
++
++public sealed partial class RunService
++{
++    // Observe one conservative route only. The host controls the route ledger, actual dispatch and travel.
++    public sealed record DepthOpening(SceneVisit First,SceneVisit Second,int? AL,bool? PriorFlag,
++        bool? SameInteraction,bool? InOrder,P.Open Display);
++    public sealed record DepthReport(SceneVisit Visit,T.Proof Proof,DepthVisibility[] Visibility);
++    public sealed record DepthVisibility(int PC,int Register,bool Shown);
++    public sealed record DepthExit(RouteKey From,RouteKey To,string PaidId,SceneActor Exit,int Handler,
++        int ArraySlot,int Warp,int Destination,int Landing,bool? Interacted,bool? Confirmed,bool? Arrived);
++
++    private bool DepthOffer(Operation op,RouteKey k,OpeningVisit? e,bool? eligible,bool next)
++    {
++        if(k?.Quest!=(next?69306:69305) || !SameRoute(op,k,0) || eligible is not true ||
++           e is not {Visit.SeqZero:0,AL:0,Flag:false,OfferScene:0,Offered:true,Accepted:true,Prompt:null} ||
++           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all",Level:80} q || q.NextSeq(0)!=1 ||
++           !q.Previous.SequenceEqual([k.Quest-1]))return false;
++        SceneActor giver=next?new(1032539,8260753,814,null):new(1032555,8262664,813,null);
++        SceneActor[] bind=next?[new(1032540,8260754,814,0),new(1032541,8260755,814,1),
++              new(1032542,8260756,814,2),new(1032544,8260758,814,3)]:[new(1032554,8262663,813,0)];
++        return q.IssuerNpc==giver.Npc && q.IssuerTerritory==giver.Area && SeenAt(e.Visit,k,giver,new(1,bind,[],[]));
++    }
++
++    public QuestOutcome TakeDepths(Operation op,RouteKey k,OpeningVisit? e,bool? eligible,bool enabled=false)=>
++        enabled && DepthOffer(op,k,e,eligible,false)?QuestAccept(op,69305,1032555):
++            Refuse("accept",69305,"unconfirmed-offer");
++
++    // The two scene functions do not call one another. Require confirmation of their actual association.
++    private static bool DepthPair(RouteKey k,DepthOpening? e)
++    {
++        SceneActor who=new(1032539,8260753,814,1);
++        return e is {First.SeqZero:0,Second.SeqZero:0,AL:0,PriorFlag:false,SameInteraction:true,InOrder:true} &&
++            SeenAt(e.First,k,who,new(4,[],[],[2244])) && SeenAt(e.Second,k,who,new(5,[],[],[])) &&
++            e.Display==new P.Open(5,"LogMessageContentOpen",74,861);
++    }
++
++    public QuestOutcome OpenDepths(Operation op,RouteKey k,DepthOpening? e,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=69305 || !SameRoute(op,k,1) || !DepthPair(k,e))
++            return Refuse("talk",69305,"unconfirmed-pair");
++        return store.Mutate(op,new {kind="depths-opening",op.CharacterId,k,e},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var rules=QRules();
++            if(rules.Catalog.Find(k.Quest) is not { } q || c.ClientQuests is not { } log ||
++               log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=1 || p.Counters.Count!=0 || p.Credited!=null || q.NextSeq(1)!=2 ||
++               q.Step(1) is not {Type:"talk",Qty:<=1,Kills.Count:0} ||
++               q.Step(2) is not {Type:"unresolved",Qty:<=1,Kills.Count:0})
++                return Refuse("talk",69305,"wrong-stage");
++            var (ok,why,entry)=rules.Talk(log,q,1032539);
++            return ok?new QuestOutcome("talk",69305,true,null,entry,false,false,null,[],entry!.Slot):
++                       Refuse("talk",69305,why??"failed");
++        });
++    }
++
++    public S.Ack DepthsWon(Operation op,RouteKey k,string opened,DepthOpening? e,P.Entry? entry,
++                            P.Display? shown,E.Evidence? proof,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=69305 || !DepthPair(k,e) ||
++           entry?.Registered is not {Stage:2,Cfc:714,Content:74,Zone:898} t ||
++           !SameRoute(op,k,2,t) || !P.SameVictory(t.Session,2,entry,proof?.Verdict,true) ||
++           P.MatchesDisplay(t.Session,2,shown,true) is not true || shown?.Message!=e!.Display ||
++           E.Consistent(t.Session,2,proof,true) is not true)
++            return S.Refused("unconfirmed-victory");
++        var first=store.Read(state=>AfterContactRecord<QuestOutcome>(state,op,opened,
++            new {kind="depths-opening",op.CharacterId,k,e}));
++        if(first is not {Accepted:true,Entry:{Quest:69305,Seq:2},Reward:null})
++            return S.Refused("missing-pair");
++        return StoryDutyVerified(op,t.Session,proof,true);
++    }
++
++    private bool DepthHistory(Operation op,RouteKey k,DirectBack? b,E.Evidence? proof,int stage,string? returned)
++    {
++        if(k?.Quest!=69305 || b is not {Victory:{ArriveAt:3,Evidence.Registered:{Stage:2,Cfc:714} t},
++             Arrival:{Stage:3} a,BeforeScene:17,Movies:[2245],MovieEnded:true} ||
++           !SameRoute(op,k,stage,t,b.Victory,returned) || proof?.Verdict!=b.Victory.Evidence ||
++           E.Consistent(t.Session,2,proof,true) is not true ||
++           a!=new S.Arrival(t.Session,3,14,1,5020000,918,1,false,true,0))return false;
++        var active=t.Session;
++        return store.Read(state=>
++        {
++            var row=AfterContactRecord<S.Ack>(state,op,b.Victory.ReceiptId,
++                new {kind="verified-story-duty",op.CharacterId,active,proof});
++            return row is {Accepted:true,Entry:{Seq:3,Quest:69305}} && row.Checkpoint==b.Victory;
++        });
++    }
++
++    public S.Ack DepthsBack(Operation op,RouteKey k,DirectBack? b,E.Evidence? proof,bool enabled=false)
++    {
++        if(!enabled || b==null || !DepthHistory(op,k,b,proof,3,null))return S.Refused("unconfirmed-return");
++        return StoryDutyReturned(op,b.Arrival.Session,b.Victory,b.Arrival,true);
++    }
++
++    private static bool DepthCast(RouteKey k,DepthReport? report)=>
++        report is {Visit.SeqZero:0,Proof:{SeqZero:0,Choice:-1},Visibility:not null} &&
++        SeenAt(report.Visit,k,new(1032549,8270118,918,16),
++            new(20,[],[1026571,1026571,1026568,1026567,1026569,1026570,1027137],[])) &&
++        report.Visibility.SequenceEqual<DepthVisibility>([new(7,2,false),new(28,3,false),new(400,5,false),new(524,5,true)]);
++
++    public QuestOutcome DepthsPay(Operation op,RouteKey k,DirectBack? b,string id,E.Evidence? proof,
++                                   DepthReport? report,bool enabled=false)
++    {
++        if(!enabled || b==null || string.IsNullOrWhiteSpace(id) || !DepthHistory(op,k,b,proof,255,id) ||
++           !DepthCast(k,report) || report!.Proof.Last!=b.Victory.Evidence.Registered ||
++           !T.Allows(op,b.Arrival.Session,QRules().Catalog.Find(k.Quest)!,report.Proof,true))
++            return Refuse("complete",69305,"unconfirmed-reward");
++        return store.Mutate(op,new {kind="depths-report",op.CharacterId,k,b,id,proof,report},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(!CommittedArrival(state,op,b.Arrival.Session,id,b.Victory,b.Arrival,255))
++                return Refuse("complete",69305,"unknown-arrival");
++            return PayObservedDuty(c,k.Quest,report.Proof.Npc,report.Proof.Choice);
++        });
++    }
++
++    // Observe a confirmed transfer to 814 through 2010954 after payment.
++    // 2010953 is in 814 and cannot witness an exit from 918.
++    public QuestOutcome AfterDepths(Operation op,RouteKey next,OpeningVisit? offer,bool? eligible,DepthExit? exit,
++            DirectBack? b,string id,E.Evidence? proof,DepthReport? report,bool enabled=false)
++    {
++        if(!enabled || !DepthOffer(op,next,offer,eligible,true) ||
++           exit is not {From:{Quest:69305,Attempt:>0} k,Handler:854231,ArraySlot:1,Warp:131363,Destination:814,
++                   Landing:8341503,Interacted:true,Confirmed:true,Arrived:true} ||
++           exit.To!=next || exit.Exit!=new SceneActor(2010954,8270123,918,null) ||
++           k.Owner!=next.Owner || k.Actor!=next.Actor || !DepthCast(k,report))
++            return Refuse("accept",69306,"unconfirmed-exit");
++        var paid=store.Read(state=>AfterContactRecord<QuestOutcome>(state,op,exit.PaidId,
++            new {kind="depths-report",op.CharacterId,k,b,id,proof,report}));
++        if(paid is not {Accepted:true,Cleared:true,QuestId:69305,Reward.Gil:4000})
++            return Refuse("accept",69306,"missing-payment-receipt");
++        return QuestAccept(op,69306,1032539);
++    }
++}
