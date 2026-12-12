@@ -1,0 +1,51 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    public sealed record LunarReturnStep(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
+        int[] Made,int[] Movies,bool HasBranch,bool Gate,bool Menu,int Choices);
+    public sealed record LunarReturnPath(int Id,int Level,int Factor,int Prior,int Gil,int[] Fixed,int[] Options,LunarReturnStep[] Steps);
+    private static LunarReturnPath? LunarReturn(int n)=>n switch {
+        __ROWS__
+        _=>null
+    };
+    public sealed record LunarReturnObservation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
+        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? AL,bool? Flag,bool? Yes,int? Answer,int? Choice,
+        bool? Completed,bool? Reward);
+    private Func<RouteKey,int,LunarReturnObservation?>? lunarreturnHost;
+    public void AttachLunarReturn(Func<RouteKey,int,LunarReturnObservation?> source)=>lunarreturnHost=source;
+    public QuestOutcome LunarReturnVisit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)
+    {
+        if(!enabled || k==null || LunarReturn(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
+           path.Steps.SingleOrDefault(s=>s.Stage==stage) is not { } s ||
+           v==null || v.SeqZero!=(path.Steps[0].HasBranch?0:(int?)null) ||
+           !SeenAt(v,k,s.Actor,new(s.Scenes[^1],s.Bound,s.Made,s.Movies)) ||
+           lunarreturnHost?.Invoke(k,stage) is not {Eligible:true,Success:true,Cancelled:false,Arrived:true,
+             Scenes:not null,Films:not null} r ||
+           r.Key!=k || r.Stage!=stage || r.Actor!=s.Actor || !r.Scenes.SequenceEqual(s.Scenes) ||
+           !r.Films.SequenceEqual(s.Movies) ||
+           (s.HasBranch && stage!=255 ? r is not {AL:0,Flag:false} : r is not {AL:null,Flag:null}) ||
+           r.Yes!=(s.Gate?true:(bool?)null) || r.Answer!=answer || (s.Menu?answer==null || answer<1 || answer>s.Choices:answer!=null) ||
+           r.Choice!=choice || (stage==255 ? r is not {Reward:true,Completed:true} || choice==null || (path.Options.Length==0?choice!=-1:choice<0 || choice>=path.Options.Length)
+             : r is not {Reward:null,Completed:null,Choice:null}) ||
+           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all"} q ||
+           q.Level!=path.Level || q.Rewards.ExpFactor!=path.Factor || !q.Previous.SequenceEqual([path.Prior]) || q.Rewards.Gil!=path.Gil ||
+           !q.Rewards.Items.SequenceEqual(path.Fixed.Select(x=>new QuestRewardItemDef(x,1))) ||
+           !q.Rewards.OptionalItems.SequenceEqual(path.Options.Select(x=>new QuestRewardItemDef(x,1))) ||
+           path.Fixed.Any(x=>ItemRules().Items.Find(x) is not {CanHq:false}))
+            return Refuse("talk",k?.Quest??0,"unconfirmed-lunarreturn");
+        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
+        if(stage==255)return QuestComplete(op,k.Quest,s.Actor.Npc,choice!.Value);
+        if(s.Kind=="talk")return store.Mutate(op,new {kind="lunar-talk",op.CharacterId,k,stage,v,answer},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
+               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
+               q.NextSeq(stage)!=path.Steps[Array.IndexOf(path.Steps,s)+1].Stage)
+                return Refuse("talk",k.Quest,"wrong-sequence");
+            var (ok,reason,entry)=QRules().Talk(log,q,s.Actor.Npc);
+            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
+                :Refuse("talk",k.Quest,reason??"refused");
+        });
+        return Refuse("talk",k.Quest,"unexpected-stage");
+    }
+}
