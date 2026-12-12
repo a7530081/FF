@@ -1479,3 +1479,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [黃金雙前置與重複互動](dt-base/route-join/STATUS.md)　311 項檢查含 245 次預期拒絕，3 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
 
 [黃金三欄進度與事件範圍](dt-base/gesture-route/STATUS.md)　18,390 項檢查含 14,970 次預期拒絕，90 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。
+
+[黃金同行停靠與戰鬥範圍](dt-base/escort-stops/STATUS.md)　3,226 項檢查含 2,616 次預期拒絕，16 次領獎含 0 次 HQ，0 次檔案操作重試。實機 OPEN。

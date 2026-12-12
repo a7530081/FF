@@ -1,0 +1,61 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    private bool escortstopsproofEnabled;
+    public void AttachEscortStopsProof(bool enabled=false)=>escortstopsproofEnabled=enabled;
+    private bool EscortStopsProofManaged(int id)=>escortstopsproofEnabled && id is 70426 or 70429 or 70433;
+    public sealed record EscortStopsProofRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
+    private static readonly EscortStopsProofRow[] EscortStopsProofRows=[
+__ROWS__
+    ];
+    public sealed record EscortStopsProofReceipt(RouteKey Key,string Event,EscortStopsProofRow Row,int Area,int Count,bool? Prior,
+        bool? Confirmed,bool? Cancelled,bool? StageComplete=null,int? Source=null,bool? Phase=null,int? Kills=null,bool? Defeated=null,int? AnswerA=null,int? Effect=null,string? Film=null,int? Choice=null);
+    public QuestOutcome VisitEscortStopsProof(Operation op,EscortStopsProofReceipt e,Func<RouteKey,EscortStopsProofReceipt?>? current,bool enabled=false)
+    {
+        var k=e.Key;var x=e.Row;
+        QuestOutcome No()=>Refuse("escortstopsproof",k.Quest,"missing-proof");
+        bool claim=x.Stage==255;
+        string? film=claim?x.Id switch {70433=>"3308",_=>null}:null;
+        bool fight=x.Id==70429 && x.Stage is 3 or 6;
+        int? effect=x.Id==70429 && x.Bit==1?(x.Stage-2)/3:null;
+        if((x.Id==70433 && x.Stage==2?e.Source!=1185:e.Source!=null) ||
+           (x.Id==70426 && x.Stage==3?e.Phase!=true:e.Phase!=null) ||
+           e.Effect!=effect || (x.Kind==5?e.Defeated!=true:e.Defeated!=null) ||
+           (fight?e.Kills!=Math.Max(0,e.Count-1) || (x.Kind==5)!=(e.Count>0):e.Kills!=null))return No();
+        if(claim && x.Id==70433?e.AnswerA is not (1 or 2):e.AnswerA!=null)return No();
+        if(!enabled || !EscortStopsProofManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
+           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
+           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
+           e.Area!=x.Territory || x.Id!=k.Quest || !EscortStopsProofRows.Contains(x) ||
+           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
+           e.Film!=film || e.StageComplete==null)return No();
+        return store.Mutate(op,new{kind="escortstopsproof",e},state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
+               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
+               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
+            var seen=p.Credited??[];
+            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
+            if(claim){
+                if(e.StageComplete!=true || e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
+                return PayEscortStopsProof(c,k.Quest,x.Actor,e.Choice!.Value,true);
+            }
+            var group=EscortStopsProofRows.Where(v=>v.Id==x.Id && v.Stage==x.Stage).ToArray();
+            if(e.Count!=seen.Count(i=>i>0) || seen.Contains(x.Slot+1))return No();
+            bool done=e.Count+1==group.Length;
+            if(done!=e.StageComplete)return No();
+            if(!done){
+                seen.Add(-k.Attempt);seen.Add(x.Slot+1);p.Credited=seen;
+                if(x.Id==70429 && x.Bit>0)p.Counters[x.Bit==1?"UI8BH":"UI8AL"]=1;
+                else p.Counters["UI8AL"]=fight?e.Count:e.Count+1;
+                return new QuestOutcome("escortstopsproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+            }
+            QuestRules.Advance(q,p);
+            p.Credited=[-k.Attempt];
+
+            return new QuestOutcome("escortstopsproof",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+        });
+    }
+}
