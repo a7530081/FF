@@ -1167,3 +1167,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [gap-data-6](takeover2/gap-data-6/STATUS.md)　8 份停用定義，排除 3 退役，65684 敵名仍缺證。
 
 [gap-cap-4](takeover2/gap-cap-4/STATUS.md)　25 份來源排除 17 重疊或已登記，餘 8 份待複查。
+
+[gap-order-4](takeover2/gap-order-4/STATUS.md)　10 件 66 列，65665、65888 兩處分歧維持 OPEN。

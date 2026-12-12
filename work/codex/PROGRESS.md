@@ -398,3 +398,4 @@
 |26 第三波 70127-return|靜態通過，實機 OPEN|[70127-return](takeover2/70127-return/STATUS.md)|
 |26 第三波 gap-data-6|靜態通過，實機 OPEN|[gap-data-6](takeover2/gap-data-6/STATUS.md)|
 |26 第三波 gap-cap-4|靜態通過，實機 OPEN|[gap-cap-4](takeover2/gap-cap-4/STATUS.md)|
+|26 第三波 gap-order-4|靜態通過，實機 OPEN|[gap-order-4](takeover2/gap-order-4/STATUS.md)|

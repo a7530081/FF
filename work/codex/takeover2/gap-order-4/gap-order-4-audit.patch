@@ -1,0 +1,3194 @@
+diff --git a/data/original-client/proposals/takeover2/gap-order-4/order-evidence.json b/data/original-client/proposals/takeover2/gap-order-4/order-evidence.json
+new file mode 100644
+--- /dev/null
++++ b/data/original-client/proposals/takeover2/gap-order-4/order-evidence.json
+@@ -0,0 +1,3189 @@
++{
++  "lane": "gap-order-4",
++  "enabled": false,
++  "registered": false,
++  "live": false,
++  "quests": [],
++  "review": "OPEN",
++  "policy": "Evidence only. Do not remove gates or infer dispatch from candidate order.",
++  "pending": {
++    "65769": "seq 2 rows: 燕 1010630 (row 4) head 7 [7, 9] and 百部 1010601 (row 8) head 16 are order-dp; scenes 7 and 16 are both BYAKUBU 3-line scenes and 9 is the only YesNoQuestBattle (QB 99), so the two rows could swap. SHORTEST: at seq 2 talk to 燕, then to 百部, and read the two requested scene numbers and which one is followed by the quest battle prompt.",
++    "65957": "seq 3 rows: 指定地點 2005073 (row 3, head 5, empty) and 2005121 (row 4, head 6, TATARU 191 lines) are order-dp and could swap. SHORTEST: at seq 3 enter the 指定地點 and read the scene number, then interact 2005121 and read it.",
++    "65981": "3.3 reference (raw source read): Eobject0 -> scene 2, its Return -> scene 3 (the quest battle), Actor0 seq 0 -> 0 and every other sequence -> 9, onEnterTerritory seq 2 -> scene 5 (the cutscene), and Eobject1 (seq 3) opens no scene (event action, then SeqFinish). So the shared binding seq 3 EObj 2001194 -> 5 (order-dp) is probably wrong: 5 would belong to the seq 2 territory-enter row (the quest battle 5020000 gap). REFERENCE + INFERRED only, not bound. SHORTEST: after the quest battle returns, note the scene requested on arrival (5?); then interact the second 插在殘樁上的劍 at seq 3 and read the scene requested (none?).",
++    "66057": "the 3.3 reference conflicts with the shared join pins (5 of 10 pins disagree: Actor5 seq 4 -> 31 vs shared 26, seq 5 -> 36 vs shared 31); the cause is not examined further, so the reference is not used. 43 scenes, seq 4 has no scene mapping, seq 5 EObj 2002376 (head 30) is order-dp; emote and hand-over also needed. SHORTEST: at seq 4 and seq 5 note which NPC / EObj opens which scene number.",
++    "66357": "all four EObj rows (2002044 x3, 2002045) are empty handlers except scene 5 (POP_MESSAGE, enemy-sensed); which row opens scene 5 is the only open point. SHORTEST: at seq 1 enter the first 指定地點 and read the scene number, then at seq 2 the second.",
++    "66412": "seq 1: 黃昏灣的商人 (ACTOR1, row 0) -> scene 2 (only NPCA scene) is order-dp and eight more seq 1 NPC rows (ACTOR2-9) and the corpse rows at seq 2 and seq 4 (拂曉血盟成員的遺體) have no aligned scene; 74 scenes. SHORTEST: seq 1 talk to the merchant and read the scene number; seq 2 interact the first corpse and read it.",
++    "66476": "seq 2-4 普呂妮亞 (3 rows plus emote rows) over scenes 4-8 and 11: the texts (_020, _021, _030, _040.._043, _050, _051) fit the story order but not a static rule; seq 1 若約 (scenes 2, 3) and the 雪堆 / 木箱 EObj rows are also order-dp; emote capability needed. SHORTEST: seq 2 talk to 普呂妮亞 (4 or 5?), seq 3 talk (6) then emote (7 or 8?), seq 4 talk (11).",
++    "66995": "scene families repeat in blocks of 10 (LANCEFER/OURDILIC/MERCHANT/CAVALRYMAN at 15-18, 25-29, 35-38, 45-47; keys identical, text identical), which suggests seq 3 = 15-24, seq 4 = 25-34, seq 5 = 35-44, seq 6 = 45-: the shared map is shifted from that. INFERRED only, no 3.3 script. SHORTEST: at seq 3 talk to 朗斯費爾 (15?), at seq 4 again (25?) and read the numbers.",
++    "70058": "the YesNo 要前往天幕魔導城內部嗎？ recurs at 14, 18, 23, 29 and cutscenes at 10, 19, 25, 30, with several actors listed as quest-battle rows without scene (noScene); no 3.3 script. SHORTEST: at seq 2/3 talk to 希德 and 畢格斯 and read the scene numbers (which YesNo opens the quest battle 5061)."
++  },
++  "skippedOriginalAssignments": [
++    65612,
++    65997,
++    66102,
++    66585,
++    66597,
++    66615,
++    66632,
++    66657,
++    66663,
++    67568
++  ],
++  "stats": {
++    "relabelled": 26,
++    "rebound": 29,
++    "created": 8,
++    "trimmed": 3
++  },
++  "candidates": {
++    "65603": {
++      "name": "蕾伊・阿里亞珀的弓術訓練",
++      "sourceGates": [
++        "steps [2] are mapped by order alone (order-dp): measure in the client first"
++      ],
++      "sourceCapabilities": [
++        "eobj-interact"
++      ],
++      "proposal": "EQUIVALENCE_ONLY",
++      "candidates": [
++        {
++          "stage": 2,
++          "actor": 2000936,
++          "change": "relabelled",
++          "prior": [
++            {
++              "head": 2,
++              "chain": [
++                2
++              ]
++            },
++            {
++              "head": 3,
++              "chain": [
++                3
++              ]
++            }
++          ],
++          "candidate": [
++            2
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 2,
++          "actor": 2000936,
++          "change": "relabelled",
++          "prior": [
++            {
++              "head": 2,
++              "chain": [
++                2
++              ]
++            },
++            {
++              "head": 3,
++              "chain": [
++                3
++              ]
++            }
++          ],
++          "candidate": [
++            3
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 2,
++          "actor": 2000937,
++          "change": "relabelled",
++          "prior": [
++            {
++              "head": 4,
++              "chain": [
++                4
++              ]
++            },
++            {
++              "head": 13,
++              "chain": [
++                13
++              ]
++            }
++          ],
++          "candidate": [
++            4
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 2,
++          "actor": 2000937,
++          "change": "relabelled",
++          "prior": [
++            {
++              "head": 4,
++              "chain": [
++                4
++              ]
++            },
++            {
++              "head": 13,
++              "chain": [
++                13
++              ]
++            }
++          ],
++          "candidate": [
++            13
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 2,
++          "actor": 2000938,
++          "change": "relabelled",
++          "prior": [
++            {
++              "head": 14,
++              "chain": [
++                14
++              ]
++            },
++            {
++              "head": 15,
++              "chain": [
++                15
++              ]
++            }
++          ],
++          "candidate": [
++            14
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 2,
++          "actor": 2000938,
++          "change": "relabelled",
++          "prior": [
++            {
++              "head": 14,
++              "chain": [
++                14
++              ]
++            },
++            {
++              "head": 15,
++              "chain": [
++                15
++              ]
++            }
++          ],
++          "candidate": [
++            15
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 2,
++          "actor": 2000939,
++          "change": "relabelled",
++          "prior": [
++            {
++              "head": 16,
++              "chain": [
++                16
++              ]
++            },
++            {
++              "head": 17,
++              "chain": [
++                17
++              ]
++            }
++          ],
++          "candidate": [
++            16
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 2,
++          "actor": 2000939,
++          "change": "relabelled",
++          "prior": [
++            {
++              "head": 16,
++              "chain": [
++                16
++              ]
++            },
++            {
++              "head": 17,
++              "chain": [
++                17
++              ]
++            }
++          ],
++          "candidate": [
++            17
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 2,
++          "actor": 2000940,
++          "change": "relabelled",
++          "prior": [
++            {
++              "head": 18,
++              "chain": [
++                18
++              ]
++            },
++            {
++              "head": 19,
++              "chain": [
++                19
++              ]
++            }
++          ],
++          "candidate": [
++            18
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 2,
++          "actor": 2000940,
++          "change": "relabelled",
++          "prior": [
++            {
++              "head": 18,
++              "chain": [
++                18
++              ]
++            },
++            {
++              "head": 19,
++              "chain": [
++                19
++              ]
++            }
++          ],
++          "candidate": [
++            19
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 2,
++          "actor": 2001171,
++          "change": "relabelled",
++          "prior": [
++            {
++              "head": 20,
++              "chain": [
++                20
++              ]
++            },
++            {
++              "head": 21,
++              "chain": [
++                21
++              ]
++            }
++          ],
++          "candidate": [
++            20
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 2,
++          "actor": 2001171,
++          "change": "relabelled",
++          "prior": [
++            {
++              "head": 20,
++              "chain": [
++                20
++              ]
++            },
++            {
++              "head": 21,
++              "chain": [
++                21
++              ]
++            }
++          ],
++          "candidate": [
++            21
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 2,
++          "actor": 2001173,
++          "change": "relabelled",
++          "prior": [
++            {
++              "head": 22,
++              "chain": [
++                22
++              ]
++            },
++            {
++              "head": 23,
++              "chain": [
++                23
++              ]
++            }
++          ],
++          "candidate": [
++            22
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 2,
++          "actor": 2001173,
++          "change": "relabelled",
++          "prior": [
++            {
++              "head": 22,
++              "chain": [
++                22
++              ]
++            },
++            {
++              "head": 23,
++              "chain": [
++                23
++              ]
++            }
++          ],
++          "candidate": [
++            23
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 2,
++          "actor": 2001174,
++          "change": "relabelled",
++          "prior": [
++            {
++              "head": 24,
++              "chain": [
++                24
++              ]
++            },
++            {
++              "head": 25,
++              "chain": [
++                25
++              ]
++            }
++          ],
++          "candidate": [
++            24
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 2,
++          "actor": 2001174,
++          "change": "relabelled",
++          "prior": [
++            {
++              "head": 24,
++              "chain": [
++                24
++              ]
++            },
++            {
++              "head": 25,
++              "chain": [
++                25
++              ]
++            }
++          ],
++          "candidate": [
++            25
++          ],
++          "dispatch": "OPEN"
++        }
++      ],
++      "verifiedBattlePrompt": null,
++      "localChecks": {
++        "empty": [
++          2,
++          3,
++          4,
++          5,
++          6,
++          7,
++          8,
++          9,
++          10,
++          11,
++          12,
++          13,
++          14,
++          15,
++          16,
++          17,
++          18,
++          19,
++          20,
++          21,
++          22,
++          23,
++          24,
++          25
++        ]
++      },
++      "overlap": [],
++      "sceneEvidence": {
++        "2": {
++          "lines": [
++            66,
++            68
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        },
++        "3": {
++          "lines": [
++            74,
++            76
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        },
++        "4": {
++          "lines": [
++            82,
++            84
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        },
++        "5": {
++          "lines": [
++            90,
++            92
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        },
++        "6": {
++          "lines": [
++            98,
++            100
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        },
++        "7": {
++          "lines": [
++            106,
++            108
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        },
++        "8": {
++          "lines": [
++            114,
++            116
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        },
++        "9": {
++          "lines": [
++            122,
++            124
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        },
++        "10": {
++          "lines": [
++            130,
++            132
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        },
++        "11": {
++          "lines": [
++            138,
++            140
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        },
++        "12": {
++          "lines": [
++            146,
++            148
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        },
++        "13": {
++          "lines": [
++            154,
++            156
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        },
++        "14": {
++          "lines": [
++            162,
++            164
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        },
++        "15": {
++          "lines": [
++            170,
++            172
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        },
++        "16": {
++          "lines": [
++            178,
++            180
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        },
++        "17": {
++          "lines": [
++            186,
++            188
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        },
++        "18": {
++          "lines": [
++            194,
++            196
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        },
++        "19": {
++          "lines": [
++            202,
++            204
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        },
++        "20": {
++          "lines": [
++            210,
++            212
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        },
++        "21": {
++          "lines": [
++            218,
++            220
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        },
++        "22": {
++          "lines": [
++            226,
++            228
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        },
++        "23": {
++          "lines": [
++            234,
++            236
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        },
++        "24": {
++          "lines": [
++            242,
++            244
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        },
++        "25": {
++          "lines": [
++            250,
++            252
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        }
++      }
++    },
++    "65665": {
++      "name": "牢獄之影",
++      "sourceGates": [
++        "steps [2] have no scene mapping",
++        "steps [1, 5] are mapped by order alone (order-dp): measure in the client first"
++      ],
++      "sourceCapabilities": [
++        "quest-battle"
++      ],
++      "proposal": "INFERRED",
++      "candidates": [
++        {
++          "stage": 1,
++          "actor": 1000465,
++          "change": "rebound",
++          "prior": [
++            {
++              "head": 2,
++              "chain": [
++                2
++              ]
++            }
++          ],
++          "candidate": [
++            2
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 2,
++          "actor": 1000512,
++          "change": "created",
++          "prior": [],
++          "candidate": [
++            4
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 2,
++          "actor": 1000513,
++          "change": "rebound",
++          "prior": [
++            {
++              "head": 4,
++              "chain": [
++                4
++              ]
++            }
++          ],
++          "candidate": [
++            7
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 2,
++          "actor": 1000514,
++          "change": "rebound",
++          "prior": [
++            {
++              "head": 7,
++              "chain": [
++                7
++              ]
++            }
++          ],
++          "candidate": [
++            10
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 2,
++          "actor": 1000515,
++          "change": "rebound",
++          "prior": [
++            {
++              "head": 10,
++              "chain": [
++                10
++              ]
++            }
++          ],
++          "candidate": [
++            13
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 2,
++          "actor": 1000516,
++          "change": "rebound",
++          "prior": [
++            {
++              "head": 13,
++              "chain": [
++                13
++              ]
++            }
++          ],
++          "candidate": [
++            16
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 2,
++          "actor": 1000740,
++          "change": "rebound",
++          "prior": [
++            {
++              "head": 16,
++              "chain": [
++                16
++              ]
++            }
++          ],
++          "candidate": [
++            18
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 5,
++          "actor": 1000465,
++          "change": "rebound",
++          "prior": [
++            {
++              "head": 24,
++              "chain": [
++                24
++              ]
++            }
++          ],
++          "candidate": [
++            24
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 3,
++          "actor": 1000740,
++          "change": "trimmed",
++          "prior": [
++            {
++              "head": 18,
++              "chain": [
++                18,
++                19
++              ]
++            }
++          ],
++          "candidate": [
++            19
++          ],
++          "dispatch": "OPEN"
++        }
++      ],
++      "verifiedBattlePrompt": {
++        "scene": 19,
++        "questBattle": 15,
++        "sourceLines": [
++          381,
++          384
++        ]
++      },
++      "localChecks": {
++        "battleOnly": true,
++        "keys": {
++          "2": "ALESTAN",
++          "4": "KIKOKUA",
++          "7": "KIKOKUB",
++          "10": "KIKOKUC",
++          "13": "CONJURERA",
++          "16": "CONJURERB",
++          "18": "CONJURERC",
++          "24": "ALESTAN"
++        },
++        "only": {
++          "ALESTAN": [
++            2,
++            24
++          ],
++          "KIKOKUA": [
++            4
++          ],
++          "KIKOKUB": [
++            7
++          ],
++          "KIKOKUC": [
++            10
++          ],
++          "CONJURERA": [
++            13
++          ],
++          "CONJURERB": [
++            16
++          ],
++          "CONJURERC": [
++            18
++          ]
++        },
++        "battle": [
++          19
++        ]
++      },
++      "overlap": [
++        {
++          "lane": "gap-data-3",
++          "file": "data/original-client/quests/e27-gap-data-3/65665.json",
++          "commonCount": 11,
++          "onlyOrder": [
++            [
++              3,
++              1000740,
++              19,
++              [
++                19
++              ]
++            ]
++          ],
++          "onlyData": [
++            [
++              3,
++              1000740,
++              18,
++              [
++                18,
++                19
++              ]
++            ]
++          ],
++          "decision": "OPEN"
++        }
++      ],
++      "sceneEvidence": {
++        "2": {
++          "lines": [
++            140,
++            156
++          ],
++          "methods": [
++            "TurnTo",
++            "WaitForTurn",
++            "PlayActionTimeline",
++            "Talk",
++            "PlayActionTimeline",
++            "Talk",
++            "Talk",
++            "PlayActionTimeline",
++            "Talk",
++            "Talk",
++            "return"
++          ],
++          "textKeys": [
++            "TEXT_SUBFST035_00129_ALESTAN_000_20",
++            "TEXT_SUBFST035_00129_ALESTAN_000_21",
++            "TEXT_SUBFST035_00129_ALESTAN_000_22",
++            "TEXT_SUBFST035_00129_ALESTAN_000_23",
++            "TEXT_SUBFST035_00129_ALESTAN_000_24"
++          ],
++          "normalizedSha256": "4e79f6c1f185eaa318c58ba58a71847ef774750a624f214cd25ae6417725e595"
++        },
++        "4": {
++          "lines": [
++            169,
++            192
++          ],
++          "methods": [
++            "PlayActionTimeline",
++            "Talk",
++            "TurnTo",
++            "WaitForTurn",
++            "PlayActionTimeline",
++            "Talk",
++            "CancelActionTimeline",
++            "LookAt",
++            "TurnTo",
++            "WaitForTurn",
++            "WalkOut",
++            "Wait",
++            "Transparency",
++            "WaitForTransparency",
++            "return"
++          ],
++          "textKeys": [
++            "TEXT_SUBFST035_00129_KIKOKUA_000_30",
++            "TEXT_SUBFST035_00129_KIKOKUA_000_31"
++          ],
++          "normalizedSha256": "8d646540dabe875df20d1afcdb8082881997a0dafb9a56b383bc7fde1ae93709"
++        },
++        "7": {
++          "lines": [
++            213,
++            234
++          ],
++          "methods": [
++            "TurnTo",
++            "WaitForTurn",
++            "PlayActionTimeline",
++            "Talk",
++            "Talk",
++            "CancelActionTimeline",
++            "LookAt",
++            "TurnTo",
++            "WaitForTurn",
++            "WalkOut",
++            "Wait",
++            "Transparency",
++            "WaitForTransparency",
++            "return"
++          ],
++          "textKeys": [
++            "TEXT_SUBFST035_00129_KIKOKUB_000_32",
++            "TEXT_SUBFST035_00129_KIKOKUB_000_33"
++          ],
++          "normalizedSha256": "ec240049b1c355d9cfdcf049169fcbef09a96f7fb1095ec96890a257d3c6a80b"
++        },
++        "10": {
++          "lines": [
++            255,
++            275
++          ],
++          "methods": [
++            "TurnTo",
++            "Talk",
++            "PlayActionTimeline",
++            "Talk",
++            "CancelActionTimeline",
++            "LookAt",
++            "TurnTo",
++            "WaitForTurn",
++            "WalkOut",
++            "Wait",
++            "Transparency",
++            "WaitForTransparency",
++            "return"
++          ],
++          "textKeys": [
++            "TEXT_SUBFST035_00129_KIKOKUC_000_34",
++            "TEXT_SUBFST035_00129_KIKOKUC_000_35"
++          ],
++          "normalizedSha256": "47f482cadc4e8c5f7dfefe06e8c8f2e8e2409e082d51ce6fafa9d8191e03c101"
++        },
++        "13": {
++          "lines": [
++            296,
++            316
++          ],
++          "methods": [
++            "PlayActionTimeline",
++            "Talk",
++            "TurnTo",
++            "Talk",
++            "WaitForTurn",
++            "LookAt",
++            "TurnTo",
++            "WaitForTurn",
++            "WalkOut",
++            "Wait",
++            "Transparency",
++            "WaitForTransparency",
++            "return"
++          ],
++          "textKeys": [
++            "TEXT_SUBFST035_00129_CONJURERA_000_36",
++            "TEXT_SUBFST035_00129_CONJURERA_000_37"
++          ],
++          "normalizedSha256": "8058c0dc10eb9aef0f002909a5baaf9fb9f7a04337b2b0bfa09981f8344a7787"
++        },
++        "16": {
++          "lines": [
++            337,
++            359
++          ],
++          "methods": [
++            "PlayActionTimeline",
++            "Talk",
++            "Wait",
++            "TurnTo",
++            "WaitForTurn",
++            "PlayActionTimeline",
++            "Talk",
++            "CancelActionTimeline",
++            "LookAt",
++            "TurnTo",
++            "WaitForTurn",
++            "WalkOut",
++            "Wait",
++            "Transparency",
++            "WaitForTransparency",
++            "return"
++          ],
++          "textKeys": [
++            "TEXT_SUBFST035_00129_CONJURERB_000_38",
++            "TEXT_SUBFST035_00129_CONJURERB_000_39"
++          ],
++          "normalizedSha256": "4f42df3d5186a921ca62fac515afb9af1c7effc27a211709cdf753abb4781151"
++        },
++        "18": {
++          "lines": [
++            373,
++            375
++          ],
++          "methods": [
++            "Talk",
++            "return"
++          ],
++          "textKeys": [
++            "TEXT_SUBFST035_00129_CONJURERC_100_39"
++          ],
++          "normalizedSha256": "7c7fc4ec77e5397e29aa7f7f9425585b5c241ed823e1bb95ea9b48360ffc2ce8"
++        },
++        "19": {
++          "lines": [
++            381,
++            384
++          ],
++          "methods": [
++            "YesNoQuestBattle",
++            "return",
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "48173d31a2b598abc69f1d636cd53542c5e7ec124f1194f3aefbb6ade12e3dc8"
++        },
++        "24": {
++          "lines": [
++            433,
++            451
++          ],
++          "methods": [
++            "TurnTo",
++            "WaitForTurn",
++            "PlayActionTimeline",
++            "Talk",
++            "Talk",
++            "Talk",
++            "PlayActionTimeline",
++            "Talk",
++            "PlayActionTimeline",
++            "Talk",
++            "Talk",
++            "return"
++          ],
++          "textKeys": [
++            "TEXT_SUBFST035_00129_ALESTAN_000_130",
++            "TEXT_SUBFST035_00129_ALESTAN_000_131",
++            "TEXT_SUBFST035_00129_ALESTAN_000_132",
++            "TEXT_SUBFST035_00129_ALESTAN_000_133",
++            "TEXT_SUBFST035_00129_ALESTAN_000_134",
++            "TEXT_SUBFST035_00129_ALESTAN_000_135"
++          ],
++          "normalizedSha256": "09287f08fa4dfba1a40ed2fedab416ad99cd73e43a573de2f450dde84a7209cb"
++        }
++      }
++    },
++    "65697": {
++      "name": "蕾亞的遺物",
++      "sourceGates": [
++        "quest battle 14: entry only at order-dp (owner check)",
++        "steps [3] have no scene mapping",
++        "steps [1, 2, 4] are mapped by order alone (order-dp): measure in the client first"
++      ],
++      "sourceCapabilities": [
++        "hand-over",
++        "quest-battle"
++      ],
++      "proposal": "INFERRED",
++      "candidates": [
++        {
++          "stage": 1,
++          "actor": 1000476,
++          "change": "rebound",
++          "prior": [
++            {
++              "head": 1,
++              "chain": [
++                1
++              ]
++            }
++          ],
++          "candidate": [
++            1
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 1,
++          "actor": 1000483,
++          "change": "rebound",
++          "prior": [
++            {
++              "head": 2,
++              "chain": [
++                2
++              ]
++            }
++          ],
++          "candidate": [
++            2
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 1,
++          "actor": 1000484,
++          "change": "rebound",
++          "prior": [
++            {
++              "head": 3,
++              "chain": [
++                3
++              ]
++            }
++          ],
++          "candidate": [
++            3
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 2,
++          "actor": 1000471,
++          "change": "trimmed",
++          "prior": [
++            {
++              "head": 4,
++              "chain": [
++                4,
++                5
++              ]
++            }
++          ],
++          "candidate": [
++            4
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 3,
++          "actor": 1003002,
++          "change": "created",
++          "prior": [],
++          "candidate": [
++            5
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 3,
++          "actor": 2000053,
++          "change": "relabelled",
++          "prior": [
++            {
++              "head": 6,
++              "chain": [
++                6
++              ]
++            }
++          ],
++          "candidate": [
++            6
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 3,
++          "actor": 2001837,
++          "change": "relabelled",
++          "prior": [
++            {
++              "head": 10,
++              "chain": [
++                10
++              ]
++            }
++          ],
++          "candidate": [
++            10
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 4,
++          "actor": 1003002,
++          "change": "rebound",
++          "prior": [
++            {
++              "head": 11,
++              "chain": [
++                11
++              ]
++            }
++          ],
++          "candidate": [
++            11
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 4,
++          "actor": 2000053,
++          "change": "relabelled",
++          "prior": [
++            {
++              "head": 14,
++              "chain": [
++                14
++              ]
++            }
++          ],
++          "candidate": [
++            14
++          ],
++          "dispatch": "OPEN"
++        }
++      ],
++      "verifiedBattlePrompt": {
++        "scene": 5,
++        "questBattle": 14,
++        "sourceLines": [
++          225,
++          234
++        ]
++      },
++      "localChecks": {
++        "battleOnly": true,
++        "keys": {
++          "1": "LAODAIRE",
++          "2": "BERNARD",
++          "3": "EWMOND",
++          "4": "LUQUELOT",
++          "11": "KUPULUKOPO"
++        },
++        "only": {
++          "KUPULUKOPO": [
++            11
++          ],
++          "LAODAIRE": [
++            1
++          ],
++          "BERNARD": [
++            2
++          ],
++          "EWMOND": [
++            3
++          ]
++        },
++        "battle": [
++          5
++        ],
++        "empty": [
++          6,
++          10,
++          14
++        ]
++      },
++      "overlap": [
++        {
++          "lane": "gap-data-2",
++          "file": "data/original-client/quests/e27-gap-data-2/65697.json",
++          "commonCount": 12,
++          "onlyOrder": [],
++          "onlyData": [],
++          "decision": "OPEN"
++        }
++      ],
++      "sceneEvidence": {
++        "1": {
++          "lines": [
++            49,
++            61
++          ],
++          "methods": [
++            "LookAt",
++            "PlayActionTimeline",
++            "Talk",
++            "Talk",
++            "PlayActionTimeline",
++            "Talk",
++            "return"
++          ],
++          "textKeys": [
++            "TEXT_SUBFST055_00161_LAODAIRE_000_011",
++            "TEXT_SUBFST055_00161_LAODAIRE_000_012",
++            "TEXT_SUBFST055_00161_LAODAIRE_000_013"
++          ],
++          "normalizedSha256": "b2ba126e205cdeeee3fbb8b93cab65865e1d79747a391718876e74a99db157ae"
++        },
++        "2": {
++          "lines": [
++            67,
++            81
++          ],
++          "methods": [
++            "TurnTo",
++            "WaitForTurn",
++            "PlayActionTimeline",
++            "Talk",
++            "Talk",
++            "PlayActionTimeline",
++            "Talk",
++            "return"
++          ],
++          "textKeys": [
++            "TEXT_SUBFST055_00161_BERNARD_000_021",
++            "TEXT_SUBFST055_00161_BERNARD_000_022",
++            "TEXT_SUBFST055_00161_BERNARD_000_023"
++          ],
++          "normalizedSha256": "f384baa6cdb36b12a7c51661a5b14f23a70b483422a21866eca692ee07aecb30"
++        },
++        "3": {
++          "lines": [
++            87,
++            103
++          ],
++          "methods": [
++            "TurnTo",
++            "WaitForTurn",
++            "PlayActionTimeline",
++            "Talk",
++            "PlayActionTimeline",
++            "Talk",
++            "PlayActionTimeline",
++            "Talk",
++            "return"
++          ],
++          "textKeys": [
++            "TEXT_SUBFST055_00161_EWMOND_000_031",
++            "TEXT_SUBFST055_00161_EWMOND_000_032",
++            "TEXT_SUBFST055_00161_EWMOND_000_033"
++          ],
++          "normalizedSha256": "c0a69c80d30cf69050d592637839c88a2abadd748ba1215452c2a584cd746f48"
++        },
++        "4": {
++          "lines": [
++            109,
++            219
++          ],
++          "methods": [
++            "Position",
++            "Direction",
++            "LookAt",
++            "PlayActionTimeline",
++            "Idle",
++            "PlayActionTimeline",
++            "PlayActionTimeline",
++            "LookAt",
++            "InvisibleStandCharacter",
++            "CreateCharacter",
++            "Direction",
++            "Idle",
++            "PlayActionTimeline",
++            "LookAt",
++            "PlayTwoShotCamera",
++            "Wait",
++            "ChangeBGMVolume",
++            "FadeIn",
++            "WaitForFade",
++            "WaitForActionTimeline",
++            "Wait",
++            "PlayCamera",
++            "LookAt",
++            "PlayActionTimeline",
++            "Wait",
++            "Talk",
++            "Idle",
++            "PlayActionTimeline",
++            "LookAt",
++            "Wait",
++            "PlayActionTimeline",
++            "Talk",
++            "Talk",
++            "WaitForActionTimeline",
++            "Wait",
++            "PlayTwoShotCamera",
++            "Wait",
++            "Talk",
++            "PlayActionTimeline",
++            "Talk",
++            "PlayActionTimeline",
++            "Wait",
++            "PlayCamera",
++            "Visible",
++            "Talk",
++            "LookAt",
++            "WaitForActionTimeline",
++            "Wait",
++            "PlayTwoShotCamera",
++            "Visible",
++            "Wait",
++            "PlayActionTimeline",
++            "WaitForActionTimeline",
++            "Talk",
++            "LookAt",
++            "Wait",
++            "PlayActionTimeline",
++            "Talk",
++            "WaitForActionTimeline",
++            "Wait",
++            "LookAt",
++            "PlayActionTimeline",
++            "Talk",
++            "CancelActionTimeline",
++            "Wait",
++            "PlayCamera",
++            "PlayActionTimeline",
++            "WaitForActionTimeline",
++            "Wait",
++            "PlayCamera",
++            "PlayActionTimeline",
++            "Talk",
++            "CancelActionTimeline",
++            "Wait",
++            "FadeOut",
++            "WaitForFade",
++            "LookAt",
++            "LookAt",
++            "return"
++          ],
++          "textKeys": [
++            "TEXT_SUBFST055_00161_LUQUELOT_000_041",
++            "TEXT_SUBFST055_00161_LUQUELOT_000_042",
++            "TEXT_SUBFST055_00161_LUQUELOT_000_043",
++            "TEXT_SUBFST055_00161_LUQUELOT_000_044",
++            "TEXT_SUBFST055_00161_LUQUELOT_000_045",
++            "TEXT_SUBFST055_00161_KEITHA_000_046",
++            "TEXT_SUBFST055_00161_LUQUELOT_000_047",
++            "TEXT_SUBFST055_00161_KEITHA_000_048",
++            "TEXT_SUBFST055_00161_KEITHA_000_049",
++            "TEXT_SUBFST055_00161_KEITHA_000_050"
++          ],
++          "normalizedSha256": "48444ba443d28f0a69afd858aaa72262937457ddfd4192c25f395a6f6763d31f"
++        },
++        "5": {
++          "lines": [
++            225,
++            234
++          ],
++          "methods": [
++            "YesNoQuestBattle",
++            "return",
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "48173d31a2b598abc69f1d636cd53542c5e7ec124f1194f3aefbb6ade12e3dc8"
++        },
++        "6": {
++          "lines": [
++            240,
++            241
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        },
++        "10": {
++          "lines": [
++            270,
++            271
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        },
++        "11": {
++          "lines": [
++            277,
++            334
++          ],
++          "methods": [
++            "Position",
++            "Direction",
++            "LookAt",
++            "Idle",
++            "PlayActionTimeline",
++            "LookAt",
++            "PlayTwoShotCamera",
++            "UpdownDolly",
++            "Wait",
++            "ChangeBGMVolume",
++            "FadeIn",
++            "WaitForFade",
++            "Wait",
++            "Talk",
++            "Wait",
++            "PlayActionTimeline",
++            "Wait",
++            "WaitForActionTimeline",
++            "PlayActionTimeline",
++            "Talk",
++            "CancelActionTimeline",
++            "PlayActionTimeline",
++            "Wait",
++            "WaitForActionTimeline",
++            "PlayCamera",
++            "PlayActionTimeline",
++            "Talk",
++            "CancelActionTimeline",
++            "Wait",
++            "PlayCamera",
++            "Talk",
++            "Wait",
++            "PlayActionTimeline",
++            "WaitForActionTimeline",
++            "FadeOut",
++            "WaitForFade",
++            "LookAt",
++            "LookAt",
++            "return"
++          ],
++          "textKeys": [
++            "TEXT_SUBFST055_00161_KUPULUKOPO_000_071",
++            "TEXT_SUBFST055_00161_KUPULUKOPO_000_072",
++            "TEXT_SUBFST055_00161_KUPULUKOPO_000_073",
++            "TEXT_SUBFST055_00161_KUPULUKOPO_000_074"
++          ],
++          "normalizedSha256": "c16233ced4e656663597acf9d9144dc35800b4ce28e0acf5f263191e1d358fb9"
++        },
++        "14": {
++          "lines": [
++            355,
++            357
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        }
++      }
++    },
++    "65824": {
++      "name": "折斷長槍的劍光",
++      "sourceGates": [
++        "counter policy OPEN: quest 65824, seq 1, ToDo 0: Sapphire ClsGla101 counts 2 kills (UI8AL == 2) but the TC sheet ToDo quantity is 1: conflict, left OPEN",
++        "steps [2, 5] are mapped by order alone (order-dp): measure in the client first",
++        "kill target 黑影之民傭兵: ToDo 0 has no UI8 counter",
++        "kill target 黑影之民傭兵: ToDo 0 has no UI8 counter",
++        "kill counter var None not a UI8 nibble"
++      ],
++      "sourceCapabilities": [
++        "eobj-interact",
++        "event-enemies",
++        "quest-battle"
++      ],
++      "proposal": "INFERRED",
++      "candidates": [
++        {
++          "stage": 2,
++          "actor": 1002296,
++          "change": "rebound",
++          "prior": [
++            {
++              "head": 4,
++              "chain": [
++                4
++              ]
++            }
++          ],
++          "candidate": [
++            4
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 4,
++          "actor": 1003945,
++          "change": "rebound",
++          "prior": [
++            {
++              "head": 8,
++              "chain": [
++                8
++              ]
++            }
++          ],
++          "candidate": [
++            8
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 5,
++          "actor": 1003945,
++          "change": "rebound",
++          "prior": [
++            {
++              "head": 9,
++              "chain": [
++                9
++              ]
++            }
++          ],
++          "candidate": [
++            9
++          ],
++          "dispatch": "OPEN"
++        }
++      ],
++      "verifiedBattlePrompt": null,
++      "localChecks": {
++        "keys": {
++          "1": "NPCA",
++          "4": "NPCA",
++          "8": "BRUCE",
++          "9": "BRUCE_000_AFTER"
++        },
++        "only": {
++          "NPCA": [
++            1,
++            4
++          ],
++          "BRUCE_000_AFTER": [
++            9
++          ]
++        }
++      },
++      "overlap": [],
++      "sceneEvidence": {
++        "4": {
++          "lines": [
++            88,
++            113
++          ],
++          "methods": [
++            "TurnTo",
++            "WaitForTurn",
++            "PlayActionTimeline",
++            "Talk",
++            "PlayActionTimeline",
++            "Wait",
++            "LookAt",
++            "WalkOut",
++            "Wait",
++            "Transparency",
++            "WaitForTransparency",
++            "return"
++          ],
++          "textKeys": [
++            "TEXT_CLSGLA101_00288_NPCA_000_50"
++          ],
++          "normalizedSha256": "5ec09c5b47472fa6e620a7be9251f4b2f0d59ea56299086e02aefbe16b987445"
++        },
++        "8": {
++          "lines": [
++            257,
++            271
++          ],
++          "methods": [
++            "TurnTo",
++            "WaitForTurn",
++            "LookAt",
++            "PlayActionTimeline",
++            "Talk",
++            "return"
++          ],
++          "textKeys": [
++            "TEXT_CLSGLA101_00288_BRUCE_000_100"
++          ],
++          "normalizedSha256": "de09a23530496250d6b6bfb5637051dfac056859eafc581f4013ef9e9b3d8342"
++        },
++        "9": {
++          "lines": [
++            277,
++            300
++          ],
++          "methods": [
++            "TurnTo",
++            "WaitForTurn",
++            "PlayActionTimeline",
++            "Talk",
++            "PlayActionTimeline",
++            "Wait",
++            "LookAt",
++            "WalkOut",
++            "Wait",
++            "Transparency",
++            "WaitForTransparency",
++            "return"
++          ],
++          "textKeys": [
++            "TEXT_CLSGLA101_00288_BRUCE_000_AFTER"
++          ],
++          "normalizedSha256": "bd4d264506a1b2ccc51784961d8105eec2400ecc5c06c5495bde5a89e277490d"
++        }
++      }
++    },
++    "65872": {
++      "name": "銅刃之中的正義",
++      "sourceGates": [
++        "quest battle 39: entry only at order-dp (owner check)",
++        "steps [1] are mapped by order alone (order-dp): measure in the client first"
++      ],
++      "sourceCapabilities": [
++        "quest-battle"
++      ],
++      "proposal": "INFERRED",
++      "candidates": [
++        {
++          "stage": 1,
++          "actor": 1003816,
++          "change": "rebound",
++          "prior": [
++            {
++              "head": 2,
++              "chain": [
++                2
++              ]
++            }
++          ],
++          "candidate": [
++            2
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 1,
++          "actor": 1004307,
++          "change": "created",
++          "prior": [],
++          "candidate": [
++            3
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 1,
++          "actor": 1004308,
++          "change": "created",
++          "prior": [],
++          "candidate": [
++            4
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 1,
++          "actor": 1004309,
++          "change": "created",
++          "prior": [],
++          "candidate": [
++            5
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 1,
++          "actor": 1004310,
++          "change": "created",
++          "prior": [],
++          "candidate": [
++            6
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 1,
++          "actor": 1004311,
++          "change": "created",
++          "prior": [],
++          "candidate": [
++            7
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 1,
++          "actor": 2001852,
++          "change": "relabelled",
++          "prior": [
++            {
++              "head": 8,
++              "chain": [
++                8
++              ]
++            }
++          ],
++          "candidate": [
++            8
++          ],
++          "dispatch": "OPEN"
++        }
++      ],
++      "verifiedBattlePrompt": null,
++      "localChecks": {
++        "battleOnly": true,
++        "battle": [
++          2
++        ],
++        "empty": [
++          3,
++          4,
++          5,
++          6,
++          7,
++          8
++        ],
++        "only": {}
++      },
++      "overlap": [],
++      "sceneEvidence": {
++        "2": {
++          "lines": [
++            155,
++            159
++          ],
++          "methods": [
++            "YesNoQuestBattle",
++            "return",
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "48173d31a2b598abc69f1d636cd53542c5e7ec124f1194f3aefbb6ade12e3dc8"
++        },
++        "3": {
++          "lines": [
++            165,
++            166
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        },
++        "4": {
++          "lines": [
++            172,
++            173
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        },
++        "5": {
++          "lines": [
++            179,
++            180
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        },
++        "6": {
++          "lines": [
++            186,
++            187
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        },
++        "7": {
++          "lines": [
++            193,
++            194
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        },
++        "8": {
++          "lines": [
++            200,
++            201
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        }
++      }
++    },
++    "65888": {
++      "name": "射向深淵的光",
++      "sourceGates": [
++        "steps [5] have no scene mapping",
++        "steps [2] are mapped by order alone (order-dp): measure in the client first"
++      ],
++      "sourceCapabilities": [
++        "hand-over",
++        "quest-battle"
++      ],
++      "proposal": "INFERRED",
++      "candidates": [
++        {
++          "stage": 2,
++          "actor": 1002307,
++          "change": "rebound",
++          "prior": [
++            {
++              "head": 5,
++              "chain": [
++                5
++              ]
++            }
++          ],
++          "candidate": [
++            2
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 2,
++          "actor": 1002308,
++          "change": "rebound",
++          "prior": [
++            {
++              "head": 6,
++              "chain": [
++                6
++              ]
++            }
++          ],
++          "candidate": [
++            4
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 2,
++          "actor": 1002309,
++          "change": "rebound",
++          "prior": [
++            {
++              "head": 7,
++              "chain": [
++                7
++              ]
++            }
++          ],
++          "candidate": [
++            6
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 3,
++          "actor": 1002307,
++          "change": "rebound",
++          "prior": [
++            {
++              "head": 10,
++              "chain": [
++                10
++              ]
++            }
++          ],
++          "candidate": [
++            10
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 3,
++          "actor": 1002308,
++          "change": "rebound",
++          "prior": [
++            {
++              "head": 11,
++              "chain": [
++                11
++              ]
++            }
++          ],
++          "candidate": [
++            11
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 3,
++          "actor": 1002309,
++          "change": "rebound",
++          "prior": [
++            {
++              "head": 12,
++              "chain": [
++                12
++              ]
++            }
++          ],
++          "candidate": [
++            12
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 5,
++          "actor": 1002310,
++          "change": "created",
++          "prior": [],
++          "candidate": [
++            15
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 4,
++          "actor": 1001709,
++          "change": "trimmed",
++          "prior": [
++            {
++              "head": 13,
++              "chain": [
++                13,
++                14,
++                15
++              ]
++            }
++          ],
++          "candidate": [
++            13,
++            14
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 5,
++          "actor": 1002312,
++          "change": "rebound",
++          "prior": [
++            {
++              "head": 17,
++              "chain": [
++                17
++              ]
++            }
++          ],
++          "candidate": [
++            17
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 5,
++          "actor": 1002313,
++          "change": "rebound",
++          "prior": [
++            {
++              "head": 18,
++              "chain": [
++                18
++              ]
++            }
++          ],
++          "candidate": [
++            18
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 5,
++          "actor": 1002314,
++          "change": "rebound",
++          "prior": [
++            {
++              "head": 19,
++              "chain": [
++                19
++              ]
++            }
++          ],
++          "candidate": [
++            19
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 5,
++          "actor": 2001757,
++          "change": "relabelled",
++          "prior": [
++            {
++              "head": 21,
++              "chain": [
++                21
++              ]
++            }
++          ],
++          "candidate": [
++            21
++          ],
++          "dispatch": "OPEN"
++        }
++      ],
++      "verifiedBattlePrompt": {
++        "scene": 15,
++        "questBattle": 42,
++        "sourceLines": [
++          455,
++          470
++        ]
++      },
++      "localChecks": {
++        "battleOnly": true,
++        "keys": {
++          "2": "AKUMAA",
++          "4": "AKUMAB",
++          "6": "AKUMAC",
++          "10": "AKUMAA",
++          "11": "AKUMAB",
++          "12": "AKUMAC",
++          "15": "COCOBUKI",
++          "17": "COCOBANI",
++          "18": "COCOBEZI",
++          "19": "COCOBOHA"
++        },
++        "only": {
++          "COCOBANI": [
++            14,
++            17
++          ],
++          "COCOBEZI": [
++            14,
++            18
++          ],
++          "COCOBOHA": [
++            14,
++            19
++          ]
++        },
++        "battle": [
++          15
++        ],
++        "empty": [
++          20,
++          21
++        ]
++      },
++      "overlap": [
++        {
++          "lane": "gap-data-3",
++          "file": "data/original-client/quests/e27-gap-data-3/65888.json",
++          "commonCount": 16,
++          "onlyOrder": [
++            [
++              5,
++              2001757,
++              21,
++              [
++                21
++              ]
++            ]
++          ],
++          "onlyData": [
++            [
++              5,
++              2001757,
++              20,
++              [
++                20
++              ]
++            ]
++          ],
++          "decision": "OPEN"
++        }
++      ],
++      "sceneEvidence": {
++        "2": {
++          "lines": [
++            64,
++            76
++          ],
++          "methods": [
++            "TurnTo",
++            "WaitForTurn",
++            "PlayActionTimeline",
++            "Talk",
++            "Talk",
++            "return"
++          ],
++          "textKeys": [
++            "TEXT_CLSTHM250_00352_AKUMAA_000_20",
++            "TEXT_CLSTHM250_00352_AKUMAA_000_21"
++          ],
++          "normalizedSha256": "e31d79d0d95f6d7c4e64a4748e7dd5687c2dfc01991e0babdbd16d7ae80c1a95"
++        },
++        "4": {
++          "lines": [
++            96,
++            108
++          ],
++          "methods": [
++            "TurnTo",
++            "WaitForTurn",
++            "PlayActionTimeline",
++            "Talk",
++            "Talk",
++            "return"
++          ],
++          "textKeys": [
++            "TEXT_CLSTHM250_00352_AKUMAB_000_32",
++            "TEXT_CLSTHM250_00352_AKUMAB_000_34"
++          ],
++          "normalizedSha256": "45c1f143486cac0005d7ae2fe15ccf7fadc252d6ac1714b07314c1677472ce19"
++        },
++        "6": {
++          "lines": [
++            128,
++            139
++          ],
++          "methods": [
++            "TurnTo",
++            "WaitForTurn",
++            "PlayActionTimeline",
++            "Talk",
++            "Talk",
++            "return"
++          ],
++          "textKeys": [
++            "TEXT_CLSTHM250_00352_AKUMAC_000_36",
++            "TEXT_CLSTHM250_00352_AKUMAC_000_38"
++          ],
++          "normalizedSha256": "6999daf28b2bd819c7f59b0aac7fa99fec4c39d7eb8c3fef25e2977a5fb14028"
++        },
++        "10": {
++          "lines": [
++            209,
++            217
++          ],
++          "methods": [
++            "TurnTo",
++            "WaitForTurn",
++            "PlayActionTimeline",
++            "Talk",
++            "return"
++          ],
++          "textKeys": [
++            "TEXT_CLSTHM250_00352_AKUMAA_000_200"
++          ],
++          "normalizedSha256": "d6ca28e9f2b2e994c4872660e1213e966bb8372fc5e9795a68bcc5c559726060"
++        },
++        "11": {
++          "lines": [
++            223,
++            231
++          ],
++          "methods": [
++            "TurnTo",
++            "WaitForTurn",
++            "PlayActionTimeline",
++            "Talk",
++            "return"
++          ],
++          "textKeys": [
++            "TEXT_CLSTHM250_00352_AKUMAB_000_205"
++          ],
++          "normalizedSha256": "ce2db687447a3db4bc599437076344cc1e32699800b528ce2f331a8ad1a6721a"
++        },
++        "12": {
++          "lines": [
++            237,
++            244
++          ],
++          "methods": [
++            "TurnTo",
++            "WaitForTurn",
++            "Talk",
++            "return"
++          ],
++          "textKeys": [
++            "TEXT_CLSTHM250_00352_AKUMAC_000_210"
++          ],
++          "normalizedSha256": "62fb2162b911a8ec0d6231e7651196868e426a4a9d5e8ec2609fcf15a1efb671"
++        },
++        "13": {
++          "lines": [
++            250,
++            269
++          ],
++          "methods": [
++            "TurnTo",
++            "WaitForTurn",
++            "PlayActionTimeline",
++            "Talk",
++            "unpack",
++            "SetNpcTradeItem",
++            "NpcTrade",
++            "return",
++            "return"
++          ],
++          "textKeys": [
++            "TEXT_CLSTHM250_00352_COCOBYGO_000_70"
++          ],
++          "normalizedSha256": "497cf00819c3b4fca6d6bf1a0132a3781d9a7d5f0743e1bb3ac8b80e77b4ffbb"
++        },
++        "14": {
++          "lines": [
++            275,
++            449
++          ],
++          "methods": [
++            "Position",
++            "Direction",
++            "LookAt",
++            "WaitForLookAt",
++            "Direction",
++            "LookAt",
++            "WaitForLookAt",
++            "CreateCharacter",
++            "Direction",
++            "Idle",
++            "PlayActionTimeline",
++            "LookAt",
++            "Visible",
++            "CreateCharacter",
++            "Direction",
++            "Idle",
++            "PlayActionTimeline",
++            "LookAt",
++            "WaitForLookAt",
++            "CreateCharacter",
++            "Direction",
++            "LookAt",
++            "WaitForLookAt",
++            "CreateCharacter",
++            "LookAt",
++            "WaitForLookAt",
++            "PlayTwoShotCamera",
++            "ChangeBGMVolume",
++            "FadeIn",
++            "WaitForFade",
++            "WalkIn",
++            "Visible",
++            "WaitForMove",
++            "LookAt",
++            "Wait",
++            "LookAt",
++            "TurnTo",
++            "WaitForTurn",
++            "Wait",
++            "PlayActionTimeline",
++            "Talk",
++            "CancelActionTimeline",
++            "Wait",
++            "TurnTo",
++            "WaitForTurn",
++            "PlayActionTimeline",
++            "Talk",
++            "CancelActionTimeline",
++            "Wait",
++            "PlayCamera",
++            "PlayActionTimeline",
++            "Talk",
++            "Wait",
++            "CancelActionTimeline",
++            "PlayTwoShotCamera",
++            "UpdownDolly",
++            "PlayActionTimeline",
++            "Wait",
++            "PlayActionTimeline",
++            "Wait",
++            "PlayActionTimeline",
++            "Talk",
++            "Wait",
++            "PlayActionTimeline",
++            "Talk",
++            "Wait",
++            "LookAt",
++            "TurnTo",
++            "WaitForTurn",
++            "PlayActionTimeline",
++            "Talk",
++            "CancelActionTimeline",
++            "Wait",
++            "PlayTwoShotCamera",
++            "PlayActionTimeline",
++            "Talk",
++            "Wait",
++            "LookAt",
++            "PlayActionTimeline",
++            "Talk",
++            "CancelActionTimeline",
++            "Wait",
++            "PlayTwoShotCamera",
++            "UpdownDolly",
++            "PlayActionTimeline",
++            "Talk",
++            "LookAt",
++            "Wait",
++            "PlayActionTimeline",
++            "Talk",
++            "WaitForActionTimeline",
++            "Wait",
++            "PlayTwoShotCamera",
++            "LookAt",
++            "TurnTo",
++            "WaitForTurn",
++            "Wait",
++            "PlayActionTimeline",
++            "Talk",
++            "CancelActionTimeline",
++            "Wait",
++            "PlayActionTimeline",
++            "Talk",
++            "CancelActionTimeline",
++            "Wait",
++            "PlayCamera",
++            "PlayActionTimeline",
++            "Talk",
++            "Wait",
++            "FadeOut",
++            "WaitForFade",
++            "LookAt",
++            "LookAt",
++            "return"
++          ],
++          "textKeys": [
++            "TEXT_CLSTHM250_00352_COCOBYGO_000_71",
++            "TEXT_CLSTHM250_00352_COCOBUKI_000_72",
++            "TEXT_CLSTHM250_00352_COCOBANI_000_73",
++            "TEXT_CLSTHM250_00352_COCOBEZI_000_74",
++            "TEXT_CLSTHM250_00352_COCOBOHA_000_75",
++            "TEXT_CLSTHM250_00352_COCOBUKI_000_76",
++            "TEXT_CLSTHM250_00352_COCOBYGO_000_78",
++            "TEXT_CLSTHM250_00352_COCOBUKI_000_80",
++            "TEXT_CLSTHM250_00352_COCOBOHA_000_81",
++            "TEXT_CLSTHM250_00352_COCOBUKI_000_82",
++            "TEXT_CLSTHM250_00352_COCOBUKI_000_83",
++            "TEXT_CLSTHM250_00352_COCOBYGO_000_84",
++            "TEXT_CLSTHM250_00352_COCOBUKI_000_85"
++          ],
++          "normalizedSha256": "54ce8ab7a6986c5175fe8b095cf8997e2c7998c3f04de20f63cda349015eaf77"
++        },
++        "15": {
++          "lines": [
++            455,
++            470
++          ],
++          "methods": [
++            "TurnTo",
++            "WaitForTurn",
++            "PlayActionTimeline",
++            "Talk",
++            "Talk",
++            "PlayActionTimeline",
++            "Talk",
++            "YesNoQuestBattle",
++            "return",
++            "return"
++          ],
++          "textKeys": [
++            "TEXT_CLSTHM250_00352_COCOBUKI_000_90",
++            "TEXT_CLSTHM250_00352_COCOBUKI_000_91",
++            "TEXT_CLSTHM250_00352_COCOBUKI_000_93"
++          ],
++          "normalizedSha256": "3b96325c1f4ceddee361615564ce95a22387c22dd5c2d10698588116ebadbc89"
++        },
++        "17": {
++          "lines": [
++            488,
++            494
++          ],
++          "methods": [
++            "TurnTo",
++            "WaitForTurn",
++            "Talk",
++            "return"
++          ],
++          "textKeys": [
++            "TEXT_CLSTHM250_00352_COCOBANI_000_111"
++          ],
++          "normalizedSha256": "72ac562b1e82d676120a19b799e8940206722b4b4ad3cbb35c262e1fdcaea0e9"
++        },
++        "18": {
++          "lines": [
++            500,
++            506
++          ],
++          "methods": [
++            "TurnTo",
++            "WaitForTurn",
++            "Talk",
++            "return"
++          ],
++          "textKeys": [
++            "TEXT_CLSTHM250_00352_COCOBEZI_000_112"
++          ],
++          "normalizedSha256": "c1510d2f223103962b79230f6715e787b729bfa1a3e95f20a80fed07dd8c74e1"
++        },
++        "19": {
++          "lines": [
++            512,
++            516
++          ],
++          "methods": [
++            "LookAt",
++            "Talk",
++            "return"
++          ],
++          "textKeys": [
++            "TEXT_CLSTHM250_00352_COCOBOHA_000_113"
++          ],
++          "normalizedSha256": "680500e636f48c94bddc82cd413aed9d2d3177eb3a861bada5d9357a25bb4b45"
++        },
++        "20": {
++          "lines": [
++            522,
++            523
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        },
++        "21": {
++          "lines": [
++            529,
++            530
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        }
++      }
++    },
++    "66216": {
++      "name": "前行之路（雙蛇黨）",
++      "sourceGates": [
++        "steps [2] are mapped by order alone (order-dp): measure in the client first"
++      ],
++      "sourceCapabilities": [
++        "quest-battle",
++        "scene-zone-move"
++      ],
++      "proposal": "EQUIVALENCE_ONLY",
++      "candidates": [
++        {
++          "stage": 2,
++          "actor": 1004886,
++          "change": "relabelled",
++          "prior": [
++            {
++              "head": 6,
++              "chain": [
++                6
++              ]
++            }
++          ],
++          "candidate": [
++            6
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 2,
++          "actor": 2001713,
++          "change": "relabelled",
++          "prior": [
++            {
++              "head": 17,
++              "chain": [
++                17
++              ]
++            }
++          ],
++          "candidate": [
++            17
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 2,
++          "actor": 2001806,
++          "change": "relabelled",
++          "prior": [
++            {
++              "head": 18,
++              "chain": [
++                18
++              ]
++            }
++          ],
++          "candidate": [
++            18
++          ],
++          "dispatch": "OPEN"
++        }
++      ],
++      "verifiedBattlePrompt": null,
++      "localChecks": {
++        "identical": [
++          [
++            5,
++            6
++          ]
++        ],
++        "empty": [
++          7,
++          8,
++          9,
++          10,
++          15,
++          16,
++          17,
++          18
++        ]
++      },
++      "overlap": [],
++      "sceneEvidence": {
++        "5": {
++          "lines": [
++            243,
++            250
++          ],
++          "methods": [
++            "YesNoQuestBattle",
++            "Skip",
++            "FadeOut",
++            "return",
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "a7f55a8dca461f34144df7b702f8e94110e904f8f0f9aeeb7da017842eee9b57"
++        },
++        "6": {
++          "lines": [
++            256,
++            263
++          ],
++          "methods": [
++            "YesNoQuestBattle",
++            "Skip",
++            "FadeOut",
++            "return",
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "a7f55a8dca461f34144df7b702f8e94110e904f8f0f9aeeb7da017842eee9b57"
++        },
++        "7": {
++          "lines": [
++            269,
++            270
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        },
++        "8": {
++          "lines": [
++            276,
++            277
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        },
++        "9": {
++          "lines": [
++            283,
++            284
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        },
++        "10": {
++          "lines": [
++            290,
++            291
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        },
++        "15": {
++          "lines": [
++            353,
++            354
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        },
++        "16": {
++          "lines": [
++            360,
++            361
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        },
++        "17": {
++          "lines": [
++            367,
++            368
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        },
++        "18": {
++          "lines": [
++            374,
++            375
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        }
++      }
++    },
++    "66246": {
++      "name": "誘人的特產",
++      "sourceGates": [
++        "steps [1] are mapped by order alone (order-dp): measure in the client first"
++      ],
++      "sourceCapabilities": [
++        "event-enemies"
++      ],
++      "proposal": "INFERRED",
++      "candidates": [
++        {
++          "stage": 1,
++          "actor": 1000766,
++          "change": "rebound",
++          "prior": [
++            {
++              "head": 2,
++              "chain": [
++                2
++              ]
++            }
++          ],
++          "candidate": [
++            2
++          ],
++          "dispatch": "OPEN"
++        }
++      ],
++      "verifiedBattlePrompt": null,
++      "localChecks": {
++        "keys": {
++          "2": "ROSA"
++        },
++        "only": {
++          "ROSA": [
++            2
++          ]
++        }
++      },
++      "overlap": [],
++      "sceneEvidence": {
++        "2": {
++          "lines": [
++            44,
++            56
++          ],
++          "methods": [
++            "TurnTo",
++            "Talk",
++            "PlayActionTimeline",
++            "Talk",
++            "PlayActionTimeline",
++            "Talk",
++            "return"
++          ],
++          "textKeys": [
++            "TEXT_GAIUSA004_00710_ROSA_000_010",
++            "TEXT_GAIUSA004_00710_ROSA_000_011",
++            "TEXT_GAIUSA004_00710_ROSA_000_012"
++          ],
++          "normalizedSha256": "75648ff1cdb6047ab07e65b98d6b1ba488d7ea20d6f6d991bcfc9ebb89c598bb"
++        }
++      }
++    },
++    "66518": {
++      "name": "尋找畢格斯",
++      "sourceGates": [
++        "steps [1] are mapped by order alone (order-dp): measure in the client first"
++      ],
++      "sourceCapabilities": [
++        "event-enemies"
++      ],
++      "proposal": "INFERRED",
++      "candidates": [
++        {
++          "stage": 1,
++          "actor": 1006521,
++          "change": "rebound",
++          "prior": [
++            {
++              "head": 2,
++              "chain": [
++                2
++              ]
++            }
++          ],
++          "candidate": [
++            2
++          ],
++          "dispatch": "OPEN"
++        }
++      ],
++      "verifiedBattlePrompt": null,
++      "localChecks": {
++        "keys": {
++          "2": "ABELIE"
++        },
++        "only": {
++          "ABELIE": [
++            2
++          ]
++        }
++      },
++      "overlap": [],
++      "sceneEvidence": {
++        "2": {
++          "lines": [
++            39,
++            50
++          ],
++          "methods": [
++            "LookAt",
++            "TurnTo",
++            "WaitForTurn",
++            "PlayActionTimeline",
++            "Talk",
++            "Talk",
++            "Talk",
++            "return"
++          ],
++          "textKeys": [
++            "TEXT_GAIUSC407_00982_ABELIE_000_010",
++            "TEXT_GAIUSC407_00982_ABELIE_000_011",
++            "TEXT_GAIUSC407_00982_ABELIE_000_012"
++          ],
++          "normalizedSha256": "e9fb207e4f417abea0dc8b67967fc2b590e0e29cdc41eea2b7a2134cb16b91f4"
++        }
++      }
++    },
++    "66603": {
++      "name": "龍眼",
++      "sourceGates": [
++        "steps [2, 3, 4] are mapped by order alone (order-dp): measure in the client first"
++      ],
++      "sourceCapabilities": [
++        "event-enemies"
++      ],
++      "proposal": "INFERRED",
++      "candidates": [
++        {
++          "stage": 2,
++          "actor": 1007564,
++          "change": "rebound",
++          "prior": [
++            {
++              "head": 5,
++              "chain": [
++                5
++              ]
++            }
++          ],
++          "candidate": [
++            5
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 3,
++          "actor": 1006375,
++          "change": "rebound",
++          "prior": [
++            {
++              "head": 8,
++              "chain": [
++                8
++              ]
++            }
++          ],
++          "candidate": [
++            8
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 4,
++          "actor": 1007564,
++          "change": "rebound",
++          "prior": [
++            {
++              "head": 11,
++              "chain": [
++                11
++              ]
++            }
++          ],
++          "candidate": [
++            11
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 2,
++          "actor": 2002421,
++          "change": "relabelled",
++          "prior": [
++            {
++              "head": 7,
++              "chain": [
++                7
++              ]
++            }
++          ],
++          "candidate": [
++            7
++          ],
++          "dispatch": "OPEN"
++        },
++        {
++          "stage": 3,
++          "actor": 2002421,
++          "change": "relabelled",
++          "prior": [
++            {
++              "head": 9,
++              "chain": [
++                9
++              ]
++            }
++          ],
++          "candidate": [
++            9
++          ],
++          "dispatch": "OPEN"
++        }
++      ],
++      "verifiedBattlePrompt": null,
++      "localChecks": {
++        "keys": {
++          "5": "LOGEDANREL",
++          "8": "IDRISTAN",
++          "11": "LOGEDANREL"
++        },
++        "only": {
++          "LOGEDANREL": [
++            5,
++            11
++          ],
++          "IDRISTAN": [
++            8
++          ]
++        },
++        "empty": [
++          7,
++          9
++        ]
++      },
++      "overlap": [],
++      "sceneEvidence": {
++        "5": {
++          "lines": [
++            137,
++            147
++          ],
++          "methods": [
++            "LookAt",
++            "Talk",
++            "PlayActionTimeline",
++            "Talk",
++            "PlayActionTimeline",
++            "Talk",
++            "return"
++          ],
++          "textKeys": [
++            "TEXT_JOBDRG300_01067_LOGEDANREL_000_020",
++            "TEXT_JOBDRG300_01067_LOGEDANREL_000_021",
++            "TEXT_JOBDRG300_01067_LOGEDANREL_000_022"
++          ],
++          "normalizedSha256": "f9517cfd88790aacb96105f98fd50686241674dce83b36187f89cd0918df2056"
++        },
++        "7": {
++          "lines": [
++            160,
++            161
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        },
++        "8": {
++          "lines": [
++            167,
++            177
++          ],
++          "methods": [
++            "TurnTo",
++            "WaitForTurn",
++            "PlayActionTimeline",
++            "Talk",
++            "PlayActionTimeline",
++            "Talk",
++            "return"
++          ],
++          "textKeys": [
++            "TEXT_JOBDRG300_01067_IDRISTAN_000_023",
++            "TEXT_JOBDRG300_01067_IDRISTAN_000_024"
++          ],
++          "normalizedSha256": "b258904912eae3aa0745c7acc38159167878333f2faccd582e24f521c4596fbb"
++        },
++        "9": {
++          "lines": [
++            183,
++            184
++          ],
++          "methods": [
++            "return"
++          ],
++          "textKeys": [],
++          "normalizedSha256": "77b644ff262fc712af5c80839e367f8e3168cc0b23cb7b1f8e9baadb4841be8c"
++        },
++        "11": {
++          "lines": [
++            197,
++            205
++          ],
++          "methods": [
++            "LookAt",
++            "Talk",
++            "PlayActionTimeline",
++            "Talk",
++            "Talk",
++            "return"
++          ],
++          "textKeys": [
++            "TEXT_JOBDRG300_01067_LOGEDANREL_000_030",
++            "TEXT_JOBDRG300_01067_LOGEDANREL_000_031",
++            "TEXT_JOBDRG300_01067_LOGEDANREL_000_032"
++          ],
++          "normalizedSha256": "ac61a6616a09b597b4fc9e7ff7b3d486a35251b0726f72a84a716120f9b5bff1"
++        }
++      }
++    }
++  }
++}
