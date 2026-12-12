@@ -1,0 +1,96 @@
+diff --git a/src/Reimagined.Runs/Look69185Journey.cs b/src/Reimagined.Runs/Look69185Journey.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/Look69185Journey.cs
+@@ -0,0 +1,91 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record Look69185Step(int Stage,SceneActor Actor,int[] Scenes,int[] Made);
++    public sealed record Look69185Route(int Id,Look69185Step[] Steps);
++    private static Look69185Route? Look69185Path(int n)=>n switch {
++        69185=>new(69185,[new(0,new(1030517,7950494,818,null),[0,1],[]),new(1,new(1030518,7950495,818,0),[2],[]),new(2,new(2010141,7950496,818,1),[3,4],[]),new(2,new(2010142,7950497,818,2),[5,6],[]),new(2,new(2010142,7950497,818,3),[5,6],[]),new(3,new(1030518,7950495,818,5),[8],[]),new(4,new(2010143,7950498,818,6),[10],[1026571,1026571]),new(255,new(1030225,8050563,818,9),[13],[])]),
++        _=>null
++    };
++    // Host chooses a currently dispatched slot independently. No synthetic placement for 5010000.
++    public sealed record Look69185Ticket(RouteKey Key,int Stage,int Base,int? Level,int Area,int? Slot,long Dispatch,string Event);
++    public sealed record Look69185View(Look69185Ticket Ticket,int Scene,int Item,string Field,int Count,int Picture,
++        string Condition,bool? Shown,bool? Cancelled);
++    public sealed record Look69185Credit(int Bit,bool? Flag,int BeforeAL,int BeforeBH,int AfterAL,int AfterBH,
++        int? Snipe,string? Result,int? Item,string? Field,int? Held,bool? Inventory,bool? Applied);
++    public sealed record Look69185Observation(Look69185Ticket Ticket,bool? Active,bool? Success,bool? Cancelled,
++        int[] Scenes,bool? Used,Look69185Credit? Credit,int? Answer,int? Action,int? Picture,bool? Looked,
++        int? AfterAL,bool? Reward,bool? Completed);
++    private Func<RouteKey,int,Look69185Observation?>? look69185Host;
++    private Func<RouteKey,int,Look69185Ticket?>? look69185Current;
++    public void AttachLook69185(Func<RouteKey,int,Look69185Observation?> source,Func<RouteKey,int,Look69185Ticket?> current){
++        look69185Host=source;look69185Current=current;
++    }
++    private bool Look69185Matches(Operation op,RouteKey k,int stage,Look69185Ticket? t)=>
++        t is {Dispatch:>0,Area:818} && t.Key==k && t.Stage==stage && !string.IsNullOrWhiteSpace(t.Event) &&
++        op.Id==t.Event && look69185Current?.Invoke(k,stage)==t;
++    // Viewing the picture is read-only and neither required nor sufficient for stage 4.
++    public bool Look69185Viewed(Operation op,RouteKey k,Look69185View? v,bool enabled=false)=>
++        enabled && k!=null && k.Quest==69185 && SameRoute(op,k,4) &&
++        v is {Ticket:{Base:5010000,Level:null,Slot:7 or 8},Scene:11,Item:2002674,Field:"BH",Count:>0 and <=15,
++            Picture:731,Condition:"EVENT_STATE_MOUNT_NORMAL",Shown:true,Cancelled:false} &&
++        Look69185Matches(op,k,4,v.Ticket) && store.Read(state=>Own(state,op).ClientQuests is {} log &&
++            !log.Completed.Contains(k.Quest) && log.Active.TryGetValue(k.Quest,out var p) && p.Seq==4);
++    private static bool Look69185CreditValid(int target,Look69185Credit? x){
++        if(x is not {Flag:false,BeforeAL:0 or 1,BeforeBH:0 or 1})return false;
++        return target switch {
++            2010141=>x is {Bit:1,BeforeAL:0,AfterAL:1,Snipe:36,Result:"SNIPE_RESULT_SUCCESS",
++                Item:null,Field:null,Held:null,Inventory:null,Applied:null} && x.AfterBH==x.BeforeBH,
++            2010142=>x is {Bit:2,BeforeBH:0,AfterBH:1,Snipe:null,Result:null,Item:2002673,
++                Field:"BL",Held:>0 and <=15,Inventory:true,Applied:true} && x.AfterAL==x.BeforeAL,
++            _=>false
++        };
++    }
++    public QuestOutcome Look69185Visit(Operation op,RouteKey k,int stage,SceneVisit? v,bool enabled=false){
++        if(!enabled || k==null || Look69185Path(k.Quest) is not {} path || !SameRoute(op,k,stage) ||
++           v==null || v.SeqZero!=null || path.Steps.SingleOrDefault(x=>x.Stage==stage && x.Actor==v.Target) is not {} s ||
++           !SeenAt(v,k,s.Actor,new(s.Scenes.Last(),[],s.Made,[])) ||
++           look69185Host?.Invoke(k,stage) is not {Active:true,Success:true,Cancelled:false,Scenes:not null} r ||
++           !Look69185Matches(op,k,stage,r.Ticket) || r.Ticket.Base!=s.Actor.Npc || r.Ticket.Level!=s.Actor.Level ||
++           r.Ticket.Slot!=s.Actor.Slot || !r.Scenes.SequenceEqual(s.Scenes) ||
++           r.Used!=(stage is 2 or 4?true:(bool?)null) ||
++           (stage==2?!Look69185CreditValid(s.Actor.Npc,r.Credit):r.Credit!=null) ||
++           (stage==3?r.Answer is not (1 or 2 or 3):r.Answer!=null) ||
++           (stage==4?r is not {Action:50,Picture:731,Looked:true}:r is not {Action:null,Picture:null,Looked:null}) ||
++           r.AfterAL!=(stage is 1 or 3 or 4?1:(int?)null) ||
++           (stage==255?r is not {Reward:true,Completed:true}:r is not {Reward:null,Completed:null}) ||
++           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all",Level:79} q || !q.Previous.SequenceEqual([69184]) ||
++           q.Rewards.Gil!=968 || q.Rewards.ExpFactor!=400 || q.Rewards.Items.Any() || q.Rewards.OptionalItems.Any())
++            return Refuse("talk",k?.Quest??0,"unconfirmed-look");
++        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
++        if(stage==255)return QuestComplete(op,k.Quest,s.Actor.Npc,-1);
++        return store.Mutate(op,new {kind="look69185",op.CharacterId,k,stage,v,r},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
++               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
++               q.Step(stage) is not {} st || q.NextSeq(stage)!=path.Steps.First(x=>x.Stage>stage).Stage ||
++               st.Type!=(stage is 2 or 4?"interact-eobj":"talk") || st.Kills.Any() || st.QuestBattleId!=0 ||
++               !Look69185Matches(op,k,stage,r.Ticket))return Refuse("talk",k.Quest,"wrong-sequence");
++            if(stage==2){
++                var x=r.Credit!;
++                if(!st.TargetEobjs.Order().SequenceEqual([2010141,2010142]) ||
++                   p.Credited?.Any(id=>id is not (2010141 or 2010142))==true ||
++                   (p.Credited?.Contains(2010141)==true?1:0)!=x.BeforeAL ||
++                   (p.Credited?.Contains(2010142)==true?1:0)!=x.BeforeBH ||
++                   p.Counters.GetValueOrDefault("UI8AL")!=x.BeforeAL || p.Counters.GetValueOrDefault("UI8BH")!=x.BeforeBH)
++                    return Refuse("interact",k.Quest,"stale-count");
++                p.Credited??=[];
++                if(!p.Credited.Add(s.Actor.Npc))return Refuse("interact",k.Quest,"duplicate");
++                p.Counters["UI8AL"]=x.AfterAL;p.Counters["UI8BH"]=x.AfterBH;
++                if(p.Credited.Count==2){p.Counters.Clear();p.Credited=null;p.Seq=3;}
++                return new QuestOutcome("interact",k.Quest,true,null,QuestRules.View(k.Quest,p),false,false,null,[],p.Slot);
++            }
++            if(stage==4 && !st.TargetEobjs.SequenceEqual([2010143]))return Refuse("interact",k.Quest,"wrong-lookout");
++            var (ok,reason,entry)=stage==4?QRules().Interact(log,q,s.Actor.Npc,s.Actor.Level):QRules().Talk(log,q,s.Actor.Npc);
++            string verb=stage==4?"interact":"talk";
++            return ok?new QuestOutcome(verb,k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
++                :Refuse(verb,k.Quest,reason??"refused");
++        });
++    }
++}
