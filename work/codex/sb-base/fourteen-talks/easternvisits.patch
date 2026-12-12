@@ -1,0 +1,120 @@
+diff --git a/src/Reimagined.Runs/EasternVisitsJourney.cs b/src/Reimagined.Runs/EasternVisitsJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EasternVisitsJourney.cs
+@@ -0,0 +1,115 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record EasternVisitsStep(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
++        int[] Made,int[] Movies,bool Has,int Menu,bool Gate);
++    public sealed record EasternVisitsOption(int Id,int Count,bool Hq);
++    public sealed record EasternVisitsPath(int Id,int Level,int Factor,int[] Fixed,int Prior,int Gil,EasternVisitsOption[] Options,EasternVisitsStep[] Steps);
++    private static EasternVisitsPath? EasternVisits(int n)=>n switch {
++        67986=>new(67986,60,400,[],67985,843,[new(18067,1,true),new(18079,1,true),new(18085,1,true),new(5673,3,false)],[new(0,"accept",new(1020341,6829459,635,null),[0,1],[new(1020340,6829458,635,0),new(1020347,6829473,635,1)],[1018318,1018318],[],true,0,false),new(1,"talk",new(1019466,6708349,635,2),[4],[],[],[1384],true,0,false),new(255,"report",new(1020333,6829444,635,5),[7],[],[],[],true,0,false)]),
++        67988=>new(67988,60,400,[],67987,680,[new(18068,1,true),new(18080,1,true),new(18086,1,true),new(5718,3,false)],[new(0,"accept",new(1020351,6829567,612,null),[0,1],[new(1020350,6829566,612,0)],[],[],true,0,false),new(1,"talk",new(1020353,6829572,612,1),[3],[new(1020352,6829571,612,2)],[],[],true,0,false),new(255,"report",new(1020304,6829367,612,3),[5,6],[],[1015903,1017687,1018318],[1385],true,0,false)]),
++        67992=>new(67992,60,400,[],67991,583,[new(18053,1,true),new(18059,1,true),new(18065,1,true),new(18077,1,true),new(5633,3,false)],[new(0,"accept",new(1020372,6830028,620,null),[0,1],[new(1020371,6830027,620,0)],[],[],true,0,false),new(1,"talk",new(1020841,6794596,620,1),[3],[],[1019543,1018509],[],false,0,false),new(255,"report",new(1020374,6830046,620,2),[4],[new(1020373,6830045,620,3)],[],[],true,0,false)]),
++        68171=>new(68171,60,400,[],67997,550,[],[new(0,"accept",new(1019470,6865819,635,null),[0,1],[],[],[],false,0,false),new(1,"talk",new(1019473,6865831,635,0),[2],[],[],[],true,0,false),new(1,"talk",new(1019490,6866845,635,1),[3],[],[],[],true,0,false),new(1,"talk",new(1019476,6865846,635,2),[4],[],[],[],true,0,false),new(1,"talk",new(1019486,6866736,635,3),[5],[],[],[],true,0,false),new(255,"report",new(1019470,6865819,635,5),[7,8],[],[],[],false,0,false)]),
++        68003=>new(68003,61,400,[5718],68002,1426,[],[new(0,"accept",new(1020526,6844563,612,null),[0,1],[],[1011887,1018509,1015833],[],true,0,false),new(1,"talk",new(1020434,6844566,128,9),[11],[],[1017687,1018509,1011891,1019540],[],true,0,false),new(255,"report",new(1020434,6844566,128,17),[19],[],[],[],true,0,false)]),
++        68020=>new(68020,63,400,[],68019,762,[new(27361,1,true),new(27362,1,true),new(5673,3,false)],[new(0,"accept",new(1019958,6829505,613,null),[0,1],[new(1019957,6829504,613,0),new(1019956,6829503,613,1)],[],[],true,0,false),new(1,"talk",new(1019969,6830037,613,2),[4,5],[],[],[1414],true,0,false),new(255,"report",new(1019970,6830042,613,4),[7],[],[],[],true,0,false)]),
++        68067=>new(68067,67,400,[],68066,625,[new(18536,1,true),new(18548,1,true),new(18554,1,true),new(5718,3,false)],[new(0,"accept",new(1020580,6853894,612,null),[0,1],[new(1020581,6853895,612,0),new(1020582,6853896,612,1),new(1020583,6853898,612,2),new(1020584,6853899,612,3)],[],[],true,0,false),new(1,"talk",new(1020817,6794368,612,4),[6],[],[1011887,1019541,1018509,1019690],[],true,2,false),new(255,"report",new(1020827,6794381,612,6),[8],[],[],[],true,0,false)]),
++        68071=>new(68071,68,400,[],68070,631,[new(18674,1,true),new(18680,1,true),new(18686,1,true),new(18698,1,true),new(5668,3,false)],[new(0,"accept",new(1020600,6858128,620,null),[0,1],[new(1020601,6858137,620,0),new(1020602,6858139,620,1),new(1020603,6858142,620,2)],[],[],true,0,false),new(1,"talk",new(1020604,6858148,620,8),[10,11],[new(1020632,6858258,620,11),new(1020605,6858152,620,12),new(1020638,6874965,620,9),new(1020639,6874966,620,10)],[1011887,1019541,1018509,1018318],[1469],true,2,false),new(255,"report",new(1020630,6858255,620,13),[16],[],[],[],false,0,false)]),
++        68075=>new(68075,68,400,[],68074,595,[new(27373,1,true),new(27374,1,true),new(5633,3,false)],[new(0,"accept",new(1020601,6858137,620,null),[0,1],[new(1020602,6858139,620,1),new(1020603,6858142,620,2),new(1020600,6858128,620,0)],[],[],true,0,false),new(1,"talk",new(1020604,6858148,620,7),[9],[new(1020632,6858258,620,8)],[1011887,1019541,1018509,1018318],[],true,2,false),new(255,"report",new(1020631,6858257,620,11),[13],[],[],[],true,0,false)]),
++        68077=>new(68077,68,400,[],68076,631,[new(18657,1,true),new(18659,1,true),new(18663,1,true),new(18670,1,true),new(5723,3,false)],[new(0,"accept",new(1020633,6858780,620,null),[0,1],[],[],[],true,0,false),new(1,"talk",new(1020604,6858148,620,10),[12],[new(1020632,6858258,620,11),new(1020629,6858253,620,12),new(1020630,6858255,620,13),new(1020628,6858247,620,14),new(1020638,6874965,620,15)],[1018509],[],true,0,false),new(255,"report",new(1020629,6858253,620,20),[22],[],[],[],true,0,false)]),
++        68564=>new(68564,70,20,[],68563,752,[],[new(0,"accept",new(1024989,7226598,614,null),[0,1],[new(1024990,7226602,614,0),new(1024991,7226603,614,1)],[],[],true,0,false),new(1,"talk",new(1025026,7226688,759,2),[4],[new(1024971,7226672,759,3)],[],[],true,0,false),new(255,"report",new(1024999,7227008,744,7),[9],[new(1025000,7227012,744,11),new(1025001,7227013,744,16),new(1024997,7227010,744,9),new(1024998,7227009,744,10)],[1019541,1019541],[1685],true,3,false)]),
++        68606=>new(68606,70,20,[],68565,1277,[new(26883,1,false),new(26882,1,false),new(26884,1,false),new(26885,1,false)],[new(0,"accept",new(1025023,7226658,639,null),[0,1],[new(1025024,7226659,639,null),new(1020214,7021294,639,null),new(1020622,7021290,639,null)],[1019544],[],false,0,false),new(1,"talk",new(1025552,7350604,744,0),[2,3,4],[new(1025553,7350605,744,1),new(1025554,7350606,744,2)],[1011887,1019541,1019096,1019544],[1693],true,0,false),new(255,"report",new(1025555,7350618,759,6),[9,10,11],[new(1025556,7350619,759,7),new(1025556,7350619,759,7),new(1024792,7182300,759,null)],[1019544,1019544,1019544],[],true,0,true)]),
++        68715=>new(68715,70,20,[],68685,1331,[],[new(0,"accept",new(1025549,7344076,351,null),[0,1],[],[],[1878],false,0,false),new(1,"talk",new(1026781,7732629,399,0),[2,3],[new(1026782,7732630,399,1)],[],[1879],true,0,false),new(255,"report",new(1026781,7732629,399,3),[6],[new(1026782,7732630,399,4)],[],[],true,0,false)]),
++        68717=>new(68717,70,20,[],68716,998,[],[new(0,"accept",new(1026784,7732670,744,null),[0,1],[new(1026259,7592104,744,8),new(1026785,7732672,744,0),new(1026786,7732673,744,1)],[],[],true,0,false),new(1,"talk",new(1026261,7592853,614,12),[14,15],[new(1026803,7722002,614,13)],[],[1881],true,0,true),new(255,"report",new(1025597,7350474,744,27),[30,31],[new(1025545,7343652,744,29),new(1025000,7227012,744,30),new(1025001,7227013,744,31)],[1019541,1019541],[1882],true,0,false)]),
++        _=>null
++    };
++    public sealed record EasternVisitsObservation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
++        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? AL,bool? Confirmed,bool? Flag,int? Answer,int? Choice,
++        bool? Completed,bool? Reward);
++    public sealed record EasternTrade(RouteKey Key,int Receiver,int[] Items,int[] Counts,bool? Committed,bool? Cancelled);
++    private Func<RouteKey,EasternTrade?>? easternTrade;
++    public void AttachEasternTrade(Func<RouteKey,EasternTrade?> source)=>easternTrade=source;
++    private Func<RouteKey,int,EasternVisitsObservation?>? easternvisitsHost;
++    public void AttachEasternVisits(Func<RouteKey,int,EasternVisitsObservation?> source)=>easternvisitsHost=source;
++    public QuestOutcome EasternVisitsVisit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)
++    {
++        if(!enabled || k==null || EasternVisits(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
++           v==null || path.Steps.SingleOrDefault(s=>s.Stage==stage && s.Actor==v.Target) is not { } s || v.SeqZero!=(path.Steps[0].Has?0:(int?)null) ||
++           !SeenAt(v,k,s.Actor,new(s.Scenes[^1],s.Bound,s.Made,s.Movies)) ||
++           easternvisitsHost?.Invoke(k,stage) is not {Eligible:true,Success:true,Cancelled:false,Arrived:true,
++             Scenes:not null,Films:not null} r ||
++           r.Key!=k || r.Stage!=stage || r.Actor!=s.Actor || !r.Scenes.SequenceEqual(s.Scenes) ||
++           !r.Films.SequenceEqual(s.Movies) ||
++           (stage!=255 && s.Has ? r.Flag!=false || (stage==1 && k.Quest==68171?r.AL is not (0 or 1 or 2 or 3):r.AL!=0) : r is not {AL:null,Flag:null}) ||
++           r.Confirmed!=(s.Gate?true:(bool?)null) ||
++           r.Answer!=answer || (s.Menu==0?answer!=null:answer==null || answer<1 || answer>s.Menu) ||
++           r.Choice!=choice || (stage==255 ? r is not {Reward:true,Completed:true} || choice==null ||
++              (path.Options.Length==0?choice!=-1:choice<0 || choice>=path.Options.Length)
++             : r is not {Reward:null,Completed:null,Choice:null}) ||
++           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all"} q ||
++           q.Rewards.ExpFactor!=path.Factor || !q.Rewards.Items.SequenceEqual(path.Fixed.Select(x=>new QuestRewardItemDef(x,3))) ||
++           path.Fixed.Any(x=>ItemRules().Items.Find(x) is not {CanHq:false}) || q.Level!=path.Level || !q.Previous.SequenceEqual([path.Prior]) || q.Rewards.Gil!=path.Gil ||
++           !q.Rewards.OptionalItems.SequenceEqual(path.Options.Select(x=>new QuestRewardItemDef(x.Id,x.Count))) ||
++           path.Options.Any(x=>ItemRules().Items.Find(x.Id)==null))
++            return Refuse("talk",k?.Quest??0,"unconfirmed-easternvisits");
++        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
++        if(stage==255 && k.Quest==68171 && (easternTrade?.Invoke(k) is not
++            {Committed:true,Cancelled:false,Items:not null,Counts:not null} t || t.Key!=k || t.Receiver!=s.Actor.Npc ||
++            !t.Items.SequenceEqual([2002076]) || !t.Counts.SequenceEqual([1])))
++            return Refuse("complete",k.Quest,"missing-trade");
++        if(stage==255)return EasternVisitsPay(op,k,v,path,s.Actor,choice!.Value);
++        return store.Mutate(op,new {kind="easternvisits-talk",op.CharacterId,k,stage,v,r.AL,answer},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
++               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
++               q.Step(stage) is not {Type:"talk"} st || q.NextSeq(stage)!=255 ||
++               !st.TargetNpcs.Order().SequenceEqual(path.Steps.Where(x=>x.Stage==1).Select(x=>x.Actor.Npc).Order()))
++                return Refuse("talk",k.Quest,"wrong-sequence");
++            if(k.Quest==68171 && ((p.Credited?.Count??0)!=r.AL || p.Counters.GetValueOrDefault("UI8AL")!=r.AL ||
++                (st.Qty!=0 || st.TodoCounter!=null) && (st.Qty!=4 || st.TodoCounter!="UI8AL")))
++                return Refuse("talk",k.Quest,"counter-mismatch");
++            var effective=k.Quest==68171?q with {Steps=q.Steps.Select(x=>x.Seq==1?x with {Qty=4,TodoCounter="UI8AL"}:x).ToArray()}:q;
++            var (ok,reason,entry)=QRules().Talk(log,effective,s.Actor.Npc);
++            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
++                :Refuse("talk",k.Quest,reason??"refused");
++        });
++    }
++    private QuestOutcome EasternVisitsPay(Operation op,RouteKey k,SceneVisit v,EasternVisitsPath p,SceneActor receiver,int choice)
++    {
++        if(p.Options.Length==0)return QuestComplete(op,p.Id,receiver.Npc,-1);
++        return store.Mutate(op,new {kind="easternvisits-payment",op.CharacterId,k,v,choice},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var rules=QRules();
++            if(rules.Catalog.Find(p.Id) is not { } q || c.ClientQuests is not { } log ||
++               log.Completed.Contains(p.Id) || c.RewardedQuestIds.Contains(p.Id) ||
++               !log.Active.TryGetValue(p.Id,out var progress) || progress.Seq!=255 ||
++               rules.CompleteBlock(log,q,receiver.Npc)!=null)
++                return Refuse("complete",p.Id,"no-pending-report");
++            var pick=p.Options[choice];
++            var items=ItemRules();
++            if(items.Items.Find(pick.Id) is not { } item || pick.Hq && !item.CanHq)
++                return Refuse("complete",p.Id,"quality-unknown");
++            var notes=new List<string>();
++            var inv=InventoryOf(c,items,notes).Clone();
++            var credit=items.ChangeGil(inv,p.Gil);
++            if(!credit.Accepted)return Refuse("complete",p.Id,"gil-limit");
++            var add=items.Add(inv,pick.Id,pick.Count,pick.Hq);
++            if(!add.Accepted || !add.Changed.Any(s=>s.ItemId==pick.Id && s.Hq==pick.Hq) ||
++               add.Changed.Any(s=>s.ItemId==pick.Id && s.Hq!=pick.Hq))
++                return Refuse("complete",p.Id,"reward-failed");
++            var lvl=Level(c,c.SelectedJobId);
++            var needed=CareerExperienceToNext(lvl);
++            long exp=rules.Catalog.QuestExp is { } table && Environment.GetEnvironmentVariable("OF_QUEST_EXP_V0")!="1"
++                ?table.Career(q.Rewards.ExpFactor,q.Level,lvl,needed):needed*q.Rewards.ExpFactor/1000;
++            if(exp>0)AddExperienceToTrack(c,catalog.ProgressionTrack(c.SelectedJobId),exp);
++            c.ClientInventory=inv;c.Gil=inv.Gil;
++            c.RewardedQuestIds.Add(p.Id);
++            log.Active.Remove(p.Id);log.Completed.Add(p.Id);
++            var changed=credit.Changed.Concat(add.Changed).GroupBy(s=>(s.Container,s.Slot)).Select(g=>g.Last()).ToList();
++            var reward=new QuestRewardOutcome(exp,p.Gil,[new QuestRewardItemDef(pick.Id,pick.Count)],changed,c.Gil,notes);
++            return new QuestOutcome("complete",p.Id,true,null,null,true,true,reward,[],progress.Slot);
++        });
++    }
++}
