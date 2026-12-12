@@ -1,0 +1,22 @@
+diff --git a/loot.py b/loot.py
+new file mode 100644
+--- /dev/null
++++ b/loot.py
+@@ -0,0 +1,17 @@
++"""Inspect and claim a host-selected coffer item; selection probabilities are not synthesized."""
++class Coffers:
++    def __init__(self,enabled=False):self.enabled=enabled; self.claimed={}
++    def claim(self,instance,chest,choice,pool,inventory,capacity,items,allowed):
++        if not self.enabled or not allowed:raise PermissionError("closed or inaccessible")
++        key=(instance,chest)
++        if key in self.claimed:return False
++        if choice not in pool or choice not in items:raise ValueError("unlisted item")
++        spec=items[choice]
++        if spec["IsUnique"] and any(item==choice for item,n in inventory):raise ValueError("unique")
++        stack=next((i for i,(item,n) in enumerate(inventory) if item==choice and n<spec["StackSize"]),None)
++        if stack is None:
++            if len(inventory)>=capacity:raise ValueError("inventory full")
++            inventory.append((choice,1))
++        else:inventory[stack]=(choice,inventory[stack][1]+1)
++        self.claimed[key]=choice
++        return True
