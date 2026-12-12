@@ -1,31 +1,31 @@
 # 修補套用與重驗
 
-開場區由 Claude Code 提交後，先針對第 11 層的死亡處理 hunk 做乾淨副本重播。下表基準是各層當時驗證的 Git 提交；每列依賴先前各列。主程式或輸入改動時須重新驗證。07c 的 prepare.py 可依下表重播整個既有修補鏈，在新副本維持各檔原始換行，檢查 BOM。命令與套件參數見 [完整重播說明](07-quest-battle/entry-supplement/replay.md)。
+第 11 層已在開場區提交 04f6a82 後重新驗證。原始套用順序如下；以 c7c326c 為基準時直接驗證已納入的層。見 [獨立重播紀錄](round2-alignment/verified.json)。
 
-|次序|修補或盤點|原驗證基準|套用／檢查|
-|---|---|---|---|
-|前置|takeover 01–03|5235e88 已納入原主線|從包含提交的主線開始|
-|1|05-attune-align|d86be35|prepare.py；Quests、event_flow|
-|2|06-scene-order|8faef36|同上；65643 保持 OPEN|
-|3|07-quest-battle|47afe28|同上；quest_battle_result|
-|4|08-eobj|c62ae17|同上；event_flow|
-|5|07b-catalog-sync|c62ae17|同上；核對 E25d 重建|
-|6|09-event-enemy|605a2ad|同上；Quests、scene_flow|
-|7|10-kill-binding|186bee6|同上；重新產生定義及封鎖清單|
-|8|10b-placement-sync|186bee6|同上；七組原生配置|
-|9|11-instance-duty|4e6d583|同上；Duty、Quests、duty_flow；注意 OriginalFront/Program.cs 死亡處理|
-|10|10c-legacy-names|27f4109|同上；verify-scope.py、verify-stack.py|
-|11|07c-entry-supplement|c3050c6|prepare.py；verify-native.py、verify-generation.py、verify-suites.py|
-|11b|07d-e25d-prompts|e3ce9ac 全鏈重播|在 07c 後用 catalog-sync/apply-07d.py；四個入口清空、518 筆定義核對|
-|12–14|K2、emote、event-npc|各層 verification.json|維持能力關閉；audit.py、12 的 verify-open.py 與原生分支工具|
+|次序|修補或盤點|原驗證基準|套用／檢查|主線狀態|
+|---|---|---|---|---|
+|前置|takeover 01–03|5235e88 已納入原主線|從包含提交的主線開始|已在 c7c326c|
+|1|05-attune-align|d86be35|prepare.py；Quests、event_flow|已在 c7c326c|
+|2|06-scene-order|8faef36|同上；65643 保持 OPEN|已在 c7c326c|
+|3|07-quest-battle|47afe28|同上；quest_battle_result|已在 c7c326c|
+|4|08-eobj|c62ae17|同上；event_flow|已在 c7c326c|
+|5|07b-catalog-sync|c62ae17|同上；核對 E25d 重建|已在 c7c326c|
+|6|09-event-enemy|605a2ad|同上；Quests、scene_flow|已在 c7c326c|
+|7|10-kill-binding|186bee6|同上；重新產生定義及封鎖清單|已在 c7c326c|
+|8|10b-placement-sync|186bee6|同上；七組原生配置|已在 c7c326c|
+|9|11-instance-duty|4e6d583|同上；Duty、Quests、duty_flow；注意 OriginalFront/Program.cs 死亡處理|已在 c7c326c|
+|10|10c-legacy-names|27f4109|同上；verify-scope.py、verify-stack.py|已在 c7c326c|
+|11|07c-entry-supplement|c3050c6|prepare.py；verify-native.py、verify-generation.py、verify-suites.py|已在 c7c326c|
+|11b|07d-e25d-prompts|e3ce9ac 全鏈重播|在 07c 後用 catalog-sync/apply-07d.py；四個入口清空、518 筆定義核對|已在 c7c326c|
+|12–14|K2、emote、event-npc|各層 verification.json|維持能力關閉；audit.py、12 的 verify-open.py 與原生分支工具|未套用；此基準只有三份 OPEN 盤點，尚無正式修補。|
 
 四組 JobSim 的實跑檔和 SHA-256 見 10c。之後只重驗既有檔案雜湊的層，驗證紀錄內會載明。套用修補、規則測試通過與原版實機須分別記錄。
 
-B2 在 07d 後以 quest-battle-coverage/apply-07e.py 套用 07e-battle-results.patch，以 matrix.json 的 103 組配對核對勝敗。規則探針及原版前端狀態機重跑方式見該層 report.md。
+B2 在 07d 後以 quest-battle-coverage/apply-07e.py 套用 07e-battle-results.patch，以 matrix.json 的 103 組配對核對勝敗。規則探針及原版前端狀態機重跑方式見該層 report.md。 已在 c7c326c。
 
-B3 在 07e 後用 15-duty-coverage/apply-15.py 套用 15-duty-coverage.patch。使用該目錄 verify.py 隔離跑 Duty、Quests 與地形，清單內 17 個 candidates 供實機交叉比對。
+B3 在 07e 後用 15-duty-coverage/apply-15.py 套用 15-duty-coverage.patch。使用該目錄 verify.py 隔離跑 Duty、Quests 與地形，清單內 17 個 candidates 供實機交叉比對。 已在 c7c326c。
 
-B4 在 15 後套 16-eobj-placement.patch（quest-objects/apply-16.py）；verify-stack.py 從 bdf94f5 新副本實際重播全鏈並跑 Quests 與 event_flow。
+B4 在 15 後套 16-eobj-placement.patch（quest-objects/apply-16.py）；verify-stack.py 從 bdf94f5 新副本實際重播全鏈並跑 Quests 與 event_flow。 已在 c7c326c。
 
 B5 是核對資料，無新增修補。執行 event-enemy-coverage/verify.py，核對事件基底與原生 Level 後再由實機確認重生。
 
