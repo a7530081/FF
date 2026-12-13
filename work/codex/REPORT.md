@@ -1717,3 +1717,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [70212 至 70271 四件](ew-base/70213-service/STATUS.md)　75 路 19802 項含拒絕 14850，實機 OPEN。
 
 [69190 受理至首場返區](shb-base/69190-start/STATUS.md)　六路 542 項含拒絕 438，第二場及實機 OPEN。
+
+[70000](ew-base/70000-start/STATUS.md)　三答受理與雙場資料核對，73 項檢查，兩場勝利和單人結果 OPEN。

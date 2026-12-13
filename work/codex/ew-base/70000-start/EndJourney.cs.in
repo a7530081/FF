@@ -1,0 +1,37 @@
+using S=Reimagined.Runs.StoryDuty;
+using P=Reimagined.Runs.PhysicalDuty;
+using E=Reimagined.Runs.DutyObjective;
+namespace Reimagined.Runs;
+
+public sealed partial class RunService
+{
+    private bool endEnabled;
+    public void AttachEndRoute(bool enabled=false)=>endEnabled=enabled;
+    public QuestOutcome EndOffer(Operation op,RouteKey k,OpeningVisit? first,int answer,bool eligible,bool enabled=false)
+    {
+        if(!enabled || !endEnabled || answer is <1 or >3 || !eligible || k?.Quest!=70000 || !SameRoute(op,k,0) ||
+           first is not {Visit.SeqZero:0,OfferScene:0,Offered:true,Accepted:true,Prompt:{Scene:1,Method:"LogMessageContentOpen",Content:84,Image:1001},AL:0,Flag:false} ||
+           !SeenAt(first.Visit,k,new(1042216,9064134,960,null),new(1,[],[],[])) ||
+           QRules().Catalog.Find(70000) is not {Level:90,IssuerNpc:1042216,IssuerTerritory:960} q ||
+           !q.Previous.SequenceEqual([69999]) || q.NextSeq(0)!=1)
+            return Refuse("accept",70000,"end-offer");
+        return HeroCheckedAccept(op,70000,1042216);
+    }
+
+    // Structural match only. Cannot authorize progression or mint a checkpoint.
+    public sealed record EndLeg(P.Display Notice,P.Entry Door,S.Result Outcome,S.Arrival Back,int Marker,int Movie);
+    public static bool EndShape(RouteKey k,EndLeg? a,EndLeg? b,bool enabled=false)
+    {
+        if(!enabled || k?.Quest!=70000 || k.Attempt<=0 ||
+           a?.Door?.Registered?.Session is not {Instance:>0} one ||
+           b?.Door?.Registered?.Session is not {Instance:>0} two || one.Instance==two.Instance ||
+           one!=new S.Active(k.Owner,k.Actor,70000,k.Attempt,one.Instance) ||
+           two!=one with {Instance=two.Instance}) return false;
+        return Matches(a,one,1,9,1029,8962536,2724) && Matches(b,two,3,13,1026,8962247,2725);
+    }
+    private static bool Matches(EndLeg leg,S.Active session,int seq,int slot,int territory,int level,int movie)=>
+        leg.Marker==level && leg.Movie==movie &&
+        P.MatchesDisplay(session,seq,leg.Notice,true)==true &&
+        P.SameVictory(session,seq,leg.Door,leg.Outcome,true) &&
+        leg.Back==new S.Arrival(session,seq+1,slot,1,5020000,territory,1,false,true,0);
+}

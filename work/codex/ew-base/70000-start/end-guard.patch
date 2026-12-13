@@ -1,0 +1,43 @@
+diff --git a/src/Reimagined.Runs/DutyObjective.cs b/src/Reimagined.Runs/DutyObjective.cs
+--- a/src/Reimagined.Runs/DutyObjective.cs
++++ b/src/Reimagined.Runs/DutyObjective.cs
+@@ -69,2 +69,3 @@
+     {
++        if(endEnabled && active?.Quest==70000)return StoryDuty.Refused("end-proof-required");
+         if(starsEnabled && active?.Quest==69190)return StoryDuty.Refused("stars-proof-required");
+diff --git a/src/Reimagined.Runs/PairedAdmission.cs b/src/Reimagined.Runs/PairedAdmission.cs
+--- a/src/Reimagined.Runs/PairedAdmission.cs
++++ b/src/Reimagined.Runs/PairedAdmission.cs
+@@ -85,2 +85,3 @@
+     {
++        if(endEnabled && active?.Quest==70000)return StoryDuty.Refused("end-proof-required");
+         if(starsEnabled && active?.Quest==69190)return StoryDuty.Refused("stars-proof-required");
+diff --git a/src/Reimagined.Runs/PairedObjective.cs b/src/Reimagined.Runs/PairedObjective.cs
+--- a/src/Reimagined.Runs/PairedObjective.cs
++++ b/src/Reimagined.Runs/PairedObjective.cs
+@@ -10,2 +10,3 @@
+     {
++        if(endEnabled && active?.Quest==70000)return StoryDuty.Refused("end-proof-required");
+         if(starsEnabled && active?.Quest==69190)return StoryDuty.Refused("stars-proof-required");
+diff --git a/src/Reimagined.Runs/RunService.Quests.cs b/src/Reimagined.Runs/RunService.Quests.cs
+--- a/src/Reimagined.Runs/RunService.Quests.cs
++++ b/src/Reimagined.Runs/RunService.Quests.cs
+@@ -62,2 +62,3 @@
+     public QuestOutcome QuestAccept(Operation operation, int questId, int npc) =>
++        endEnabled && questId==70000 ? Refuse("accept",questId,"end-proof-required") :
+         starsEnabled && questId==69190 ? Refuse("accept",questId,"stars-proof-required") :
+@@ -84,2 +85,3 @@
+     public QuestOutcome QuestTalk(Operation operation, int questId, int npc) =>
++        endEnabled && questId==70000 ? Refuse("talk",questId,"end-proof-required") :
+         starsEnabled && questId==69190 ? Refuse("talk",questId,"stars-proof-required") :
+@@ -202,2 +204,3 @@
+         var rules = QRules();
++        if (endEnabled && questId==70000) return Refuse("complete",questId,"end-proof-required");
+         if (starsEnabled && questId==69190) return Refuse("complete",questId,"stars-proof-required");
+diff --git a/src/Reimagined.Runs/StoryDuty.cs b/src/Reimagined.Runs/StoryDuty.cs
+--- a/src/Reimagined.Runs/StoryDuty.cs
++++ b/src/Reimagined.Runs/StoryDuty.cs
+@@ -180,2 +180,3 @@
+     {
++        if(endEnabled && active?.Quest==70000)return StoryDuty.Refused("end-proof-required");
+         if(starsEnabled && active?.Quest==69190)return StoryDuty.Refused("stars-proof-required");
