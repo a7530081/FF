@@ -1,0 +1,94 @@
+diff --git a/src/Reimagined.Runs/HeroJourney.cs b/src/Reimagined.Runs/HeroJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/HeroJourney.cs
+@@ -0,0 +1,89 @@
++using S=Reimagined.Runs.StoryDuty;
++using P=Reimagined.Runs.PhysicalDuty;
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool heroEnabled;
++    public void AttachHeroRoute(bool enabled=false)=>heroEnabled=enabled;
++
++    public QuestOutcome TakeHero(Operation op,RouteKey k,OpeningVisit? first,bool eligible,bool enabled=false)
++    {
++        if(!heroEnabled || !enabled || !eligible || k?.Quest!=69934 || !SameRoute(op,k,0) ||
++           first is not {Visit.SeqZero:null,OfferScene:0,Offered:true,Accepted:true,Prompt:null,AL:null,Flag:null} ||
++           !SeenAt(first.Visit,k,new(1039987,8951784,959,null),new(1,[],[],[])) ||
++           QRules().Catalog.Find(69934) is not {Level:83,IssuerNpc:1039987,IssuerTerritory:959} q ||
++           !q.Previous.SequenceEqual([69933]) || q.NextSeq(0)!=1)
++            return Refuse("accept",69934,"hero-offer");
++        return HeroCheckedAccept(op,69934,1039987);
++    }
++
++    public sealed record HeroFlight(RouteKey Key,string Operation,SceneVisit Ask,bool? Yes,int Mount,bool? Flying,
++        int[] Paths,int Hidden,bool? FirstDone,bool? SecondDone,int[] Scenes,int[] Movies,
++        int Destination,P.Open Prompt,bool? Finished,bool? Cancelled);
++
++    public QuestOutcome HeroTalk(Operation op,RouteKey k,Func<RouteKey,string,HeroFlight?>? observed,bool enabled=false)
++    {
++        if(!heroEnabled || !enabled || k?.Quest!=69934 || !SameRoute(op,k,1) ||
++           observed?.Invoke(k,op.Id) is not {Ask.SeqZero:null,Yes:true,Mount:263,Flying:true,
++             Paths:[8951909,8954115],Hidden:1039987,FirstDone:true,SecondDone:true,
++             Scenes:[2,3,4,5],Movies:[2642,2643],Destination:1028,Finished:true,Cancelled:false} ride ||
++           ride.Key!=k || ride.Operation!=op.Id ||
++           !SeenAt(ride.Ask,k,new(1039987,8951784,959,0),new(2,[],[],[])) ||
++           ride.Prompt!=new P.Open(5,"LogMessageContentOpen",20080,1005))
++            return Refuse("talk",69934,"hero-flight");
++        return HeroCheckedTalk(op,69934,1039987);
++    }
++
++    public S.Ack HeroWon(Operation op,RouteKey k,P.Entry? at,P.Display? display,S.Result? verdict,bool enabled=false)
++    {
++        if(!heroEnabled || !enabled || k?.Quest!=69934 || at?.Registered is not {Stage:2,Cfc:802} t ||
++           !SameRoute(op,k,2,t) || !P.SameVictory(t.Session,2,at,verdict,true) ||
++           P.MatchesDisplay(t.Session,2,display,true)!=true)return S.Refused("hero-admission");
++        return StoryDutyWon(op,t.Session,verdict!,true);
++    }
++
++    public S.Ack HeroBack(Operation op,RouteKey k,S.Win win,S.Arrival arrival,int level,
++        int scene,int[] movies,bool? ended,bool enabled=false)
++    {
++        if(!heroEnabled || !enabled || k?.Quest!=69934 || level!=8952030 || arrival is not {Stage:3,Slot:3,SeqZero:null} ||
++           scene!=7 || movies is not [2644,2645] || ended!=true ||
++           win?.Evidence?.Registered is not {} t || !SameRoute(op,k,3,t,win) || arrival.Session!=t.Session)
++            return S.Refused("hero-arrival");
++        return StoryDutyReturned(op,t.Session,win,arrival,true);
++    }
++
++    public QuestOutcome HeroReport(Operation op,S.Win win,S.Arrival arrival,string back,RouteKey key,SceneVisit? visit,
++        Func<RouteKey,string,SingleSlotProof?>? host,bool enabled=false)
++    {
++        const int id=69934;
++        var rule=SingleSlotRules[id];
++        if(!heroEnabled || !enabled || key?.Quest!=id || string.IsNullOrWhiteSpace(back) || win?.Evidence?.Registered is not {} t ||
++           arrival?.Session!=t.Session || !SameRoute(op,key,255,t,win,back) ||
++           visit==null || visit.SeqZero!=null || !SeenAt(visit,key,rule.Receiver,new(8,[],[],[])) ||
++           host?.Invoke(key,op.Id) is not {DefaultHandled:true,CalledAccept:false,CalledAnnounce:false,
++             Active:true,Aborted:false,Reached:>0,Hidden:[],Positions:[],Reply:null,Choice:-1,Item:0,High:null} p ||
++           p.Key!=key || p.Operation!=op.Id || p.Target!=rule.Receiver || p.Scene!=rule.Scene ||
++           p.Reached>=p.Interacted || p.Interacted>=p.Dispatched || p.Dispatched>=p.RewardAccepted ||
++           p.RewardAccepted>=p.Completed || p.Completed>=p.Finished)
++            return Refuse("complete",id,"hero-proof");
++        return store.Mutate(op,new {kind="hero-report",win,arrival,back,op.CharacterId,key,visit,p},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(!CommittedArrival(state,op,t.Session,back,win,arrival,255))return Refuse("complete",id,"hero-return");
++            return PayCheckedDuty(c,id,rule.Receiver.Npc,-1,rule.Rewards);
++        });
++    }
++
++    public QuestOutcome TakeOutpostBriefing(Operation op,RouteKey k,OpeningVisit? first,bool eligible,
++                                           bool? walkedOut,bool? transparency,bool enabled=false)
++    {
++        if(!heroEnabled || !enabled || !eligible || k?.Quest!=69935 || !SameRoute(op,k,0) || walkedOut!=true || transparency!=true ||
++           first is not {Visit.SeqZero:null,OfferScene:0,Offered:true,Accepted:true,Prompt:null,AL:null,Flag:null} ||
++           !SeenAt(first.Visit,k,new(1039989,8952027,959,null),new(1,[],[],[])) ||
++           QRules().Catalog.Find(69935) is not {Level:84,IssuerNpc:1039989,IssuerTerritory:959} q ||
++           !q.Previous.SequenceEqual([69934]) || q.NextSeq(0)!=1)
++            return Refuse("accept",69935,"briefing-offer");
++        return HeroCheckedAccept(op,69935,1039989);
++    }
++}

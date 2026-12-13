@@ -1,0 +1,45 @@
+diff --git a/src/Reimagined.Runs/RunService.Quests.cs b/src/Reimagined.Runs/RunService.Quests.cs
+--- a/src/Reimagined.Runs/RunService.Quests.cs
++++ b/src/Reimagined.Runs/RunService.Quests.cs
+@@ -61,3 +61,8 @@
+
+-    public QuestOutcome QuestAccept(Operation operation, int questId, int npc) => store.Mutate(operation, new { kind = "quest-accept", operation.CharacterId, questId, npc }, state =>
++    public QuestOutcome QuestAccept(Operation operation, int questId, int npc) =>
++        heroEnabled && questId is 69934 or 69935
++            ? Refuse("accept",questId,"hero-proof-required")
++            : HeroCheckedAccept(operation,questId,npc);
++
++    private QuestOutcome HeroCheckedAccept(Operation operation, int questId, int npc) => store.Mutate(operation, new { kind = "quest-accept", operation.CharacterId, questId, npc }, state =>
+     {
+@@ -77,7 +82,13 @@
+
+-    public QuestOutcome QuestTalk(Operation operation, int questId, int npc) => store.Mutate(operation, new { kind = "quest-talk", operation.CharacterId, questId, npc }, state =>
+-    {
+-        var career = Own(state, operation);
+-        RequireOutsideRunOrField(state, career);
+-        var rules = QRules();
++    public QuestOutcome QuestTalk(Operation operation, int questId, int npc) =>
++        heroEnabled && questId is 69934
++            ? Refuse("talk",questId,"hero-proof-required")
++            : HeroCheckedTalk(operation,questId,npc);
++
++    private QuestOutcome HeroCheckedTalk(Operation operation, int questId, int npc) => store.Mutate(operation, new { kind = "quest-talk", operation.CharacterId, questId, npc }, state =>
++    {
++        var career = Own(state, operation);
++        RequireOutsideRunOrField(state, career);
++        var rules = QRules();
++        if (OutpostProofManaged(questId)) return Refuse("talk",questId,"outpostproof-proof-required");
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("talk", questId, "unknown-quest");
+@@ -94,2 +105,3 @@
+         var rules = QRules();
++        if (OutpostProofManaged(questId)) return Refuse("interact",questId,"outpostproof-proof-required");
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("interact", questId, "unknown-quest");
+@@ -108,2 +120,3 @@
+         var rules = QRules();
++        if (OutpostProofManaged(questId)) return Refuse("event-enemy-kill",questId,"outpostproof-proof-required");
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("event-enemy-kill", questId, "unknown-quest");
+@@ -184,2 +197,4 @@
+         var rules = QRules();
++        if (heroEnabled && questId==69934) return Refuse("complete",questId,"hero-proof-required");
++        if (OutpostProofManaged(questId)) return Refuse("complete",questId,"outpostproof-proof-required");
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("complete", questId, "unknown-quest");
