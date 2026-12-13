@@ -2186,6 +2186,36 @@ void CheckUniform(string job,string order,QuestCatalog trial,IReadOnlyDictionary
     Yes(s.QuestComplete(Op(),council,sandsLeader,-1),"council report");
     No(s.QuestComplete(Op(),council,sandsLeader,-1),"duplicate council report");
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(council),"council saved");
+    const int west=70057,liaison=1006578,adalbert=1006633;
+    s=Fresh(job,trial,oldTable,true);
+    RouteLevel(s,job,49);
+    No(s.QuestAccept(Op(),west,minfilia),"west wrong Minfilia");
+    Yes(s.QuestAccept(Op(),west,sandsLeader),"west accept");
+    No(s.QuestTalk(Op(),west,adalbert),"west briefing required");
+    Yes(s.QuestTalk(Op(),west,liaison),"west briefing");
+    No(s.QuestBattleResult(Op(),west,5060,true),"west no result at seq2");
+    Yes(s.QuestTalk(Op(),west,adalbert),"west approach");
+    No(s.QuestInteract(Op(),west,2002252,4301817),"west no click victory");
+    No(s.QuestRoomArrival(Op(),west,140),"west premature landing");
+    No(s.QuestBattleResult(Op(),west,865,true),"west CFC is not content");
+    No(s.QuestBattleResult(Op(),west,5060,false),"west defeat");
+    s=Fresh(job,trial,oldTable,true);
+    Need(Active(west).Seq==3,"west retry persisted");
+    Yes(s.QuestBattleResult(Op(),west,5060,true),"west synthetic win");
+    No(s.QuestBattleResult(Op(),west,5060,true),"west duplicate result");
+    s=Fresh(job,trial,oldTable,true);
+    Need(Active(west).Seq==4,"west landing persisted");
+    No(s.QuestComplete(Op(),west,liaison,-1),"west return required");
+    No(s.QuestRoomArrival(Op(),west,1049),"west still in arena");
+    Yes(s.QuestRoomArrival(Op(),west,140),"west return");
+    No(s.QuestRoomArrival(Op(),west,140),"west duplicate return");
+    No(s.QuestComplete(Op(),west,adalbert,-1),"west wrong recipient");
+    No(s.QuestComplete(Op(),west,liaison,-1),"west needs reward choice");
+    No(s.QuestComplete(Op(),west,liaison,4),"west reward out of bounds");
+    var westChoice=("agm".IndexOf(order[0])+(job=="GLA"?0:1))%4;
+    Yes(s.QuestComplete(Op(),west,liaison,westChoice),"west report");
+    No(s.QuestComplete(Op(),west,liaison,westChoice),"west duplicate reward");
+    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(west),"west saved");
 }
 
 void CheckRelays(string job,string order,QuestCatalog trial)
@@ -4598,7 +4628,27 @@ try
         Environment.SetEnvironmentVariable(gate65,"1");
     }
     var uniformPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"uniform"),[66538,69407,66540,66541,66057,66058],Console.WriteLine);
-    var uniformTrial=QuestCatalog.LoadTrial(uniformPath,original);
+    // TC IsAcceptDirectorResult checks SEQ_3 despite the static result listener on 4.
+    // No playable registration until the battle world and encounter are bound.
+    var westDoc=JsonNode.Parse(File.ReadAllBytes(uniformPath))!.AsObject();
+    var westRow=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/quests/definitions-e25d.json")))!
+        ["quests"]!.AsArray().Single(x=>(int)x!["questId"]! == 70057)!.DeepClone();
+    var westSteps=westRow["steps"]!.AsArray();
+    var westEntry=westSteps.Single(x=>(int)x!["seq"]! == 3)!;
+    var westReturn=westSteps.Single(x=>(int)x!["seq"]! == 4)!;
+    Need((int)westEntry["targetEobj"]![0]!["eobjId"]! == 2002252 &&
+        (int)westEntry["targetEobj"]![0]!["levelRow"]! == 4301817,"west marker");
+    westRow["trial"]=new JsonObject{["basis"]="isolated 865 rules only"};
+    westRow["questBattles"]=new JsonArray(new JsonObject{["questBattleId"]=5060});
+    westEntry["type"]="quest-battle";
+    westEntry["questBattleId"]=5060;
+    westReturn["type"]="enter-area";
+    westReturn["arrivalTerritory"]=140;
+    westDoc["quests"]!.AsArray().Add(westRow);
+    var westPath=Path.Combine(sandbox,"west-865.json");
+    File.WriteAllText(westPath,westDoc.ToJsonString());
+    var uniformTrial=QuestCatalog.LoadTrial(westPath,original);
+    Need(plain.Find(70057)==null && uniformTrial.Find(70057)?.IsTrial==true,"west isolated");
     Need(plain.Find(66058)==null && uniformTrial.Find(66058)?.IsTrial==true,"council trial");
     Need(plain.Find(66057)==null && uniformTrial.Find(66057)?.IsTrial==true,"QB65 trial");
     Need(plain.Find(66541)==null && uniformTrial.Find(66541)?.IsTrial==true,"QB64 trial");
@@ -4672,6 +4722,12 @@ try
     Need(manorMaps.EscapeDestination(6,335,default,true) is {Territory:130,Pop.InstanceId:4103351} &&
         manorMaps.EscapeDestination(5,335,default,true)==null && manorMaps.EscapeDestination(6,156,default,true)==null &&
         manorMaps.EscapeDestination(6,335,default)==null,"escape victory only");
+    var westField=manorMaps.FieldMaps[140];
+    Need(westField.BgName=="w1f1" &&
+        Reimagined.Server.FieldTerritory.Stand(westField.Collision,new(-689f,65.1f,-815f)) is {} westFloor &&
+        Math.Abs(westFloor.Y-65.1f)<1,"IC5060 managed SG center");
+    Need(Reimagined.Server.FieldTerritory.Stand(westField.Collision,new(-662.24f,62.347f,-805.476f)) is {} westDoor &&
+        Math.Abs(westDoor.Y-62.347f)<1,"IC5060 marker");
     var def65=bindings[66057];
     var floor65=manorMaps.FieldMaps[def65.HostTerritoryId].Collision;
     Need(Reimagined.Server.FieldTerritory.Stand(floor65,new((float)def65.StartX,(float)def65.StartY,(float)def65.StartZ))!=null,"QB65 entry ground");
@@ -5056,7 +5112,7 @@ try
             CheckUniform(job,order,uniformTrial,bindings);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66058:0,syntheticQB65Result=ul,syntheticQB64Result=ul,syntheticQB63Result=ul,saluteAndRelay=ul,syntheticQB62Result=ul,syntheticGarudaDefeat=ul,syntheticQB86Result=ul,syntheticVigilDefeat=ul,syntheticQB61Result=ul,syntheticQB60Result=ul,riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?70057:0,syntheticIC5060Result=ul,syntheticQB65Result=ul,syntheticQB64Result=ul,syntheticQB63Result=ul,saluteAndRelay=ul,syntheticQB62Result=ul,syntheticGarudaDefeat=ul,syntheticQB86Result=ul,syntheticVigilDefeat=ul,syntheticQB61Result=ul,syntheticQB60Result=ul,riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");
