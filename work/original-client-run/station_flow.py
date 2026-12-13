@@ -230,7 +230,7 @@ def apply(plans, supported, log=None, path=None):
         log('STATION switches ignored: the trial routes need OF_SCENES_NEW=1 (SceneRun path); nothing waived')
         return changed
     entries = dict(allow_list(path))
-    for qid in (*WINDMILL, *BAIT, *BANQUET, 66393, 66384, 66386, 69401):
+    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 66393, 66384, 66386, 69401):
         pilot = encounter_entry(plans, qid)
         if pilot:
             entries[qid] = pilot
@@ -407,7 +407,7 @@ def spawn_objects(front):
 BAIT = {66348: (137, 1, 2000636, (2002035, 4291559), (2002639, 4334884)),
         66357: (146, 1, 2000643, (2002044, 4293183), (2002045, 4293184)),
         66358: (146, 2, 2000645, (2002046, 4293189), (2002576, 4330140))}
-WINDMILL = {66345: (2002033, 4286266), 66346: (2002034, 4286899)}
+SEARCH_SITES = {66054: (145, 2002105, 4296977), 66345: (135, 2002033, 4286266), 66346: (135, 2002034, 4286899)}
 
 
 # territory, sequence, base, placement, candidate scene
@@ -428,7 +428,7 @@ def encounter_entry(plans, qid):
         return dict(questId=qid, listed=False, eventObjects=[
             dict(seq=seq, eobjBaseId=base, placements=[dict(territoryId=zone, instanceId=site)])
             for zone, seq, base, site, _ in BANQUET[qid]])
-    if qid not in (*WINDMILL, *BAIT, 66384, 66386, 69401) or not on('eobj') or (qid != 66384 and not on('event-enemies')):
+    if qid not in (*SEARCH_SITES, *BAIT, 66384, 66386, 69401) or not on('eobj') or (qid != 66384 and not on('event-enemies')):
         return None
     q = plans.get(qid)
     if not q or not q.get('trial'):
@@ -450,9 +450,9 @@ def encounter_entry(plans, qid):
         return dict(questId=qid, listed=False, eventObjects=[
             dict(seq=seq, eobjBaseId=obj, placements=[dict(territoryId=zone, instanceId=site)])
             for seq, (obj, site) in enumerate((place, wait), first)])
-    base, site = WINDMILL[qid]
+    zone, base, site = SEARCH_SITES[qid]
     return dict(questId=qid, listed=False, eventObjects=[
-        dict(seq=1, eobjBaseId=base, placements=[dict(territoryId=135, instanceId=site)])])
+        dict(seq=1, eobjBaseId=base, placements=[dict(territoryId=zone, instanceId=site)])])
 
 
 def pick_interaction(docs, qid, seq, base):
@@ -649,10 +649,10 @@ def route_quest_eobj(flow, s, step, entry):
         it = dict(it, completesStep=True)
         if seq == first:
             it['scenes'] = [dict(scenes[0], role='select-event-item', requiredItem=item)]
-    if seq == 1 and qid in WINDMILL:
-        if (not encounter_entry(flow.plans, qid) or flow.table.territory != 135 or
-                (base, inst) != WINDMILL[qid] or [p['scene'] for p in it['playPlan']] != [3]):
-            return stop('wrong windmill site')
+    if qid in SEARCH_SITES:
+        if (seq != 1 or not encounter_entry(flow.plans, qid) or
+                (flow.table.territory, base, inst) != SEARCH_SITES[qid] or [p['scene'] for p in it['playPlan']] != [3]):
+            return stop('wrong search site')
         # Finish the search after the scenario message. The rules keep seq 1 until the last kill.
         it = dict(it, completesStep=True)
     s.ctx.update(quest=qid, seq=seq, eobj=base, eobjInstance=inst, base=None)

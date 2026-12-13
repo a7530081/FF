@@ -369,6 +369,20 @@ def milkroot_items(qid, lua, definition, event_vars, interactions):
     return result
 
 
+def investigation_items(qid, lua, ev):
+    if qid != 66054:
+        return {}
+    trades = [x for x in lua['hooks']['GetNpcTradeItemInfo']['steps'] if x['args']]
+    if (lua['defines']['ENEMY0']['value'] != 4296987 or lua['defines']['ITEM0']['value'] != 2000850
+            or len(trades) != 1 or not trades[0]['condition'].endswith('p2 == SEQ_FINISH and p3 == ACTOR1')
+            or not trades[0]['args'][0]['expr'].startswith('{1={1=ITEM0, 2=1,')):
+        raise ValueError('review investigation trade')
+    for seq in (1,2,255):
+        if [(x['eventItemId'], x['var']) for x in ev[seq]] != [(2000850, 'UI8BH')]:
+            raise ValueError('review investigation variable')
+    return {(1,2000850):0, (2,2000850):1, (255,2000850):1}
+
+
 def funeral_items(qid, lua, event_vars):
     if qid != 66412:
         return {}
@@ -559,6 +573,7 @@ def build_quest(qid, srcs, trade, intro):
             ev.setdefault(e['sequence'], [])
             if (it['eventItemId'], it['var']) not in [(x['eventItemId'], x['var']) for x in ev[e['sequence']]]:
                 ev[e['sequence']].append(dict(it))
+    investigation = investigation_items(qid, lua, ev)
     funeral = funeral_items(qid, lua, ev)
     watch = watch_items(qid, lua, ev)
     vineyard = vineyard_items(qid, lua, ev)
@@ -714,6 +729,11 @@ def build_quest(qid, srcs, trade, intro):
             if (seq, x['eventItemId']) in milkroot:
                 r.update(seed=milkroot[seq, x['eventItemId']],
                          seedBasis='ITEM0 usable at seq 2, ITEM1 x1 at report only (held counts INFERRED)')
+                item_rows.append(r)
+                continue
+            if (seq, x['eventItemId']) in investigation:
+                r.update(seed=investigation[seq, x['eventItemId']],
+                         seedBasis='ENEMY0 defeat to single report trade, receipt timing INFERRED')
                 item_rows.append(r)
                 continue
             if (seq, x['eventItemId']) in funeral:

@@ -77,7 +77,7 @@ public sealed record QuestDef(int Id, string Name, int Level, string CategoryNam
     public IReadOnlyList<string> Capabilities { get; init; } = [];
     // The original E25-D extract collapses four members to a single row. Only the corrected trials carry this route.
     public bool IsTrial { get; init; }
-    public bool WindmillTrial => IsTrial && Id is 66345 or 66346;
+    public bool SearchTrial => IsTrial && Id is 66054 or 66345 or 66346;
     public bool VineyardTrial => IsTrial && Id is 66384 or 66386;
     public bool EggTrial => IsTrial && Id==69401;
     public readonly record struct BaitRoute(int Seq,int Site,int Placement,int Item,int Wait,int WaitPlacement,
@@ -198,9 +198,13 @@ public sealed class QuestCatalog
         var row = matches[0];
         if (!row.TryGetProperty("handsOverItems",out var trade) || trade.ValueKind != JsonValueKind.True ||
             !row.TryGetProperty("confidence",out var source) || source.ValueKind != JsonValueKind.String ||
-            !row.TryGetProperty("playPlan",out var plan) || plan.ValueKind != JsonValueKind.Array || plan.GetArrayLength()!=2 ||
+            !row.TryGetProperty("playPlan",out var plan) || plan.ValueKind != JsonValueKind.Array || plan.GetArrayLength()!=(questId==66054?3:2) ||
             Number(plan[0],"scene") is not int first || Number(plan[1],"scene") is not int second || first == second ||
             !plan[1].TryGetProperty("when",out var condition) || condition.ValueKind != JsonValueKind.Object) return 0;
+        if (questId==66054 && (targets[0]!=1006355 || first!=5 || second!=6 ||
+            Number(plan[2],"scene")!=7 || Number(plan[2],"playAfter")!=6 ||
+            !plan[2].TryGetProperty("when",out var reward) || Number(reward,"returnIndex")!=0 ||
+            Number(reward,"value")!=1 || !reward.TryGetProperty("op",out var eq) || eq.GetString()!="==")) return 0;
         // The missing-MSQ extract labels 66280 as inferred. Restrict this exception to
         // the single letter and the specific trade -> reward scenes.
         if (source.GetString()!="structure" &&
@@ -582,11 +586,11 @@ public sealed class QuestRules(QuestCatalog catalog)
             else return (false,"wrong-coast-interaction",null);
             return (true,null,View(q.Id,p));
         }
-        if (q.WindmillTrial && p.Seq==1)
+        if (q.SearchTrial && p.Seq==1)
         {
-            var site=WindmillSite(q.Id);
-            if (st is null || (eobj,instance)!=site || !st.TargetEobjPlacements.Contains(site) || !WindmillGroup(q.Id,st))
-                return (false,"wrong-windmill-site",null);
+            var site=SearchSite(q.Id);
+            if (st is null || (eobj,instance)!=site || !st.TargetEobjPlacements.Contains(site) || !SearchGroup(q.Id,st))
+                return (false,"wrong-search-site",null);
             p.Credited ??= [];
             if (!p.Credited.Add(eobj)) return (false,"already-searched",null);
             return (true,null,View(q.Id,p));
@@ -782,10 +786,16 @@ public sealed class QuestRules(QuestCatalog catalog)
     /// kills (its quests are not listed).</summary>
     public static bool IsK1Step(QuestStepDef st) => st.Kills.Any(k => k.IsEventEnemy) && st.TargetNpcs.Count == 0;
 
-    private static (int,int) WindmillSite(int id) => id==66345 ? (2002033,4286266) : (2002034,4286899);
-
-    private static bool WindmillGroup(int id, QuestStepDef st)
+    private static (int,int) SearchSite(int id) => id switch
     {
+        66054=>(2002105,4296977), 66345=>(2002033,4286266), 66346=>(2002034,4286899),
+        _=>throw new ArgumentOutOfRangeException(nameof(id))
+    };
+    private static bool SearchGroup(int id, QuestStepDef st)
+    {
+        if (id==66054)
+            return st is {Type:"kill",Seq:1,Kills:[{EventLevelRow:4296987,BNpcNameId:1988,
+                Placement:{TerritoryId:145,BNpcBaseId:1902}}]} && IsK1Step(st);
         int[] rows=id==66345 ? [4291274,4291279,4291283,4291284,4291285] : [4291318];
         return st is {Type:"kill",Seq:1} && IsK1Step(st) &&
             st.Kills.Select(k=>k.EventLevelRow).Order().SequenceEqual(rows) &&
@@ -797,7 +807,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         q.VineyardTrial ? q.Id==66386 && p.Seq==2 && p.Credited?.Contains(2002062)==true :
         q.EggTrial ? p.Seq==1 && p.Credited?.Contains(2002646)==true :
         q.Bait is { } bait ? p.Seq==bait.Seq+1 && p.Credited?.Contains(bait.Wait)==true :
-        !q.WindmillTrial || (p.Credited?.Contains(WindmillSite(q.Id).Item1)==true && WindmillGroup(q.Id,st));
+        !q.SearchTrial || (p.Credited?.Contains(SearchSite(q.Id).Item1)==true && SearchGroup(q.Id,st));
 
     private static bool K1Done(QuestStepDef st, QuestProgress p) => IsK1Step(st)
         && st.Kills.Where(k => k.IsEventEnemy).All(k => p.Credited?.Contains(k.EventLevelRow) == true)
@@ -824,7 +834,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         var member = st?.Kills.FirstOrDefault(k => k.IsEventEnemy && k.EventLevelRow == levelRow);
         if (st is null || member is null) return (false, "not-an-event-enemy", null);
         if (!SearchReady(q,st,p)) return (false,"search-first",null);
-        if ((bnpcNameId != 0 || q.WindmillTrial || q.Bait!=null || q.EggTrial || q.VineyardTrial) && member.BNpcNameId != bnpcNameId) return (false, "wrong-bnpcname", null);
+        if ((bnpcNameId != 0 || q.SearchTrial || q.Bait!=null || q.EggTrial || q.VineyardTrial) && member.BNpcNameId != bnpcNameId) return (false, "wrong-bnpcname", null);
         p.Credited ??= [];
         if (!p.Credited.Add(levelRow)) return (false, "already-credited", null);
         if (st.TodoCounter is { } c) p.Counters[c] = Math.Min(15, st.Kills.Count(k => k.IsEventEnemy && p.Credited.Contains(k.EventLevelRow)));
@@ -910,6 +920,8 @@ public sealed class QuestRules(QuestCatalog catalog)
             QuestVars.TakeItems(row, p, npc);
             if (!QuestVars.StepDone(row, p)) return (true, null, View(q.Id, p));
         }
+        if (q.Id==66054 && q.IsTrial && (!ReportTrades || st.ReportTradeNpc!=npc || p.Counters.GetValueOrDefault("UI8BH")!=1))
+            return (false,"investigation-item-required",null);
         if (q.VineyardTrial && (!ReportTrades || p.Counters.GetValueOrDefault("UI8BH")!=(q.Id==66384?3:1)))
             return (false,"vineyard-item-required",null);
         if (q.EggTrial && (p.Seq!=3 || npc!=1006279 || p.Counters.GetValueOrDefault("UI8BH")!=1))
@@ -963,7 +975,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (st is null || st.Type != "report") return "not-ready";
         if (!st.TargetNpcs.Contains(npc)) return "wrong-npc";
         if (q.Trade is not null && TradeMulti.On) return TradeMulti.CompleteBlock(q, p);   // E27-handover: a single report trade comes first
-        if ((q.Id==66336 || q.VineyardTrial || q.Bait!=null || (q.Id==66368 && q.IsTrial)) && (!ReportTrades || st.ReportTradeNpc!=npc)) return "trade-not-configured";
+        if ((q.Id==66336 || q.VineyardTrial || q.Bait!=null || (q.Id is 66054 or 66368 && q.IsTrial)) && (!ReportTrades || st.ReportTradeNpc!=npc)) return "trade-not-configured";
         if (q.Id==69399 && !p.ReportEmoteConfirmed) return "soothe-first";
         if (q.Id is 66280 or 66292 or 66323 or 66335 && q.Step(1)?.Type=="station-proof" && !ReportTrades) return "trade-not-configured";
         if ((p.EnvoyAcceptance is not null || (ReportTrades && st.ReportTradeNpc > 0)) && p.ReportTradeConfirmed != npc) return "trade-first";

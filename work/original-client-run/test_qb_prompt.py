@@ -759,6 +759,52 @@ for seq,site,scene,after in [(1,8371789,2,2),(2,4248257,4,255),(255,4100772,7,25
         ret(b,69403,scene+1,[0,0])
     check('watch closed %d' % seq,not b.evflow.open,b.logs[-4:])
 
+investigation = dict(TRIAL, QUEST_TRIAL='66054', QUEST_EOBJ='1', QUEST_EVENT_ENEMIES='1', QUEST_REPORT_TRADE='1')
+for key in ('QUEST_EOBJ','QUEST_EVENT_ENEMIES','QUEST_REPORT_TRADE','QUEST_ALLOW_HANDOVER','QUEST_VARS'):
+    env(**dict(investigation, **{key:'0'}))
+    b = bridge(145,completed=[66414],level=35)
+    check('investigation closed '+key,66054 not in b.evflow.plans.quests)
+env(**investigation)
+b = bridge(145,completed=[66414],level=35)
+check('investigation offer',available(66054),b.build_logs[-4:])
+b = bridge(145,active=[(66054,1)],level=35)
+talk(b,obj(4296977),66054)
+check('investigation search',plays(b)==[3],b.logs[-4:])
+ret(b,66054,3,[0,0],status=0x32)
+check('investigation cancel search',not ops(b) and not b.evflow.open)
+talk(b,obj(4296977),66054)
+ret(b,66054,3,[0,0])
+check('investigation site',[(m['op'],m.get('instance')) for m in ops(b)]==[('interact',4296977)],b.logs[-4:])
+for result in ('trade-cancel','reward-cancel','refuse','success'):
+    b = bridge(145,active=[(66054,255)],level=35)
+    talk(b,obj(4260832),66054)
+    ret(b,66054,5,[int(result!='trade-cancel'),0,0])
+    if result=='trade-cancel':
+        check('investigation cancel trade',plays(b)==[5] and not ops(b) and not b.evflow.open)
+        continue
+    check('investigation trade '+result,[m['op'] for m in ops(b)]==['hand-over'],b.logs[-4:])
+    answer(b,entry=entry(66054,255))
+    ret(b,66054,6,[int(result!='reward-cancel'),1,0,0])
+    check('investigation hold scene '+result,plays(b)==[5,6],b.logs[-4:])
+    if result=='reward-cancel':
+        check('investigation cancel reward',len(ops(b))==1 and not b.evflow.open)
+        continue
+    check('investigation claim '+result,ops(b)[-1]['op']=='complete' and ops(b)[-1]['choice']==1)
+    if result=='refuse':
+        answer(b,accepted=False,reason='declined')
+        check('investigation refusal',plays(b)==[5,6] and not b.evflow.open)
+    else:
+        answer(b,cleared=True,completeFlag=True)
+        check('investigation conclusion',plays(b)==[5,6,7],b.logs[-4:])
+        ret(b,66054,7,[0,0])
+        check('investigation finished once',len(ops(b))==2 and not b.evflow.open)
+for qid,seq,zone,site,scene,op in [(66054,2,145,4248257,4,'talk'),(66419,1,154,3656535,2,'talk'),
+                                   (66419,255,154,4257008,3,'complete'),(66420,255,155,4260907,2,'complete')]:
+    b = bridge(zone,active=[(qid,seq)],level=36)
+    talk(b,obj(site),qid)
+    ret(b,qid,scene,[1,0,0,0] if op=='complete' else [0,0])
+    check('investigation route %d/%d'%(qid,seq),plays(b)==[scene] and [m['op'] for m in ops(b)]==[op],b.logs[-4:])
+
 funeral = dict(TRIAL, QUEST_TRIAL='66412')
 for key, val in [('QUEST_VARS','0'),('QUEST_VARS_SEED','off'),('QUEST_VARS_COMPLETE','first'),('QUEST_ALLOW_HANDOVER','0')]:
     env(**dict(funeral, **{key:val}))
