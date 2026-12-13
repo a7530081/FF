@@ -1,0 +1,444 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 66577,
+ "name": "梅梅佐夫的鍊金藥",
+ "nativeId": "GaiUsc906_01041",
+ "level": 49,
+ "journalCategory": "薩納蘭支線任務",
+ "genre": "支線任務：薩納蘭",
+ "group": "side",
+ "hub": "147-1",
+ "hubLabel": "北薩納蘭 #1 (issuers: 拉福爾德, 魯魯巴納, 斯派拉淩・帕斯)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1006637,
+  "name": "拉福爾德",
+  "territoryId": 147,
+  "position": [
+   39.611,
+   4.107,
+   421.224
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1006643,
+  "name": "梅梅佐夫",
+  "territoryId": 147,
+  "position": [
+   22.049,
+   48.638,
+   -15.811
+  ]
+ },
+ "rewards": {
+  "gil": 0,
+  "expFactor": 100,
+  "originalExp": 6960,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [
+   {
+    "itemId": 27664,
+    "name": "改良型鈷鐵鎧靴",
+    "count": 1
+   },
+   {
+    "itemId": 27652,
+    "name": "盜龍革長筒靴",
+    "count": 1
+   },
+   {
+    "itemId": 27682,
+    "name": "盜龍革尖頭靴",
+    "count": 1
+   },
+   {
+    "itemId": 5825,
+    "name": "亞拉戈銀幣",
+    "count": 8
+   }
+  ],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [
+  {
+   "questId": 66574,
+   "name": "軍旗迎風飄揚",
+   "state": "not-defined-anywhere-local"
+  }
+ ],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 1,
+  "name": "所有職業"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "order-dp",
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "kill-name-unbound",
+   "text": "kill target BNpcBase 2092 has no BNpcName",
+   "bnpcBaseId": 2092,
+   "nameCandidates(not bound)": [],
+   "shortestMeasurement": "live: kill the enemy that advances this ToDo once and read its BNpcName from the actor spawn, or bind by quest-script ConditionType 1 (INFERRED) after a client check"
+  }
+ ],
+ "definition": {
+  "questId": 66577,
+  "name": "梅梅佐夫的鍊金藥",
+  "nativeId": "GaiUsc906_01041",
+  "level": 49,
+  "genre": "支線任務：薩納蘭",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [
+    66574
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1006637,
+   "name": "拉福爾德",
+   "territoryId": 147,
+   "levelRow": 4268905,
+   "position": [
+    39.611,
+    4.107,
+    421.224
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1006643,
+   "name": "梅梅佐夫",
+   "territoryId": 147,
+   "levelRow": 4269890,
+   "position": [
+    22.049,
+    48.638,
+    -15.811
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006637,
+      "name": "拉福爾德",
+      "territoryId": 147,
+      "levelRow": 4268905,
+      "position": [
+       39.611,
+       4.107,
+       421.224
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1006637,
+      "actorName": "拉福爾德",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "藍霧營地的拉福爾德，有件事想要委託給冒險者。"
+   },
+   {
+    "seq": 1,
+    "type": "kill",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 0,
+      "text": "在〔…〕等待 從〔…〕身上得到〔…〕",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [
+     {
+      "bnpcNameId": null,
+      "name": null,
+      "qty": 0,
+      "qtySource": "script counter max (Lua GetTodoArgs)",
+      "todoIndex": 255,
+      "counter": null,
+      "eventEnemy": {
+       "levelRow": 4302012,
+       "placement": {
+        "levelId": 4302012,
+        "territoryId": 147,
+        "mapId": 24,
+        "position": [
+         136.689,
+         32.542,
+         14.987
+        ],
+        "yaw": 0.2072,
+        "radius": 6.0,
+        "levelType": 9,
+        "object": 2092,
+        "eventId": 0
+       },
+       "evidence": "client-sheet listener (ToDo 255) + Level row"
+      },
+      "bnpcBaseId": 2092,
+      "nameEvidence": "unknown",
+      "spawnTerritories": []
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 3,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 2002257,
+      "actorName": "指定地點",
+      "trigger": "interact-eobj",
+      "headScene": 3,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2002257,
+      "name": "指定地點",
+      "territoryId": 147,
+      "levelRow": 4302006,
+      "position": [
+       136.919,
+       31.709,
+       20.127
+      ],
+      "radius": 0.992,
+      "evidence": "client-sheet"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "衛月爪痕附近出現了一種叫〔…〕的凶暴魔物。在〔…〕等待，打倒隨之出現的〔…〕，獲取〔…〕。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006643,
+      "name": "梅梅佐夫",
+      "territoryId": 147,
+      "levelRow": 4269890,
+      "position": [
+       22.049,
+       48.638,
+       -15.811
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "將〔…〕交給梅梅佐夫",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 4,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 5,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1006643,
+      "actorName": "梅梅佐夫",
+      "trigger": "talk",
+      "headScene": 4,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 4,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 5,
+        "playAfter": 4,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": true,
+      "tradeItems": [
+       {
+        "define": "ITEM0",
+        "eventItemId": 2000788,
+        "name": "榴彈怪的爪子"
+       }
+      ],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "獲得了〔…〕。將其交給青磷精煉所的梅梅佐夫。"
+   }
+  ],
+  "rewards": {
+   "gil": 0,
+   "expFactor": 100,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [
+    {
+     "itemId": 27664,
+     "name": "改良型鈷鐵鎧靴",
+     "count": 1
+    },
+    {
+     "itemId": 27652,
+     "name": "盜龍革長筒靴",
+     "count": 1
+    },
+    {
+     "itemId": 27682,
+     "name": "盜龍革尖頭靴",
+     "count": 1
+    },
+    {
+     "itemId": 5825,
+     "name": "亞拉戈銀幣",
+     "count": 8
+    }
+   ],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [
+   "event-enemies"
+  ],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/66577.json",
+  "sceneSchema": 2,
+  "gates": [
+   "kill target BNpcBase 2092 has no BNpcName"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/66577.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

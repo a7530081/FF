@@ -1,0 +1,180 @@
+{
+ "schema": "e27-side-quest/1",
+ "lane": "side-shroud",
+ "questId": 65897,
+ "nativeId": "JobRel015_00361",
+ "name": "大器晚成",
+ "nameEvidence": "MEASURED TC Quest sheet row 65897",
+ "nameMatchesSheet": true,
+ "level": 50,
+ "genre": "黃道武器",
+ "journalCategory": "武器強化支線任務",
+ "questPlaceName": {
+  "id": 57,
+  "name": "黑衣森林北部林區"
+ },
+ "hub": {
+  "territoryId": 154,
+  "name": "黑衣森林北部林區",
+  "issuer": "蓋羅爾特",
+  "issuerId": 1003075
+ },
+ "requirements": {
+  "previous": [],
+  "previousJoin": "all",
+  "questLock": [],
+  "classCategory": "戰鬥精英 魔法導師",
+  "classCategoryNote": "name not in ClientQuests.CategoryJobs: the rules do not restrict it (INFERRED)",
+  "classJobRequired": null,
+  "grandCompany": null,
+  "startClassVariant": null,
+  "evidence": "MEASURED data/story/quests/quests/65897.json (local Quest sheet)"
+ },
+ "issuer": {
+  "id": 1003075,
+  "name": "蓋羅爾特",
+  "levelRow": 4311940,
+  "territoryId": 154,
+  "position": [
+   440.726,
+   -0.937,
+   -62.192
+  ]
+ },
+ "actors": [
+  {
+   "id": 1001425,
+   "name": "繆塔米克斯",
+   "placedInTerritories": [
+    141
+   ],
+   "placed": true
+  },
+  {
+   "id": 1003075,
+   "name": "蓋羅爾特",
+   "placedInTerritories": [
+    154
+   ],
+   "placed": true
+  }
+ ],
+ "steps": [
+  {
+   "todoIndex": 0,
+   "completesSeq": 1,
+   "qty": 1,
+   "kind": "talk",
+   "text": "和狼煙丘的繆塔米克斯對話",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "role": "target",
+     "id": 1001425,
+     "name": "繆塔米克斯"
+    }
+   ],
+   "position": {
+    "territory": "中薩納蘭",
+    "xyz": [
+     115.156,
+     31.9,
+     -392.182
+    ]
+   }
+  },
+  {
+   "todoIndex": 1,
+   "completesSeq": 255,
+   "qty": 1,
+   "kind": "talk",
+   "text": "和林場水車的蓋羅爾特對話",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "role": "target",
+     "id": 1003075,
+     "name": "蓋羅爾特"
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林北部林區",
+    "xyz": [
+     440.726,
+     -0.937,
+     -62.192
+    ]
+   }
+  }
+ ],
+ "enemies": [],
+ "eventItems": [],
+ "eventObjects": [],
+ "scenes": {
+  "source": "data/story/scenes/65897.json (client-lua-static)",
+  "scenes": 7,
+  "npcTrade": 0,
+  "playCutScene": 0,
+  "staged": true,
+  "yesNo": 0,
+  "inventory": 0,
+  "howTo": 0
+ },
+ "rewards": {
+  "gil": 799,
+  "expFactor": 0,
+  "expAmount": 0,
+  "expAmountBasis": "INFERRED floor(ExpFactor*ScaledQuestXP[L]*QuestExpModifier[L]/100), L=ClassJobLevel[0]; columns MEASURED in data/original-client/quests/quest-exp.json, formula shape = ClientQuests.cs:272",
+  "items": [],
+  "optionalItems": [],
+  "itemRewardType": 1,
+  "itemRewardTypeNote": "raw sheet value; meaning (fixed vs choose-one) is OPEN",
+  "currency": null,
+  "tomestone": null,
+  "reputation": null,
+  "emote": null,
+  "action": null,
+  "instanceContentUnlock": null,
+  "gcTypeReward": null,
+  "systemReward": [],
+  "generalActions": [],
+  "otherReward": null,
+  "evidence": "MEASURED local Quest sheet row 65897 (direct read); item names Item sheet",
+  "crossCheckStoryFile": {
+   "gil": true,
+   "expFactor": true,
+   "items": true,
+   "optionalItems": true
+  }
+ },
+ "unlockParams": [],
+ "journal": [
+  "林場水車的蓋羅爾特想要開始進行黃道武器的再鑄。",
+  "據林場水車的蓋羅爾特所說，若想對黃道武器進行再鑄造，需要將上古武器轉化為魔晶石。前往中薩納蘭的狼煙丘，找那裡的繆塔米克斯尋求協助。",
+  "繆塔米克斯爽快地同意了冒險者的請求。向林場水車的蓋羅爾特報告。",
+  "能得到繆塔米克斯的協助，蓋羅爾特非常開心。在做好準備後，和林場水車的加爾贊對話，開始進行黃道武器的再鑄造。"
+ ],
+ "capabilities": [],
+ "unservedCapabilities": [],
+ "stepKinds": [
+  "talk"
+ ],
+ "blockers": [
+  {
+   "code": "B-RELIC-SYSTEM",
+   "text": "journal genre 黃道武器 (Zodiac weapon chain): progress depends on the relic weapon / book items, which no served capability or item system provides (dependence INFERRED from the genre; steps themselves are MEASURED)",
+   "evidence": "INFERRED genre-based"
+  }
+ ],
+ "selfServed": false,
+ "otherLaneMentions": [
+  "c5-sys-achievements",
+  "open-materia"
+ ],
+ "presentationHints": [],
+ "status": "DATA ONLY; nothing played in the client",
+ "chainReady": false,
+ "dependsOnOutside": [],
+ "dependsInLane": [],
+ "alreadyPlayable": false
+}

@@ -1,0 +1,833 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 67677,
+ "name": "歡迎，妖怪寵物",
+ "nativeId": "FesYkw001_02141",
+ "level": 15,
+ "journalCategory": "其他任務",
+ "genre": "來訪者任務",
+ "group": "other",
+ "hub": "130-1",
+ "hubLabel": "烏爾達哈現世回廊 #1 (issuers: 斯威夫特, 維蒙德, 彌彌奧, 希爾迪布蘭德)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1017234,
+  "name": "手頭拮据的年輕人",
+  "territoryId": 130,
+  "position": [
+   -101.458,
+   3.983,
+   -105.455
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1017235,
+  "name": "來自異國的總裁",
+  "territoryId": 144,
+  "position": [
+   -42.376,
+   -0.015,
+   40.521
+  ]
+ },
+ "rewards": {
+  "gil": 1171,
+  "expFactor": 100,
+  "originalExp": 1440,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [
+   {
+    "itemId": 15222,
+    "name": "妖怪手錶",
+    "count": 1
+   },
+   {
+    "itemId": 15167,
+    "name": "妖怪徽章",
+    "count": 1
+   }
+  ],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [
+  {
+   "questId": 66043,
+   "name": "海都與沙都",
+   "state": "defined-e25d-not-listed"
+  },
+  {
+   "questId": 66064,
+   "name": "海都與森都",
+   "state": "defined-e25d-not-listed"
+  },
+  {
+   "questId": 66082,
+   "name": "森都與沙都",
+   "state": "defined-e25d-not-listed"
+  }
+ ],
+ "prerequisiteJoin": "any",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 1,
+  "name": "所有職業"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": [
+   "SCREENIMAGE_ACCEPTED",
+   "SCREENIMAGE_COMPLETE",
+   "SCREENIMAGE_DICTIONARY",
+   "HOWTO_COLLECTION"
+  ]
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "join",
+  "order-dp",
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "scene-map-order-dp",
+   "text": "steps [3] are mapped by order alone (order-dp): measure in the client first"
+  },
+  {
+   "kind": "npc-placement",
+   "text": "issuer ENpc 1017234 (手頭拮据的年輕人) is not in the placement files (territory 130)"
+  },
+  {
+   "kind": "npc-placement",
+   "text": "receiver ENpc 1017235 (來自異國的總裁) is not in the placement files (territory 144)"
+  },
+  {
+   "kind": "npc-placement",
+   "text": "talk target 1017235 not placed"
+  }
+ ],
+ "definition": {
+  "questId": 67677,
+  "name": "歡迎，妖怪寵物",
+  "nativeId": "FesYkw001_02141",
+  "level": 15,
+  "genre": "來訪者任務",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [
+    66043,
+    66064,
+    66082
+   ],
+   "previousJoin": "any",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1017234,
+   "name": "手頭拮据的年輕人",
+   "territoryId": 130,
+   "levelRow": 6275864,
+   "position": [
+    -101.458,
+    3.983,
+    -105.455
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1017235,
+   "name": "來自異國的總裁",
+   "territoryId": 144,
+   "levelRow": 6275876,
+   "position": [
+    -42.376,
+    -0.015,
+    40.521
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1017234,
+      "name": "手頭拮据的年輕人",
+      "territoryId": 130,
+      "levelRow": 6275864,
+      "position": [
+       -101.458,
+       3.983,
+       -105.455
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1017234,
+      "actorName": "手頭拮据的年輕人",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "※本任務是特定期間內的任務。\n\n烏爾達哈的手頭拮据的年輕人想和冒險者聊一聊。"
+   },
+   {
+    "seq": 1,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1017235,
+      "name": "來自異國的總裁",
+      "territoryId": 144,
+      "levelRow": 6275876,
+      "position": [
+       -42.376,
+       -0.015,
+       40.521
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "和金碟遊樂園的來自異國的總裁對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1017235,
+      "actorName": "來自異國的總裁",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1017234,
+      "actorName": "手頭拮据的年輕人",
+      "trigger": "talk",
+      "headScene": 3,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1017237,
+      "actorName": null,
+      "trigger": "talk",
+      "headScene": 5,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 5,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "※本任務只有在季節活動開放期間才能接受和進行。\n　季節活動結束後無法進行，敬請注意。\n　詳情請參閱官方網站。\n\n從手頭拮据的年輕人那裡聽說了神秘訓寵師的事情。想知道他的秘密的話，就去金碟遊樂園和來自異國的總裁談談。"
+   },
+   {
+    "seq": 2,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1000470,
+      "name": "凱夏",
+      "territoryId": 148,
+      "levelRow": 1145876,
+      "position": [
+       -58.982,
+       -0.011,
+       26.415
+      ],
+      "evidence": "client-sheet"
+     },
+     {
+      "enpcBaseId": 1000734,
+      "name": "吉亞・莫爾酷",
+      "territoryId": 148,
+      "levelRow": 1317444,
+      "position": [
+       -2.527,
+       -1.183,
+       39.972
+      ],
+      "evidence": "client-sheet"
+     },
+     {
+      "enpcBaseId": 1000474,
+      "name": "艾賽斯芮斯",
+      "territoryId": 148,
+      "levelRow": 1146376,
+      "position": [
+       -39.298,
+       -0.013,
+       62.053
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "在彎枝牧場收集情報",
+      "qty": 3,
+      "counter": "UI8AL",
+      "counterMax": 3
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1000470,
+      "actorName": "凱夏",
+      "trigger": "talk",
+      "headScene": 6,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 6,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1000734,
+      "actorName": "吉亞・莫爾酷",
+      "trigger": "talk",
+      "headScene": 7,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 7,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1000474,
+      "actorName": "艾賽斯芮斯",
+      "trigger": "talk",
+      "headScene": 8,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 8,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1017235,
+      "actorName": "來自異國的總裁",
+      "trigger": "talk",
+      "headScene": 9,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 9,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1017237,
+      "actorName": null,
+      "trigger": "talk",
+      "headScene": 10,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 10,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "和來自異國的總裁進行了交談，他似乎是和朋友一起來艾奧傑亞旅行的，但卻和朋友在黑衣森林走散了。他的朋友是一個又白又圓、輕飄飄地浮在空中的愛對話的傢伙。前往中央林區的彎枝牧場收集目擊情報。"
+   },
+   {
+    "seq": 3,
+    "type": "interact-eobj",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 2,
+      "text": "調查長老樹下的〔…〕",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2007169,
+      "actorName": "古代石壺",
+      "trigger": "interact-eobj",
+      "headScene": 11,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 11,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 2007170,
+      "actorName": "古代石壺",
+      "trigger": "interact-eobj",
+      "headScene": 13,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 13,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1017235,
+      "actorName": "來自異國的總裁",
+      "trigger": "talk",
+      "headScene": 14,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 14,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": true,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1017237,
+      "actorName": null,
+      "trigger": "talk",
+      "headScene": 17,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 17,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1000470,
+      "actorName": "凱夏",
+      "trigger": "talk",
+      "headScene": 19,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 19,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1000734,
+      "actorName": "吉亞・莫爾酷",
+      "trigger": "talk",
+      "headScene": 20,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 20,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1000474,
+      "actorName": "艾賽斯芮斯",
+      "trigger": "talk",
+      "headScene": 21,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 21,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2007169,
+      "name": "古代石壺",
+      "territoryId": 148,
+      "levelRow": 6273711,
+      "position": [
+       -317.563,
+       22.958,
+       185.259
+      ],
+      "radius": 1.0,
+      "evidence": "client-sheet"
+     },
+     {
+      "eobjId": 2007170,
+      "name": "古代石壺",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [
+     {
+      "todoIndex": 2,
+      "rows": [
+       {
+        "levelId": 6273711,
+        "territoryId": 148,
+        "position": [
+         -317.563,
+         22.958,
+         185.259
+        ],
+        "radius": 1.0,
+        "levelType": 45,
+        "object": 2007169
+       }
+      ]
+     }
+    ],
+    "journalText": "四處打聽了一下之後，收集到了好幾條情報。角尊奧・阿帕・佩西似乎和一個白色的怪物戰鬥了。調查位於中央林區長老樹的〔…〕。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1017235,
+      "name": "來自異國的總裁",
+      "territoryId": 144,
+      "levelRow": 6275876,
+      "position": [
+       -42.376,
+       -0.015,
+       40.521
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 3,
+      "text": "將〔…〕交給來自異國的總裁",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1017235,
+      "actorName": "來自異國的總裁",
+      "trigger": "talk",
+      "headScene": 22,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 22,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 23,
+        "playAfter": 22,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": true,
+      "tradeItems": [
+       {
+        "define": "ITEM0",
+        "eventItemId": 2001948,
+        "name": "妖怪手錶"
+       }
+      ],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1017237,
+      "actorName": null,
+      "trigger": "talk",
+      "headScene": 25,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 25,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2007170,
+      "actorName": "古代石壺",
+      "trigger": "interact-eobj",
+      "headScene": 27,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 27,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2007170,
+      "name": "古代石壺",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "從古代石壺中出現了一個自稱為「威斯帕」的妖怪，並送給冒險者一份謝禮。但是冒險者收下的這個叫做〔…〕的東西似乎發生故障。回到金碟遊樂園，向來自異國的總裁報告事情進展，並將〔…〕交給他修理。"
+   }
+  ],
+  "rewards": {
+   "gil": 1171,
+   "expFactor": 100,
+   "expAmount": null,
+   "items": [
+    {
+     "itemId": 15222,
+     "name": "妖怪手錶",
+     "count": 1
+    },
+    {
+     "itemId": 15167,
+     "name": "妖怪徽章",
+     "count": 1
+    }
+   ],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [
+   "eobj-interact"
+  ],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/67677.json",
+  "sceneSchema": 2,
+  "gates": [
+   "steps [3] are mapped by order alone (order-dp): measure in the client first",
+   "issuer ENpc 1017234 (手頭拮据的年輕人) is not in the placement files (territory 130)",
+   "receiver ENpc 1017235 (來自異國的總裁) is not in the placement files (territory 144)",
+   "talk target 1017235 not placed"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/67677.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

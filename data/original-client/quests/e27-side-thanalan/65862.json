@@ -1,0 +1,337 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 65862,
+ "name": "過時的方法也有市場",
+ "nativeId": "SubWil072_00326",
+ "level": 4,
+ "journalCategory": "薩納蘭支線任務",
+ "genre": "支線任務：薩納蘭",
+ "group": "side",
+ "hub": "141-2",
+ "hubLabel": "中薩納蘭 #2 (issuers: 澤澤妲, 艾賽吉斯)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1001439,
+  "name": "澤澤妲",
+  "territoryId": 141,
+  "position": [
+   -40.085,
+   -1.434,
+   -153.246
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1001436,
+  "name": "貝林蓋爾",
+  "territoryId": 141,
+  "position": [
+   -40.391,
+   -2.034,
+   -201.709
+  ]
+ },
+ "rewards": {
+  "gil": 0,
+  "expFactor": 100,
+  "originalExp": 260,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [
+   {
+    "itemId": 2654,
+    "name": "硬革盔帽",
+    "count": 1
+   },
+   {
+    "itemId": 4555,
+    "name": "乙太藥",
+    "count": 10
+   },
+   {
+    "itemId": 5824,
+    "name": "亞拉戈銅幣",
+    "count": 1
+   }
+  ],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [
+  {
+   "questId": 65843,
+   "name": "礦石狂",
+   "state": "defined-e25d-not-listed"
+  }
+ ],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 1,
+  "name": "所有職業"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "kill-name-unbound",
+   "text": "kill target BNpcBase 431 has no BNpcName",
+   "bnpcBaseId": 431,
+   "nameCandidates(not bound)": [
+    {
+     "bnpcNameId": 282,
+     "name": "錘喙魔鳥",
+     "territoryId": 141,
+     "category": "ambient"
+    }
+   ],
+   "shortestMeasurement": "live: kill the enemy that advances this ToDo once and read its BNpcName from the actor spawn, or bind by quest-script ConditionType 1 (INFERRED) after a client check"
+  }
+ ],
+ "definition": {
+  "questId": 65862,
+  "name": "過時的方法也有市場",
+  "nativeId": "SubWil072_00326",
+  "level": 4,
+  "genre": "支線任務：薩納蘭",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [
+    65843
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1001439,
+   "name": "澤澤妲",
+   "territoryId": 141,
+   "levelRow": 2464309,
+   "position": [
+    -40.085,
+    -1.434,
+    -153.246
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1001436,
+   "name": "貝林蓋爾",
+   "territoryId": 141,
+   "levelRow": 2464306,
+   "position": [
+    -40.391,
+    -2.034,
+    -201.709
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001439,
+      "name": "澤澤妲",
+      "territoryId": 141,
+      "levelRow": 2464309,
+      "position": [
+       -40.085,
+       -1.434,
+       -153.246
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1001439,
+      "actorName": "澤澤妲",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "黑塵驛站的澤澤妲接到納爾札爾教團製作銀器的委託。為此，她想要託人去收集煉銀時需要用到的錘喙魔鳥的骨片。"
+   },
+   {
+    "seq": 1,
+    "type": "kill",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 0,
+      "text": "從錘喙魔鳥身上得到錘喙魔鳥的骨片",
+      "qty": 8,
+      "counter": "UI8AL",
+      "counterMax": 8
+     }
+    ],
+    "kills": [
+     {
+      "bnpcNameId": null,
+      "name": null,
+      "qty": 8,
+      "qtySource": "sheet ToDoQty",
+      "todoIndex": 0,
+      "counter": "UI8AL",
+      "bnpcBaseId": 431,
+      "nameEvidence": "unknown",
+      "spawnTerritories": []
+     }
+    ],
+    "scenes": [],
+    "interactions": [],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "澤澤妲說，設施的接待員貝林蓋爾需要一些煉銀時使用的錘喙魔鳥的骨片。去黑塵驛站附近討伐錘喙魔鳥，收集8個錘喙魔鳥的骨片。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001436,
+      "name": "貝林蓋爾",
+      "territoryId": 141,
+      "levelRow": 2464306,
+      "position": [
+       -40.391,
+       -2.034,
+       -201.709
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "將錘喙魔鳥的骨片交給黑塵驛站的貝林蓋爾",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 100,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1001436,
+      "actorName": "貝林蓋爾",
+      "trigger": "talk",
+      "headScene": 100,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 100,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "成功討伐了錘喙魔鳥，並得到了錘喙魔鳥的骨片。向黑塵驛站的貝林蓋爾報告。"
+   }
+  ],
+  "rewards": {
+   "gil": 0,
+   "expFactor": 100,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [
+    {
+     "itemId": 2654,
+     "name": "硬革盔帽",
+     "count": 1
+    },
+    {
+     "itemId": 4555,
+     "name": "乙太藥",
+     "count": 10
+    },
+    {
+     "itemId": 5824,
+     "name": "亞拉戈銅幣",
+     "count": 1
+    }
+   ],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/65862.json",
+  "sceneSchema": 2,
+  "gates": [
+   "kill target BNpcBase 431 has no BNpcName"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/65862.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

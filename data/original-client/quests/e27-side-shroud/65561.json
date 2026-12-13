@@ -1,0 +1,222 @@
+{
+ "schema": "e27-side-quest/1",
+ "lane": "side-shroud",
+ "questId": 65561,
+ "nativeId": "SubFst002_00025",
+ "name": "除鼠作業",
+ "nameEvidence": "MEASURED TC Quest sheet row 65561",
+ "nameMatchesSheet": true,
+ "level": 1,
+ "genre": "支線任務：黑衣森林",
+ "journalCategory": "黑衣森林支線任務",
+ "questPlaceName": {
+  "id": 39,
+  "name": "格里達尼亞"
+ },
+ "hub": {
+  "territoryId": 133,
+  "name": "格里達尼亞舊街",
+  "issuer": "布瓦瑟隆",
+  "issuerId": 1000263
+ },
+ "requirements": {
+  "previous": [],
+  "previousJoin": "all",
+  "questLock": [],
+  "classCategory": "所有職業",
+  "classCategoryNote": null,
+  "classJobRequired": null,
+  "grandCompany": null,
+  "startClassVariant": null,
+  "evidence": "MEASURED data/story/quests/quests/65561.json (local Quest sheet)"
+ },
+ "issuer": {
+  "id": 1000263,
+  "name": "布瓦瑟隆",
+  "levelRow": 1141283,
+  "territoryId": 133,
+  "position": [
+   141.558,
+   15.5,
+   -274.434
+  ]
+ },
+ "actors": [
+  {
+   "id": 1000263,
+   "name": "布瓦瑟隆",
+   "placedInTerritories": [
+    133
+   ],
+   "placed": true
+  }
+ ],
+ "steps": [
+  {
+   "todoIndex": 0,
+   "completesSeq": 1,
+   "qty": 10,
+   "kind": "kill",
+   "text": "討伐松鼠",
+   "targets": [
+    {
+     "kind": "BNpcBase",
+     "role": "enemy-target",
+     "id": 37,
+     "name": null
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林中央林區",
+    "xyz": [
+     110.702,
+     -1.274,
+     -264.387
+    ]
+   }
+  },
+  {
+   "todoIndex": 1,
+   "completesSeq": 255,
+   "qty": 1,
+   "kind": "report",
+   "text": "向槍術士行會的布瓦瑟隆報告",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "role": "target",
+     "id": 1000263,
+     "name": "布瓦瑟隆"
+    }
+   ],
+   "position": {
+    "territory": "格里達尼亞舊街",
+    "xyz": [
+     141.558,
+     15.5,
+     -274.434
+    ]
+   }
+  }
+ ],
+ "enemies": [
+  {
+   "param": "ENEMY0",
+   "bnpcBaseId": 37,
+   "candidateKind": "single",
+   "questCandidates": [
+    {
+     "bnpcNameId": 37,
+     "name": "松鼠",
+     "nameSheetTC": "松鼠",
+     "matchesSheet": true,
+     "captureCount": 26,
+     "territory": 148
+    }
+   ],
+   "enemyBindingsFile": {
+    "status": "unresolved",
+    "candidateKind": "single-consistent",
+    "territories": [
+     133,
+     148
+    ]
+   },
+   "spawnGroups": [
+    {
+     "territory": 148,
+     "list": "ambient",
+     "groupKey": "148.ambient.37.37",
+     "tier": "legacy_layout_candidate",
+     "count": 26
+    },
+    {
+     "territory": 154,
+     "list": "ambient",
+     "groupKey": "154.ambient.37.37",
+     "tier": "legacy_layout_candidate",
+     "count": 32
+    }
+   ],
+   "spawnDatasetsChecked": [
+    "data/original-client/spawns/148.json",
+    "data/original-client/spawns/152.json",
+    "data/original-client/spawns/153.json",
+    "data/original-client/spawns/154.json"
+   ],
+   "readiness": "spawn-group+single-candidate",
+   "candidateBasis": "candidates are spawn-capture names for the BNpcBase (reference-derived, placement not confirmed): NOT a binding",
+   "bindings": [],
+   "status": "open"
+  }
+ ],
+ "eventItems": [],
+ "eventObjects": [],
+ "scenes": {
+  "source": "data/story/scenes/65561.json (client-lua-static)",
+  "scenes": 2,
+  "npcTrade": 0,
+  "playCutScene": 0,
+  "staged": false,
+  "yesNo": 0,
+  "inventory": 0,
+  "howTo": 0
+ },
+ "rewards": {
+  "gil": 0,
+  "expFactor": 100,
+  "expAmount": 100,
+  "expAmountBasis": "INFERRED floor(ExpFactor*ScaledQuestXP[L]*QuestExpModifier[L]/100), L=ClassJobLevel[0]; columns MEASURED in data/original-client/quests/quest-exp.json, formula shape = ClientQuests.cs:272",
+  "items": [],
+  "optionalItems": [],
+  "itemRewardType": 1,
+  "itemRewardTypeNote": "raw sheet value; meaning (fixed vs choose-one) is OPEN",
+  "currency": null,
+  "tomestone": null,
+  "reputation": null,
+  "emote": null,
+  "action": null,
+  "instanceContentUnlock": null,
+  "gcTypeReward": null,
+  "systemReward": [],
+  "generalActions": [],
+  "otherReward": null,
+  "evidence": "MEASURED local Quest sheet row 65561 (direct read); item names Item sheet",
+  "crossCheckStoryFile": {
+   "gil": true,
+   "expFactor": true,
+   "items": true,
+   "optionalItems": true
+  }
+ },
+ "unlockParams": [],
+ "journal": [
+  "槍術士行會的布瓦瑟隆，想委託新來的冒險者去驅除松鼠。",
+  "槍術士行會的柱子遭到了松鼠的啃食。去討伐6隻棲息於中央林區的松鼠。",
+  "成功討伐了松鼠。向槍術士行會的布瓦瑟隆報告。",
+  "順利地討伐了松鼠。布瓦瑟隆也承認了〔…〕是一名「厲害的冒險者」。他所說的「沒用的冒險者」，大概會離開城市去一些不為人知的地方。"
+ ],
+ "capabilities": [],
+ "unservedCapabilities": [],
+ "stepKinds": [
+  "kill",
+  "report"
+ ],
+ "blockers": [
+  {
+   "code": "B-KILL-UNBOUND",
+   "text": "kill target ENEMY0 (BNpcBase 37) has no BNpcName binding in kill-bindings(-e25d).json; candidates (single): ['松鼠']; spawn dataset: spawn-group+single-candidate",
+   "evidence": "MEASURED"
+  }
+ ],
+ "selfServed": false,
+ "otherLaneMentions": [
+  "open-chocobo"
+ ],
+ "presentationHints": [],
+ "status": "DATA ONLY; nothing played in the client",
+ "chainReady": false,
+ "dependsOnOutside": [],
+ "dependsInLane": [],
+ "alreadyPlayable": false
+}

@@ -1,0 +1,241 @@
+{
+ "schema": "e27-side-quest/1",
+ "lane": "side-shroud",
+ "questId": 66341,
+ "nativeId": "GaiUsa910_00805",
+ "name": "馬爾塞特的調查委託",
+ "nameEvidence": "MEASURED TC Quest sheet row 66341",
+ "nameMatchesSheet": true,
+ "level": 29,
+ "genre": "支線任務：黑衣森林",
+ "journalCategory": "黑衣森林支線任務",
+ "questPlaceName": {
+  "id": 54,
+  "name": "黑衣森林中央林區"
+ },
+ "hub": {
+  "territoryId": 148,
+  "name": "黑衣森林中央林區",
+  "issuer": "馬爾塞特",
+  "issuerId": 1006261
+ },
+ "requirements": {
+  "previous": [
+   {
+    "id": 66340,
+    "name": "博物學家馬爾塞特",
+    "genre": "支線任務：黑衣森林",
+    "where": "lane"
+   }
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "classCategory": "所有職業",
+  "classCategoryNote": null,
+  "classJobRequired": null,
+  "grandCompany": null,
+  "startClassVariant": null,
+  "evidence": "MEASURED data/story/quests/quests/66341.json (local Quest sheet)"
+ },
+ "issuer": {
+  "id": 1006261,
+  "name": "馬爾塞特",
+  "levelRow": 4257902,
+  "territoryId": 148,
+  "position": [
+   -244.718,
+   58.693,
+   -140.038
+  ]
+ },
+ "actors": [
+  {
+   "id": 1006261,
+   "name": "馬爾塞特",
+   "placedInTerritories": [
+    148
+   ],
+   "placed": true
+  }
+ ],
+ "steps": [
+  {
+   "todoIndex": 0,
+   "completesSeq": 1,
+   "qty": 0,
+   "kind": "kill",
+   "text": "削弱〔…〕的體力 使用〔…〕",
+   "targets": [
+    {
+     "kind": "BNpcBase",
+     "role": "enemy-target",
+     "id": 2267,
+     "name": null
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林中央林區",
+    "xyz": [
+     -312.41,
+     53.325,
+     -167.653
+    ]
+   }
+  },
+  {
+   "todoIndex": 1,
+   "completesSeq": 255,
+   "qty": 0,
+   "kind": "hand-over",
+   "text": "將〔…〕交給馬爾塞特",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "role": "target",
+     "id": 1006261,
+     "name": "馬爾塞特"
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林中央林區",
+    "xyz": [
+     -244.718,
+     58.693,
+     -140.038
+    ]
+   }
+  }
+ ],
+ "enemies": [
+  {
+   "param": "ENEMY0",
+   "bnpcBaseId": 2267,
+   "candidateKind": "single",
+   "questCandidates": [
+    {
+     "bnpcNameId": 2190,
+     "name": "雷火花",
+     "nameSheetTC": "雷火花",
+     "matchesSheet": true,
+     "captureCount": 3,
+     "territory": 148
+    }
+   ],
+   "enemyBindingsFile": {
+    "status": "unresolved",
+    "candidateKind": "single-consistent",
+    "territories": [
+     148
+    ]
+   },
+   "spawnGroups": [
+    {
+     "territory": 148,
+     "list": "ambient",
+     "groupKey": "148.ambient.2190.2267",
+     "tier": "legacy_layout_candidate",
+     "count": 3
+    }
+   ],
+   "spawnDatasetsChecked": [
+    "data/original-client/spawns/148.json",
+    "data/original-client/spawns/152.json",
+    "data/original-client/spawns/153.json",
+    "data/original-client/spawns/154.json"
+   ],
+   "readiness": "spawn-group+single-candidate",
+   "candidateBasis": "candidates are spawn-capture names for the BNpcBase (reference-derived, placement not confirmed): NOT a binding",
+   "bindings": [],
+   "status": "open"
+  }
+ ],
+ "eventItems": [
+  {
+   "param": "ITEM0",
+   "eventItemId": 2000632,
+   "name": "特製玻璃瓶"
+  },
+  {
+   "param": "ITEM1",
+   "eventItemId": 2000633,
+   "name": "活體雷元精"
+  }
+ ],
+ "eventObjects": [],
+ "scenes": {
+  "source": "data/story/scenes/66341.json (client-lua-static)",
+  "scenes": 4,
+  "npcTrade": 1,
+  "playCutScene": 0,
+  "staged": false,
+  "yesNo": 0,
+  "inventory": 0,
+  "howTo": 1
+ },
+ "rewards": {
+  "gil": 1580,
+  "expFactor": 100,
+  "expAmount": 3040,
+  "expAmountBasis": "INFERRED floor(ExpFactor*ScaledQuestXP[L]*QuestExpModifier[L]/100), L=ClassJobLevel[0]; columns MEASURED in data/original-client/quests/quest-exp.json, formula shape = ClientQuests.cs:272",
+  "items": [],
+  "optionalItems": [],
+  "itemRewardType": 1,
+  "itemRewardTypeNote": "raw sheet value; meaning (fixed vs choose-one) is OPEN",
+  "currency": null,
+  "tomestone": null,
+  "reputation": null,
+  "emote": null,
+  "action": null,
+  "instanceContentUnlock": null,
+  "gcTypeReward": null,
+  "systemReward": [],
+  "generalActions": [],
+  "otherReward": null,
+  "evidence": "MEASURED local Quest sheet row 66341 (direct read); item names Item sheet",
+  "crossCheckStoryFile": {
+   "gil": true,
+   "expFactor": true,
+   "items": true,
+   "optionalItems": true
+  }
+ },
+ "unlockParams": [
+  {
+   "instruction": "HOWTO_EITEM",
+   "value": 139
+  }
+ ],
+ "journal": [
+  "鄧斯坦哨塔的馬爾塞特想要冒險者協助自己的研究。",
+  "被馬爾塞特任命為她的第六助手，協助她的研究。削弱〔…〕的體力後，對其使用〔…〕，獲取〔…〕。",
+  "將〔…〕交給鄧斯坦哨塔的馬爾塞特。",
+  "馬爾塞特為可以著手驗證自己的假說而欣喜。而協助她進行研究的冒險者又被遺忘了。"
+ ],
+ "capabilities": [
+  "hand-over"
+ ],
+ "unservedCapabilities": [],
+ "stepKinds": [
+  "hand-over",
+  "kill"
+ ],
+ "blockers": [
+  {
+   "code": "B-KILL-UNBOUND",
+   "text": "kill target ENEMY0 (BNpcBase 2267) has no BNpcName binding in kill-bindings(-e25d).json; candidates (single): ['雷火花']; spawn dataset: spawn-group+single-candidate",
+   "evidence": "MEASURED"
+  }
+ ],
+ "selfServed": false,
+ "otherLaneMentions": [],
+ "presentationHints": [
+  "HOWTO_EITEM"
+ ],
+ "status": "DATA ONLY; nothing played in the client",
+ "chainReady": false,
+ "dependsOnOutside": [],
+ "dependsInLane": [
+  66340
+ ],
+ "alreadyPlayable": false
+}

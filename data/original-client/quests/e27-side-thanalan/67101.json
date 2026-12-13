@@ -1,0 +1,305 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 67101,
+ "name": "維持治安的狩獵任務（不滅隊）",
+ "nativeId": "ComUld003_01565",
+ "level": 50,
+ "journalCategory": "軍隊任務",
+ "genre": "不滅隊任務",
+ "group": "grand-company",
+ "hub": "130-1",
+ "hubLabel": "烏爾達哈現世回廊 #1 (issuers: 斯威夫特, 維蒙德, 彌彌奧, 希爾迪布蘭德)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1001634,
+  "name": "彌彌奧",
+  "territoryId": 130,
+  "position": [
+   -130.938,
+   4.1,
+   -91.02
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1001379,
+  "name": "狩獵任務負責人",
+  "territoryId": 130,
+  "position": [
+   -153.525,
+   4.1,
+   -94.039
+  ]
+ },
+ "rewards": {
+  "gil": 433,
+  "expFactor": 0,
+  "originalExp": 0,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [],
+  "systemRewards": [
+   {
+    "questRewardOtherId": 99,
+    "name": null,
+    "icon": null,
+    "label": "client-sheet"
+   }
+  ],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 34,
+  "name": "戰鬥精英 魔法導師"
+ },
+ "grandCompany": {
+  "id": 3,
+  "name": "不滅隊"
+ },
+ "sideEffects": {
+  "unlockParams": [
+   "UNLOCK_IMAGE_MOBHUNT"
+  ],
+  "tutorialPopups": [
+   "HOW_TO_ALLIANCE_BADGE"
+  ]
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "order-exact",
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "grand-company",
+   "text": "grand company requirement"
+  }
+ ],
+ "definition": {
+  "questId": 67101,
+  "name": "維持治安的狩獵任務（不滅隊）",
+  "nativeId": "ComUld003_01565",
+  "level": 50,
+  "genre": "不滅隊任務",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "戰鬥精英 魔法導師",
+   "categoryId": 34,
+   "startClassJobId": null,
+   "previous": [],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1001634,
+   "name": "彌彌奧",
+   "territoryId": 130,
+   "levelRow": 2494993,
+   "position": [
+    -130.938,
+    4.1,
+    -91.02
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1001379,
+   "name": "狩獵任務負責人",
+   "territoryId": 130,
+   "levelRow": 2469764,
+   "position": [
+    -153.525,
+    4.1,
+    -94.039
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001634,
+      "name": "彌彌奧",
+      "territoryId": 130,
+      "levelRow": 2494993,
+      "position": [
+       -130.938,
+       4.1,
+       -91.02
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1001634,
+      "actorName": "彌彌奧",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "不滅隊作戰總部的彌彌奧少鬥士有任務想要委託給冒險者。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001379,
+      "name": "狩獵任務負責人",
+      "territoryId": 130,
+      "levelRow": 2469764,
+      "position": [
+       -153.525,
+       4.1,
+       -94.039
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "和不滅隊作戰總部的狩獵任務負責人對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1001379,
+      "actorName": "狩獵任務負責人",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1001634,
+      "actorName": "彌彌奧",
+      "trigger": "talk",
+      "headScene": 3,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "彌彌奧介紹了「狩獵任務」制度。和不滅隊作戰總部的狩獵任務負責人對話，聽取詳細說明。"
+   }
+  ],
+  "rewards": {
+   "gil": 433,
+   "expFactor": 0,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [
+    {
+     "questRewardOtherId": 99,
+     "name": null,
+     "icon": null,
+     "label": "client-sheet"
+    }
+   ],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/67101.json",
+  "sceneSchema": 2,
+  "gates": [
+   "grand company requirement"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/67101.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

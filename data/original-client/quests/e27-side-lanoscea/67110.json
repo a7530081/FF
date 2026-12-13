@@ -1,0 +1,1243 @@
+{
+ "questId": 67110,
+ "name": "姐妹的悲歌",
+ "nativeId": "SubPst014_01574",
+ "level": 50,
+ "genre": "郵差莫古利",
+ "groups": [
+  "side:moogle-delivery"
+ ],
+ "requirements": {
+  "categoryName": "戰鬥精英 魔法導師",
+  "categoryId": 34,
+  "startClassJobId": null,
+  "previous": [],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1009153,
+  "name": "郵差莫古利前輩",
+  "territoryId": 129,
+  "levelRow": 4742821,
+  "position": [
+   -39.096,
+   20.0,
+   5.433
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1009760,
+  "name": "瑪舞・利扎",
+  "territoryId": 153,
+  "levelRow": 5101571,
+  "position": [
+   -235.195,
+   6.619,
+   609.428
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1009153,
+     "name": "郵差莫古利前輩",
+     "territoryId": 129,
+     "levelRow": 4742821,
+     "position": [
+      -39.096,
+      20.0,
+      5.433
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 1,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1009153,
+     "actorName": "郵差莫古利前輩",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "郵差莫古利前輩有封送給花蜜棧橋的旅行商人的信要交給冒險者。"
+  },
+  {
+   "seq": 1,
+   "type": "deliver-item",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1009754,
+     "name": "瑪舞・利扎",
+     "territoryId": 152,
+     "levelRow": 5070863,
+     "position": [
+      -571.405,
+      10.284,
+      61.03
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "將信交給花蜜棧橋的瑪舞・利扎",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1009754,
+     "actorName": "瑪舞・利扎",
+     "trigger": "talk",
+     "headScene": 2,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 3,
+       "playAfter": 2,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2001449,
+       "name": "給瑪舞・利扎的信"
+      },
+      {
+       "define": "ITEM1",
+       "eventItemId": 2001450,
+       "name": "給烏拉・利扎的信"
+      }
+     ],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1009153,
+     "actorName": "郵差莫古利前輩",
+     "trigger": "talk",
+     "headScene": 4,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 4,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "接受了郵差莫古利前輩的委託，前去送信。前往東部林區的花蜜棧橋，將信交給旅行商人瑪舞・利扎。"
+  },
+  {
+   "seq": 2,
+   "type": "kill",
+   "targetEnpc": [],
+   "todos": [
+    {
+     "index": 1,
+     "text": "在南部林區的〔…〕張望",
+     "qty": 2,
+     "counter": "UI8AH",
+     "counterMax": 2
+    }
+   ],
+   "kills": [
+    {
+     "bnpcNameId": null,
+     "name": null,
+     "qty": 0,
+     "qtySource": "script counter max (Lua GetTodoArgs)",
+     "todoIndex": 255,
+     "counter": null,
+     "eventEnemy": {
+      "levelRow": 5101553,
+      "placement": {
+       "levelId": 5101553,
+       "territoryId": 153,
+       "mapId": 6,
+       "position": [
+        356.889,
+        5.519,
+        -30.486
+       ],
+       "yaw": -1.9191,
+       "radius": 6.0,
+       "levelType": 9,
+       "object": 2843,
+       "eventId": 0
+      },
+      "evidence": "client-sheet listener (ToDo 255) + Level row"
+     },
+     "bnpcBaseId": 2843,
+     "nameEvidence": "unknown",
+     "spawnTerritories": []
+    },
+    {
+     "bnpcNameId": null,
+     "name": null,
+     "qty": 0,
+     "qtySource": "script counter max (Lua GetTodoArgs)",
+     "todoIndex": 255,
+     "counter": null,
+     "eventEnemy": {
+      "levelRow": 5101553,
+      "placement": {
+       "levelId": 5101553,
+       "territoryId": 153,
+       "mapId": 6,
+       "position": [
+        356.889,
+        5.519,
+        -30.486
+       ],
+       "yaw": -1.9191,
+       "radius": 6.0,
+       "levelType": 9,
+       "object": 2843,
+       "eventId": 0
+      },
+      "evidence": "client-sheet listener (ToDo 255) + Level row"
+     },
+     "bnpcBaseId": 2843,
+     "nameEvidence": "unknown",
+     "spawnTerritories": []
+    }
+   ],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 2004581,
+     "actorName": "指定地點",
+     "trigger": "interact-eobj",
+     "headScene": 6,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 6,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 2004582,
+     "actorName": "指定地點",
+     "trigger": "interact-eobj",
+     "headScene": 8,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 8,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1009754,
+     "actorName": "瑪舞・利扎",
+     "trigger": "talk",
+     "headScene": 10,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 10,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [
+    {
+     "eobjId": 2004581,
+     "name": "指定地點",
+     "territoryId": null,
+     "levelRow": null,
+     "position": null,
+     "radius": null,
+     "evidence": "unknown"
+    },
+    {
+     "eobjId": 2004582,
+     "name": "指定地點",
+     "territoryId": null,
+     "levelRow": null,
+     "position": null,
+     "radius": null,
+     "evidence": "unknown"
+    }
+   ],
+   "areaRows": [],
+   "journalText": "將信交給了瑪舞・利扎。失去了母親的瑪舞・利扎委託冒險者尋找失蹤的姐姐烏拉・利扎。在南部林區的〔…〕進行張望。"
+  },
+  {
+   "seq": 3,
+   "type": "interact-eobj",
+   "targetEnpc": [],
+   "todos": [
+    {
+     "index": 2,
+     "text": "在下一個〔…〕張望",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 12,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 2004845,
+     "actorName": "指定地點",
+     "trigger": "interact-eobj",
+     "headScene": 12,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 12,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [
+    {
+     "eobjId": 2004845,
+     "name": "指定地點",
+     "territoryId": null,
+     "levelRow": null,
+     "position": null,
+     "radius": null,
+     "evidence": "unknown"
+    }
+   ],
+   "areaRows": [
+    {
+     "todoIndex": 2,
+     "rows": [
+      {
+       "levelId": 5101550,
+       "territoryId": 153,
+       "position": [
+        362.327,
+        -3.012,
+        -15.996
+       ],
+       "radius": 203.0,
+       "levelType": 51,
+       "object": 0
+      }
+     ]
+    }
+   ],
+   "journalText": "在尋找瑪舞・利扎的姐姐烏拉・利扎的時候被偷獵團襲擊，並成功將其擊退。在南部林區的下一個〔…〕進行張望。"
+  },
+  {
+   "seq": 4,
+   "type": "deliver-item",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1009755,
+     "name": "烏拉・利扎",
+     "territoryId": 153,
+     "levelRow": 5101555,
+     "position": [
+      361.203,
+      1.61,
+      -18.419
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 3,
+     "text": "將〔…〕交給烏拉・利扎",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 13,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1009755,
+     "actorName": "烏拉・利扎",
+     "trigger": "talk",
+     "headScene": 13,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 13,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "找到了瑪舞・利扎的姐姐烏拉・利扎。將〔…〕交給石場水車東邊的烏拉・利扎。"
+  },
+  {
+   "seq": 5,
+   "type": "talk",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1009756,
+     "name": "烏拉・利扎",
+     "territoryId": 153,
+     "levelRow": 5101558,
+     "position": [
+      377.404,
+      0.367,
+      119.935
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 4,
+     "text": "和兀爾德泉的烏拉・利扎對話",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 15,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1009756,
+     "actorName": "烏拉・利扎",
+     "trigger": "talk",
+     "headScene": 15,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 15,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "將信交給了烏拉・利扎。為了說明詳情，烏拉・利扎建議換個地方。和南部林區兀爾德泉的烏拉・利扎談談。"
+  },
+  {
+   "seq": 6,
+   "type": "deliver-item",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1009754,
+     "name": "瑪舞・利扎",
+     "territoryId": 152,
+     "levelRow": 5070863,
+     "position": [
+      -571.405,
+      10.284,
+      61.03
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 5,
+     "text": "將〔…〕交給花蜜棧橋的瑪舞・利扎",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 16,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 17,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1009754,
+     "actorName": "瑪舞・利扎",
+     "trigger": "talk",
+     "headScene": 16,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 16,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 17,
+       "playAfter": 16,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM2",
+       "eventItemId": 2001479,
+       "name": "給瑪舞・利扎的信"
+      }
+     ],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "和烏拉・利扎進行了交談。她為了自己的母親和妹妹而走上犯罪之路，加入了豹爪偷獵王的偷獵團。烏拉・利扎想和妹妹再會。將〔…〕交給花蜜棧橋的瑪舞・利扎。"
+  },
+  {
+   "seq": 7,
+   "type": "talk",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1009758,
+     "name": "瑪舞・利扎",
+     "territoryId": 153,
+     "levelRow": 5101562,
+     "position": [
+      -161.232,
+      7.598,
+      107.109
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 6,
+     "text": "和高徑的瑪舞・利扎對話",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1009758,
+     "actorName": "瑪舞・利扎",
+     "trigger": "talk",
+     "headScene": 18,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 18,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1009757,
+     "actorName": "烏拉・利扎",
+     "trigger": "talk",
+     "headScene": 21,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 21,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "交給瑪舞・利扎的信中寫著與姐姐烏拉・利扎的見面地點。瑪舞・利扎想要讓姐姐脫離豹爪偷獵王的偷獵團。前往南部林區高徑，和等待姐姐的瑪舞・利扎談談。"
+  },
+  {
+   "seq": 8,
+   "type": "kill",
+   "targetEnpc": [],
+   "todos": [
+    {
+     "index": 7,
+     "text": "調查〔…〕 討伐偷獵團",
+     "qty": 3,
+     "counter": null,
+     "counterMax": null
+    }
+   ],
+   "kills": [
+    {
+     "bnpcNameId": null,
+     "name": null,
+     "qty": 0,
+     "qtySource": "script counter max (Lua GetTodoArgs)",
+     "todoIndex": 255,
+     "counter": null,
+     "eventEnemy": {
+      "levelRow": 5101566,
+      "placement": {
+       "levelId": 5101566,
+       "territoryId": 153,
+       "mapId": 6,
+       "position": [
+        -177.817,
+        8.92,
+        97.409
+       ],
+       "yaw": -0.766,
+       "radius": 6.0,
+       "levelType": 9,
+       "object": 3558,
+       "eventId": 0
+      },
+      "evidence": "client-sheet listener (ToDo 255) + Level row"
+     },
+     "bnpcBaseId": 3558,
+     "nameEvidence": "unknown",
+     "spawnTerritories": []
+    },
+    {
+     "bnpcNameId": null,
+     "name": null,
+     "qty": 0,
+     "qtySource": "script counter max (Lua GetTodoArgs)",
+     "todoIndex": 255,
+     "counter": null,
+     "eventEnemy": {
+      "levelRow": 5101567,
+      "placement": {
+       "levelId": 5101567,
+       "territoryId": 153,
+       "mapId": 6,
+       "position": [
+        -175.8,
+        8.197,
+        103.08
+       ],
+       "yaw": -1.6066,
+       "radius": 6.0,
+       "levelType": 9,
+       "object": 2863,
+       "eventId": 0
+      },
+      "evidence": "client-sheet listener (ToDo 255) + Level row"
+     },
+     "bnpcBaseId": 2863,
+     "nameEvidence": "unknown",
+     "spawnTerritories": []
+    },
+    {
+     "bnpcNameId": null,
+     "name": null,
+     "qty": 0,
+     "qtySource": "script counter max (Lua GetTodoArgs)",
+     "todoIndex": 255,
+     "counter": null,
+     "eventEnemy": {
+      "levelRow": 5101567,
+      "placement": {
+       "levelId": 5101567,
+       "territoryId": 153,
+       "mapId": 6,
+       "position": [
+        -175.8,
+        8.197,
+        103.08
+       ],
+       "yaw": -1.6066,
+       "radius": 6.0,
+       "levelType": 9,
+       "object": 2863,
+       "eventId": 0
+      },
+      "evidence": "client-sheet listener (ToDo 255) + Level row"
+     },
+     "bnpcBaseId": 2863,
+     "nameEvidence": "unknown",
+     "spawnTerritories": []
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 24,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 2004846,
+     "actorName": "可疑的草叢",
+     "trigger": "interact-eobj",
+     "headScene": 24,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 24,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [
+    {
+     "eobjId": 2004846,
+     "name": "可疑的草叢",
+     "territoryId": 153,
+     "levelRow": 5101564,
+     "position": [
+      -181.445,
+      8.093,
+      101.305
+     ],
+     "radius": 0.992,
+     "evidence": "client-sheet"
+    }
+   ],
+   "areaRows": [],
+   "journalText": "和久別重逢的姐妹二人會合了。可是她們被偷獵團盯上了。為了讓二人順利逃脫，調查附近的〔…〕，牽制住追來的偷獵團成員。"
+  },
+  {
+   "seq": 9,
+   "type": "talk",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1009760,
+     "name": "瑪舞・利扎",
+     "territoryId": 153,
+     "levelRow": 5101571,
+     "position": [
+      -235.195,
+      6.619,
+      609.428
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 8,
+     "text": "和瑪舞・利扎對話",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1009760,
+     "actorName": "瑪舞・利扎",
+     "trigger": "talk",
+     "headScene": 31,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 31,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1009759,
+     "actorName": "烏拉・利扎",
+     "trigger": "talk",
+     "headScene": 32,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 32,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1010337,
+     "actorName": "鬼哭隊隊員",
+     "trigger": "talk",
+     "headScene": 33,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 33,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1010338,
+     "actorName": null,
+     "trigger": "talk",
+     "headScene": 34,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 34,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "成功牽制住了追來的偷獵團成員。追上逃往南部林區低徑的姐妹二人，和瑪舞・利扎談談。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1009760,
+     "name": "瑪舞・利扎",
+     "territoryId": 153,
+     "levelRow": 5101571,
+     "position": [
+      -235.195,
+      6.619,
+      609.428
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 9,
+     "text": "再次和瑪舞・利扎對話",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 36,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": false
+    },
+    {
+     "scene": 37,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": true
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1009760,
+     "actorName": "瑪舞・利扎",
+     "trigger": "talk",
+     "headScene": 36,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 36,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 37,
+       "playAfter": 36,
+       "when": {
+        "returnIndex": null,
+        "op": "any",
+        "value": null,
+        "meaning": "after the previous scene returns"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "逃走的姐妹二人被鬼哭隊攔住了。這時，豹爪偷獵王出現了。烏拉・利扎將妹妹託付給冒險者後，跟隨豹爪偷獵王離開了。和低徑的瑪舞・利扎談談。"
+  }
+ ],
+ "rewards": {
+  "gil": 2413,
+  "expFactor": 0,
+  "expAmount": 0,
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 9330,
+    "name": "三倍鮮奶油咖啡",
+    "count": 3
+   },
+   {
+    "itemId": 9331,
+    "name": "煙燻肉麥穗麵包",
+    "count": 3
+   },
+   {
+    "itemId": 9334,
+    "name": "黑線鱈沙拉",
+    "count": 3
+   },
+   {
+    "itemId": 9335,
+    "name": "煙燻肉湯",
+    "count": 3
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet",
+  "expAmountLabel": "INFERRED: floor(ExpFactor*ScaledQuestXP(Lq)*QuestExpModifier(Lq)/100), tables data/original-client/quests/quest-exp.json (community formula shape over TC ParamGrow columns), Lq=ClassJobLevel[0]=50"
+ },
+ "sceneDispatch": "incomplete",
+ "clientEvidenceComplete": false,
+ "routeOrder": null,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [
+  "eobj-interact",
+  "event-enemies",
+  "hand-over",
+  "scene-zone-move"
+ ],
+ "tier": "C",
+ "sceneMapFile": "scenes/67110.json",
+ "sceneSchema": 2,
+ "gates": [
+  "steps [3] have no scene mapping",
+  "steps [1, 4, 5] are mapped by order alone (order-dp): measure in the client first",
+  "kill target BNpcBase 2843 has no BNpcName",
+  "kill target BNpcBase 2843 has no BNpcName",
+  "kill target BNpcBase 3558 has no BNpcName",
+  "kill target BNpcBase 2863 has no BNpcName",
+  "kill target BNpcBase 2863 has no BNpcName"
+ ],
+ "e27SideLanoscea": {
+  "schema": "e27-side-lanoscea-definition/1",
+  "lane": "side-lanoscea",
+  "kind": "moogle-delivery",
+  "hub": {
+   "territoryId": 129,
+   "territoryName": "利姆薩・羅敏薩下層甲板",
+   "placeName": "利姆薩・羅敏薩",
+   "label": "MEASURED: issuer territory = Level sheet row of the issuer ENpc (data/story/quests-index.json); placeName = Quest.PlaceName, verbatim"
+  },
+  "status": "closed",
+  "blockers": [
+   {
+    "code": "SCENE-MAP",
+    "text": "steps [3] have no scene mapping",
+    "label": "MEASURED (e25d gate over this lane's records)"
+   },
+   {
+    "code": "SCENE-ORDER-DP",
+    "text": "steps [1, 4, 5] are mapped by order alone (order-dp): measure in the client first",
+    "label": "MEASURED (e25d gate over this lane's records)"
+   },
+   {
+    "code": "NAME",
+    "text": "kill target BNpcBase 2843 has no BNpcName",
+    "label": "MEASURED (e25d gate over this lane's records)"
+   },
+   {
+    "code": "NAME",
+    "text": "kill target BNpcBase 2843 has no BNpcName",
+    "label": "MEASURED (e25d gate over this lane's records)"
+   },
+   {
+    "code": "NAME",
+    "text": "kill target BNpcBase 3558 has no BNpcName",
+    "label": "MEASURED (e25d gate over this lane's records)"
+   },
+   {
+    "code": "NAME",
+    "text": "kill target BNpcBase 2863 has no BNpcName",
+    "label": "MEASURED (e25d gate over this lane's records)"
+   },
+   {
+    "code": "NAME",
+    "text": "kill target BNpcBase 2863 has no BNpcName",
+    "label": "MEASURED (e25d gate over this lane's records)"
+   },
+   {
+    "code": "CAP-UNSERVED",
+    "text": "capability eobj-interact is not in FrontServedCapabilities",
+    "label": "MEASURED ClientQuests.cs"
+   },
+   {
+    "code": "CAP-UNSERVED",
+    "text": "capability event-enemies is not in FrontServedCapabilities",
+    "label": "MEASURED ClientQuests.cs"
+   },
+   {
+    "code": "DELIVERY-QUEST",
+    "text": "Quest.DeliveryQuest=15 (moogle delivery): not served",
+    "label": "MEASURED client-sheet"
+   },
+   {
+    "code": "KIND-SYSTEM",
+    "text": "kind moogle-delivery (genre 郵差莫古利) belongs to a system the route does not serve",
+    "label": "INFERRED"
+   }
+  ],
+  "previous": [],
+  "previousJoin": "all",
+  "rewardsSheet": {
+   "gil": 2413,
+   "expFactor": 0,
+   "expFactorLabel": "MEASURED client-sheet Quest.ExpFactor",
+   "expOriginal": 0,
+   "expOriginalLabel": "INFERRED: floor(ExpFactor*ScaledQuestXP(Lq)*QuestExpModifier(Lq)/100), tables data/original-client/quests/quest-exp.json (community formula shape over TC ParamGrow columns), Lq=ClassJobLevel[0]=50",
+   "items": [],
+   "optionalItems": [
+    {
+     "itemId": 9330,
+     "name": "三倍鮮奶油咖啡",
+     "count": 3,
+     "stain": 0,
+     "label": "client-sheet",
+     "choice": true
+    },
+    {
+     "itemId": 9331,
+     "name": "煙燻肉麥穗麵包",
+     "count": 3,
+     "stain": 0,
+     "label": "client-sheet",
+     "choice": true
+    },
+    {
+     "itemId": 9334,
+     "name": "黑線鱈沙拉",
+     "count": 3,
+     "stain": 0,
+     "label": "client-sheet",
+     "choice": true
+    },
+    {
+     "itemId": 9335,
+     "name": "煙燻肉湯",
+     "count": 3,
+     "stain": 0,
+     "label": "client-sheet",
+     "choice": true
+    }
+   ],
+   "itemRewardType": 1,
+   "label": "MEASURED client-sheet Quest GilReward / Reward[n] / ItemCountReward[n] / OptionalItemReward[n]; item names via Item sheet"
+  },
+  "sheetColumnsNonZero": {
+   "DeliveryQuest": 15,
+   "ItemRewardType": 1
+  },
+  "classJobCategory": {
+   "id": 34,
+   "name": "戰鬥精英 魔法導師"
+  },
+  "sceneMapLabel": "INFERRED: lane-scenes mapper (validated on MSQ/class only) run on this quest; no client observation",
+  "inventoryRow": {
+   "genre": "郵差莫古利",
+   "section": "支線任務",
+   "category": "支線劇情任務"
+  }
+ }
+}

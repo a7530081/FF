@@ -1,0 +1,821 @@
+{
+ "questId": 67018,
+ "name": "魔女草的故事",
+ "nativeId": "SubPst001_01482",
+ "level": 50,
+ "genre": "郵差莫古利",
+ "groups": [
+  "side:moogle-delivery"
+ ],
+ "requirements": {
+  "categoryName": "戰鬥精英 魔法導師",
+  "categoryId": 34,
+  "startClassJobId": null,
+  "previous": [
+   67019
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1009153,
+  "name": "郵差莫古利前輩",
+  "territoryId": 129,
+  "levelRow": 4742821,
+  "position": [
+   -39.096,
+   20.0,
+   5.433
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1000100,
+  "name": "繆恩",
+  "territoryId": 132,
+  "levelRow": 1140490,
+  "position": [
+   23.85,
+   -8.0,
+   115.923
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1009153,
+     "name": "郵差莫古利前輩",
+     "territoryId": 129,
+     "levelRow": 4742821,
+     "position": [
+      -39.096,
+      20.0,
+      5.433
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 1,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1009153,
+     "actorName": "郵差莫古利前輩",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "郵差莫古利前輩有封送往格里達尼亞的信要交給冒險者。"
+  },
+  {
+   "seq": 1,
+   "type": "deliver-item",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1000100,
+     "name": "繆恩",
+     "territoryId": 132,
+     "levelRow": 1140490,
+     "position": [
+      23.85,
+      -8.0,
+      115.923
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "將信交給繆恩",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1000100,
+     "actorName": "繆恩",
+     "trigger": "talk",
+     "headScene": 2,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 3,
+       "playAfter": 2,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2001321,
+       "name": "給繆恩的信"
+      }
+     ],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1009153,
+     "actorName": "郵差莫古利前輩",
+     "trigger": "talk",
+     "headScene": 4,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 4,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "接受了郵差莫古利前輩的委託，前去送信。前往格里達尼亞的魔女咖啡館，將信交給店主繆恩。"
+  },
+  {
+   "seq": 2,
+   "type": "interact-eobj",
+   "targetEnpc": [],
+   "todos": [
+    {
+     "index": 1,
+     "text": "在格里達尼亞舊街獲取〔…〕",
+     "qty": 2,
+     "counter": "UI8BH",
+     "counterMax": 2
+    },
+    {
+     "index": 2,
+     "text": "在格里達尼亞新街獲取〔…〕",
+     "qty": 2,
+     "counter": "UI8AL",
+     "counterMax": 2
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 2004268,
+     "actorName": "魔女草",
+     "trigger": "interact-eobj",
+     "headScene": 5,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 2004269,
+     "actorName": "魔女草",
+     "trigger": "interact-eobj",
+     "headScene": 8,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 8,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1000100,
+     "actorName": "繆恩",
+     "trigger": "talk",
+     "headScene": 9,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 9,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 2004266,
+     "actorName": "魔女草",
+     "trigger": "interact-eobj",
+     "headScene": 10,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 10,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 2004267,
+     "actorName": "魔女草",
+     "trigger": "interact-eobj",
+     "headScene": 11,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 11,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [
+    {
+     "eobjId": 2004268,
+     "name": "魔女草",
+     "territoryId": null,
+     "levelRow": null,
+     "position": null,
+     "radius": null,
+     "evidence": "unknown"
+    },
+    {
+     "eobjId": 2004269,
+     "name": "魔女草",
+     "territoryId": null,
+     "levelRow": null,
+     "position": null,
+     "radius": null,
+     "evidence": "unknown"
+    },
+    {
+     "eobjId": 2004266,
+     "name": "魔女草",
+     "territoryId": null,
+     "levelRow": null,
+     "position": null,
+     "radius": null,
+     "evidence": "unknown"
+    },
+    {
+     "eobjId": 2004267,
+     "name": "魔女草",
+     "territoryId": null,
+     "levelRow": null,
+     "position": null,
+     "radius": null,
+     "evidence": "unknown"
+    }
+   ],
+   "areaRows": [
+    {
+     "todoIndex": 1,
+     "rows": [
+      {
+       "levelId": 4745130,
+       "territoryId": 133,
+       "position": [
+        123.938,
+        4.966,
+        -275.822
+       ],
+       "radius": 202.0,
+       "levelType": 51,
+       "object": 0
+      },
+      {
+       "levelId": 4745131,
+       "territoryId": 133,
+       "position": [
+        -141.25,
+        0.313,
+        -190.538
+       ],
+       "radius": 202.0,
+       "levelType": 51,
+       "object": 0
+      }
+     ]
+    },
+    {
+     "todoIndex": 2,
+     "rows": [
+      {
+       "levelId": 4745121,
+       "territoryId": 132,
+       "position": [
+        103.722,
+        -1.586,
+        46.929
+       ],
+       "radius": 202.0,
+       "levelType": 51,
+       "object": 0
+      },
+      {
+       "levelId": 4745122,
+       "territoryId": 132,
+       "position": [
+        -67.023,
+        -15.958,
+        35.267
+       ],
+       "radius": 202.0,
+       "levelType": 51,
+       "object": 0
+      }
+     ]
+    }
+   ],
+   "journalText": "將信交給了繆恩。繆恩說要帶冒險者去觀賞大水車。去觀賞前，先在格里達尼亞舊街和新街摘取4朵〔…〕。"
+  },
+  {
+   "seq": 3,
+   "type": "deliver-item",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1000100,
+     "name": "繆恩",
+     "territoryId": 132,
+     "levelRow": 1140490,
+     "position": [
+      23.85,
+      -8.0,
+      115.923
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 3,
+     "text": "將〔…〕交給繆恩",
+     "qty": 1,
+     "counter": null,
+     "counterMax": null
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 14,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 15,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1000100,
+     "actorName": "繆恩",
+     "trigger": "talk",
+     "headScene": 14,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 14,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 15,
+       "playAfter": 14,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM1",
+       "eventItemId": 2001322,
+       "name": "魔女草"
+      }
+     ],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "成功收集了〔…〕。將〔…〕交給魔女咖啡館的繆恩。"
+  },
+  {
+   "seq": 4,
+   "type": "wait-at-location",
+   "targetEnpc": [],
+   "todos": [
+    {
+     "index": 4,
+     "text": "在中央林區的〔…〕等待",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 2004270,
+     "actorName": "指定地點",
+     "trigger": "interact-eobj",
+     "headScene": 16,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 16,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1000100,
+     "actorName": "繆恩",
+     "trigger": "talk",
+     "headScene": 17,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 17,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [
+    {
+     "eobjId": 2004270,
+     "name": "指定地點",
+     "territoryId": 148,
+     "levelRow": 4745132,
+     "position": [
+      7.216,
+      4.766,
+      -262.98
+     ],
+     "radius": 1.0,
+     "evidence": "client-sheet"
+    }
+   ],
+   "areaRows": [
+    {
+     "todoIndex": 4,
+     "rows": [
+      {
+       "levelId": 4745132,
+       "territoryId": 148,
+       "position": [
+        7.216,
+        4.766,
+        -262.98
+       ],
+       "radius": 1.0,
+       "levelType": 45,
+       "object": 2004270
+      }
+     ]
+    }
+   ],
+   "journalText": "把〔…〕交給了繆恩。繆恩說帶冒險者去大水車之前要準備點東西。前往中央林區的翡翠湖濱，在〔…〕等待繆恩。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1000100,
+     "name": "繆恩",
+     "territoryId": 132,
+     "levelRow": 1140490,
+     "position": [
+      23.85,
+      -8.0,
+      115.923
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 5,
+     "text": "和魔女咖啡館的繆恩對話",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1000100,
+     "actorName": "繆恩",
+     "trigger": "talk",
+     "headScene": 19,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 19,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 2004271,
+     "actorName": null,
+     "trigger": "interact-eobj",
+     "headScene": 18,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 18,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [
+    {
+     "eobjId": 2004271,
+     "name": null,
+     "territoryId": null,
+     "levelRow": null,
+     "position": null,
+     "radius": null,
+     "evidence": "unknown"
+    }
+   ],
+   "areaRows": [],
+   "journalText": "成功與繆恩會合了。繆恩講述了關於斐加加大水車的故事。與先回到魔女咖啡館的繆恩談談。"
+  }
+ ],
+ "rewards": {
+  "gil": 658,
+  "expFactor": 0,
+  "expAmount": 0,
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 4750,
+    "name": "香草茶",
+    "count": 3
+   },
+   {
+    "itemId": 4656,
+    "name": "碧企鵝蛋捲",
+    "count": 3
+   },
+   {
+    "itemId": 4725,
+    "name": "羅蘭莓乳酪蛋糕",
+    "count": 3
+   },
+   {
+    "itemId": 4679,
+    "name": "澤梅爾家風味焗菜",
+    "count": 3
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet",
+  "expAmountLabel": "INFERRED: floor(ExpFactor*ScaledQuestXP(Lq)*QuestExpModifier(Lq)/100), tables data/original-client/quests/quest-exp.json (community formula shape over TC ParamGrow columns), Lq=ClassJobLevel[0]=50"
+ },
+ "sceneDispatch": "incomplete",
+ "clientEvidenceComplete": false,
+ "routeOrder": null,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [
+  "eobj-interact",
+  "hand-over",
+  "scene-zone-move"
+ ],
+ "tier": "C",
+ "sceneMapFile": "scenes/67018.json",
+ "sceneSchema": 2,
+ "gates": [
+  "steps [2] have no scene mapping"
+ ],
+ "e27SideLanoscea": {
+  "schema": "e27-side-lanoscea-definition/1",
+  "lane": "side-lanoscea",
+  "kind": "moogle-delivery",
+  "hub": {
+   "territoryId": 129,
+   "territoryName": "利姆薩・羅敏薩下層甲板",
+   "placeName": "利姆薩・羅敏薩",
+   "label": "MEASURED: issuer territory = Level sheet row of the issuer ENpc (data/story/quests-index.json); placeName = Quest.PlaceName, verbatim"
+  },
+  "status": "closed",
+  "blockers": [
+   {
+    "code": "SCENE-MAP",
+    "text": "steps [2] have no scene mapping",
+    "label": "MEASURED (e25d gate over this lane's records)"
+   },
+   {
+    "code": "CAP-UNSERVED",
+    "text": "capability eobj-interact is not in FrontServedCapabilities",
+    "label": "MEASURED ClientQuests.cs"
+   },
+   {
+    "code": "KIND-SYSTEM",
+    "text": "kind moogle-delivery (genre 郵差莫古利) belongs to a system the route does not serve",
+    "label": "INFERRED"
+   }
+  ],
+  "previous": [
+   {
+    "questId": 67019,
+    "name": "反抗期的終焉",
+    "where": "this-lane"
+   }
+  ],
+  "previousJoin": "all",
+  "rewardsSheet": {
+   "gil": 658,
+   "expFactor": 0,
+   "expFactorLabel": "MEASURED client-sheet Quest.ExpFactor",
+   "expOriginal": 0,
+   "expOriginalLabel": "INFERRED: floor(ExpFactor*ScaledQuestXP(Lq)*QuestExpModifier(Lq)/100), tables data/original-client/quests/quest-exp.json (community formula shape over TC ParamGrow columns), Lq=ClassJobLevel[0]=50",
+   "items": [],
+   "optionalItems": [
+    {
+     "itemId": 4750,
+     "name": "香草茶",
+     "count": 3,
+     "stain": 0,
+     "label": "client-sheet",
+     "choice": true
+    },
+    {
+     "itemId": 4656,
+     "name": "碧企鵝蛋捲",
+     "count": 3,
+     "stain": 0,
+     "label": "client-sheet",
+     "choice": true
+    },
+    {
+     "itemId": 4725,
+     "name": "羅蘭莓乳酪蛋糕",
+     "count": 3,
+     "stain": 0,
+     "label": "client-sheet",
+     "choice": true
+    },
+    {
+     "itemId": 4679,
+     "name": "澤梅爾家風味焗菜",
+     "count": 3,
+     "stain": 0,
+     "label": "client-sheet",
+     "choice": true
+    }
+   ],
+   "itemRewardType": 1,
+   "label": "MEASURED client-sheet Quest GilReward / Reward[n] / ItemCountReward[n] / OptionalItemReward[n]; item names via Item sheet"
+  },
+  "sheetColumnsNonZero": {
+   "ItemRewardType": 1
+  },
+  "classJobCategory": {
+   "id": 34,
+   "name": "戰鬥精英 魔法導師"
+  },
+  "sceneMapLabel": "INFERRED: lane-scenes mapper (validated on MSQ/class only) run on this quest; no client observation",
+  "inventoryRow": {
+   "genre": "郵差莫古利",
+   "section": "支線任務",
+   "category": "支線劇情任務"
+  }
+ }
+}

@@ -1,0 +1,282 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 66999,
+ "name": "情感凝聚之力",
+ "nativeId": "SubCts814_01463",
+ "level": 19,
+ "journalCategory": "薩納蘭支線任務",
+ "genre": "支線任務：薩納蘭",
+ "group": "side",
+ "hub": "141-4",
+ "hubLabel": "中薩納蘭 #4 (issuers: 阿德金, 斯維因布魯斯, 芙・霍芭絲, 繆塔米克斯)",
+ "status": "HELD-UNLOCK",
+ "statusNote": "completion unlocks a system the front does not serve: UNLOCK_MATERIA_TRANSMUTATION",
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1001428,
+  "name": "酷酷薩姆",
+  "territoryId": 141,
+  "position": [
+   116.808,
+   30.909,
+   -359.615
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1001425,
+  "name": "繆塔米克斯",
+  "territoryId": 141,
+  "position": [
+   115.156,
+   31.9,
+   -392.182
+  ]
+ },
+ "rewards": {
+  "gil": 227,
+  "expFactor": 50,
+  "originalExp": 840,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [
+  {
+   "questId": 65808,
+   "name": "生命、魔晶石，萬物的答案",
+   "state": "listed-in-playable.json"
+  }
+ ],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 1,
+  "name": "所有職業"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [
+   "UNLOCK_MATERIA_TRANSMUTATION"
+  ],
+  "tutorialPopups": []
+ },
+ "otherLanes": [
+  "open-materia (patch)"
+ ],
+ "sceneConfidence": [
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "capability-not-served",
+   "text": "held: completion unlocks a system the front does not serve: UNLOCK_MATERIA_TRANSMUTATION"
+  }
+ ],
+ "definition": {
+  "questId": 66999,
+  "name": "情感凝聚之力",
+  "nativeId": "SubCts814_01463",
+  "level": 19,
+  "genre": "支線任務：薩納蘭",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [
+    65808
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1001428,
+   "name": "酷酷薩姆",
+   "territoryId": 141,
+   "levelRow": 2465085,
+   "position": [
+    116.808,
+    30.909,
+    -359.615
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1001425,
+   "name": "繆塔米克斯",
+   "territoryId": 141,
+   "levelRow": 2465082,
+   "position": [
+    115.156,
+    31.9,
+    -392.182
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001428,
+      "name": "酷酷薩姆",
+      "territoryId": 141,
+      "levelRow": 2465085,
+      "position": [
+       116.808,
+       30.909,
+       -359.615
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1001428,
+      "actorName": "酷酷薩姆",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "狼煙丘的酷酷薩姆想要告訴冒險者關於繆塔米克斯開發的魔晶石的新技術。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001425,
+      "name": "繆塔米克斯",
+      "territoryId": 141,
+      "levelRow": 2465082,
+      "position": [
+       115.156,
+       31.9,
+       -392.182
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "和繆塔米克斯對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 2,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1001425,
+      "actorName": "繆塔米克斯",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "據酷酷薩姆說，繆塔米克斯開發的新技術可以將5個魔晶石合成一個新的魔晶石。去向狼煙丘的繆塔米克斯詢問詳情。"
+   }
+  ],
+  "rewards": {
+   "gil": 227,
+   "expFactor": 50,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/66999.json",
+  "sceneSchema": 2,
+  "gates": []
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/66999.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

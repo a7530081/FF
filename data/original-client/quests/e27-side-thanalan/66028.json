@@ -1,0 +1,1076 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 66028,
+ "name": "掩藏真相的人們",
+ "nativeId": "ChrHdb503_00492",
+ "level": 50,
+ "journalCategory": "非著名調查員支線任務",
+ "genre": "非著名調查員",
+ "group": "investigator",
+ "hub": "131-4",
+ "hubLabel": "烏爾達哈來生回廊 #4 (issuers: 彼特・斯諾, 希爾迪布蘭德, 陌生的女性, 茱莉安)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1011691,
+  "name": "希爾迪布蘭德",
+  "territoryId": 131,
+  "position": [
+   40.887,
+   33.982,
+   27.966
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1011697,
+  "name": "戈德伯特",
+  "territoryId": 131,
+  "position": [
+   39.084,
+   33.982,
+   27.252
+  ]
+ },
+ "rewards": {
+  "gil": 517,
+  "expFactor": 0,
+  "originalExp": 0,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [
+  {
+   "questId": 66027,
+   "name": "被篡改的歷史",
+   "state": "not-defined-anywhere-local"
+  }
+ ],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 34,
+  "name": "戰鬥精英 魔法導師"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "join",
+  "order-dp",
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "scene-map-missing",
+   "text": "steps [1, 2, 3] have no scene mapping"
+  }
+ ],
+ "definition": {
+  "questId": 66028,
+  "name": "掩藏真相的人們",
+  "nativeId": "ChrHdb503_00492",
+  "level": 50,
+  "genre": "非著名調查員",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "戰鬥精英 魔法導師",
+   "categoryId": 34,
+   "startClassJobId": null,
+   "previous": [
+    66027
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1011691,
+   "name": "希爾迪布蘭德",
+   "territoryId": 131,
+   "levelRow": 5656448,
+   "position": [
+    40.887,
+    33.982,
+    27.966
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1011697,
+   "name": "戈德伯特",
+   "territoryId": 131,
+   "levelRow": 5656894,
+   "position": [
+    39.084,
+    33.982,
+    27.252
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1011691,
+      "name": "希爾迪布蘭德",
+      "territoryId": 131,
+      "levelRow": 5656448,
+      "position": [
+       40.887,
+       33.982,
+       27.966
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1011691,
+      "actorName": "希爾迪布蘭德",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1011694,
+      "actorName": "布里亞迪安",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1011695,
+      "actorName": "菲莉絲",
+      "trigger": "talk",
+      "headScene": 3,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "希爾迪布蘭德看起來十分不安。"
+   },
+   {
+    "seq": 1,
+    "type": "interact-eobj",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 0,
+      "text": "尋找可疑之處",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2005164,
+      "actorName": "骯髒的信件",
+      "trigger": "interact-eobj",
+      "headScene": 5,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 5,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1011693,
+      "actorName": "娜修・瑪卡拉卡",
+      "trigger": "talk",
+      "headScene": 6,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 6,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1011704,
+      "actorName": "布里亞迪安",
+      "trigger": "talk",
+      "headScene": 7,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 7,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1011705,
+      "actorName": "菲莉絲",
+      "trigger": "talk",
+      "headScene": 8,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 8,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2005164,
+      "name": "骯髒的信件",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [
+     {
+      "todoIndex": 0,
+      "rows": [
+       {
+        "levelId": 5656759,
+        "territoryId": 131,
+        "position": [
+         45.98,
+         33.0,
+         -12.678
+        ],
+        "radius": 102.0,
+        "levelType": 51,
+        "object": 0
+       }
+      ]
+     }
+    ],
+    "journalText": "菲莉絲是天平委員會的最後一人。另外據希爾迪布蘭德說，他察覺到了奇怪的氣息。在烏爾達哈來生回廊的政府層調查是否有可疑之處。"
+   },
+   {
+    "seq": 2,
+    "type": "interact-eobj",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 1,
+      "text": "繼續尋找可疑之處",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2005165,
+      "actorName": "骯髒的信件",
+      "trigger": "interact-eobj",
+      "headScene": 10,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 10,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1011693,
+      "actorName": "娜修・瑪卡拉卡",
+      "trigger": "talk",
+      "headScene": 11,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 11,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1011704,
+      "actorName": "布里亞迪安",
+      "trigger": "talk",
+      "headScene": 12,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 12,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1011705,
+      "actorName": "菲莉絲",
+      "trigger": "talk",
+      "headScene": 13,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 13,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2005165,
+      "name": "骯髒的信件",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [
+     {
+      "todoIndex": 1,
+      "rows": [
+       {
+        "levelId": 5656761,
+        "territoryId": 131,
+        "position": [
+         57.523,
+         33.0,
+         -21.941
+        ],
+        "radius": 101.0,
+        "levelType": 51,
+        "object": 0
+       }
+      ]
+     }
+    ],
+    "journalText": "發現了可疑的信件。上面寫著「小心」。繼續在政府層調查是否還有可疑之處。"
+   },
+   {
+    "seq": 3,
+    "type": "interact-eobj",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 2,
+      "text": "再次尋找可疑之處",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2005166,
+      "actorName": "骯髒的信件",
+      "trigger": "interact-eobj",
+      "headScene": 15,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 15,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1011693,
+      "actorName": "娜修・瑪卡拉卡",
+      "trigger": "talk",
+      "headScene": 17,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 17,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1011694,
+      "actorName": "布里亞迪安",
+      "trigger": "talk",
+      "headScene": 18,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 18,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1011695,
+      "actorName": "菲莉絲",
+      "trigger": "talk",
+      "headScene": 19,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 19,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2005221,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 21,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 21,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2005166,
+      "name": "骯髒的信件",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2005221,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [
+     {
+      "todoIndex": 2,
+      "rows": [
+       {
+        "levelId": 5656812,
+        "territoryId": 131,
+        "position": [
+         70.424,
+         24.541,
+         -29.64
+        ],
+        "radius": 101.0,
+        "levelType": 51,
+        "object": 0
+       }
+      ]
+     }
+    ],
+    "journalText": "發現了第二封可疑的信件。上面寫著「越是親近之人，越不可信」。再次在政府層調查是否還有可疑之處。"
+   },
+   {
+    "seq": 4,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1011697,
+      "name": "戈德伯特",
+      "territoryId": 131,
+      "levelRow": 5656894,
+      "position": [
+       39.084,
+       33.982,
+       27.252
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 3,
+      "text": "和戈德伯特對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1011697,
+      "actorName": "戈德伯特",
+      "trigger": "talk",
+      "headScene": 22,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 22,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1011694,
+      "actorName": "布里亞迪安",
+      "trigger": "talk",
+      "headScene": 23,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 23,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1011698,
+      "actorName": "矮小的少年",
+      "trigger": "talk",
+      "headScene": 24,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 24,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1011693,
+      "actorName": "娜修・瑪卡拉卡",
+      "trigger": "talk",
+      "headScene": 25,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 25,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1011695,
+      "actorName": "菲莉絲",
+      "trigger": "talk",
+      "headScene": 26,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 26,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "在發現第三封可疑的信件時，戈德伯特出現在了冒險者身後。據戈德伯特說，他想要協助冒險者等人的調查。返回寶庫門前，和戈德伯特談談。"
+   },
+   {
+    "seq": 5,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1011694,
+      "name": "布里亞迪安",
+      "territoryId": 131,
+      "levelRow": 5656450,
+      "position": [
+       41.374,
+       33.982,
+       29.44
+      ],
+      "evidence": "client-sheet"
+     },
+     {
+      "enpcBaseId": 1011693,
+      "name": "娜修・瑪卡拉卡",
+      "territoryId": 131,
+      "levelRow": 5656449,
+      "position": [
+       39.463,
+       33.982,
+       30.01
+      ],
+      "evidence": "client-sheet"
+     },
+     {
+      "enpcBaseId": 1011695,
+      "name": "菲莉絲",
+      "territoryId": 131,
+      "levelRow": 5656451,
+      "position": [
+       41.923,
+       33.982,
+       30.068
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 4,
+      "text": "尋找冒牌貨的破綻",
+      "qty": 3,
+      "counter": "UI8AL",
+      "counterMax": 3
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1011694,
+      "actorName": "布里亞迪安",
+      "trigger": "talk",
+      "headScene": 28,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 28,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1011693,
+      "actorName": "娜修・瑪卡拉卡",
+      "trigger": "talk",
+      "headScene": 30,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 30,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1011695,
+      "actorName": "菲莉絲",
+      "trigger": "talk",
+      "headScene": 32,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 32,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1011697,
+      "actorName": "戈德伯特",
+      "trigger": "talk",
+      "headScene": 33,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 33,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1011698,
+      "actorName": "矮小的少年",
+      "trigger": "talk",
+      "headScene": 34,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 34,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "可能已經有冒牌貨混入了同伴中間，但靠戈德伯特是無法判斷出究竟誰才是冒牌貨的。分別與寶庫門前的布里亞迪安、娜修・瑪卡拉卡和菲莉絲對話，調查他們是否有可疑之處。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1011697,
+      "name": "戈德伯特",
+      "territoryId": 131,
+      "levelRow": 5656894,
+      "position": [
+       39.084,
+       33.982,
+       27.252
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 5,
+      "text": "和戈德伯特對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1011697,
+      "actorName": "戈德伯特",
+      "trigger": "talk",
+      "headScene": 35,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 35,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": true,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1011694,
+      "actorName": "布里亞迪安",
+      "trigger": "talk",
+      "headScene": 36,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 36,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1011693,
+      "actorName": "娜修・瑪卡拉卡",
+      "trigger": "talk",
+      "headScene": 37,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 37,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1011695,
+      "actorName": "菲莉絲",
+      "trigger": "talk",
+      "headScene": 38,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 38,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1011698,
+      "actorName": "矮小的少年",
+      "trigger": "talk",
+      "headScene": 39,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 39,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "與3人進行了交談，沒有發現誰有可疑之處。向寶庫門前的戈德伯特報告。"
+   }
+  ],
+  "rewards": {
+   "gil": 517,
+   "expFactor": 0,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [
+   "cutscene",
+   "eobj-interact"
+  ],
+  "tier": "B",
+  "sceneMapFile": "e27-side-thanalan/scenes/66028.json",
+  "sceneSchema": 2,
+  "gates": [
+   "steps [1, 2, 3] have no scene mapping"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/66028.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

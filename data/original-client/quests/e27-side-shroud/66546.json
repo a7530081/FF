@@ -1,0 +1,244 @@
+{
+ "schema": "e27-side-quest/1",
+ "lane": "side-shroud",
+ "questId": 66546,
+ "nativeId": "GaiUsc610_01010",
+ "name": "家庭晚餐",
+ "nameEvidence": "MEASURED TC Quest sheet row 66546",
+ "nameMatchesSheet": true,
+ "level": 46,
+ "genre": "支線任務：黑衣森林",
+ "journalCategory": "黑衣森林支線任務",
+ "questPlaceName": {
+  "id": 56,
+  "name": "黑衣森林南部林區"
+ },
+ "hub": {
+  "territoryId": 153,
+  "name": "黑衣森林南部林區",
+  "issuer": "伊薩穆瓦",
+  "issuerId": 1006586
+ },
+ "requirements": {
+  "previous": [],
+  "previousJoin": "all",
+  "questLock": [],
+  "classCategory": "所有職業",
+  "classCategoryNote": null,
+  "classJobRequired": null,
+  "grandCompany": null,
+  "startClassVariant": null,
+  "evidence": "MEASURED data/story/quests/quests/66546.json (local Quest sheet)"
+ },
+ "issuer": {
+  "id": 1006586,
+  "name": "伊薩穆瓦",
+  "levelRow": 4256040,
+  "territoryId": 153,
+  "position": [
+   199.275,
+   10.38,
+   -85.397
+  ]
+ },
+ "actors": [
+  {
+   "id": 1006586,
+   "name": "伊薩穆瓦",
+   "placedInTerritories": [
+    153
+   ],
+   "placed": true
+  }
+ ],
+ "steps": [
+  {
+   "todoIndex": 0,
+   "completesSeq": 1,
+   "qty": 0,
+   "kind": "kill-drop-event-item",
+   "text": "從〔…〕身上得到〔…〕",
+   "targets": [
+    {
+     "kind": "BNpcBase",
+     "role": "enemy-target",
+     "id": 16,
+     "name": null
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林南部林區",
+    "xyz": [
+     401.375,
+     -5.821,
+     145.461
+    ]
+   }
+  },
+  {
+   "todoIndex": 1,
+   "completesSeq": 255,
+   "qty": 0,
+   "kind": "hand-over",
+   "text": "將〔…〕交給伊薩穆瓦",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "role": "target",
+     "id": 1006586,
+     "name": "伊薩穆瓦"
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林南部林區",
+    "xyz": [
+     199.275,
+     10.38,
+     -85.397
+    ]
+   }
+  }
+ ],
+ "enemies": [
+  {
+   "param": "ENEMY0",
+   "bnpcBaseId": 16,
+   "candidateKind": "single",
+   "questCandidates": [
+    {
+     "bnpcNameId": 15,
+     "name": "狂野野豬",
+     "nameSheetTC": "狂野野豬",
+     "matchesSheet": true,
+     "captureCount": 15,
+     "territory": 153
+    }
+   ],
+   "enemyBindingsFile": {
+    "status": "unresolved",
+    "candidateKind": "single-consistent",
+    "territories": [
+     153
+    ]
+   },
+   "spawnGroups": [
+    {
+     "territory": 153,
+     "list": "ambient",
+     "groupKey": "153.ambient.15.16",
+     "tier": "legacy_layout_candidate",
+     "count": 15
+    }
+   ],
+   "spawnDatasetsChecked": [
+    "data/original-client/spawns/148.json",
+    "data/original-client/spawns/152.json",
+    "data/original-client/spawns/153.json",
+    "data/original-client/spawns/154.json"
+   ],
+   "readiness": "spawn-group+single-candidate",
+   "candidateBasis": "candidates are spawn-capture names for the BNpcBase (reference-derived, placement not confirmed): NOT a binding",
+   "bindings": [],
+   "status": "open"
+  }
+ ],
+ "eventItems": [
+  {
+   "param": "ITEM0",
+   "eventItemId": 2000845,
+   "name": "狂野野豬的厚肉"
+  }
+ ],
+ "eventObjects": [],
+ "scenes": {
+  "source": "data/story/scenes/66546.json (client-lua-static)",
+  "scenes": 4,
+  "npcTrade": 1,
+  "playCutScene": 0,
+  "staged": false,
+  "yesNo": 0,
+  "inventory": 0,
+  "howTo": 0
+ },
+ "rewards": {
+  "gil": 0,
+  "expFactor": 100,
+  "expAmount": 6325,
+  "expAmountBasis": "INFERRED floor(ExpFactor*ScaledQuestXP[L]*QuestExpModifier[L]/100), L=ClassJobLevel[0]; columns MEASURED in data/original-client/quests/quest-exp.json, formula shape = ClientQuests.cs:272",
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 3886,
+    "name": "龜甲鱗脛甲",
+    "count": 1,
+    "hq": false
+   },
+   {
+    "itemId": 27647,
+    "name": "盜龍革狩獵靴",
+    "count": 1,
+    "hq": false
+   },
+   {
+    "itemId": 5826,
+    "name": "亞拉戈金幣",
+    "count": 1,
+    "hq": false
+   }
+  ],
+  "itemRewardType": 1,
+  "itemRewardTypeNote": "raw sheet value; meaning (fixed vs choose-one) is OPEN",
+  "currency": null,
+  "tomestone": null,
+  "reputation": null,
+  "emote": null,
+  "action": null,
+  "instanceContentUnlock": null,
+  "gcTypeReward": null,
+  "systemReward": [],
+  "generalActions": [],
+  "otherReward": null,
+  "evidence": "MEASURED local Quest sheet row 66546 (direct read); item names Item sheet",
+  "crossCheckStoryFile": {
+   "gil": true,
+   "expFactor": true,
+   "items": true,
+   "optionalItems": true
+  }
+ },
+ "unlockParams": [],
+ "journal": [
+  "石場水車的獵人伊薩穆瓦想要籌備某種魔物的肉。",
+  "接受了籌備〔…〕的委託。討伐〔…〕，獲取5份〔…〕。",
+  "獲得了〔…〕。將其交給石場水車的伊薩穆瓦。",
+  "伊薩穆瓦一家都對肥嫩的肉期盼已久。但如果一人吃一份的話，肉好像少了一份……"
+ ],
+ "capabilities": [
+  "hand-over"
+ ],
+ "unservedCapabilities": [],
+ "stepKinds": [
+  "hand-over",
+  "kill-drop-event-item"
+ ],
+ "blockers": [
+  {
+   "code": "B-EVENTITEM-DROP",
+   "text": "an event item is obtained from a defeated enemy (ToDo \"從〔…〕身上得到〔…〕\"); no served capability grants an event item from a kill",
+   "evidence": "MEASURED ToDo text"
+  },
+  {
+   "code": "B-KILL-UNBOUND",
+   "text": "kill target ENEMY0 (BNpcBase 16) has no BNpcName binding in kill-bindings(-e25d).json; candidates (single): ['狂野野豬']; spawn dataset: spawn-group+single-candidate",
+   "evidence": "MEASURED"
+  }
+ ],
+ "selfServed": false,
+ "otherLaneMentions": [],
+ "presentationHints": [],
+ "status": "DATA ONLY; nothing played in the client",
+ "chainReady": false,
+ "dependsOnOutside": [],
+ "dependsInLane": [],
+ "alreadyPlayable": false
+}

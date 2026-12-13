@@ -1,0 +1,654 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 66965,
+ "name": "體貼的債主",
+ "nativeId": "SubWil101_01429",
+ "level": 9,
+ "journalCategory": "薩納蘭支線任務",
+ "genre": "支線任務：薩納蘭",
+ "group": "side",
+ "hub": "130-3",
+ "hubLabel": "烏爾達哈現世回廊 #3 (issuers: 凱凱扎尼, 博塔爾夫, 尤斯塔斯, 杜拉爾・札拉爾)",
+ "status": "HELD-ORDER",
+ "statusNote": "an interaction is mapped by order alone (order-dp), seq/actor/scene [(2, '博塔爾夫', 3), (3, '博塔爾夫', 5), (5, '博塔爾夫', 8), (255, '博塔爾夫', 10)]: measure in the client first",
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1001301,
+  "name": "梅梅納魯",
+  "territoryId": 130,
+  "position": [
+   14.176,
+   6.973,
+   -83.879
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1001313,
+  "name": "博塔爾夫",
+  "territoryId": 130,
+  "position": [
+   16.382,
+   8.0,
+   -106.191
+  ]
+ },
+ "rewards": {
+  "gil": 183,
+  "expFactor": 100,
+  "originalExp": 810,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [
+   {
+    "itemId": 4551,
+    "name": "治療劑",
+    "count": 3
+   },
+   {
+    "itemId": 4555,
+    "name": "乙太藥",
+    "count": 3
+   }
+  ],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [
+  {
+   "questId": 65856,
+   "name": "成功的兩面",
+   "state": "defined-e25d-not-listed"
+  }
+ ],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 1,
+  "name": "所有職業"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": [
+   "HOW_TO_SAY_01",
+   "HOW_TO_SAY_02"
+  ]
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "join",
+  "order-dp",
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "capability-not-served",
+   "text": "held: an interaction is mapped by order alone (order-dp), seq/actor/scene [(2, '博塔爾夫', 3), (3, '博塔爾夫', 5), (5, '博塔爾夫', 8), (255, '博塔爾夫', 10)]: measure in the client first"
+  }
+ ],
+ "definition": {
+  "questId": 66965,
+  "name": "體貼的債主",
+  "nativeId": "SubWil101_01429",
+  "level": 9,
+  "genre": "支線任務：薩納蘭",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [
+    65856
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1001301,
+   "name": "梅梅納魯",
+   "territoryId": 130,
+   "levelRow": 2453751,
+   "position": [
+    14.176,
+    6.973,
+    -83.879
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1001313,
+   "name": "博塔爾夫",
+   "territoryId": 130,
+   "levelRow": 2453768,
+   "position": [
+    16.382,
+    8.0,
+    -106.191
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001301,
+      "name": "梅梅納魯",
+      "territoryId": 130,
+      "levelRow": 2453751,
+      "position": [
+       14.176,
+       6.973,
+       -83.879
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1001301,
+      "actorName": "梅梅納魯",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "流沙屋的梅梅納魯有事情要委託冒險者。"
+   },
+   {
+    "seq": 1,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001313,
+      "name": "博塔爾夫",
+      "territoryId": 130,
+      "levelRow": 2453768,
+      "position": [
+       16.382,
+       8.0,
+       -106.191
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "和博塔爾夫對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 2,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1001313,
+      "actorName": "博塔爾夫",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "梅梅納魯委託冒險者向一個叫博塔爾夫的男人傳話。和流沙屋的博塔爾夫談談。"
+   },
+   {
+    "seq": 2,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001313,
+      "name": "博塔爾夫",
+      "territoryId": 130,
+      "levelRow": 2453768,
+      "position": [
+       16.382,
+       8.0,
+       -106.191
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "在「說話」頻道下輸入「你好！」\n向博塔爾夫問好",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1001313,
+      "actorName": "博塔爾夫",
+      "trigger": "talk",
+      "headScene": 3,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1001313,
+      "actorName": "博塔爾夫",
+      "trigger": "talk",
+      "headScene": 4,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 4,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "和博塔爾夫進行了交談。博塔爾夫因為借款的事情而心神不寧。將聊天頻道設定為「說話」頻道後，使用鍵盤或虛擬鍵盤輸入「你好！」，向流沙屋的博塔爾夫問好。"
+   },
+   {
+    "seq": 3,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001313,
+      "name": "博塔爾夫",
+      "territoryId": 130,
+      "levelRow": 2453768,
+      "position": [
+       16.382,
+       8.0,
+       -106.191
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 2,
+      "text": "在「說話」頻道下輸入指定文字「〔…〕你好！〔…〕」\n再次向博塔爾夫問好",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1001313,
+      "actorName": "博塔爾夫",
+      "trigger": "talk",
+      "headScene": 5,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 5,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1001313,
+      "actorName": "博塔爾夫",
+      "trigger": "talk",
+      "headScene": 6,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 6,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "向博塔爾夫問好了。看來博塔爾夫知道冒險者和梅梅納魯交談過。將聊天頻道設定為「說話」頻道後，這次使用指定文字輸入「〔…〕你好！〔…〕」，再次向流沙屋的博塔爾夫問好。"
+   },
+   {
+    "seq": 4,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001313,
+      "name": "博塔爾夫",
+      "territoryId": 130,
+      "levelRow": 2453768,
+      "position": [
+       16.382,
+       8.0,
+       -106.191
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 3,
+      "text": "和博塔爾夫對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 7,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1001313,
+      "actorName": "博塔爾夫",
+      "trigger": "talk",
+      "headScene": 7,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 7,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "再次向博塔爾夫問好了。博塔爾夫判斷冒險者不會善罷甘休，所以放棄抵抗了。和流沙屋的博塔爾夫談談。"
+   },
+   {
+    "seq": 5,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001313,
+      "name": "博塔爾夫",
+      "territoryId": 130,
+      "levelRow": 2453768,
+      "position": [
+       16.382,
+       8.0,
+       -106.191
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 4,
+      "text": "在「說話」頻道下輸入「不對。」\n回答博塔爾夫",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1001313,
+      "actorName": "博塔爾夫",
+      "trigger": "talk",
+      "headScene": 8,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 8,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1001313,
+      "actorName": "博塔爾夫",
+      "trigger": "talk",
+      "headScene": 9,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 9,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "博塔爾夫認為冒險者是來催債的。將聊天頻道設定為「說話」頻道後，使用鍵盤或虛擬鍵盤輸入「不對。」，回答流沙屋的博塔爾夫。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001313,
+      "name": "博塔爾夫",
+      "territoryId": 130,
+      "levelRow": 2453768,
+      "position": [
+       16.382,
+       8.0,
+       -106.191
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 5,
+      "text": "在「說話」頻道下輸入指定文字「〔…〕再會。〔…〕」\n和博塔爾夫道別",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1001313,
+      "actorName": "博塔爾夫",
+      "trigger": "talk",
+      "headScene": 11,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 11,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1001313,
+      "actorName": "博塔爾夫",
+      "trigger": "talk",
+      "headScene": 10,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 10,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "回答了博塔爾夫,並轉達了梅梅納魯的意思。將聊天頻道設定為「說話」頻道後，這次使用指定文字輸入「〔…〕再會。〔…〕」，和流沙屋的博塔爾夫道別。"
+   }
+  ],
+  "rewards": {
+   "gil": 183,
+   "expFactor": 100,
+   "expAmount": null,
+   "items": [
+    {
+     "itemId": 4551,
+     "name": "治療劑",
+     "count": 3
+    },
+    {
+     "itemId": 4555,
+     "name": "乙太藥",
+     "count": 3
+    }
+   ],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/66965.json",
+  "sceneSchema": 2,
+  "gates": []
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/66965.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

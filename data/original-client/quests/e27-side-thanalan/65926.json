@@ -1,0 +1,392 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 65926,
+ "name": "出錯的貨物",
+ "nativeId": "SubWil029_00390",
+ "level": 4,
+ "journalCategory": "薩納蘭支線任務",
+ "genre": "支線任務：薩納蘭",
+ "group": "side",
+ "hub": "130-3",
+ "hubLabel": "烏爾達哈現世回廊 #3 (issuers: 凱凱扎尼, 博塔爾夫, 尤斯塔斯, 杜拉爾・札拉爾)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1001313,
+  "name": "博塔爾夫",
+  "territoryId": 130,
+  "position": [
+   16.382,
+   8.0,
+   -106.191
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1001992,
+  "name": "奧斯韋爾",
+  "territoryId": 140,
+  "position": [
+   223.163,
+   52.018,
+   141.253
+  ]
+ },
+ "rewards": {
+  "gil": 0,
+  "expFactor": 100,
+  "originalExp": 260,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [
+   {
+    "itemId": 2999,
+    "name": "草布短袖罩衣",
+    "count": 1
+   },
+   {
+    "itemId": 3010,
+    "name": "草布短袍",
+    "count": 1
+   },
+   {
+    "itemId": 5824,
+    "name": "亞拉戈銅幣",
+    "count": 1
+   }
+  ],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [
+  {
+   "questId": 66104,
+   "name": "冒險者入門",
+   "state": "listed-in-playable.json"
+  },
+  {
+   "questId": 66105,
+   "name": "冒險者入門",
+   "state": "listed-in-playable.json"
+  },
+  {
+   "questId": 66106,
+   "name": "冒險者入門",
+   "state": "listed-in-playable.json"
+  }
+ ],
+ "prerequisiteJoin": "any",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 1,
+  "name": "所有職業"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "order-exact",
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "npc-placement",
+   "text": "receiver ENpc 1001992 (奧斯韋爾) is not in the placement files (territory 140)"
+  }
+ ],
+ "definition": {
+  "questId": 65926,
+  "name": "出錯的貨物",
+  "nativeId": "SubWil029_00390",
+  "level": 4,
+  "genre": "支線任務：薩納蘭",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [
+    66104,
+    66105,
+    66106
+   ],
+   "previousJoin": "any",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1001313,
+   "name": "博塔爾夫",
+   "territoryId": 130,
+   "levelRow": 2453768,
+   "position": [
+    16.382,
+    8.0,
+    -106.191
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1001992,
+   "name": "奧斯韋爾",
+   "territoryId": 140,
+   "levelRow": 2804777,
+   "position": [
+    223.163,
+    52.018,
+    141.253
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001313,
+      "name": "博塔爾夫",
+      "territoryId": 130,
+      "levelRow": 2453768,
+      "position": [
+       16.382,
+       8.0,
+       -106.191
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1001313,
+      "actorName": "博塔爾夫",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "博塔爾夫正因拿錯了該送的貨物而傷腦筋。"
+   },
+   {
+    "seq": 1,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001390,
+      "name": "米米秀",
+      "territoryId": 130,
+      "levelRow": 2469983,
+      "position": [
+       -175.555,
+       14.0,
+       -8.438
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "和米米秀對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1001390,
+      "actorName": "米米秀",
+      "trigger": "talk",
+      "headScene": 1,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 1,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "博塔爾夫想將拿錯的貨物送回毒蠍交易所。向娜娜莫新門的衛兵米米秀詢問毒蠍交易所的位置。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001992,
+      "name": "奧斯韋爾",
+      "territoryId": 140,
+      "levelRow": 2804777,
+      "position": [
+       223.163,
+       52.018,
+       141.253
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "將送往地平關的小包交給奧斯韋爾",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 2,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 3,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1001992,
+      "actorName": "奧斯韋爾",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 3,
+        "playAfter": 2,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": true,
+      "tradeItems": [
+       {
+        "define": "ITEM0",
+        "eventItemId": 2000410,
+        "name": "送往地平關的小包"
+       }
+      ],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "據衛兵米米秀所說，出娜娜莫新門向西就能看到毒蠍交易所了。將送往地平關的小包交給奧斯韋爾。"
+   }
+  ],
+  "rewards": {
+   "gil": 0,
+   "expFactor": 100,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [
+    {
+     "itemId": 2999,
+     "name": "草布短袖罩衣",
+     "count": 1
+    },
+    {
+     "itemId": 3010,
+     "name": "草布短袍",
+     "count": 1
+    },
+    {
+     "itemId": 5824,
+     "name": "亞拉戈銅幣",
+     "count": 1
+    }
+   ],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/65926.json",
+  "sceneSchema": 2,
+  "gates": [
+   "receiver ENpc 1001992 (奧斯韋爾) is not in the placement files (territory 140)"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/65926.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

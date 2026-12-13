@@ -1,0 +1,482 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 65857,
+ "name": "大地的循環",
+ "nativeId": "SubWil067_00321",
+ "level": 4,
+ "journalCategory": "薩納蘭支線任務",
+ "genre": "支線任務：薩納蘭",
+ "group": "side",
+ "hub": "141-3",
+ "hubLabel": "中薩納蘭 #3 (issuers: 希希亞加)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1001457,
+  "name": "希希亞加",
+  "territoryId": 141,
+  "position": [
+   67.079,
+   0.919,
+   255.649
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1001457,
+  "name": "希希亞加",
+  "territoryId": 141,
+  "position": [
+   67.079,
+   0.919,
+   255.649
+  ]
+ },
+ "rewards": {
+  "gil": 139,
+  "expFactor": 100,
+  "originalExp": 260,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [
+  {
+   "questId": 66086,
+   "name": "大霸王樹下",
+   "state": "defined-e25d-not-listed"
+  }
+ ],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 1,
+  "name": "所有職業"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "order-dp",
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "kill-name-unbound",
+   "text": "kill target BNpcBase 205 has no BNpcName",
+   "bnpcBaseId": 205,
+   "nameCandidates(not bound)": [],
+   "shortestMeasurement": "live: kill the enemy that advances this ToDo once and read its BNpcName from the actor spawn, or bind by quest-script ConditionType 1 (INFERRED) after a client check"
+  },
+  {
+   "kind": "kill-name-unbound",
+   "text": "kill target BNpcBase 205 has no BNpcName",
+   "bnpcBaseId": 205,
+   "nameCandidates(not bound)": [],
+   "shortestMeasurement": "live: kill the enemy that advances this ToDo once and read its BNpcName from the actor spawn, or bind by quest-script ConditionType 1 (INFERRED) after a client check"
+  },
+  {
+   "kind": "kill-name-unbound",
+   "text": "kill target BNpcBase 205 has no BNpcName",
+   "bnpcBaseId": 205,
+   "nameCandidates(not bound)": [],
+   "shortestMeasurement": "live: kill the enemy that advances this ToDo once and read its BNpcName from the actor spawn, or bind by quest-script ConditionType 1 (INFERRED) after a client check"
+  }
+ ],
+ "definition": {
+  "questId": 65857,
+  "name": "大地的循環",
+  "nativeId": "SubWil067_00321",
+  "level": 4,
+  "genre": "支線任務：薩納蘭",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [
+    66086
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1001457,
+   "name": "希希亞加",
+   "territoryId": 141,
+   "levelRow": 2464368,
+   "position": [
+    67.079,
+    0.919,
+    255.649
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1001457,
+   "name": "希希亞加",
+   "territoryId": 141,
+   "levelRow": 2464368,
+   "position": [
+    67.079,
+    0.919,
+    255.649
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001457,
+      "name": "希希亞加",
+      "territoryId": 141,
+      "levelRow": 2464368,
+      "position": [
+       67.079,
+       0.919,
+       255.649
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1001457,
+      "actorName": "希希亞加",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "王立娜娜莫菜園的農夫希希亞加，希望有人幫他消滅以田園益蟲蚯蚓為食的利剪鼩鼱。"
+   },
+   {
+    "seq": 1,
+    "type": "kill",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 0,
+      "text": "調查鼴鼠塚 打倒利剪鼩鼱",
+      "qty": 4,
+      "counter": "UI8AH",
+      "counterMax": 3
+     }
+    ],
+    "kills": [
+     {
+      "bnpcNameId": null,
+      "name": null,
+      "qty": 0,
+      "qtySource": "script counter max (Lua GetTodoArgs)",
+      "todoIndex": 255,
+      "counter": null,
+      "eventEnemy": {
+       "levelRow": 3785533,
+       "placement": {
+        "levelId": 3785533,
+        "territoryId": 141,
+        "mapId": 21,
+        "position": [
+         57.336,
+         1.162,
+         247.538
+        ],
+        "yaw": -3.0905,
+        "radius": 6.0,
+        "levelType": 9,
+        "object": 205,
+        "eventId": 0
+       },
+       "evidence": "client-sheet listener (ToDo 255) + Level row"
+      },
+      "bnpcBaseId": 205,
+      "nameEvidence": "unknown",
+      "spawnTerritories": []
+     },
+     {
+      "bnpcNameId": null,
+      "name": null,
+      "qty": 0,
+      "qtySource": "script counter max (Lua GetTodoArgs)",
+      "todoIndex": 255,
+      "counter": null,
+      "eventEnemy": {
+       "levelRow": 3785533,
+       "placement": {
+        "levelId": 3785533,
+        "territoryId": 141,
+        "mapId": 21,
+        "position": [
+         57.336,
+         1.162,
+         247.538
+        ],
+        "yaw": -3.0905,
+        "radius": 6.0,
+        "levelType": 9,
+        "object": 205,
+        "eventId": 0
+       },
+       "evidence": "client-sheet listener (ToDo 255) + Level row"
+      },
+      "bnpcBaseId": 205,
+      "nameEvidence": "unknown",
+      "spawnTerritories": []
+     },
+     {
+      "bnpcNameId": null,
+      "name": null,
+      "qty": 0,
+      "qtySource": "script counter max (Lua GetTodoArgs)",
+      "todoIndex": 255,
+      "counter": null,
+      "eventEnemy": {
+       "levelRow": 3785533,
+       "placement": {
+        "levelId": 3785533,
+        "territoryId": 141,
+        "mapId": 21,
+        "position": [
+         57.336,
+         1.162,
+         247.538
+        ],
+        "yaw": -3.0905,
+        "radius": 6.0,
+        "levelType": 9,
+        "object": 205,
+        "eventId": 0
+       },
+       "evidence": "client-sheet listener (ToDo 255) + Level row"
+      },
+      "bnpcBaseId": 205,
+      "nameEvidence": "unknown",
+      "spawnTerritories": []
+     }
+    ],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2000372,
+      "actorName": "鼴鼠塚",
+      "trigger": "interact-eobj",
+      "headScene": 2,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2000373,
+      "actorName": "鼴鼠塚",
+      "trigger": "interact-eobj",
+      "headScene": 8,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 8,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2000374,
+      "actorName": "鼴鼠塚",
+      "trigger": "interact-eobj",
+      "headScene": 14,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 14,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2000372,
+      "name": "鼴鼠塚",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2000373,
+      "name": "鼴鼠塚",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2000374,
+      "name": "鼴鼠塚",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "蚯蚓對田裡的土壤非常有益，利剪鼩鼱卻把它們吃掉了。為了防止田地荒蕪，調查王立娜娜莫菜園中的3處鼴鼠塚，打倒所有現身的利剪鼩鼱。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001457,
+      "name": "希希亞加",
+      "territoryId": 141,
+      "levelRow": 2464368,
+      "position": [
+       67.079,
+       0.919,
+       255.649
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "向希希亞加報告",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 19,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1001457,
+      "actorName": "希希亞加",
+      "trigger": "talk",
+      "headScene": 19,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 19,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "成功打倒3頭利剪鼩鼱。向王立娜娜莫菜園的農夫希希亞加報告。"
+   }
+  ],
+  "rewards": {
+   "gil": 139,
+   "expFactor": 100,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [
+   "event-enemies"
+  ],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/65857.json",
+  "sceneSchema": 2,
+  "gates": [
+   "kill target BNpcBase 205 has no BNpcName",
+   "kill target BNpcBase 205 has no BNpcName",
+   "kill target BNpcBase 205 has no BNpcName"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/65857.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

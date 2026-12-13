@@ -1,0 +1,413 @@
+{
+ "questId": 66532,
+ "name": "注意腳下",
+ "nativeId": "GaiUsc508_00996",
+ "level": 45,
+ "genre": "支線任務：摩杜納",
+ "groups": [
+  "side:north"
+ ],
+ "requirements": {
+  "categoryName": "所有職業",
+  "categoryId": 1,
+  "startClassJobId": null,
+  "previous": [
+   66527
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1006545,
+  "name": "納吉爾・都吉爾",
+  "territoryId": 156,
+  "levelRow": 4272589,
+  "position": [
+   446.798,
+   -4.808,
+   -464.63
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1006677,
+  "name": "卡卡梅西",
+  "territoryId": 156,
+  "levelRow": 4272316,
+  "position": [
+   29.896,
+   21.253,
+   -644.496
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006545,
+     "name": "納吉爾・都吉爾",
+     "territoryId": 156,
+     "levelRow": 4272589,
+     "position": [
+      446.798,
+      -4.808,
+      -464.63
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 1,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1006545,
+     "actorName": "納吉爾・都吉爾",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "聖寇伊納克調查地的納吉爾・都吉爾，想要請冒險者出手相助。"
+  },
+  {
+   "seq": 1,
+   "type": "deliver-item",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006726,
+     "name": "擔心的調查員",
+     "territoryId": 156,
+     "levelRow": 4272565,
+     "position": [
+      271.046,
+      -19.955,
+      -387.411
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "將〔…〕交給擔心的調查員",
+     "qty": 0,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 3,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1006726,
+     "actorName": "擔心的調查員",
+     "trigger": "talk",
+     "headScene": 2,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 3,
+       "playAfter": 2,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2000854,
+       "name": "強韌的粗草繩"
+      }
+     ],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "有一位調查員在湖邊調查時，不慎掉落水中。前往聖寇伊納克調查地的西邊，將〔…〕交給擔心的調查員。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006677,
+     "name": "卡卡梅西",
+     "territoryId": 156,
+     "levelRow": 4272316,
+     "position": [
+      29.896,
+      21.253,
+      -644.496
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 1,
+     "text": "和卡卡梅西對話",
+     "qty": 0,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1006677,
+     "actorName": "卡卡梅西",
+     "trigger": "talk",
+     "headScene": 4,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 4,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1006726,
+     "actorName": "擔心的調查員",
+     "trigger": "talk",
+     "headScene": 5,
+     "confidence": "order-exact",
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "將〔…〕交給了擔心的調查員。前往喪靈鐘請求卡卡梅西將藥品送來調查地。"
+  }
+ ],
+ "rewards": {
+  "gil": 1782,
+  "expFactor": 100,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet",
+  "originalExp": 5940,
+  "originalExpNote": "floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with quest-exp.json (TC ParamGrow columns 6/14, MEASURED); formula shape INFERRED (community datamining), same rule as RunService.Quests.cs original-front-quest-exp-v1",
+  "sheetRewards": {
+   "gil": 1782,
+   "expFactor": 100,
+   "items": [],
+   "optionalItems": [],
+   "currency": null,
+   "emote": null,
+   "action": null,
+   "generalActions": [],
+   "systemReward": [],
+   "otherReward": null,
+   "instanceContentUnlock": null,
+   "gcTypeReward": null,
+   "expAmount": null,
+   "unlocks": []
+  }
+ },
+ "sceneDispatch": "inferred",
+ "clientEvidenceComplete": false,
+ "routeOrder": null,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [
+  "hand-over"
+ ],
+ "tier": "C",
+ "sceneMapFile": "scenes/66532.json",
+ "sceneSchema": 2,
+ "e27": {
+  "lane": "side-north",
+  "status": "registrable",
+  "hub": {
+   "placeNameId": 416,
+   "name": "聖寇伊納克調查地",
+   "distancePx": 33.6,
+   "markerPx": [
+    1457,
+    590
+   ]
+  },
+  "category": "摩杜納支線任務",
+  "section": "支線任務",
+  "classJobCategory": {
+   "id": 1,
+   "name": "所有職業"
+  },
+  "capabilitiesNeeded": [],
+  "servedCapabilities": [
+   "cutscene",
+   "guild-join",
+   "hand-over",
+   "scene-zone-move"
+  ],
+  "blockers": [],
+  "prerequisites": [
+   {
+    "id": 66527,
+    "name": "思念的傳遞者",
+    "status": "side-north held"
+   }
+  ],
+  "npcPresence": {
+   "1006545": [
+    {
+     "territory": 156,
+     "spawnPolicy": "standing",
+     "questGateIds": [],
+     "instanceId": 4272589,
+     "questHandler": [
+      "issuer"
+     ]
+    }
+   ],
+   "1006677": [
+    {
+     "territory": 156,
+     "spawnPolicy": "standing",
+     "questGateIds": [],
+     "instanceId": 4272316,
+     "questHandler": [
+      "target"
+     ]
+    }
+   ],
+   "1006726": [
+    {
+     "territory": 156,
+     "spawnPolicy": "quest-gated",
+     "questGateIds": [
+      66532
+     ],
+     "instanceId": 4272565,
+     "questHandler": [
+      "involved"
+     ]
+    }
+   ]
+  },
+  "reportTradeScenes": [],
+  "killCandidates": [],
+  "referenceEnemies": [],
+  "relatedLane": null,
+  "luaEventItems": [
+   {
+    "seq": 0,
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2000854
+     }
+    ]
+   },
+   {
+    "seq": 1,
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2000854
+     }
+    ]
+   }
+  ],
+  "sceneEvidence": {
+   "sceneDispatch": "inferred",
+   "stepListComplete": false,
+   "clientEvidenceComplete": false
+  },
+  "open": [
+   "no client evidence for this quest (nothing was run in the client; docs coverage: liveVerified null)"
+  ]
+ }
+}

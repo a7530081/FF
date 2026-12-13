@@ -1,0 +1,319 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 66290,
+ "name": "平定巡禮之路",
+ "nativeId": "GaiUsa502_00754",
+ "level": 24,
+ "journalCategory": "薩納蘭支線任務",
+ "genre": "支線任務：薩納蘭",
+ "group": "side",
+ "hub": "145-6",
+ "hubLabel": "東薩納蘭 #6 (issuers: 巧巧佐)",
+ "status": "PROPOSED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1006210,
+  "name": "巧巧佐",
+  "territoryId": 145,
+  "position": [
+   244.737,
+   9.262,
+   -271.554
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1006210,
+  "name": "巧巧佐",
+  "territoryId": 145,
+  "position": [
+   244.737,
+   9.262,
+   -271.554
+  ]
+ },
+ "rewards": {
+  "gil": 1232,
+  "expFactor": 100,
+  "originalExp": 1980,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [
+   {
+    "itemId": 5744,
+    "name": "日落橙染劑",
+    "count": 3
+   }
+  ],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [
+  {
+   "questId": 66286,
+   "name": "空中暴徒",
+   "state": "proposed-by-this-lane"
+  }
+ ],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": true,
+ "classJobCategory": {
+  "id": 1,
+  "name": "所有職業"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "structure"
+ ],
+ "blockers": [],
+ "definition": {
+  "questId": 66290,
+  "name": "平定巡禮之路",
+  "nativeId": "GaiUsa502_00754",
+  "level": 24,
+  "genre": "支線任務：薩納蘭",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [
+    66286
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1006210,
+   "name": "巧巧佐",
+   "territoryId": 145,
+   "levelRow": 4250596,
+   "position": [
+    244.737,
+    9.262,
+    -271.554
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1006210,
+   "name": "巧巧佐",
+   "territoryId": 145,
+   "levelRow": 4250596,
+   "position": [
+    244.737,
+    9.262,
+    -271.554
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006210,
+      "name": "巧巧佐",
+      "territoryId": 145,
+      "levelRow": 4250596,
+      "position": [
+       244.737,
+       9.262,
+       -271.554
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1006210,
+      "actorName": "巧巧佐",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "札爾神祠的祭司巧巧佐，想要委託冒險者討伐魔物。"
+   },
+   {
+    "seq": 1,
+    "type": "kill",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 0,
+      "text": "討伐〔…〕",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 4
+     }
+    ],
+    "kills": [
+     {
+      "bnpcNameId": 281,
+      "name": "斧喙魔鳥",
+      "qty": 4,
+      "qtySource": "script counter max (Lua GetTodoArgs)",
+      "todoIndex": 0,
+      "counter": "UI8AL",
+      "bnpcBaseId": 181,
+      "nameEvidence": "INFERRED",
+      "spawnTerritories": [
+       145
+      ]
+     }
+    ],
+    "scenes": [],
+    "interactions": [],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "因懼怕附近的魔物，朝聖者的數量減少了。討伐4隻札爾神祠附近的〔…〕。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006210,
+      "name": "巧巧佐",
+      "territoryId": 145,
+      "levelRow": 4250596,
+      "position": [
+       244.737,
+       9.262,
+       -271.554
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "向巧巧佐報告",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 2,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1006210,
+      "actorName": "巧巧佐",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "成功討伐了4隻〔…〕。向札爾神祠的祭司巧巧佐報告。"
+   }
+  ],
+  "rewards": {
+   "gil": 1232,
+   "expFactor": 100,
+   "expAmount": null,
+   "items": [
+    {
+     "itemId": 5744,
+     "name": "日落橙染劑",
+     "count": 3
+    }
+   ],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/66290.json",
+  "sceneSchema": 2,
+  "gates": []
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/66290.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

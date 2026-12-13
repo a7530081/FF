@@ -1,0 +1,339 @@
+{
+ "questId": 65947,
+ "name": "孤獨的燈塔守衛",
+ "nativeId": "SubSea114_00411",
+ "level": 10,
+ "genre": "支線任務：拉諾西亞",
+ "groups": [
+  "side:side"
+ ],
+ "requirements": {
+  "categoryName": "所有職業",
+  "categoryId": 1,
+  "startClassJobId": null,
+  "previous": [],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1002236,
+  "name": "彌彌德亞",
+  "territoryId": 135,
+  "levelRow": 3766212,
+  "position": [
+   185.138,
+   14.096,
+   677.363
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1002236,
+  "name": "彌彌德亞",
+  "territoryId": 135,
+  "levelRow": 3766212,
+  "position": [
+   185.138,
+   14.096,
+   677.363
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1002236,
+     "name": "彌彌德亞",
+     "territoryId": 135,
+     "levelRow": 3766212,
+     "position": [
+      185.138,
+      14.096,
+      677.363
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1002236,
+     "actorName": "彌彌德亞",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "納爾迪克＆威米利工坊的顧問彌彌德亞正在尋找能替他去拜訪燈塔守衛的人。"
+  },
+  {
+   "seq": 1,
+   "type": "kill",
+   "targetEnpc": [],
+   "todos": [
+    {
+     "index": 0,
+     "text": "討伐狂野黑豺 獲取完好的黑豺利牙",
+     "qty": 2,
+     "counter": "UI8AL",
+     "counterMax": 4
+    }
+   ],
+   "kills": [
+    {
+     "bnpcNameId": 399,
+     "name": "狂野黑豺",
+     "qty": 2,
+     "qtySource": "sheet ToDoQty",
+     "todoIndex": 0,
+     "counter": "UI8AL",
+     "bnpcBaseId": 138,
+     "nameEvidence": "INFERRED",
+     "spawnTerritories": [
+      134,
+      135,
+      138
+     ]
+    }
+   ],
+   "scenes": [],
+   "interactions": [],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "討伐狂野黑豺，收集4顆完好的黑豺利牙。"
+  },
+  {
+   "seq": 2,
+   "type": "deliver-item",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1002445,
+     "name": "羅斯特恩扎赫",
+     "territoryId": 135,
+     "levelRow": 3767056,
+     "position": [
+      136.85,
+      58.953,
+      937.438
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 1,
+     "text": "將完好的黑豺利牙交給羅斯特恩扎赫",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 3,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1002445,
+     "actorName": "羅斯特恩扎赫",
+     "trigger": "talk",
+     "headScene": 2,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 3,
+       "playAfter": 2,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2000220,
+       "name": "完好的黑豺利牙"
+      }
+     ],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "將4顆完好的黑豺利牙交給奧修昂燈塔的燈塔守衛羅斯特恩扎赫。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1002236,
+     "name": "彌彌德亞",
+     "territoryId": 135,
+     "levelRow": 3766212,
+     "position": [
+      185.138,
+      14.096,
+      677.363
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 2,
+     "text": "向彌彌德亞報告",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 5,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1002236,
+     "actorName": "彌彌德亞",
+     "trigger": "talk",
+     "headScene": 5,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "將完好的黑豺利牙交給了燈塔守衛羅斯特恩扎赫。向在莫拉比造船廠的彌彌德亞報告羅斯特恩扎赫的情況。"
+  }
+ ],
+ "rewards": {
+  "gil": 220,
+  "expFactor": 100,
+  "expAmount": 855,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet",
+  "expAmountLabel": "INFERRED: floor(ExpFactor*ScaledQuestXP(Lq)*QuestExpModifier(Lq)/100), tables data/original-client/quests/quest-exp.json (community formula shape over TC ParamGrow columns), Lq=ClassJobLevel[0]=10"
+ },
+ "sceneDispatch": "inferred",
+ "clientEvidenceComplete": false,
+ "routeOrder": null,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [
+  "hand-over"
+ ],
+ "tier": "C",
+ "sceneMapFile": "e27-side-lanoscea/scenes/65947.json",
+ "sceneSchema": 2,
+ "gates": [],
+ "e27SideLanoscea": {
+  "schema": "e27-side-lanoscea-definition/1",
+  "lane": "side-lanoscea",
+  "kind": "side",
+  "hub": {
+   "territoryId": 135,
+   "territoryName": "拉諾西亞低地",
+   "placeName": "拉諾西亞低地",
+   "label": "MEASURED: issuer territory = Level sheet row of the issuer ENpc (data/story/quests-index.json); placeName = Quest.PlaceName, verbatim"
+  },
+  "status": "proposedRegister",
+  "blockers": [],
+  "previous": [],
+  "previousJoin": "all",
+  "rewardsSheet": {
+   "gil": 220,
+   "expFactor": 100,
+   "expFactorLabel": "MEASURED client-sheet Quest.ExpFactor",
+   "expOriginal": 855,
+   "expOriginalLabel": "INFERRED: floor(ExpFactor*ScaledQuestXP(Lq)*QuestExpModifier(Lq)/100), tables data/original-client/quests/quest-exp.json (community formula shape over TC ParamGrow columns), Lq=ClassJobLevel[0]=10",
+   "items": [],
+   "optionalItems": [],
+   "itemRewardType": 1,
+   "label": "MEASURED client-sheet Quest GilReward / Reward[n] / ItemCountReward[n] / OptionalItemReward[n]; item names via Item sheet"
+  },
+  "sheetColumnsNonZero": {
+   "ItemRewardType": 1
+  },
+  "classJobCategory": {
+   "id": 1,
+   "name": "所有職業"
+  },
+  "sceneMapLabel": "INFERRED: lane-scenes mapper (validated on MSQ/class only) run on this quest; no client observation",
+  "inventoryRow": {
+   "genre": "支線任務：拉諾西亞",
+   "section": "支線任務",
+   "category": "拉諾西亞支線任務"
+  }
+ }
+}

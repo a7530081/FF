@@ -1,0 +1,259 @@
+{
+ "schema": "e27-side-quest/1",
+ "lane": "side-shroud",
+ "questId": 65914,
+ "nativeId": "SubFst057_00378",
+ "name": "蛛蠍卵的威脅",
+ "nameEvidence": "MEASURED TC Quest sheet row 65914",
+ "nameMatchesSheet": true,
+ "level": 10,
+ "genre": "支線任務：黑衣森林",
+ "journalCategory": "黑衣森林支線任務",
+ "questPlaceName": {
+  "id": 54,
+  "name": "黑衣森林中央林區"
+ },
+ "hub": {
+  "territoryId": 148,
+  "name": "黑衣森林中央林區",
+  "issuer": "洛茲琳",
+  "issuerId": 1000748
+ },
+ "requirements": {
+  "previous": [
+   {
+    "id": 65912,
+    "name": "制裁侵略者！",
+    "genre": "新生艾奧傑亞",
+    "where": "playable.json"
+   }
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "classCategory": "所有職業",
+  "classCategoryNote": null,
+  "classJobRequired": null,
+  "grandCompany": null,
+  "startClassVariant": null,
+  "evidence": "MEASURED data/story/quests/quests/65914.json (local Quest sheet)"
+ },
+ "issuer": {
+  "id": 1000748,
+  "name": "洛茲琳",
+  "levelRow": 1317430,
+  "territoryId": 148,
+  "position": [
+   -125.22,
+   4.157,
+   -43.57
+  ]
+ },
+ "actors": [
+  {
+   "id": 1000748,
+   "name": "洛茲琳",
+   "placedInTerritories": [
+    148
+   ],
+   "placed": true
+  }
+ ],
+ "steps": [
+  {
+   "todoIndex": 0,
+   "completesSeq": 1,
+   "qty": 2,
+   "kind": "kill",
+   "text": "清除蛛蠍卵",
+   "targets": [
+    {
+     "kind": "EObj",
+     "role": "target",
+     "id": 2001083,
+     "name": "蛛蠍卵"
+    },
+    {
+     "kind": "BNpcBase",
+     "role": "enemy",
+     "id": 10,
+     "name": null
+    },
+    {
+     "kind": "EObj",
+     "role": "target",
+     "id": 2001084,
+     "name": "蛛蠍卵"
+    },
+    {
+     "kind": "BNpcBase",
+     "role": "enemy",
+     "id": 10,
+     "name": null
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林中央林區",
+    "xyz": [
+     -184.489,
+     41.923,
+     -128.648
+    ]
+   }
+  },
+  {
+   "todoIndex": 1,
+   "completesSeq": 255,
+   "qty": 1,
+   "kind": "report",
+   "text": "向洛茲琳報告",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "role": "target",
+     "id": 1000748,
+     "name": "洛茲琳"
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林中央林區",
+    "xyz": [
+     -125.22,
+     4.157,
+     -43.57
+    ]
+   }
+  }
+ ],
+ "enemies": [
+  {
+   "param": "ENEMY0",
+   "bnpcBaseId": 10,
+   "candidateKind": "none",
+   "questCandidates": [],
+   "enemyBindingsFile": null,
+   "spawnGroups": [],
+   "spawnDatasetsChecked": [
+    "data/original-client/spawns/148.json",
+    "data/original-client/spawns/152.json",
+    "data/original-client/spawns/153.json",
+    "data/original-client/spawns/154.json"
+   ],
+   "readiness": "none",
+   "candidateBasis": "candidates are spawn-capture names for the BNpcBase (reference-derived, placement not confirmed): NOT a binding",
+   "bindings": [],
+   "status": "open"
+  },
+  {
+   "param": "ENEMY1",
+   "bnpcBaseId": 10,
+   "candidateKind": "none",
+   "questCandidates": [],
+   "enemyBindingsFile": null,
+   "spawnGroups": [],
+   "spawnDatasetsChecked": [
+    "data/original-client/spawns/148.json",
+    "data/original-client/spawns/152.json",
+    "data/original-client/spawns/153.json",
+    "data/original-client/spawns/154.json"
+   ],
+   "readiness": "none",
+   "candidateBasis": "candidates are spawn-capture names for the BNpcBase (reference-derived, placement not confirmed): NOT a binding",
+   "bindings": [],
+   "status": "open"
+  }
+ ],
+ "eventItems": [],
+ "eventObjects": [
+  {
+   "instruction": "EOBJECT0",
+   "id": 2001083,
+   "name": "蛛蠍卵"
+  },
+  {
+   "instruction": "EOBJECT1",
+   "id": 2001084,
+   "name": "蛛蠍卵"
+  }
+ ],
+ "scenes": {
+  "source": "data/story/scenes/65914.json (client-lua-static)",
+  "scenes": 8,
+  "npcTrade": 0,
+  "playCutScene": 0,
+  "staged": false,
+  "yesNo": 0,
+  "inventory": 0,
+  "howTo": 0
+ },
+ "rewards": {
+  "gil": 220,
+  "expFactor": 100,
+  "expAmount": 855,
+  "expAmountBasis": "INFERRED floor(ExpFactor*ScaledQuestXP[L]*QuestExpModifier[L]/100), L=ClassJobLevel[0]; columns MEASURED in data/original-client/quests/quest-exp.json, formula shape = ClientQuests.cs:272",
+  "items": [
+   {
+    "itemId": 4551,
+    "name": "治療劑",
+    "count": 5
+   }
+  ],
+  "optionalItems": [],
+  "itemRewardType": 1,
+  "itemRewardTypeNote": "raw sheet value; meaning (fixed vs choose-one) is OPEN",
+  "currency": null,
+  "tomestone": null,
+  "reputation": null,
+  "emote": null,
+  "action": null,
+  "instanceContentUnlock": null,
+  "gcTypeReward": null,
+  "systemReward": [],
+  "generalActions": [],
+  "otherReward": null,
+  "evidence": "MEASURED local Quest sheet row 65914 (direct read); item names Item sheet",
+  "crossCheckStoryFile": {
+   "gil": true,
+   "expFactor": true,
+   "items": true,
+   "optionalItems": true
+  }
+ },
+ "unlockParams": [],
+ "journal": [
+  "鬼哭隊的洛茲琳，正在尋找能夠幫忙清理高台的人。",
+  "據說矮凶蛛蠍在鬼哭隊管理的高台上產卵了。代替洛茲琳去清除蛛蠍卵。",
+  "成功清除了蛛蠍卵。向地母神忘跡的洛茲琳報告。",
+  "向洛茲琳報告情況後，她也放下了心來。"
+ ],
+ "capabilities": [],
+ "unservedCapabilities": [],
+ "stepKinds": [
+  "kill",
+  "report"
+ ],
+ "blockers": [
+  {
+   "code": "B-EOBJ",
+   "text": "EObj interaction step (EOBJECT params [2001083, 2001084], EVENT_ACTION_SEARCH [1]): eobj-interact is a rules step type but not among the front served capabilities ['guild-join', 'scene-zone-move', 'hand-over', 'cutscene', 'quest-var-sync', 'quest-battle', 'event-abort-cleanup']",
+   "evidence": "MEASURED questParams + ClientQuests.cs:140"
+  },
+  {
+   "code": "B-KILL-UNBOUND",
+   "text": "kill target ENEMY0 (BNpcBase 10) has no BNpcName binding in kill-bindings(-e25d).json; candidates (none): none; spawn dataset: none",
+   "evidence": "MEASURED"
+  },
+  {
+   "code": "B-KILL-UNBOUND",
+   "text": "kill target ENEMY1 (BNpcBase 10) has no BNpcName binding in kill-bindings(-e25d).json; candidates (none): none; spawn dataset: none",
+   "evidence": "MEASURED"
+  }
+ ],
+ "selfServed": false,
+ "otherLaneMentions": [],
+ "presentationHints": [],
+ "status": "DATA ONLY; nothing played in the client",
+ "chainReady": false,
+ "dependsOnOutside": [],
+ "dependsInLane": [],
+ "alreadyPlayable": false
+}

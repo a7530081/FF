@@ -1,0 +1,202 @@
+{
+ "schema": "e27-side-quest/1",
+ "lane": "side-shroud",
+ "questId": 66328,
+ "nativeId": "GaiUsa808_00792",
+ "name": "崇高之美",
+ "nameEvidence": "MEASURED TC Quest sheet row 66328",
+ "nameMatchesSheet": true,
+ "level": 28,
+ "genre": "支線任務：黑衣森林",
+ "journalCategory": "黑衣森林支線任務",
+ "questPlaceName": {
+  "id": 57,
+  "name": "黑衣森林北部林區"
+ },
+ "hub": {
+  "territoryId": 154,
+  "name": "黑衣森林北部林區",
+  "issuer": "艾爾溫",
+  "issuerId": 1002804
+ },
+ "requirements": {
+  "previous": [
+   {
+    "id": 66324,
+    "name": "遺失的鑰匙",
+    "genre": "支線任務：黑衣森林",
+    "where": "lane"
+   }
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "classCategory": "所有職業",
+  "classCategoryNote": null,
+  "classJobRequired": null,
+  "grandCompany": null,
+  "startClassVariant": null,
+  "evidence": "MEASURED data/story/quests/quests/66328.json (local Quest sheet)"
+ },
+ "issuer": {
+  "id": 1002804,
+  "name": "艾爾溫",
+  "levelRow": 3656570,
+  "territoryId": 154,
+  "position": [
+   -26.261,
+   -40.726,
+   172.747
+  ]
+ },
+ "actors": [
+  {
+   "id": 1002804,
+   "name": "艾爾溫",
+   "placedInTerritories": [
+    154
+   ],
+   "placed": true
+  }
+ ],
+ "steps": [
+  {
+   "todoIndex": 0,
+   "completesSeq": 1,
+   "qty": 0,
+   "kind": "eobj-interact",
+   "text": "對圖畫使用〔…〕",
+   "targets": [
+    {
+     "kind": "EObj",
+     "role": "target",
+     "id": 2001993,
+     "name": "令人印象深刻的畫"
+    },
+    {
+     "kind": "EObj",
+     "role": "target",
+     "id": 2001994,
+     "name": "漂亮的畫"
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林北部林區",
+    "xyz": [
+     -37.621,
+     -39.735,
+     175.066
+    ]
+   }
+  },
+  {
+   "todoIndex": 1,
+   "completesSeq": 255,
+   "qty": 0,
+   "kind": "report",
+   "text": "向艾爾溫報告",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "role": "target",
+     "id": 1002804,
+     "name": "艾爾溫"
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林北部林區",
+    "xyz": [
+     -26.261,
+     -40.726,
+     172.747
+    ]
+   }
+  }
+ ],
+ "enemies": [],
+ "eventItems": [
+  {
+   "param": "ITEM0",
+   "eventItemId": 2000623,
+   "name": "陸行鳥毛撣子"
+  }
+ ],
+ "eventObjects": [
+  {
+   "instruction": "EOBJECT0",
+   "id": 2001993,
+   "name": "令人印象深刻的畫"
+  },
+  {
+   "instruction": "EOBJECT1",
+   "id": 2001994,
+   "name": "漂亮的畫"
+  }
+ ],
+ "scenes": {
+  "source": "data/story/scenes/66328.json (client-lua-static)",
+  "scenes": 7,
+  "npcTrade": 0,
+  "playCutScene": 0,
+  "staged": false,
+  "yesNo": 0,
+  "inventory": 2,
+  "howTo": 0
+ },
+ "rewards": {
+  "gil": 1320,
+  "expFactor": 100,
+  "expAmount": 2775,
+  "expAmountBasis": "INFERRED floor(ExpFactor*ScaledQuestXP[L]*QuestExpModifier[L]/100), L=ClassJobLevel[0]; columns MEASURED in data/original-client/quests/quest-exp.json, formula shape = ClientQuests.cs:272",
+  "items": [],
+  "optionalItems": [],
+  "itemRewardType": 1,
+  "itemRewardTypeNote": "raw sheet value; meaning (fixed vs choose-one) is OPEN",
+  "currency": null,
+  "tomestone": null,
+  "reputation": null,
+  "emote": null,
+  "action": null,
+  "instanceContentUnlock": null,
+  "gcTypeReward": null,
+  "systemReward": [],
+  "generalActions": [],
+  "otherReward": null,
+  "evidence": "MEASURED local Quest sheet row 66328 (direct read); item names Item sheet",
+  "crossCheckStoryFile": {
+   "gil": true,
+   "expFactor": true,
+   "items": true,
+   "optionalItems": true
+  }
+ },
+ "unlockParams": [],
+ "journal": [
+  "浮栓亭的艾爾溫正在尋找可以幫忙清潔裝飾畫的人。",
+  "艾爾溫很在意裝飾畫上堆積的灰塵。在〔…〕和〔…〕上使用〔…〕，對圖畫進行清潔。",
+  "完成了對圖畫的清潔。向浮栓亭的艾爾溫報告。",
+  "艾爾溫看到光鮮的圖畫後十分高興。這幾幅畫都是作者不詳，到底是什麼人所畫的呢……"
+ ],
+ "capabilities": [],
+ "unservedCapabilities": [],
+ "stepKinds": [
+  "eobj-interact",
+  "report"
+ ],
+ "blockers": [
+  {
+   "code": "B-EOBJ",
+   "text": "EObj interaction step (EOBJECT params [2001993, 2001994], EVENT_ACTION_SEARCH none): eobj-interact is a rules step type but not among the front served capabilities ['guild-join', 'scene-zone-move', 'hand-over', 'cutscene', 'quest-var-sync', 'quest-battle', 'event-abort-cleanup']",
+   "evidence": "MEASURED questParams + ClientQuests.cs:140"
+  }
+ ],
+ "selfServed": false,
+ "otherLaneMentions": [],
+ "presentationHints": [],
+ "status": "DATA ONLY; nothing played in the client",
+ "chainReady": false,
+ "dependsOnOutside": [],
+ "dependsInLane": [
+  66324
+ ],
+ "alreadyPlayable": false
+}

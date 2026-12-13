@@ -1,0 +1,314 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 65972,
+ "name": "初為訓練師",
+ "nativeId": "SubGsc101_00436",
+ "level": 15,
+ "journalCategory": "薩納蘭支線任務",
+ "genre": "支線任務：薩納蘭",
+ "group": "side",
+ "hub": "388-1",
+ "hubLabel": "陸行鳥廣場 #1 (issuers: 參賽登記員, 陸行鳥廄管理員)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1010464,
+  "name": "參賽登記員",
+  "territoryId": 388,
+  "position": [
+   0.0,
+   -0.015,
+   -67.582
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1010472,
+  "name": "凱特瑞",
+  "territoryId": 148,
+  "position": [
+   -53.243,
+   0.309,
+   69.419
+  ]
+ },
+ "rewards": {
+  "gil": 0,
+  "expFactor": 0,
+  "originalExp": 0,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [
+   {
+    "itemId": 9561,
+    "name": "1級雄性陸行鳥出賽登記書",
+    "count": 1
+   },
+   {
+    "itemId": 9570,
+    "name": "1級雌性陸行鳥出賽登記書",
+    "count": 1
+   }
+  ],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [
+  {
+   "questId": 65970,
+   "name": "前往遊樂園",
+   "state": "not-defined-anywhere-local"
+  }
+ ],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 1,
+  "name": "所有職業"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "order-exact",
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "npc-placement",
+   "text": "issuer ENpc 1010464 (參賽登記員) is not in the placement files (territory 388)"
+  }
+ ],
+ "definition": {
+  "questId": 65972,
+  "name": "初為訓練師",
+  "nativeId": "SubGsc101_00436",
+  "level": 15,
+  "genre": "支線任務：薩納蘭",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [
+    65970
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1010464,
+   "name": "參賽登記員",
+   "territoryId": 388,
+   "levelRow": 5437009,
+   "position": [
+    0.0,
+    -0.015,
+    -67.582
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1010472,
+   "name": "凱特瑞",
+   "territoryId": 148,
+   "levelRow": 5757969,
+   "position": [
+    -53.243,
+    0.309,
+    69.419
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1010464,
+      "name": "參賽登記員",
+      "territoryId": 388,
+      "levelRow": 5437009,
+      "position": [
+       0.0,
+       -0.015,
+       -67.582
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1010464,
+      "actorName": "參賽登記員",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "參賽登記員想要向冒險者說明陸行鳥賽跑的有關事項。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1010472,
+      "name": "凱特瑞",
+      "territoryId": 148,
+      "levelRow": 5757969,
+      "position": [
+       -53.243,
+       0.309,
+       69.419
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "和彎枝牧場的凱特瑞對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1010472,
+      "actorName": "凱特瑞",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1010464,
+      "actorName": "參賽登記員",
+      "trigger": "talk",
+      "headScene": 3,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "向參賽登記員瞭解了有關陸行鳥賽跑的注意事項。要參加陸行鳥賽跑，需要一隻從未參加過競賽的新陸行鳥。這樣的新陸行鳥可以在彎枝牧場獲得。前往中央林區的彎枝牧場，和凱特瑞談談。"
+   }
+  ],
+  "rewards": {
+   "gil": 0,
+   "expFactor": 0,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [
+    {
+     "itemId": 9561,
+     "name": "1級雄性陸行鳥出賽登記書",
+     "count": 1
+    },
+    {
+     "itemId": 9570,
+     "name": "1級雌性陸行鳥出賽登記書",
+     "count": 1
+    }
+   ],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/65972.json",
+  "sceneSchema": 2,
+  "gates": [
+   "issuer ENpc 1010464 (參賽登記員) is not in the placement files (territory 388)"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/65972.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

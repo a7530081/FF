@@ -1,0 +1,276 @@
+{
+ "schema": "e27-side-quest/1",
+ "lane": "side-shroud",
+ "questId": 66353,
+ "nativeId": "GaiUsb010_00817",
+ "name": "異國的芳香",
+ "nameEvidence": "MEASURED TC Quest sheet row 66353",
+ "nameMatchesSheet": true,
+ "level": 30,
+ "genre": "支線任務：黑衣森林",
+ "journalCategory": "黑衣森林支線任務",
+ "questPlaceName": {
+  "id": 56,
+  "name": "黑衣森林南部林區"
+ },
+ "hub": {
+  "territoryId": 153,
+  "name": "黑衣森林南部林區",
+  "issuer": "黛特・莫修羅卡",
+  "issuerId": 1006283
+ },
+ "requirements": {
+  "previous": [
+   {
+    "id": 66350,
+    "name": "艾奧傑亞的珍味",
+    "genre": "新生艾奧傑亞",
+    "where": "playable.json"
+   }
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "classCategory": "所有職業",
+  "classCategoryNote": null,
+  "classJobRequired": null,
+  "grandCompany": null,
+  "startClassVariant": null,
+  "evidence": "MEASURED data/story/quests/quests/66353.json (local Quest sheet)"
+ },
+ "issuer": {
+  "id": 1006283,
+  "name": "黛特・莫修羅卡",
+  "levelRow": 4256141,
+  "territoryId": 153,
+  "position": [
+   -230.929,
+   21.491,
+   338.277
+  ]
+ },
+ "actors": [
+  {
+   "id": 1006283,
+   "name": "黛特・莫修羅卡",
+   "placedInTerritories": [
+    153
+   ],
+   "placed": true
+  },
+  {
+   "id": 1006284,
+   "name": "烏爾達哈商人",
+   "placedInTerritories": [
+    153
+   ],
+   "placed": true
+  }
+ ],
+ "steps": [
+  {
+   "todoIndex": 0,
+   "completesSeq": 1,
+   "qty": 0,
+   "kind": "kill",
+   "text": "和烏爾達哈商人對話",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "role": "area-target",
+     "id": 1006284,
+     "name": "烏爾達哈商人"
+    },
+    {
+     "kind": "BNpcBase",
+     "role": "enemy",
+     "id": 13,
+     "name": null
+    },
+    {
+     "kind": "BNpcBase",
+     "role": "enemy",
+     "id": 13,
+     "name": null
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林南部林區",
+    "xyz": [
+     -234.733,
+     0.563,
+     641.491
+    ]
+   }
+  },
+  {
+   "todoIndex": 1,
+   "completesSeq": 255,
+   "qty": 0,
+   "kind": "hand-over",
+   "text": "將〔…〕交給黛特・莫修羅卡",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "role": "target",
+     "id": 1006283,
+     "name": "黛特・莫修羅卡"
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林南部林區",
+    "xyz": [
+     -230.929,
+     21.491,
+     338.277
+    ]
+   }
+  }
+ ],
+ "enemies": [
+  {
+   "param": "ENEMY0",
+   "bnpcBaseId": 13,
+   "candidateKind": "none",
+   "questCandidates": [],
+   "enemyBindingsFile": null,
+   "spawnGroups": [],
+   "spawnDatasetsChecked": [
+    "data/original-client/spawns/148.json",
+    "data/original-client/spawns/152.json",
+    "data/original-client/spawns/153.json",
+    "data/original-client/spawns/154.json"
+   ],
+   "readiness": "none",
+   "candidateBasis": "candidates are spawn-capture names for the BNpcBase (reference-derived, placement not confirmed): NOT a binding",
+   "bindings": [],
+   "status": "open"
+  },
+  {
+   "param": "ENEMY1",
+   "bnpcBaseId": 13,
+   "candidateKind": "none",
+   "questCandidates": [],
+   "enemyBindingsFile": null,
+   "spawnGroups": [],
+   "spawnDatasetsChecked": [
+    "data/original-client/spawns/148.json",
+    "data/original-client/spawns/152.json",
+    "data/original-client/spawns/153.json",
+    "data/original-client/spawns/154.json"
+   ],
+   "readiness": "none",
+   "candidateBasis": "candidates are spawn-capture names for the BNpcBase (reference-derived, placement not confirmed): NOT a binding",
+   "bindings": [],
+   "status": "open"
+  }
+ ],
+ "eventItems": [
+  {
+   "param": "ITEM0",
+   "eventItemId": 2000639,
+   "name": "黃沙香"
+  }
+ ],
+ "eventObjects": [
+  {
+   "instruction": "EOBJECT0",
+   "id": 2002289,
+   "name": ""
+  }
+ ],
+ "scenes": {
+  "source": "data/story/scenes/66353.json (client-lua-static)",
+  "scenes": 14,
+  "npcTrade": 1,
+  "playCutScene": 0,
+  "staged": false,
+  "yesNo": 0,
+  "inventory": 0,
+  "howTo": 0
+ },
+ "rewards": {
+  "gil": 1615,
+  "expFactor": 100,
+  "expAmount": 3120,
+  "expAmountBasis": "INFERRED floor(ExpFactor*ScaledQuestXP[L]*QuestExpModifier[L]/100), L=ClassJobLevel[0]; columns MEASURED in data/original-client/quests/quest-exp.json, formula shape = ClientQuests.cs:272",
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 4552,
+    "name": "高級治療劑",
+    "count": 3,
+    "hq": false
+   },
+   {
+    "itemId": 4555,
+    "name": "乙太藥",
+    "count": 3,
+    "hq": false
+   }
+  ],
+  "itemRewardType": 1,
+  "itemRewardTypeNote": "raw sheet value; meaning (fixed vs choose-one) is OPEN",
+  "currency": null,
+  "tomestone": null,
+  "reputation": null,
+  "emote": null,
+  "action": null,
+  "instanceContentUnlock": null,
+  "gcTypeReward": null,
+  "systemReward": [],
+  "generalActions": [],
+  "otherReward": null,
+  "evidence": "MEASURED local Quest sheet row 66353 (direct read); item names Item sheet",
+  "crossCheckStoryFile": {
+   "gil": true,
+   "expFactor": true,
+   "items": true,
+   "optionalItems": true
+  }
+ },
+ "unlockParams": [],
+ "journal": [
+  "恬靜路營地的鬼哭隊士兵黛特・莫修羅卡有事情想拜託冒險者。",
+  "黛特・莫修羅卡想要烏爾達哈風格的製品。和途經低徑的烏爾達哈商人談談。",
+  "救下了被魔物襲擊的商人，從他那裡得到了〔…〕。將〔…〕交給恬靜路營地的黛特・莫修羅卡。",
+  "將〔…〕交給了黛特・莫修羅卡。得到了烏爾達哈的製品，她十分高興。"
+ ],
+ "capabilities": [
+  "hand-over"
+ ],
+ "unservedCapabilities": [],
+ "stepKinds": [
+  "hand-over",
+  "kill"
+ ],
+ "blockers": [
+  {
+   "code": "B-EOBJ",
+   "text": "EObj interaction step (EOBJECT params [2002289], EVENT_ACTION_SEARCH [1]): eobj-interact is a rules step type but not among the front served capabilities ['guild-join', 'scene-zone-move', 'hand-over', 'cutscene', 'quest-var-sync', 'quest-battle', 'event-abort-cleanup']",
+   "evidence": "MEASURED questParams + ClientQuests.cs:140"
+  },
+  {
+   "code": "B-KILL-UNBOUND",
+   "text": "kill target ENEMY0 (BNpcBase 13) has no BNpcName binding in kill-bindings(-e25d).json; candidates (none): none; spawn dataset: none",
+   "evidence": "MEASURED"
+  },
+  {
+   "code": "B-KILL-UNBOUND",
+   "text": "kill target ENEMY1 (BNpcBase 13) has no BNpcName binding in kill-bindings(-e25d).json; candidates (none): none; spawn dataset: none",
+   "evidence": "MEASURED"
+  },
+  {
+   "code": "B-LOCATION",
+   "text": "area / range step: ToDo targets are found inside a Level type 51 circle or an event/pop range (EVENTRANGE [4292885], POPRANGE None); not a served step type",
+   "evidence": "MEASURED questParams"
+  }
+ ],
+ "selfServed": false,
+ "otherLaneMentions": [],
+ "presentationHints": [],
+ "status": "DATA ONLY; nothing played in the client",
+ "chainReady": false,
+ "dependsOnOutside": [],
+ "dependsInLane": [],
+ "alreadyPlayable": false
+}

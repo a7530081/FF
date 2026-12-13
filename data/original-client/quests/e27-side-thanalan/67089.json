@@ -1,0 +1,273 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 67089,
+ "name": "黃沙之光",
+ "nativeId": "GaiUsx704_01553",
+ "level": 47,
+ "journalCategory": "薩納蘭支線任務",
+ "genre": "支線任務：薩納蘭",
+ "group": "side",
+ "hub": "212-1",
+ "hubLabel": "砂之家 #1 (issuers: 尤里安傑, 斯拉佛希斯, 拉德爾夫, 維格斯坦)",
+ "status": "PROPOSED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1011618,
+  "name": "維格斯坦",
+  "territoryId": 212,
+  "position": [
+   10.33,
+   -3.006,
+   -54.856
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1004917,
+  "name": "烏・歐德・努恩",
+  "territoryId": 146,
+  "position": [
+   -358.633,
+   8.469,
+   422.415
+  ]
+ },
+ "rewards": {
+  "gil": 0,
+  "expFactor": 100,
+  "originalExp": 6440,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [
+  {
+   "questId": 66058,
+   "name": "王狼的最後通牒",
+   "state": "defined-e25d-not-listed"
+  }
+ ],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": false,
+ "classJobCategory": {
+  "id": 1,
+  "name": "所有職業"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "structure"
+ ],
+ "blockers": [],
+ "definition": {
+  "questId": 67089,
+  "name": "黃沙之光",
+  "nativeId": "GaiUsx704_01553",
+  "level": 47,
+  "genre": "支線任務：薩納蘭",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [
+    66058
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1011618,
+   "name": "維格斯坦",
+   "territoryId": 212,
+   "levelRow": 6873939,
+   "position": [
+    10.33,
+    -3.006,
+    -54.856
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1004917,
+   "name": "烏・歐德・努恩",
+   "territoryId": 146,
+   "levelRow": 4108786,
+   "position": [
+    -358.633,
+    8.469,
+    422.415
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1011618,
+      "name": "維格斯坦",
+      "territoryId": 212,
+      "levelRow": 6873939,
+      "position": [
+       10.33,
+       -3.006,
+       -54.856
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1011618,
+      "actorName": "維格斯坦",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "拂曉血盟的維格斯坦想要尋求烏氏的協助。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1004917,
+      "name": "烏・歐德・努恩",
+      "territoryId": 146,
+      "levelRow": 4108786,
+      "position": [
+       -358.633,
+       8.469,
+       422.415
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "和遺忘綠洲的烏・歐德・努恩對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 2,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1004917,
+      "actorName": "烏・歐德・努恩",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "為了牽制住蠻族，需要盡可能多的協助。前往遺忘綠洲，向族長烏・歐德・努恩請求援助。"
+   }
+  ],
+  "rewards": {
+   "gil": 0,
+   "expFactor": 100,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/67089.json",
+  "sceneSchema": 2,
+  "gates": []
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/67089.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

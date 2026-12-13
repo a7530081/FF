@@ -1,0 +1,323 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 66494,
+ "name": "變種礦爬蟲",
+ "nativeId": "GaiUsc107_00958",
+ "level": 41,
+ "journalCategory": "薩納蘭支線任務",
+ "genre": "支線任務：薩納蘭",
+ "group": "side",
+ "hub": "145-7",
+ "hubLabel": "東薩納蘭 #7 (issuers: 佛羅廷・斯特恩)",
+ "status": "PROPOSED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1006496,
+  "name": "佛羅廷・斯特恩",
+  "territoryId": 145,
+  "position": [
+   327.158,
+   18.536,
+   37.811
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1006496,
+  "name": "佛羅廷・斯特恩",
+  "territoryId": 145,
+  "position": [
+   327.158,
+   18.536,
+   37.811
+  ]
+ },
+ "rewards": {
+  "gil": 1993,
+  "expFactor": 100,
+  "originalExp": 5500,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": true,
+ "classJobCategory": {
+  "id": 1,
+  "name": "所有職業"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "structure"
+ ],
+ "blockers": [],
+ "definition": {
+  "questId": 66494,
+  "name": "變種礦爬蟲",
+  "nativeId": "GaiUsc107_00958",
+  "level": 41,
+  "genre": "支線任務：薩納蘭",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1006496,
+   "name": "佛羅廷・斯特恩",
+   "territoryId": 145,
+   "levelRow": 4263503,
+   "position": [
+    327.158,
+    18.536,
+    37.811
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1006496,
+   "name": "佛羅廷・斯特恩",
+   "territoryId": 145,
+   "levelRow": 4263503,
+   "position": [
+    327.158,
+    18.536,
+    37.811
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006496,
+      "name": "佛羅廷・斯特恩",
+      "territoryId": 145,
+      "levelRow": 4263503,
+      "position": [
+       327.158,
+       18.536,
+       37.811
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1006496,
+      "actorName": "佛羅廷・斯特恩",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "採掘師佛羅廷・斯特恩，想要冒險者幫他收集東西。"
+   },
+   {
+    "seq": 1,
+    "type": "kill",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 0,
+      "text": "從〔…〕身上得到〔…〕",
+      "qty": 0,
+      "counter": "UI8BH",
+      "counterMax": 5
+     }
+    ],
+    "kills": [
+     {
+      "bnpcNameId": 275,
+      "name": "石英礦妖蟲",
+      "qty": 5,
+      "qtySource": "script counter max (Lua GetTodoArgs)",
+      "todoIndex": 0,
+      "counter": "UI8BH",
+      "bnpcBaseId": 188,
+      "nameEvidence": "INFERRED",
+      "spawnTerritories": [
+       145,
+       147
+      ]
+     }
+    ],
+    "scenes": [],
+    "interactions": [],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "討伐5隻棲息在火牆的變異礦爬蟲〔…〕，獲取〔…〕。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006496,
+      "name": "佛羅廷・斯特恩",
+      "territoryId": 145,
+      "levelRow": 4263503,
+      "position": [
+       327.158,
+       18.536,
+       37.811
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "將〔…〕交給佛羅廷・斯特恩",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 2,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 3,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1006496,
+      "actorName": "佛羅廷・斯特恩",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 3,
+        "playAfter": 2,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": true,
+      "tradeItems": [
+       {
+        "define": "ITEM0",
+        "eventItemId": 2000744,
+        "name": "水晶石英"
+       }
+      ],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "獲得了〔…〕。將其交給紫紅瀑布的採掘師佛羅廷・斯特恩。"
+   }
+  ],
+  "rewards": {
+   "gil": 1993,
+   "expFactor": 100,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/66494.json",
+  "sceneSchema": 2,
+  "gates": []
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/66494.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

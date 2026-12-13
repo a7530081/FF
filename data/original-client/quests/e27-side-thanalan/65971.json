@@ -1,0 +1,706 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 65971,
+ "name": "金碟歡迎您",
+ "nativeId": "SubGsc002_00435",
+ "level": 15,
+ "journalCategory": "薩納蘭支線任務",
+ "genre": "支線任務：薩納蘭",
+ "group": "side",
+ "hub": "144-1",
+ "hubLabel": "金碟遊樂園 #1 (issuers: 登艇接待員, 來賓接待員)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1011022,
+  "name": "登艇接待員",
+  "territoryId": 144,
+  "position": [
+   -38.891,
+   0.0,
+   97.355
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1010448,
+  "name": "來賓接待員",
+  "territoryId": 144,
+  "position": [
+   -54.001,
+   1.6,
+   30.698
+  ]
+ },
+ "rewards": {
+  "gil": 0,
+  "expFactor": 0,
+  "originalExp": 0,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [
+   {
+    "itemId": 10085,
+    "name": "金碟遊樂園遊戲劵",
+    "count": 5
+   }
+  ],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [
+  {
+   "questId": 65970,
+   "name": "前往遊樂園",
+   "state": "not-defined-anywhere-local"
+  }
+ ],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 1,
+  "name": "所有職業"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "join",
+  "order-exact",
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "npc-placement",
+   "text": "issuer ENpc 1011022 (登艇接待員) is not in the placement files (territory 144)"
+  },
+  {
+   "kind": "npc-placement",
+   "text": "receiver ENpc 1010448 (來賓接待員) is not in the placement files (territory 144)"
+  },
+  {
+   "kind": "npc-placement",
+   "text": "talk target 1010448 not placed"
+  },
+  {
+   "kind": "npc-placement",
+   "text": "talk target 1011038 not placed"
+  },
+  {
+   "kind": "npc-placement",
+   "text": "talk target 1010478 not placed"
+  },
+  {
+   "kind": "npc-placement",
+   "text": "talk target 1011080 not placed"
+  },
+  {
+   "kind": "npc-placement",
+   "text": "talk target 1011079 not placed"
+  },
+  {
+   "kind": "npc-placement",
+   "text": "talk target 1011084 not placed"
+  }
+ ],
+ "definition": {
+  "questId": 65971,
+  "name": "金碟歡迎您",
+  "nativeId": "SubGsc002_00435",
+  "level": 15,
+  "genre": "支線任務：薩納蘭",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [
+    65970
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1011022,
+   "name": "登艇接待員",
+   "territoryId": 144,
+   "levelRow": 5579845,
+   "position": [
+    -38.891,
+    0.0,
+    97.355
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1010448,
+   "name": "來賓接待員",
+   "territoryId": 144,
+   "levelRow": 4982131,
+   "position": [
+    -54.001,
+    1.6,
+    30.698
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1011022,
+      "name": "登艇接待員",
+      "territoryId": 144,
+      "levelRow": 5579845,
+      "position": [
+       -38.891,
+       0.0,
+       97.355
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1011022,
+      "actorName": "登艇接待員",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "金碟遊樂園飛艇坪的登艇接待員想為冒險者介紹金碟遊樂園。"
+   },
+   {
+    "seq": 1,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1010448,
+      "name": "來賓接待員",
+      "territoryId": 144,
+      "levelRow": 4982131,
+      "position": [
+       -54.001,
+       1.6,
+       30.698
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "和綜合櫃台的來賓接待員對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1010448,
+      "actorName": "來賓接待員",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1011022,
+      "actorName": "登艇接待員",
+      "trigger": "talk",
+      "headScene": 3,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "接受了登艇接待員的推薦，到金碟遊樂園的各個區域了解這裡的設施和活動細節。首先和綜合櫃台的來賓接待員談談，聽取他的說明。"
+   },
+   {
+    "seq": 2,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1011038,
+      "name": "金碟幣兌換員",
+      "territoryId": 144,
+      "levelRow": 5580999,
+      "position": [
+       -58.874,
+       1.6,
+       27.635
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "和金碟幣兌換員對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 4,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1011038,
+      "actorName": "金碟幣兌換員",
+      "trigger": "talk",
+      "headScene": 4,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 4,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "在綜合櫃台聽取了說明。接下來和綜合櫃台的金碟幣兌換員談談，聽取他對在金碟遊樂園遊玩時不可或缺的金碟幣的說明。"
+   },
+   {
+    "seq": 3,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1010478,
+      "name": "卡片兌換員",
+      "territoryId": 144,
+      "levelRow": 5581330,
+      "position": [
+       -99.199,
+       -0.87,
+       66.117
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 2,
+      "text": "和幻卡廣場的卡片兌換員對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 5,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1010478,
+      "actorName": "卡片兌換員",
+      "trigger": "talk",
+      "headScene": 5,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 5,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "聽取了有關金碟幣的說明。接下來，去幻卡廣場向卡片兌換員聽取說明。"
+   },
+   {
+    "seq": 4,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1011080,
+      "name": "活動解說員",
+      "territoryId": 144,
+      "levelRow": 5581936,
+      "position": [
+       21.545,
+       4.0,
+       39.931
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 3,
+      "text": "和奇妙廣場的活動解說員對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 6,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1011080,
+      "actorName": "活動解說員",
+      "trigger": "talk",
+      "headScene": 6,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 6,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "在幻卡廣場聽取了說明。接下來，去奇妙廣場向活動解說員聽取說明。"
+   },
+   {
+    "seq": 5,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1011079,
+      "name": "薇蕾達",
+      "territoryId": 144,
+      "levelRow": 5653245,
+      "position": [
+       125.106,
+       13.001,
+       -13.775
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 4,
+      "text": "和仙人彩的薇蕾達對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 7,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1011079,
+      "actorName": "薇蕾達",
+      "trigger": "talk",
+      "headScene": 7,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 7,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "在奇妙廣場聽取了說明。接下來，去演出廣場2樓的仙人彩向薇蕾達聽取說明。"
+   },
+   {
+    "seq": 6,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1011084,
+      "name": "活動解說員",
+      "territoryId": 144,
+      "levelRow": 5582046,
+      "position": [
+       -12.514,
+       3.251,
+       -73.147
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 5,
+      "text": "和圓形廣場的活動解說員對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 8,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1011084,
+      "actorName": "活動解說員",
+      "trigger": "talk",
+      "headScene": 8,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 8,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "在演出廣場聽取了說明。接下來，去圓形廣場向活動解說員聽取說明。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1010448,
+      "name": "來賓接待員",
+      "territoryId": 144,
+      "levelRow": 4982131,
+      "position": [
+       -54.001,
+       1.6,
+       30.698
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 6,
+      "text": "和綜合櫃台的來賓接待員對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 9,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1010448,
+      "actorName": "來賓接待員",
+      "trigger": "talk",
+      "headScene": 9,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 9,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "在圓形廣場聽取了說明。最後回到綜合櫃台，獲取來賓接待員贈送的獎品。"
+   }
+  ],
+  "rewards": {
+   "gil": 0,
+   "expFactor": 0,
+   "expAmount": null,
+   "items": [
+    {
+     "itemId": 10085,
+     "name": "金碟遊樂園遊戲劵",
+     "count": 5
+    }
+   ],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/65971.json",
+  "sceneSchema": 2,
+  "gates": [
+   "issuer ENpc 1011022 (登艇接待員) is not in the placement files (territory 144)",
+   "receiver ENpc 1010448 (來賓接待員) is not in the placement files (territory 144)",
+   "talk target 1010448 not placed",
+   "talk target 1011038 not placed",
+   "talk target 1010478 not placed",
+   "talk target 1011080 not placed",
+   "talk target 1011079 not placed",
+   "talk target 1011084 not placed"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/65971.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

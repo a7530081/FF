@@ -1,0 +1,197 @@
+{
+ "schema": "e27-side-quest/1",
+ "lane": "side-shroud",
+ "questId": 65563,
+ "nativeId": "SubFst004_00027",
+ "name": "修補過去",
+ "nameEvidence": "MEASURED TC Quest sheet row 65563",
+ "nameMatchesSheet": true,
+ "level": 1,
+ "genre": "支線任務：黑衣森林",
+ "journalCategory": "黑衣森林支線任務",
+ "questPlaceName": {
+  "id": 39,
+  "name": "格里達尼亞"
+ },
+ "hub": {
+  "territoryId": 132,
+  "name": "格里達尼亞新街",
+  "issuer": "伊德勒",
+  "issuerId": 1000194
+ },
+ "requirements": {
+  "previous": [],
+  "previousJoin": "all",
+  "questLock": [],
+  "classCategory": "所有職業",
+  "classCategoryNote": null,
+  "classJobRequired": null,
+  "grandCompany": null,
+  "startClassVariant": null,
+  "evidence": "MEASURED data/story/quests/quests/65563.json (local Quest sheet)"
+ },
+ "issuer": {
+  "id": 1000194,
+  "name": "伊德勒",
+  "levelRow": 1141190,
+  "territoryId": 132,
+  "position": [
+   -16.276,
+   -3.25,
+   41.002
+  ]
+ },
+ "actors": [
+  {
+   "id": 1000194,
+   "name": "伊德勒",
+   "placedInTerritories": [
+    132
+   ],
+   "placed": true
+  },
+  {
+   "id": 1000686,
+   "name": "盧海利克",
+   "placedInTerritories": [
+    132
+   ],
+   "placed": true
+  },
+  {
+   "id": 1000789,
+   "name": "阿托爾",
+   "placedInTerritories": [
+    133
+   ],
+   "placed": true
+  }
+ ],
+ "steps": [
+  {
+   "todoIndex": 0,
+   "completesSeq": 1,
+   "qty": 1,
+   "kind": "talk",
+   "text": "和盧海利克對話",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "role": "target",
+     "id": 1000686,
+     "name": "盧海利克"
+    }
+   ],
+   "position": {
+    "territory": "格里達尼亞新街",
+    "xyz": [
+     -66.354,
+     -3.896,
+     67.029
+    ]
+   }
+  },
+  {
+   "todoIndex": 1,
+   "completesSeq": 255,
+   "qty": 1,
+   "kind": "hand-over",
+   "text": "將嶄新的工具箱交給在露天劇場的阿托爾",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "role": "target",
+     "id": 1000789,
+     "name": "阿托爾"
+    }
+   ],
+   "position": {
+    "territory": "格里達尼亞舊街",
+    "xyz": [
+     -33.766,
+     7.317,
+     -117.046
+    ]
+   }
+  }
+ ],
+ "enemies": [],
+ "eventItems": [
+  {
+   "param": "ITEM0",
+   "eventItemId": 2000024,
+   "name": "嶄新的工具箱"
+  }
+ ],
+ "eventObjects": [],
+ "scenes": {
+  "source": "data/story/scenes/65563.json (client-lua-static)",
+  "scenes": 5,
+  "npcTrade": 1,
+  "playCutScene": 0,
+  "staged": false,
+  "yesNo": 0,
+  "inventory": 0,
+  "howTo": 0
+ },
+ "rewards": {
+  "gil": 0,
+  "expFactor": 50,
+  "expAmount": 50,
+  "expAmountBasis": "INFERRED floor(ExpFactor*ScaledQuestXP[L]*QuestExpModifier[L]/100), L=ClassJobLevel[0]; columns MEASURED in data/original-client/quests/quest-exp.json, formula shape = ClientQuests.cs:272",
+  "items": [
+   {
+    "itemId": 5594,
+    "name": "1級黑暗物質",
+    "count": 10
+   }
+  ],
+  "optionalItems": [],
+  "itemRewardType": 1,
+  "itemRewardTypeNote": "raw sheet value; meaning (fixed vs choose-one) is OPEN",
+  "currency": null,
+  "tomestone": null,
+  "reputation": null,
+  "emote": null,
+  "action": null,
+  "instanceContentUnlock": null,
+  "gcTypeReward": null,
+  "systemReward": [],
+  "generalActions": [],
+  "otherReward": null,
+  "evidence": "MEASURED local Quest sheet row 65563 (direct read); item names Item sheet",
+  "crossCheckStoryFile": {
+   "gil": true,
+   "expFactor": true,
+   "items": true,
+   "optionalItems": true
+  }
+ },
+ "unlockParams": [],
+ "journal": [
+  "木工師行會的伊德勒，正在尋找一個可以送達遺落物品的人。",
+  "到木工師行會後面的橡子樂園裡，從盧海利克那裡獲取粗心大意的新人木工師落下的工具箱。",
+  "將獲取的嶄新的工具箱交給在米・凱特露天劇場的木工師阿托爾。",
+  "最近剛剛成為木工師的阿托爾，十分熱愛自己的工作，並引以為傲。不過也因此，稍稍有些賣力過頭了……冒險者也要拿出不輸給阿托爾的活力，更加努力地工作。"
+ ],
+ "capabilities": [
+  "hand-over"
+ ],
+ "unservedCapabilities": [],
+ "stepKinds": [
+  "hand-over",
+  "talk"
+ ],
+ "blockers": [],
+ "selfServed": true,
+ "otherLaneMentions": [
+  "c5-sys-leves",
+  "leve"
+ ],
+ "presentationHints": [],
+ "status": "DATA ONLY; nothing played in the client",
+ "chainReady": true,
+ "dependsOnOutside": [],
+ "dependsInLane": [],
+ "alreadyPlayable": false
+}

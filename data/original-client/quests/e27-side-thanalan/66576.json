@@ -1,0 +1,476 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 66576,
+ "name": "輸送前線物資",
+ "nativeId": "GaiUsc905_01040",
+ "level": 49,
+ "journalCategory": "薩納蘭支線任務",
+ "genre": "支線任務：薩納蘭",
+ "group": "side",
+ "hub": "147-1",
+ "hubLabel": "北薩納蘭 #1 (issuers: 拉福爾德, 魯魯巴納, 斯派拉淩・帕斯)",
+ "status": "HELD-ORDER",
+ "statusNote": "an interaction is mapped by order alone (order-dp), seq/actor/scene [(255, '多多羅巴', 4), (255, None, 7), (255, None, 9)]: measure in the client first",
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1007604,
+  "name": "斯派拉淩・帕斯",
+  "territoryId": 147,
+  "position": [
+   57.126,
+   4.087,
+   422.667
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1007604,
+  "name": "斯派拉淩・帕斯",
+  "territoryId": 147,
+  "position": [
+   57.126,
+   4.087,
+   422.667
+  ]
+ },
+ "rewards": {
+  "gil": 1879,
+  "expFactor": 100,
+  "originalExp": 6960,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [
+   {
+    "itemId": 27662,
+    "name": "改良型鈷鐵手鎧",
+    "count": 1
+   },
+   {
+    "itemId": 27650,
+    "name": "盜龍革手套",
+    "count": 1
+   },
+   {
+    "itemId": 27680,
+    "name": "纖維手套",
+    "count": 1
+   },
+   {
+    "itemId": 5825,
+    "name": "亞拉戈銀幣",
+    "count": 8
+   }
+  ],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [
+  {
+   "questId": 66575,
+   "name": "無名的戰友們",
+   "state": "not-defined-anywhere-local"
+  }
+ ],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 1,
+  "name": "所有職業"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "order-dp",
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "capability-not-served",
+   "text": "held: an interaction is mapped by order alone (order-dp), seq/actor/scene [(255, '多多羅巴', 4), (255, None, 7), (255, None, 9)]: measure in the client first"
+  }
+ ],
+ "definition": {
+  "questId": 66576,
+  "name": "輸送前線物資",
+  "nativeId": "GaiUsc905_01040",
+  "level": 49,
+  "genre": "支線任務：薩納蘭",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [
+    66575
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1007604,
+   "name": "斯派拉淩・帕斯",
+   "territoryId": 147,
+   "levelRow": 4313754,
+   "position": [
+    57.126,
+    4.087,
+    422.667
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1007604,
+   "name": "斯派拉淩・帕斯",
+   "territoryId": 147,
+   "levelRow": 4313754,
+   "position": [
+    57.126,
+    4.087,
+    422.667
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1007604,
+      "name": "斯派拉淩・帕斯",
+      "territoryId": 147,
+      "levelRow": 4313754,
+      "position": [
+       57.126,
+       4.087,
+       422.667
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1007604,
+      "actorName": "斯派拉淩・帕斯",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "藍霧營地的斯派拉凌・帕斯十分慌張。"
+   },
+   {
+    "seq": 1,
+    "type": "deliver-item",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006642,
+      "name": "多多羅巴",
+      "territoryId": 147,
+      "levelRow": 4268911,
+      "position": [
+       49.09,
+       13.774,
+       232.593
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "將〔…〕交給輜重兵",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 2,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 3,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1006642,
+      "actorName": "多多羅巴",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 3,
+        "playAfter": 2,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": true,
+      "tradeItems": [
+       {
+        "define": "ITEM0",
+        "eventItemId": 2000787,
+        "name": "不滅隊制式劍"
+       }
+      ],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2002363,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "運輸隊沒裝全物資就出發了。去追趕前往東側監視塔的運輸隊，將〔…〕交給他們。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1007604,
+      "name": "斯派拉淩・帕斯",
+      "territoryId": 147,
+      "levelRow": 4313754,
+      "position": [
+       57.126,
+       4.087,
+       422.667
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "向藍霧營地的斯派拉凌・帕斯報告",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1007604,
+      "actorName": "斯派拉淩・帕斯",
+      "trigger": "talk",
+      "headScene": 8,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 8,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1006642,
+      "actorName": "多多羅巴",
+      "trigger": "talk",
+      "headScene": 4,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 4,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2002363,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 7,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 7,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1007584,
+      "actorName": null,
+      "trigger": "talk",
+      "headScene": 9,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 9,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2002363,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "順利交付了〔…〕。回到藍霧營地，向斯派拉凌・帕斯報告。"
+   }
+  ],
+  "rewards": {
+   "gil": 1879,
+   "expFactor": 100,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [
+    {
+     "itemId": 27662,
+     "name": "改良型鈷鐵手鎧",
+     "count": 1
+    },
+    {
+     "itemId": 27650,
+     "name": "盜龍革手套",
+     "count": 1
+    },
+    {
+     "itemId": 27680,
+     "name": "纖維手套",
+     "count": 1
+    },
+    {
+     "itemId": 5825,
+     "name": "亞拉戈銀幣",
+     "count": 8
+    }
+   ],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [
+   "hand-over"
+  ],
+  "tier": "C",
+  "sceneMapFile": "e27-side-thanalan/scenes/66576.json",
+  "sceneSchema": 2,
+  "gates": []
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/66576.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

@@ -1,0 +1,807 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 66163,
+ "name": "窮人的花",
+ "nativeId": "SubWil118_00627",
+ "level": 18,
+ "journalCategory": "薩納蘭支線任務",
+ "genre": "支線任務：薩納蘭",
+ "group": "side",
+ "hub": "145-2",
+ "hubLabel": "東薩納蘭 #2 (issuers: 愛蕾爾, 巴爾林, 艾斯穆爾, 艾德瓦德)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1003936,
+  "name": "愛蕾爾",
+  "territoryId": 145,
+  "position": [
+   -518.197,
+   -16.258,
+   -0.789
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1003936,
+  "name": "愛蕾爾",
+  "territoryId": 145,
+  "position": [
+   -518.197,
+   -16.258,
+   -0.789
+  ]
+ },
+ "rewards": {
+  "gil": 220,
+  "expFactor": 100,
+  "originalExp": 1620,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [
+  {
+   "questId": 66178,
+   "name": "古舊的供品",
+   "state": "not-defined-anywhere-local"
+  }
+ ],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 1,
+  "name": "所有職業"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "order-dp",
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "scene-map-order-dp",
+   "text": "steps [1] are mapped by order alone (order-dp): measure in the client first"
+  }
+ ],
+ "definition": {
+  "questId": 66163,
+  "name": "窮人的花",
+  "nativeId": "SubWil118_00627",
+  "level": 18,
+  "genre": "支線任務：薩納蘭",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [
+    66178
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1003936,
+   "name": "愛蕾爾",
+   "territoryId": 145,
+   "levelRow": 3967849,
+   "position": [
+    -518.197,
+    -16.258,
+    -0.789
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1003936,
+   "name": "愛蕾爾",
+   "territoryId": 145,
+   "levelRow": 3967849,
+   "position": [
+    -518.197,
+    -16.258,
+    -0.789
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1003936,
+      "name": "愛蕾爾",
+      "territoryId": 145,
+      "levelRow": 3967849,
+      "position": [
+       -518.197,
+       -16.258,
+       -0.789
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1003936,
+      "actorName": "愛蕾爾",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "聖阿達瑪・蘭達瑪教會的愛蕾爾有份工作想要交給冒險者。"
+   },
+   {
+    "seq": 1,
+    "type": "interact-eobj",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 0,
+      "text": "將妮美雅百合花束獻給貧窮人之墓",
+      "qty": 5,
+      "counter": "UI8AH",
+      "counterMax": 5
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2001413,
+      "actorName": "貧窮人之墓",
+      "trigger": "interact-eobj",
+      "headScene": 1,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 1,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 2001413,
+      "actorName": "貧窮人之墓",
+      "trigger": "interact-eobj",
+      "headScene": 2,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 2001414,
+      "actorName": "貧窮人之墓",
+      "trigger": "interact-eobj",
+      "headScene": 3,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 2001414,
+      "actorName": "貧窮人之墓",
+      "trigger": "interact-eobj",
+      "headScene": 4,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 4,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 2001415,
+      "actorName": "貧窮人之墓",
+      "trigger": "interact-eobj",
+      "headScene": 5,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 5,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 2001415,
+      "actorName": "貧窮人之墓",
+      "trigger": "interact-eobj",
+      "headScene": 7,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 7,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 2001416,
+      "actorName": "貧窮人之墓",
+      "trigger": "interact-eobj",
+      "headScene": 10,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 10,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 2001416,
+      "actorName": "貧窮人之墓",
+      "trigger": "interact-eobj",
+      "headScene": 13,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 13,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 2001417,
+      "actorName": "貧窮人之墓",
+      "trigger": "interact-eobj",
+      "headScene": 14,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 14,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 2001417,
+      "actorName": "貧窮人之墓",
+      "trigger": "interact-eobj",
+      "headScene": 21,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 21,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2001413,
+      "name": "貧窮人之墓",
+      "territoryId": 145,
+      "levelRow": 3975274,
+      "position": [
+       -483.883,
+       -17.257,
+       -1.493
+      ],
+      "radius": 1.0,
+      "evidence": "client-sheet"
+     },
+     {
+      "eobjId": 2001413,
+      "name": "貧窮人之墓",
+      "territoryId": 145,
+      "levelRow": 3975274,
+      "position": [
+       -483.883,
+       -17.257,
+       -1.493
+      ],
+      "radius": 1.0,
+      "evidence": "client-sheet"
+     },
+     {
+      "eobjId": 2001414,
+      "name": "貧窮人之墓",
+      "territoryId": 145,
+      "levelRow": 3975275,
+      "position": [
+       -527.672,
+       -19.013,
+       81.865
+      ],
+      "radius": 0.992,
+      "evidence": "client-sheet"
+     },
+     {
+      "eobjId": 2001414,
+      "name": "貧窮人之墓",
+      "territoryId": 145,
+      "levelRow": 3975275,
+      "position": [
+       -527.672,
+       -19.013,
+       81.865
+      ],
+      "radius": 0.992,
+      "evidence": "client-sheet"
+     },
+     {
+      "eobjId": 2001415,
+      "name": "貧窮人之墓",
+      "territoryId": 145,
+      "levelRow": 3975276,
+      "position": [
+       -481.192,
+       -20.252,
+       52.514
+      ],
+      "radius": 1.0,
+      "evidence": "client-sheet"
+     },
+     {
+      "eobjId": 2001415,
+      "name": "貧窮人之墓",
+      "territoryId": 145,
+      "levelRow": 3975276,
+      "position": [
+       -481.192,
+       -20.252,
+       52.514
+      ],
+      "radius": 1.0,
+      "evidence": "client-sheet"
+     },
+     {
+      "eobjId": 2001416,
+      "name": "貧窮人之墓",
+      "territoryId": 145,
+      "levelRow": 3975279,
+      "position": [
+       -521.007,
+       -16.79,
+       20.922
+      ],
+      "radius": 1.0,
+      "evidence": "client-sheet"
+     },
+     {
+      "eobjId": 2001416,
+      "name": "貧窮人之墓",
+      "territoryId": 145,
+      "levelRow": 3975279,
+      "position": [
+       -521.007,
+       -16.79,
+       20.922
+      ],
+      "radius": 1.0,
+      "evidence": "client-sheet"
+     },
+     {
+      "eobjId": 2001417,
+      "name": "貧窮人之墓",
+      "territoryId": 145,
+      "levelRow": 3975281,
+      "position": [
+       -477.769,
+       -25.395,
+       89.108
+      ],
+      "radius": 0.992,
+      "evidence": "client-sheet"
+     },
+     {
+      "eobjId": 2001417,
+      "name": "貧窮人之墓",
+      "territoryId": 145,
+      "levelRow": 3975281,
+      "position": [
+       -477.769,
+       -25.395,
+       89.108
+      ],
+      "radius": 0.992,
+      "evidence": "client-sheet"
+     }
+    ],
+    "areaRows": [
+     {
+      "todoIndex": 0,
+      "rows": [
+       {
+        "levelId": 3975274,
+        "territoryId": 145,
+        "position": [
+         -483.883,
+         -17.257,
+         -1.493
+        ],
+        "radius": 1.0,
+        "levelType": 45,
+        "object": 2001413
+       },
+       {
+        "levelId": 3975275,
+        "territoryId": 145,
+        "position": [
+         -527.672,
+         -19.013,
+         81.865
+        ],
+        "radius": 0.992,
+        "levelType": 45,
+        "object": 2001414
+       },
+       {
+        "levelId": 3975276,
+        "territoryId": 145,
+        "position": [
+         -481.192,
+         -20.252,
+         52.514
+        ],
+        "radius": 1.0,
+        "levelType": 45,
+        "object": 2001415
+       },
+       {
+        "levelId": 3975279,
+        "territoryId": 145,
+        "position": [
+         -521.007,
+         -16.79,
+         20.922
+        ],
+        "radius": 1.0,
+        "levelType": 45,
+        "object": 2001416
+       },
+       {
+        "levelId": 3975281,
+        "territoryId": 145,
+        "position": [
+         -477.769,
+         -25.395,
+         89.108
+        ],
+        "radius": 0.992,
+        "levelType": 45,
+        "object": 2001417
+       }
+      ]
+     }
+    ],
+    "journalText": "因為墳墓數量太多，給偏遠的墓獻花比較困難。將妮美雅百合花束獻給5處貧窮人之墓。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1003936,
+      "name": "愛蕾爾",
+      "territoryId": 145,
+      "levelRow": 3967849,
+      "position": [
+       -518.197,
+       -16.258,
+       -0.789
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "向愛蕾爾報告",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1003936,
+      "actorName": "愛蕾爾",
+      "trigger": "talk",
+      "headScene": 16,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 16,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 2001413,
+      "actorName": "貧窮人之墓",
+      "trigger": "interact-eobj",
+      "headScene": 22,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 22,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2001414,
+      "actorName": "貧窮人之墓",
+      "trigger": "interact-eobj",
+      "headScene": 23,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 23,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2001415,
+      "actorName": "貧窮人之墓",
+      "trigger": "interact-eobj",
+      "headScene": 24,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 24,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2001416,
+      "actorName": "貧窮人之墓",
+      "trigger": "interact-eobj",
+      "headScene": 25,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 25,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2001417,
+      "actorName": "貧窮人之墓",
+      "trigger": "interact-eobj",
+      "headScene": 26,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 26,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2001413,
+      "name": "貧窮人之墓",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2001414,
+      "name": "貧窮人之墓",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2001415,
+      "name": "貧窮人之墓",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2001416,
+      "name": "貧窮人之墓",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2001417,
+      "name": "貧窮人之墓",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "獻上了妮美雅百合花束。向聖阿達瑪・蘭達瑪教會的愛蕾爾報告。"
+   }
+  ],
+  "rewards": {
+   "gil": 220,
+   "expFactor": 100,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [
+   "eobj-interact"
+  ],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/66163.json",
+  "sceneSchema": 2,
+  "gates": [
+   "steps [1] are mapped by order alone (order-dp): measure in the client first"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/66163.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

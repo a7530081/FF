@@ -1,0 +1,337 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 65970,
+ "name": "前往遊樂園",
+ "nativeId": "SubGsc001_00434",
+ "level": 15,
+ "journalCategory": "薩納蘭支線任務",
+ "genre": "支線任務：薩納蘭",
+ "group": "side",
+ "hub": "130-1",
+ "hubLabel": "烏爾達哈現世回廊 #1 (issuers: 斯威夫特, 維蒙德, 彌彌奧, 希爾迪布蘭德)",
+ "status": "HELD-ORDER",
+ "statusNote": "an interaction is mapped by order alone (order-dp), seq/actor/scene [(0, None, 3), (255, '揮金如土的年輕人', 6)]: measure in the client first",
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1011565,
+  "name": "揮金如土的年輕人",
+  "territoryId": 130,
+  "position": [
+   -78.873,
+   3.983,
+   -110.426
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1004433,
+  "name": "艾麗艾諾拉",
+  "territoryId": 130,
+  "position": [
+   -23.591,
+   83.2,
+   -2.275
+  ]
+ },
+ "rewards": {
+  "gil": 239,
+  "expFactor": 0,
+  "originalExp": 0,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [
+  {
+   "questId": 66043,
+   "name": "海都與沙都",
+   "state": "defined-e25d-not-listed"
+  },
+  {
+   "questId": 66064,
+   "name": "海都與森都",
+   "state": "defined-e25d-not-listed"
+  },
+  {
+   "questId": 66082,
+   "name": "森都與沙都",
+   "state": "defined-e25d-not-listed"
+  }
+ ],
+ "prerequisiteJoin": "any",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 1,
+  "name": "所有職業"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": [
+   "HOW_TO0",
+   "SCREENIMAGE0"
+  ]
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "order-dp",
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "capability-not-served",
+   "text": "held: an interaction is mapped by order alone (order-dp), seq/actor/scene [(0, None, 3), (255, '揮金如土的年輕人', 6)]: measure in the client first"
+  }
+ ],
+ "definition": {
+  "questId": 65970,
+  "name": "前往遊樂園",
+  "nativeId": "SubGsc001_00434",
+  "level": 15,
+  "genre": "支線任務：薩納蘭",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [
+    66043,
+    66064,
+    66082
+   ],
+   "previousJoin": "any",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1011565,
+   "name": "揮金如土的年輕人",
+   "territoryId": 130,
+   "levelRow": 5653978,
+   "position": [
+    -78.873,
+    3.983,
+    -110.426
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1004433,
+   "name": "艾麗艾諾拉",
+   "territoryId": 130,
+   "levelRow": 4077455,
+   "position": [
+    -23.591,
+    83.2,
+    -2.275
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1011565,
+      "name": "揮金如土的年輕人",
+      "territoryId": 130,
+      "levelRow": 5653978,
+      "position": [
+       -78.873,
+       3.983,
+       -110.426
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1011565,
+      "actorName": "揮金如土的年輕人",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1011566,
+      "actorName": null,
+      "trigger": "talk",
+      "headScene": 3,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 4,
+        "playAfter": 3,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": true,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "翠玉大街的揮金如土的年輕人似乎在金碟遊樂園裡收穫了不少好東西。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1004433,
+      "name": "艾麗艾諾拉",
+      "territoryId": 130,
+      "levelRow": 4077455,
+      "position": [
+       -23.591,
+       83.2,
+       -2.275
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "將〔…〕交給烏爾達哈飛艇坪的艾麗艾諾拉",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1004433,
+      "actorName": "艾麗艾諾拉",
+      "trigger": "talk",
+      "headScene": 5,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 5,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": true,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1011565,
+      "actorName": "揮金如土的年輕人",
+      "trigger": "talk",
+      "headScene": 6,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 6,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "向揮金如土的年輕人打聽了關於剛開始營業的遊樂園「金碟遊樂園」的消息。和烏爾達哈飛艇坪的艾麗艾諾拉對話，乘上通往金碟遊樂園的特別航班。"
+   }
+  ],
+  "rewards": {
+   "gil": 239,
+   "expFactor": 0,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [
+   "cutscene",
+   "scene-zone-move"
+  ],
+  "tier": "B",
+  "sceneMapFile": "e27-side-thanalan/scenes/65970.json",
+  "sceneSchema": 2,
+  "gates": []
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/65970.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

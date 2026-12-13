@@ -1,0 +1,481 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 65844,
+ "name": "攻入鼠巢",
+ "nativeId": "SubWil065_00308",
+ "level": 4,
+ "journalCategory": "薩納蘭支線任務",
+ "genre": "支線任務：薩納蘭",
+ "group": "side",
+ "hub": "141-2",
+ "hubLabel": "中薩納蘭 #2 (issuers: 澤澤妲, 艾賽吉斯)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1001439,
+  "name": "澤澤妲",
+  "territoryId": 141,
+  "position": [
+   -40.085,
+   -1.434,
+   -153.246
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1001439,
+  "name": "澤澤妲",
+  "territoryId": 141,
+  "position": [
+   -40.085,
+   -1.434,
+   -153.246
+  ]
+ },
+ "rewards": {
+  "gil": 0,
+  "expFactor": 100,
+  "originalExp": 260,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [
+   {
+    "itemId": 3313,
+    "name": "草布腿套",
+    "count": 1
+   },
+   {
+    "itemId": 3314,
+    "name": "草布束膝褲",
+    "count": 1
+   },
+   {
+    "itemId": 5824,
+    "name": "亞拉戈銅幣",
+    "count": 1
+   }
+  ],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [
+  {
+   "questId": 65862,
+   "name": "過時的方法也有市場",
+   "state": "not-defined-anywhere-local"
+  }
+ ],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 1,
+  "name": "所有職業"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "order-dp",
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "scene-map-order-dp",
+   "text": "steps [1] are mapped by order alone (order-dp): measure in the client first"
+  }
+ ],
+ "definition": {
+  "questId": 65844,
+  "name": "攻入鼠巢",
+  "nativeId": "SubWil065_00308",
+  "level": 4,
+  "genre": "支線任務：薩納蘭",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [
+    65862
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1001439,
+   "name": "澤澤妲",
+   "territoryId": 141,
+   "levelRow": 2464309,
+   "position": [
+    -40.085,
+    -1.434,
+    -153.246
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1001439,
+   "name": "澤澤妲",
+   "territoryId": 141,
+   "levelRow": 2464309,
+   "position": [
+    -40.085,
+    -1.434,
+    -153.246
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001439,
+      "name": "澤澤妲",
+      "territoryId": 141,
+      "levelRow": 2464309,
+      "position": [
+       -40.085,
+       -1.434,
+       -153.246
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1001439,
+      "actorName": "澤澤妲",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "黑塵驛站的澤澤妲，希望有人幫她取回被盧恩族偷走的貨物——帶有艾瑪姬娜印記的木箱。"
+   },
+   {
+    "seq": 1,
+    "type": "interact-eobj",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 0,
+      "text": "獲取帶有艾瑪姬娜印記的木箱",
+      "qty": 4,
+      "counter": "UI8AL",
+      "counterMax": 3
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2000300,
+      "actorName": "帶有艾瑪姬娜印記的木箱",
+      "trigger": "interact-eobj",
+      "headScene": 1,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 1,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 2000753,
+      "actorName": "帶有艾瑪姬娜印記的木箱",
+      "trigger": "interact-eobj",
+      "headScene": 2,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 2000754,
+      "actorName": "帶有艾瑪姬娜印記的木箱",
+      "trigger": "interact-eobj",
+      "headScene": 12,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 12,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2000300,
+      "name": "帶有艾瑪姬娜印記的木箱",
+      "territoryId": 141,
+      "levelRow": 3727742,
+      "position": [
+       -265.766,
+       22.904,
+       -69.596
+      ],
+      "radius": 0.992,
+      "evidence": "client-sheet"
+     },
+     {
+      "eobjId": 2000753,
+      "name": "帶有艾瑪姬娜印記的木箱",
+      "territoryId": 141,
+      "levelRow": 3739377,
+      "position": [
+       -225.1,
+       16.741,
+       -57.723
+      ],
+      "radius": 0.992,
+      "evidence": "client-sheet"
+     },
+     {
+      "eobjId": 2000754,
+      "name": "帶有艾瑪姬娜印記的木箱",
+      "territoryId": 141,
+      "levelRow": 3739388,
+      "position": [
+       -262.592,
+       29.007,
+       -118.456
+      ],
+      "radius": 0.992,
+      "evidence": "client-sheet"
+     }
+    ],
+    "areaRows": [
+     {
+      "todoIndex": 0,
+      "rows": [
+       {
+        "levelId": 3727742,
+        "territoryId": 141,
+        "position": [
+         -265.766,
+         22.904,
+         -69.596
+        ],
+        "radius": 0.992,
+        "levelType": 45,
+        "object": 2000300
+       },
+       {
+        "levelId": 3739377,
+        "territoryId": 141,
+        "position": [
+         -225.1,
+         16.741,
+         -57.723
+        ],
+        "radius": 0.992,
+        "levelType": 45,
+        "object": 2000753
+       },
+       {
+        "levelId": 3739388,
+        "territoryId": 141,
+        "position": [
+         -262.592,
+         29.007,
+         -118.456
+        ],
+        "radius": 0.992,
+        "levelType": 45,
+        "object": 2000754
+       }
+      ]
+     }
+    ],
+    "journalText": "喜歡發光物品的盧恩族盜賊偷走了列車運來的礦石。從盧恩族的巢穴鼠巢中取回3個帶有艾瑪姬娜印記的木箱。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001439,
+      "name": "澤澤妲",
+      "territoryId": 141,
+      "levelRow": 2464309,
+      "position": [
+       -40.085,
+       -1.434,
+       -153.246
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "將帶有艾瑪姬娜印記的木箱交給澤澤妲",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 10,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 11,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1001439,
+      "actorName": "澤澤妲",
+      "trigger": "talk",
+      "headScene": 10,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 10,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 11,
+        "playAfter": 10,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": true,
+      "tradeItems": [
+       {
+        "define": "ITEM0",
+        "eventItemId": 2000216,
+        "name": "帶有艾瑪吉娜印記的木箱"
+       }
+      ],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "成功從鼠巢中取回了3個帶有艾瑪姬娜印記的木箱。向黑塵驛站的澤澤妲報告。"
+   }
+  ],
+  "rewards": {
+   "gil": 0,
+   "expFactor": 100,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [
+    {
+     "itemId": 3313,
+     "name": "草布腿套",
+     "count": 1
+    },
+    {
+     "itemId": 3314,
+     "name": "草布束膝褲",
+     "count": 1
+    },
+    {
+     "itemId": 5824,
+     "name": "亞拉戈銅幣",
+     "count": 1
+    }
+   ],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [
+   "eobj-interact"
+  ],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/65844.json",
+  "sceneSchema": 2,
+  "gates": [
+   "steps [1] are mapped by order alone (order-dp): measure in the client first"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/65844.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

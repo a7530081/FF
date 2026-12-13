@@ -1,0 +1,1127 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 66038,
+ "name": "隨風而逝的結局",
+ "nativeId": "ChrHdb505_00502",
+ "level": 50,
+ "journalCategory": "非著名調查員支線任務",
+ "genre": "非著名調查員",
+ "group": "investigator",
+ "hub": "131-4",
+ "hubLabel": "烏爾達哈來生回廊 #4 (issuers: 彼特・斯諾, 希爾迪布蘭德, 陌生的女性, 茱莉安)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1011707,
+  "name": "茱莉安",
+  "territoryId": 131,
+  "position": [
+   42.893,
+   34.0,
+   29.374
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1011723,
+  "name": "希爾迪布蘭德",
+  "territoryId": 153,
+  "position": [
+   141.077,
+   29.639,
+   173.753
+  ]
+ },
+ "rewards": {
+  "gil": 5000,
+  "expFactor": 0,
+  "originalExp": 0,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [
+   {
+    "itemId": 10073,
+    "name": "非正宗調查員",
+    "count": 1
+   },
+   {
+    "itemId": 10143,
+    "name": "紳士短上衣",
+    "count": 1
+   },
+   {
+    "itemId": 10144,
+    "name": "紳士下身",
+    "count": 1
+   }
+  ],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": {
+   "id": 114,
+   "name": "紳士風度"
+  },
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [
+  {
+   "questId": 66029,
+   "name": "在血液中蔓延的詛咒",
+   "state": "not-defined-anywhere-local"
+  }
+ ],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 34,
+  "name": "戰鬥精英 魔法導師"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [
+   "UNLOCK_DUNGEON_GILGAMESH2",
+   "UNLOCK_ADD_NEW_CONTENT_TO_CF"
+  ],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "join",
+  "order-dp",
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "scene-map-order-dp",
+   "text": "steps [1, 2, 4, 5] are mapped by order alone (order-dp): measure in the client first"
+  }
+ ],
+ "definition": {
+  "questId": 66038,
+  "name": "隨風而逝的結局",
+  "nativeId": "ChrHdb505_00502",
+  "level": 50,
+  "genre": "非著名調查員",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "戰鬥精英 魔法導師",
+   "categoryId": 34,
+   "startClassJobId": null,
+   "previous": [
+    66029
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1011707,
+   "name": "茱莉安",
+   "territoryId": 131,
+   "levelRow": 5657020,
+   "position": [
+    42.893,
+    34.0,
+    29.374
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1011723,
+   "name": "希爾迪布蘭德",
+   "territoryId": 153,
+   "levelRow": 5658844,
+   "position": [
+    141.077,
+    29.639,
+    173.753
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1011707,
+      "name": "茱莉安",
+      "territoryId": 131,
+      "levelRow": 5657020,
+      "position": [
+       42.893,
+       34.0,
+       29.374
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1011707,
+      "actorName": "茱莉安",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "茱莉安希望冒險者盡快出發。"
+   },
+   {
+    "seq": 1,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1011714,
+      "name": "菲莉絲",
+      "territoryId": 141,
+      "levelRow": 5658819,
+      "position": [
+       -223.194,
+       -3.769,
+       52.323
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "和希拉狄哈遺跡的菲莉絲對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1011714,
+      "actorName": "菲莉絲",
+      "trigger": "talk",
+      "headScene": 3,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1011716,
+      "actorName": "娜修・瑪卡拉卡",
+      "trigger": "talk",
+      "headScene": 5,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 5,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1011717,
+      "actorName": "布里亞迪安",
+      "trigger": "talk",
+      "headScene": 6,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 6,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1011857,
+      "actorName": "吉爾伽美什",
+      "trigger": "talk",
+      "headScene": 8,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 8,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1011858,
+      "actorName": null,
+      "trigger": "talk",
+      "headScene": 12,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 12,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2005168,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 13,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 13,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1011826,
+      "actorName": "戈德伯特",
+      "trigger": "talk",
+      "headScene": 14,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 14,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2005168,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "冒險者被茱莉安催促著出發了。前往中薩納蘭的希拉狄哈遺跡，據說艾莉就在那裡。和菲莉絲談談。"
+   },
+   {
+    "seq": 2,
+    "type": "interact-eobj",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 1,
+      "text": "在「說話」頻道下輸入含有「艾莉」的詞句\n在〔…〕周圍呼喚艾莉",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2005188,
+      "actorName": "指定地點",
+      "trigger": "interact-eobj",
+      "headScene": 17,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 17,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 2005188,
+      "actorName": "指定地點",
+      "trigger": "interact-eobj",
+      "headScene": 18,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 18,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1011715,
+      "actorName": "塞茜",
+      "trigger": "talk",
+      "headScene": 19,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 19,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": true,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1011714,
+      "actorName": "菲莉絲",
+      "trigger": "talk",
+      "headScene": 21,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 21,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1011716,
+      "actorName": "娜修・瑪卡拉卡",
+      "trigger": "talk",
+      "headScene": 22,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 22,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1011717,
+      "actorName": "布里亞迪安",
+      "trigger": "talk",
+      "headScene": 23,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 23,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1011718,
+      "actorName": "艾莉",
+      "trigger": "talk",
+      "headScene": 30,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 30,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2005168,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 31,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 31,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1011826,
+      "actorName": "戈德伯特",
+      "trigger": "talk",
+      "headScene": 32,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 32,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2005188,
+      "name": "指定地點",
+      "territoryId": 141,
+      "levelRow": 5658022,
+      "position": [
+       -314.059,
+       -1.081,
+       44.011
+      ],
+      "radius": 0.992,
+      "evidence": "client-sheet"
+     },
+     {
+      "eobjId": 2005188,
+      "name": "指定地點",
+      "territoryId": 141,
+      "levelRow": 5658022,
+      "position": [
+       -314.059,
+       -1.081,
+       44.011
+      ],
+      "radius": 0.992,
+      "evidence": "client-sheet"
+     },
+     {
+      "eobjId": 2005168,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [
+     {
+      "todoIndex": 1,
+      "rows": [
+       {
+        "levelId": 5658022,
+        "territoryId": 141,
+        "position": [
+         -314.059,
+         -1.081,
+         44.011
+        ],
+        "radius": 0.992,
+        "levelType": 45,
+        "object": 2005188
+       }
+      ]
+     }
+    ],
+    "journalText": "據菲莉絲說，若是作為艾莉友人的冒險者呼喚她的話，她說不定會有回應。將聊天頻道設定為「說話」頻道後，使用鍵盤或虛擬鍵盤輸入包含「艾莉」的詞句，在希拉狄哈遺跡的〔…〕對艾莉進行呼喚。"
+   },
+   {
+    "seq": 3,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1011722,
+      "name": "希爾迪布蘭德",
+      "territoryId": 153,
+      "levelRow": 5658845,
+      "position": [
+       159.693,
+       37.436,
+       177.699
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 2,
+      "text": "和無限城古堡前的希爾迪布蘭德對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1011722,
+      "actorName": "希爾迪布蘭德",
+      "trigger": "talk",
+      "headScene": 33,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 33,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1011727,
+      "actorName": "娜修・瑪卡拉卡",
+      "trigger": "talk",
+      "headScene": 34,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 34,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1011726,
+      "actorName": "布里亞迪安",
+      "trigger": "talk",
+      "headScene": 35,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 35,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1011721,
+      "actorName": "艾莉",
+      "trigger": "talk",
+      "headScene": 36,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 36,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1011719,
+      "actorName": "菲莉絲",
+      "trigger": "talk",
+      "headScene": 37,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 37,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1011720,
+      "actorName": "塞茜",
+      "trigger": "talk",
+      "headScene": 38,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 38,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1011859,
+      "actorName": "茱莉安",
+      "trigger": "talk",
+      "headScene": 39,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 39,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1011860,
+      "actorName": "韓弗理",
+      "trigger": "talk",
+      "headScene": 40,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 40,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1011861,
+      "actorName": "戈德伯特",
+      "trigger": "talk",
+      "headScene": 41,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 41,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1007574,
+      "actorName": "馬克西娜",
+      "trigger": "talk",
+      "headScene": 42,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 42,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "恢復活力的希爾迪布蘭德出現了，成功抓住了艾莉。但是，在大家正為解決了事件而歡呼雀躍時，吉爾伽美什搶過誓約之劍逃走了。吉爾伽美什甚至召喚出了友神「恩奇都」。前往南部林區的無限城古堡，和希爾迪布蘭德談談。"
+   },
+   {
+    "seq": 4,
+    "type": "instance-entry",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 3,
+      "text": "完成真 吉爾伽美什殲滅戰",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 5010000,
+      "actorName": null,
+      "trigger": "duty-entry",
+      "headScene": 44,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 44,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1011722,
+      "actorName": "希爾迪布蘭德",
+      "trigger": "talk",
+      "headScene": 45,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 45,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": true,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1007574,
+      "actorName": "馬克西娜",
+      "trigger": "talk",
+      "headScene": 46,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 46,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "據希爾迪布蘭德說，他沒辦法抓住吉爾伽美什。和吉爾伽美什一決勝負，奪回誓約之劍。\n\n※可以透過任務搜尋器參加。"
+   },
+   {
+    "seq": 5,
+    "type": "instance-entry",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 4,
+      "text": "完成真 吉爾伽美什殲滅戰",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 5020000,
+      "actorName": null,
+      "trigger": "duty-entry",
+      "headScene": 47,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 47,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1007574,
+      "actorName": "馬克西娜",
+      "trigger": "talk",
+      "headScene": 49,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 49,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": true,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "打倒了吉爾伽美什和恩奇都。離開無限城古堡，返回南部林區。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1011723,
+      "name": "希爾迪布蘭德",
+      "territoryId": 153,
+      "levelRow": 5658844,
+      "position": [
+       141.077,
+       29.639,
+       173.753
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 5,
+      "text": "向希爾迪布蘭德報告",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1011723,
+      "actorName": "希爾迪布蘭德",
+      "trigger": "talk",
+      "headScene": 48,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 48,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": true,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1007574,
+      "actorName": "馬克西娜",
+      "trigger": "talk",
+      "headScene": 50,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 50,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "返回了南部林區。向無限城古堡前的希爾迪布蘭德報告。"
+   }
+  ],
+  "rewards": {
+   "gil": 5000,
+   "expFactor": 0,
+   "expAmount": null,
+   "items": [
+    {
+     "itemId": 10073,
+     "name": "非正宗調查員",
+     "count": 1
+    },
+    {
+     "itemId": 10143,
+     "name": "紳士短上衣",
+     "count": 1
+    },
+    {
+     "itemId": 10144,
+     "name": "紳士下身",
+     "count": 1
+    }
+   ],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [
+   {
+    "cfcId": 85,
+    "name": "真 吉爾伽美什殲滅戰",
+    "territoryId": 396,
+    "levelRequired": 50,
+    "evidence": "client-sheet"
+   }
+  ],
+  "capabilities": [
+   "cutscene",
+   "eobj-interact",
+   "instance-duty"
+  ],
+  "tier": "B",
+  "sceneMapFile": "e27-side-thanalan/scenes/66038.json",
+  "sceneSchema": 2,
+  "gates": [
+   "steps [1, 2, 4, 5] are mapped by order alone (order-dp): measure in the client first"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/66038.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

@@ -1,0 +1,768 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 66852,
+ "name": "白髮鬼",
+ "nativeId": "ChrHdb202_01316",
+ "level": 50,
+ "journalCategory": "非著名調查員支線任務",
+ "genre": "非著名調查員",
+ "group": "investigator",
+ "hub": "140-9",
+ "hubLabel": "西薩納蘭 #9 (issuers: 希爾迪布蘭德)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1008716,
+  "name": "希爾迪布蘭德",
+  "territoryId": 140,
+  "position": [
+   -68.004,
+   13.446,
+   157.549
+  ]
+ },
+ "receiver": {
+  "kind": "EObj",
+  "id": 2003666,
+  "name": "惡精靈的屍體",
+  "territoryId": 147,
+  "position": [
+   111.192,
+   19.425,
+   121.202
+  ]
+ },
+ "rewards": {
+  "gil": 658,
+  "expFactor": 0,
+  "originalExp": 0,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": {
+   "id": 104,
+   "name": "紳士之舞"
+  },
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [
+  {
+   "questId": 66851,
+   "name": "最初的預告函",
+   "state": "not-defined-anywhere-local"
+  }
+ ],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 34,
+  "name": "戰鬥精英 魔法導師"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "join",
+  "order-dp",
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "scene-map-order-dp",
+   "text": "steps [1, 2] are mapped by order alone (order-dp): measure in the client first"
+  },
+  {
+   "kind": "npc-placement",
+   "text": "receiver ENpc 2003666 (惡精靈的屍體) is not in the placement files (territory 147)"
+  }
+ ],
+ "definition": {
+  "questId": 66852,
+  "name": "白髮鬼",
+  "nativeId": "ChrHdb202_01316",
+  "level": 50,
+  "genre": "非著名調查員",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "戰鬥精英 魔法導師",
+   "categoryId": 34,
+   "startClassJobId": null,
+   "previous": [
+    66851
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1008716,
+   "name": "希爾迪布蘭德",
+   "territoryId": 140,
+   "levelRow": 4622233,
+   "position": [
+    -68.004,
+    13.446,
+    157.549
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 2003666,
+   "name": "惡精靈的屍體",
+   "territoryId": 147,
+   "levelRow": 4622505,
+   "position": [
+    111.192,
+    19.425,
+    121.202
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1008716,
+      "name": "希爾迪布蘭德",
+      "territoryId": 140,
+      "levelRow": 4622233,
+      "position": [
+       -68.004,
+       13.446,
+       157.549
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1008716,
+      "actorName": "希爾迪布蘭德",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1008715,
+      "actorName": "東方裝扮的男子",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "調查員希爾迪布蘭德，有關於可以修好壺的金工師的線索。"
+   },
+   {
+    "seq": 1,
+    "type": "interact-eobj",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 0,
+      "text": "在藍霧營地的北邊尋找金工師的蹤跡",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2003664,
+      "actorName": "礦妖蟲的屍體",
+      "trigger": "interact-eobj",
+      "headScene": 6,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 6,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1008719,
+      "actorName": "娜修・瑪卡拉卡",
+      "trigger": "talk",
+      "headScene": 7,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 7,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1008720,
+      "actorName": null,
+      "trigger": "talk",
+      "headScene": 8,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 8,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003660,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 11,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 11,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2003664,
+      "name": "礦妖蟲的屍體",
+      "territoryId": 147,
+      "levelRow": 4622488,
+      "position": [
+       11.337,
+       2.7,
+       320.943
+      ],
+      "radius": 0.992,
+      "evidence": "client-sheet"
+     },
+     {
+      "eobjId": 2003660,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [
+     {
+      "todoIndex": 0,
+      "rows": [
+       {
+        "levelId": 4622488,
+        "territoryId": 147,
+        "position": [
+         11.337,
+         2.7,
+         320.943
+        ],
+        "radius": 0.992,
+        "levelType": 45,
+        "object": 2003664
+       }
+      ]
+     }
+    ],
+    "journalText": "據希爾迪布蘭德所說，一個被稱為「白髮鬼」的恐怖金工師可以把破碎的壺修好。這個被稱為白髮鬼的金工師正在北薩納蘭收集材料。前往北薩納蘭，在藍霧營地的北邊尋找金工師的蹤跡。"
+   },
+   {
+    "seq": 2,
+    "type": "interact-eobj",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 1,
+      "text": "繼續尋找金工師的蹤跡",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2003665,
+      "actorName": "石蜥蜴的屍體",
+      "trigger": "interact-eobj",
+      "headScene": 12,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 12,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1008721,
+      "actorName": "吉爾伽美什",
+      "trigger": "talk",
+      "headScene": 13,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 13,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1008763,
+      "actorName": null,
+      "trigger": "talk",
+      "headScene": 14,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 14,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003661,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 17,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 17,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1008719,
+      "actorName": "娜修・瑪卡拉卡",
+      "trigger": "talk",
+      "headScene": 18,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 18,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003660,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 22,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 22,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2003665,
+      "name": "石蜥蜴的屍體",
+      "territoryId": 147,
+      "levelRow": 4622493,
+      "position": [
+       34.509,
+       12.196,
+       254.14
+      ],
+      "radius": 0.992,
+      "evidence": "client-sheet"
+     },
+     {
+      "eobjId": 2003661,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2003660,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [
+     {
+      "todoIndex": 1,
+      "rows": [
+       {
+        "levelId": 4622493,
+        "territoryId": 147,
+        "position": [
+         34.509,
+         12.196,
+         254.14
+        ],
+        "radius": 0.992,
+        "levelType": 45,
+        "object": 2003665
+       }
+      ]
+     }
+    ],
+    "journalText": "調查了〔…〕。發現有血跡向北邊延伸。繼續在藍霧營地的北邊尋找金工師的蹤跡。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 2,
+      "text": "再繼續尋找金工師的蹤跡",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2003666,
+      "actorName": "惡精靈的屍體",
+      "trigger": "interact-eobj",
+      "headScene": 23,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 23,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1008722,
+      "actorName": "希爾迪布蘭德",
+      "trigger": "talk",
+      "headScene": 24,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 24,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1008725,
+      "actorName": null,
+      "trigger": "talk",
+      "headScene": 27,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 27,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003662,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 29,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 29,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003661,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 30,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 30,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1008719,
+      "actorName": "娜修・瑪卡拉卡",
+      "trigger": "talk",
+      "headScene": 31,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 31,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003660,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 34,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 34,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2003666,
+      "name": "惡精靈的屍體",
+      "territoryId": 147,
+      "levelRow": 4622505,
+      "position": [
+       111.192,
+       19.425,
+       121.202
+      ],
+      "radius": 0.992,
+      "evidence": "client-sheet"
+     },
+     {
+      "eobjId": 2003662,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2003661,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2003660,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "調查了〔…〕。發現依然有血跡向北邊延伸。繼續在藍霧營地的北邊尋找金工師的蹤跡。"
+   }
+  ],
+  "rewards": {
+   "gil": 658,
+   "expFactor": 0,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [
+   "eobj-interact"
+  ],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/66852.json",
+  "sceneSchema": 2,
+  "gates": [
+   "steps [1, 2] are mapped by order alone (order-dp): measure in the client first",
+   "receiver ENpc 2003666 (惡精靈的屍體) is not in the placement files (territory 147)"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/66852.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

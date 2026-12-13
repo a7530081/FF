@@ -1,0 +1,340 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 65763,
+ "name": "夯實大地的震動",
+ "nativeId": "SubWil035_00227",
+ "level": 4,
+ "journalCategory": "薩納蘭支線任務",
+ "genre": "支線任務：薩納蘭",
+ "group": "side",
+ "hub": "140-3",
+ "hubLabel": "西薩納蘭 #3 (issuers: 法法弗諾, 琪琪普, 丹尼爾, 加爾弗里德斯)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1002027,
+  "name": "法法弗諾",
+  "territoryId": 140,
+  "position": [
+   -255.229,
+   33.234,
+   407.295
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1002049,
+  "name": "阿德拉德",
+  "territoryId": 140,
+  "position": [
+   -56.046,
+   55.424,
+   322.469
+  ]
+ },
+ "rewards": {
+  "gil": 146,
+  "expFactor": 100,
+  "originalExp": 260,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 1,
+  "name": "所有職業"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "kill-name-unbound",
+   "text": "kill target BNpcBase 187 has no BNpcName",
+   "bnpcBaseId": 187,
+   "nameCandidates(not bound)": [
+    {
+     "bnpcNameId": 276,
+     "name": "鏽蝕礦爬蟲",
+     "territoryId": 140,
+     "category": "ambient"
+    },
+    {
+     "bnpcNameId": 277,
+     "name": "銅礦爬蟲",
+     "territoryId": 140,
+     "category": "ambient"
+    },
+    {
+     "bnpcNameId": 278,
+     "name": "鉛礦爬蟲",
+     "territoryId": 140,
+     "category": "ambient"
+    },
+    {
+     "bnpcNameId": 901,
+     "name": "棱柱礦爬蟲",
+     "territoryId": 140,
+     "category": "quest"
+    }
+   ],
+   "shortestMeasurement": "live: kill the enemy that advances this ToDo once and read its BNpcName from the actor spawn, or bind by quest-script ConditionType 1 (INFERRED) after a client check"
+  }
+ ],
+ "definition": {
+  "questId": 65763,
+  "name": "夯實大地的震動",
+  "nativeId": "SubWil035_00227",
+  "level": 4,
+  "genre": "支線任務：薩納蘭",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1002027,
+   "name": "法法弗諾",
+   "territoryId": 140,
+   "levelRow": 2826866,
+   "position": [
+    -255.229,
+    33.234,
+    407.295
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1002049,
+   "name": "阿德拉德",
+   "territoryId": 140,
+   "levelRow": 3925091,
+   "position": [
+    -56.046,
+    55.424,
+    322.469
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1002027,
+      "name": "法法弗諾",
+      "territoryId": 140,
+      "levelRow": 2826866,
+      "position": [
+       -255.229,
+       33.234,
+       407.295
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1002027,
+      "actorName": "法法弗諾",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "白銀市集的法法弗諾正在東張西望。"
+   },
+   {
+    "seq": 1,
+    "type": "kill",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 0,
+      "text": "從鏽蝕礦爬蟲身上獲取礦爬蟲油液",
+      "qty": 5,
+      "counter": "UI8AL",
+      "counterMax": 4
+     }
+    ],
+    "kills": [
+     {
+      "bnpcNameId": null,
+      "name": null,
+      "qty": 5,
+      "qtySource": "sheet ToDoQty",
+      "todoIndex": 0,
+      "counter": "UI8AL",
+      "bnpcBaseId": 187,
+      "nameEvidence": "unknown",
+      "spawnTerritories": []
+     }
+    ],
+    "scenes": [],
+    "interactions": [],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "接受了法法弗諾的委託，去籌集油液。從鏽蝕礦爬蟲身上獲取4份礦爬蟲油液。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1002049,
+      "name": "阿德拉德",
+      "territoryId": 140,
+      "levelRow": 3925091,
+      "position": [
+       -56.046,
+       55.424,
+       322.469
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "將礦爬蟲油液交給阿德拉德",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 2,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 3,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1002049,
+      "actorName": "阿德拉德",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 3,
+        "playAfter": 2,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": true,
+      "tradeItems": [
+       {
+        "define": "ITEM0",
+        "eventItemId": 2000164,
+        "name": "礦爬蟲油"
+       }
+      ],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "獲得了礦爬蟲油液。將礦爬蟲油液交給二號打樁塔的阿德拉德。"
+   }
+  ],
+  "rewards": {
+   "gil": 146,
+   "expFactor": 100,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [
+   "event-npc"
+  ],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/65763.json",
+  "sceneSchema": 2,
+  "gates": [
+   "kill target BNpcBase 187 has no BNpcName"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/65763.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

@@ -1,0 +1,305 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 66041,
+ "name": "驅除歐羅彭！",
+ "nativeId": "SubWil097_00505",
+ "level": 10,
+ "journalCategory": "薩納蘭支線任務",
+ "genre": "支線任務：薩納蘭",
+ "group": "side",
+ "hub": "140-7",
+ "hubLabel": "西薩納蘭 #7 (issuers: 托托魯納, 瓦利安特・哈特)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1002066,
+  "name": "托托魯納",
+  "territoryId": 140,
+  "position": [
+   -176.928,
+   15.649,
+   -270.985
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1002066,
+  "name": "托托魯納",
+  "territoryId": 140,
+  "position": [
+   -176.928,
+   15.649,
+   -270.985
+  ]
+ },
+ "rewards": {
+  "gil": 212,
+  "expFactor": 100,
+  "originalExp": 855,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [
+  {
+   "questId": 65868,
+   "name": "世代相傳的護身刀",
+   "state": "listed-in-playable.json"
+  }
+ ],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 1,
+  "name": "所有職業"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "kill-name-unbound",
+   "text": "kill target BNpcBase 302 has no BNpcName",
+   "bnpcBaseId": 302,
+   "nameCandidates(not bound)": [
+    {
+     "bnpcNameId": 308,
+     "name": "歐羅彭",
+     "territoryId": 140,
+     "category": "ambient"
+    }
+   ],
+   "shortestMeasurement": "live: kill the enemy that advances this ToDo once and read its BNpcName from the actor spawn, or bind by quest-script ConditionType 1 (INFERRED) after a client check"
+  }
+ ],
+ "definition": {
+  "questId": 66041,
+  "name": "驅除歐羅彭！",
+  "nativeId": "SubWil097_00505",
+  "level": 10,
+  "genre": "支線任務：薩納蘭",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [
+    65868
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1002066,
+   "name": "托托魯納",
+   "territoryId": 140,
+   "levelRow": 3629896,
+   "position": [
+    -176.928,
+    15.649,
+    -270.985
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1002066,
+   "name": "托托魯納",
+   "territoryId": 140,
+   "levelRow": 3629896,
+   "position": [
+    -176.928,
+    15.649,
+    -270.985
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1002066,
+      "name": "托托魯納",
+      "territoryId": 140,
+      "levelRow": 3629896,
+      "position": [
+       -176.928,
+       15.649,
+       -270.985
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1002066,
+      "actorName": "托托魯納",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "足跡谷的托托魯納想要驅除棲息在附近的歐羅彭。"
+   },
+   {
+    "seq": 1,
+    "type": "kill",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 0,
+      "text": "討伐歐羅彭",
+      "qty": 4,
+      "counter": "UI8AL",
+      "counterMax": 6
+     }
+    ],
+    "kills": [
+     {
+      "bnpcNameId": null,
+      "name": null,
+      "qty": 4,
+      "qtySource": "sheet ToDoQty",
+      "todoIndex": 0,
+      "counter": "UI8AL",
+      "bnpcBaseId": 302,
+      "nameEvidence": "unknown",
+      "spawnTerritories": []
+     }
+    ],
+    "scenes": [],
+    "interactions": [],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "為了護衛咒術士行會的調查隊，需要驅除周圍的魔物。打倒6頭歐羅彭。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1002066,
+      "name": "托托魯納",
+      "territoryId": 140,
+      "levelRow": 3629896,
+      "position": [
+       -176.928,
+       15.649,
+       -270.985
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "向托托魯納報告",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1002066,
+      "actorName": "托托魯納",
+      "trigger": "talk",
+      "headScene": 1,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 1,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "成功打倒了歐羅彭。向足跡谷的托托魯納報告。"
+   }
+  ],
+  "rewards": {
+   "gil": 212,
+   "expFactor": 100,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/66041.json",
+  "sceneSchema": 2,
+  "gates": [
+   "kill target BNpcBase 302 has no BNpcName"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/66041.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

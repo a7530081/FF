@@ -1,0 +1,295 @@
+{
+ "schema": "e27-side-quest/1",
+ "lane": "side-shroud",
+ "questId": 66339,
+ "nativeId": "GaiUsa908_00803",
+ "name": "鄧斯坦哨塔的煩惱",
+ "nameEvidence": "MEASURED TC Quest sheet row 66339",
+ "nameMatchesSheet": true,
+ "level": 29,
+ "genre": "支線任務：黑衣森林",
+ "journalCategory": "黑衣森林支線任務",
+ "questPlaceName": {
+  "id": 39,
+  "name": "格里達尼亞"
+ },
+ "hub": {
+  "territoryId": 132,
+  "name": "格里達尼亞新街",
+  "issuer": "魯斯特邦",
+  "issuerId": 1006694
+ },
+ "requirements": {
+  "previous": [
+   {
+    "id": 66338,
+    "name": "格里達尼亞白狼門",
+    "genre": "支線任務：黑衣森林",
+    "where": "lane"
+   }
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "classCategory": "所有職業",
+  "classCategoryNote": null,
+  "classJobRequired": null,
+  "grandCompany": null,
+  "startClassVariant": null,
+  "evidence": "MEASURED data/story/quests/quests/66339.json (local Quest sheet)"
+ },
+ "issuer": {
+  "id": 1006694,
+  "name": "魯斯特邦",
+  "levelRow": 4259678,
+  "territoryId": 132,
+  "position": [
+   -115.346,
+   -7.352,
+   91.234
+  ]
+ },
+ "actors": [
+  {
+   "id": 1006260,
+   "name": "蒂艾維奈",
+   "placedInTerritories": [
+    148
+   ],
+   "placed": true
+  },
+  {
+   "id": 1006694,
+   "name": "魯斯特邦",
+   "placedInTerritories": [
+    132
+   ],
+   "placed": true
+  }
+ ],
+ "steps": [
+  {
+   "todoIndex": 0,
+   "completesSeq": 1,
+   "qty": 0,
+   "kind": "talk",
+   "text": "和鄧斯坦哨塔的蒂艾維奈對話",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "role": "target",
+     "id": 1006260,
+     "name": "蒂艾維奈"
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林中央林區",
+    "xyz": [
+     -221.863,
+     54.587,
+     -126.268
+    ]
+   }
+  },
+  {
+   "todoIndex": 1,
+   "completesSeq": 2,
+   "qty": 0,
+   "kind": "kill",
+   "text": "對〔…〕進行清點 討伐隨之出現的〔…〕",
+   "targets": [
+    {
+     "kind": "EObj",
+     "role": "target",
+     "id": 2002000,
+     "name": "潮濕的土地"
+    },
+    {
+     "kind": "EObj",
+     "role": "target",
+     "id": 2002001,
+     "name": "潮濕的土地"
+    },
+    {
+     "kind": "EObj",
+     "role": "target",
+     "id": 2002002,
+     "name": "潮濕的土地"
+    },
+    {
+     "kind": "BNpcBase",
+     "role": "enemy",
+     "id": 40,
+     "name": null
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林中央林區",
+    "xyz": [
+     -254.764,
+     58.864,
+     -157.434
+    ]
+   }
+  },
+  {
+   "todoIndex": 2,
+   "completesSeq": 255,
+   "qty": 0,
+   "kind": "report",
+   "text": "向蒂艾維奈報告",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "role": "target",
+     "id": 1006260,
+     "name": "蒂艾維奈"
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林中央林區",
+    "xyz": [
+     -221.863,
+     54.587,
+     -126.268
+    ]
+   }
+  }
+ ],
+ "enemies": [
+  {
+   "param": "ENEMY0",
+   "bnpcBaseId": 40,
+   "candidateKind": "none",
+   "questCandidates": [],
+   "enemyBindingsFile": null,
+   "spawnGroups": [],
+   "spawnDatasetsChecked": [
+    "data/original-client/spawns/148.json",
+    "data/original-client/spawns/152.json",
+    "data/original-client/spawns/153.json",
+    "data/original-client/spawns/154.json"
+   ],
+   "readiness": "none",
+   "candidateBasis": "candidates are spawn-capture names for the BNpcBase (reference-derived, placement not confirmed): NOT a binding",
+   "bindings": [],
+   "status": "open"
+  }
+ ],
+ "eventItems": [],
+ "eventObjects": [
+  {
+   "instruction": "EOBJECT0",
+   "id": 2002000,
+   "name": "潮濕的土地"
+  },
+  {
+   "instruction": "EOBJECT1",
+   "id": 2002001,
+   "name": "潮濕的土地"
+  },
+  {
+   "instruction": "EOBJECT2",
+   "id": 2002002,
+   "name": "潮濕的土地"
+  }
+ ],
+ "scenes": {
+  "source": "data/story/scenes/66339.json (client-lua-static)",
+  "scenes": 10,
+  "npcTrade": 0,
+  "playCutScene": 0,
+  "staged": false,
+  "yesNo": 0,
+  "inventory": 0,
+  "howTo": 0
+ },
+ "rewards": {
+  "gil": 0,
+  "expFactor": 100,
+  "expAmount": 3040,
+  "expAmountBasis": "INFERRED floor(ExpFactor*ScaledQuestXP[L]*QuestExpModifier[L]/100), L=ClassJobLevel[0]; columns MEASURED in data/original-client/quests/quest-exp.json, formula shape = ClientQuests.cs:272",
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 4222,
+    "name": "螢石耳墜",
+    "count": 1,
+    "hq": false
+   },
+   {
+    "itemId": 4216,
+    "name": "賽黃晶耳墜",
+    "count": 1,
+    "hq": false
+   },
+   {
+    "itemId": 4224,
+    "name": "天青石耳墜",
+    "count": 1,
+    "hq": false
+   },
+   {
+    "itemId": 5825,
+    "name": "亞拉戈銀幣",
+    "count": 2,
+    "hq": false
+   }
+  ],
+  "itemRewardType": 1,
+  "itemRewardTypeNote": "raw sheet value; meaning (fixed vs choose-one) is OPEN",
+  "currency": null,
+  "tomestone": null,
+  "reputation": null,
+  "emote": null,
+  "action": null,
+  "instanceContentUnlock": null,
+  "gcTypeReward": null,
+  "systemReward": [],
+  "generalActions": [],
+  "otherReward": null,
+  "evidence": "MEASURED local Quest sheet row 66339 (direct read); item names Item sheet",
+  "crossCheckStoryFile": {
+   "gil": true,
+   "expFactor": true,
+   "items": true,
+   "optionalItems": true
+  }
+ },
+ "unlockParams": [],
+ "journal": [
+  "鬼哭隊的魯斯特邦有事情想要拜託給有能力的冒險者。",
+  "鄧斯坦哨塔的蒂艾維奈需要有能力的冒險者幫忙。和鄧斯坦哨塔的蒂艾維奈對話。",
+  "接受了委託來對蓋住大洞的架台進行清點。並且驅逐清點中出現的〔…〕。",
+  "調查過了所有的架台。向蒂艾維奈報告。",
+  "蒂艾維奈拜託冒險者不要把架台的木材上藏有魔物這件事告訴博物學家馬爾塞特。聽說她對鬼哭隊頤指氣使，不知道到底是怎樣的人物……"
+ ],
+ "capabilities": [],
+ "unservedCapabilities": [],
+ "stepKinds": [
+  "kill",
+  "report",
+  "talk"
+ ],
+ "blockers": [
+  {
+   "code": "B-EOBJ",
+   "text": "EObj interaction step (EOBJECT params [2002000, 2002001, 2002002], EVENT_ACTION_SEARCH [1]): eobj-interact is a rules step type but not among the front served capabilities ['guild-join', 'scene-zone-move', 'hand-over', 'cutscene', 'quest-var-sync', 'quest-battle', 'event-abort-cleanup']",
+   "evidence": "MEASURED questParams + ClientQuests.cs:140"
+  },
+  {
+   "code": "B-KILL-UNBOUND",
+   "text": "kill target ENEMY0 (BNpcBase 40) has no BNpcName binding in kill-bindings(-e25d).json; candidates (none): none; spawn dataset: none",
+   "evidence": "MEASURED"
+  }
+ ],
+ "selfServed": false,
+ "otherLaneMentions": [],
+ "presentationHints": [],
+ "status": "DATA ONLY; nothing played in the client",
+ "chainReady": false,
+ "dependsOnOutside": [],
+ "dependsInLane": [
+  66338
+ ],
+ "alreadyPlayable": false
+}

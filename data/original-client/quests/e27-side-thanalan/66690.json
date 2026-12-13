@@ -1,0 +1,324 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 66690,
+ "name": "異邦的女騎士",
+ "nativeId": "FesLgt002_01154",
+ "level": 26,
+ "journalCategory": "其他任務",
+ "genre": "來訪者任務",
+ "group": "other",
+ "hub": "130-3",
+ "hubLabel": "烏爾達哈現世回廊 #3 (issuers: 凱凱扎尼, 博塔爾夫, 尤斯塔斯, 杜拉爾・札拉爾)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1008261,
+  "name": "杜拉爾・札拉爾",
+  "territoryId": 130,
+  "position": [
+   32.241,
+   4.1,
+   -150.812
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1008261,
+  "name": "杜拉爾・札拉爾",
+  "territoryId": 130,
+  "position": [
+   32.241,
+   4.1,
+   -150.812
+  ]
+ },
+ "rewards": {
+  "gil": 0,
+  "expFactor": 100,
+  "originalExp": 2275,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [
+   {
+    "itemId": 6047,
+    "name": "諾拉長褲",
+    "count": 1
+   },
+   {
+    "itemId": 6043,
+    "name": "聖府軍短裙",
+    "count": 1
+   }
+  ],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [
+  {
+   "questId": 66689,
+   "name": "未知的女騎士",
+   "state": "not-defined-anywhere-local"
+  }
+ ],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 1,
+  "name": "所有職業"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "npc-placement",
+   "text": "issuer ENpc 1008261 (杜拉爾・札拉爾) is not in the placement files (territory 130)"
+  },
+  {
+   "kind": "npc-placement",
+   "text": "receiver ENpc 1008261 (杜拉爾・札拉爾) is not in the placement files (territory 130)"
+  }
+ ],
+ "definition": {
+  "questId": 66690,
+  "name": "異邦的女騎士",
+  "nativeId": "FesLgt002_01154",
+  "level": 26,
+  "genre": "來訪者任務",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [
+    66689
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1008261,
+   "name": "杜拉爾・札拉爾",
+   "territoryId": 130,
+   "levelRow": 4387257,
+   "position": [
+    32.241,
+    4.1,
+    -150.812
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1008261,
+   "name": "杜拉爾・札拉爾",
+   "territoryId": 130,
+   "levelRow": 4387257,
+   "position": [
+    32.241,
+    4.1,
+    -150.812
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1008261,
+      "name": "杜拉爾・札拉爾",
+      "territoryId": 130,
+      "levelRow": 4387257,
+      "position": [
+       32.241,
+       4.1,
+       -150.812
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1008261,
+      "actorName": "杜拉爾・札拉爾",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "※本任務是特定期間內的任務。\n\n烏爾達哈的記者杜拉爾・札拉爾，希望冒險者配合他進行採訪。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1008261,
+      "name": "杜拉爾・札拉爾",
+      "territoryId": 130,
+      "levelRow": 4387257,
+      "position": [
+       32.241,
+       4.1,
+       -150.812
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "將〔…〕交給杜拉爾・札拉爾",
+      "qty": 0,
+      "counter": null,
+      "counterMax": null
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 2,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 3,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1008261,
+      "actorName": "杜拉爾・札拉爾",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 3,
+        "playAfter": 2,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": true,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "※本任務只有在季節活動開放期間才能接受和進行。\n　季節活動結束後無法進行，敬請注意。\n　詳情請參閱官方網站。\n\n杜拉爾・札拉爾希望冒險者去東薩納蘭的跨天橋和南薩納蘭的小阿拉米格，幫他尋找傳說中的女騎士與魔獸。獲得〔…〕後，將其交給烏爾達哈的杜拉爾・札拉爾。"
+   }
+  ],
+  "rewards": {
+   "gil": 0,
+   "expFactor": 100,
+   "expAmount": null,
+   "items": [
+    {
+     "itemId": 6047,
+     "name": "諾拉長褲",
+     "count": 1
+    },
+    {
+     "itemId": 6043,
+     "name": "聖府軍短裙",
+     "count": 1
+    }
+   ],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/66690.json",
+  "sceneSchema": 2,
+  "gates": [
+   "issuer ENpc 1008261 (杜拉爾・札拉爾) is not in the placement files (territory 130)",
+   "receiver ENpc 1008261 (杜拉爾・札拉爾) is not in the placement files (territory 130)"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/66690.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

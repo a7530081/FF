@@ -1,0 +1,1172 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 66776,
+ "name": "奪回被搶走的水晶",
+ "nativeId": "BanAma209_01240",
+ "level": 46,
+ "journalCategory": "蜥蜴人族任務",
+ "genre": "日常任務",
+ "group": "beast-tribe",
+ "hub": "146-8",
+ "hubLabel": "南薩納蘭 #8 (issuers: 雅德夫・夏, 菲布布・夏, 納爾基・冬, 哈姆基・夏)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1005551,
+  "name": "納爾基・冬",
+  "territoryId": 146,
+  "position": [
+   98.944,
+   15.302,
+   -349.432
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1005551,
+  "name": "納爾基・冬",
+  "territoryId": 146,
+  "position": [
+   98.944,
+   15.302,
+   -349.432
+  ]
+ },
+ "rewards": {
+  "gil": 660,
+  "expFactor": 75,
+  "originalExp": 4743,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [
+   {
+    "itemId": 21072,
+    "name": "探險幣",
+    "count": 1
+   }
+  ],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 34,
+  "name": "戰鬥精英 魔法導師"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "join",
+  "order-dp",
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "scene-map-order-dp",
+   "text": "steps [1, 3] are mapped by order alone (order-dp): measure in the client first"
+  },
+  {
+   "kind": "npc-placement",
+   "text": "issuer ENpc 1005551 (納爾基・冬) is not in the placement files (territory 146)"
+  },
+  {
+   "kind": "npc-placement",
+   "text": "receiver ENpc 1005551 (納爾基・冬) is not in the placement files (territory 146)"
+  },
+  {
+   "kind": "kill-name-unbound",
+   "text": "kill target BNpcBase 2456 has no BNpcName",
+   "bnpcBaseId": 2456,
+   "nameCandidates(not bound)": [],
+   "shortestMeasurement": "live: kill the enemy that advances this ToDo once and read its BNpcName from the actor spawn, or bind by quest-script ConditionType 1 (INFERRED) after a client check"
+  }
+ ],
+ "definition": {
+  "questId": 66776,
+  "name": "奪回被搶走的水晶",
+  "nativeId": "BanAma209_01240",
+  "level": 46,
+  "genre": "日常任務",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "戰鬥精英 魔法導師",
+   "categoryId": 34,
+   "startClassJobId": null,
+   "previous": [],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1005551,
+   "name": "納爾基・冬",
+   "territoryId": 146,
+   "levelRow": 4496978,
+   "position": [
+    98.944,
+    15.302,
+    -349.432
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1005551,
+   "name": "納爾基・冬",
+   "territoryId": 146,
+   "levelRow": 4496978,
+   "position": [
+    98.944,
+    15.302,
+    -349.432
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1005551,
+      "name": "納爾基・冬",
+      "territoryId": 146,
+      "levelRow": 4496978,
+      "position": [
+       98.944,
+       15.302,
+       -349.432
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1005551,
+      "actorName": "納爾基・冬",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "灰陣營的納爾基・冬有事想要委託冒險者。"
+   },
+   {
+    "seq": 1,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1005745,
+      "name": "煩惱的商人",
+      "territoryId": 146,
+      "levelRow": 4519445,
+      "position": [
+       22.749,
+       4.244,
+       -443.046
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "和小阿拉米格東邊的煩惱的商人對話",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1005745,
+      "actorName": "煩惱的商人",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1005551,
+      "actorName": "納爾基・冬",
+      "trigger": "talk",
+      "headScene": 3,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003475,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 17,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 17,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003476,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 18,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 18,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003477,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 19,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 19,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2003475,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2003476,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2003477,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "接受了納爾基・冬的委託。和小阿拉米格東邊煩惱的商人對話，聽取事由。"
+   },
+   {
+    "seq": 2,
+    "type": "kill",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 1,
+      "text": "前往贊拉克 獲取〔…〕",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 3
+     },
+     {
+      "index": 2,
+      "text": "在贊拉克祭場周圍打倒〔…〕 獲取〔…〕",
+      "qty": 0,
+      "counter": "UI8BH",
+      "counterMax": 0
+     }
+    ],
+    "kills": [
+     {
+      "bnpcNameId": null,
+      "name": null,
+      "qty": 0,
+      "qtySource": "script counter max (Lua GetTodoArgs)",
+      "todoIndex": 255,
+      "counter": null,
+      "eventEnemy": {
+       "levelRow": 4517450,
+       "placement": {
+        "levelId": 4517450,
+        "territoryId": 146,
+        "mapId": 23,
+        "position": [
+         140.577,
+         7.607,
+         184.623
+        ],
+        "yaw": -2.474,
+        "radius": 6.0,
+        "levelType": 9,
+        "object": 2456,
+        "eventId": 0
+       },
+       "evidence": "client-sheet listener (ToDo 255) + Level row"
+      },
+      "bnpcBaseId": 2456,
+      "nameEvidence": "unknown",
+      "spawnTerritories": []
+     }
+    ],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2003048,
+      "actorName": "水晶商人的小箱子",
+      "trigger": "interact-eobj",
+      "headScene": 20,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 20,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003049,
+      "actorName": "水晶商人的小箱子",
+      "trigger": "interact-eobj",
+      "headScene": 21,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 21,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003050,
+      "actorName": "水晶商人的小箱子",
+      "trigger": "interact-eobj",
+      "headScene": 22,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 22,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003051,
+      "actorName": "水晶商人的小箱子",
+      "trigger": "interact-eobj",
+      "headScene": 23,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 23,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003052,
+      "actorName": "水晶商人的小箱子",
+      "trigger": "interact-eobj",
+      "headScene": 24,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 24,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003053,
+      "actorName": "水晶商人的小箱子",
+      "trigger": "interact-eobj",
+      "headScene": 25,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 25,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003054,
+      "actorName": "水晶商人的小箱子",
+      "trigger": "interact-eobj",
+      "headScene": 26,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 26,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003055,
+      "actorName": "水晶商人的小箱子",
+      "trigger": "interact-eobj",
+      "headScene": 27,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 27,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003056,
+      "actorName": "水晶商人的大箱子",
+      "trigger": "interact-eobj",
+      "headScene": 28,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 28,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1005551,
+      "actorName": "納爾基・冬",
+      "trigger": "talk",
+      "headScene": 29,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 29,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1005745,
+      "actorName": "煩惱的商人",
+      "trigger": "talk",
+      "headScene": 30,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 30,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003475,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 34,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 34,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003476,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 35,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 35,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003477,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 36,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 36,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2003048,
+      "name": "水晶商人的小箱子",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2003049,
+      "name": "水晶商人的小箱子",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2003050,
+      "name": "水晶商人的小箱子",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2003051,
+      "name": "水晶商人的小箱子",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2003052,
+      "name": "水晶商人的小箱子",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2003053,
+      "name": "水晶商人的小箱子",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2003054,
+      "name": "水晶商人的小箱子",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2003055,
+      "name": "水晶商人的小箱子",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2003056,
+      "name": "水晶商人的大箱子",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2003475,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2003476,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2003477,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "和煩惱的商人進行了交談。前往贊拉克，取回3個〔…〕。並在贊拉克祭場周圍找出〔…〕，打倒附近的〔…〕之後取回箱子。"
+   },
+   {
+    "seq": 3,
+    "type": "deliver-item",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1005745,
+      "name": "煩惱的商人",
+      "territoryId": 146,
+      "levelRow": 4519445,
+      "position": [
+       22.749,
+       4.244,
+       -443.046
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 3,
+      "text": "將水晶商人的箱子交給煩惱的商人",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1005745,
+      "actorName": "煩惱的商人",
+      "trigger": "talk",
+      "headScene": 37,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 37,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 38,
+        "playAfter": 37,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": true,
+      "tradeItems": [
+       {
+        "define": "ITEM0",
+        "eventItemId": 2001161,
+        "name": "水晶商人的小箱子"
+       },
+       {
+        "define": "ITEM1",
+        "eventItemId": 2001162,
+        "name": "水晶商人的大箱子"
+       }
+      ],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1005551,
+      "actorName": "納爾基・冬",
+      "trigger": "talk",
+      "headScene": 39,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 39,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003475,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 41,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 41,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003476,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 44,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 44,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003477,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 45,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 45,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2003475,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2003476,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2003477,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "取回了所有的〔…〕和〔…〕。交給小阿拉米格東邊的煩惱的商人。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1005551,
+      "name": "納爾基・冬",
+      "territoryId": 146,
+      "levelRow": 4496978,
+      "position": [
+       98.944,
+       15.302,
+       -349.432
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 4,
+      "text": "向納爾基・冬報告",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1005551,
+      "actorName": "納爾基・冬",
+      "trigger": "talk",
+      "headScene": 46,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 46,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1005745,
+      "actorName": "煩惱的商人",
+      "trigger": "talk",
+      "headScene": 47,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 47,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003475,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 51,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 51,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003476,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 52,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 52,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003477,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 53,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 53,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2003475,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2003476,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2003477,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "將貨物還給了煩惱的商人。向灰陣營的納爾基・冬報告。"
+   }
+  ],
+  "rewards": {
+   "gil": 660,
+   "expFactor": 75,
+   "expAmount": null,
+   "items": [
+    {
+     "itemId": 21072,
+     "name": "探險幣",
+     "count": 1
+    }
+   ],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [
+   "event-enemies",
+   "hand-over"
+  ],
+  "tier": "C",
+  "sceneMapFile": "e27-side-thanalan/scenes/66776.json",
+  "sceneSchema": 2,
+  "gates": [
+   "steps [1, 3] are mapped by order alone (order-dp): measure in the client first",
+   "issuer ENpc 1005551 (納爾基・冬) is not in the placement files (territory 146)",
+   "receiver ENpc 1005551 (納爾基・冬) is not in the placement files (territory 146)",
+   "kill target BNpcBase 2456 has no BNpcName"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/66776.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

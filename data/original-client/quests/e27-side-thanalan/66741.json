@@ -1,0 +1,442 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 66741,
+ "name": "無法打開的迷宮之門",
+ "nativeId": "ChrHdb102_01205",
+ "level": 50,
+ "journalCategory": "非著名調查員支線任務",
+ "genre": "非著名調查員",
+ "group": "investigator",
+ "hub": "146-7",
+ "hubLabel": "南薩納蘭 #7 (issuers: 希爾迪布蘭德)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1005711,
+  "name": "希爾迪布蘭德",
+  "territoryId": 146,
+  "position": [
+   4.856,
+   7.416,
+   884.724
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1001285,
+  "name": "維蒙德",
+  "territoryId": 130,
+  "position": [
+   -68.744,
+   4.041,
+   -126.493
+  ]
+ },
+ "rewards": {
+  "gil": 658,
+  "expFactor": 0,
+  "originalExp": 0,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [
+  {
+   "questId": 66740,
+   "name": "神秘的調查員",
+   "state": "not-defined-anywhere-local"
+  }
+ ],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 34,
+  "name": "戰鬥精英 魔法導師"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "join",
+  "order-exact",
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "npc-placement",
+   "text": "talk target 1004331 not placed"
+  },
+  {
+   "kind": "npc-placement",
+   "text": "talk target 1004333 not placed"
+  }
+ ],
+ "definition": {
+  "questId": 66741,
+  "name": "無法打開的迷宮之門",
+  "nativeId": "ChrHdb102_01205",
+  "level": 50,
+  "genre": "非著名調查員",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "戰鬥精英 魔法導師",
+   "categoryId": 34,
+   "startClassJobId": null,
+   "previous": [
+    66740
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1005711,
+   "name": "希爾迪布蘭德",
+   "territoryId": 146,
+   "levelRow": 4511012,
+   "position": [
+    4.856,
+    7.416,
+    884.724
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1001285,
+   "name": "維蒙德",
+   "territoryId": 130,
+   "levelRow": 2360548,
+   "position": [
+    -68.744,
+    4.041,
+    -126.493
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1005711,
+      "name": "希爾迪布蘭德",
+      "territoryId": 146,
+      "levelRow": 4511012,
+      "position": [
+       4.856,
+       7.416,
+       884.724
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1005711,
+      "actorName": "希爾迪布蘭德",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1005710,
+      "actorName": "娜修・瑪卡拉卡",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "調查員希爾迪布蘭德有些亢奮。"
+   },
+   {
+    "seq": 1,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1004331,
+      "name": "希爾瓦・耐特爾",
+      "territoryId": 130,
+      "levelRow": 4191867,
+      "position": [
+       -20.096,
+       5.0,
+       -133.227
+      ],
+      "evidence": "client-sheet"
+     },
+     {
+      "enpcBaseId": 1001313,
+      "name": "博塔爾夫",
+      "territoryId": 130,
+      "levelRow": 2453768,
+      "position": [
+       16.382,
+       8.0,
+       -106.191
+      ],
+      "evidence": "client-sheet"
+     },
+     {
+      "enpcBaseId": 1004333,
+      "name": "阿格尼絲",
+      "territoryId": 130,
+      "levelRow": 4191869,
+      "position": [
+       -101.848,
+       4.041,
+       -98.955
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "在烏爾達哈現世回廊收集情報",
+      "qty": 0,
+      "counter": "UI8AH",
+      "counterMax": 3
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1004331,
+      "actorName": "希爾瓦・耐特爾",
+      "trigger": "talk",
+      "headScene": 3,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1001313,
+      "actorName": "博塔爾夫",
+      "trigger": "talk",
+      "headScene": 4,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 4,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1004333,
+      "actorName": "阿格尼絲",
+      "trigger": "talk",
+      "headScene": 5,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 5,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1005710,
+      "actorName": "娜修・瑪卡拉卡",
+      "trigger": "talk",
+      "headScene": 6,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 6,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "希爾迪布蘭德說聽到了事件在召喚他，之後就奔向烏爾達哈了。前往烏爾達哈現世回廊，向希爾瓦・耐特爾、博塔爾夫、阿格尼絲詢問是否有事件發生。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001285,
+      "name": "維蒙德",
+      "territoryId": 130,
+      "levelRow": 2360548,
+      "position": [
+       -68.744,
+       4.041,
+       -126.493
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "和維蒙德對話",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 7,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1001285,
+      "actorName": "維蒙德",
+      "trigger": "talk",
+      "headScene": 7,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 7,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "看來在烏爾達哈周邊，武器怪盜引起的一系列事件成為了話題。向烏爾達哈的情報商維蒙德詢問詳情。"
+   }
+  ],
+  "rewards": {
+   "gil": 658,
+   "expFactor": 0,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [
+   "scene-zone-move"
+  ],
+  "tier": "B",
+  "sceneMapFile": "e27-side-thanalan/scenes/66741.json",
+  "sceneSchema": 2,
+  "gates": [
+   "talk target 1004331 not placed",
+   "talk target 1004333 not placed"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/66741.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

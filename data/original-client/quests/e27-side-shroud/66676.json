@@ -1,0 +1,167 @@
+{
+ "schema": "e27-side-quest/1",
+ "lane": "side-shroud",
+ "questId": 66676,
+ "nativeId": "JobRel005_01140",
+ "name": "寶藏獵人的人間慘劇",
+ "nameEvidence": "MEASURED TC Quest sheet row 66676",
+ "nameMatchesSheet": true,
+ "level": 50,
+ "genre": "支線任務：黑衣森林",
+ "journalCategory": "黑衣森林支線任務",
+ "questPlaceName": {
+  "id": 57,
+  "name": "黑衣森林北部林區"
+ },
+ "hub": {
+  "territoryId": 154,
+  "name": "黑衣森林北部林區",
+  "issuer": "艾爾德瓦因",
+  "issuerId": 1009381
+ },
+ "requirements": {
+  "previous": [
+   {
+    "id": 66998,
+    "name": "天球的光芒",
+    "genre": "黃道武器",
+    "where": "lane"
+   }
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "classCategory": "戰鬥精英 魔法導師",
+  "classCategoryNote": "name not in ClientQuests.CategoryJobs: the rules do not restrict it (INFERRED)",
+  "classJobRequired": null,
+  "grandCompany": null,
+  "startClassVariant": null,
+  "evidence": "MEASURED data/story/quests/quests/66676.json (local Quest sheet)"
+ },
+ "issuer": {
+  "id": 1009381,
+  "name": "艾爾德瓦因",
+  "levelRow": 4797410,
+  "territoryId": 154,
+  "position": [
+   405.411,
+   -6.024,
+   -84.146
+  ]
+ },
+ "actors": [
+  {
+   "id": 1006981,
+   "name": "布蘭格維茵",
+   "placedInTerritories": [
+    156
+   ],
+   "placed": true
+  },
+  {
+   "id": 1009381,
+   "name": "艾爾德瓦因",
+   "placedInTerritories": [
+    154
+   ],
+   "placed": true
+  }
+ ],
+ "steps": [
+  {
+   "todoIndex": 0,
+   "completesSeq": 255,
+   "qty": 1,
+   "kind": "hand-over",
+   "text": "將神秘地圖交給喪靈鐘的布蘭格維茵",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "role": "target",
+     "id": 1006981,
+     "name": "布蘭格維茵"
+    }
+   ],
+   "position": {
+    "territory": "摩杜納",
+    "xyz": [
+     25.727,
+     29.0,
+     -738.206
+    ]
+   }
+  }
+ ],
+ "enemies": [],
+ "eventItems": [
+  {
+   "param": "ITEM0",
+   "eventItemId": 2001351,
+   "name": "神秘地圖"
+  }
+ ],
+ "eventObjects": [],
+ "scenes": {
+  "source": "data/story/scenes/66676.json (client-lua-static)",
+  "scenes": 5,
+  "npcTrade": 1,
+  "playCutScene": 0,
+  "staged": false,
+  "yesNo": 0,
+  "inventory": 0,
+  "howTo": 0
+ },
+ "rewards": {
+  "gil": 517,
+  "expFactor": 0,
+  "expAmount": 0,
+  "expAmountBasis": "INFERRED floor(ExpFactor*ScaledQuestXP[L]*QuestExpModifier[L]/100), L=ClassJobLevel[0]; columns MEASURED in data/original-client/quests/quest-exp.json, formula shape = ClientQuests.cs:272",
+  "items": [],
+  "optionalItems": [],
+  "itemRewardType": 1,
+  "itemRewardTypeNote": "raw sheet value; meaning (fixed vs choose-one) is OPEN",
+  "currency": null,
+  "tomestone": null,
+  "reputation": null,
+  "emote": null,
+  "action": null,
+  "instanceContentUnlock": null,
+  "gcTypeReward": null,
+  "systemReward": [],
+  "generalActions": [],
+  "otherReward": null,
+  "evidence": "MEASURED local Quest sheet row 66676 (direct read); item names Item sheet",
+  "crossCheckStoryFile": {
+   "gil": true,
+   "expFactor": true,
+   "items": true,
+   "optionalItems": true
+  }
+ },
+ "unlockParams": [],
+ "journal": [
+  "寶藏獵人艾爾德瓦因獲得了一張舊地圖。",
+  "艾爾德瓦因委託冒險者，將神秘地圖交送給他的母親布蘭格維茵。將神秘地圖交給摩杜納喪靈鐘的布蘭格維茵。",
+  "據布蘭格維茵說，描繪神秘地圖所使用的墨水，最適合用來清洗廚房油污。如果將冒險者的遺物交給她，她就可以把神秘地圖轉讓給冒險者。再次和布蘭格維茵對話。"
+ ],
+ "capabilities": [
+  "hand-over"
+ ],
+ "unservedCapabilities": [],
+ "stepKinds": [
+  "hand-over"
+ ],
+ "blockers": [],
+ "selfServed": true,
+ "otherLaneMentions": [
+  "gap-unlock-1",
+  "gap-unlock-2"
+ ],
+ "presentationHints": [],
+ "status": "DATA ONLY; nothing played in the client",
+ "chainReady": false,
+ "dependsOnOutside": [],
+ "dependsInLane": [
+  66998
+ ],
+ "alreadyPlayable": false
+}

@@ -1,0 +1,287 @@
+{
+ "schema": "e27-side-quest/1",
+ "lane": "side-shroud",
+ "questId": 66343,
+ "nativeId": "GaiUsa912_00807",
+ "name": "不潔的工作",
+ "nameEvidence": "MEASURED TC Quest sheet row 66343",
+ "nameMatchesSheet": true,
+ "level": 29,
+ "genre": "支線任務：黑衣森林",
+ "journalCategory": "黑衣森林支線任務",
+ "questPlaceName": {
+  "id": 54,
+  "name": "黑衣森林中央林區"
+ },
+ "hub": {
+  "territoryId": 148,
+  "name": "黑衣森林中央林區",
+  "issuer": "馬爾塞特",
+  "issuerId": 1006261
+ },
+ "requirements": {
+  "previous": [
+   {
+    "id": 66341,
+    "name": "馬爾塞特的調查委託",
+    "genre": "支線任務：黑衣森林",
+    "where": "lane"
+   }
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "classCategory": "所有職業",
+  "classCategoryNote": null,
+  "classJobRequired": null,
+  "grandCompany": null,
+  "startClassVariant": null,
+  "evidence": "MEASURED data/story/quests/quests/66343.json (local Quest sheet)"
+ },
+ "issuer": {
+  "id": 1006261,
+  "name": "馬爾塞特",
+  "levelRow": 4257902,
+  "territoryId": 148,
+  "position": [
+   -244.718,
+   58.693,
+   -140.038
+  ]
+ },
+ "actors": [
+  {
+   "id": 1006261,
+   "name": "馬爾塞特",
+   "placedInTerritories": [
+    148
+   ],
+   "placed": true
+  }
+ ],
+ "steps": [
+  {
+   "todoIndex": 0,
+   "completesSeq": 1,
+   "qty": 0,
+   "kind": "kill",
+   "text": "使用〔…〕 討伐〔…〕",
+   "targets": [
+    {
+     "kind": "BNpcBase",
+     "role": "enemy-target",
+     "id": 2193,
+     "name": null
+    },
+    {
+     "kind": "BNpcBase",
+     "role": "enemy",
+     "id": 2193,
+     "name": null
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林中央林區",
+    "xyz": [
+     -319.74,
+     51.941,
+     -8.59
+    ]
+   }
+  },
+  {
+   "todoIndex": 1,
+   "completesSeq": 255,
+   "qty": 0,
+   "kind": "hand-over",
+   "text": "將〔…〕交給馬爾塞特",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "role": "target",
+     "id": 1006261,
+     "name": "馬爾塞特"
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林中央林區",
+    "xyz": [
+     -244.718,
+     58.693,
+     -140.038
+    ]
+   }
+  }
+ ],
+ "enemies": [
+  {
+   "param": "ENEMY0",
+   "bnpcBaseId": 2193,
+   "candidateKind": "ambiguous",
+   "questCandidates": [
+    {
+     "bnpcNameId": 2057,
+     "name": "臭套索花",
+     "nameSheetTC": "臭套索花",
+     "matchesSheet": true,
+     "captureCount": 2,
+     "territory": 148
+    },
+    {
+     "bnpcNameId": 2057,
+     "name": "臭套索花",
+     "nameSheetTC": "臭套索花",
+     "matchesSheet": true,
+     "captureCount": 1,
+     "territory": 148
+    }
+   ],
+   "enemyBindingsFile": {
+    "status": "unresolved",
+    "candidateKind": "single-consistent",
+    "territories": [
+     148
+    ]
+   },
+   "spawnGroups": [
+    {
+     "territory": 148,
+     "list": "ambient",
+     "groupKey": "148.ambient.2057.2193",
+     "tier": "legacy_layout_candidate",
+     "count": 2
+    },
+    {
+     "territory": 148,
+     "list": "ambient",
+     "groupKey": "148.ambient.2057.2193",
+     "tier": "legacy_layout_candidate",
+     "count": 2
+    }
+   ],
+   "spawnDatasetsChecked": [
+    "data/original-client/spawns/148.json",
+    "data/original-client/spawns/152.json",
+    "data/original-client/spawns/153.json",
+    "data/original-client/spawns/154.json"
+   ],
+   "readiness": "spawn-group+several-candidates",
+   "candidateBasis": "candidates are spawn-capture names for the BNpcBase (reference-derived, placement not confirmed): NOT a binding",
+   "bindings": [],
+   "status": "open"
+  }
+ ],
+ "eventItems": [
+  {
+   "param": "ITEM0",
+   "eventItemId": 2000958,
+   "name": "馬爾塞特特製鍊金藥"
+  },
+  {
+   "param": "ITEM1",
+   "eventItemId": 2000862,
+   "name": "惡臭的胃袋"
+  }
+ ],
+ "eventObjects": [],
+ "scenes": {
+  "source": "data/story/scenes/66343.json (client-lua-static)",
+  "scenes": 4,
+  "npcTrade": 1,
+  "playCutScene": 0,
+  "staged": false,
+  "yesNo": 0,
+  "inventory": 0,
+  "howTo": 1
+ },
+ "rewards": {
+  "gil": 0,
+  "expFactor": 100,
+  "expAmount": 3040,
+  "expAmountBasis": "INFERRED floor(ExpFactor*ScaledQuestXP[L]*QuestExpModifier[L]/100), L=ClassJobLevel[0]; columns MEASURED in data/original-client/quests/quest-exp.json, formula shape = ClientQuests.cs:272",
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 4450,
+    "name": "螢石戒指",
+    "count": 1,
+    "hq": false
+   },
+   {
+    "itemId": 4444,
+    "name": "賽黃晶戒指",
+    "count": 1,
+    "hq": false
+   },
+   {
+    "itemId": 4452,
+    "name": "天青石戒指",
+    "count": 1,
+    "hq": false
+   },
+   {
+    "itemId": 5825,
+    "name": "亞拉戈銀幣",
+    "count": 2,
+    "hq": false
+   }
+  ],
+  "itemRewardType": 1,
+  "itemRewardTypeNote": "raw sheet value; meaning (fixed vs choose-one) is OPEN",
+  "currency": null,
+  "tomestone": null,
+  "reputation": null,
+  "emote": null,
+  "action": null,
+  "instanceContentUnlock": null,
+  "gcTypeReward": null,
+  "systemReward": [],
+  "generalActions": [],
+  "otherReward": null,
+  "evidence": "MEASURED local Quest sheet row 66343 (direct read); item names Item sheet",
+  "crossCheckStoryFile": {
+   "gil": true,
+   "expFactor": true,
+   "items": true,
+   "optionalItems": true
+  }
+ },
+ "unlockParams": [
+  {
+   "instruction": "HOWTO_EITEM",
+   "value": 139
+  }
+ ],
+ "journal": [
+  "鄧斯坦哨塔的馬爾塞特又想找冒險者來協助研究。",
+  "這次的工作是調查臭套索花的生態。使用〔…〕，打倒〔…〕，獲取〔…〕。",
+  "獲得了〔…〕。將〔…〕交給鄧斯坦哨塔的馬爾塞特。",
+  "在冒險者的協助下，馬爾塞特的研究又有了進展。希望新艾奧傑亞博物誌能夠順利完成。"
+ ],
+ "capabilities": [
+  "hand-over"
+ ],
+ "unservedCapabilities": [],
+ "stepKinds": [
+  "hand-over",
+  "kill"
+ ],
+ "blockers": [
+  {
+   "code": "B-KILL-UNBOUND",
+   "text": "kill target ENEMY0 (BNpcBase 2193) has no BNpcName binding in kill-bindings(-e25d).json; candidates (ambiguous): ['臭套索花', '臭套索花']; spawn dataset: spawn-group+several-candidates",
+   "evidence": "MEASURED"
+  }
+ ],
+ "selfServed": false,
+ "otherLaneMentions": [],
+ "presentationHints": [
+  "HOWTO_EITEM"
+ ],
+ "status": "DATA ONLY; nothing played in the client",
+ "chainReady": false,
+ "dependsOnOutside": [],
+ "dependsInLane": [
+  66341
+ ],
+ "alreadyPlayable": false
+}

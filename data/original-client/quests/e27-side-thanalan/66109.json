@@ -1,0 +1,481 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 66109,
+ "name": "切斷盜賊的資金來源！",
+ "nativeId": "SubWil100_00573",
+ "level": 10,
+ "journalCategory": "薩納蘭支線任務",
+ "genre": "支線任務：薩納蘭",
+ "group": "side",
+ "hub": "141-5",
+ "hubLabel": "中薩納蘭 #5 (issuers: 佈雷夫斯, 哈蒙德, 阿馬爾博加)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1001484,
+  "name": "阿馬爾博加",
+  "territoryId": 141,
+  "position": [
+   93.248,
+   0.341,
+   -272.572
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1001484,
+  "name": "阿馬爾博加",
+  "territoryId": 141,
+  "position": [
+   93.248,
+   0.341,
+   -272.572
+  ]
+ },
+ "rewards": {
+  "gil": 0,
+  "expFactor": 100,
+  "originalExp": 855,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [
+   {
+    "itemId": 27635,
+    "name": "改良型棉頭帶",
+    "count": 1
+   },
+   {
+    "itemId": 2668,
+    "name": "黃銅眼鏡",
+    "count": 1
+   },
+   {
+    "itemId": 5824,
+    "name": "亞拉戈銅幣",
+    "count": 2
+   }
+  ],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [
+  {
+   "questId": 65866,
+   "name": "貧民區的聯隊長",
+   "state": "listed-in-playable.json"
+  }
+ ],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 1,
+  "name": "所有職業"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "order-dp",
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "scene-map-order-dp",
+   "text": "steps [1] are mapped by order alone (order-dp): measure in the client first"
+  }
+ ],
+ "definition": {
+  "questId": 66109,
+  "name": "切斷盜賊的資金來源！",
+  "nativeId": "SubWil100_00573",
+  "level": 10,
+  "genre": "支線任務：薩納蘭",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [
+    65866
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1001484,
+   "name": "阿馬爾博加",
+   "territoryId": 141,
+   "levelRow": 2464927,
+   "position": [
+    93.248,
+    0.341,
+    -272.572
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1001484,
+   "name": "阿馬爾博加",
+   "territoryId": 141,
+   "levelRow": 2464927,
+   "position": [
+    93.248,
+    0.341,
+    -272.572
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001484,
+      "name": "阿馬爾博加",
+      "territoryId": 141,
+      "levelRow": 2464927,
+      "position": [
+       93.248,
+       0.341,
+       -272.572
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1001484,
+      "actorName": "阿馬爾博加",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "無望流民街的銅刃團團員阿馬爾博加發現了盜賊們的非法交易。"
+   },
+   {
+    "seq": 1,
+    "type": "interact-eobj",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 0,
+      "text": "獲取娜夏孔雀石原石",
+      "qty": 3,
+      "counter": "UI8AL",
+      "counterMax": 3
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2001378,
+      "actorName": "娜夏孔雀石原石",
+      "trigger": "interact-eobj",
+      "headScene": 1,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 1,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 2001379,
+      "actorName": "娜夏孔雀石原石",
+      "trigger": "interact-eobj",
+      "headScene": 2,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 2001380,
+      "actorName": "娜夏孔雀石原石",
+      "trigger": "interact-eobj",
+      "headScene": 12,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 12,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2001378,
+      "name": "娜夏孔雀石原石",
+      "territoryId": 141,
+      "levelRow": 3955833,
+      "position": [
+       127.371,
+       28.604,
+       -22.765
+      ],
+      "radius": 0.992,
+      "evidence": "client-sheet"
+     },
+     {
+      "eobjId": 2001379,
+      "name": "娜夏孔雀石原石",
+      "territoryId": 141,
+      "levelRow": 3955838,
+      "position": [
+       143.766,
+       28.624,
+       -17.852
+      ],
+      "radius": 0.992,
+      "evidence": "client-sheet"
+     },
+     {
+      "eobjId": 2001380,
+      "name": "娜夏孔雀石原石",
+      "territoryId": 141,
+      "levelRow": 3955842,
+      "position": [
+       122.106,
+       28.728,
+       -13.419
+      ],
+      "radius": 0.992,
+      "evidence": "client-sheet"
+     }
+    ],
+    "areaRows": [
+     {
+      "todoIndex": 0,
+      "rows": [
+       {
+        "levelId": 3955833,
+        "territoryId": 141,
+        "position": [
+         127.371,
+         28.604,
+         -22.765
+        ],
+        "radius": 0.992,
+        "levelType": 45,
+        "object": 2001378
+       },
+       {
+        "levelId": 3955838,
+        "territoryId": 141,
+        "position": [
+         143.766,
+         28.624,
+         -17.852
+        ],
+        "radius": 0.992,
+        "levelType": 45,
+        "object": 2001379
+       },
+       {
+        "levelId": 3955842,
+        "territoryId": 141,
+        "position": [
+         122.106,
+         28.728,
+         -13.419
+        ],
+        "radius": 0.992,
+        "levelType": 45,
+        "object": 2001380
+       }
+      ]
+     }
+    ],
+    "journalText": "據阿馬爾博加所說，盜賊們的資金來源於他們盜取的娜夏孔雀石原石。前往盜賊們的巢穴屈伊伯龍別宅遺跡搶奪他們的貨源。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001484,
+      "name": "阿馬爾博加",
+      "territoryId": 141,
+      "levelRow": 2464927,
+      "position": [
+       93.248,
+       0.341,
+       -272.572
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "將娜夏孔雀石原石交給阿馬爾博加",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 10,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 11,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1001484,
+      "actorName": "阿馬爾博加",
+      "trigger": "talk",
+      "headScene": 10,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 10,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 11,
+        "playAfter": 10,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": true,
+      "tradeItems": [
+       {
+        "define": "ITEM0",
+        "eventItemId": 2000378,
+        "name": "娜夏孔雀石原石"
+       }
+      ],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "成功奪回了娜夏孔雀石原石。交給無望流民街的銅刃團團員阿馬爾博加。"
+   }
+  ],
+  "rewards": {
+   "gil": 0,
+   "expFactor": 100,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [
+    {
+     "itemId": 27635,
+     "name": "改良型棉頭帶",
+     "count": 1
+    },
+    {
+     "itemId": 2668,
+     "name": "黃銅眼鏡",
+     "count": 1
+    },
+    {
+     "itemId": 5824,
+     "name": "亞拉戈銅幣",
+     "count": 2
+    }
+   ],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [
+   "eobj-interact"
+  ],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/66109.json",
+  "sceneSchema": 2,
+  "gates": [
+   "steps [1] are mapped by order alone (order-dp): measure in the client first"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/66109.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

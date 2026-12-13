@@ -1,0 +1,304 @@
+{
+ "schema": "e27-side-quest/1",
+ "lane": "side-shroud",
+ "questId": 66968,
+ "nativeId": "SubCts811_01432",
+ "name": "僱員大探險（格里達尼亞）",
+ "nameEvidence": "MEASURED TC Quest sheet row 66968",
+ "nameMatchesSheet": true,
+ "level": 17,
+ "genre": "支線任務：黑衣森林",
+ "journalCategory": "黑衣森林支線任務",
+ "questPlaceName": {
+  "id": 39,
+  "name": "格里達尼亞"
+ },
+ "hub": {
+  "territoryId": 132,
+  "name": "格里達尼亞新街",
+  "issuer": "很困惑的冒險者",
+  "issuerId": 1008950
+ },
+ "requirements": {
+  "previous": [],
+  "previousJoin": "all",
+  "questLock": [
+   66969,
+   66970
+  ],
+  "classCategory": "所有職業",
+  "classCategoryNote": null,
+  "classJobRequired": null,
+  "grandCompany": null,
+  "startClassVariant": null,
+  "evidence": "MEASURED data/story/quests/quests/66968.json (local Quest sheet)"
+ },
+ "issuer": {
+  "id": 1008950,
+  "name": "很困惑的冒險者",
+  "levelRow": 4696190,
+  "territoryId": 132,
+  "position": [
+   29.193,
+   -1.412,
+   52.66
+  ]
+ },
+ "actors": [
+  {
+   "id": 1000233,
+   "name": "帕內爾",
+   "placedInTerritories": [
+    133
+   ],
+   "placed": true
+  },
+  {
+   "id": 1008950,
+   "name": "很困惑的冒險者",
+   "placedInTerritories": [
+    132
+   ],
+   "placed": true
+  },
+  {
+   "id": 1008951,
+   "name": "新人僱員",
+   "placedInTerritories": [
+    152
+   ],
+   "placed": true
+  }
+ ],
+ "steps": [
+  {
+   "todoIndex": 0,
+   "completesSeq": 1,
+   "qty": 2,
+   "kind": "kill",
+   "text": "在九藤救助新人僱員",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "role": "area-target",
+     "id": 1008951,
+     "name": "新人僱員"
+    },
+    {
+     "kind": "BNpcBase",
+     "role": "enemy",
+     "id": 12,
+     "name": null
+    },
+    {
+     "kind": "BNpcBase",
+     "role": "enemy",
+     "id": 12,
+     "name": null
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林東部林區",
+    "xyz": [
+     -53.77,
+     -18.284,
+     301.69
+    ]
+   }
+  },
+  {
+   "todoIndex": 1,
+   "completesSeq": 255,
+   "qty": 1,
+   "kind": "talk",
+   "text": "和格里達尼亞僱員窗口的帕內爾對話",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "role": "target",
+     "id": 1000233,
+     "name": "帕內爾"
+    }
+   ],
+   "position": {
+    "territory": "格里達尼亞舊街",
+    "xyz": [
+     168.658,
+     15.457,
+     -95.985
+    ]
+   }
+  }
+ ],
+ "enemies": [
+  {
+   "param": "ENEMY0",
+   "bnpcBaseId": 12,
+   "candidateKind": "none",
+   "questCandidates": [],
+   "enemyBindingsFile": null,
+   "spawnGroups": [],
+   "spawnDatasetsChecked": [
+    "data/original-client/spawns/148.json",
+    "data/original-client/spawns/152.json",
+    "data/original-client/spawns/153.json",
+    "data/original-client/spawns/154.json"
+   ],
+   "readiness": "none",
+   "candidateBasis": "candidates are spawn-capture names for the BNpcBase (reference-derived, placement not confirmed): NOT a binding",
+   "bindings": [],
+   "status": "open"
+  },
+  {
+   "param": "ENEMY1",
+   "bnpcBaseId": 12,
+   "candidateKind": "none",
+   "questCandidates": [],
+   "enemyBindingsFile": null,
+   "spawnGroups": [],
+   "spawnDatasetsChecked": [
+    "data/original-client/spawns/148.json",
+    "data/original-client/spawns/152.json",
+    "data/original-client/spawns/153.json",
+    "data/original-client/spawns/154.json"
+   ],
+   "readiness": "none",
+   "candidateBasis": "candidates are spawn-capture names for the BNpcBase (reference-derived, placement not confirmed): NOT a binding",
+   "bindings": [],
+   "status": "open"
+  }
+ ],
+ "eventItems": [],
+ "eventObjects": [
+  {
+   "instruction": "EOBJECT0",
+   "id": 2004103,
+   "name": ""
+  }
+ ],
+ "scenes": {
+  "source": "data/story/scenes/66968.json (client-lua-static)",
+  "scenes": 11,
+  "npcTrade": 0,
+  "playCutScene": 0,
+  "staged": true,
+  "yesNo": 0,
+  "inventory": 0,
+  "howTo": 0
+ },
+ "rewards": {
+  "gil": 418,
+  "expFactor": 100,
+  "expAmount": 1560,
+  "expAmountBasis": "INFERRED floor(ExpFactor*ScaledQuestXP[L]*QuestExpModifier[L]/100), L=ClassJobLevel[0]; columns MEASURED in data/original-client/quests/quest-exp.json, formula shape = ClientQuests.cs:272",
+  "items": [
+   {
+    "itemId": 21072,
+    "name": "探險幣",
+    "count": 6
+   }
+  ],
+  "optionalItems": [],
+  "itemRewardType": 1,
+  "itemRewardTypeNote": "raw sheet value; meaning (fixed vs choose-one) is OPEN",
+  "currency": null,
+  "tomestone": null,
+  "reputation": null,
+  "emote": null,
+  "action": null,
+  "instanceContentUnlock": null,
+  "gcTypeReward": null,
+  "systemReward": [
+   93
+  ],
+  "generalActions": [],
+  "otherReward": null,
+  "evidence": "MEASURED local Quest sheet row 66968 (direct read); item names Item sheet",
+  "crossCheckStoryFile": {
+   "gil": true,
+   "expFactor": true,
+   "items": true,
+   "optionalItems": true
+  }
+ },
+ "unlockParams": [
+  {
+   "instruction": "UNLOCK_RETAINER",
+   "value": 179
+  }
+ ],
+ "journal": [
+  "格里達尼亞的很困惑的冒險者有很在意的事情。",
+  "接受了很困惑的冒險者的委託，去尋找他的僱員。在東部林區的九藤尋找新人僱員，救助她脫離困境。",
+  "救助了新人僱員。她給冒險者準備了謝禮，前往格里達尼亞的僱員窗口找帕內爾領取。",
+  "帕內爾將謝禮「探險幣」轉交給了冒險者。使用傳喚鈴叫出自己的僱員，支付探險幣就可以委託他們去執行「僱員探險」。",
+  "空欄",
+  "空欄",
+  "空欄",
+  "空欄",
+  "空欄",
+  "空欄",
+  "空欄",
+  "空欄",
+  "空欄",
+  "空欄",
+  "空欄",
+  "空欄",
+  "空欄",
+  "空欄",
+  "空欄",
+  "空欄",
+  "空欄",
+  "空欄",
+  "空欄"
+ ],
+ "capabilities": [],
+ "unservedCapabilities": [],
+ "stepKinds": [
+  "kill",
+  "talk"
+ ],
+ "blockers": [
+  {
+   "code": "B-EOBJ",
+   "text": "EObj interaction step (EOBJECT params [2004103], EVENT_ACTION_SEARCH [1]): eobj-interact is a rules step type but not among the front served capabilities ['guild-join', 'scene-zone-move', 'hand-over', 'cutscene', 'quest-var-sync', 'quest-battle', 'event-abort-cleanup']",
+   "evidence": "MEASURED questParams + ClientQuests.cs:140"
+  },
+  {
+   "code": "B-KILL-UNBOUND",
+   "text": "kill target ENEMY0 (BNpcBase 12) has no BNpcName binding in kill-bindings(-e25d).json; candidates (none): none; spawn dataset: none",
+   "evidence": "MEASURED"
+  },
+  {
+   "code": "B-KILL-UNBOUND",
+   "text": "kill target ENEMY1 (BNpcBase 12) has no BNpcName binding in kill-bindings(-e25d).json; candidates (none): none; spawn dataset: none",
+   "evidence": "MEASURED"
+  },
+  {
+   "code": "B-UNLOCK",
+   "text": "reward side effect not served by the quest rules: system reward, unlock, client unlock param UNLOCK_RETAINER",
+   "evidence": "MEASURED Quest sheet / story data"
+  },
+  {
+   "code": "B-LOCATION",
+   "text": "area / range step: ToDo targets are found inside a Level type 51 circle or an event/pop range (EVENTRANGE [4696194], POPRANGE None); not a served step type",
+   "evidence": "MEASURED questParams"
+  },
+  {
+   "code": "B-QUESTLOCK",
+   "text": "quest lock [66969, 66970]",
+   "evidence": "MEASURED"
+  }
+ ],
+ "selfServed": false,
+ "otherLaneMentions": [
+  "c5-sys-retainers",
+  "open-retainer"
+ ],
+ "presentationHints": [],
+ "status": "DATA ONLY; nothing played in the client",
+ "chainReady": false,
+ "dependsOnOutside": [],
+ "dependsInLane": [],
+ "alreadyPlayable": false
+}

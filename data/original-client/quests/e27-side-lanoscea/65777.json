@@ -1,0 +1,772 @@
+{
+ "questId": 65777,
+ "name": "逃避過去的飛毛腿",
+ "nativeId": "SubPst021_00241",
+ "level": 50,
+ "genre": "郵差莫古利",
+ "groups": [
+  "side:moogle-delivery"
+ ],
+ "requirements": {
+  "categoryName": "戰鬥精英 魔法導師",
+  "categoryId": 34,
+  "startClassJobId": null,
+  "previous": [],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1009153,
+  "name": "郵差莫古利前輩",
+  "territoryId": 129,
+  "levelRow": 4742821,
+  "position": [
+   -39.096,
+   20.0,
+   5.433
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1010370,
+  "name": "德雷斯特",
+  "territoryId": 135,
+  "levelRow": 5392696,
+  "position": [
+   569.901,
+   95.624,
+   -498.095
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1009153,
+     "name": "郵差莫古利前輩",
+     "territoryId": 129,
+     "levelRow": 4742821,
+     "position": [
+      -39.096,
+      20.0,
+      5.433
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 1,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1009153,
+     "actorName": "郵差莫古利前輩",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "郵差莫古利前輩有封送往斷弦亭的信要交給冒險者。"
+  },
+  {
+   "seq": 1,
+   "type": "deliver-item",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006312,
+     "name": "德雷斯特",
+     "territoryId": 137,
+     "levelRow": 4258297,
+     "position": [
+      -369.03,
+      54.281,
+      441.272
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "將〔…〕交給斷弦亭的德雷斯特",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1006312,
+     "actorName": "德雷斯特",
+     "trigger": "talk",
+     "headScene": 2,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 3,
+       "playAfter": 2,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2001491,
+       "name": "給德雷斯特的信"
+      }
+     ],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1009153,
+     "actorName": "郵差莫古利前輩",
+     "trigger": "talk",
+     "headScene": 4,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 4,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "接受了郵差莫古利前輩的委託，前去送信。前往東拉諾西亞的斷弦亭，將信交給德雷斯特。"
+  },
+  {
+   "seq": 2,
+   "type": "interact-eobj",
+   "targetEnpc": [],
+   "todos": [
+    {
+     "index": 1,
+     "text": "在接雨草樹林尋找〔…〕",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 2004858,
+     "actorName": "指定地點",
+     "trigger": "interact-eobj",
+     "headScene": 5,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1006312,
+     "actorName": "德雷斯特",
+     "trigger": "talk",
+     "headScene": 7,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 7,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [
+    {
+     "eobjId": 2004858,
+     "name": "指定地點",
+     "territoryId": null,
+     "levelRow": null,
+     "position": null,
+     "radius": null,
+     "evidence": "unknown"
+    }
+   ],
+   "areaRows": [
+    {
+     "todoIndex": 1,
+     "rows": [
+      {
+       "levelId": 5072127,
+       "territoryId": 137,
+       "position": [
+        -250.654,
+        40.521,
+        462.671
+       ],
+       "radius": 203.0,
+       "levelType": 51,
+       "object": 0
+      }
+     ]
+    }
+   ],
+   "journalText": "將信交給了德雷斯特。這封寄信人不明的信上寫著「飛毛腿德雷斯特大人，好久不見，你還記得那個雨天嗎？——被你殺死的人」。德雷斯特讀了這封信後，決定逃離斷弦亭。回收接雨草樹林水邊的〔…〕，裡面裝著德雷斯特的全部財產。"
+  },
+  {
+   "seq": 3,
+   "type": "deliver-item",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006312,
+     "name": "德雷斯特",
+     "territoryId": 137,
+     "levelRow": 4258297,
+     "position": [
+      -369.03,
+      54.281,
+      441.272
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 2,
+     "text": "將〔…〕交給德雷斯特",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 8,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 9,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1006312,
+     "actorName": "德雷斯特",
+     "trigger": "talk",
+     "headScene": 8,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 8,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 9,
+       "playAfter": 8,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM1",
+       "eventItemId": 2001492,
+       "name": "骯髒的皮袋"
+      }
+     ],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "回收了〔…〕。將〔…〕交給斷弦亭的德雷斯特。"
+  },
+  {
+   "seq": 4,
+   "type": "kill",
+   "targetEnpc": [],
+   "todos": [
+    {
+     "index": 3,
+     "text": "與廢棄小屋附近的德雷斯特會合",
+     "qty": 1,
+     "counter": null,
+     "counterMax": null
+    }
+   ],
+   "kills": [
+    {
+     "bnpcNameId": null,
+     "name": null,
+     "qty": 0,
+     "qtySource": "script counter max (Lua GetTodoArgs)",
+     "todoIndex": 255,
+     "counter": null,
+     "eventEnemy": {
+      "levelRow": 5072116,
+      "placement": {
+       "levelId": 5072116,
+       "territoryId": 135,
+       "mapId": 16,
+       "position": [
+        570.275,
+        95.521,
+        -494.957
+       ],
+       "yaw": 2.9422,
+       "radius": 6.0,
+       "levelType": 9,
+       "object": 3563,
+       "eventId": 0
+      },
+      "evidence": "client-sheet listener (ToDo 255) + Level row"
+     },
+     "bnpcBaseId": 3563,
+     "nameEvidence": "unknown",
+     "spawnTerritories": []
+    },
+    {
+     "bnpcNameId": null,
+     "name": null,
+     "qty": 0,
+     "qtySource": "script counter max (Lua GetTodoArgs)",
+     "todoIndex": 255,
+     "counter": null,
+     "eventEnemy": {
+      "levelRow": 5072118,
+      "placement": {
+       "levelId": 5072118,
+       "territoryId": 135,
+       "mapId": 16,
+       "position": [
+        572.106,
+        95.544,
+        -496.025
+       ],
+       "yaw": -2.2405,
+       "radius": 6.0,
+       "levelType": 9,
+       "object": 2861,
+       "eventId": 0
+      },
+      "evidence": "client-sheet listener (ToDo 255) + Level row"
+     },
+     "bnpcBaseId": 2861,
+     "nameEvidence": "unknown",
+     "spawnTerritories": []
+    },
+    {
+     "bnpcNameId": null,
+     "name": null,
+     "qty": 0,
+     "qtySource": "script counter max (Lua GetTodoArgs)",
+     "todoIndex": 255,
+     "counter": null,
+     "eventEnemy": {
+      "levelRow": 5072120,
+      "placement": {
+       "levelId": 5072120,
+       "territoryId": 135,
+       "mapId": 16,
+       "position": [
+        567.925,
+        95.551,
+        -496.178
+       ],
+       "yaw": 2.5659,
+       "radius": 6.0,
+       "levelType": 9,
+       "object": 3562,
+       "eventId": 0
+      },
+      "evidence": "client-sheet listener (ToDo 255) + Level row"
+     },
+     "bnpcBaseId": 3562,
+     "nameEvidence": "unknown",
+     "spawnTerritories": []
+    }
+   ],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1006312,
+     "actorName": "德雷斯特",
+     "trigger": "talk",
+     "headScene": 10,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 10,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1010373,
+     "actorName": null,
+     "trigger": "talk",
+     "headScene": 14,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 14,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1010374,
+     "actorName": null,
+     "trigger": "talk",
+     "headScene": 15,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 15,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1010370,
+     "actorName": "德雷斯特",
+     "trigger": "talk",
+     "headScene": 18,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 18,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 2004859,
+     "actorName": null,
+     "trigger": "interact-eobj",
+     "headScene": 21,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 21,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [
+    {
+     "eobjId": 2004859,
+     "name": null,
+     "territoryId": null,
+     "levelRow": null,
+     "position": null,
+     "radius": null,
+     "evidence": "unknown"
+    }
+   ],
+   "areaRows": [],
+   "journalText": "袋子中的東西被換成了染血頭盔。被嚇破膽的德雷斯特委託冒險者護衛自己逃走。前往拉諾西亞低地的廢棄小屋，與附近的德雷斯特會合。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1010370,
+     "name": "德雷斯特",
+     "territoryId": 135,
+     "levelRow": 5392696,
+     "position": [
+      569.901,
+      95.624,
+      -498.095
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 4,
+     "text": "救助德雷斯特",
+     "qty": 3,
+     "counter": null,
+     "counterMax": null
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1010370,
+     "actorName": "德雷斯特",
+     "trigger": "talk",
+     "headScene": 22,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 22,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1006312,
+     "actorName": "德雷斯特",
+     "trigger": "talk",
+     "headScene": 23,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 23,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "到了會合地點後，發現德雷斯特正在被帝國兵襲擊。救助廢棄小屋附近的德雷斯特。"
+  }
+ ],
+ "rewards": {
+  "gil": 864,
+  "expFactor": 0,
+  "expAmount": 0,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet",
+  "expAmountLabel": "INFERRED: floor(ExpFactor*ScaledQuestXP(Lq)*QuestExpModifier(Lq)/100), tables data/original-client/quests/quest-exp.json (community formula shape over TC ParamGrow columns), Lq=ClassJobLevel[0]=50"
+ },
+ "sceneDispatch": "inferred",
+ "clientEvidenceComplete": false,
+ "routeOrder": null,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [
+  "eobj-interact",
+  "event-enemies",
+  "hand-over"
+ ],
+ "tier": "C",
+ "sceneMapFile": "scenes/65777.json",
+ "sceneSchema": 2,
+ "gates": [
+  "steps [2] have no scene mapping",
+  "kill target BNpcBase 3563 has no BNpcName",
+  "kill target BNpcBase 2861 has no BNpcName",
+  "kill target BNpcBase 3562 has no BNpcName"
+ ],
+ "e27SideLanoscea": {
+  "schema": "e27-side-lanoscea-definition/1",
+  "lane": "side-lanoscea",
+  "kind": "moogle-delivery",
+  "hub": {
+   "territoryId": 129,
+   "territoryName": "利姆薩・羅敏薩下層甲板",
+   "placeName": "利姆薩・羅敏薩",
+   "label": "MEASURED: issuer territory = Level sheet row of the issuer ENpc (data/story/quests-index.json); placeName = Quest.PlaceName, verbatim"
+  },
+  "status": "closed",
+  "blockers": [
+   {
+    "code": "SCENE-MAP",
+    "text": "steps [2] have no scene mapping",
+    "label": "MEASURED (e25d gate over this lane's records)"
+   },
+   {
+    "code": "NAME",
+    "text": "kill target BNpcBase 3563 has no BNpcName",
+    "label": "MEASURED (e25d gate over this lane's records)"
+   },
+   {
+    "code": "NAME",
+    "text": "kill target BNpcBase 2861 has no BNpcName",
+    "label": "MEASURED (e25d gate over this lane's records)"
+   },
+   {
+    "code": "NAME",
+    "text": "kill target BNpcBase 3562 has no BNpcName",
+    "label": "MEASURED (e25d gate over this lane's records)"
+   },
+   {
+    "code": "CAP-UNSERVED",
+    "text": "capability eobj-interact is not in FrontServedCapabilities",
+    "label": "MEASURED ClientQuests.cs"
+   },
+   {
+    "code": "CAP-UNSERVED",
+    "text": "capability event-enemies is not in FrontServedCapabilities",
+    "label": "MEASURED ClientQuests.cs"
+   },
+   {
+    "code": "DELIVERY-QUEST",
+    "text": "Quest.DeliveryQuest=15 (moogle delivery): not served",
+    "label": "MEASURED client-sheet"
+   },
+   {
+    "code": "KIND-SYSTEM",
+    "text": "kind moogle-delivery (genre 郵差莫古利) belongs to a system the route does not serve",
+    "label": "INFERRED"
+   }
+  ],
+  "previous": [],
+  "previousJoin": "all",
+  "rewardsSheet": {
+   "gil": 864,
+   "expFactor": 0,
+   "expFactorLabel": "MEASURED client-sheet Quest.ExpFactor",
+   "expOriginal": 0,
+   "expOriginalLabel": "INFERRED: floor(ExpFactor*ScaledQuestXP(Lq)*QuestExpModifier(Lq)/100), tables data/original-client/quests/quest-exp.json (community formula shape over TC ParamGrow columns), Lq=ClassJobLevel[0]=50",
+   "items": [],
+   "optionalItems": [],
+   "itemRewardType": 1,
+   "label": "MEASURED client-sheet Quest GilReward / Reward[n] / ItemCountReward[n] / OptionalItemReward[n]; item names via Item sheet"
+  },
+  "sheetColumnsNonZero": {
+   "DeliveryQuest": 15,
+   "ItemRewardType": 1
+  },
+  "classJobCategory": {
+   "id": 34,
+   "name": "戰鬥精英 魔法導師"
+  },
+  "sceneMapLabel": "INFERRED: lane-scenes mapper (validated on MSQ/class only) run on this quest; no client observation",
+  "inventoryRow": {
+   "genre": "郵差莫古利",
+   "section": "支線任務",
+   "category": "支線劇情任務"
+  }
+ }
+}

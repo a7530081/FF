@@ -1,0 +1,455 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 66410,
+ "name": "古卜的警示",
+ "nativeId": "GaiUsb505_00874",
+ "level": 35,
+ "journalCategory": "薩納蘭支線任務",
+ "genre": "支線任務：薩納蘭",
+ "group": "side",
+ "hub": "145-2",
+ "hubLabel": "東薩納蘭 #2 (issuers: 愛蕾爾, 巴爾林, 艾斯穆爾, 艾德瓦德)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1006360,
+  "name": "巴爾林",
+  "territoryId": 145,
+  "position": [
+   -498.315,
+   -17.375,
+   -2.528
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1006360,
+  "name": "巴爾林",
+  "territoryId": 145,
+  "position": [
+   -498.315,
+   -17.375,
+   -2.528
+  ]
+ },
+ "rewards": {
+  "gil": 1518,
+  "expFactor": 100,
+  "originalExp": 3960,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [
+  {
+   "questId": 66053,
+   "name": "陰雲籠罩",
+   "state": "not-defined-anywhere-local"
+  }
+ ],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 1,
+  "name": "所有職業"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "order-dp",
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "kill-name-unbound",
+   "text": "kill target BNpcBase 118 has no BNpcName",
+   "bnpcBaseId": 118,
+   "nameCandidates(not bound)": [],
+   "shortestMeasurement": "live: kill the enemy that advances this ToDo once and read its BNpcName from the actor spawn, or bind by quest-script ConditionType 1 (INFERRED) after a client check"
+  },
+  {
+   "kind": "kill-name-unbound",
+   "text": "kill target BNpcBase 118 has no BNpcName",
+   "bnpcBaseId": 118,
+   "nameCandidates(not bound)": [],
+   "shortestMeasurement": "live: kill the enemy that advances this ToDo once and read its BNpcName from the actor spawn, or bind by quest-script ConditionType 1 (INFERRED) after a client check"
+  },
+  {
+   "kind": "kill-name-unbound",
+   "text": "kill target BNpcBase 118 has no BNpcName",
+   "bnpcBaseId": 118,
+   "nameCandidates(not bound)": [],
+   "shortestMeasurement": "live: kill the enemy that advances this ToDo once and read its BNpcName from the actor spawn, or bind by quest-script ConditionType 1 (INFERRED) after a client check"
+  }
+ ],
+ "definition": {
+  "questId": 66410,
+  "name": "古卜的警示",
+  "nativeId": "GaiUsb505_00874",
+  "level": 35,
+  "genre": "支線任務：薩納蘭",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [
+    66053
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1006360,
+   "name": "巴爾林",
+   "territoryId": 145,
+   "levelRow": 4260834,
+   "position": [
+    -498.315,
+    -17.375,
+    -2.528
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1006360,
+   "name": "巴爾林",
+   "territoryId": 145,
+   "levelRow": 4260834,
+   "position": [
+    -498.315,
+    -17.375,
+    -2.528
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006360,
+      "name": "巴爾林",
+      "territoryId": 145,
+      "levelRow": 4260834,
+      "position": [
+       -498.315,
+       -17.375,
+       -2.528
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1006360,
+      "actorName": "巴爾林",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "聖阿達瑪・蘭達瑪教會的巴爾林，為遇難者家屬的遭遇感到痛心不已。"
+   },
+   {
+    "seq": 1,
+    "type": "kill",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 0,
+      "text": "調查〔…〕並討伐魔物",
+      "qty": 0,
+      "counter": null,
+      "counterMax": null
+     }
+    ],
+    "kills": [
+     {
+      "bnpcNameId": null,
+      "name": null,
+      "qty": 0,
+      "qtySource": "script counter max (Lua GetTodoArgs)",
+      "todoIndex": 255,
+      "counter": null,
+      "eventEnemy": {
+       "levelRow": 4296761,
+       "placement": {
+        "levelId": 4296761,
+        "territoryId": 145,
+        "mapId": 22,
+        "position": [
+         -77.579,
+         -58.468,
+         155.332
+        ],
+        "yaw": -2.1074,
+        "radius": 6.0,
+        "levelType": 9,
+        "object": 118,
+        "eventId": 0
+       },
+       "evidence": "client-sheet listener (ToDo 255) + Level row"
+      },
+      "bnpcBaseId": 118,
+      "nameEvidence": "unknown",
+      "spawnTerritories": []
+     },
+     {
+      "bnpcNameId": null,
+      "name": null,
+      "qty": 0,
+      "qtySource": "script counter max (Lua GetTodoArgs)",
+      "todoIndex": 255,
+      "counter": null,
+      "eventEnemy": {
+       "levelRow": 4296761,
+       "placement": {
+        "levelId": 4296761,
+        "territoryId": 145,
+        "mapId": 22,
+        "position": [
+         -77.579,
+         -58.468,
+         155.332
+        ],
+        "yaw": -2.1074,
+        "radius": 6.0,
+        "levelType": 9,
+        "object": 118,
+        "eventId": 0
+       },
+       "evidence": "client-sheet listener (ToDo 255) + Level row"
+      },
+      "bnpcBaseId": 118,
+      "nameEvidence": "unknown",
+      "spawnTerritories": []
+     },
+     {
+      "bnpcNameId": null,
+      "name": null,
+      "qty": 0,
+      "qtySource": "script counter max (Lua GetTodoArgs)",
+      "todoIndex": 255,
+      "counter": null,
+      "eventEnemy": {
+       "levelRow": 4296761,
+       "placement": {
+        "levelId": 4296761,
+        "territoryId": 145,
+        "mapId": 22,
+        "position": [
+         -77.579,
+         -58.468,
+         155.332
+        ],
+        "yaw": -2.1074,
+        "radius": 6.0,
+        "levelType": 9,
+        "object": 118,
+        "eventId": 0
+       },
+       "evidence": "client-sheet listener (ToDo 255) + Level row"
+      },
+      "bnpcBaseId": 118,
+      "nameEvidence": "unknown",
+      "spawnTerritories": []
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 3,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 2002101,
+      "actorName": "指定地點",
+      "trigger": "interact-eobj",
+      "headScene": 3,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2002101,
+      "name": "指定地點",
+      "territoryId": 145,
+      "levelRow": 4296759,
+      "position": [
+       -80.797,
+       -58.185,
+       152.402
+      ],
+      "radius": 0.992,
+      "evidence": "client-sheet"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "前去摘花的遇難者家屬遭到了魔物的襲擊。為了不再發生這樣的慘劇，前往被植物簇擁著的古卜附近調查〔…〕，打倒隨後現身的魔物。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006360,
+      "name": "巴爾林",
+      "territoryId": 145,
+      "levelRow": 4260834,
+      "position": [
+       -498.315,
+       -17.375,
+       -2.528
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "向巴爾林報告",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 4,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1006360,
+      "actorName": "巴爾林",
+      "trigger": "talk",
+      "headScene": 4,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 4,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "成功討伐了〔…〕。向聖阿達瑪・蘭達瑪教會的巴爾林報告。"
+   }
+  ],
+  "rewards": {
+   "gil": 1518,
+   "expFactor": 100,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [
+   "event-enemies"
+  ],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/66410.json",
+  "sceneSchema": 2,
+  "gates": [
+   "kill target BNpcBase 118 has no BNpcName",
+   "kill target BNpcBase 118 has no BNpcName",
+   "kill target BNpcBase 118 has no BNpcName"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/66410.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

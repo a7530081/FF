@@ -1,0 +1,299 @@
+{
+ "questId": 66684,
+ "name": "對付魚人的戰術",
+ "nativeId": "SubSea162_01148",
+ "level": 16,
+ "genre": "支線任務：拉諾西亞",
+ "groups": [
+  "side:side"
+ ],
+ "requirements": {
+  "categoryName": "所有職業",
+  "categoryId": 1,
+  "startClassJobId": null,
+  "previous": [
+   66682
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1003450,
+  "name": "威爾特希斯",
+  "territoryId": 138,
+  "levelRow": 4161260,
+  "position": [
+   86.595,
+   -14.511,
+   38.529
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1003450,
+  "name": "威爾特希斯",
+  "territoryId": 138,
+  "levelRow": 4161260,
+  "position": [
+   86.595,
+   -14.511,
+   38.529
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1003450,
+     "name": "威爾特希斯",
+     "territoryId": 138,
+     "levelRow": 4161260,
+     "position": [
+      86.595,
+      -14.511,
+      38.529
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 1,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1003450,
+     "actorName": "威爾特希斯",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "骷髏谷營地的威爾特希斯想要把一份工作委託給冒險者。"
+  },
+  {
+   "seq": 1,
+   "type": "kill",
+   "targetEnpc": [],
+   "todos": [
+    {
+     "index": 0,
+     "text": "從〔…〕身上得到〔…〕",
+     "qty": 0,
+     "counter": "UI8BH",
+     "counterMax": 3
+    }
+   ],
+   "kills": [
+    {
+     "bnpcNameId": 1181,
+     "name": "羅斯利特鵜鶘",
+     "qty": 3,
+     "qtySource": "script counter max (Lua GetTodoArgs)",
+     "todoIndex": 0,
+     "counter": "UI8BH",
+     "bnpcBaseId": 181,
+     "nameEvidence": "INFERRED",
+     "spawnTerritories": [
+      138
+     ]
+    }
+   ],
+   "scenes": [],
+   "interactions": [],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "據威爾特希斯說，營地的物資中有東西不夠了。討伐〔…〕，收集〔…〕。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1003450,
+     "name": "威爾特希斯",
+     "territoryId": 138,
+     "levelRow": 4161260,
+     "position": [
+      86.595,
+      -14.511,
+      38.529
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 1,
+     "text": "將〔…〕交給威爾特希斯",
+     "qty": 0,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 3,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1003450,
+     "actorName": "威爾特希斯",
+     "trigger": "talk",
+     "headScene": 2,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 3,
+       "playAfter": 2,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2000970,
+       "name": "鵜鶘的毒液"
+      }
+     ],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "討伐了〔…〕。將〔…〕交給骷髏谷營地的威爾特希斯。"
+  }
+ ],
+ "rewards": {
+  "gil": 197,
+  "expFactor": 100,
+  "expAmount": 1500,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet",
+  "expAmountLabel": "INFERRED: floor(ExpFactor*ScaledQuestXP(Lq)*QuestExpModifier(Lq)/100), tables data/original-client/quests/quest-exp.json (community formula shape over TC ParamGrow columns), Lq=ClassJobLevel[0]=16"
+ },
+ "sceneDispatch": "structure",
+ "clientEvidenceComplete": true,
+ "routeOrder": null,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [],
+ "tier": "A",
+ "sceneMapFile": "e27-side-lanoscea/scenes/66684.json",
+ "sceneSchema": 2,
+ "gates": [],
+ "e27SideLanoscea": {
+  "schema": "e27-side-lanoscea-definition/1",
+  "lane": "side-lanoscea",
+  "kind": "side",
+  "hub": {
+   "territoryId": 138,
+   "territoryName": "西拉諾西亞",
+   "placeName": "西拉諾西亞",
+   "label": "MEASURED: issuer territory = Level sheet row of the issuer ENpc (data/story/quests-index.json); placeName = Quest.PlaceName, verbatim"
+  },
+  "status": "proposedRegister",
+  "blockers": [],
+  "previous": [
+   {
+    "questId": 66682,
+    "name": "母親的信",
+    "where": "this-lane"
+   }
+  ],
+  "previousJoin": "all",
+  "rewardsSheet": {
+   "gil": 197,
+   "expFactor": 100,
+   "expFactorLabel": "MEASURED client-sheet Quest.ExpFactor",
+   "expOriginal": 1500,
+   "expOriginalLabel": "INFERRED: floor(ExpFactor*ScaledQuestXP(Lq)*QuestExpModifier(Lq)/100), tables data/original-client/quests/quest-exp.json (community formula shape over TC ParamGrow columns), Lq=ClassJobLevel[0]=16",
+   "items": [],
+   "optionalItems": [],
+   "itemRewardType": 1,
+   "label": "MEASURED client-sheet Quest GilReward / Reward[n] / ItemCountReward[n] / OptionalItemReward[n]; item names via Item sheet"
+  },
+  "sheetColumnsNonZero": {
+   "ItemRewardType": 1
+  },
+  "classJobCategory": {
+   "id": 1,
+   "name": "所有職業"
+  },
+  "sceneMapLabel": "INFERRED: lane-scenes mapper (validated on MSQ/class only) run on this quest; no client observation",
+  "inventoryRow": {
+   "genre": "支線任務：拉諾西亞",
+   "section": "支線任務",
+   "category": "拉諾西亞支線任務"
+  }
+ }
+}

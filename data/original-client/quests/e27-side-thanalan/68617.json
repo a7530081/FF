@@ -1,0 +1,300 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 68617,
+ "name": "時尚品鑑",
+ "nativeId": "SubCts691_03081",
+ "level": 15,
+ "journalCategory": "薩納蘭支線任務",
+ "genre": "支線任務：薩納蘭",
+ "group": "side",
+ "hub": "144-2",
+ "hubLabel": "金碟遊樂園 #2 (issuers: 萊維娜)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1011145,
+  "name": "萊維娜",
+  "territoryId": 144,
+  "position": [
+   -65.364,
+   0.07,
+   0.811
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1025176,
+  "name": "假面・羅斯",
+  "territoryId": 144,
+  "position": [
+   58.019,
+   4.0,
+   64.781
+  ]
+ },
+ "rewards": {
+  "gil": 104,
+  "expFactor": 100,
+  "originalExp": 1440,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [
+  {
+   "questId": 65970,
+   "name": "前往遊樂園",
+   "state": "not-defined-anywhere-local"
+  }
+ ],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 1,
+  "name": "所有職業"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": [
+   "SCREENIMAGE_01",
+   "HOWTO_01"
+  ]
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "order-exact",
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "npc-placement",
+   "text": "issuer ENpc 1011145 (萊維娜) is not in the placement files (territory 144)"
+  },
+  {
+   "kind": "npc-placement",
+   "text": "receiver ENpc 1025176 (假面・羅斯) is not in the placement files (territory 144)"
+  }
+ ],
+ "definition": {
+  "questId": 68617,
+  "name": "時尚品鑑",
+  "nativeId": "SubCts691_03081",
+  "level": 15,
+  "genre": "支線任務：薩納蘭",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [
+    65970
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1011145,
+   "name": "萊維娜",
+   "territoryId": 144,
+   "levelRow": 5584108,
+   "position": [
+    -65.364,
+    0.07,
+    0.811
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1025176,
+   "name": "假面・羅斯",
+   "territoryId": 144,
+   "levelRow": 7244692,
+   "position": [
+    58.019,
+    4.0,
+    64.781
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1011145,
+      "name": "萊維娜",
+      "territoryId": 144,
+      "levelRow": 5584108,
+      "position": [
+       -65.364,
+       0.07,
+       0.811
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1011145,
+      "actorName": "萊維娜",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "金碟遊樂園的萊維娜有新活動想介紹給冒險者。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1025176,
+      "name": "假面・羅斯",
+      "territoryId": 144,
+      "levelRow": 7244692,
+      "position": [
+       58.019,
+       4.0,
+       64.781
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "和假面・羅斯對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1025176,
+      "actorName": "假面・羅斯",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1011145,
+      "actorName": "萊維娜",
+      "trigger": "talk",
+      "headScene": 3,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "從萊維娜那裡得知要舉辦一個叫時尚品鑑的新活動。向金碟遊樂園奇妙廣場的假面・羅斯詢問詳情。"
+   }
+  ],
+  "rewards": {
+   "gil": 104,
+   "expFactor": 100,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/68617.json",
+  "sceneSchema": 2,
+  "gates": [
+   "issuer ENpc 1011145 (萊維娜) is not in the placement files (territory 144)",
+   "receiver ENpc 1025176 (假面・羅斯) is not in the placement files (territory 144)"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/68617.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

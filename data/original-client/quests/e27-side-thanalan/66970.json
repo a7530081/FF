@@ -1,0 +1,477 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 66970,
+ "name": "僱員大探險（烏爾達哈）",
+ "nativeId": "SubCts813_01434",
+ "level": 17,
+ "journalCategory": "薩納蘭支線任務",
+ "genre": "支線任務：薩納蘭",
+ "group": "side",
+ "hub": "130-1",
+ "hubLabel": "烏爾達哈現世回廊 #1 (issuers: 斯威夫特, 維蒙德, 彌彌奧, 希爾迪布蘭德)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1008798,
+  "name": "很困惑的冒險者",
+  "territoryId": 130,
+  "position": [
+   -93.048,
+   4.0,
+   -124.707
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1001963,
+  "name": "恰恰比",
+  "territoryId": 131,
+  "position": [
+   106.065,
+   4.623,
+   -71.977
+  ]
+ },
+ "rewards": {
+  "gil": 418,
+  "expFactor": 100,
+  "originalExp": 1560,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [
+   {
+    "itemId": 21072,
+    "name": "探險幣",
+    "count": 6
+   }
+  ],
+  "optionalItems(choose one)": [],
+  "systemRewards": [
+   {
+    "questRewardOtherId": 93,
+    "name": null,
+    "icon": null,
+    "label": "client-sheet"
+   }
+  ],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 1,
+  "name": "所有職業"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [
+   "UNLOCK_RETAINER"
+  ],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "order-dp",
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "kill-name-unbound",
+   "text": "kill target BNpcBase 138 has no BNpcName",
+   "bnpcBaseId": 138,
+   "nameCandidates(not bound)": [],
+   "shortestMeasurement": "live: kill the enemy that advances this ToDo once and read its BNpcName from the actor spawn, or bind by quest-script ConditionType 1 (INFERRED) after a client check"
+  },
+  {
+   "kind": "kill-name-unbound",
+   "text": "kill target BNpcBase 138 has no BNpcName",
+   "bnpcBaseId": 138,
+   "nameCandidates(not bound)": [],
+   "shortestMeasurement": "live: kill the enemy that advances this ToDo once and read its BNpcName from the actor spawn, or bind by quest-script ConditionType 1 (INFERRED) after a client check"
+  },
+  {
+   "kind": "event-enemies-open",
+   "text": "kill: event enemies + talk target (K2): kill requirement OPEN"
+  }
+ ],
+ "definition": {
+  "questId": 66970,
+  "name": "僱員大探險（烏爾達哈）",
+  "nativeId": "SubCts813_01434",
+  "level": 17,
+  "genre": "支線任務：薩納蘭",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1008798,
+   "name": "很困惑的冒險者",
+   "territoryId": 130,
+   "levelRow": 4696200,
+   "position": [
+    -93.048,
+    4.0,
+    -124.707
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1001963,
+   "name": "恰恰比",
+   "territoryId": 131,
+   "levelRow": 3642867,
+   "position": [
+    106.065,
+    4.623,
+    -71.977
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1008798,
+      "name": "很困惑的冒險者",
+      "territoryId": 130,
+      "levelRow": 4696200,
+      "position": [
+       -93.048,
+       4.0,
+       -124.707
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1008798,
+      "actorName": "很困惑的冒險者",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "烏爾達哈的很困惑的冒險者有很在意的事情。"
+   },
+   {
+    "seq": 1,
+    "type": "kill",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1008799,
+      "name": "新人僱員",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "evidence": "INFERRED"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "在枯骨救助新人僱員",
+      "qty": 2,
+      "counter": null,
+      "counterMax": null
+     }
+    ],
+    "kills": [
+     {
+      "bnpcNameId": null,
+      "name": null,
+      "qty": 0,
+      "qtySource": "script counter max (Lua GetTodoArgs)",
+      "todoIndex": 255,
+      "counter": null,
+      "eventEnemy": {
+       "levelRow": 4696205,
+       "placement": {
+        "levelId": 4696205,
+        "territoryId": 145,
+        "mapId": 22,
+        "position": [
+         -241.353,
+         -37.775,
+         102.37
+        ],
+        "yaw": -0.2788,
+        "radius": 6.0,
+        "levelType": 9,
+        "object": 138,
+        "eventId": 0
+       },
+       "evidence": "client-sheet listener (ToDo 255) + Level row"
+      },
+      "bnpcBaseId": 138,
+      "nameEvidence": "unknown",
+      "spawnTerritories": []
+     },
+     {
+      "bnpcNameId": null,
+      "name": null,
+      "qty": 0,
+      "qtySource": "script counter max (Lua GetTodoArgs)",
+      "todoIndex": 255,
+      "counter": null,
+      "eventEnemy": {
+       "levelRow": 4696205,
+       "placement": {
+        "levelId": 4696205,
+        "territoryId": 145,
+        "mapId": 22,
+        "position": [
+         -241.353,
+         -37.775,
+         102.37
+        ],
+        "yaw": -0.2788,
+        "radius": 6.0,
+        "levelType": 9,
+        "object": 138,
+        "eventId": 0
+       },
+       "evidence": "client-sheet listener (ToDo 255) + Level row"
+      },
+      "bnpcBaseId": 138,
+      "nameEvidence": "unknown",
+      "spawnTerritories": []
+     }
+    ],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1008799,
+      "actorName": "新人僱員",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2004105,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 4,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 4,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1008798,
+      "actorName": "很困惑的冒險者",
+      "trigger": "talk",
+      "headScene": 9,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 9,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2004105,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "接受了很困惑的冒險者的委託，去尋找他的僱員。在東薩納蘭的枯骨尋找新人僱員，救助她脫離困境。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001963,
+      "name": "恰恰比",
+      "territoryId": 131,
+      "levelRow": 3642867,
+      "position": [
+       106.065,
+       4.623,
+       -71.977
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "和烏爾達哈僱員窗口的恰恰比對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 10,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1001963,
+      "actorName": "恰恰比",
+      "trigger": "talk",
+      "headScene": 10,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 10,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "救助了新人僱員。她給冒險者準備了謝禮，前往烏爾達哈的僱員窗口找恰恰比領取。"
+   }
+  ],
+  "rewards": {
+   "gil": 418,
+   "expFactor": 100,
+   "expAmount": null,
+   "items": [
+    {
+     "itemId": 21072,
+     "name": "探險幣",
+     "count": 6
+    }
+   ],
+   "optionalItems": [],
+   "systemRewards": [
+    {
+     "questRewardOtherId": 93,
+     "name": null,
+     "icon": null,
+     "label": "client-sheet"
+    }
+   ],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [
+   "event-enemies"
+  ],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/66970.json",
+  "sceneSchema": 2,
+  "gates": [
+   "kill target BNpcBase 138 has no BNpcName",
+   "kill target BNpcBase 138 has no BNpcName",
+   "kill: event enemies + talk target (K2): kill requirement OPEN"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/66970.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

@@ -1,0 +1,335 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 66107,
+ "name": "處理討厭的蟲子",
+ "nativeId": "SubWil013_00571",
+ "level": 1,
+ "journalCategory": "薩納蘭支線任務",
+ "genre": "支線任務：薩納蘭",
+ "group": "side",
+ "hub": "131-2",
+ "hubLabel": "烏爾達哈來生回廊 #2 (issuers: 扎扎歷庫, 吉納維芙, 艾莉, 沃爾坎)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1003896,
+  "name": "沃爾坎",
+  "territoryId": 131,
+  "position": [
+   -96.147,
+   6.546,
+   21.286
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1003896,
+  "name": "沃爾坎",
+  "territoryId": 131,
+  "position": [
+   -96.147,
+   6.546,
+   21.286
+  ]
+ },
+ "rewards": {
+  "gil": 0,
+  "expFactor": 35,
+  "originalExp": 35,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [
+   {
+    "itemId": 3530,
+    "name": "鞣革半指護手",
+    "count": 1
+   },
+   {
+    "itemId": 3531,
+    "name": "鞣革連指輕手套",
+    "count": 1
+   },
+   {
+    "itemId": 5824,
+    "name": "亞拉戈銅幣",
+    "count": 1
+   }
+  ],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 1,
+  "name": "所有職業"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "kill-name-unbound",
+   "text": "kill target BNpcBase 49 has no BNpcName",
+   "bnpcBaseId": 49,
+   "nameCandidates(not bound)": [
+    {
+     "bnpcNameId": 49,
+     "name": "花甲蟲",
+     "territoryId": 140,
+     "category": "ambient"
+    },
+    {
+     "bnpcNameId": 1222,
+     "name": "寄生花甲蟲",
+     "territoryId": 140,
+     "category": "quest"
+    }
+   ],
+   "shortestMeasurement": "live: kill the enemy that advances this ToDo once and read its BNpcName from the actor spawn, or bind by quest-script ConditionType 1 (INFERRED) after a client check"
+  }
+ ],
+ "definition": {
+  "questId": 66107,
+  "name": "處理討厭的蟲子",
+  "nativeId": "SubWil013_00571",
+  "level": 1,
+  "genre": "支線任務：薩納蘭",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1003896,
+   "name": "沃爾坎",
+   "territoryId": 131,
+   "levelRow": 3966421,
+   "position": [
+    -96.147,
+    6.546,
+    21.286
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1003896,
+   "name": "沃爾坎",
+   "territoryId": 131,
+   "levelRow": 3966421,
+   "position": [
+    -96.147,
+    6.546,
+    21.286
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1003896,
+      "name": "沃爾坎",
+      "territoryId": 131,
+      "levelRow": 3966421,
+      "position": [
+       -96.147,
+       6.546,
+       21.286
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1003896,
+      "actorName": "沃爾坎",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "劍術士行會的沃爾坎正因過度增殖的花甲蟲而煩惱，想拜託冒險者討伐花甲蟲。"
+   },
+   {
+    "seq": 1,
+    "type": "kill",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 0,
+      "text": "討伐花甲蟲",
+      "qty": 4,
+      "counter": "UI8AL",
+      "counterMax": 4
+     }
+    ],
+    "kills": [
+     {
+      "bnpcNameId": null,
+      "name": null,
+      "qty": 4,
+      "qtySource": "sheet ToDoQty",
+      "todoIndex": 0,
+      "counter": "UI8AL",
+      "bnpcBaseId": 49,
+      "nameEvidence": "unknown",
+      "spawnTerritories": []
+     }
+    ],
+    "scenes": [],
+    "interactions": [],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "討伐4隻生活在西薩納蘭的花甲蟲。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1003896,
+      "name": "沃爾坎",
+      "territoryId": 131,
+      "levelRow": 3966421,
+      "position": [
+       -96.147,
+       6.546,
+       21.286
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "向劍術士行會的沃爾坎報告",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 2,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1003896,
+      "actorName": "沃爾坎",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "成功討伐了花甲蟲。向劍術士行會的沃爾坎報告。"
+   }
+  ],
+  "rewards": {
+   "gil": 0,
+   "expFactor": 35,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [
+    {
+     "itemId": 3530,
+     "name": "鞣革半指護手",
+     "count": 1
+    },
+    {
+     "itemId": 3531,
+     "name": "鞣革連指輕手套",
+     "count": 1
+    },
+    {
+     "itemId": 5824,
+     "name": "亞拉戈銅幣",
+     "count": 1
+    }
+   ],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/66107.json",
+  "sceneSchema": 2,
+  "gates": [
+   "kill target BNpcBase 49 has no BNpcName"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/66107.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

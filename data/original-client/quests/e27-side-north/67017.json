@@ -1,0 +1,347 @@
+{
+ "questId": 67017,
+ "name": "神出鬼沒的郵務士",
+ "nativeId": "SubPst000_01481",
+ "level": 50,
+ "genre": "郵差莫古利",
+ "groups": [
+  "side:north"
+ ],
+ "requirements": {
+  "categoryName": "戰鬥精英 魔法導師",
+  "categoryId": 34,
+  "startClassJobId": null,
+  "previous": [
+   70058
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1006550,
+  "name": "克林托塔",
+  "territoryId": 156,
+  "levelRow": 4272594,
+  "position": [
+   449.361,
+   -12.432,
+   -387.541
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1003596,
+  "name": "利斯弗洛",
+  "territoryId": 129,
+  "levelRow": 4143340,
+  "position": [
+   -41.409,
+   20.0,
+   -5.655
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006550,
+     "name": "克林托塔",
+     "territoryId": 156,
+     "levelRow": 4272594,
+     "position": [
+      449.361,
+      -12.432,
+      -387.541
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 1,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1006550,
+     "actorName": "克林托塔",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "聖寇伊納克調查地的克林托塔想託付給冒險者某樣東西。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1003596,
+     "name": "利斯弗洛",
+     "territoryId": 129,
+     "levelRow": 4143340,
+     "position": [
+      -41.409,
+      20.0,
+      -5.655
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "將信交給利姆薩・羅敏薩的利斯弗洛",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1003596,
+     "actorName": "利斯弗洛",
+     "trigger": "talk",
+     "headScene": 2,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 3,
+       "playAfter": 2,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2001320,
+       "name": "給利斯弗洛的信"
+      },
+      {
+       "define": "ITEM0",
+       "eventItemId": 2001320,
+       "name": "給利斯弗洛的信"
+      }
+     ],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1006550,
+     "actorName": "克林托塔",
+     "trigger": "talk",
+     "headScene": 4,
+     "confidence": "order-exact",
+     "playPlan": [
+      {
+       "scene": 4,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "克林托塔告訴冒險者，應該送給她哥哥的信被誤送到了她手裡。前往利姆薩・羅敏薩的工事大廳附近，將信轉交給利斯弗洛。"
+  }
+ ],
+ "rewards": {
+  "gil": 658,
+  "expFactor": 0,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet",
+  "originalExp": 0,
+  "originalExpNote": "floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with quest-exp.json (TC ParamGrow columns 6/14, MEASURED); formula shape INFERRED (community datamining), same rule as RunService.Quests.cs original-front-quest-exp-v1",
+  "sheetRewards": {
+   "gil": 658,
+   "expFactor": 0,
+   "items": [],
+   "optionalItems": [],
+   "currency": null,
+   "emote": null,
+   "action": null,
+   "generalActions": [],
+   "systemReward": [],
+   "otherReward": null,
+   "instanceContentUnlock": null,
+   "gcTypeReward": null,
+   "expAmount": null,
+   "unlocks": []
+  }
+ },
+ "sceneDispatch": "structure",
+ "clientEvidenceComplete": true,
+ "routeOrder": null,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [
+  "scene-zone-move"
+ ],
+ "tier": "B",
+ "sceneMapFile": "scenes/67017.json",
+ "sceneSchema": 2,
+ "e27": {
+  "lane": "side-north",
+  "status": "registrable",
+  "hub": {
+   "placeNameId": 416,
+   "name": "聖寇伊納克調查地",
+   "distancePx": 49.3,
+   "markerPx": [
+    1457,
+    590
+   ]
+  },
+  "category": "支線劇情任務",
+  "section": "支線任務",
+  "classJobCategory": {
+   "id": 34,
+   "name": "戰鬥精英 魔法導師"
+  },
+  "capabilitiesNeeded": [],
+  "servedCapabilities": [
+   "cutscene",
+   "guild-join",
+   "hand-over",
+   "scene-zone-move"
+  ],
+  "blockers": [],
+  "prerequisites": [
+   {
+    "id": 70058,
+    "name": "超越幻想，究極武器",
+    "status": "coverage-arr blocked: instance-entry, npc placement, scene-map: order-dp only, scene-map: unmapped step"
+   }
+  ],
+  "npcPresence": {
+   "1003596": [
+    {
+     "territory": 129,
+     "spawnPolicy": "standing",
+     "questGateIds": [],
+     "instanceId": 4143340,
+     "questHandler": [
+      "target"
+     ]
+    }
+   ],
+   "1006550": [
+    {
+     "territory": 156,
+     "spawnPolicy": "standing",
+     "questGateIds": [],
+     "instanceId": 4272594,
+     "questHandler": [
+      "issuer"
+     ]
+    }
+   ]
+  },
+  "reportTradeScenes": [
+   {
+    "seq": 255,
+    "stepType": "report",
+    "actor": "利斯弗洛",
+    "scene": 2,
+    "eventItems": [
+     "給利斯弗洛的信"
+    ]
+   }
+  ],
+  "killCandidates": [],
+  "referenceEnemies": [],
+  "relatedLane": "c5-sys-achievements (mention)",
+  "luaEventItems": [
+   {
+    "seq": 255,
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2001320
+     }
+    ]
+   },
+   {
+    "seq": 255,
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2001320
+     }
+    ]
+   }
+  ],
+  "sceneEvidence": {
+   "sceneDispatch": "structure",
+   "stepListComplete": true,
+   "clientEvidenceComplete": true
+  },
+  "open": [
+   "no client evidence for this quest (nothing was run in the client; docs coverage: liveVerified null)"
+  ]
+ }
+}

@@ -1,0 +1,417 @@
+{
+ "questId": 66468,
+ "name": "聖戰一瞥",
+ "nativeId": "GaiUsb909_00932",
+ "level": 39,
+ "genre": "支線任務：庫爾札斯",
+ "groups": [
+  "side:north"
+ ],
+ "requirements": {
+  "categoryName": "所有職業",
+  "categoryId": 1,
+  "startClassJobId": null,
+  "previous": [
+   66467
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1006456,
+  "name": "肖諾萊",
+  "territoryId": 155,
+  "levelRow": 4262399,
+  "position": [
+   -128.132,
+   304.154,
+   -298.024
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1006456,
+  "name": "肖諾萊",
+  "territoryId": 155,
+  "levelRow": 4262399,
+  "position": [
+   -128.132,
+   304.154,
+   -298.024
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006456,
+     "name": "肖諾萊",
+     "territoryId": 155,
+     "levelRow": 4262399,
+     "position": [
+      -128.132,
+      304.154,
+      -298.024
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 1,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1006456,
+     "actorName": "肖諾萊",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "大審門的神殿騎士肖諾萊還有一份工作想要委託給冒險者。"
+  },
+  {
+   "seq": 1,
+   "type": "kill",
+   "targetEnpc": [],
+   "todos": [
+    {
+     "index": 0,
+     "text": "從〔…〕身上得到〔…〕",
+     "qty": 0,
+     "counter": "UI8BH",
+     "counterMax": 4
+    }
+   ],
+   "kills": [
+    {
+     "bnpcNameId": 2156,
+     "name": "毛絲栗鼠",
+     "qty": 4,
+     "qtySource": "script counter max (Lua GetTodoArgs)",
+     "todoIndex": 0,
+     "counter": "UI8BH",
+     "bnpcBaseId": 143,
+     "nameEvidence": "INFERRED",
+     "spawnTerritories": [
+      155
+     ]
+    }
+   ],
+   "scenes": [],
+   "interactions": [],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "接受了籌備素材的委託。打倒4隻〔…〕，獲取〔…〕。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006456,
+     "name": "肖諾萊",
+     "territoryId": 155,
+     "levelRow": 4262399,
+     "position": [
+      -128.132,
+      304.154,
+      -298.024
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 1,
+     "text": "將〔…〕交給肖諾萊",
+     "qty": 0,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 3,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1006456,
+     "actorName": "肖諾萊",
+     "trigger": "talk",
+     "headScene": 2,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 3,
+       "playAfter": 2,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2000728,
+       "name": "毛絲栗鼠的獸脂"
+      }
+     ],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "順利地獲得了〔…〕。將其交給大審門的神殿騎士肖諾萊。"
+  }
+ ],
+ "rewards": {
+  "gil": 0,
+  "expFactor": 100,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 4241,
+    "name": "紫水晶耳墜",
+    "count": 1
+   },
+   {
+    "itemId": 4235,
+    "name": "透綠柱石耳墜",
+    "count": 1
+   },
+   {
+    "itemId": 4237,
+    "name": "橄欖石耳墜",
+    "count": 1
+   },
+   {
+    "itemId": 5826,
+    "name": "亞拉戈金幣",
+    "count": 1
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet",
+  "originalExp": 5040,
+  "originalExpNote": "floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with quest-exp.json (TC ParamGrow columns 6/14, MEASURED); formula shape INFERRED (community datamining), same rule as RunService.Quests.cs original-front-quest-exp-v1",
+  "sheetRewards": {
+   "gil": 0,
+   "expFactor": 100,
+   "items": [],
+   "optionalItems": [
+    {
+     "itemId": 4241,
+     "name": "紫水晶耳墜",
+     "count": 1,
+     "hq": false
+    },
+    {
+     "itemId": 4235,
+     "name": "透綠柱石耳墜",
+     "count": 1,
+     "hq": false
+    },
+    {
+     "itemId": 4237,
+     "name": "橄欖石耳墜",
+     "count": 1,
+     "hq": false
+    },
+    {
+     "itemId": 5826,
+     "name": "亞拉戈金幣",
+     "count": 1,
+     "hq": false
+    }
+   ],
+   "currency": null,
+   "emote": null,
+   "action": null,
+   "generalActions": [],
+   "systemReward": [],
+   "otherReward": null,
+   "instanceContentUnlock": null,
+   "gcTypeReward": null,
+   "expAmount": null,
+   "unlocks": []
+  }
+ },
+ "sceneDispatch": "structure",
+ "clientEvidenceComplete": true,
+ "routeOrder": null,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [],
+ "tier": "A",
+ "sceneMapFile": "scenes/66468.json",
+ "sceneSchema": 2,
+ "e27": {
+  "lane": "side-north",
+  "status": "registrable",
+  "hub": {
+   "placeNameId": 400,
+   "name": "大審門",
+   "distancePx": 50.7,
+   "markerPx": [
+    927,
+    766
+   ]
+  },
+  "category": "庫爾札斯支線任務",
+  "section": "支線任務",
+  "classJobCategory": {
+   "id": 1,
+   "name": "所有職業"
+  },
+  "capabilitiesNeeded": [],
+  "servedCapabilities": [
+   "cutscene",
+   "guild-join",
+   "hand-over",
+   "scene-zone-move"
+  ],
+  "blockers": [],
+  "prerequisites": [
+   {
+    "id": 66467,
+    "name": "大審門的殘光",
+    "status": "side-north held"
+   }
+  ],
+  "npcPresence": {
+   "1006456": [
+    {
+     "territory": 155,
+     "spawnPolicy": "standing",
+     "questGateIds": [],
+     "instanceId": 4262399,
+     "questHandler": [
+      "issuer+target"
+     ]
+    }
+   ]
+  },
+  "reportTradeScenes": [
+   {
+    "seq": 255,
+    "stepType": "report",
+    "actor": "肖諾萊",
+    "scene": 2,
+    "eventItems": [
+     "毛絲栗鼠的獸脂"
+    ]
+   }
+  ],
+  "killCandidates": [],
+  "referenceEnemies": [
+   {
+    "bnpcNameId": null,
+    "name": null,
+    "bnpcBaseId": 143,
+    "layoutInstanceId": null,
+    "territory": null,
+    "position": null,
+    "basis": "small ENEMY value is a BNpcBase id (same id space as kill listeners); names are spawn-capture candidates, not bound",
+    "tier": "REFERENCE (Sapphire spawn capture pairing; not TC placement evidence)"
+   }
+  ],
+  "relatedLane": null,
+  "luaEventItems": [
+   {
+    "seq": 1,
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2000728
+     }
+    ]
+   },
+   {
+    "seq": 255,
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2000728
+     }
+    ]
+   }
+  ],
+  "sceneEvidence": {
+   "sceneDispatch": "structure",
+   "stepListComplete": true,
+   "clientEvidenceComplete": true
+  },
+  "open": [
+   "no client evidence for this quest (nothing was run in the client; docs coverage: liveVerified null)",
+   "the kill steps use TC BNpcName rows from the quest sheet; placement is the spawn dataset group (data/original-client/spawns), not a per-quest Level row"
+  ]
+ }
+}

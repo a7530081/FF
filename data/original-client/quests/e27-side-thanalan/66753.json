@@ -1,0 +1,524 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 66753,
+ "name": "荒野之亂",
+ "nativeId": "BanAma001_01217",
+ "level": 43,
+ "journalCategory": "蜥蜴人族任務",
+ "genre": "劇情任務",
+ "group": "beast-tribe",
+ "hub": "130-1",
+ "hubLabel": "烏爾達哈現世回廊 #1 (issuers: 斯威夫特, 維蒙德, 彌彌奧, 希爾迪布蘭德)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1004576,
+  "name": "斯威夫特",
+  "territoryId": 130,
+  "position": [
+   -141.637,
+   4.1,
+   -114.663
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1005553,
+  "name": "哈姆基・夏",
+  "territoryId": 146,
+  "position": [
+   122.606,
+   16.385,
+   -362.085
+  ]
+ },
+ "rewards": {
+  "gil": 592,
+  "expFactor": 100,
+  "originalExp": 5720,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [
+  {
+   "questId": 66488,
+   "name": "石衛塔霸主",
+   "state": "defined-e25d-not-listed"
+  }
+ ],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 34,
+  "name": "戰鬥精英 魔法導師"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "join",
+  "order-dp",
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "capability-not-served",
+   "text": "all data gates pass; front does not serve: eobj-interact",
+   "capabilities": [
+    "eobj-interact"
+   ]
+  }
+ ],
+ "definition": {
+  "questId": 66753,
+  "name": "荒野之亂",
+  "nativeId": "BanAma001_01217",
+  "level": 43,
+  "genre": "劇情任務",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "戰鬥精英 魔法導師",
+   "categoryId": 34,
+   "startClassJobId": null,
+   "previous": [
+    66488
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1004576,
+   "name": "斯威夫特",
+   "territoryId": 130,
+   "levelRow": 4101490,
+   "position": [
+    -141.637,
+    4.1,
+    -114.663
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1005553,
+   "name": "哈姆基・夏",
+   "territoryId": 146,
+   "levelRow": 4496986,
+   "position": [
+    122.606,
+    16.385,
+    -362.085
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1004576,
+      "name": "斯威夫特",
+      "territoryId": 130,
+      "levelRow": 4101490,
+      "position": [
+       -141.637,
+       4.1,
+       -114.663
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1004576,
+      "actorName": "斯威夫特",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "不滅隊作戰總部的斯威夫特有事想要拜託冒險者。"
+   },
+   {
+    "seq": 1,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006217,
+      "name": "吉西爾貝爾特",
+      "territoryId": 146,
+      "levelRow": 4251812,
+      "position": [
+       -181.047,
+       28.186,
+       -402.018
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "和小阿拉米格的吉西爾貝爾特談談",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 2,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1006217,
+      "actorName": "吉西爾貝爾特",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "蜥蜴人族的活動變頻繁了，誘拐事件也隨之增加。為了調查事件，首先前往南薩納蘭的小阿拉米格，向吉西爾貝爾特詢問詳情。"
+   },
+   {
+    "seq": 2,
+    "type": "wait-at-location",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 1,
+      "text": "在小阿拉米格東邊的〔…〕等待",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2002919,
+      "actorName": "指定地點",
+      "trigger": "interact-eobj",
+      "headScene": 3,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2002876,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 4,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 4,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": true,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1005589,
+      "actorName": "安閒的商人",
+      "trigger": "talk",
+      "headScene": 7,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 7,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1006217,
+      "actorName": "吉西爾貝爾特",
+      "trigger": "talk",
+      "headScene": 10,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 10,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2002919,
+      "name": "指定地點",
+      "territoryId": 146,
+      "levelRow": 4506652,
+      "position": [
+       90.97,
+       10.021,
+       -460.393
+      ],
+      "radius": 1.0,
+      "evidence": "client-sheet"
+     },
+     {
+      "eobjId": 2002876,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [
+     {
+      "todoIndex": 1,
+      "rows": [
+       {
+        "levelId": 4506652,
+        "territoryId": 146,
+        "position": [
+         90.97,
+         10.021,
+         -460.393
+        ],
+        "radius": 1.0,
+        "levelType": 45,
+        "object": 2002919
+       }
+      ]
+     }
+    ],
+    "journalText": "棲息在南薩納蘭的蜥蜴人族活動頻繁。為了抓住他們的尾巴，吉西爾貝爾特委託冒險者去查看在周圍小憩的商隊的情況。在小阿拉米格東邊的〔…〕等待，討伐現行誘拐犯。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1005553,
+      "name": "哈姆基・夏",
+      "territoryId": 146,
+      "levelRow": 4496986,
+      "position": [
+       122.606,
+       16.385,
+       -362.085
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 2,
+      "text": "向灰陣營的哈姆基・夏報告",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1005553,
+      "actorName": "哈姆基・夏",
+      "trigger": "talk",
+      "headScene": 11,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 11,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1005589,
+      "actorName": "安閒的商人",
+      "trigger": "talk",
+      "headScene": 12,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 12,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2002876,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 16,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 16,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2002876,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "協助戰鬥的蜥蜴人族對冒險者很有興趣。前往小阿拉米格東邊的灰陣營 ，和哈姆基・夏談談。"
+   }
+  ],
+  "rewards": {
+   "gil": 592,
+   "expFactor": 100,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [
+   "eobj-interact"
+  ],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/66753.json",
+  "sceneSchema": 2,
+  "gates": []
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/66753.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

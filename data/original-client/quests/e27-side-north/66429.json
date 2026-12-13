@@ -1,0 +1,656 @@
+{
+ "questId": 66429,
+ "name": "黑羊不語",
+ "nativeId": "GaiUsb611_00893",
+ "level": 36,
+ "genre": "支線任務：庫爾札斯",
+ "groups": [
+  "side:north"
+ ],
+ "requirements": {
+  "categoryName": "所有職業",
+  "categoryId": 1,
+  "startClassJobId": null,
+  "previous": [],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1006387,
+  "name": "西爾萬泰爾",
+  "territoryId": 155,
+  "levelRow": 4263101,
+  "position": [
+   132.865,
+   285.05,
+   178.902
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1006387,
+  "name": "西爾萬泰爾",
+  "territoryId": 155,
+  "levelRow": 4263101,
+  "position": [
+   132.865,
+   285.05,
+   178.902
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006387,
+     "name": "西爾萬泰爾",
+     "territoryId": 155,
+     "levelRow": 4263101,
+     "position": [
+      132.865,
+      285.05,
+      178.902
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 1,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1006387,
+     "actorName": "西爾萬泰爾",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "天火堡壘群的西爾萬泰爾有事情想要委託給冒險者。"
+  },
+  {
+   "seq": 1,
+   "type": "kill",
+   "targetEnpc": [],
+   "todos": [
+    {
+     "index": 0,
+     "text": "從〔…〕身上得到〔…〕和〔…〕",
+     "qty": 0,
+     "counter": "UI8AL",
+     "counterMax": 6
+    }
+   ],
+   "kills": [
+    {
+     "bnpcNameId": 795,
+     "name": "黑羊",
+     "qty": 6,
+     "qtySource": "script counter max (Lua GetTodoArgs)",
+     "todoIndex": 0,
+     "counter": "UI8AL",
+     "bnpcBaseId": 719,
+     "nameEvidence": "INFERRED",
+     "spawnTerritories": [
+      155
+     ]
+    }
+   ],
+   "scenes": [],
+   "interactions": [],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "為了確保儲備物資，討伐〔…〕，獲取〔…〕和〔…〕。"
+  },
+  {
+   "seq": 2,
+   "type": "deliver-item",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006388,
+     "name": "普雷里約",
+     "territoryId": 155,
+     "levelRow": 4263102,
+     "position": [
+      209.319,
+      245.404,
+      195.132
+     ],
+     "evidence": "client-sheet"
+    },
+    {
+     "enpcBaseId": 1006389,
+     "name": "賽斯特尼烏",
+     "territoryId": 155,
+     "levelRow": 4263103,
+     "position": [
+      327.948,
+      246.175,
+      215.235
+     ],
+     "evidence": "client-sheet"
+    },
+    {
+     "enpcBaseId": 1006390,
+     "name": "蒂洛朗",
+     "territoryId": 155,
+     "levelRow": 4263104,
+     "position": [
+      282.091,
+      255.013,
+      92.149
+     ],
+     "evidence": "client-sheet"
+    },
+    {
+     "enpcBaseId": 1006391,
+     "name": "馬蒂亞萊",
+     "territoryId": 155,
+     "levelRow": 4263105,
+     "position": [
+      190.639,
+      257.0,
+      66.816
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 1,
+     "text": "將儲備物資交給哨兵",
+     "qty": 0,
+     "counter": "UI8AH",
+     "counterMax": 4
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1006388,
+     "actorName": "普雷里約",
+     "trigger": "talk",
+     "headScene": 2,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 3,
+       "playAfter": 2,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2000699,
+       "name": "新鮮的羊後腰肉"
+      },
+      {
+       "define": "ITEM1",
+       "eventItemId": 2000700,
+       "name": "優質的黑羊粗皮"
+      }
+     ],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1006389,
+     "actorName": "賽斯特尼烏",
+     "trigger": "talk",
+     "headScene": 4,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 4,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 5,
+       "playAfter": 4,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2000699,
+       "name": "新鮮的羊後腰肉"
+      },
+      {
+       "define": "ITEM1",
+       "eventItemId": 2000700,
+       "name": "優質的黑羊粗皮"
+      }
+     ],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1006390,
+     "actorName": "蒂洛朗",
+     "trigger": "talk",
+     "headScene": 6,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 6,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 7,
+       "playAfter": 6,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2000699,
+       "name": "新鮮的羊後腰肉"
+      },
+      {
+       "define": "ITEM1",
+       "eventItemId": 2000700,
+       "name": "優質的黑羊粗皮"
+      }
+     ],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1006391,
+     "actorName": "馬蒂亞萊",
+     "trigger": "talk",
+     "headScene": 8,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 8,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 9,
+       "playAfter": 8,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2000699,
+       "name": "新鮮的羊後腰肉"
+      },
+      {
+       "define": "ITEM1",
+       "eventItemId": 2000700,
+       "name": "優質的黑羊粗皮"
+      }
+     ],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "順利獲得了〔…〕和〔…〕。將這兩樣東西給要塞中的4名哨兵每人各送去3份。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006387,
+     "name": "西爾萬泰爾",
+     "territoryId": 155,
+     "levelRow": 4263101,
+     "position": [
+      132.865,
+      285.05,
+      178.902
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 2,
+     "text": "向西爾萬泰爾報告",
+     "qty": 0,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 10,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1006387,
+     "actorName": "西爾萬泰爾",
+     "trigger": "talk",
+     "headScene": 10,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 10,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "將儲備物資交給了哨兵們。從他們的反應看出，每個人都對此事有著不同的看法。將順利送達的事情向西爾萬泰爾報告。"
+  }
+ ],
+ "rewards": {
+  "gil": 0,
+  "expFactor": 100,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 4335,
+    "name": "秘銀衝鋒項環",
+    "count": 1
+   },
+   {
+    "itemId": 4124,
+    "name": "秘銀手鏈",
+    "count": 1
+   },
+   {
+    "itemId": 5825,
+    "name": "亞拉戈銀幣",
+    "count": 5
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet",
+  "originalExp": 4275,
+  "originalExpNote": "floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with quest-exp.json (TC ParamGrow columns 6/14, MEASURED); formula shape INFERRED (community datamining), same rule as RunService.Quests.cs original-front-quest-exp-v1",
+  "sheetRewards": {
+   "gil": 0,
+   "expFactor": 100,
+   "items": [],
+   "optionalItems": [
+    {
+     "itemId": 4335,
+     "name": "秘銀衝鋒項環",
+     "count": 1,
+     "hq": false
+    },
+    {
+     "itemId": 4124,
+     "name": "秘銀手鏈",
+     "count": 1,
+     "hq": false
+    },
+    {
+     "itemId": 5825,
+     "name": "亞拉戈銀幣",
+     "count": 5,
+     "hq": false
+    }
+   ],
+   "currency": null,
+   "emote": null,
+   "action": null,
+   "generalActions": [],
+   "systemReward": [],
+   "otherReward": null,
+   "instanceContentUnlock": null,
+   "gcTypeReward": null,
+   "expAmount": null,
+   "unlocks": []
+  }
+ },
+ "sceneDispatch": "inferred",
+ "clientEvidenceComplete": false,
+ "routeOrder": null,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [
+  "hand-over"
+ ],
+ "tier": "C",
+ "sceneMapFile": "scenes/66429.json",
+ "sceneSchema": 2,
+ "e27": {
+  "lane": "side-north",
+  "status": "held",
+  "hub": {
+   "placeNameId": 387,
+   "name": "天火堡壘群",
+   "distancePx": 117.9,
+   "markerPx": [
+    1259,
+    1144
+   ]
+  },
+  "category": "庫爾札斯支線任務",
+  "section": "支線任務",
+  "classJobCategory": {
+   "id": 1,
+   "name": "所有職業"
+  },
+  "capabilitiesNeeded": [
+   "hand-over-multi"
+  ],
+  "servedCapabilities": [
+   "cutscene",
+   "guild-join",
+   "hand-over",
+   "scene-zone-move"
+  ],
+  "blockers": [
+   {
+    "code": "capability-hand-over-multi",
+    "detail": "hand-over of 2 different event items [2000699, 2000700]: only the single-item hand-over (OF_QUEST_ALLOW_HANDOVER=1) is served; the multi-trade table (trade-multi.json, OF_QUEST_TRADE_MULTI=1) lists 66207/65856 only"
+   }
+  ],
+  "prerequisites": [],
+  "npcPresence": {
+   "1006387": [
+    {
+     "territory": 155,
+     "spawnPolicy": "standing",
+     "questGateIds": [],
+     "instanceId": 4263101,
+     "questHandler": [
+      "issuer+target"
+     ]
+    }
+   ],
+   "1006388": [
+    {
+     "territory": 155,
+     "spawnPolicy": "standing",
+     "questGateIds": [],
+     "instanceId": 4263102,
+     "questHandler": [
+      "involved"
+     ]
+    }
+   ],
+   "1006389": [
+    {
+     "territory": 155,
+     "spawnPolicy": "standing",
+     "questGateIds": [],
+     "instanceId": 4263103,
+     "questHandler": [
+      "involved"
+     ]
+    }
+   ],
+   "1006390": [
+    {
+     "territory": 155,
+     "spawnPolicy": "standing",
+     "questGateIds": [],
+     "instanceId": 4263104,
+     "questHandler": [
+      "involved"
+     ]
+    }
+   ],
+   "1006391": [
+    {
+     "territory": 155,
+     "spawnPolicy": "standing",
+     "questGateIds": [],
+     "instanceId": 4263105,
+     "questHandler": [
+      "involved"
+     ]
+    }
+   ]
+  },
+  "reportTradeScenes": [],
+  "killCandidates": [],
+  "referenceEnemies": [
+   {
+    "bnpcNameId": null,
+    "name": null,
+    "bnpcBaseId": 719,
+    "layoutInstanceId": null,
+    "territory": null,
+    "position": null,
+    "basis": "small ENEMY value is a BNpcBase id (same id space as kill listeners); names are spawn-capture candidates, not bound",
+    "tier": "REFERENCE (Sapphire spawn capture pairing; not TC placement evidence)"
+   }
+  ],
+  "relatedLane": null,
+  "luaEventItems": [
+   {
+    "seq": 1,
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2000699
+     },
+     {
+      "define": "ITEM1",
+      "eventItemId": 2000700
+     }
+    ]
+   },
+   {
+    "seq": 2,
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2000699
+     },
+     {
+      "define": "ITEM1",
+      "eventItemId": 2000700
+     }
+    ]
+   }
+  ],
+  "sceneEvidence": {
+   "sceneDispatch": "inferred",
+   "stepListComplete": false,
+   "clientEvidenceComplete": false
+  },
+  "open": [
+   "no client evidence for this quest (nothing was run in the client; docs coverage: liveVerified null)",
+   "the kill steps use TC BNpcName rows from the quest sheet; placement is the spawn dataset group (data/original-client/spawns), not a per-quest Level row"
+  ]
+ }
+}

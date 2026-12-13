@@ -1,0 +1,815 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 66558,
+ "name": "屍念之情",
+ "nativeId": "GaiUsc710_01022",
+ "level": 47,
+ "journalCategory": "薩納蘭支線任務",
+ "genre": "支線任務：薩納蘭",
+ "group": "side",
+ "hub": "146-6",
+ "hubLabel": "南薩納蘭 #6 (issuers: 哈布)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1004914,
+  "name": "哈布",
+  "territoryId": 146,
+  "position": [
+   167.925,
+   3.097,
+   972.588
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1004914,
+  "name": "哈布",
+  "territoryId": 146,
+  "position": [
+   167.925,
+   3.097,
+   972.588
+  ]
+ },
+ "rewards": {
+  "gil": 0,
+  "expFactor": 100,
+  "originalExp": 6440,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [
+   {
+    "itemId": 6194,
+    "name": "幼小仙人掌怪",
+    "count": 1
+   }
+  ],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [
+  {
+   "questId": 66552,
+   "name": "黃沙之光",
+   "state": "not-defined-anywhere-local"
+  },
+  {
+   "questId": 67089,
+   "name": "黃沙之光",
+   "state": "proposed-by-this-lane"
+  }
+ ],
+ "prerequisiteJoin": "any",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 1,
+  "name": "所有職業"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "join",
+  "order-exact",
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "scene-map-missing",
+   "text": "steps [1, 3, 5] have no scene mapping"
+  }
+ ],
+ "definition": {
+  "questId": 66558,
+  "name": "屍念之情",
+  "nativeId": "GaiUsc710_01022",
+  "level": 47,
+  "genre": "支線任務：薩納蘭",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [
+    66552,
+    67089
+   ],
+   "previousJoin": "any",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1004914,
+   "name": "哈布",
+   "territoryId": 146,
+   "levelRow": 4127303,
+   "position": [
+    167.925,
+    3.097,
+    972.588
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1004914,
+   "name": "哈布",
+   "territoryId": 146,
+   "levelRow": 4127303,
+   "position": [
+    167.925,
+    3.097,
+    972.588
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1004914,
+      "name": "哈布",
+      "territoryId": 146,
+      "levelRow": 4127303,
+      "position": [
+       167.925,
+       3.097,
+       972.588
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1004914,
+      "actorName": "哈布",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "撒溝厲沙漠的殭屍哈布很寂寞。"
+   },
+   {
+    "seq": 1,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006603,
+      "name": "仙人掌1號",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "evidence": "INFERRED"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "在中央林區尋找仙人掌1號",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 2,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1006603,
+      "actorName": "仙人掌1號",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "哈布希望冒險者幫忙尋找它的朋友仙人掌。其中，仙人掌1號被死亡凝視帶走了。去格里達尼亞中央林區搜尋。"
+   },
+   {
+    "seq": 2,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1004914,
+      "name": "哈布",
+      "territoryId": 146,
+      "levelRow": 4127303,
+      "position": [
+       167.925,
+       3.097,
+       972.588
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "向撒溝厲沙漠的哈布報告",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1004914,
+      "actorName": "哈布",
+      "trigger": "talk",
+      "headScene": 3,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1007632,
+      "actorName": "仙人掌1號",
+      "trigger": "talk",
+      "headScene": 4,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 4,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "找到了仙人掌1號。向撒溝厲沙漠的哈布報告。"
+   },
+   {
+    "seq": 3,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006604,
+      "name": "仙人掌2號",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "evidence": "INFERRED"
+     }
+    ],
+    "todos": [
+     {
+      "index": 2,
+      "text": "在拉諾西亞外地尋找仙人掌2號",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1006604,
+      "actorName": "仙人掌2號",
+      "trigger": "talk",
+      "headScene": 5,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 5,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1007632,
+      "actorName": "仙人掌1號",
+      "trigger": "talk",
+      "headScene": 6,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 6,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "哈布希望冒險者繼續幫它找朋友。愛乾淨的仙人掌2號在利姆薩・羅敏薩的拉諾西亞外地。"
+   },
+   {
+    "seq": 4,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1004914,
+      "name": "哈布",
+      "territoryId": 146,
+      "levelRow": 4127303,
+      "position": [
+       167.925,
+       3.097,
+       972.588
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 3,
+      "text": "向撒溝厲沙漠的哈布報告",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1004914,
+      "actorName": "哈布",
+      "trigger": "talk",
+      "headScene": 7,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 7,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1007632,
+      "actorName": "仙人掌1號",
+      "trigger": "talk",
+      "headScene": 8,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 8,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1007633,
+      "actorName": "仙人掌2號",
+      "trigger": "talk",
+      "headScene": 9,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 9,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "找到了仙人掌2號。向撒溝厲沙漠的哈布報告。"
+   },
+   {
+    "seq": 5,
+    "type": "interact-eobj",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 4,
+      "text": "用〔…〕破壞〔…〕",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2002245,
+      "actorName": "古怪的壺",
+      "trigger": "interact-eobj",
+      "headScene": 10,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 10,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2002245,
+      "actorName": "古怪的壺",
+      "trigger": "interact-eobj",
+      "headScene": 11,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 11,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1007632,
+      "actorName": "仙人掌1號",
+      "trigger": "talk",
+      "headScene": 12,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 12,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1007633,
+      "actorName": "仙人掌2號",
+      "trigger": "talk",
+      "headScene": 13,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 13,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2002245,
+      "name": "古怪的壺",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2002245,
+      "name": "古怪的壺",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [
+     {
+      "todoIndex": 4,
+      "rows": [
+       {
+        "levelId": 4312519,
+        "territoryId": 146,
+        "position": [
+         -174.948,
+         34.595,
+         144.176
+        ],
+        "radius": 203.0,
+        "levelType": 51,
+        "object": 0
+       }
+      ]
+     }
+    ],
+    "journalText": "哈布希望冒險者繼續幫它找朋友。內向的仙人掌3號躲在壺裡，可壺卻被蜥蜴人族偷走了。去南薩納蘭尋找〔…〕。只要使用〔…〕，就能將仙人掌3號放出來。"
+   },
+   {
+    "seq": 6,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006605,
+      "name": "仙人掌3號",
+      "territoryId": 146,
+      "levelRow": 4273691,
+      "position": [
+       -192.466,
+       35.229,
+       129.157
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 5,
+      "text": "和仙人掌3號談談",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1006605,
+      "actorName": "仙人掌3號",
+      "trigger": "talk",
+      "headScene": 14,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 14,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1007632,
+      "actorName": "仙人掌1號",
+      "trigger": "talk",
+      "headScene": 15,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 15,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1007633,
+      "actorName": "仙人掌2號",
+      "trigger": "talk",
+      "headScene": 16,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 16,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "將仙人掌3號放了出來。和它對話。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1004914,
+      "name": "哈布",
+      "territoryId": 146,
+      "levelRow": 4127303,
+      "position": [
+       167.925,
+       3.097,
+       972.588
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 6,
+      "text": "向哈布報告",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 17,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1004914,
+      "actorName": "哈布",
+      "trigger": "talk",
+      "headScene": 17,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 17,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "找到了仙人掌3號。向撒溝厲沙漠的哈布報告。"
+   }
+  ],
+  "rewards": {
+   "gil": 0,
+   "expFactor": 100,
+   "expAmount": null,
+   "items": [
+    {
+     "itemId": 6194,
+     "name": "幼小仙人掌怪",
+     "count": 1
+    }
+   ],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [
+   "eobj-interact"
+  ],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/66558.json",
+  "sceneSchema": 2,
+  "gates": [
+   "steps [1, 3, 5] have no scene mapping"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/66558.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

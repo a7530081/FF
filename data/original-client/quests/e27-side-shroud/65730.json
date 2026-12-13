@@ -1,0 +1,190 @@
+{
+ "schema": "e27-side-quest/1",
+ "lane": "side-shroud",
+ "questId": 65730,
+ "nativeId": "SubFst910_00194",
+ "name": "我唯一的希望",
+ "nameEvidence": "MEASURED TC Quest sheet row 65730",
+ "nameMatchesSheet": true,
+ "level": 30,
+ "genre": "支線任務：黑衣森林",
+ "journalCategory": "黑衣森林支線任務",
+ "questPlaceName": {
+  "id": 39,
+  "name": "格里達尼亞"
+ },
+ "hub": {
+  "territoryId": 133,
+  "name": "格里達尼亞舊街",
+  "issuer": "柏蕾雅",
+  "issuerId": 1000705
+ },
+ "requirements": {
+  "previous": [
+   {
+    "id": 65977,
+    "name": "領悟自然",
+    "genre": "幻術士任務",
+    "where": "other"
+   }
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "classCategory": "幻術士",
+  "classCategoryNote": "name not in ClientQuests.CategoryJobs: the rules do not restrict it (INFERRED)",
+  "classJobRequired": null,
+  "grandCompany": null,
+  "startClassVariant": null,
+  "evidence": "MEASURED data/story/quests/quests/65730.json (local Quest sheet)"
+ },
+ "issuer": {
+  "id": 1000705,
+  "name": "柏蕾雅",
+  "levelRow": 1170810,
+  "territoryId": 133,
+  "position": [
+   -243.152,
+   -4.0,
+   -7.919
+  ]
+ },
+ "actors": [
+  {
+   "id": 1000705,
+   "name": "柏蕾雅",
+   "placedInTerritories": [
+    133
+   ],
+   "placed": true
+  },
+  {
+   "id": 1008174,
+   "name": "受傷的珍獸",
+   "placedInTerritories": [
+    154
+   ],
+   "placed": true
+  }
+ ],
+ "steps": [
+  {
+   "todoIndex": 0,
+   "completesSeq": 1,
+   "qty": 0,
+   "kind": "talk",
+   "text": "用療傷為秋瓜浮村的受傷的珍獸療傷",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "role": "target",
+     "id": 1008174,
+     "name": "受傷的珍獸"
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林北部林區",
+    "xyz": [
+     -248.66,
+     -79.662,
+     475.03
+    ]
+   }
+  },
+  {
+   "todoIndex": 1,
+   "completesSeq": 255,
+   "qty": 0,
+   "kind": "report",
+   "text": "向幻術士行會的柏蕾雅報告",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "role": "target",
+     "id": 1000705,
+     "name": "柏蕾雅"
+    }
+   ],
+   "position": {
+    "territory": "格里達尼亞舊街",
+    "xyz": [
+     -243.152,
+     -4.0,
+     -7.919
+    ]
+   }
+  }
+ ],
+ "enemies": [],
+ "eventItems": [],
+ "eventObjects": [],
+ "scenes": {
+  "source": "data/story/scenes/65730.json (client-lua-static)",
+  "scenes": 5,
+  "npcTrade": 0,
+  "playCutScene": 0,
+  "staged": true,
+  "yesNo": 0,
+  "inventory": 0,
+  "howTo": 0
+ },
+ "rewards": {
+  "gil": 0,
+  "expFactor": 100,
+  "expAmount": 3120,
+  "expAmountBasis": "INFERRED floor(ExpFactor*ScaledQuestXP[L]*QuestExpModifier[L]/100), L=ClassJobLevel[0]; columns MEASURED in data/original-client/quests/quest-exp.json, formula shape = ClientQuests.cs:272",
+  "items": [
+   {
+    "itemId": 6269,
+    "name": "獨角獸笛",
+    "count": 1
+   }
+  ],
+  "optionalItems": [],
+  "itemRewardType": 1,
+  "itemRewardTypeNote": "raw sheet value; meaning (fixed vs choose-one) is OPEN",
+  "currency": null,
+  "tomestone": null,
+  "reputation": null,
+  "emote": null,
+  "action": null,
+  "instanceContentUnlock": null,
+  "gcTypeReward": null,
+  "systemReward": [],
+  "generalActions": [],
+  "otherReward": null,
+  "evidence": "MEASURED local Quest sheet row 65730 (direct read); item names Item sheet",
+  "crossCheckStoryFile": {
+   "gil": true,
+   "expFactor": true,
+   "items": true,
+   "optionalItems": true
+  }
+ },
+ "unlockParams": [],
+ "journal": [
+  "幻術士行會的柏蕾雅有件事想要委託給冒險者。",
+  "接受了柏蕾雅的委託。用療傷為北部林區秋瓜浮村的受傷的珍獸療傷。",
+  "治好了受傷的珍獸。向格里達尼亞幻術士行會的柏蕾雅報告。",
+  "向柏蕾雅報告完畢。受傷的珍獸名叫獨角獸。一般不會親近人，但它似乎很喜歡救了它的冒險者……"
+ ],
+ "capabilities": [],
+ "unservedCapabilities": [],
+ "stepKinds": [
+  "report",
+  "talk"
+ ],
+ "blockers": [],
+ "selfServed": true,
+ "otherLaneMentions": [
+  "c5-sys-leves",
+  "leve"
+ ],
+ "presentationHints": [],
+ "status": "DATA ONLY; nothing played in the client",
+ "chainReady": false,
+ "dependsOnOutside": [
+  65977
+ ],
+ "dependsInLane": [],
+ "alreadyPlayable": false
+}

@@ -1,0 +1,361 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 66167,
+ "name": "黃金市集的活力",
+ "nativeId": "SubWil121_00631",
+ "level": 19,
+ "journalCategory": "薩納蘭支線任務",
+ "genre": "支線任務：薩納蘭",
+ "group": "side",
+ "hub": "145-1",
+ "hubLabel": "東薩納蘭 #1 (issuers: 茨茨希, 凱特琳, 珀珀納古)",
+ "status": "PROPOSED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1003932,
+  "name": "凱特琳",
+  "territoryId": 145,
+  "position": [
+   -389.62,
+   -56.141,
+   92.405
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1003939,
+  "name": "本尼格爾",
+  "territoryId": 145,
+  "position": [
+   -540.063,
+   4.137,
+   -240.955
+  ]
+ },
+ "rewards": {
+  "gil": 250,
+  "expFactor": 100,
+  "originalExp": 1680,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [
+   {
+    "itemId": 4100,
+    "name": "白珊瑚腕環",
+    "count": 1
+   },
+   {
+    "itemId": 4430,
+    "name": "黃銅戒指",
+    "count": 1
+   },
+   {
+    "itemId": 4433,
+    "name": "白珊瑚戒指",
+    "count": 1
+   },
+   {
+    "itemId": 5824,
+    "name": "亞拉戈銅幣",
+    "count": 2
+   }
+  ],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [
+  {
+   "questId": 66156,
+   "name": "救濟之光",
+   "state": "defined-e25d-not-listed"
+  },
+  {
+   "questId": 66161,
+   "name": "此恨無絕期",
+   "state": "proposed-by-this-lane"
+  }
+ ],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": false,
+ "classJobCategory": {
+  "id": 1,
+  "name": "所有職業"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "structure"
+ ],
+ "blockers": [],
+ "definition": {
+  "questId": 66167,
+  "name": "黃金市集的活力",
+  "nativeId": "SubWil121_00631",
+  "level": 19,
+  "genre": "支線任務：薩納蘭",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [
+    66156,
+    66161
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1003932,
+   "name": "凱特琳",
+   "territoryId": 145,
+   "levelRow": 3967322,
+   "position": [
+    -389.62,
+    -56.141,
+    92.405
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1003939,
+   "name": "本尼格爾",
+   "territoryId": 145,
+   "levelRow": 3974617,
+   "position": [
+    -540.063,
+    4.137,
+    -240.955
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1003932,
+      "name": "凱特琳",
+      "territoryId": 145,
+      "levelRow": 3967322,
+      "position": [
+       -389.62,
+       -56.141,
+       92.405
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1003932,
+      "actorName": "凱特琳",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "枯骨營地的凱特琳好像很煩惱。"
+   },
+   {
+    "seq": 1,
+    "type": "kill",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 0,
+      "text": "從土針鼴身上得到土針鼴肉",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 5
+     }
+    ],
+    "kills": [
+     {
+      "bnpcNameId": 306,
+      "name": "土針鼴",
+      "qty": 1,
+      "qtySource": "sheet ToDoQty",
+      "todoIndex": 0,
+      "counter": "UI8AL",
+      "bnpcBaseId": 206,
+      "nameEvidence": "INFERRED",
+      "spawnTerritories": [
+       145
+      ]
+     }
+    ],
+    "scenes": [],
+    "interactions": [],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "聽說本尼格爾委託凱特琳準備些土針鼴肉。將土針鼴肉交給黃金市集的本尼格爾。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1003939,
+      "name": "本尼格爾",
+      "territoryId": 145,
+      "levelRow": 3974617,
+      "position": [
+       -540.063,
+       4.137,
+       -240.955
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "將土針鼴肉交給本尼格爾",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 2,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1003939,
+      "actorName": "本尼格爾",
+      "trigger": "talk",
+      "headScene": 1,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 1,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 2,
+        "playAfter": 1,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": true,
+      "tradeItems": [
+       {
+        "define": "ITEM0",
+        "eventItemId": 2000511,
+        "name": "土針鼴肉"
+       }
+      ],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "獲得了土針鼴肉。將其交給黃金市集的本尼格爾。"
+   }
+  ],
+  "rewards": {
+   "gil": 250,
+   "expFactor": 100,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [
+    {
+     "itemId": 4100,
+     "name": "白珊瑚腕環",
+     "count": 1
+    },
+    {
+     "itemId": 4430,
+     "name": "黃銅戒指",
+     "count": 1
+    },
+    {
+     "itemId": 4433,
+     "name": "白珊瑚戒指",
+     "count": 1
+    },
+    {
+     "itemId": 5824,
+     "name": "亞拉戈銅幣",
+     "count": 2
+    }
+   ],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/66167.json",
+  "sceneSchema": 2,
+  "gates": []
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/66167.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

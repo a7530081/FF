@@ -1,0 +1,246 @@
+{
+ "schema": "e27-side-quest/1",
+ "lane": "side-shroud",
+ "questId": 66250,
+ "nativeId": "GaiUsa008_00714",
+ "name": "荊棘森的威脅",
+ "nameEvidence": "MEASURED TC Quest sheet row 66250",
+ "nameMatchesSheet": true,
+ "level": 20,
+ "genre": "支線任務：黑衣森林",
+ "journalCategory": "黑衣森林支線任務",
+ "questPlaceName": {
+  "id": 55,
+  "name": "黑衣森林東部林區"
+ },
+ "hub": {
+  "territoryId": 152,
+  "name": "黑衣森林東部林區",
+  "issuer": "皮拉爾諾",
+  "issuerId": 1006189
+ },
+ "requirements": {
+  "previous": [],
+  "previousJoin": "all",
+  "questLock": [],
+  "classCategory": "所有職業",
+  "classCategoryNote": null,
+  "classJobRequired": null,
+  "grandCompany": null,
+  "startClassVariant": null,
+  "evidence": "MEASURED data/story/quests/quests/66250.json (local Quest sheet)"
+ },
+ "issuer": {
+  "id": 1006189,
+  "name": "皮拉爾諾",
+  "levelRow": 4249634,
+  "territoryId": 152,
+  "position": [
+   -201.034,
+   20.213,
+   254.281
+  ]
+ },
+ "actors": [
+  {
+   "id": 1006189,
+   "name": "皮拉爾諾",
+   "placedInTerritories": [
+    152
+   ],
+   "placed": true
+  }
+ ],
+ "steps": [
+  {
+   "todoIndex": 0,
+   "completesSeq": 1,
+   "qty": 0,
+   "kind": "kill",
+   "text": "討伐〔…〕",
+   "targets": [
+    {
+     "kind": "BNpcBase",
+     "role": "enemy-target",
+     "id": 15,
+     "name": null
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林東部林區",
+    "xyz": [
+     -160.325,
+     -8.389,
+     157.359
+    ]
+   }
+  },
+  {
+   "todoIndex": 1,
+   "completesSeq": 255,
+   "qty": 0,
+   "kind": "report",
+   "text": "向皮拉爾諾報告",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "role": "target",
+     "id": 1006189,
+     "name": "皮拉爾諾"
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林東部林區",
+    "xyz": [
+     -201.034,
+     20.213,
+     254.281
+    ]
+   }
+  }
+ ],
+ "enemies": [
+  {
+   "param": "ENEMY0",
+   "bnpcBaseId": 15,
+   "candidateKind": "ambiguous",
+   "questCandidates": [
+    {
+     "bnpcNameId": 16,
+     "name": "狂野疣豬",
+     "nameSheetTC": "狂野疣豬",
+     "matchesSheet": true,
+     "captureCount": 12,
+     "territory": 152
+    },
+    {
+     "bnpcNameId": 16,
+     "name": "狂野疣豬",
+     "nameSheetTC": "狂野疣豬",
+     "matchesSheet": true,
+     "captureCount": 2,
+     "territory": 152
+    }
+   ],
+   "enemyBindingsFile": {
+    "status": "unresolved",
+    "candidateKind": "single-consistent",
+    "territories": [
+     152
+    ]
+   },
+   "spawnGroups": [
+    {
+     "territory": 152,
+     "list": "ambient",
+     "groupKey": "152.ambient.16.15",
+     "tier": "legacy_layout_candidate",
+     "count": 12
+    },
+    {
+     "territory": 152,
+     "list": "ambient",
+     "groupKey": "152.ambient.16.15",
+     "tier": "legacy_layout_candidate",
+     "count": 12
+    }
+   ],
+   "spawnDatasetsChecked": [
+    "data/original-client/spawns/148.json",
+    "data/original-client/spawns/152.json",
+    "data/original-client/spawns/153.json",
+    "data/original-client/spawns/154.json"
+   ],
+   "readiness": "spawn-group+several-candidates",
+   "candidateBasis": "candidates are spawn-capture names for the BNpcBase (reference-derived, placement not confirmed): NOT a binding",
+   "bindings": [],
+   "status": "open"
+  }
+ ],
+ "eventItems": [],
+ "eventObjects": [],
+ "scenes": {
+  "source": "data/story/scenes/66250.json (client-lua-static)",
+  "scenes": 3,
+  "npcTrade": 0,
+  "playCutScene": 0,
+  "staged": false,
+  "yesNo": 0,
+  "inventory": 0,
+  "howTo": 0
+ },
+ "rewards": {
+  "gil": 0,
+  "expFactor": 100,
+  "expAmount": 1740,
+  "expAmountBasis": "INFERRED floor(ExpFactor*ScaledQuestXP[L]*QuestExpModifier[L]/100), L=ClassJobLevel[0]; columns MEASURED in data/original-client/quests/quest-exp.json, formula shape = ClientQuests.cs:272",
+  "items": [
+   {
+    "itemId": 7621,
+    "name": "驅幻晶",
+    "count": 1
+   }
+  ],
+  "optionalItems": [
+   {
+    "itemId": 4552,
+    "name": "高級治療劑",
+    "count": 3,
+    "hq": false
+   },
+   {
+    "itemId": 4555,
+    "name": "乙太藥",
+    "count": 3,
+    "hq": false
+   }
+  ],
+  "itemRewardType": 1,
+  "itemRewardTypeNote": "raw sheet value; meaning (fixed vs choose-one) is OPEN",
+  "currency": null,
+  "tomestone": null,
+  "reputation": null,
+  "emote": null,
+  "action": null,
+  "instanceContentUnlock": null,
+  "gcTypeReward": null,
+  "systemReward": [],
+  "generalActions": [],
+  "otherReward": null,
+  "evidence": "MEASURED local Quest sheet row 66250 (direct read); item names Item sheet",
+  "crossCheckStoryFile": {
+   "gil": true,
+   "expFactor": true,
+   "items": true,
+   "optionalItems": true
+  }
+ },
+ "unlockParams": [],
+ "journal": [
+  "若斯蘭哨塔的皮拉爾諾有些雜活想要委託給冒險者。",
+  "〔…〕的數量增長過快。前往荊棘森，打倒5隻〔…〕。",
+  "成功打倒了〔…〕。回到若斯蘭哨塔，向皮拉爾諾報告。",
+  "因為附近設有乙太之光，若斯蘭哨塔是很重要的交通樞紐。為了不讓哨塔的名字蒙羞，皮拉爾諾全心投入在警備工作上。"
+ ],
+ "capabilities": [],
+ "unservedCapabilities": [],
+ "stepKinds": [
+  "kill",
+  "report"
+ ],
+ "blockers": [
+  {
+   "code": "B-KILL-UNBOUND",
+   "text": "kill target ENEMY0 (BNpcBase 15) has no BNpcName binding in kill-bindings(-e25d).json; candidates (ambiguous): ['狂野疣豬', '狂野疣豬']; spawn dataset: spawn-group+several-candidates",
+   "evidence": "MEASURED"
+  }
+ ],
+ "selfServed": false,
+ "otherLaneMentions": [],
+ "presentationHints": [],
+ "status": "DATA ONLY; nothing played in the client",
+ "chainReady": false,
+ "dependsOnOutside": [],
+ "dependsInLane": [],
+ "alreadyPlayable": false
+}

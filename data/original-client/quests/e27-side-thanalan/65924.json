@@ -1,0 +1,290 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 65924,
+ "name": "不可言喻的傷痕",
+ "nativeId": "SubWil074_00388",
+ "level": 4,
+ "journalCategory": "薩納蘭支線任務",
+ "genre": "支線任務：薩納蘭",
+ "group": "side",
+ "hub": "141-2",
+ "hubLabel": "中薩納蘭 #2 (issuers: 澤澤妲, 艾賽吉斯)",
+ "status": "PROPOSED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1001434,
+  "name": "艾賽吉斯",
+  "territoryId": 141,
+  "position": [
+   -34.623,
+   -1.033,
+   -148.76
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1001445,
+  "name": "奧斯伯特",
+  "territoryId": 141,
+  "position": [
+   -13.047,
+   -2.072,
+   -184.405
+  ]
+ },
+ "rewards": {
+  "gil": 122,
+  "expFactor": 70,
+  "originalExp": 182,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [
+  {
+   "questId": 69388,
+   "name": "備戰",
+   "state": "listed-in-playable.json"
+  }
+ ],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": true,
+ "classJobCategory": {
+  "id": 1,
+  "name": "所有職業"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "structure"
+ ],
+ "blockers": [],
+ "definition": {
+  "questId": 65924,
+  "name": "不可言喻的傷痕",
+  "nativeId": "SubWil074_00388",
+  "level": 4,
+  "genre": "支線任務：薩納蘭",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [
+    69388
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1001434,
+   "name": "艾賽吉斯",
+   "territoryId": 141,
+   "levelRow": 2464135,
+   "position": [
+    -34.623,
+    -1.033,
+    -148.76
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1001445,
+   "name": "奧斯伯特",
+   "territoryId": 141,
+   "levelRow": 2464316,
+   "position": [
+    -13.047,
+    -2.072,
+    -184.405
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001434,
+      "name": "艾賽吉斯",
+      "territoryId": 141,
+      "levelRow": 2464135,
+      "position": [
+       -34.623,
+       -1.033,
+       -148.76
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1001434,
+      "actorName": "艾賽吉斯",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "黑塵驛站的鐵燈團團員艾賽吉斯想要託人去購買〔…〕，拿給附近的銅刃團的奧斯伯特。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001445,
+      "name": "奧斯伯特",
+      "territoryId": 141,
+      "levelRow": 2464316,
+      "position": [
+       -13.047,
+       -2.072,
+       -184.405
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "將〔…〕交給奧斯伯特",
+      "qty": 1,
+      "counter": null,
+      "counterMax": null
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 2,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 3,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1001445,
+      "actorName": "奧斯伯特",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 3,
+        "playAfter": 2,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": true,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "艾賽吉斯說，不管她如何詢問，奧斯伯特也不肯說出自己受傷的原因。代替艾賽吉斯，到商店購買〔…〕並交給奧斯伯特。"
+   }
+  ],
+  "rewards": {
+   "gil": 122,
+   "expFactor": 70,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/65924.json",
+  "sceneSchema": 2,
+  "gates": []
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/65924.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

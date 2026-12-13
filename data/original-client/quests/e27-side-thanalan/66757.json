@@ -1,0 +1,952 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 66757,
+ "name": "至強之路",
+ "nativeId": "BanAma005_01221",
+ "level": 48,
+ "journalCategory": "蜥蜴人族任務",
+ "genre": "劇情任務",
+ "group": "beast-tribe",
+ "hub": "146-8",
+ "hubLabel": "南薩納蘭 #8 (issuers: 雅德夫・夏, 菲布布・夏, 納爾基・冬, 哈姆基・夏)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1005552,
+  "name": "雅德夫・夏",
+  "territoryId": 146,
+  "position": [
+   85.644,
+   15.295,
+   -355.697
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1004576,
+  "name": "斯威夫特",
+  "territoryId": 130,
+  "position": [
+   -141.637,
+   4.1,
+   -114.663
+  ]
+ },
+ "rewards": {
+  "gil": 912,
+  "expFactor": 100,
+  "originalExp": 6840,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [
+  {
+   "questId": 66756,
+   "name": "反叛之火",
+   "state": "not-defined-anywhere-local"
+  }
+ ],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 34,
+  "name": "戰鬥精英 魔法導師"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": [
+   "SCREEN_IMAGE_FRIEND_RANKUP"
+  ]
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "join",
+  "order-dp",
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "scene-map-missing",
+   "text": "steps [3, 5] have no scene mapping"
+  },
+  {
+   "kind": "kill-name-unbound",
+   "text": "kill target BNpcBase 2454 has no BNpcName",
+   "bnpcBaseId": 2454,
+   "nameCandidates(not bound)": [],
+   "shortestMeasurement": "live: kill the enemy that advances this ToDo once and read its BNpcName from the actor spawn, or bind by quest-script ConditionType 1 (INFERRED) after a client check"
+  }
+ ],
+ "definition": {
+  "questId": 66757,
+  "name": "至強之路",
+  "nativeId": "BanAma005_01221",
+  "level": 48,
+  "genre": "劇情任務",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "戰鬥精英 魔法導師",
+   "categoryId": 34,
+   "startClassJobId": null,
+   "previous": [
+    66756
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1005552,
+   "name": "雅德夫・夏",
+   "territoryId": 146,
+   "levelRow": 4496979,
+   "position": [
+    85.644,
+    15.295,
+    -355.697
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1004576,
+   "name": "斯威夫特",
+   "territoryId": 130,
+   "levelRow": 4101490,
+   "position": [
+    -141.637,
+    4.1,
+    -114.663
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1005552,
+      "name": "雅德夫・夏",
+      "territoryId": 146,
+      "levelRow": 4496979,
+      "position": [
+       85.644,
+       15.295,
+       -355.697
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1005552,
+      "actorName": "雅德夫・夏",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "灰陣營的雅德夫・夏看起來很慌張。"
+   },
+   {
+    "seq": 1,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1005553,
+      "name": "哈姆基・夏",
+      "territoryId": 146,
+      "levelRow": 4496986,
+      "position": [
+       122.606,
+       16.385,
+       -362.085
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "和哈姆基・夏對話",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 2,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1005553,
+      "actorName": "哈姆基・夏",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "前情回顧：\n冒險者收到了在小阿拉米格有大規模的拐人計劃在暗中進行的情報。在戰士璐恩・夏的幫助下，冒險者成功地把身為真犯人的不滅隊士兵給逼到了絕路，但此時炎牙眾的首領扎古斯・地卻突然出現。璐恩・夏在看到他後就憤怒地無法自制。原來，扎古斯・地正是害死她母親的仇敵。但是在受到火神伊弗利特之力加護的扎古斯・地面前，璐恩・夏一敗塗地。面對著被憤怒控制的璐恩・夏，哈姆基・夏毫未表現出憐憫，只留下一句話：「化悲傷為力量」。與此同時，南薩納蘭的局勢已是劍拔弩張。\n　　　　　　　　　　　　*　*　*\n璐恩・夏失蹤了。向灰陣營的哈姆基・夏報告。"
+   },
+   {
+    "seq": 2,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1005552,
+      "name": "雅德夫・夏",
+      "territoryId": 146,
+      "levelRow": 4496979,
+      "position": [
+       85.644,
+       15.295,
+       -355.697
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "和雅德夫・夏對話",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 3,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1005552,
+      "actorName": "雅德夫・夏",
+      "trigger": "talk",
+      "headScene": 3,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "哈姆基・夏似乎不想去追尋璐恩・夏。將灰陣營的哈姆基・夏的話傳達給雅德夫・夏。"
+   },
+   {
+    "seq": 3,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1008371,
+      "name": "璐恩・夏",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "evidence": "INFERRED"
+     }
+    ],
+    "todos": [
+     {
+      "index": 2,
+      "text": "和不悔戰陣的璐恩・夏對話",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 4,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1008371,
+      "actorName": "璐恩・夏",
+      "trigger": "talk",
+      "headScene": 4,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 4,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "和雅德夫・夏對話。前往不悔戰陣，找到璐恩・夏，和她談談。"
+   },
+   {
+    "seq": 4,
+    "type": "kill",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 3,
+      "text": "在〔…〕張望 從現身的姆納布・春身上得到〔…〕",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [
+     {
+      "bnpcNameId": null,
+      "name": null,
+      "qty": 0,
+      "qtySource": "script counter max (Lua GetTodoArgs)",
+      "todoIndex": 255,
+      "counter": null,
+      "eventEnemy": {
+       "levelRow": 4508701,
+       "placement": {
+        "levelId": 4508701,
+        "territoryId": 146,
+        "mapId": 23,
+        "position": [
+         406.294,
+         12.913,
+         -99.942
+        ],
+        "yaw": -0.5069,
+        "radius": 6.0,
+        "levelType": 9,
+        "object": 2454,
+        "eventId": 0
+       },
+       "evidence": "client-sheet listener (ToDo 255) + Level row"
+      },
+      "bnpcBaseId": 2454,
+      "nameEvidence": "unknown",
+      "spawnTerritories": []
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 6,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 2002978,
+      "actorName": "指定地點",
+      "trigger": "interact-eobj",
+      "headScene": 6,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 6,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2002978,
+      "name": "指定地點",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "璐恩・夏拜託冒險者解救關在不悔戰陣最深處的鐵籠裡的囚犯。在〔…〕張望，然後打倒現身的姆納布・春，獲取〔…〕。"
+   },
+   {
+    "seq": 5,
+    "type": "interact-eobj",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 4,
+      "text": "對不悔戰陣的〔…〕使用〔…〕",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2002976,
+      "actorName": "結實的鐵籠",
+      "trigger": "interact-eobj",
+      "headScene": 7,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 7,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2002976,
+      "actorName": "結實的鐵籠",
+      "trigger": "interact-eobj",
+      "headScene": 8,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 8,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1005588,
+      "actorName": "璐恩・夏的母親",
+      "trigger": "talk",
+      "headScene": 9,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 9,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": true,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2002976,
+      "name": "結實的鐵籠",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2002976,
+      "name": "結實的鐵籠",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [
+     {
+      "todoIndex": 4,
+      "rows": [
+       {
+        "levelId": 4508703,
+        "territoryId": 146,
+        "position": [
+         529.676,
+         5.408,
+         -133.584
+        ],
+        "radius": 203.0,
+        "levelType": 51,
+        "object": 0
+       }
+      ]
+     }
+    ],
+    "journalText": "從姆納布・春身上得到了〔…〕。對不悔戰陣的〔…〕使用〔…〕。"
+   },
+   {
+    "seq": 6,
+    "type": "kill",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 5,
+      "text": "破壞火神伊弗利特的聖火台",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 3
+     }
+    ],
+    "kills": [
+     {
+      "bnpcNameId": 1878,
+      "name": "火神伊弗利特的聖火台",
+      "qty": 3,
+      "qtySource": "script counter max (Lua GetTodoArgs)",
+      "todoIndex": 5,
+      "counter": "UI8AL",
+      "bnpcBaseId": 2453,
+      "nameEvidence": "INFERRED",
+      "spawnTerritories": [
+       146
+      ]
+     }
+    ],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2002976,
+      "actorName": "結實的鐵籠",
+      "trigger": "interact-eobj",
+      "headScene": 14,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 14,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1005588,
+      "actorName": "璐恩・夏的母親",
+      "trigger": "talk",
+      "headScene": 15,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 15,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": true,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2002976,
+      "name": "結實的鐵籠",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "璐恩・夏前去追趕扎古茲・地。按照她的吩咐，破壞不悔戰陣內的3座火神伊弗利特的聖火台。"
+   },
+   {
+    "seq": 7,
+    "type": "wait-at-location",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 6,
+      "text": "在〔…〕等待 和璐恩・夏會合",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2002977,
+      "actorName": "指定地點",
+      "trigger": "interact-eobj",
+      "headScene": 17,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 17,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2002976,
+      "actorName": "結實的鐵籠",
+      "trigger": "interact-eobj",
+      "headScene": 18,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 18,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2002977,
+      "name": "指定地點",
+      "territoryId": 146,
+      "levelRow": 4508699,
+      "position": [
+       463.6,
+       18.56,
+       -98.0
+      ],
+      "radius": 0.992,
+      "evidence": "client-sheet"
+     },
+     {
+      "eobjId": 2002976,
+      "name": "結實的鐵籠",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [
+     {
+      "todoIndex": 6,
+      "rows": [
+       {
+        "levelId": 4508699,
+        "territoryId": 146,
+        "position": [
+         463.6,
+         18.56,
+         -98.0
+        ],
+        "radius": 0.992,
+        "levelType": 45,
+        "object": 2002977
+       }
+      ]
+     }
+    ],
+    "journalText": "破壞了所有的聖火台。前往不悔戰陣的〔…〕，和璐恩・夏會合。"
+   },
+   {
+    "seq": 8,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1005553,
+      "name": "哈姆基・夏",
+      "territoryId": 146,
+      "levelRow": 4496986,
+      "position": [
+       122.606,
+       16.385,
+       -362.085
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 7,
+      "text": "和灰陣營的哈姆基・夏對話",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 19,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1005553,
+      "actorName": "哈姆基・夏",
+      "trigger": "talk",
+      "headScene": 19,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 19,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "在冒險者的協助下，璐恩・夏達成了長年的宿願。回到灰陣營，向哈姆基・夏報告。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1004576,
+      "name": "斯威夫特",
+      "territoryId": 130,
+      "levelRow": 4101490,
+      "position": [
+       -141.637,
+       4.1,
+       -114.663
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 8,
+      "text": "向不滅隊作戰總部的斯威夫特報告",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1004576,
+      "actorName": "斯威夫特",
+      "trigger": "talk",
+      "headScene": 20,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 20,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1005553,
+      "actorName": "哈姆基・夏",
+      "trigger": "talk",
+      "headScene": 21,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 21,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1005578,
+      "actorName": "璐恩・夏",
+      "trigger": "talk",
+      "headScene": 22,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 22,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "炎牙眾引發的事件就此解決了。向烏爾達哈不滅隊作戰總部的斯威夫特報告。"
+   }
+  ],
+  "rewards": {
+   "gil": 912,
+   "expFactor": 100,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [
+   "eobj-interact",
+   "event-enemies"
+  ],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/66757.json",
+  "sceneSchema": 2,
+  "gates": [
+   "steps [3, 5] have no scene mapping",
+   "kill target BNpcBase 2454 has no BNpcName"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/66757.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

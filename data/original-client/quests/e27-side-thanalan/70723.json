@@ -1,0 +1,418 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 70723,
+ "name": "奇蹟之藥",
+ "nativeId": "KinGyr301_05187",
+ "level": 1,
+ "journalCategory": "薩納蘭支線任務",
+ "genre": "支線任務：薩納蘭",
+ "group": "side",
+ "hub": "131-1",
+ "hubLabel": "烏爾達哈來生回廊 #1 (issuers: 辛特戈特, 布里亞迪安, 蘭德伯特, 西博爾德)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1051600,
+  "name": "可疑的藥商",
+  "territoryId": 131,
+  "position": [
+   111.187,
+   4.0,
+   -98.91
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1051600,
+  "name": "可疑的藥商",
+  "territoryId": 131,
+  "position": [
+   111.187,
+   4.0,
+   -98.91
+  ]
+ },
+ "rewards": {
+  "gil": 105,
+  "expFactor": 0,
+  "originalExp": 0,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [
+   {
+    "itemId": 6221,
+    "name": "幻想藥",
+    "count": 1
+   }
+  ],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [
+  {
+   "questId": 66045,
+   "name": "拂曉血盟",
+   "state": "listed-in-playable.json"
+  }
+ ],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 1,
+  "name": "所有職業"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "join",
+  "order-exact",
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "npc-placement",
+   "text": "issuer ENpc 1051600 (可疑的藥商) is not in the placement files (territory 131)"
+  },
+  {
+   "kind": "npc-placement",
+   "text": "receiver ENpc 1051600 (可疑的藥商) is not in the placement files (territory 131)"
+  }
+ ],
+ "definition": {
+  "questId": 70723,
+  "name": "奇蹟之藥",
+  "nativeId": "KinGyr301_05187",
+  "level": 1,
+  "genre": "支線任務：薩納蘭",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [
+    66045
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1051600,
+   "name": "可疑的藥商",
+   "territoryId": 131,
+   "levelRow": 10824243,
+   "position": [
+    111.187,
+    4.0,
+    -98.91
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1051600,
+   "name": "可疑的藥商",
+   "territoryId": 131,
+   "levelRow": 10824243,
+   "position": [
+    111.187,
+    4.0,
+    -98.91
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1051600,
+      "name": "可疑的藥商",
+      "territoryId": 131,
+      "levelRow": 10824243,
+      "position": [
+       111.187,
+       4.0,
+       -98.91
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1051600,
+      "actorName": "可疑的藥商",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "來生回廊的可疑的藥商想讓冒險者幫忙送藥。"
+   },
+   {
+    "seq": 1,
+    "type": "deliver-item",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1051601,
+      "name": "拉拉菲爾族劍術士",
+      "territoryId": 130,
+      "levelRow": 10824264,
+      "position": [
+       -45.489,
+       8.0,
+       -100.717
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "將〔…〕交給現世回廊的拉拉菲爾族劍術士",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1051601,
+      "actorName": "拉拉菲爾族劍術士",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 3,
+        "playAfter": 2,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": true,
+      "tradeItems": [
+       {
+        "define": "ITEM0",
+        "eventItemId": 2003702,
+        "name": "神秘藥水"
+       },
+       {
+        "define": "ITEM1",
+        "eventItemId": 2003703,
+        "name": "裝著貨款的皮袋"
+       }
+      ],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1051600,
+      "actorName": "可疑的藥商",
+      "trigger": "talk",
+      "headScene": 4,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 4,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "可疑的藥商委託你送一種藥水。將〔…〕交給烏爾達哈現世回廊的拉拉菲爾族劍術士。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1051600,
+      "name": "可疑的藥商",
+      "territoryId": 131,
+      "levelRow": 10824243,
+      "position": [
+       111.187,
+       4.0,
+       -98.91
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "將〔…〕交給來生回廊的可疑的藥商",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 5,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 6,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1051600,
+      "actorName": "可疑的藥商",
+      "trigger": "talk",
+      "headScene": 5,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 5,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 6,
+        "playAfter": 5,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": true,
+      "tradeItems": [
+       {
+        "define": "ITEM1",
+        "eventItemId": 2003703,
+        "name": "裝著貨款的皮袋"
+       }
+      ],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "將藥水交給了拉拉菲爾族劍術士。這瓶藥水叫做「幻想藥」，據說喝下的人可以隨意改變自己的容貌。將〔…〕交給來生回廊的可疑的藥商。"
+   }
+  ],
+  "rewards": {
+   "gil": 105,
+   "expFactor": 0,
+   "expAmount": null,
+   "items": [
+    {
+     "itemId": 6221,
+     "name": "幻想藥",
+     "count": 1
+    }
+   ],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [
+   "hand-over",
+   "scene-zone-move"
+  ],
+  "tier": "C",
+  "sceneMapFile": "e27-side-thanalan/scenes/70723.json",
+  "sceneSchema": 2,
+  "gates": [
+   "issuer ENpc 1051600 (可疑的藥商) is not in the placement files (territory 131)",
+   "receiver ENpc 1051600 (可疑的藥商) is not in the placement files (territory 131)"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/70723.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

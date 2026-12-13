@@ -1,0 +1,208 @@
+{
+ "schema": "e27-side-quest/1",
+ "lane": "side-shroud",
+ "questId": 65596,
+ "nativeId": "SubFst121_00060",
+ "name": "行會特令",
+ "nameEvidence": "MEASURED TC Quest sheet row 65596",
+ "nameMatchesSheet": true,
+ "level": 10,
+ "genre": "支線任務：黑衣森林",
+ "journalCategory": "黑衣森林支線任務",
+ "questPlaceName": {
+  "id": 54,
+  "name": "黑衣森林中央林區"
+ },
+ "hub": {
+  "territoryId": 148,
+  "name": "黑衣森林中央林區",
+  "issuer": "蒂爾尼",
+  "issuerId": 1000105
+ },
+ "requirements": {
+  "previous": [
+   {
+    "id": 65756,
+    "name": "挑戰理符任務",
+    "genre": "支線任務：黑衣森林",
+    "where": "lane"
+   }
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "classCategory": "所有職業",
+  "classCategoryNote": null,
+  "classJobRequired": null,
+  "grandCompany": null,
+  "startClassVariant": null,
+  "evidence": "MEASURED data/story/quests/quests/65596.json (local Quest sheet)"
+ },
+ "issuer": {
+  "id": 1000105,
+  "name": "蒂爾尼",
+  "levelRow": 1672782,
+  "territoryId": 148,
+  "position": [
+   55.005,
+   -6.0,
+   40.809
+  ]
+ },
+ "actors": [
+  {
+   "id": 1000105,
+   "name": "蒂爾尼",
+   "placedInTerritories": [
+    148
+   ],
+   "placed": true
+  },
+  {
+   "id": 1004741,
+   "name": "里巴爾德",
+   "placedInTerritories": [
+    148
+   ],
+   "placed": true
+  }
+ ],
+ "steps": [
+  {
+   "todoIndex": 0,
+   "completesSeq": 255,
+   "qty": 0,
+   "kind": "talk",
+   "text": "和里巴爾德對話",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "role": "target",
+     "id": 1004741,
+     "name": "里巴爾德"
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林中央林區",
+    "xyz": [
+     53.245,
+     -5.999,
+     13.033
+    ]
+   }
+  }
+ ],
+ "enemies": [],
+ "eventItems": [],
+ "eventObjects": [],
+ "scenes": {
+  "source": "data/story/scenes/65596.json (client-lua-static)",
+  "scenes": 3,
+  "npcTrade": 0,
+  "playCutScene": 0,
+  "staged": false,
+  "yesNo": 0,
+  "inventory": 0,
+  "howTo": 1
+ },
+ "rewards": {
+  "gil": 0,
+  "expFactor": 100,
+  "expAmount": 855,
+  "expAmountBasis": "INFERRED floor(ExpFactor*ScaledQuestXP[L]*QuestExpModifier[L]/100), L=ClassJobLevel[0]; columns MEASURED in data/original-client/quests/quest-exp.json, formula shape = ClientQuests.cs:272",
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 4551,
+    "name": "治療劑",
+    "count": 3,
+    "hq": false
+   },
+   {
+    "itemId": 4555,
+    "name": "乙太藥",
+    "count": 3,
+    "hq": false
+   }
+  ],
+  "itemRewardType": 1,
+  "itemRewardTypeNote": "raw sheet value; meaning (fixed vs choose-one) is OPEN",
+  "currency": null,
+  "tomestone": null,
+  "reputation": null,
+  "emote": null,
+  "action": null,
+  "instanceContentUnlock": 10001,
+  "gcTypeReward": null,
+  "systemReward": [
+   7
+  ],
+  "generalActions": [],
+  "otherReward": null,
+  "evidence": "MEASURED local Quest sheet row 65596 (direct read); item names Item sheet",
+  "crossCheckStoryFile": {
+   "gil": true,
+   "expFactor": true,
+   "items": true,
+   "optionalItems": true
+  }
+ },
+ "unlockParams": [
+  {
+   "instruction": "SCREENIMAGE0",
+   "value": 21
+  },
+  {
+   "instruction": "SCREENIMAGE1",
+   "value": 91
+  },
+  {
+   "instruction": "HOW_TO_000",
+   "value": 134
+  },
+  {
+   "instruction": "HOW_TO_001",
+   "value": 71
+  },
+  {
+   "instruction": "UNLOCK_ADD_NEW_CONTENT_TO_CF",
+   "value": 3702
+  }
+ ],
+ "journal": [
+  "彎枝牧場的蒂爾尼想向冒險者介紹行會令。",
+  "蒂爾尼向冒險者介紹了行會令。去和彎枝牧場的里巴爾德談談。",
+  "里巴爾德向冒險者介紹了行會令。如果感興趣，就從他那裡接受工作。"
+ ],
+ "capabilities": [],
+ "unservedCapabilities": [],
+ "stepKinds": [
+  "talk"
+ ],
+ "blockers": [
+  {
+   "code": "B-UNLOCK",
+   "text": "reward side effect not served by the quest rules: system reward, instance unlock, unlock, client unlock param UNLOCK_ADD_NEW_CONTENT_TO_CF",
+   "evidence": "MEASURED Quest sheet / story data"
+  }
+ ],
+ "selfServed": false,
+ "otherLaneMentions": [
+  "c5-sys-leves",
+  "leve",
+  "open-chocobo",
+  "open-guildhest"
+ ],
+ "presentationHints": [
+  "HOW_TO_000",
+  "HOW_TO_001",
+  "SCREENIMAGE0",
+  "SCREENIMAGE1"
+ ],
+ "status": "DATA ONLY; nothing played in the client",
+ "chainReady": false,
+ "dependsOnOutside": [],
+ "dependsInLane": [
+  65756
+ ],
+ "alreadyPlayable": false
+}

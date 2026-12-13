@@ -1,0 +1,193 @@
+{
+ "schema": "e27-side-quest/1",
+ "lane": "side-shroud",
+ "questId": 66331,
+ "nativeId": "GaiUsa811_00795",
+ "name": "戈戈拉塔還是不想動",
+ "nameEvidence": "MEASURED TC Quest sheet row 66331",
+ "nameMatchesSheet": true,
+ "level": 28,
+ "genre": "支線任務：黑衣森林",
+ "journalCategory": "黑衣森林支線任務",
+ "questPlaceName": {
+  "id": 57,
+  "name": "黑衣森林北部林區"
+ },
+ "hub": {
+  "territoryId": 154,
+  "name": "黑衣森林北部林區",
+  "issuer": "戈戈拉塔",
+  "issuerId": 1002800
+ },
+ "requirements": {
+  "previous": [
+   {
+    "id": 66330,
+    "name": "戈戈拉塔不想動",
+    "genre": "支線任務：黑衣森林",
+    "where": "lane"
+   }
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "classCategory": "所有職業",
+  "classCategoryNote": null,
+  "classJobRequired": null,
+  "grandCompany": null,
+  "startClassVariant": null,
+  "evidence": "MEASURED data/story/quests/quests/66331.json (local Quest sheet)"
+ },
+ "issuer": {
+  "id": 1002800,
+  "name": "戈戈拉塔",
+  "levelRow": 3656564,
+  "territoryId": 154,
+  "position": [
+   -23.728,
+   -40.251,
+   174.914
+  ]
+ },
+ "actors": [
+  {
+   "id": 1002800,
+   "name": "戈戈拉塔",
+   "placedInTerritories": [
+    154
+   ],
+   "placed": true
+  }
+ ],
+ "steps": [
+  {
+   "todoIndex": 0,
+   "completesSeq": 1,
+   "qty": 0,
+   "kind": "eobj-interact",
+   "text": "獲取〔…〕",
+   "targets": [
+    {
+     "kind": "EObj",
+     "role": "area-target",
+     "id": 2001995,
+     "name": "戈戈拉塔的商品"
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林北部林區",
+    "xyz": [
+     18.501,
+     -51.795,
+     441.883
+    ]
+   }
+  },
+  {
+   "todoIndex": 1,
+   "completesSeq": 255,
+   "qty": 0,
+   "kind": "hand-over",
+   "text": "將〔…〕交給戈戈拉塔",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "role": "target",
+     "id": 1002800,
+     "name": "戈戈拉塔"
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林北部林區",
+    "xyz": [
+     -23.728,
+     -40.251,
+     174.914
+    ]
+   }
+  }
+ ],
+ "enemies": [],
+ "eventItems": [
+  {
+   "param": "ITEM0",
+   "eventItemId": 2000625,
+   "name": "戈戈拉塔的商品"
+  }
+ ],
+ "eventObjects": [
+  {
+   "instruction": "EOBJECT0",
+   "id": 2001995,
+   "name": "戈戈拉塔的商品"
+  }
+ ],
+ "scenes": {
+  "source": "data/story/scenes/66331.json (client-lua-static)",
+  "scenes": 6,
+  "npcTrade": 1,
+  "playCutScene": 0,
+  "staged": false,
+  "yesNo": 0,
+  "inventory": 0,
+  "howTo": 0
+ },
+ "rewards": {
+  "gil": 1320,
+  "expFactor": 100,
+  "expAmount": 2775,
+  "expAmountBasis": "INFERRED floor(ExpFactor*ScaledQuestXP[L]*QuestExpModifier[L]/100), L=ClassJobLevel[0]; columns MEASURED in data/original-client/quests/quest-exp.json, formula shape = ClientQuests.cs:272",
+  "items": [],
+  "optionalItems": [],
+  "itemRewardType": 1,
+  "itemRewardTypeNote": "raw sheet value; meaning (fixed vs choose-one) is OPEN",
+  "currency": null,
+  "tomestone": null,
+  "reputation": null,
+  "emote": null,
+  "action": null,
+  "instanceContentUnlock": null,
+  "gcTypeReward": null,
+  "systemReward": [],
+  "generalActions": [],
+  "otherReward": null,
+  "evidence": "MEASURED local Quest sheet row 66331 (direct read); item names Item sheet",
+  "crossCheckStoryFile": {
+   "gil": true,
+   "expFactor": true,
+   "items": true,
+   "optionalItems": true
+  }
+ },
+ "unlockParams": [],
+ "journal": [
+  "戈戈拉塔不想返回烏爾達哈是有原因的。",
+  "戈戈拉塔的商品被盧恩族奪去了。前往秋瓜浮村南邊的盧恩宿營地，取回〔…〕。",
+  "取回了〔…〕。交給秋瓜浮村浮栓亭的戈戈拉塔。",
+  "雖然取回了商品，但戈戈拉塔並不怎麼開心……結果他好像又找了其他理由，打算繼續留宿在店裡……"
+ ],
+ "capabilities": [
+  "hand-over"
+ ],
+ "unservedCapabilities": [],
+ "stepKinds": [
+  "eobj-interact",
+  "hand-over"
+ ],
+ "blockers": [
+  {
+   "code": "B-EOBJ",
+   "text": "EObj interaction step (EOBJECT params [2001995], EVENT_ACTION_SEARCH [1]): eobj-interact is a rules step type but not among the front served capabilities ['guild-join', 'scene-zone-move', 'hand-over', 'cutscene', 'quest-var-sync', 'quest-battle', 'event-abort-cleanup']",
+   "evidence": "MEASURED questParams + ClientQuests.cs:140"
+  }
+ ],
+ "selfServed": false,
+ "otherLaneMentions": [],
+ "presentationHints": [],
+ "status": "DATA ONLY; nothing played in the client",
+ "chainReady": false,
+ "dependsOnOutside": [],
+ "dependsInLane": [
+  66330
+ ],
+ "alreadyPlayable": false
+}

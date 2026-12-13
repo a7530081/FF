@@ -1,0 +1,341 @@
+{
+ "questId": 66441,
+ "name": "神勇隊白羊師團",
+ "nativeId": "GaiUsb710_00905",
+ "level": 37,
+ "genre": "支線任務：庫爾札斯",
+ "groups": [
+  "side:north"
+ ],
+ "requirements": {
+  "categoryName": "所有職業",
+  "categoryId": 1,
+  "startClassJobId": null,
+  "previous": [
+   66440
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1006403,
+  "name": "貝爾蒙特",
+  "territoryId": 155,
+  "levelRow": 4262375,
+  "position": [
+   252.026,
+   312.0,
+   -261.721
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1006404,
+  "name": "伊索多雷爾",
+  "territoryId": 154,
+  "levelRow": 4256995,
+  "position": [
+   -32.749,
+   -40.705,
+   179.25
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006403,
+     "name": "貝爾蒙特",
+     "territoryId": 155,
+     "levelRow": 4262375,
+     "position": [
+      252.026,
+      312.0,
+      -261.721
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 1,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1006403,
+     "actorName": "貝爾蒙特",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "巨龍首營地的傭兵貝爾蒙特有件工作很懇切地想要委託給冒險者。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006404,
+     "name": "伊索多雷爾",
+     "territoryId": 154,
+     "levelRow": 4256995,
+     "position": [
+      -32.749,
+      -40.705,
+      179.25
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "將〔…〕交給秋瓜浮村浮栓亭的伊索多雷爾",
+     "qty": 0,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 3,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1006404,
+     "actorName": "伊索多雷爾",
+     "trigger": "talk",
+     "headScene": 2,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 3,
+       "playAfter": 2,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2000708,
+       "name": "給伊索多雷爾的信"
+      },
+      {
+       "define": "ITEM0",
+       "eventItemId": 2000708,
+       "name": "給伊索多雷爾的信"
+      }
+     ],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "貝爾蒙特為了和鳥人族對抗，想要聯絡自己過去的戰友。前往黑衣森林北部林區的秋瓜浮村，將〔…〕交給浮栓亭的伊索多雷爾。"
+  }
+ ],
+ "rewards": {
+  "gil": 1478,
+  "expFactor": 100,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet",
+  "originalExp": 4370,
+  "originalExpNote": "floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with quest-exp.json (TC ParamGrow columns 6/14, MEASURED); formula shape INFERRED (community datamining), same rule as RunService.Quests.cs original-front-quest-exp-v1",
+  "sheetRewards": {
+   "gil": 1478,
+   "expFactor": 100,
+   "items": [],
+   "optionalItems": [],
+   "currency": null,
+   "emote": null,
+   "action": null,
+   "generalActions": [],
+   "systemReward": [],
+   "otherReward": null,
+   "instanceContentUnlock": null,
+   "gcTypeReward": null,
+   "expAmount": null,
+   "unlocks": []
+  }
+ },
+ "sceneDispatch": "structure",
+ "clientEvidenceComplete": true,
+ "routeOrder": null,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [],
+ "tier": "A",
+ "sceneMapFile": "scenes/66441.json",
+ "sceneSchema": 2,
+ "e27": {
+  "lane": "side-north",
+  "status": "registrable",
+  "hub": {
+   "placeNameId": 388,
+   "name": "巨龍首營地",
+   "distancePx": 66.2,
+   "markerPx": [
+    1255,
+    825
+   ]
+  },
+  "category": "庫爾札斯支線任務",
+  "section": "支線任務",
+  "classJobCategory": {
+   "id": 1,
+   "name": "所有職業"
+  },
+  "capabilitiesNeeded": [],
+  "servedCapabilities": [
+   "cutscene",
+   "guild-join",
+   "hand-over",
+   "scene-zone-move"
+  ],
+  "blockers": [],
+  "prerequisites": [
+   {
+    "id": 66440,
+    "name": "暗中活躍的鳥人族",
+    "status": "side-north held"
+   }
+  ],
+  "npcPresence": {
+   "1006403": [
+    {
+     "territory": 155,
+     "spawnPolicy": "standing",
+     "questGateIds": [],
+     "instanceId": 4262375,
+     "questHandler": [
+      "issuer"
+     ]
+    }
+   ],
+   "1006404": [
+    {
+     "territory": 154,
+     "spawnPolicy": "standing",
+     "questGateIds": [],
+     "instanceId": 4256995,
+     "questHandler": [
+      "target"
+     ]
+    }
+   ]
+  },
+  "reportTradeScenes": [
+   {
+    "seq": 255,
+    "stepType": "report",
+    "actor": "伊索多雷爾",
+    "scene": 2,
+    "eventItems": [
+     "給伊索多雷爾的信"
+    ]
+   }
+  ],
+  "killCandidates": [],
+  "referenceEnemies": [],
+  "relatedLane": null,
+  "luaEventItems": [
+   {
+    "seq": 255,
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2000708
+     }
+    ]
+   },
+   {
+    "seq": 255,
+    "items": [
+     {
+      "define": "ITEM0",
+      "eventItemId": 2000708
+     }
+    ]
+   }
+  ],
+  "sceneEvidence": {
+   "sceneDispatch": "structure",
+   "stepListComplete": true,
+   "clientEvidenceComplete": true
+  },
+  "open": [
+   "no client evidence for this quest (nothing was run in the client; docs coverage: liveVerified null)"
+  ]
+ }
+}

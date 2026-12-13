@@ -1,0 +1,519 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 66363,
+ "name": "沙土與汗水",
+ "nativeId": "GaiUsb108_00827",
+ "level": 31,
+ "journalCategory": "薩納蘭支線任務",
+ "genre": "支線任務：薩納蘭",
+ "group": "side",
+ "hub": "146-4",
+ "hubLabel": "南薩納蘭 #4 (issuers: 穆穆戈伊)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1006295,
+  "name": "穆穆戈伊",
+  "territoryId": 146,
+  "position": [
+   -113.512,
+   -10.742,
+   723.6
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1006295,
+  "name": "穆穆戈伊",
+  "territoryId": 146,
+  "position": [
+   -113.512,
+   -10.742,
+   723.6
+  ]
+ },
+ "rewards": {
+  "gil": 1404,
+  "expFactor": 100,
+  "originalExp": 3200,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 1,
+  "name": "所有職業"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "join",
+  "order-dp",
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "npc-placement",
+   "text": "event enemy BNpcBase 17 has no Level row (no spawn placement)"
+  },
+  {
+   "kind": "npc-placement",
+   "text": "event enemy BNpcBase 17 has no Level row (no spawn placement)"
+  }
+ ],
+ "definition": {
+  "questId": 66363,
+  "name": "沙土與汗水",
+  "nativeId": "GaiUsb108_00827",
+  "level": 31,
+  "genre": "支線任務：薩納蘭",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1006295,
+   "name": "穆穆戈伊",
+   "territoryId": 146,
+   "levelRow": 4254172,
+   "position": [
+    -113.512,
+    -10.742,
+    723.6
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1006295,
+   "name": "穆穆戈伊",
+   "territoryId": 146,
+   "levelRow": 4254172,
+   "position": [
+    -113.512,
+    -10.742,
+    723.6
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006295,
+      "name": "穆穆戈伊",
+      "territoryId": 146,
+      "levelRow": 4254172,
+      "position": [
+       -113.512,
+       -10.742,
+       723.6
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1006295,
+      "actorName": "穆穆戈伊",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "工藝神擊的採掘師穆穆戈伊，想委託給難得一見的冒險者一份工作。"
+   },
+   {
+    "seq": 1,
+    "type": "kill",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 0,
+      "text": "清除〔…〕",
+      "qty": 0,
+      "counter": "UI8AH",
+      "counterMax": 3
+     }
+    ],
+    "kills": [
+     {
+      "bnpcNameId": 132,
+      "name": "煙霧彈怪",
+      "qty": 0,
+      "qtySource": "script counter max (Lua GetTodoArgs)",
+      "todoIndex": 255,
+      "counter": null,
+      "eventEnemy": {
+       "levelRow": null,
+       "placement": null,
+       "evidence": "client-sheet listener (ToDo 255) + Level row"
+      },
+      "bnpcBaseId": 17,
+      "nameEvidence": "INFERRED",
+      "spawnTerritories": [
+       146
+      ]
+     },
+     {
+      "bnpcNameId": 132,
+      "name": "煙霧彈怪",
+      "qty": 0,
+      "qtySource": "script counter max (Lua GetTodoArgs)",
+      "todoIndex": 255,
+      "counter": null,
+      "eventEnemy": {
+       "levelRow": null,
+       "placement": null,
+       "evidence": "client-sheet listener (ToDo 255) + Level row"
+      },
+      "bnpcBaseId": 17,
+      "nameEvidence": "INFERRED",
+      "spawnTerritories": [
+       146
+      ]
+     }
+    ],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2002048,
+      "actorName": "沙丘",
+      "trigger": "interact-eobj",
+      "headScene": 5,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 5,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2002047,
+      "actorName": "沙丘",
+      "trigger": "interact-eobj",
+      "headScene": 6,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 6,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2002049,
+      "actorName": "沙丘",
+      "trigger": "interact-eobj",
+      "headScene": 7,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 7,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2002048,
+      "name": "沙丘",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2002047,
+      "name": "沙丘",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2002049,
+      "name": "沙丘",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "用於採礦的器材捲入了沙塵壞掉了。清除3處〔…〕。"
+   },
+   {
+    "seq": 2,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006295,
+      "name": "穆穆戈伊",
+      "territoryId": 146,
+      "levelRow": 4254172,
+      "position": [
+       -113.512,
+       -10.742,
+       723.6
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "向穆穆戈伊報告",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 8,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1006295,
+      "actorName": "穆穆戈伊",
+      "trigger": "talk",
+      "headScene": 8,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 8,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "清除了所有的〔…〕。向工藝神擊的穆穆戈伊報告。"
+   },
+   {
+    "seq": 3,
+    "type": "kill",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 2,
+      "text": "討伐〔…〕",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 4
+     }
+    ],
+    "kills": [
+     {
+      "bnpcNameId": 132,
+      "name": "煙霧彈怪",
+      "qty": 4,
+      "qtySource": "script counter max (Lua GetTodoArgs)",
+      "todoIndex": 2,
+      "counter": "UI8AL",
+      "bnpcBaseId": 17,
+      "nameEvidence": "INFERRED",
+      "spawnTerritories": [
+       146
+      ]
+     }
+    ],
+    "scenes": [],
+    "interactions": [],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "穆穆戈伊表示〔…〕因器材散發出的熱量而聚集了過來。討伐4隻〔…〕。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006295,
+      "name": "穆穆戈伊",
+      "territoryId": 146,
+      "levelRow": 4254172,
+      "position": [
+       -113.512,
+       -10.742,
+       723.6
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 3,
+      "text": "向穆穆戈伊報告",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 9,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1006295,
+      "actorName": "穆穆戈伊",
+      "trigger": "talk",
+      "headScene": 9,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 9,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "打倒了4隻〔…〕。向工藝神擊的穆穆戈伊報告。"
+   }
+  ],
+  "rewards": {
+   "gil": 1404,
+   "expFactor": 100,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [
+   "event-enemies"
+  ],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/66363.json",
+  "sceneSchema": 2,
+  "gates": [
+   "event enemy BNpcBase 17 has no Level row (no spawn placement)",
+   "event enemy BNpcBase 17 has no Level row (no spawn placement)"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/66363.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

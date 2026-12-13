@@ -1,0 +1,395 @@
+{
+ "questId": 66967,
+ "name": "遺失的挑戰筆記",
+ "nativeId": "SubCts810_01431",
+ "level": 15,
+ "genre": "支線任務：拉諾西亞",
+ "groups": [
+  "side:side"
+ ],
+ "requirements": {
+  "categoryName": "所有職業",
+  "categoryId": 1,
+  "startClassJobId": null,
+  "previous": [
+   66209,
+   66210
+  ],
+  "previousJoin": "any",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1005411,
+  "name": "伊・托爾婉",
+  "territoryId": 128,
+  "levelRow": 4695274,
+  "position": [
+   13.432,
+   40.2,
+   -13.233
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1005410,
+  "name": "瓦斯特雷德",
+  "territoryId": 129,
+  "levelRow": 4695140,
+  "position": [
+   -182.427,
+   2.0,
+   208.765
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1005411,
+     "name": "伊・托爾婉",
+     "territoryId": 128,
+     "levelRow": 4695274,
+     "position": [
+      13.432,
+      40.2,
+      -13.233
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 1,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1005411,
+     "actorName": "伊・托爾婉",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "沉溺海豚亭的伊・托爾婉有事情想要告訴冒險者。"
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1003598,
+     "name": "坎特南",
+     "territoryId": 128,
+     "levelRow": 4145149,
+     "position": [
+      -12.062,
+      40.0,
+      11.472
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "和坎特南對話",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1003598,
+     "actorName": "坎特南",
+     "trigger": "talk",
+     "headScene": 2,
+     "confidence": "order-exact",
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "接受了伊・托爾婉的委託，尋找〔…〕的主人。和沉溺海豚亭的坎特南談談。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1005410,
+     "name": "瓦斯特雷德",
+     "territoryId": 129,
+     "levelRow": 4695140,
+     "position": [
+      -182.427,
+      2.0,
+      208.765
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 1,
+     "text": "將〔…〕交給利姆薩・羅敏薩碼頭的瓦斯特雷德",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1005410,
+     "actorName": "瓦斯特雷德",
+     "trigger": "talk",
+     "headScene": 3,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 3,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 4,
+       "playAfter": 3,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2001297,
+       "name": "寫滿內容的筆記"
+      }
+     ],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1003598,
+     "actorName": "坎特南",
+     "trigger": "talk",
+     "headScene": 5,
+     "confidence": "order-exact",
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "和坎特南進行了交談。看來筆記是一個名叫瓦斯特雷德的魯加族冒險者的東西。將〔…〕交給利姆薩・羅敏薩碼頭的瓦斯特雷德。"
+  }
+ ],
+ "rewards": {
+  "gil": 0,
+  "expFactor": 50,
+  "expAmount": 720,
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 4551,
+    "name": "治療劑",
+    "count": 3
+   },
+   {
+    "itemId": 4555,
+    "name": "乙太藥",
+    "count": 3
+   },
+   {
+    "itemId": 5823,
+    "name": "亞拉戈錫幣",
+    "count": 2
+   }
+  ],
+  "systemRewards": [
+   {
+    "questRewardOtherId": 92,
+    "name": null,
+    "icon": null,
+    "label": "client-sheet"
+   }
+  ],
+  "evidence": "client-sheet",
+  "expAmountLabel": "INFERRED: floor(ExpFactor*ScaledQuestXP(Lq)*QuestExpModifier(Lq)/100), tables data/original-client/quests/quest-exp.json (community formula shape over TC ParamGrow columns), Lq=ClassJobLevel[0]=15"
+ },
+ "sceneDispatch": "inferred",
+ "clientEvidenceComplete": false,
+ "routeOrder": null,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [],
+ "tier": "A",
+ "sceneMapFile": "e27-side-lanoscea/scenes/66967.json",
+ "sceneSchema": 2,
+ "gates": [
+  "e27 side-lanoscea: REWARD-UNSERVED: reward columns without a consumer in the rules (QuestRewardDef = gil, expFactor, items, optionalItems): ['SystemReward']"
+ ],
+ "e27SideLanoscea": {
+  "schema": "e27-side-lanoscea-definition/1",
+  "lane": "side-lanoscea",
+  "kind": "side",
+  "hub": {
+   "territoryId": 128,
+   "territoryName": "利姆薩・羅敏薩上層甲板",
+   "placeName": "利姆薩・羅敏薩",
+   "label": "MEASURED: issuer territory = Level sheet row of the issuer ENpc (data/story/quests-index.json); placeName = Quest.PlaceName, verbatim"
+  },
+  "status": "conditional",
+  "blockers": [
+   {
+    "code": "REWARD-UNSERVED",
+    "text": "reward columns without a consumer in the rules (QuestRewardDef = gil, expFactor, items, optionalItems): ['SystemReward']",
+    "label": "MEASURED client-sheet; consumer absence MEASURED ClientQuests.cs:45"
+   }
+  ],
+  "previous": [
+   {
+    "questId": 66209,
+    "name": "海都的工作",
+    "where": "playable.json"
+   },
+   {
+    "questId": 66210,
+    "name": "海都的工作",
+    "where": "playable.json"
+   }
+  ],
+  "previousJoin": "any",
+  "rewardsSheet": {
+   "gil": 0,
+   "expFactor": 50,
+   "expFactorLabel": "MEASURED client-sheet Quest.ExpFactor",
+   "expOriginal": 720,
+   "expOriginalLabel": "INFERRED: floor(ExpFactor*ScaledQuestXP(Lq)*QuestExpModifier(Lq)/100), tables data/original-client/quests/quest-exp.json (community formula shape over TC ParamGrow columns), Lq=ClassJobLevel[0]=15",
+   "items": [],
+   "optionalItems": [
+    {
+     "itemId": 4551,
+     "name": "治療劑",
+     "count": 3,
+     "stain": 0,
+     "label": "client-sheet",
+     "choice": true
+    },
+    {
+     "itemId": 4555,
+     "name": "乙太藥",
+     "count": 3,
+     "stain": 0,
+     "label": "client-sheet",
+     "choice": true
+    },
+    {
+     "itemId": 5823,
+     "name": "亞拉戈錫幣",
+     "count": 2,
+     "stain": 0,
+     "label": "client-sheet",
+     "choice": true
+    }
+   ],
+   "itemRewardType": 1,
+   "label": "MEASURED client-sheet Quest GilReward / Reward[n] / ItemCountReward[n] / OptionalItemReward[n]; item names via Item sheet"
+  },
+  "sheetColumnsNonZero": {
+   "ItemRewardType": 1,
+   "SystemReward": [
+    92
+   ]
+  },
+  "classJobCategory": {
+   "id": 1,
+   "name": "所有職業"
+  },
+  "sceneMapLabel": "INFERRED: lane-scenes mapper (validated on MSQ/class only) run on this quest; no client observation",
+  "inventoryRow": {
+   "genre": "支線任務：拉諾西亞",
+   "section": "支線任務",
+   "category": "拉諾西亞支線任務"
+  }
+ }
+}

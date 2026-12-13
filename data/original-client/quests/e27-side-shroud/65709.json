@@ -1,0 +1,259 @@
+{
+ "schema": "e27-side-quest/1",
+ "lane": "side-shroud",
+ "questId": 65709,
+ "nativeId": "SubFst030_00173",
+ "name": "溫暖的氣息",
+ "nameEvidence": "MEASURED TC Quest sheet row 65709",
+ "nameMatchesSheet": true,
+ "level": 3,
+ "genre": "支線任務：黑衣森林",
+ "journalCategory": "黑衣森林支線任務",
+ "questPlaceName": {
+  "id": 57,
+  "name": "黑衣森林北部林區"
+ },
+ "hub": {
+  "territoryId": 154,
+  "name": "黑衣森林北部林區",
+  "issuer": "維奧娜",
+  "issuerId": 1000632
+ },
+ "requirements": {
+  "previous": [],
+  "previousJoin": "all",
+  "questLock": [],
+  "classCategory": "所有職業",
+  "classCategoryNote": null,
+  "classJobRequired": null,
+  "grandCompany": null,
+  "startClassVariant": null,
+  "evidence": "MEASURED data/story/quests/quests/65709.json (local Quest sheet)"
+ },
+ "issuer": {
+  "id": 1000632,
+  "name": "維奧娜",
+  "levelRow": 1146893,
+  "territoryId": 154,
+  "position": [
+   328.267,
+   -4.995,
+   321.797
+  ]
+ },
+ "actors": [
+  {
+   "id": 1000632,
+   "name": "維奧娜",
+   "placedInTerritories": [
+    154
+   ],
+   "placed": true
+  },
+  {
+   "id": 1000764,
+   "name": "諾拉內爾",
+   "placedInTerritories": [
+    154
+   ],
+   "placed": true
+  },
+  {
+   "id": 1000784,
+   "name": "吉莉恩",
+   "placedInTerritories": [
+    154
+   ],
+   "placed": true
+  }
+ ],
+ "steps": [
+  {
+   "todoIndex": 0,
+   "completesSeq": 1,
+   "qty": 1,
+   "kind": "talk",
+   "text": "和吉莉恩對話",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "role": "target",
+     "id": 1000784,
+     "name": "吉莉恩"
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林北部林區",
+    "xyz": [
+     313.123,
+     -5.203,
+     376.463
+    ]
+   }
+  },
+  {
+   "todoIndex": 1,
+   "completesSeq": 2,
+   "qty": 1,
+   "kind": "eobj-interact",
+   "text": "撿起暖和的麻袋",
+   "targets": [
+    {
+     "kind": "EObj",
+     "role": "target",
+     "id": 2000146,
+     "name": "暖和的麻袋"
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林北部林區",
+    "xyz": [
+     324.598,
+     -4.706,
+     376.192
+    ]
+   }
+  },
+  {
+   "todoIndex": 2,
+   "completesSeq": 3,
+   "qty": 1,
+   "kind": "hand-over",
+   "text": "將暖和的麻袋交給諾拉內爾",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "role": "target",
+     "id": 1000764,
+     "name": "諾拉內爾"
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林北部林區",
+    "xyz": [
+     218.918,
+     -28.253,
+     338.405
+    ]
+   }
+  },
+  {
+   "todoIndex": 3,
+   "completesSeq": 255,
+   "qty": 1,
+   "kind": "report",
+   "text": "向維奧娜報告",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "role": "target",
+     "id": 1000632,
+     "name": "維奧娜"
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林北部林區",
+    "xyz": [
+     328.267,
+     -4.995,
+     321.797
+    ]
+   }
+  }
+ ],
+ "enemies": [],
+ "eventItems": [
+  {
+   "param": "ITEM0",
+   "eventItemId": 2000140,
+   "name": "暖和的麻袋"
+  }
+ ],
+ "eventObjects": [
+  {
+   "instruction": "EOBJECT0",
+   "id": 2000146,
+   "name": "暖和的麻袋"
+  }
+ ],
+ "scenes": {
+  "source": "data/story/scenes/65709.json (client-lua-static)",
+  "scenes": 9,
+  "npcTrade": 1,
+  "playCutScene": 0,
+  "staged": false,
+  "yesNo": 0,
+  "inventory": 0,
+  "howTo": 0
+ },
+ "rewards": {
+  "gil": 103,
+  "expFactor": 100,
+  "expAmount": 240,
+  "expAmountBasis": "INFERRED floor(ExpFactor*ScaledQuestXP[L]*QuestExpModifier[L]/100), L=ClassJobLevel[0]; columns MEASURED in data/original-client/quests/quest-exp.json, formula shape = ClientQuests.cs:272",
+  "items": [
+   {
+    "itemId": 4551,
+    "name": "治療劑",
+    "count": 10
+   }
+  ],
+  "optionalItems": [],
+  "itemRewardType": 1,
+  "itemRewardTypeNote": "raw sheet value; meaning (fixed vs choose-one) is OPEN",
+  "currency": null,
+  "tomestone": null,
+  "reputation": null,
+  "emote": null,
+  "action": null,
+  "instanceContentUnlock": null,
+  "gcTypeReward": null,
+  "systemReward": [],
+  "generalActions": [],
+  "otherReward": null,
+  "evidence": "MEASURED local Quest sheet row 65709 (direct read); item names Item sheet",
+  "crossCheckStoryFile": {
+   "gil": true,
+   "expFactor": true,
+   "items": true,
+   "optionalItems": true
+  }
+ },
+ "unlockParams": [],
+ "journal": [
+  "私語巨木鳥欄的鳥欄管理員維奧娜，正在尋找可以幫她送東西的人。",
+  "需要送的東西在私語巨木鳥欄後面的田地裡。去和田地的管理人吉莉恩打聲招呼。",
+  "據吉莉恩所說，需要送的東西好像在鳥欄的角落處。去找到並取得暖和的麻袋。",
+  "將鳥欄那裡獲得的暖和的麻袋交給在聖靈幼樹旁的魔道士諾拉內爾。",
+  "順利地交予了貨物。向私語巨木鳥欄的維奧娜報告。",
+  "麻袋裡面裝的是陸行鳥糞便。它含有豐富的營養，在培育聖靈幼樹與種植基沙爾野菜方面都是不可或缺的。看來維奧娜明明知道裡面裝著什麼，但是卻選擇了隱瞞……總之，任務順利地完成了。"
+ ],
+ "capabilities": [
+  "hand-over"
+ ],
+ "unservedCapabilities": [],
+ "stepKinds": [
+  "eobj-interact",
+  "hand-over",
+  "report",
+  "talk"
+ ],
+ "blockers": [
+  {
+   "code": "B-EOBJ",
+   "text": "EObj interaction step (EOBJECT params [2000146], EVENT_ACTION_SEARCH none): eobj-interact is a rules step type but not among the front served capabilities ['guild-join', 'scene-zone-move', 'hand-over', 'cutscene', 'quest-var-sync', 'quest-battle', 'event-abort-cleanup']",
+   "evidence": "MEASURED questParams + ClientQuests.cs:140"
+  }
+ ],
+ "selfServed": false,
+ "otherLaneMentions": [
+  "c5-sys-leves",
+  "leve"
+ ],
+ "presentationHints": [],
+ "status": "DATA ONLY; nothing played in the client",
+ "chainReady": false,
+ "dependsOnOutside": [],
+ "dependsInLane": [],
+ "alreadyPlayable": false
+}

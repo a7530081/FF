@@ -1,0 +1,311 @@
+{
+ "questId": 66528,
+ "name": "可恨的駿鷹",
+ "nativeId": "GaiUsc504_00992",
+ "level": 45,
+ "genre": "支線任務：摩杜納",
+ "groups": [
+  "side:north"
+ ],
+ "requirements": {
+  "categoryName": "所有職業",
+  "categoryId": 1,
+  "startClassJobId": null,
+  "previous": [],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1006725,
+  "name": "拉姆布魯斯",
+  "territoryId": 156,
+  "levelRow": 4272588,
+  "position": [
+   446.835,
+   -5.306,
+   -465.704
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1006725,
+  "name": "拉姆布魯斯",
+  "territoryId": 156,
+  "levelRow": 4272588,
+  "position": [
+   446.835,
+   -5.306,
+   -465.704
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006725,
+     "name": "拉姆布魯斯",
+     "territoryId": 156,
+     "levelRow": 4272588,
+     "position": [
+      446.835,
+      -5.306,
+      -465.704
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 1,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1006725,
+     "actorName": "拉姆布魯斯",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "聖寇伊納克調查地的拉姆布魯斯，正為魔物頻繁出沒而感到萬分煩惱。"
+  },
+  {
+   "seq": 1,
+   "type": "kill",
+   "targetEnpc": [],
+   "todos": [
+    {
+     "index": 0,
+     "text": "討伐〔…〕",
+     "qty": 0,
+     "counter": "UI8AL",
+     "counterMax": 3
+    }
+   ],
+   "kills": [
+    {
+     "bnpcNameId": 789,
+     "name": "駿鷹",
+     "qty": 3,
+     "qtySource": "script counter max (Lua GetTodoArgs)",
+     "todoIndex": 0,
+     "counter": "UI8AL",
+     "bnpcBaseId": 645,
+     "nameEvidence": "INFERRED",
+     "spawnTerritories": [
+      156
+     ]
+    }
+   ],
+   "scenes": [],
+   "interactions": [],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "調查員經常會在北方的水晶地區遭到〔…〕的襲擊。討伐3隻〔…〕。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006725,
+     "name": "拉姆布魯斯",
+     "territoryId": 156,
+     "levelRow": 4272588,
+     "position": [
+      446.835,
+      -5.306,
+      -465.704
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 1,
+     "text": "向拉姆布魯斯報告",
+     "qty": 0,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1006725,
+     "actorName": "拉姆布魯斯",
+     "trigger": "talk",
+     "headScene": 2,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "成功討伐了〔…〕。向聖寇伊納克調查地的拉姆布魯斯報告。"
+  }
+ ],
+ "rewards": {
+  "gil": 2121,
+  "expFactor": 100,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet",
+  "originalExp": 5940,
+  "originalExpNote": "floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with quest-exp.json (TC ParamGrow columns 6/14, MEASURED); formula shape INFERRED (community datamining), same rule as RunService.Quests.cs original-front-quest-exp-v1",
+  "sheetRewards": {
+   "gil": 2121,
+   "expFactor": 100,
+   "items": [],
+   "optionalItems": [],
+   "currency": null,
+   "emote": null,
+   "action": null,
+   "generalActions": [],
+   "systemReward": [],
+   "otherReward": null,
+   "instanceContentUnlock": null,
+   "gcTypeReward": null,
+   "expAmount": null,
+   "unlocks": []
+  }
+ },
+ "sceneDispatch": "structure",
+ "clientEvidenceComplete": true,
+ "routeOrder": null,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [],
+ "tier": "A",
+ "sceneMapFile": "scenes/66528.json",
+ "sceneSchema": 2,
+ "e27": {
+  "lane": "side-north",
+  "status": "registrable",
+  "hub": {
+   "placeNameId": 416,
+   "name": "聖寇伊納克調查地",
+   "distancePx": 34.6,
+   "markerPx": [
+    1457,
+    590
+   ]
+  },
+  "category": "摩杜納支線任務",
+  "section": "支線任務",
+  "classJobCategory": {
+   "id": 1,
+   "name": "所有職業"
+  },
+  "capabilitiesNeeded": [],
+  "servedCapabilities": [
+   "cutscene",
+   "guild-join",
+   "hand-over",
+   "scene-zone-move"
+  ],
+  "blockers": [],
+  "prerequisites": [],
+  "npcPresence": {
+   "1006725": [
+    {
+     "territory": 156,
+     "spawnPolicy": "standing",
+     "questGateIds": [],
+     "instanceId": 4272588,
+     "questHandler": [
+      "issuer+target"
+     ]
+    }
+   ]
+  },
+  "reportTradeScenes": [],
+  "killCandidates": [],
+  "referenceEnemies": [
+   {
+    "bnpcNameId": null,
+    "name": null,
+    "bnpcBaseId": 645,
+    "layoutInstanceId": null,
+    "territory": null,
+    "position": null,
+    "basis": "small ENEMY value is a BNpcBase id (same id space as kill listeners); names are spawn-capture candidates, not bound",
+    "tier": "REFERENCE (Sapphire spawn capture pairing; not TC placement evidence)"
+   }
+  ],
+  "relatedLane": "c5-sys-hunts (hunting log mention)",
+  "luaEventItems": null,
+  "sceneEvidence": {
+   "sceneDispatch": "structure",
+   "stepListComplete": true,
+   "clientEvidenceComplete": true
+  },
+  "open": [
+   "no client evidence for this quest (nothing was run in the client; docs coverage: liveVerified null)",
+   "the kill steps use TC BNpcName rows from the quest sheet; placement is the spawn dataset group (data/original-client/spawns), not a per-quest Level row"
+  ]
+ }
+}

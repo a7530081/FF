@@ -1,0 +1,352 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 66108,
+ "name": "科研調查生物圖鑑",
+ "nativeId": "SubWil014_00572",
+ "level": 1,
+ "journalCategory": "薩納蘭支線任務",
+ "genre": "支線任務：薩納蘭",
+ "group": "side",
+ "hub": "130-2",
+ "hubLabel": "烏爾達哈現世回廊 #2 (issuers: 迪迪拉塔, 希希托, 伊拉斯馬斯)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1003897,
+  "name": "伊拉斯馬斯",
+  "territoryId": 130,
+  "position": [
+   -195.422,
+   17.99,
+   60.533
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1003897,
+  "name": "伊拉斯馬斯",
+  "territoryId": 130,
+  "position": [
+   -195.422,
+   17.99,
+   60.533
+  ]
+ },
+ "rewards": {
+  "gil": 0,
+  "expFactor": 35,
+  "originalExp": 35,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [
+   {
+    "itemId": 2653,
+    "name": "鞣革眼罩",
+    "count": 1
+   },
+   {
+    "itemId": 2655,
+    "name": "草布寬邊帽",
+    "count": 1
+   },
+   {
+    "itemId": 5823,
+    "name": "亞拉戈錫幣",
+    "count": 4
+   }
+  ],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 1,
+  "name": "所有職業"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "kill-name-unbound",
+   "text": "kill target BNpcBase 351 has no BNpcName",
+   "bnpcBaseId": 351,
+   "nameCandidates(not bound)": [
+    {
+     "bnpcNameId": 262,
+     "name": "星點栗鼠",
+     "territoryId": 140,
+     "category": "ambient"
+    }
+   ],
+   "shortestMeasurement": "live: kill the enemy that advances this ToDo once and read its BNpcName from the actor spawn, or bind by quest-script ConditionType 1 (INFERRED) after a client check"
+  }
+ ],
+ "definition": {
+  "questId": 66108,
+  "name": "科研調查生物圖鑑",
+  "nativeId": "SubWil014_00572",
+  "level": 1,
+  "genre": "支線任務：薩納蘭",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1003897,
+   "name": "伊拉斯馬斯",
+   "territoryId": 130,
+   "levelRow": 3967326,
+   "position": [
+    -195.422,
+    17.99,
+    60.533
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1003897,
+   "name": "伊拉斯馬斯",
+   "territoryId": 130,
+   "levelRow": 3967326,
+   "position": [
+    -195.422,
+    17.99,
+    60.533
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1003897,
+      "name": "伊拉斯馬斯",
+      "territoryId": 130,
+      "levelRow": 3967326,
+      "position": [
+       -195.422,
+       17.99,
+       60.533
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1003897,
+      "actorName": "伊拉斯馬斯",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "咒術士行會的伊拉斯馬斯想要研究棲息在薩納蘭的魔物，整理成圖鑑。"
+   },
+   {
+    "seq": 1,
+    "type": "kill",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 0,
+      "text": "從星點栗鼠身上得到栗鼠之血",
+      "qty": 6,
+      "counter": "UI8AL",
+      "counterMax": 5
+     }
+    ],
+    "kills": [
+     {
+      "bnpcNameId": null,
+      "name": null,
+      "qty": 6,
+      "qtySource": "sheet ToDoQty",
+      "todoIndex": 0,
+      "counter": "UI8AL",
+      "bnpcBaseId": 351,
+      "nameEvidence": "unknown",
+      "spawnTerritories": []
+     }
+    ],
+    "scenes": [],
+    "interactions": [],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "從星點栗鼠身上得到5份栗鼠之血作為研究樣本。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1003897,
+      "name": "伊拉斯馬斯",
+      "territoryId": 130,
+      "levelRow": 3967326,
+      "position": [
+       -195.422,
+       17.99,
+       60.533
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "向咒術士行會的伊拉斯馬斯報告",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 2,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 3,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1003897,
+      "actorName": "伊拉斯馬斯",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 3,
+        "playAfter": 2,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": true,
+      "tradeItems": [
+       {
+        "define": "ITEM0",
+        "eventItemId": 2000385,
+        "name": "栗鼠之血"
+       }
+      ],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "收集完了栗鼠之血。向咒術士行會的伊拉斯馬斯報告。"
+   }
+  ],
+  "rewards": {
+   "gil": 0,
+   "expFactor": 35,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [
+    {
+     "itemId": 2653,
+     "name": "鞣革眼罩",
+     "count": 1
+    },
+    {
+     "itemId": 2655,
+     "name": "草布寬邊帽",
+     "count": 1
+    },
+    {
+     "itemId": 5823,
+     "name": "亞拉戈錫幣",
+     "count": 4
+    }
+   ],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/66108.json",
+  "sceneSchema": 2,
+  "gates": [
+   "kill target BNpcBase 351 has no BNpcName"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/66108.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

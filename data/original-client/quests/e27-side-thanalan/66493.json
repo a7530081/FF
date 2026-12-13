@@ -1,0 +1,410 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 66493,
+ "name": "生髮新秘方",
+ "nativeId": "GaiUsc106_00957",
+ "level": 41,
+ "journalCategory": "薩納蘭支線任務",
+ "genre": "支線任務：薩納蘭",
+ "group": "side",
+ "hub": "145-5",
+ "hubLabel": "東薩納蘭 #5 (issuers: 克勞迪恩, 海爾姆哈特, 格格修)",
+ "status": "HELD-ORDER",
+ "statusNote": "an interaction is mapped by order alone (order-dp), seq/actor/scene [(255, '海爾姆哈特', 4)]: measure in the client first",
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1006209,
+  "name": "海爾姆哈特",
+  "territoryId": 145,
+  "position": [
+   -67.257,
+   -20.308,
+   -2.981
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1006209,
+  "name": "海爾姆哈特",
+  "territoryId": 145,
+  "position": [
+   -67.257,
+   -20.308,
+   -2.981
+  ]
+ },
+ "rewards": {
+  "gil": 1993,
+  "expFactor": 100,
+  "originalExp": 5500,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [
+  {
+   "questId": 66287,
+   "name": "生髮秘方",
+   "state": "not-defined-anywhere-local"
+  }
+ ],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 1,
+  "name": "所有職業"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "order-dp",
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "capability-not-served",
+   "text": "held: an interaction is mapped by order alone (order-dp), seq/actor/scene [(255, '海爾姆哈特', 4)]: measure in the client first"
+  }
+ ],
+ "definition": {
+  "questId": 66493,
+  "name": "生髮新秘方",
+  "nativeId": "GaiUsc106_00957",
+  "level": 41,
+  "genre": "支線任務：薩納蘭",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [
+    66287
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1006209,
+   "name": "海爾姆哈特",
+   "territoryId": 145,
+   "levelRow": 4250584,
+   "position": [
+    -67.257,
+    -20.308,
+    -2.981
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1006209,
+   "name": "海爾姆哈特",
+   "territoryId": 145,
+   "levelRow": 4250584,
+   "position": [
+    -67.257,
+    -20.308,
+    -2.981
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006209,
+      "name": "海爾姆哈特",
+      "territoryId": 145,
+      "levelRow": 4250584,
+      "position": [
+       -67.257,
+       -20.308,
+       -2.981
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1006209,
+      "actorName": "海爾姆哈特",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "跨天橋的海爾姆哈特，有一件無論如何都想得到的東西。"
+   },
+   {
+    "seq": 1,
+    "type": "kill",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 0,
+      "text": "從〔…〕身上獲取〔…〕",
+      "qty": 0,
+      "counter": "UI8BH",
+      "counterMax": 5
+     }
+    ],
+    "kills": [
+     {
+      "bnpcNameId": 271,
+      "name": "金羊毛球",
+      "qty": 5,
+      "qtySource": "script counter max (Lua GetTodoArgs)",
+      "todoIndex": 0,
+      "counter": "UI8BH",
+      "bnpcBaseId": 204,
+      "nameEvidence": "INFERRED",
+      "spawnTerritories": [
+       145
+      ]
+     }
+    ],
+    "scenes": [],
+    "interactions": [],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "海爾姆哈特的頭皮狀態沒有任何變化。他要尋求更加有效的生髮劑。討伐火牆附近的〔…〕，獲取5個〔…〕。"
+   },
+   {
+    "seq": 2,
+    "type": "deliver-item",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006209,
+      "name": "海爾姆哈特",
+      "territoryId": 145,
+      "levelRow": 4250584,
+      "position": [
+       -67.257,
+       -20.308,
+       -2.981
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "將〔…〕交給海爾姆哈特",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 2,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 3,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1006209,
+      "actorName": "海爾姆哈特",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 3,
+        "playAfter": 2,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": true,
+      "tradeItems": [
+       {
+        "define": "ITEM0",
+        "eventItemId": 2000743,
+        "name": "金羊毛球的鮮血"
+       }
+      ],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "獲得了〔…〕。與海爾姆哈特交談。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006209,
+      "name": "海爾姆哈特",
+      "territoryId": 145,
+      "levelRow": 4250584,
+      "position": [
+       -67.257,
+       -20.308,
+       -2.981
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 2,
+      "text": "對海爾姆哈特的頭使用〔…〕",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1006209,
+      "actorName": "海爾姆哈特",
+      "trigger": "talk",
+      "headScene": 5,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 5,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1006209,
+      "actorName": "海爾姆哈特",
+      "trigger": "talk",
+      "headScene": 4,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 4,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "對海爾姆哈特的頭使用〔…〕。"
+   }
+  ],
+  "rewards": {
+   "gil": 1993,
+   "expFactor": 100,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [
+   "hand-over"
+  ],
+  "tier": "C",
+  "sceneMapFile": "e27-side-thanalan/scenes/66493.json",
+  "sceneSchema": 2,
+  "gates": []
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/66493.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

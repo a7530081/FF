@@ -60,8 +60,21 @@ def main():
             folder = DATA / f'e27-{kind}-{job}'
             check_lane(job, read(folder / 'register.json'), served)
             count += 1
+    side = set()
+    for region, expected in (('lanoscea', 39), ('north', 21), ('shroud', 24), ('thanalan', 40)):
+        doc = read(DATA / ('e27-side-' + region) / 'register.json')
+        require(doc['register'] == [] and not any(doc.get(k) for k in
+                ('registered', 'enabled', 'quests', 'registerSceneFiles')), region + ' enabled')
+        require(set(doc['servedCapabilities']) == served, region + ' capability drift')
+        proposals = doc['proposedRegister']
+        require(all(not q.get('registerNow') for q in proposals), region + ' immediate registration')
+        ids = {q['questId'] for q in proposals}
+        require(len(ids) == len(proposals) == expected, region + ' count or duplicate')
+        require(not ids.intersection(playable | trial | side), region + ' proposal overlap')
+        side.update(ids)
+    print(f'PASS {len(side)} side proposals held, no duplicate or active ids')
     for q in read(DATA / 'quest-vars.json')['quests']:
-        require(not re.search(r'/e27-(class|job|doh)-', q.get('definitionSource') or '', re.I),
+        require(not re.search(r'/e27-(class|job|doh|gap-unlock|side)-', q.get('definitionSource') or '', re.I),
                 f"held source for {q['questId']}")
     print(f'PASS {count} lane registers, {len(served)} shared capabilities, 6 isolated candidates')
 

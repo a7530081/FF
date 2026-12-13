@@ -1,0 +1,400 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 66768,
+ "name": "強奪邪惡的祭器",
+ "nativeId": "BanAma201_01232",
+ "level": 46,
+ "journalCategory": "蜥蜴人族任務",
+ "genre": "日常任務",
+ "group": "beast-tribe",
+ "hub": "146-8",
+ "hubLabel": "南薩納蘭 #8 (issuers: 雅德夫・夏, 菲布布・夏, 納爾基・冬, 哈姆基・夏)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1005551,
+  "name": "納爾基・冬",
+  "territoryId": 146,
+  "position": [
+   98.944,
+   15.302,
+   -349.432
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1005551,
+  "name": "納爾基・冬",
+  "territoryId": 146,
+  "position": [
+   98.944,
+   15.302,
+   -349.432
+  ]
+ },
+ "rewards": {
+  "gil": 660,
+  "expFactor": 75,
+  "originalExp": 4743,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [
+   {
+    "itemId": 21072,
+    "name": "探險幣",
+    "count": 1
+   }
+  ],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 34,
+  "name": "戰鬥精英 魔法導師"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "join",
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "npc-placement",
+   "text": "issuer ENpc 1005551 (納爾基・冬) is not in the placement files (territory 146)"
+  },
+  {
+   "kind": "npc-placement",
+   "text": "receiver ENpc 1005551 (納爾基・冬) is not in the placement files (territory 146)"
+  }
+ ],
+ "definition": {
+  "questId": 66768,
+  "name": "強奪邪惡的祭器",
+  "nativeId": "BanAma201_01232",
+  "level": 46,
+  "genre": "日常任務",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "戰鬥精英 魔法導師",
+   "categoryId": 34,
+   "startClassJobId": null,
+   "previous": [],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1005551,
+   "name": "納爾基・冬",
+   "territoryId": 146,
+   "levelRow": 4496978,
+   "position": [
+    98.944,
+    15.302,
+    -349.432
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1005551,
+   "name": "納爾基・冬",
+   "territoryId": 146,
+   "levelRow": 4496978,
+   "position": [
+    98.944,
+    15.302,
+    -349.432
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1005551,
+      "name": "納爾基・冬",
+      "territoryId": 146,
+      "levelRow": 4496978,
+      "position": [
+       98.944,
+       15.302,
+       -349.432
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1005551,
+      "actorName": "納爾基・冬",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "灰陣營的納爾基・冬有事想要告訴冒險者。"
+   },
+   {
+    "seq": 1,
+    "type": "kill",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 0,
+      "text": "從〔…〕身上得到〔…〕",
+      "qty": 0,
+      "counter": "UI8BL",
+      "counterMax": 2
+     },
+     {
+      "index": 1,
+      "text": "從〔…〕身上得到〔…〕",
+      "qty": 0,
+      "counter": "UI8CH",
+      "counterMax": 2
+     }
+    ],
+    "kills": [
+     {
+      "bnpcNameId": 1879,
+      "name": "贊拉克咒術士",
+      "qty": 2,
+      "qtySource": "script counter max (Lua GetTodoArgs)",
+      "todoIndex": 0,
+      "counter": "UI8BL",
+      "bnpcBaseId": 742,
+      "nameEvidence": "INFERRED",
+      "spawnTerritories": [
+       146
+      ]
+     },
+     {
+      "bnpcNameId": 1880,
+      "name": "贊拉克格鬥士",
+      "qty": 2,
+      "qtySource": "script counter max (Lua GetTodoArgs)",
+      "todoIndex": 1,
+      "counter": "UI8CH",
+      "bnpcBaseId": 740,
+      "nameEvidence": "INFERRED",
+      "spawnTerritories": [
+       146
+      ]
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 2,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1005551,
+      "actorName": "納爾基・冬",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "接受了納爾基・冬的委託。討伐贊拉克側翼陣的〔…〕，獲取2個〔…〕；再討伐〔…〕，獲取2個〔…〕。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1005551,
+      "name": "納爾基・冬",
+      "territoryId": 146,
+      "levelRow": 4496978,
+      "position": [
+       98.944,
+       15.302,
+       -349.432
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 2,
+      "text": "將祭器交給納爾基・冬",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 3,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 4,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1005551,
+      "actorName": "納爾基・冬",
+      "trigger": "talk",
+      "headScene": 3,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 4,
+        "playAfter": 3,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": true,
+      "tradeItems": [
+       {
+        "define": "ITEM0",
+        "eventItemId": 2001115,
+        "name": "蜥蜴人族的祭具"
+       },
+       {
+        "define": "ITEM1",
+        "eventItemId": 2001116,
+        "name": "蜥蜴人族的供品"
+       }
+      ],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "獲得了〔…〕和〔…〕。將〔…〕和〔…〕交給灰陣營的納爾基・冬。"
+   }
+  ],
+  "rewards": {
+   "gil": 660,
+   "expFactor": 75,
+   "expAmount": null,
+   "items": [
+    {
+     "itemId": 21072,
+     "name": "探險幣",
+     "count": 1
+    }
+   ],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/66768.json",
+  "sceneSchema": 2,
+  "gates": [
+   "issuer ENpc 1005551 (納爾基・冬) is not in the placement files (territory 146)",
+   "receiver ENpc 1005551 (納爾基・冬) is not in the placement files (territory 146)"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/66768.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

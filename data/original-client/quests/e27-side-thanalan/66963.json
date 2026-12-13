@@ -1,0 +1,597 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 66963,
+ "name": "舞者的夢想舞臺",
+ "nativeId": "SubWil159_01427",
+ "level": 14,
+ "journalCategory": "薩納蘭支線任務",
+ "genre": "支線任務：薩納蘭",
+ "group": "side",
+ "hub": "130-1",
+ "hubLabel": "烏爾達哈現世回廊 #1 (issuers: 斯威夫特, 維蒙德, 彌彌奧, 希爾迪布蘭德)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1007799,
+  "name": "佩・莫爾敏",
+  "territoryId": 130,
+  "position": [
+   -21.026,
+   10.021,
+   -70.594
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1007798,
+  "name": "吉約諾",
+  "territoryId": 131,
+  "position": [
+   -13.718,
+   34.023,
+   -51.835
+  ]
+ },
+ "rewards": {
+  "gil": 0,
+  "expFactor": 75,
+  "originalExp": 1035,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": {
+   "id": 103,
+   "name": "宮廷之舞"
+  },
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [
+  {
+   "questId": 66088,
+   "name": "王宮的晚餐會",
+   "state": "defined-e25d-not-listed"
+  },
+  {
+   "questId": 66081,
+   "name": "後桅塔晚餐會",
+   "state": "defined-e25d-not-listed"
+  },
+  {
+   "questId": 65985,
+   "name": "大御靈祭典",
+   "state": "defined-e25d-not-listed"
+  }
+ ],
+ "prerequisiteJoin": "any",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 1,
+  "name": "所有職業"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "join",
+  "order-dp",
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "scene-map-missing",
+   "text": "steps [1] have no scene mapping"
+  }
+ ],
+ "definition": {
+  "questId": 66963,
+  "name": "舞者的夢想舞臺",
+  "nativeId": "SubWil159_01427",
+  "level": 14,
+  "genre": "支線任務：薩納蘭",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [
+    66088,
+    66081,
+    65985
+   ],
+   "previousJoin": "any",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1007799,
+   "name": "佩・莫爾敏",
+   "territoryId": 130,
+   "levelRow": 4634792,
+   "position": [
+    -21.026,
+    10.021,
+    -70.594
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1007798,
+   "name": "吉約諾",
+   "territoryId": 131,
+   "levelRow": 4634813,
+   "position": [
+    -13.718,
+    34.023,
+    -51.835
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1007799,
+      "name": "佩・莫爾敏",
+      "territoryId": 130,
+      "levelRow": 4634792,
+      "position": [
+       -21.026,
+       10.021,
+       -70.594
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1007799,
+      "actorName": "佩・莫爾敏",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "舞者佩・莫爾敏正為某些事情而煩惱。"
+   },
+   {
+    "seq": 1,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1007800,
+      "name": "婀娜的婦人",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "evidence": "INFERRED"
+     },
+     {
+      "enpcBaseId": 1001697,
+      "name": "索索塔",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "evidence": "INFERRED"
+     },
+     {
+      "enpcBaseId": 1007801,
+      "name": "美麗的婦人",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "evidence": "INFERRED"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "在來生回廊收集吉約諾的情報",
+      "qty": 3,
+      "counter": "UI8AL",
+      "counterMax": 3
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1007800,
+      "actorName": "婀娜的婦人",
+      "trigger": "talk",
+      "headScene": 5,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 5,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1001697,
+      "actorName": "索索塔",
+      "trigger": "talk",
+      "headScene": 6,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 6,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1007801,
+      "actorName": "美麗的婦人",
+      "trigger": "talk",
+      "headScene": 7,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 7,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1007799,
+      "actorName": "佩・莫爾敏",
+      "trigger": "talk",
+      "headScene": 8,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 8,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "佩・莫爾敏想要能在舞會上跳舞。為了學習能在舞會上跳的舞，在烏爾達哈的來生回廊收集關於舞蹈家吉約諾的情報。"
+   },
+   {
+    "seq": 2,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1007798,
+      "name": "吉約諾",
+      "territoryId": 131,
+      "levelRow": 4634813,
+      "position": [
+       -13.718,
+       34.023,
+       -51.835
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "和吉約諾對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1007798,
+      "actorName": "吉約諾",
+      "trigger": "talk",
+      "headScene": 9,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 9,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1007799,
+      "actorName": "佩・莫爾敏",
+      "trigger": "talk",
+      "headScene": 10,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 10,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1007800,
+      "actorName": "婀娜的婦人",
+      "trigger": "talk",
+      "headScene": 11,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 11,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1007801,
+      "actorName": "美麗的婦人",
+      "trigger": "talk",
+      "headScene": 12,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 12,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "從貴婦們口中得知了吉約諾的情報。和烏爾達哈政府層的吉約諾談談。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1007798,
+      "name": "吉約諾",
+      "territoryId": 131,
+      "levelRow": 4634813,
+      "position": [
+       -13.718,
+       34.023,
+       -51.835
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 2,
+      "text": "對吉約諾做「跳舞」的情感動作",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1007798,
+      "actorName": "吉約諾",
+      "trigger": "talk",
+      "headScene": 14,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 14,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1007798,
+      "actorName": "吉約諾",
+      "trigger": "talk",
+      "headScene": 15,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 15,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1007799,
+      "actorName": "佩・莫爾敏",
+      "trigger": "talk",
+      "headScene": 16,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 16,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1007800,
+      "actorName": "婀娜的婦人",
+      "trigger": "talk",
+      "headScene": 17,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 17,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1007801,
+      "actorName": "美麗的婦人",
+      "trigger": "talk",
+      "headScene": 18,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 18,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "吉約諾要求冒險者先展示一下自己的舞蹈能力。對烏爾達哈政府層的吉約諾做情感動作「跳舞」。"
+   }
+  ],
+  "rewards": {
+   "gil": 0,
+   "expFactor": 75,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/66963.json",
+  "sceneSchema": 2,
+  "gates": [
+   "steps [1] have no scene mapping"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/66963.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

@@ -1,0 +1,220 @@
+{
+ "schema": "e27-side-quest/1",
+ "lane": "side-shroud",
+ "questId": 65631,
+ "nativeId": "SubFst021_00095",
+ "name": "衛兵的測試",
+ "nameEvidence": "MEASURED TC Quest sheet row 65631",
+ "nameMatchesSheet": true,
+ "level": 4,
+ "genre": "支線任務：黑衣森林",
+ "journalCategory": "黑衣森林支線任務",
+ "questPlaceName": {
+  "id": 57,
+  "name": "黑衣森林北部林區"
+ },
+ "hub": {
+  "territoryId": 154,
+  "name": "黑衣森林北部林區",
+  "issuer": "艾德波特",
+  "issuerId": 1000640
+ },
+ "requirements": {
+  "previous": [],
+  "previousJoin": "all",
+  "questLock": [],
+  "classCategory": "所有職業",
+  "classCategoryNote": null,
+  "classJobRequired": null,
+  "grandCompany": null,
+  "startClassVariant": null,
+  "evidence": "MEASURED data/story/quests/quests/65631.json (local Quest sheet)"
+ },
+ "issuer": {
+  "id": 1000640,
+  "name": "艾德波特",
+  "levelRow": 1146901,
+  "territoryId": 154,
+  "position": [
+   320.543,
+   -5.893,
+   -79.866
+  ]
+ },
+ "actors": [
+  {
+   "id": 1000640,
+   "name": "艾德波特",
+   "placedInTerritories": [
+    154
+   ],
+   "placed": true
+  }
+ ],
+ "steps": [
+  {
+   "todoIndex": 0,
+   "completesSeq": 1,
+   "qty": 6,
+   "kind": "kill",
+   "text": "討伐飛蚊群",
+   "targets": [
+    {
+     "kind": "BNpcBase",
+     "role": "enemy-target",
+     "id": 136,
+     "name": null
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林北部林區",
+    "xyz": [
+     303.949,
+     -25.943,
+     -3.413
+    ]
+   }
+  },
+  {
+   "todoIndex": 1,
+   "completesSeq": 255,
+   "qty": 1,
+   "kind": "report",
+   "text": "向艾德波特報告",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "role": "target",
+     "id": 1000640,
+     "name": "艾德波特"
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林北部林區",
+    "xyz": [
+     320.543,
+     -5.893,
+     -79.866
+    ]
+   }
+  }
+ ],
+ "enemies": [
+  {
+   "param": "ENEMY0",
+   "bnpcBaseId": 136,
+   "candidateKind": "single",
+   "questCandidates": [
+    {
+     "bnpcNameId": 118,
+     "name": "飛蚊群",
+     "nameSheetTC": "飛蚊群",
+     "matchesSheet": true,
+     "captureCount": 29,
+     "territory": 154
+    }
+   ],
+   "enemyBindingsFile": {
+    "status": "unresolved",
+    "candidateKind": "ambiguous",
+    "territories": [
+     154
+    ]
+   },
+   "spawnGroups": [
+    {
+     "territory": 154,
+     "list": "ambient",
+     "groupKey": "154.ambient.118.136",
+     "tier": "legacy_layout_candidate",
+     "count": 29
+    }
+   ],
+   "spawnDatasetsChecked": [
+    "data/original-client/spawns/148.json",
+    "data/original-client/spawns/152.json",
+    "data/original-client/spawns/153.json",
+    "data/original-client/spawns/154.json"
+   ],
+   "readiness": "spawn-group+single-candidate",
+   "candidateBasis": "candidates are spawn-capture names for the BNpcBase (reference-derived, placement not confirmed): NOT a binding",
+   "bindings": [],
+   "status": "open"
+  }
+ ],
+ "eventItems": [],
+ "eventObjects": [],
+ "scenes": {
+  "source": "data/story/scenes/65631.json (client-lua-static)",
+  "scenes": 3,
+  "npcTrade": 0,
+  "playCutScene": 0,
+  "staged": false,
+  "yesNo": 0,
+  "inventory": 0,
+  "howTo": 0
+ },
+ "rewards": {
+  "gil": 128,
+  "expFactor": 100,
+  "expAmount": 260,
+  "expAmountBasis": "INFERRED floor(ExpFactor*ScaledQuestXP[L]*QuestExpModifier[L]/100), L=ClassJobLevel[0]; columns MEASURED in data/original-client/quests/quest-exp.json, formula shape = ClientQuests.cs:272",
+  "items": [
+   {
+    "itemId": 4551,
+    "name": "治療劑",
+    "count": 7
+   }
+  ],
+  "optionalItems": [],
+  "itemRewardType": 1,
+  "itemRewardTypeNote": "raw sheet value; meaning (fixed vs choose-one) is OPEN",
+  "currency": null,
+  "tomestone": null,
+  "reputation": null,
+  "emote": null,
+  "action": null,
+  "instanceContentUnlock": null,
+  "gcTypeReward": null,
+  "systemReward": [],
+  "generalActions": [],
+  "otherReward": null,
+  "evidence": "MEASURED local Quest sheet row 65631 (direct read); item names Item sheet",
+  "crossCheckStoryFile": {
+   "gil": true,
+   "expFactor": true,
+   "items": true,
+   "optionalItems": true
+  }
+ },
+ "unlockParams": [],
+ "journal": [
+  "林場水車的艾德波特為了考驗冒險者的資質，提出了討伐飛蚊群的委託。",
+  "為了證明實力，並得到艾德波特的信賴，去討伐6團飛蚊群。",
+  "成功討伐了飛蚊群。向在林場水車等待的艾德波特報告。",
+  "成功地證明了自己的實力，並得到了艾德波特的信賴。艾德波特好像有事想要拜託冒險者。"
+ ],
+ "capabilities": [],
+ "unservedCapabilities": [],
+ "stepKinds": [
+  "kill",
+  "report"
+ ],
+ "blockers": [
+  {
+   "code": "B-KILL-UNBOUND",
+   "text": "kill target ENEMY0 (BNpcBase 136) has no BNpcName binding in kill-bindings(-e25d).json; candidates (single): ['飛蚊群']; spawn dataset: spawn-group+single-candidate",
+   "evidence": "MEASURED"
+  }
+ ],
+ "selfServed": false,
+ "otherLaneMentions": [
+  "open-chocobo"
+ ],
+ "presentationHints": [],
+ "status": "DATA ONLY; nothing played in the client",
+ "chainReady": false,
+ "dependsOnOutside": [],
+ "dependsInLane": [],
+ "alreadyPlayable": false
+}

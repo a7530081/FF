@@ -1,0 +1,439 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 65758,
+ "name": "忙碌的轉運站",
+ "nativeId": "SubWil030_00222",
+ "level": 4,
+ "journalCategory": "薩納蘭支線任務",
+ "genre": "支線任務：薩納蘭",
+ "group": "side",
+ "hub": "140-2",
+ "hubLabel": "西薩納蘭 #2 (issuers: 奧斯韋爾, 伊玫, 古恩特拉姆)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1001992,
+  "name": "奧斯韋爾",
+  "territoryId": 140,
+  "position": [
+   223.163,
+   52.018,
+   141.253
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1001992,
+  "name": "奧斯韋爾",
+  "territoryId": 140,
+  "position": [
+   223.163,
+   52.018,
+   141.253
+  ]
+ },
+ "rewards": {
+  "gil": 125,
+  "expFactor": 100,
+  "originalExp": 260,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 1,
+  "name": "所有職業"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "order-dp",
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "scene-map-missing",
+   "text": "steps [1] have no scene mapping"
+  },
+  {
+   "kind": "npc-placement",
+   "text": "issuer ENpc 1001992 (奧斯韋爾) is not in the placement files (territory 140)"
+  },
+  {
+   "kind": "npc-placement",
+   "text": "receiver ENpc 1001992 (奧斯韋爾) is not in the placement files (territory 140)"
+  }
+ ],
+ "definition": {
+  "questId": 65758,
+  "name": "忙碌的轉運站",
+  "nativeId": "SubWil030_00222",
+  "level": 4,
+  "genre": "支線任務：薩納蘭",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1001992,
+   "name": "奧斯韋爾",
+   "territoryId": 140,
+   "levelRow": 2804777,
+   "position": [
+    223.163,
+    52.018,
+    141.253
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1001992,
+   "name": "奧斯韋爾",
+   "territoryId": 140,
+   "levelRow": 2804777,
+   "position": [
+    223.163,
+    52.018,
+    141.253
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001992,
+      "name": "奧斯韋爾",
+      "territoryId": 140,
+      "levelRow": 2804777,
+      "position": [
+       223.163,
+       52.018,
+       141.253
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1001992,
+      "actorName": "奧斯韋爾",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "毒蠍交易所的送貨員奧斯韋爾正在尋找可以幫他找到貨物的人。"
+   },
+   {
+    "seq": 1,
+    "type": "interact-eobj",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 0,
+      "text": "獲取東阿爾迪納德商會的貨物",
+      "qty": 3,
+      "counter": "UI8AH",
+      "counterMax": 3
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2000738,
+      "actorName": "東阿爾迪納德商會的貨物",
+      "trigger": "interact-eobj",
+      "headScene": 1,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 1,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2000739,
+      "actorName": "東阿爾迪納德商會的貨物",
+      "trigger": "interact-eobj",
+      "headScene": 2,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2000740,
+      "actorName": "東阿爾迪納德商會的貨物",
+      "trigger": "interact-eobj",
+      "headScene": 12,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 12,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2000738,
+      "name": "東阿爾迪納德商會的貨物",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2000739,
+      "name": "東阿爾迪納德商會的貨物",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2000740,
+      "name": "東阿爾迪納德商會的貨物",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [
+     {
+      "todoIndex": 0,
+      "rows": [
+       {
+        "levelId": 3924898,
+        "territoryId": 140,
+        "position": [
+         214.884,
+         37.765,
+         140.052
+        ],
+        "radius": 304.0,
+        "levelType": 51,
+        "object": 0
+       },
+       {
+        "levelId": 3924898,
+        "territoryId": 140,
+        "position": [
+         214.884,
+         37.765,
+         140.052
+        ],
+        "radius": 304.0,
+        "levelType": 51,
+        "object": 0
+       },
+       {
+        "levelId": 3924898,
+        "territoryId": 140,
+        "position": [
+         214.884,
+         37.765,
+         140.052
+        ],
+        "radius": 304.0,
+        "levelType": 51,
+        "object": 0
+       }
+      ]
+     }
+    ],
+    "journalText": "答應了替忙得不可開交的奧斯韋爾找到貨物。找到3個「東阿爾迪納德商會的貨物」。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001992,
+      "name": "奧斯韋爾",
+      "territoryId": 140,
+      "levelRow": 2804777,
+      "position": [
+       223.163,
+       52.018,
+       141.253
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "將東阿爾迪納德商會的貨物交給奧斯韋爾",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 10,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 11,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1001992,
+      "actorName": "奧斯韋爾",
+      "trigger": "talk",
+      "headScene": 10,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 10,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 11,
+        "playAfter": 10,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": true,
+      "tradeItems": [
+       {
+        "define": "ITEM0",
+        "eventItemId": 2000148,
+        "name": "東阿爾迪納德商會的貨物"
+       }
+      ],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "順利找到了東阿爾迪納德商會的貨物，交給奧斯韋爾。"
+   }
+  ],
+  "rewards": {
+   "gil": 125,
+   "expFactor": 100,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [
+   "eobj-interact"
+  ],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/65758.json",
+  "sceneSchema": 2,
+  "gates": [
+   "steps [1] have no scene mapping",
+   "issuer ENpc 1001992 (奧斯韋爾) is not in the placement files (territory 140)",
+   "receiver ENpc 1001992 (奧斯韋爾) is not in the placement files (territory 140)"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/65758.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

@@ -1,0 +1,1442 @@
+{
+ "questId": 65776,
+ "name": "有你的街道",
+ "nativeId": "SubPst020_00240",
+ "level": 50,
+ "genre": "郵差莫古利",
+ "groups": [
+  "side:moogle-delivery"
+ ],
+ "requirements": {
+  "categoryName": "戰鬥精英 魔法導師",
+  "categoryId": 34,
+  "startClassJobId": null,
+  "previous": [
+   66740
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1009153,
+  "name": "郵差莫古利前輩",
+  "territoryId": 129,
+  "levelRow": 4742821,
+  "position": [
+   -39.096,
+   20.0,
+   5.433
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1001285,
+  "name": "維蒙德",
+  "territoryId": 130,
+  "levelRow": 2360548,
+  "position": [
+   -68.744,
+   4.041,
+   -126.493
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1009153,
+     "name": "郵差莫古利前輩",
+     "territoryId": 129,
+     "levelRow": 4742821,
+     "position": [
+      -39.096,
+      20.0,
+      5.433
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 1,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1009153,
+     "actorName": "郵差莫古利前輩",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "郵差莫古利前輩有封收信人不明的信要交給冒險者。"
+  },
+  {
+   "seq": 1,
+   "type": "deliver-item",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1001285,
+     "name": "維蒙德",
+     "territoryId": 130,
+     "levelRow": 2360548,
+     "position": [
+      -68.744,
+      4.041,
+      -126.493
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "將信交給烏爾達哈的維蒙德",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1001285,
+     "actorName": "維蒙德",
+     "trigger": "talk",
+     "headScene": 2,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 3,
+       "playAfter": 2,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2001480,
+       "name": "給維蒙德的信"
+      }
+     ],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1009153,
+     "actorName": "郵差莫古利前輩",
+     "trigger": "talk",
+     "headScene": 4,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 4,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "接受了郵差莫古利前輩的委託，前去送信。前往烏爾達哈的翠玉大街，將信交給情報商維蒙德。"
+  },
+  {
+   "seq": 2,
+   "type": "interact-eobj",
+   "targetEnpc": [],
+   "todos": [
+    {
+     "index": 1,
+     "text": "在銅鈴銅山尋找〔…〕",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 2004847,
+     "actorName": "誘拐犯留下的信",
+     "trigger": "interact-eobj",
+     "headScene": 5,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1001285,
+     "actorName": "維蒙德",
+     "trigger": "talk",
+     "headScene": 7,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 7,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [
+    {
+     "eobjId": 2004847,
+     "name": "誘拐犯留下的信",
+     "territoryId": null,
+     "levelRow": null,
+     "position": null,
+     "radius": null,
+     "evidence": "unknown"
+    }
+   ],
+   "areaRows": [
+    {
+     "todoIndex": 1,
+     "rows": [
+      {
+       "levelId": 5071825,
+       "territoryId": 140,
+       "position": [
+        317.462,
+        59.445,
+        -206.477
+       ],
+       "radius": 203.0,
+       "levelType": 51,
+       "object": 0
+      }
+     ]
+    }
+   ],
+   "journalText": "其實這封信並不是寄給維蒙德的，而是寄給一位名叫雷蒙德的人的恐嚇信。協助想要解決事件的維蒙德，到西薩納蘭銅鈴銅山前的小屋後尋找〔…〕。"
+  },
+  {
+   "seq": 3,
+   "type": "deliver-item",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1001285,
+     "name": "維蒙德",
+     "territoryId": 130,
+     "levelRow": 2360548,
+     "position": [
+      -68.744,
+      4.041,
+      -126.493
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 2,
+     "text": "將〔…〕交給烏爾達哈的維蒙德",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 8,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 9,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1001285,
+     "actorName": "維蒙德",
+     "trigger": "talk",
+     "headScene": 8,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 8,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 9,
+       "playAfter": 8,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM1",
+       "eventItemId": 2001481,
+       "name": "誘拐犯留下的信"
+      },
+      {
+       "define": "ITEM2",
+       "eventItemId": 2001482,
+       "name": "天秤銀行的支票"
+      }
+     ],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "在銅鈴銅山找到了〔…〕。把它交給翠玉大街的情報商維蒙德。"
+  },
+  {
+   "seq": 4,
+   "type": "investigate",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1003908,
+     "name": "塞塞羅加",
+     "territoryId": 131,
+     "levelRow": 3969289,
+     "position": [
+      137.957,
+      3.983,
+      -41.093
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 3,
+     "text": "讓藍玉大街國際市場的塞塞羅加查看支票",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1003908,
+     "actorName": "塞塞羅加",
+     "trigger": "talk",
+     "headScene": 10,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 10,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 11,
+       "playAfter": 10,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM2",
+       "eventItemId": 2001482,
+       "name": "天秤銀行的支票"
+      }
+     ],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1001285,
+     "actorName": "維蒙德",
+     "trigger": "talk",
+     "headScene": 12,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 12,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [
+    {
+     "todoIndex": 3,
+     "rows": [
+      {
+       "levelId": 3969289,
+       "territoryId": 131,
+       "position": [
+        137.957,
+        3.983,
+        -41.093
+       ],
+       "radius": 1.0,
+       "levelType": 8,
+       "object": 1003908
+      }
+     ]
+    }
+   ],
+   "journalText": "將〔…〕交給了維蒙德。據說犯下這次誘拐事件的是個名為紫煙兄弟會的犯罪組織，他們與幕後的缺德商人勾結，試圖搶奪青磷水的開採權。維蒙德說出了隱藏於心中的黑暗過去，他曾是紫煙兄弟會的一員，而如今他發誓要徹底剷除這個組織。為了設下誘出幕後黑手的陷阱，前往烏爾達哈藍玉大街國際市場，將〔…〕拿給塞塞羅加查看，請他介紹做青燐水買賣的商人。"
+  },
+  {
+   "seq": 5,
+   "type": "deliver-item",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1001679,
+     "name": "辛特戈特",
+     "territoryId": 131,
+     "levelRow": 3862196,
+     "position": [
+      140.49,
+      3.952,
+      -59.77
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 4,
+     "text": "將支票交給辛特戈特",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1001679,
+     "actorName": "辛特戈特",
+     "trigger": "talk",
+     "headScene": 14,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 14,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 15,
+       "playAfter": 14,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM2",
+       "eventItemId": 2001482,
+       "name": "天秤銀行的支票"
+      },
+      {
+       "define": "ITEM3",
+       "eventItemId": 2001483,
+       "name": "青磷水的期貨票據"
+      }
+     ],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1003908,
+     "actorName": "塞塞羅加",
+     "trigger": "talk",
+     "headScene": 16,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 16,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1001285,
+     "actorName": "維蒙德",
+     "trigger": "talk",
+     "headScene": 17,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 17,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1010348,
+     "actorName": null,
+     "trigger": "talk",
+     "headScene": 19,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 19,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 20,
+       "playAfter": 19,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM2",
+       "eventItemId": 2001482,
+       "name": "天秤銀行的支票"
+      },
+      {
+       "define": "ITEM3",
+       "eventItemId": 2001483,
+       "name": "青磷水的期貨票據"
+      }
+     ],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "和塞塞羅加進行了交談，他為冒險者介紹了做青磷水買賣的商人。將〔…〕交給烏爾達哈藍玉大街國際市場的辛特戈特。"
+  },
+  {
+   "seq": 6,
+   "type": "investigate",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1001285,
+     "name": "維蒙德",
+     "territoryId": 130,
+     "levelRow": 2360548,
+     "position": [
+      -68.744,
+      4.041,
+      -126.493
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 5,
+     "text": "讓翠玉大街的維蒙德查看期貨票據",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1003908,
+     "actorName": "塞塞羅加",
+     "trigger": "talk",
+     "headScene": 21,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 21,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1001679,
+     "actorName": "辛特戈特",
+     "trigger": "talk",
+     "headScene": 22,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 22,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [
+    {
+     "todoIndex": 5,
+     "rows": [
+      {
+       "levelId": 2360548,
+       "territoryId": 130,
+       "position": [
+        -68.744,
+        4.041,
+        -126.493
+       ],
+       "radius": 1.0,
+       "levelType": 8,
+       "object": 1001285
+      }
+     ]
+    }
+   ],
+   "journalText": "將〔…〕交給了辛特戈特，買賣成交了。據辛特戈特所說，市場上似乎流傳著青磷水的市價要上漲的傳聞。將作為買賣成交的證據的〔…〕拿給翠玉大街的維蒙德查看。"
+  },
+  {
+   "seq": 7,
+   "type": "investigate",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1010341,
+     "name": "一身煙味的男人",
+     "territoryId": 141,
+     "levelRow": 5072085,
+     "position": [
+      -89.387,
+      -11.35,
+      -40.127
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 6,
+     "text": "讓金庫靈柩亭的一身煙味的男人查看期貨票據",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1010341,
+     "actorName": "一身煙味的男人",
+     "trigger": "talk",
+     "headScene": 25,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 25,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 26,
+       "playAfter": 25,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM3",
+       "eventItemId": 2001483,
+       "name": "青磷水的期貨票據"
+      }
+     ],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1001285,
+     "actorName": "維蒙德",
+     "trigger": "talk",
+     "headScene": 27,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 27,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [
+    {
+     "todoIndex": 6,
+     "rows": [
+      {
+       "levelId": 5072085,
+       "territoryId": 141,
+       "position": [
+        -89.387,
+        -11.35,
+        -40.127
+       ],
+       "radius": 1.0,
+       "levelType": 8,
+       "object": 1010341
+      }
+     ]
+    }
+   ],
+   "journalText": "讓維蒙德查看了〔…〕。以此為契機青磷水的市價開始暴漲，在這種情況下，紫煙兄弟會為了獲得開採權而背叛幕後黑手也不足為奇。為了讓他們落入陷阱，前往中薩納蘭的金庫靈柩亭，與誘拐犯的一員——一身煙味的男人進行接觸，讓他查看〔…〕。"
+  },
+  {
+   "seq": 8,
+   "type": "deliver-item",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1001285,
+     "name": "維蒙德",
+     "territoryId": 130,
+     "levelRow": 2360548,
+     "position": [
+      -68.744,
+      4.041,
+      -126.493
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 7,
+     "text": "將期貨票據交給烏爾達哈的維蒙德",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1001285,
+     "actorName": "維蒙德",
+     "trigger": "talk",
+     "headScene": 30,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 30,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 31,
+       "playAfter": 30,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM3",
+       "eventItemId": 2001483,
+       "name": "青磷水的期貨票據"
+      }
+     ],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1010341,
+     "actorName": "一身煙味的男人",
+     "trigger": "talk",
+     "headScene": 32,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 32,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "和一身煙味的男人進行了接觸。隸屬於犯罪組織紫煙兄弟會的男人暗示冒險者，他們做好了背叛幕後的缺德商人的準備。向翠玉大街的維蒙德報告，將〔…〕還給他。"
+  },
+  {
+   "seq": 9,
+   "type": "talk",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1010342,
+     "name": "維蒙德",
+     "territoryId": 141,
+     "levelRow": 5617259,
+     "position": [
+      -189.48,
+      16.855,
+      -418.827
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 8,
+     "text": "和樵鳴洞以北的維蒙德會合",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1010342,
+     "actorName": "維蒙德",
+     "trigger": "talk",
+     "headScene": 35,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 35,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1001285,
+     "actorName": "維蒙德",
+     "trigger": "talk",
+     "headScene": 39,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 39,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 2004848,
+     "actorName": null,
+     "trigger": "interact-eobj",
+     "headScene": 43,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 43,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 2004849,
+     "actorName": null,
+     "trigger": "interact-eobj",
+     "headScene": 44,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 44,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [
+    {
+     "eobjId": 2004848,
+     "name": null,
+     "territoryId": null,
+     "levelRow": null,
+     "position": null,
+     "radius": null,
+     "evidence": "unknown"
+    },
+    {
+     "eobjId": 2004849,
+     "name": null,
+     "territoryId": null,
+     "levelRow": null,
+     "position": null,
+     "radius": null,
+     "evidence": "unknown"
+    }
+   ],
+   "areaRows": [],
+   "journalText": "向維蒙德報告完畢，並把〔…〕還給了他。據他所說，在冒險者與一身煙味的男人進行接觸後，紫煙兄弟會與幕後黑手的信賴關係出現了裂痕。維蒙德稱已經做好了將紫煙兄弟會與幕後黑手一網打盡的準備。前往中薩納蘭的樵鳴洞以北與維蒙德會合，接下來一場好戲即將上演。"
+  },
+  {
+   "seq": 10,
+   "type": "talk",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1010346,
+     "name": "雷蒙德的妻子",
+     "territoryId": 130,
+     "levelRow": 5071178,
+     "position": [
+      -207.446,
+      18.479,
+      73.899
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 9,
+     "text": "和烏爾達哈的雷蒙德的妻子對話",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1010346,
+     "actorName": "雷蒙德的妻子",
+     "trigger": "talk",
+     "headScene": 45,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 45,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1001285,
+     "actorName": "維蒙德",
+     "trigger": "talk",
+     "headScene": 46,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 46,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1010345,
+     "actorName": "雷蒙德",
+     "trigger": "talk",
+     "headScene": 47,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 47,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1010347,
+     "actorName": "雷蒙德的女兒",
+     "trigger": "talk",
+     "headScene": 48,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 48,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 2004852,
+     "actorName": null,
+     "trigger": "interact-eobj",
+     "headScene": 52,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 52,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 2004853,
+     "actorName": null,
+     "trigger": "interact-eobj",
+     "headScene": 53,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 53,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 2004854,
+     "actorName": null,
+     "trigger": "interact-eobj",
+     "headScene": 54,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 54,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [
+    {
+     "eobjId": 2004852,
+     "name": null,
+     "territoryId": null,
+     "levelRow": null,
+     "position": null,
+     "radius": null,
+     "evidence": "unknown"
+    },
+    {
+     "eobjId": 2004853,
+     "name": null,
+     "territoryId": null,
+     "levelRow": null,
+     "position": null,
+     "radius": null,
+     "evidence": "unknown"
+    },
+    {
+     "eobjId": 2004854,
+     "name": null,
+     "territoryId": null,
+     "levelRow": null,
+     "position": null,
+     "radius": null,
+     "evidence": "unknown"
+    }
+   ],
+   "areaRows": [],
+   "journalText": "與維蒙德會合了。他用操縱青磷水市價得來的資金購買了軍用炸彈，為罪犯們設下了陷阱。在軍用炸彈恐怖的威力下，紫煙兄弟會和幕後黑手被盡數消滅。被誘拐的少女回到了父母身邊。雖說事件已經解決，但維蒙德十分擔心因事件而身心俱疲的被誘拐的少女的母親。前往烏爾達哈的阿達內斯聖櫃堂，確認雷蒙德一家是否平安無事。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1001285,
+     "name": "維蒙德",
+     "territoryId": 130,
+     "levelRow": 2360548,
+     "position": [
+      -68.744,
+      4.041,
+      -126.493
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 10,
+     "text": "將〔…〕交給維蒙德",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 55,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 56,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1001285,
+     "actorName": "維蒙德",
+     "trigger": "talk",
+     "headScene": 55,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 55,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 56,
+       "playAfter": 55,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM4",
+       "eventItemId": 2001484,
+       "name": "令人憐愛的紅花"
+      }
+     ],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "和雷蒙德一家進行了交談。一家三口由衷地向冒險者和維蒙德表達了感激之情。恢復了活力的雷蒙德的妻子想要向冒險者和維蒙德道謝。將〔…〕交給翠玉大街的維蒙德。"
+  }
+ ],
+ "rewards": {
+  "gil": 2449,
+  "expFactor": 0,
+  "expAmount": 0,
+  "items": [
+   {
+    "itemId": 5540,
+    "name": "康乃馨",
+    "count": 1
+   }
+  ],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet",
+  "expAmountLabel": "INFERRED: floor(ExpFactor*ScaledQuestXP(Lq)*QuestExpModifier(Lq)/100), tables data/original-client/quests/quest-exp.json (community formula shape over TC ParamGrow columns), Lq=ClassJobLevel[0]=50"
+ },
+ "sceneDispatch": "incomplete",
+ "clientEvidenceComplete": false,
+ "routeOrder": null,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [
+  "eobj-interact",
+  "hand-over"
+ ],
+ "tier": "C",
+ "sceneMapFile": "scenes/65776.json",
+ "sceneSchema": 2,
+ "gates": [
+  "steps [2, 6] have no scene mapping",
+  "steps [4, 7, 10] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "e27SideLanoscea": {
+  "schema": "e27-side-lanoscea-definition/1",
+  "lane": "side-lanoscea",
+  "kind": "moogle-delivery",
+  "hub": {
+   "territoryId": 129,
+   "territoryName": "利姆薩・羅敏薩下層甲板",
+   "placeName": "利姆薩・羅敏薩",
+   "label": "MEASURED: issuer territory = Level sheet row of the issuer ENpc (data/story/quests-index.json); placeName = Quest.PlaceName, verbatim"
+  },
+  "status": "closed",
+  "blockers": [
+   {
+    "code": "SCENE-MAP",
+    "text": "steps [2, 6] have no scene mapping",
+    "label": "MEASURED (e25d gate over this lane's records)"
+   },
+   {
+    "code": "SCENE-ORDER-DP",
+    "text": "steps [4, 7, 10] are mapped by order alone (order-dp): measure in the client first",
+    "label": "MEASURED (e25d gate over this lane's records)"
+   },
+   {
+    "code": "CAP-UNSERVED",
+    "text": "capability eobj-interact is not in FrontServedCapabilities",
+    "label": "MEASURED ClientQuests.cs"
+   },
+   {
+    "code": "DELIVERY-QUEST",
+    "text": "Quest.DeliveryQuest=22 (moogle delivery): not served",
+    "label": "MEASURED client-sheet"
+   },
+   {
+    "code": "KIND-SYSTEM",
+    "text": "kind moogle-delivery (genre 郵差莫古利) belongs to a system the route does not serve",
+    "label": "INFERRED"
+   }
+  ],
+  "previous": [
+   {
+    "questId": 66740,
+    "name": "神秘的調查員",
+    "where": "outside (支線任務; 非著名調查員)"
+   }
+  ],
+  "previousJoin": "all",
+  "rewardsSheet": {
+   "gil": 2449,
+   "expFactor": 0,
+   "expFactorLabel": "MEASURED client-sheet Quest.ExpFactor",
+   "expOriginal": 0,
+   "expOriginalLabel": "INFERRED: floor(ExpFactor*ScaledQuestXP(Lq)*QuestExpModifier(Lq)/100), tables data/original-client/quests/quest-exp.json (community formula shape over TC ParamGrow columns), Lq=ClassJobLevel[0]=50",
+   "items": [
+    {
+     "itemId": 5540,
+     "name": "康乃馨",
+     "count": 1,
+     "stain": 0,
+     "label": "client-sheet"
+    }
+   ],
+   "optionalItems": [],
+   "itemRewardType": 1,
+   "label": "MEASURED client-sheet Quest GilReward / Reward[n] / ItemCountReward[n] / OptionalItemReward[n]; item names via Item sheet"
+  },
+  "sheetColumnsNonZero": {
+   "DeliveryQuest": 22,
+   "ItemRewardType": 1
+  },
+  "classJobCategory": {
+   "id": 34,
+   "name": "戰鬥精英 魔法導師"
+  },
+  "sceneMapLabel": "INFERRED: lane-scenes mapper (validated on MSQ/class only) run on this quest; no client observation",
+  "inventoryRow": {
+   "genre": "郵差莫古利",
+   "section": "支線任務",
+   "category": "支線劇情任務"
+  }
+ }
+}

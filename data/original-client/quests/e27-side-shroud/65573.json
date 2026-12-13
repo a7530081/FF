@@ -1,0 +1,251 @@
+{
+ "schema": "e27-side-quest/1",
+ "lane": "side-shroud",
+ "questId": 65573,
+ "nativeId": "SubFst011_00037",
+ "name": "孢子變異",
+ "nameEvidence": "MEASURED TC Quest sheet row 65573",
+ "nameMatchesSheet": true,
+ "level": 1,
+ "genre": "支線任務：黑衣森林",
+ "journalCategory": "黑衣森林支線任務",
+ "questPlaceName": {
+  "id": 39,
+  "name": "格里達尼亞"
+ },
+ "hub": {
+  "territoryId": 132,
+  "name": "格里達尼亞新街",
+  "issuer": "尚斯特盧",
+  "issuerId": 1000195
+ },
+ "requirements": {
+  "previous": [
+   {
+    "id": 65537,
+    "name": "招募冒險者",
+    "genre": "支線任務：黑衣森林",
+    "where": "lane"
+   }
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "classCategory": "所有職業",
+  "classCategoryNote": null,
+  "classJobRequired": null,
+  "grandCompany": null,
+  "startClassVariant": null,
+  "evidence": "MEASURED data/story/quests/quests/65573.json (local Quest sheet)"
+ },
+ "issuer": {
+  "id": 1000195,
+  "name": "尚斯特盧",
+  "levelRow": 1141206,
+  "territoryId": 132,
+  "position": [
+   197.436,
+   -0.015,
+   57.114
+  ]
+ },
+ "actors": [
+  {
+   "id": 1000195,
+   "name": "尚斯特盧",
+   "placedInTerritories": [
+    132
+   ],
+   "placed": true
+  }
+ ],
+ "steps": [
+  {
+   "todoIndex": 0,
+   "completesSeq": 1,
+   "qty": 10,
+   "kind": "kill",
+   "text": "討伐叢林魔菇",
+   "targets": [
+    {
+     "kind": "BNpcBase",
+     "role": "enemy-target",
+     "id": 47,
+     "name": null
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林中央林區",
+    "xyz": [
+     136.576,
+     -15.255,
+     -173.291
+    ]
+   }
+  },
+  {
+   "todoIndex": 1,
+   "completesSeq": 255,
+   "qty": 1,
+   "kind": "report",
+   "text": "向弓術士行會的尚斯特盧報告",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "role": "target",
+     "id": 1000195,
+     "name": "尚斯特盧"
+    }
+   ],
+   "position": {
+    "territory": "格里達尼亞新街",
+    "xyz": [
+     197.436,
+     -0.015,
+     57.114
+    ]
+   }
+  }
+ ],
+ "enemies": [
+  {
+   "param": "ENEMY0",
+   "bnpcBaseId": 47,
+   "candidateKind": "ambiguous",
+   "questCandidates": [
+    {
+     "bnpcNameId": 47,
+     "name": "叢林魔菇",
+     "nameSheetTC": "叢林魔菇",
+     "matchesSheet": true,
+     "captureCount": 35,
+     "territory": 148
+    },
+    {
+     "bnpcNameId": 141,
+     "name": "寄生魔菇",
+     "nameSheetTC": "寄生魔菇",
+     "matchesSheet": true,
+     "captureCount": 3,
+     "territory": 148
+    }
+   ],
+   "enemyBindingsFile": {
+    "status": "unresolved",
+    "candidateKind": "ambiguous",
+    "territories": [
+     132,
+     148
+    ]
+   },
+   "spawnGroups": [
+    {
+     "territory": 148,
+     "list": "ambient",
+     "groupKey": "148.ambient.47.47",
+     "tier": "legacy_layout_candidate",
+     "count": 35
+    }
+   ],
+   "spawnDatasetsChecked": [
+    "data/original-client/spawns/148.json",
+    "data/original-client/spawns/152.json",
+    "data/original-client/spawns/153.json",
+    "data/original-client/spawns/154.json"
+   ],
+   "readiness": "spawn-group+several-candidates",
+   "candidateBasis": "candidates are spawn-capture names for the BNpcBase (reference-derived, placement not confirmed): NOT a binding",
+   "bindings": [],
+   "status": "open"
+  }
+ ],
+ "eventItems": [],
+ "eventObjects": [],
+ "scenes": {
+  "source": "data/story/scenes/65573.json (client-lua-static)",
+  "scenes": 2,
+  "npcTrade": 0,
+  "playCutScene": 0,
+  "staged": false,
+  "yesNo": 0,
+  "inventory": 0,
+  "howTo": 0
+ },
+ "rewards": {
+  "gil": 0,
+  "expFactor": 100,
+  "expAmount": 100,
+  "expAmountBasis": "INFERRED floor(ExpFactor*ScaledQuestXP[L]*QuestExpModifier[L]/100), L=ClassJobLevel[0]; columns MEASURED in data/original-client/quests/quest-exp.json, formula shape = ClientQuests.cs:272",
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 2653,
+    "name": "鞣革眼罩",
+    "count": 1,
+    "hq": false
+   },
+   {
+    "itemId": 2655,
+    "name": "草布寬邊帽",
+    "count": 1,
+    "hq": false
+   },
+   {
+    "itemId": 5823,
+    "name": "亞拉戈錫幣",
+    "count": 4,
+    "hq": false
+   }
+  ],
+  "itemRewardType": 1,
+  "itemRewardTypeNote": "raw sheet value; meaning (fixed vs choose-one) is OPEN",
+  "currency": null,
+  "tomestone": null,
+  "reputation": null,
+  "emote": null,
+  "action": null,
+  "instanceContentUnlock": null,
+  "gcTypeReward": null,
+  "systemReward": [],
+  "generalActions": [],
+  "otherReward": null,
+  "evidence": "MEASURED local Quest sheet row 65573 (direct read); item names Item sheet",
+  "crossCheckStoryFile": {
+   "gil": true,
+   "expFactor": true,
+   "items": true,
+   "optionalItems": true
+  }
+ },
+ "unlockParams": [],
+ "journal": [
+  "神勇隊的尚斯特盧為了考驗冒險者的覺悟，想委託冒險者去討伐叢林魔菇。",
+  "叢林魔菇噴出的孢子，妨礙了附近植物的生長。去討伐6個棲息在中央林區的叢林魔菇。",
+  "成功討伐了叢林魔菇。向弓術士行會的尚斯特盧報告。",
+  "順利地完成了身為冒險者的任務。尚斯特盧也認可了冒險者的出色表現。"
+ ],
+ "capabilities": [],
+ "unservedCapabilities": [],
+ "stepKinds": [
+  "kill",
+  "report"
+ ],
+ "blockers": [
+  {
+   "code": "B-KILL-UNBOUND",
+   "text": "kill target ENEMY0 (BNpcBase 47) has no BNpcName binding in kill-bindings(-e25d).json; candidates (ambiguous): ['叢林魔菇', '寄生魔菇']; spawn dataset: spawn-group+several-candidates",
+   "evidence": "MEASURED"
+  }
+ ],
+ "selfServed": false,
+ "otherLaneMentions": [
+  "open-chocobo"
+ ],
+ "presentationHints": [],
+ "status": "DATA ONLY; nothing played in the client",
+ "chainReady": false,
+ "dependsOnOutside": [],
+ "dependsInLane": [
+  65537
+ ],
+ "alreadyPlayable": false
+}

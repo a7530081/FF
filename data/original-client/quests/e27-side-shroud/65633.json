@@ -1,0 +1,238 @@
+{
+ "schema": "e27-side-quest/1",
+ "lane": "side-shroud",
+ "questId": 65633,
+ "nativeId": "SubFst022_00097",
+ "name": "境樹巡邏",
+ "nameEvidence": "MEASURED TC Quest sheet row 65633",
+ "nameMatchesSheet": true,
+ "level": 4,
+ "genre": "支線任務：黑衣森林",
+ "journalCategory": "黑衣森林支線任務",
+ "questPlaceName": {
+  "id": 57,
+  "name": "黑衣森林北部林區"
+ },
+ "hub": {
+  "territoryId": 154,
+  "name": "黑衣森林北部林區",
+  "issuer": "艾德波特",
+  "issuerId": 1000640
+ },
+ "requirements": {
+  "previous": [
+   {
+    "id": 65631,
+    "name": "衛兵的測試",
+    "genre": "支線任務：黑衣森林",
+    "where": "lane"
+   }
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "classCategory": "所有職業",
+  "classCategoryNote": null,
+  "classJobRequired": null,
+  "grandCompany": null,
+  "startClassVariant": null,
+  "evidence": "MEASURED data/story/quests/quests/65633.json (local Quest sheet)"
+ },
+ "issuer": {
+  "id": 1000640,
+  "name": "艾德波特",
+  "levelRow": 1146901,
+  "territoryId": 154,
+  "position": [
+   320.543,
+   -5.893,
+   -79.866
+  ]
+ },
+ "actors": [
+  {
+   "id": 1000640,
+   "name": "艾德波特",
+   "placedInTerritories": [
+    154
+   ],
+   "placed": true
+  }
+ ],
+ "steps": [
+  {
+   "todoIndex": 0,
+   "completesSeq": 1,
+   "qty": 1,
+   "kind": "kill",
+   "text": "調查境樹",
+   "targets": [
+    {
+     "kind": "EObj",
+     "role": "target",
+     "id": 2000008,
+     "name": "境樹"
+    },
+    {
+     "kind": "BNpcBase",
+     "role": "enemy",
+     "id": 113,
+     "name": null
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林北部林區",
+    "xyz": [
+     400.0,
+     -4.959,
+     79.527
+    ]
+   }
+  },
+  {
+   "todoIndex": 1,
+   "completesSeq": 255,
+   "qty": 1,
+   "kind": "report",
+   "text": "向艾德波特報告",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "role": "target",
+     "id": 1000640,
+     "name": "艾德波特"
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林北部林區",
+    "xyz": [
+     320.543,
+     -5.893,
+     -79.866
+    ]
+   }
+  }
+ ],
+ "enemies": [
+  {
+   "param": "ENEMY0",
+   "bnpcBaseId": 113,
+   "candidateKind": "none",
+   "questCandidates": [],
+   "enemyBindingsFile": null,
+   "spawnGroups": [],
+   "spawnDatasetsChecked": [
+    "data/original-client/spawns/148.json",
+    "data/original-client/spawns/152.json",
+    "data/original-client/spawns/153.json",
+    "data/original-client/spawns/154.json"
+   ],
+   "readiness": "none",
+   "candidateBasis": "candidates are spawn-capture names for the BNpcBase (reference-derived, placement not confirmed): NOT a binding",
+   "bindings": [],
+   "status": "open"
+  }
+ ],
+ "eventItems": [],
+ "eventObjects": [
+  {
+   "instruction": "EOBJECT0",
+   "id": 2000008,
+   "name": "境樹"
+  }
+ ],
+ "scenes": {
+  "source": "data/story/scenes/65633.json (client-lua-static)",
+  "scenes": 5,
+  "npcTrade": 0,
+  "playCutScene": 0,
+  "staged": false,
+  "yesNo": 0,
+  "inventory": 0,
+  "howTo": 0
+ },
+ "rewards": {
+  "gil": 0,
+  "expFactor": 100,
+  "expAmount": 260,
+  "expAmountBasis": "INFERRED floor(ExpFactor*ScaledQuestXP[L]*QuestExpModifier[L]/100), L=ClassJobLevel[0]; columns MEASURED in data/original-client/quests/quest-exp.json, formula shape = ClientQuests.cs:272",
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 3765,
+    "name": "鞣革護腿",
+    "count": 1,
+    "hq": false
+   },
+   {
+    "itemId": 3766,
+    "name": "鞣革筒靴",
+    "count": 1,
+    "hq": false
+   },
+   {
+    "itemId": 5824,
+    "name": "亞拉戈銅幣",
+    "count": 2,
+    "hq": false
+   }
+  ],
+  "itemRewardType": 1,
+  "itemRewardTypeNote": "raw sheet value; meaning (fixed vs choose-one) is OPEN",
+  "currency": null,
+  "tomestone": null,
+  "reputation": null,
+  "emote": null,
+  "action": null,
+  "instanceContentUnlock": null,
+  "gcTypeReward": null,
+  "systemReward": [],
+  "generalActions": [],
+  "otherReward": null,
+  "evidence": "MEASURED local Quest sheet row 65633 (direct read); item names Item sheet",
+  "crossCheckStoryFile": {
+   "gil": true,
+   "expFactor": true,
+   "items": true,
+   "optionalItems": true
+  }
+ },
+ "unlockParams": [],
+ "journal": [
+  "林場水車的衛兵艾德波特想要委託冒險者去確認境樹的情況。",
+  "聽說在境樹附近多次出現鳥人族的身影。艾德波特擔心境樹會受到傷害。去查看一下林場水車東南方向的境樹。",
+  "打倒了潛伏著的鳥人族。向在林場水車等待的艾德波特報告。",
+  "曾經居住在黑衣森林裡的鳥人族因對森林不敬，被放逐了出去。但麻煩的是，他們對之後遷入到森林裡的格里達尼亞人民心生憎恨。艾德波特給予忠告，說如果遇到了鳥人族要格外小心。"
+ ],
+ "capabilities": [],
+ "unservedCapabilities": [],
+ "stepKinds": [
+  "kill",
+  "report"
+ ],
+ "blockers": [
+  {
+   "code": "B-EOBJ",
+   "text": "EObj interaction step (EOBJECT params [2000008], EVENT_ACTION_SEARCH none): eobj-interact is a rules step type but not among the front served capabilities ['guild-join', 'scene-zone-move', 'hand-over', 'cutscene', 'quest-var-sync', 'quest-battle', 'event-abort-cleanup']",
+   "evidence": "MEASURED questParams + ClientQuests.cs:140"
+  },
+  {
+   "code": "B-KILL-UNBOUND",
+   "text": "kill target ENEMY0 (BNpcBase 113) has no BNpcName binding in kill-bindings(-e25d).json; candidates (none): none; spawn dataset: none",
+   "evidence": "MEASURED"
+  }
+ ],
+ "selfServed": false,
+ "otherLaneMentions": [
+  "c5-sys-leves",
+  "leve",
+  "open-chocobo"
+ ],
+ "presentationHints": [],
+ "status": "DATA ONLY; nothing played in the client",
+ "chainReady": false,
+ "dependsOnOutside": [],
+ "dependsInLane": [
+  65631
+ ],
+ "alreadyPlayable": false
+}

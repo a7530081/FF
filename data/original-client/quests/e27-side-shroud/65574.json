@@ -1,0 +1,264 @@
+{
+ "schema": "e27-side-quest/1",
+ "lane": "side-shroud",
+ "questId": 65574,
+ "nativeId": "SubFst012_00038",
+ "name": "一舉兩得",
+ "nameEvidence": "MEASURED TC Quest sheet row 65574",
+ "nameMatchesSheet": true,
+ "level": 1,
+ "genre": "支線任務：黑衣森林",
+ "journalCategory": "黑衣森林支線任務",
+ "questPlaceName": {
+  "id": 39,
+  "name": "格里達尼亞"
+ },
+ "hub": {
+  "territoryId": 133,
+  "name": "格里達尼亞舊街",
+  "issuer": "帕瑟蒙特雷",
+  "issuerId": 1000768
+ },
+ "requirements": {
+  "previous": [],
+  "previousJoin": "all",
+  "questLock": [],
+  "classCategory": "所有職業",
+  "classCategoryNote": null,
+  "classJobRequired": null,
+  "grandCompany": null,
+  "startClassVariant": null,
+  "evidence": "MEASURED data/story/quests/quests/65574.json (local Quest sheet)"
+ },
+ "issuer": {
+  "id": 1000768,
+  "name": "帕瑟蒙特雷",
+  "levelRow": 1332324,
+  "territoryId": 133,
+  "position": [
+   172.352,
+   15.5,
+   -89.922
+  ]
+ },
+ "actors": [
+  {
+   "id": 1000214,
+   "name": "加斯希德",
+   "placedInTerritories": [
+    133
+   ],
+   "placed": true
+  },
+  {
+   "id": 1000218,
+   "name": "阿德米蘭達",
+   "placedInTerritories": [
+    133
+   ],
+   "placed": true
+  },
+  {
+   "id": 1000238,
+   "name": "阿拉里克",
+   "placedInTerritories": [
+    133
+   ],
+   "placed": true
+  },
+  {
+   "id": 1000248,
+   "name": "賽因古蕾德",
+   "placedInTerritories": [
+    133
+   ],
+   "placed": true
+  },
+  {
+   "id": 1000768,
+   "name": "帕瑟蒙特雷",
+   "placedInTerritories": [
+    133
+   ],
+   "placed": true
+  }
+ ],
+ "steps": [
+  {
+   "todoIndex": 0,
+   "completesSeq": 1,
+   "qty": 1,
+   "kind": "talk",
+   "text": "從加斯希德那裡得到骨製槍尖",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "role": "target",
+     "id": 1000214,
+     "name": "加斯希德"
+    }
+   ],
+   "position": {
+    "territory": "格里達尼亞舊街",
+    "xyz": [
+     151.507,
+     15.732,
+     -63.92
+    ]
+   }
+  },
+  {
+   "todoIndex": 1,
+   "completesSeq": 1,
+   "qty": 1,
+   "kind": "talk",
+   "text": "從阿德米蘭達那裡得到蜂蠟保革油",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "role": "target",
+     "id": 1000218,
+     "name": "阿德米蘭達"
+    }
+   ],
+   "position": {
+    "territory": "格里達尼亞舊街",
+    "xyz": [
+     164.721,
+     15.671,
+     -58.183
+    ]
+   }
+  },
+  {
+   "todoIndex": 2,
+   "completesSeq": 1,
+   "qty": 1,
+   "kind": "talk",
+   "text": "從阿拉里克那裡得到強韌的粗草繩",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "role": "target",
+     "id": 1000238,
+     "name": "阿拉里克"
+    }
+   ],
+   "position": {
+    "territory": "格里達尼亞舊街",
+    "xyz": [
+     155.413,
+     15.671,
+     -121.813
+    ]
+   }
+  },
+  {
+   "todoIndex": 3,
+   "completesSeq": 255,
+   "qty": 1,
+   "kind": "hand-over",
+   "text": "將委託品交給賽因古蕾德",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "role": "target",
+     "id": 1000248,
+     "name": "賽因古蕾德"
+    }
+   ],
+   "position": {
+    "territory": "格里達尼亞舊街",
+    "xyz": [
+     143.081,
+     14.25,
+     -250.719
+    ]
+   }
+  }
+ ],
+ "enemies": [],
+ "eventItems": [
+  {
+   "param": "ITEM0",
+   "eventItemId": 2000081,
+   "name": "骨製槍尖"
+  },
+  {
+   "param": "ITEM1",
+   "eventItemId": 2000082,
+   "name": "蜂蠟保革油"
+  },
+  {
+   "param": "ITEM2",
+   "eventItemId": 2000083,
+   "name": "強韌的粗草繩"
+  }
+ ],
+ "eventObjects": [],
+ "scenes": {
+  "source": "data/story/scenes/65574.json (client-lua-static)",
+  "scenes": 7,
+  "npcTrade": 1,
+  "playCutScene": 0,
+  "staged": false,
+  "yesNo": 0,
+  "inventory": 0,
+  "howTo": 0
+ },
+ "rewards": {
+  "gil": 111,
+  "expFactor": 50,
+  "expAmount": 50,
+  "expAmountBasis": "INFERRED floor(ExpFactor*ScaledQuestXP[L]*QuestExpModifier[L]/100), L=ClassJobLevel[0]; columns MEASURED in data/original-client/quests/quest-exp.json, formula shape = ClientQuests.cs:272",
+  "items": [],
+  "optionalItems": [],
+  "itemRewardType": 1,
+  "itemRewardTypeNote": "raw sheet value; meaning (fixed vs choose-one) is OPEN",
+  "currency": null,
+  "tomestone": null,
+  "reputation": null,
+  "emote": null,
+  "action": null,
+  "instanceContentUnlock": null,
+  "gcTypeReward": null,
+  "systemReward": [],
+  "generalActions": [],
+  "otherReward": null,
+  "evidence": "MEASURED local Quest sheet row 65574 (direct read); item names Item sheet",
+  "crossCheckStoryFile": {
+   "gil": true,
+   "expFactor": true,
+   "items": true,
+   "optionalItems": true
+  }
+ },
+ "unlockParams": [],
+ "journal": [
+  "負責管理商店街的帕瑟蒙特雷，想要冒險者幫忙籌備鬼哭隊委託的物品。",
+  "從黑檀商店街和紫檀商店街的店員那裡獲取鬼哭隊向帕瑟蒙特雷委託的物品。",
+  "獲得了委託的物品。交給槍術士行會的賽因古蕾德。",
+  "順利地送交了委託品。對如此迅速地交貨深感欽佩的賽因古蕾德，告訴冒險者要好好向帕瑟蒙特雷學習。看來〔…〕的行動，反倒變成了帕瑟蒙特雷的功勞了。"
+ ],
+ "capabilities": [
+  "hand-over"
+ ],
+ "unservedCapabilities": [],
+ "stepKinds": [
+  "hand-over",
+  "talk"
+ ],
+ "blockers": [],
+ "selfServed": true,
+ "otherLaneMentions": [
+  "c5-sys-leves",
+  "leve",
+  "open-chocobo"
+ ],
+ "presentationHints": [],
+ "status": "DATA ONLY; nothing played in the client",
+ "chainReady": true,
+ "dependsOnOutside": [],
+ "dependsInLane": [],
+ "alreadyPlayable": false
+}

@@ -1,0 +1,278 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 65687,
+ "name": "欠債還錢",
+ "nativeId": "SubWil002_00151",
+ "level": 1,
+ "journalCategory": "薩納蘭支線任務",
+ "genre": "支線任務：薩納蘭",
+ "group": "side",
+ "hub": "130-2",
+ "hubLabel": "烏爾達哈現世回廊 #2 (issuers: 迪迪拉塔, 希希托, 伊拉斯馬斯)",
+ "status": "PROPOSED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1001288,
+  "name": "迪迪拉塔",
+  "territoryId": 130,
+  "position": [
+   -151.592,
+   12.0,
+   16.222
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1001289,
+  "name": "瑪瑪涅",
+  "territoryId": 130,
+  "position": [
+   -207.885,
+   18.5,
+   70.791
+  ]
+ },
+ "rewards": {
+  "gil": 0,
+  "expFactor": 50,
+  "originalExp": 50,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [
+   {
+    "itemId": 4551,
+    "name": "治療劑",
+    "count": 3
+   },
+   {
+    "itemId": 4555,
+    "name": "乙太藥",
+    "count": 3
+   }
+  ],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [
+  {
+   "questId": 65686,
+   "name": "金錢的去向",
+   "state": "proposed-by-this-lane"
+  }
+ ],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": true,
+ "classJobCategory": {
+  "id": 1,
+  "name": "所有職業"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "structure"
+ ],
+ "blockers": [],
+ "definition": {
+  "questId": 65687,
+  "name": "欠債還錢",
+  "nativeId": "SubWil002_00151",
+  "level": 1,
+  "genre": "支線任務：薩納蘭",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [
+    65686
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1001288,
+   "name": "迪迪拉塔",
+   "territoryId": 130,
+   "levelRow": 2360570,
+   "position": [
+    -151.592,
+    12.0,
+    16.222
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1001289,
+   "name": "瑪瑪涅",
+   "territoryId": 130,
+   "levelRow": 2360593,
+   "position": [
+    -207.885,
+    18.5,
+    70.791
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001288,
+      "name": "迪迪拉塔",
+      "territoryId": 130,
+      "levelRow": 2360570,
+      "position": [
+       -151.592,
+       12.0,
+       16.222
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1001288,
+      "actorName": "迪迪拉塔",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "據迪迪拉塔所說，如果賣掉璀璨的戒指，他就可以歸還借款。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001289,
+      "name": "瑪瑪涅",
+      "territoryId": 130,
+      "levelRow": 2360593,
+      "position": [
+       -207.885,
+       18.5,
+       70.791
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "將璀璨的戒指交給瑪瑪涅",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 100,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1001289,
+      "actorName": "瑪瑪涅",
+      "trigger": "talk",
+      "headScene": 100,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 100,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "為了讓迪迪拉塔能夠歸還借款，將他準備的璀璨的戒指賣給阿達內斯聖櫃堂的瑪瑪涅。"
+   }
+  ],
+  "rewards": {
+   "gil": 0,
+   "expFactor": 50,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [
+    {
+     "itemId": 4551,
+     "name": "治療劑",
+     "count": 3
+    },
+    {
+     "itemId": 4555,
+     "name": "乙太藥",
+     "count": 3
+    }
+   ],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/65687.json",
+  "sceneSchema": 2,
+  "gates": []
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/65687.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

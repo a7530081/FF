@@ -1,0 +1,189 @@
+{
+ "questId": 70180,
+ "name": "冒險者們的無人島",
+ "nativeId": "AktKua102_04644",
+ "level": 1,
+ "genre": "",
+ "groups": [
+  "side:other"
+ ],
+ "requirements": {
+  "categoryName": "所有職業",
+  "categoryId": 1,
+  "previous": [
+   70058
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet",
+  "classJobUnlock": null,
+  "startClassJobId": null,
+  "classJobUnlockNote": "client-sheet Quest.ClassJobUnlock; read as the class the guild opens, not a start class (implementation_choice IC-Q-GUILD-1)"
+ },
+ "issuer": {
+  "enpcBaseId": 1043621,
+  "name": "巴爾丁",
+  "territoryId": 135,
+  "levelRow": 9323110,
+  "position": [
+   174.121,
+   14.084,
+   667.567
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1043621,
+  "name": "巴爾丁",
+  "territoryId": 135,
+  "levelRow": 9323110,
+  "position": [
+   174.121,
+   14.084,
+   667.567
+  ],
+  "evidence": "INFERRED"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "guild-join-dialogue",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1043621,
+     "name": "巴爾丁",
+     "territoryId": 135,
+     "levelRow": 9323110,
+     "position": [
+      174.121,
+      14.084,
+      667.567
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1043621,
+     "actorName": "巴爾丁",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": ""
+  }
+ ],
+ "rewards": {
+  "gil": 0,
+  "expFactor": 0,
+  "expAmount": 0,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet",
+  "expAmountLabel": "INFERRED: floor(ExpFactor*ScaledQuestXP(Lq)*QuestExpModifier(Lq)/100), tables data/original-client/quests/quest-exp.json (community formula shape over TC ParamGrow columns), Lq=ClassJobLevel[0]=1"
+ },
+ "sceneDispatch": "incomplete",
+ "clientEvidenceComplete": false,
+ "routeOrder": null,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [
+  "guild-join"
+ ],
+ "tier": "A",
+ "sceneMapFile": "scenes/70180.json",
+ "sceneSchema": 2,
+ "gates": [
+  "steps [0] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "e27SideLanoscea": {
+  "schema": "e27-side-lanoscea-definition/1",
+  "lane": "side-lanoscea",
+  "kind": "other",
+  "hub": {
+   "territoryId": 135,
+   "territoryName": "拉諾西亞低地",
+   "placeName": "拉諾西亞低地",
+   "label": "MEASURED: issuer territory = Level sheet row of the issuer ENpc (data/story/quests-index.json); placeName = Quest.PlaceName, verbatim"
+  },
+  "status": "closed",
+  "blockers": [
+   {
+    "code": "SCENE-ORDER-DP",
+    "text": "steps [0] are mapped by order alone (order-dp): measure in the client first",
+    "label": "MEASURED (e25d gate over this lane's records)"
+   },
+   {
+    "code": "QUEST-LOCK",
+    "text": "Quest.QuestLock=[70179]: no rule enforces it (src/Reimagined.Runs has no QuestLock reader)",
+    "label": "MEASURED client-sheet; absence of a reader MEASURED by grep"
+   },
+   {
+    "code": "KIND-SYSTEM",
+    "text": "kind other (genre ) belongs to a system the route does not serve",
+    "label": "INFERRED"
+   }
+  ],
+  "previous": [
+   {
+    "questId": 70058,
+    "name": "超越幻想，究極武器",
+    "where": "defined-e25d-not-playable"
+   }
+  ],
+  "previousJoin": "all",
+  "rewardsSheet": {
+   "gil": 0,
+   "expFactor": 0,
+   "expFactorLabel": "MEASURED client-sheet Quest.ExpFactor",
+   "expOriginal": 0,
+   "expOriginalLabel": "INFERRED: floor(ExpFactor*ScaledQuestXP(Lq)*QuestExpModifier(Lq)/100), tables data/original-client/quests/quest-exp.json (community formula shape over TC ParamGrow columns), Lq=ClassJobLevel[0]=1",
+   "items": [],
+   "optionalItems": [],
+   "itemRewardType": 1,
+   "label": "MEASURED client-sheet Quest GilReward / Reward[n] / ItemCountReward[n] / OptionalItemReward[n]; item names via Item sheet"
+  },
+  "sheetColumnsNonZero": {
+   "ItemRewardType": 1,
+   "QuestLock": [
+    70179
+   ]
+  },
+  "classJobCategory": {
+   "id": 1,
+   "name": "所有職業"
+  },
+  "sceneMapLabel": "INFERRED: lane-scenes mapper (validated on MSQ/class only) run on this quest; no client observation",
+  "inventoryRow": {
+   "genre": "",
+   "section": "",
+   "category": "無效分類"
+  }
+ }
+}

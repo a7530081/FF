@@ -1,0 +1,300 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 67065,
+ "name": "法外紛爭（不滅隊）",
+ "nativeId": "ComUld002_01529",
+ "level": 30,
+ "journalCategory": "軍隊任務",
+ "genre": "不滅隊任務",
+ "group": "grand-company",
+ "hub": "130-1",
+ "hubLabel": "烏爾達哈現世回廊 #1 (issuers: 斯威夫特, 維蒙德, 彌彌奧, 希爾迪布蘭德)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1001634,
+  "name": "彌彌奧",
+  "territoryId": 130,
+  "position": [
+   -130.938,
+   4.1,
+   -91.02
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1009237,
+  "name": "義士隊航空兵",
+  "territoryId": 130,
+  "position": [
+   -33.171,
+   83.177,
+   -10.778
+  ]
+ },
+ "rewards": {
+  "gil": 367,
+  "expFactor": 0,
+  "originalExp": 0,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [
+  {
+   "questId": 66641,
+   "name": "獄中鬥狼（雙蛇黨）",
+   "state": "not-defined-anywhere-local"
+  },
+  {
+   "questId": 66642,
+   "name": "獄中鬥狼（不滅隊）",
+   "state": "not-defined-anywhere-local"
+  },
+  {
+   "questId": 66640,
+   "name": "獄中鬥狼（黑渦團）",
+   "state": "not-defined-anywhere-local"
+  }
+ ],
+ "prerequisiteJoin": "any",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 34,
+  "name": "戰鬥精英 魔法導師"
+ },
+ "grandCompany": {
+  "id": 3,
+  "name": "不滅隊"
+ },
+ "sideEffects": {
+  "unlockParams": [
+   "UNLOCK_ADD_NEW_CONTENT_TO_CF"
+  ],
+  "tutorialPopups": [
+   "SCREENIMAGE0",
+   "HOW_TO_001"
+  ]
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "grand-company",
+   "text": "grand company requirement"
+  }
+ ],
+ "definition": {
+  "questId": 67065,
+  "name": "法外紛爭（不滅隊）",
+  "nativeId": "ComUld002_01529",
+  "level": 30,
+  "genre": "不滅隊任務",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "戰鬥精英 魔法導師",
+   "categoryId": 34,
+   "startClassJobId": null,
+   "previous": [
+    66641,
+    66642,
+    66640
+   ],
+   "previousJoin": "any",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1001634,
+   "name": "彌彌奧",
+   "territoryId": 130,
+   "levelRow": 2494993,
+   "position": [
+    -130.938,
+    4.1,
+    -91.02
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1009237,
+   "name": "義士隊航空兵",
+   "territoryId": 130,
+   "levelRow": 4769303,
+   "position": [
+    -33.171,
+    83.177,
+    -10.778
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001634,
+      "name": "彌彌奧",
+      "territoryId": 130,
+      "levelRow": 2494993,
+      "position": [
+       -130.938,
+       4.1,
+       -91.02
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1001634,
+      "actorName": "彌彌奧",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "不滅隊作戰總部的彌彌奧少鬥士有任務想要委託給冒險者。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1009237,
+      "name": "義士隊航空兵",
+      "territoryId": 130,
+      "levelRow": 4769303,
+      "position": [
+       -33.171,
+       83.177,
+       -10.778
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "和烏爾達哈飛艇坪的義士隊航空兵對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 4,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1009237,
+      "actorName": "義士隊航空兵",
+      "trigger": "talk",
+      "headScene": 4,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 4,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "圍繞出土於加爾提諾平原的古代亞拉戈文明遺跡，利姆薩・羅敏薩、格里達尼亞、烏爾達哈三城邦在其保有權的問題上處於對立局勢。因此，彌彌奧委託冒險者作為不滅隊的一員，參加遺跡爭奪戰。和烏爾達哈飛艇坪的義士隊航空兵談談。"
+   }
+  ],
+  "rewards": {
+   "gil": 367,
+   "expFactor": 0,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/67065.json",
+  "sceneSchema": 2,
+  "gates": [
+   "grand company requirement"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/67065.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

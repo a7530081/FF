@@ -1,0 +1,481 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 68554,
+ "name": "美與幻影的秘笈",
+ "nativeId": "SubCts897_03018",
+ "level": 15,
+ "journalCategory": "薩納蘭支線任務",
+ "genre": "支線任務：薩納蘭",
+ "group": "side",
+ "hub": "140-8",
+ "hubLabel": "西薩納蘭 #8 (issuers: 奈德里克・艾恩哈特, 斯威爾蓋姆, 阿琳, 希爾迪布蘭德)",
+ "status": "HELD-OWNER",
+ "statusNote": "crafter-category quest (能工巧匠, ClassJobCategory 33): ClientQuests.CategoryJobs has no entry for it so the front would let any job accept; prerequisite 68553 is held (HELD-UNLOCK, glamour plates); open-glamour / open-dye own it",
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1004990,
+  "name": "斯威爾蓋姆",
+  "territoryId": 140,
+  "position": [
+   -441.612,
+   23.667,
+   -358.969
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1024586,
+  "name": "格貝林",
+  "territoryId": 140,
+  "position": [
+   -464.289,
+   23.008,
+   -321.173
+  ]
+ },
+ "rewards": {
+  "gil": 0,
+  "expFactor": 0,
+  "originalExp": 0,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [
+   {
+    "itemId": 7671,
+    "name": "純淨棱晶",
+    "count": 1
+   }
+  ],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [
+  {
+   "questId": 68553,
+   "name": "華麗的投影世界",
+   "state": "not-defined-anywhere-local"
+  }
+ ],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": false,
+ "classJobCategory": {
+  "id": 33,
+  "name": "能工巧匠"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "join",
+  "order-exact",
+  "structure"
+ ],
+ "blockers": [],
+ "definition": {
+  "questId": 68554,
+  "name": "美與幻影的秘笈",
+  "nativeId": "SubCts897_03018",
+  "level": 15,
+  "genre": "支線任務：薩納蘭",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "能工巧匠",
+   "categoryId": 33,
+   "startClassJobId": null,
+   "previous": [
+    68553
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1004990,
+   "name": "斯威爾蓋姆",
+   "territoryId": 140,
+   "levelRow": 4201198,
+   "position": [
+    -441.612,
+    23.667,
+    -358.969
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1024586,
+   "name": "格貝林",
+   "territoryId": 140,
+   "levelRow": 7138828,
+   "position": [
+    -464.289,
+    23.008,
+    -321.173
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1004990,
+      "name": "斯威爾蓋姆",
+      "territoryId": 140,
+      "levelRow": 4201198,
+      "position": [
+       -441.612,
+       23.667,
+       -358.969
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1004990,
+      "actorName": "斯威爾蓋姆",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "黃昏灣的斯威爾蓋姆想要將幻象棱晶的製作方法傳授給冒險者。"
+   },
+   {
+    "seq": 1,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1004096,
+      "name": "福爾克琳德",
+      "territoryId": 140,
+      "levelRow": 4077462,
+      "position": [
+       -444.749,
+       25.0,
+       -324.249
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "和福爾克琳德對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1004096,
+      "actorName": "福爾克琳德",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1004990,
+      "actorName": "斯威爾蓋姆",
+      "trigger": "talk",
+      "headScene": 3,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "接受了斯威爾蓋姆交代的跑腿任務。和黃昏灣的福爾克琳德談談。"
+   },
+   {
+    "seq": 2,
+    "type": "deliver-item",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1004990,
+      "name": "斯威爾蓋姆",
+      "territoryId": 140,
+      "levelRow": 4201198,
+      "position": [
+       -441.612,
+       23.667,
+       -358.969
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "將〔…〕交給斯威爾蓋姆",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1004990,
+      "actorName": "斯威爾蓋姆",
+      "trigger": "talk",
+      "headScene": 4,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 4,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 5,
+        "playAfter": 4,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": true,
+      "tradeItems": [
+       {
+        "define": "ITEM1",
+        "eventItemId": 2002407,
+        "name": "寫給格貝林的介紹信"
+       },
+       {
+        "define": "ITEM0",
+        "eventItemId": 2002417,
+        "name": "東方風味柳橙汁"
+       }
+      ],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1004096,
+      "actorName": "福爾克琳德",
+      "trigger": "talk",
+      "headScene": 6,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 6,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "和福爾克琳德進行了交談，取得了〔…〕。將〔…〕交給黃昏灣的斯威爾蓋姆。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1024586,
+      "name": "格貝林",
+      "territoryId": 140,
+      "levelRow": 7138828,
+      "position": [
+       -464.289,
+       23.008,
+       -321.173
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 2,
+      "text": "將〔…〕交給格貝林",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1024586,
+      "actorName": "格貝林",
+      "trigger": "talk",
+      "headScene": 7,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 7,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 8,
+        "playAfter": 7,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": true,
+      "tradeItems": [
+       {
+        "define": "ITEM1",
+        "eventItemId": 2002407,
+        "name": "寫給格貝林的介紹信"
+       }
+      ],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1004990,
+      "actorName": "斯威爾蓋姆",
+      "trigger": "talk",
+      "headScene": 9,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 9,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "將〔…〕交給了斯威爾蓋姆。聽說只要把她的介紹信交給格貝林，格貝林就會將寫有幻象棱晶製作方法的秘笈賣給冒險者。將〔…〕交給黃昏灣的格貝林。"
+   }
+  ],
+  "rewards": {
+   "gil": 0,
+   "expFactor": 0,
+   "expAmount": null,
+   "items": [
+    {
+     "itemId": 7671,
+     "name": "純淨棱晶",
+     "count": 1
+    }
+   ],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [
+   "hand-over"
+  ],
+  "tier": "C",
+  "sceneMapFile": "e27-side-thanalan/scenes/68554.json",
+  "sceneSchema": 2,
+  "gates": []
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/68554.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

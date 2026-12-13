@@ -1,0 +1,1096 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 66851,
+ "name": "最初的預告函",
+ "nativeId": "ChrHdb201_01315",
+ "level": 50,
+ "journalCategory": "非著名調查員支線任務",
+ "genre": "非著名調查員",
+ "group": "investigator",
+ "hub": "145-3",
+ "hubLabel": "東薩納蘭 #3 (issuers: 本尼格爾, 露露洛, 艾莉)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1005884,
+  "name": "艾莉",
+  "territoryId": 145,
+  "position": [
+   -526.248,
+   5.405,
+   -249.231
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1008716,
+  "name": "希爾迪布蘭德",
+  "territoryId": 140,
+  "position": [
+   -68.004,
+   13.446,
+   157.549
+  ]
+ },
+ "rewards": {
+  "gil": 939,
+  "expFactor": 0,
+  "originalExp": 0,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [
+  {
+   "questId": 66743,
+   "name": "鎖孔中的光",
+   "state": "not-defined-anywhere-local"
+  }
+ ],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 34,
+  "name": "戰鬥精英 魔法導師"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "join",
+  "order-dp",
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "scene-map-order-dp",
+   "text": "steps [1, 2, 3, 4, 5] are mapped by order alone (order-dp): measure in the client first"
+  }
+ ],
+ "definition": {
+  "questId": 66851,
+  "name": "最初的預告函",
+  "nativeId": "ChrHdb201_01315",
+  "level": 50,
+  "genre": "非著名調查員",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "戰鬥精英 魔法導師",
+   "categoryId": 34,
+   "startClassJobId": null,
+   "previous": [
+    66743
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1005884,
+   "name": "艾莉",
+   "territoryId": 145,
+   "levelRow": 4578746,
+   "position": [
+    -526.248,
+    5.405,
+    -249.231
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1008716,
+   "name": "希爾迪布蘭德",
+   "territoryId": 140,
+   "levelRow": 4622233,
+   "position": [
+    -68.004,
+    13.446,
+    157.549
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1005884,
+      "name": "艾莉",
+      "territoryId": 145,
+      "levelRow": 4578746,
+      "position": [
+       -526.248,
+       5.405,
+       -249.231
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1005884,
+      "actorName": "艾莉",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "秘銀之眼的記者艾莉想要告訴冒險者有關契約之劍的後續報告。"
+   },
+   {
+    "seq": 1,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1003931,
+      "name": "茨茨希",
+      "territoryId": 145,
+      "levelRow": 3967318,
+      "position": [
+       -379.629,
+       -55.863,
+       95.049
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "和茨茨希對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1003931,
+      "actorName": "茨茨希",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1008707,
+      "actorName": "艾莉",
+      "trigger": "talk",
+      "headScene": 3,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "前情回顧：\n在烏爾達哈附近，接二連三發生由「武器怪盜」引起的事件。完全復活的調查員希爾迪布蘭德為了抓住武器怪盜，挺身而出。不過，有一封內容為「我會來取契約之劍」的預告函發給了希爾迪布蘭德。希爾迪布蘭德等人能否捕獲武器怪盜呢……\n　　　　　　　　　　　　*　*　*\n根據艾莉查到的情報，預告函中提到的「契約之劍」，被一位住在黃昏灣的富商太太預訂了。首先前往東薩納蘭的枯骨營地，和茨茨希談談。購買鮮花，作為送給那位太太的禮物。"
+   },
+   {
+    "seq": 2,
+    "type": "deliver-item",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1008709,
+      "name": "多莉爾達",
+      "territoryId": 140,
+      "levelRow": 4621846,
+      "position": [
+       -431.756,
+       28.039,
+       -383.14
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "將〔…〕交給黃昏灣的多莉爾達",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1008709,
+      "actorName": "多莉爾達",
+      "trigger": "talk",
+      "headScene": 4,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 4,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": true,
+      "tradeItems": [
+       {
+        "define": "ITEM0",
+        "eventItemId": 2001219,
+        "name": "阿爾基克薰衣草"
+       }
+      ],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1008708,
+      "actorName": "艾莉",
+      "trigger": "talk",
+      "headScene": 5,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 5,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": true,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "得到了〔…〕。前往西薩納蘭的黃昏灣，將〔…〕交給多莉爾達。"
+   },
+   {
+    "seq": 3,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1008713,
+      "name": "休息中的商人",
+      "territoryId": 140,
+      "levelRow": 4622041,
+      "position": [
+       108.995,
+       57.844,
+       12.192
+      ],
+      "evidence": "client-sheet"
+     },
+     {
+      "enpcBaseId": 1002022,
+      "name": "森敏",
+      "territoryId": 140,
+      "levelRow": 3929234,
+      "position": [
+       12.039,
+       22.145,
+       65.385
+      ],
+      "evidence": "client-sheet"
+     },
+     {
+      "enpcBaseId": 1008715,
+      "name": "東方裝扮的男子",
+      "territoryId": 140,
+      "levelRow": 4622105,
+      "position": [
+       -69.884,
+       13.412,
+       158.763
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 2,
+      "text": "收集壺的情報",
+      "qty": 3,
+      "counter": "UI8AL",
+      "counterMax": 3
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1008713,
+      "actorName": "休息中的商人",
+      "trigger": "talk",
+      "headScene": 6,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 6,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1002022,
+      "actorName": "森敏",
+      "trigger": "talk",
+      "headScene": 7,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 7,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1008715,
+      "actorName": "東方裝扮的男子",
+      "trigger": "talk",
+      "headScene": 8,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 8,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1008709,
+      "actorName": "多莉爾達",
+      "trigger": "talk",
+      "headScene": 9,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 9,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1008736,
+      "actorName": "希爾迪布蘭德",
+      "trigger": "talk",
+      "headScene": 10,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 10,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1008737,
+      "actorName": null,
+      "trigger": "talk",
+      "headScene": 11,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 11,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1008905,
+      "actorName": null,
+      "trigger": "talk",
+      "headScene": 12,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 12,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1008714,
+      "actorName": null,
+      "trigger": "talk",
+      "headScene": 13,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 13,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1008762,
+      "actorName": null,
+      "trigger": "talk",
+      "headScene": 14,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 14,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "將〔…〕交給了多莉爾達。多莉爾達說，要將搜查全權交給調查員布里亞迪安，不需要冒險者等人的協助。另一方面，多莉爾達的女兒瑪利亞，在豐饒神井附近把多莉爾達重要的壺弄丟了。如果能找到壺，還給多莉爾達的話，說不定就可以協助參加搜查。前往西薩納蘭的豐饒神井，收集壺的情報。"
+   },
+   {
+    "seq": 4,
+    "type": "interact-eobj",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 3,
+      "text": "調查〔…〕",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2003654,
+      "actorName": "奇怪的碎片",
+      "trigger": "interact-eobj",
+      "headScene": 17,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 17,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1008715,
+      "actorName": "東方裝扮的男子",
+      "trigger": "talk",
+      "headScene": 20,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 20,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1008762,
+      "actorName": null,
+      "trigger": "talk",
+      "headScene": 21,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 21,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1008713,
+      "actorName": "休息中的商人",
+      "trigger": "talk",
+      "headScene": 23,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 23,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1008714,
+      "actorName": null,
+      "trigger": "talk",
+      "headScene": 25,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 25,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2003654,
+      "name": "奇怪的碎片",
+      "territoryId": 140,
+      "levelRow": 4622131,
+      "position": [
+       -68.558,
+       13.811,
+       159.184
+      ],
+      "radius": 0.992,
+      "evidence": "client-sheet"
+     }
+    ],
+    "areaRows": [
+     {
+      "todoIndex": 3,
+      "rows": [
+       {
+        "levelId": 4622131,
+        "territoryId": 140,
+        "position": [
+         -68.558,
+         13.811,
+         159.184
+        ],
+        "radius": 0.992,
+        "levelType": 45,
+        "object": 2003654
+       }
+      ]
+     }
+    ],
+    "journalText": "壺被沖到了豐饒神井的河流下游。在收集情報時，發現一個東方裝扮的男子腳下有些碎片。立刻調查〔…〕。"
+   },
+   {
+    "seq": 5,
+    "type": "interact-eobj",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 4,
+      "text": "獲取〔…〕",
+      "qty": 4,
+      "counter": "UI8AL",
+      "counterMax": 4
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2003656,
+      "actorName": "壺的碎片",
+      "trigger": "interact-eobj",
+      "headScene": 30,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 30,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 2003657,
+      "actorName": "壺的碎片",
+      "trigger": "interact-eobj",
+      "headScene": 31,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 31,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 2003658,
+      "actorName": "壺的碎片",
+      "trigger": "interact-eobj",
+      "headScene": 32,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 32,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 2003659,
+      "actorName": "壺的碎片",
+      "trigger": "interact-eobj",
+      "headScene": 33,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 33,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1008715,
+      "actorName": "東方裝扮的男子",
+      "trigger": "talk",
+      "headScene": 34,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 34,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1008716,
+      "actorName": "希爾迪布蘭德",
+      "trigger": "talk",
+      "headScene": 36,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 36,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1008717,
+      "actorName": null,
+      "trigger": "talk",
+      "headScene": 41,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 41,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2003656,
+      "name": "壺的碎片",
+      "territoryId": 140,
+      "levelRow": 4622218,
+      "position": [
+       -72.946,
+       13.527,
+       159.207
+      ],
+      "radius": 1.0,
+      "evidence": "client-sheet"
+     },
+     {
+      "eobjId": 2003657,
+      "name": "壺的碎片",
+      "territoryId": 140,
+      "levelRow": 4622219,
+      "position": [
+       -80.169,
+       13.428,
+       158.135
+      ],
+      "radius": 1.0,
+      "evidence": "client-sheet"
+     },
+     {
+      "eobjId": 2003658,
+      "name": "壺的碎片",
+      "territoryId": 140,
+      "levelRow": 4622225,
+      "position": [
+       -71.041,
+       13.444,
+       155.966
+      ],
+      "radius": 1.0,
+      "evidence": "client-sheet"
+     },
+     {
+      "eobjId": 2003659,
+      "name": "壺的碎片",
+      "territoryId": 140,
+      "levelRow": 4622229,
+      "position": [
+       -76.129,
+       13.454,
+       155.911
+      ],
+      "radius": 1.0,
+      "evidence": "client-sheet"
+     }
+    ],
+    "areaRows": [
+     {
+      "todoIndex": 4,
+      "rows": [
+       {
+        "levelId": 4622218,
+        "territoryId": 140,
+        "position": [
+         -72.946,
+         13.527,
+         159.207
+        ],
+        "radius": 1.0,
+        "levelType": 45,
+        "object": 2003656
+       },
+       {
+        "levelId": 4622219,
+        "territoryId": 140,
+        "position": [
+         -80.169,
+         13.428,
+         158.135
+        ],
+        "radius": 1.0,
+        "levelType": 45,
+        "object": 2003657
+       },
+       {
+        "levelId": 4622225,
+        "territoryId": 140,
+        "position": [
+         -71.041,
+         13.444,
+         155.966
+        ],
+        "radius": 1.0,
+        "levelType": 45,
+        "object": 2003658
+       },
+       {
+        "levelId": 4622229,
+        "territoryId": 140,
+        "position": [
+         -76.129,
+         13.454,
+         155.911
+        ],
+        "radius": 1.0,
+        "levelType": 45,
+        "object": 2003659
+       }
+      ]
+     }
+    ],
+    "journalText": "在東方裝扮的男子腳下發現了破碎的壺。希爾迪布蘭德好像想到了修復的方法。收集〔…〕。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1008716,
+      "name": "希爾迪布蘭德",
+      "territoryId": 140,
+      "levelRow": 4622233,
+      "position": [
+       -68.004,
+       13.446,
+       157.549
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 5,
+      "text": "將〔…〕交給希爾迪布蘭德",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 39,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 40,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1008716,
+      "actorName": "希爾迪布蘭德",
+      "trigger": "talk",
+      "headScene": 39,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 39,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 40,
+        "playAfter": 39,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": true,
+      "tradeItems": [
+       {
+        "define": "ITEM1",
+        "eventItemId": 2001220,
+        "name": "壺的碎片"
+       }
+      ],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "收集到了〔…〕。交給希爾迪布蘭德。"
+   }
+  ],
+  "rewards": {
+   "gil": 939,
+   "expFactor": 0,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [
+   "eobj-interact",
+   "hand-over"
+  ],
+  "tier": "C",
+  "sceneMapFile": "e27-side-thanalan/scenes/66851.json",
+  "sceneSchema": 2,
+  "gates": [
+   "steps [1, 2, 3, 4, 5] are mapped by order alone (order-dp): measure in the client first"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/66851.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

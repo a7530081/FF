@@ -1,0 +1,626 @@
+{
+ "questId": 67020,
+ "name": "載著夢想的髮飾",
+ "nativeId": "SubPst003_01484",
+ "level": 50,
+ "genre": "郵差莫古利",
+ "groups": [
+  "side:moogle-delivery"
+ ],
+ "requirements": {
+  "categoryName": "戰鬥精英 魔法導師",
+  "categoryId": 34,
+  "startClassJobId": null,
+  "previous": [
+   67019
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1009153,
+  "name": "郵差莫古利前輩",
+  "territoryId": 129,
+  "levelRow": 4742821,
+  "position": [
+   -39.096,
+   20.0,
+   5.433
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1001353,
+  "name": "莫莫蒂",
+  "territoryId": 130,
+  "levelRow": 3146810,
+  "position": [
+   21.073,
+   7.45,
+   -78.782
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1009153,
+     "name": "郵差莫古利前輩",
+     "territoryId": 129,
+     "levelRow": 4742821,
+     "position": [
+      -39.096,
+      20.0,
+      5.433
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 1,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1009153,
+     "actorName": "郵差莫古利前輩",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "郵差莫古利前輩有封送往烏爾達哈的信要交給冒險者。"
+  },
+  {
+   "seq": 1,
+   "type": "deliver-item",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1001353,
+     "name": "莫莫蒂",
+     "territoryId": 130,
+     "levelRow": 3146810,
+     "position": [
+      21.073,
+      7.45,
+      -78.782
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "將信交給流沙屋的莫莫蒂",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1001353,
+     "actorName": "莫莫蒂",
+     "trigger": "talk",
+     "headScene": 2,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 3,
+       "playAfter": 2,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2001326,
+       "name": "給莫莫蒂的信"
+      }
+     ],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1009153,
+     "actorName": "郵差莫古利前輩",
+     "trigger": "talk",
+     "headScene": 5,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "接受了郵差莫古利前輩的委託，前去送信。前往烏爾達哈的流沙屋，將信交給老闆娘莫莫蒂。"
+  },
+  {
+   "seq": 2,
+   "type": "talk",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006357,
+     "name": "梅梅德斯",
+     "territoryId": 131,
+     "levelRow": 4264464,
+     "position": [
+      -28.855,
+      13.8,
+      118.681
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 1,
+     "text": "和金工師行會的梅梅德斯對話",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1006357,
+     "actorName": "梅梅德斯",
+     "trigger": "talk",
+     "headScene": 6,
+     "confidence": "order-exact",
+     "playPlan": [
+      {
+       "scene": 6,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1001353,
+     "actorName": "莫莫蒂",
+     "trigger": "talk",
+     "headScene": 7,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 7,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1009387,
+     "actorName": "湯瑪斯",
+     "trigger": "talk",
+     "headScene": 8,
+     "confidence": "order-exact",
+     "playPlan": [
+      {
+       "scene": 8,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "將信交給了莫莫蒂。寄信人托馬斯想要調查莫莫蒂曾經喜歡的人。前往烏爾達哈的金工師行會，收集情報。"
+  },
+  {
+   "seq": 3,
+   "type": "talk",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1009186,
+     "name": "摩摩羅特",
+     "territoryId": 140,
+     "levelRow": 4745238,
+     "position": [
+      -281.921,
+      13.466,
+      -156.443
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 2,
+     "text": "和月牙灣的摩摩羅特對話",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1009186,
+     "actorName": "摩摩羅特",
+     "trigger": "talk",
+     "headScene": 9,
+     "confidence": "order-exact",
+     "playPlan": [
+      {
+       "scene": 9,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1001353,
+     "actorName": "莫莫蒂",
+     "trigger": "talk",
+     "headScene": 10,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 10,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1006357,
+     "actorName": "梅梅德斯",
+     "trigger": "talk",
+     "headScene": 11,
+     "confidence": "order-exact",
+     "playPlan": [
+      {
+       "scene": 11,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1009387,
+     "actorName": "湯瑪斯",
+     "trigger": "talk",
+     "headScene": 12,
+     "confidence": "order-exact",
+     "playPlan": [
+      {
+       "scene": 12,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "和金工師行會的梅梅德斯進行了交談。據他所說，莫莫蒂喜歡的人摩摩羅特現在在月牙灣。前往西薩納蘭的月牙灣，和他談談。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1001353,
+     "name": "莫莫蒂",
+     "territoryId": 130,
+     "levelRow": 3146810,
+     "position": [
+      21.073,
+      7.45,
+      -78.782
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 3,
+     "text": "和流沙屋的莫莫蒂對話",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1001353,
+     "actorName": "莫莫蒂",
+     "trigger": "talk",
+     "headScene": 13,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 13,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1009186,
+     "actorName": "摩摩羅特",
+     "trigger": "talk",
+     "headScene": 14,
+     "confidence": "order-exact",
+     "playPlan": [
+      {
+       "scene": 14,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1009388,
+     "actorName": "湯瑪斯",
+     "trigger": "talk",
+     "headScene": 15,
+     "confidence": "order-exact",
+     "playPlan": [
+      {
+       "scene": 15,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "從摩摩羅特那裡瞭解了事情的詳情。沒想到情敵這麼不堪一擊，托馬斯憤怒地回去了。回到流沙屋，向莫莫蒂報告。"
+  }
+ ],
+ "rewards": {
+  "gil": 658,
+  "expFactor": 0,
+  "expAmount": 0,
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 4648,
+    "name": "葡萄酒煎夸爾肉",
+    "count": 3
+   },
+   {
+    "itemId": 4665,
+    "name": "熔岩蟾蜍腿",
+    "count": 3
+   },
+   {
+    "itemId": 4734,
+    "name": "鳳梨蛋糕",
+    "count": 3
+   },
+   {
+    "itemId": 4714,
+    "name": "番茄派",
+    "count": 3
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet",
+  "expAmountLabel": "INFERRED: floor(ExpFactor*ScaledQuestXP(Lq)*QuestExpModifier(Lq)/100), tables data/original-client/quests/quest-exp.json (community formula shape over TC ParamGrow columns), Lq=ClassJobLevel[0]=50"
+ },
+ "sceneDispatch": "incomplete",
+ "clientEvidenceComplete": false,
+ "routeOrder": null,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [
+  "hand-over",
+  "scene-zone-move"
+ ],
+ "tier": "C",
+ "sceneMapFile": "e27-side-lanoscea/scenes/67020.json",
+ "sceneSchema": 2,
+ "gates": [
+  "e27 side-lanoscea: KIND-SYSTEM: kind moogle-delivery (genre 郵差莫古利) belongs to a system the route does not serve"
+ ],
+ "e27SideLanoscea": {
+  "schema": "e27-side-lanoscea-definition/1",
+  "lane": "side-lanoscea",
+  "kind": "moogle-delivery",
+  "hub": {
+   "territoryId": 129,
+   "territoryName": "利姆薩・羅敏薩下層甲板",
+   "placeName": "利姆薩・羅敏薩",
+   "label": "MEASURED: issuer territory = Level sheet row of the issuer ENpc (data/story/quests-index.json); placeName = Quest.PlaceName, verbatim"
+  },
+  "status": "conditional",
+  "blockers": [
+   {
+    "code": "KIND-SYSTEM",
+    "text": "kind moogle-delivery (genre 郵差莫古利) belongs to a system the route does not serve",
+    "label": "INFERRED"
+   }
+  ],
+  "previous": [
+   {
+    "questId": 67019,
+    "name": "反抗期的終焉",
+    "where": "this-lane"
+   }
+  ],
+  "previousJoin": "all",
+  "rewardsSheet": {
+   "gil": 658,
+   "expFactor": 0,
+   "expFactorLabel": "MEASURED client-sheet Quest.ExpFactor",
+   "expOriginal": 0,
+   "expOriginalLabel": "INFERRED: floor(ExpFactor*ScaledQuestXP(Lq)*QuestExpModifier(Lq)/100), tables data/original-client/quests/quest-exp.json (community formula shape over TC ParamGrow columns), Lq=ClassJobLevel[0]=50",
+   "items": [],
+   "optionalItems": [
+    {
+     "itemId": 4648,
+     "name": "葡萄酒煎夸爾肉",
+     "count": 3,
+     "stain": 0,
+     "label": "client-sheet",
+     "choice": true
+    },
+    {
+     "itemId": 4665,
+     "name": "熔岩蟾蜍腿",
+     "count": 3,
+     "stain": 0,
+     "label": "client-sheet",
+     "choice": true
+    },
+    {
+     "itemId": 4734,
+     "name": "鳳梨蛋糕",
+     "count": 3,
+     "stain": 0,
+     "label": "client-sheet",
+     "choice": true
+    },
+    {
+     "itemId": 4714,
+     "name": "番茄派",
+     "count": 3,
+     "stain": 0,
+     "label": "client-sheet",
+     "choice": true
+    }
+   ],
+   "itemRewardType": 1,
+   "label": "MEASURED client-sheet Quest GilReward / Reward[n] / ItemCountReward[n] / OptionalItemReward[n]; item names via Item sheet"
+  },
+  "sheetColumnsNonZero": {
+   "ItemRewardType": 1
+  },
+  "classJobCategory": {
+   "id": 34,
+   "name": "戰鬥精英 魔法導師"
+  },
+  "sceneMapLabel": "INFERRED: lane-scenes mapper (validated on MSQ/class only) run on this quest; no client observation",
+  "inventoryRow": {
+   "genre": "郵差莫古利",
+   "section": "支線任務",
+   "category": "支線劇情任務"
+  }
+ }
+}

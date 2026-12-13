@@ -1,0 +1,390 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 66160,
+ "name": "最後的晚餐",
+ "nativeId": "SubWil115_00624",
+ "level": 17,
+ "journalCategory": "薩納蘭支線任務",
+ "genre": "支線任務：薩納蘭",
+ "group": "side",
+ "hub": "145-1",
+ "hubLabel": "東薩納蘭 #1 (issuers: 茨茨希, 凱特琳, 珀珀納古)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1003931,
+  "name": "茨茨希",
+  "territoryId": 145,
+  "position": [
+   -379.629,
+   -55.863,
+   95.049
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1003931,
+  "name": "茨茨希",
+  "territoryId": 145,
+  "position": [
+   -379.629,
+   -55.863,
+   95.049
+  ]
+ },
+ "rewards": {
+  "gil": 257,
+  "expFactor": 100,
+  "originalExp": 1560,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 1,
+  "name": "所有職業"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "order-exact",
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "kill-name-unbound",
+   "text": "kill target BNpcBase 194 has no BNpcName",
+   "bnpcBaseId": 194,
+   "nameCandidates(not bound)": [
+    {
+     "bnpcNameId": 274,
+     "name": "母洞山羊",
+     "territoryId": 145,
+     "category": "ambient"
+    },
+    {
+     "bnpcNameId": 2050,
+     "name": "悲痛母山羊",
+     "territoryId": 145,
+     "category": "quest"
+    }
+   ],
+   "shortestMeasurement": "live: kill the enemy that advances this ToDo once and read its BNpcName from the actor spawn, or bind by quest-script ConditionType 1 (INFERRED) after a client check"
+  }
+ ],
+ "definition": {
+  "questId": 66160,
+  "name": "最後的晚餐",
+  "nativeId": "SubWil115_00624",
+  "level": 17,
+  "genre": "支線任務：薩納蘭",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1003931,
+   "name": "茨茨希",
+   "territoryId": 145,
+   "levelRow": 3967318,
+   "position": [
+    -379.629,
+    -55.863,
+    95.049
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1003931,
+   "name": "茨茨希",
+   "territoryId": 145,
+   "levelRow": 3967318,
+   "position": [
+    -379.629,
+    -55.863,
+    95.049
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1003931,
+      "name": "茨茨希",
+      "territoryId": 145,
+      "levelRow": 3967318,
+      "position": [
+       -379.629,
+       -55.863,
+       95.049
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1003931,
+      "actorName": "茨茨希",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "枯骨營地的茨茨希正在尋找可以籌備來母洞山羊肉的人。"
+   },
+   {
+    "seq": 1,
+    "type": "kill",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 0,
+      "text": "從母洞山羊身上得到洞山羊里肌",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 5
+     }
+    ],
+    "kills": [
+     {
+      "bnpcNameId": null,
+      "name": null,
+      "qty": 1,
+      "qtySource": "sheet ToDoQty",
+      "todoIndex": 0,
+      "counter": "UI8AL",
+      "bnpcBaseId": 194,
+      "nameEvidence": "unknown",
+      "spawnTerritories": []
+     }
+    ],
+    "scenes": [],
+    "interactions": [],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "瀕臨死亡的傷員最後的願望是想要吃到母洞山羊肉排。從母洞山羊身上得到5個洞山羊里肌。"
+   },
+   {
+    "seq": 2,
+    "type": "deliver-item",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1004575,
+      "name": "佐佐露",
+      "territoryId": 145,
+      "levelRow": 4093711,
+      "position": [
+       -445.121,
+       -55.711,
+       84.306
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "將洞山羊里肌交給佐佐露",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 2,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1004575,
+      "actorName": "佐佐露",
+      "trigger": "talk",
+      "headScene": 1,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 1,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 2,
+        "playAfter": 1,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": true,
+      "tradeItems": [
+       {
+        "define": "ITEM0",
+        "eventItemId": 2000510,
+        "name": "洞山羊里肌"
+       }
+      ],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "成功得到了5個洞山羊里肌。將肉交給枯骨營地旅店裡的佐佐露祭司。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1003931,
+      "name": "茨茨希",
+      "territoryId": 145,
+      "levelRow": 3967318,
+      "position": [
+       -379.629,
+       -55.863,
+       95.049
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 2,
+      "text": "向茨茨希報告",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 3,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1003931,
+      "actorName": "茨茨希",
+      "trigger": "talk",
+      "headScene": 3,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "想要吃肉排的傷員已經死掉了。向茨茨希報告。"
+   }
+  ],
+  "rewards": {
+   "gil": 257,
+   "expFactor": 100,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [
+   "hand-over"
+  ],
+  "tier": "C",
+  "sceneMapFile": "e27-side-thanalan/scenes/66160.json",
+  "sceneSchema": 2,
+  "gates": [
+   "kill target BNpcBase 194 has no BNpcName"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/66160.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

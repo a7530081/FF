@@ -1,0 +1,255 @@
+{
+ "schema": "e27-side-quest/1",
+ "lane": "side-shroud",
+ "questId": 65733,
+ "nativeId": "SubFst041_00197",
+ "name": "籌集弓兵教材",
+ "nameEvidence": "MEASURED TC Quest sheet row 65733",
+ "nameMatchesSheet": true,
+ "level": 4,
+ "genre": "支線任務：黑衣森林",
+ "journalCategory": "黑衣森林支線任務",
+ "questPlaceName": {
+  "id": 54,
+  "name": "黑衣森林中央林區"
+ },
+ "hub": {
+  "territoryId": 148,
+  "name": "黑衣森林中央林區",
+  "issuer": "莫雷蘭",
+  "issuerId": 1000432
+ },
+ "requirements": {
+  "previous": [],
+  "previousJoin": "all",
+  "questLock": [],
+  "classCategory": "所有職業",
+  "classCategoryNote": null,
+  "classJobRequired": null,
+  "grandCompany": null,
+  "startClassVariant": null,
+  "evidence": "MEASURED data/story/quests/quests/65733.json (local Quest sheet)"
+ },
+ "issuer": {
+  "id": 1000432,
+  "name": "莫雷蘭",
+  "levelRow": 1145542,
+  "territoryId": 148,
+  "position": [
+   109.787,
+   -8.0,
+   -73.777
+  ]
+ },
+ "actors": [
+  {
+   "id": 1000411,
+   "name": "馬里於斯泰爾",
+   "placedInTerritories": [
+    148
+   ],
+   "placed": true
+  },
+  {
+   "id": 1000432,
+   "name": "莫雷蘭",
+   "placedInTerritories": [
+    148
+   ],
+   "placed": true
+  }
+ ],
+ "steps": [
+  {
+   "todoIndex": 0,
+   "completesSeq": 1,
+   "qty": 4,
+   "kind": "kill-drop-event-item",
+   "text": "從盲頭蟹身上得到盲頭蟹的甲殼",
+   "targets": [
+    {
+     "kind": "BNpcBase",
+     "role": "enemy-target",
+     "id": 159,
+     "name": null
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林中央林區",
+    "xyz": [
+     179.483,
+     -18.919,
+     111.877
+    ]
+   }
+  },
+  {
+   "todoIndex": 1,
+   "completesSeq": 255,
+   "qty": 1,
+   "kind": "hand-over",
+   "text": "將盲頭蟹的甲殼交給馬里於斯泰爾",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "role": "target",
+     "id": 1000411,
+     "name": "馬里於斯泰爾"
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林中央林區",
+    "xyz": [
+     135.241,
+     -7.004,
+     -67.002
+    ]
+   }
+  }
+ ],
+ "enemies": [
+  {
+   "param": "ENEMY0",
+   "bnpcBaseId": 159,
+   "candidateKind": "single",
+   "questCandidates": [
+    {
+     "bnpcNameId": 197,
+     "name": "沼澤盲頭蟹",
+     "nameSheetTC": "沼澤盲頭蟹",
+     "matchesSheet": true,
+     "captureCount": 16,
+     "territory": 148
+    }
+   ],
+   "enemyBindingsFile": {
+    "status": "unresolved",
+    "candidateKind": "ambiguous",
+    "territories": [
+     148
+    ]
+   },
+   "spawnGroups": [
+    {
+     "territory": 148,
+     "list": "ambient",
+     "groupKey": "148.ambient.197.159",
+     "tier": "legacy_layout_candidate",
+     "count": 16
+    }
+   ],
+   "spawnDatasetsChecked": [
+    "data/original-client/spawns/148.json",
+    "data/original-client/spawns/152.json",
+    "data/original-client/spawns/153.json",
+    "data/original-client/spawns/154.json"
+   ],
+   "readiness": "spawn-group+single-candidate",
+   "candidateBasis": "candidates are spawn-capture names for the BNpcBase (reference-derived, placement not confirmed): NOT a binding",
+   "bindings": [],
+   "status": "open"
+  }
+ ],
+ "eventItems": [
+  {
+   "param": "ITEM0",
+   "eventItemId": 2000142,
+   "name": "盲頭蟹的甲殼"
+  }
+ ],
+ "eventObjects": [],
+ "scenes": {
+  "source": "data/story/scenes/65733.json (client-lua-static)",
+  "scenes": 4,
+  "npcTrade": 1,
+  "playCutScene": 0,
+  "staged": false,
+  "yesNo": 0,
+  "inventory": 0,
+  "howTo": 0
+ },
+ "rewards": {
+  "gil": 0,
+  "expFactor": 100,
+  "expAmount": 260,
+  "expAmountBasis": "INFERRED floor(ExpFactor*ScaledQuestXP[L]*QuestExpModifier[L]/100), L=ClassJobLevel[0]; columns MEASURED in data/original-client/quests/quest-exp.json, formula shape = ClientQuests.cs:272",
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 4657,
+    "name": "紅燜皮皮拉魚",
+    "count": 3,
+    "hq": false
+   },
+   {
+    "itemId": 4658,
+    "name": "綠樹蟾蜍腿",
+    "count": 3,
+    "hq": false
+   },
+   {
+    "itemId": 5823,
+    "name": "亞拉戈錫幣",
+    "count": 3,
+    "hq": false
+   }
+  ],
+  "itemRewardType": 1,
+  "itemRewardTypeNote": "raw sheet value; meaning (fixed vs choose-one) is OPEN",
+  "currency": null,
+  "tomestone": null,
+  "reputation": null,
+  "emote": null,
+  "action": null,
+  "instanceContentUnlock": null,
+  "gcTypeReward": null,
+  "systemReward": [],
+  "generalActions": [],
+  "otherReward": null,
+  "evidence": "MEASURED local Quest sheet row 65733 (direct read); item names Item sheet",
+  "crossCheckStoryFile": {
+   "gil": true,
+   "expFactor": true,
+   "items": true,
+   "optionalItems": true
+  }
+ },
+ "unlockParams": [],
+ "journal": [
+  "烤餅練兵所的莫雷蘭，正在尋找能幫他收集新兵訓練材料的人。",
+  "為了協助新兵的訓練工作，前往烤餅練兵所南邊的河流，打倒棲息於那裡的盲頭蟹，獲取4個盲頭蟹的甲殼。",
+  "成功收集了盲頭蟹的甲殼。將其交給烤餅練兵所的馬里於斯泰爾。",
+  "馬里於斯泰爾說要儘快將冒險者取來的盲頭蟹的甲殼投入訓練。如果新兵們取得進步的話，練兵所周邊的警衛也會相對輕鬆點了。"
+ ],
+ "capabilities": [
+  "hand-over"
+ ],
+ "unservedCapabilities": [],
+ "stepKinds": [
+  "hand-over",
+  "kill-drop-event-item"
+ ],
+ "blockers": [
+  {
+   "code": "B-EVENTITEM-DROP",
+   "text": "an event item is obtained from a defeated enemy (ToDo \"從盲頭蟹身上得到盲頭蟹的甲殼\"); no served capability grants an event item from a kill",
+   "evidence": "MEASURED ToDo text"
+  },
+  {
+   "code": "B-KILL-UNBOUND",
+   "text": "kill target ENEMY0 (BNpcBase 159) has no BNpcName binding in kill-bindings(-e25d).json; candidates (single): ['沼澤盲頭蟹']; spawn dataset: spawn-group+single-candidate",
+   "evidence": "MEASURED"
+  }
+ ],
+ "selfServed": false,
+ "otherLaneMentions": [
+  "c5-sys-leves",
+  "leve"
+ ],
+ "presentationHints": [],
+ "status": "DATA ONLY; nothing played in the client",
+ "chainReady": false,
+ "dependsOnOutside": [],
+ "dependsInLane": [],
+ "alreadyPlayable": false
+}

@@ -1,0 +1,1012 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 66763,
+ "name": "撲滅邪惡的篝火",
+ "nativeId": "BanAma106_01227",
+ "level": 43,
+ "journalCategory": "蜥蜴人族任務",
+ "genre": "日常任務",
+ "group": "beast-tribe",
+ "hub": "146-8",
+ "hubLabel": "南薩納蘭 #8 (issuers: 雅德夫・夏, 菲布布・夏, 納爾基・冬, 哈姆基・夏)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1005550,
+  "name": "菲布布・夏",
+  "territoryId": 146,
+  "position": [
+   105.283,
+   15.361,
+   -357.37
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1005550,
+  "name": "菲布布・夏",
+  "territoryId": 146,
+  "position": [
+   105.283,
+   15.361,
+   -357.37
+  ]
+ },
+ "rewards": {
+  "gil": 480,
+  "expFactor": 75,
+  "originalExp": 4290,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [
+   {
+    "itemId": 21072,
+    "name": "探險幣",
+    "count": 1
+   }
+  ],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 34,
+  "name": "戰鬥精英 魔法導師"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": [
+   "HOW_TO_PROOF_OF_FRIENDSHIP"
+  ]
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "join",
+  "order-dp",
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "scene-map-missing",
+   "text": "steps [1] have no scene mapping"
+  },
+  {
+   "kind": "npc-placement",
+   "text": "issuer ENpc 1005550 (菲布布・夏) is not in the placement files (territory 146)"
+  },
+  {
+   "kind": "npc-placement",
+   "text": "receiver ENpc 1005550 (菲布布・夏) is not in the placement files (territory 146)"
+  }
+ ],
+ "definition": {
+  "questId": 66763,
+  "name": "撲滅邪惡的篝火",
+  "nativeId": "BanAma106_01227",
+  "level": 43,
+  "genre": "日常任務",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "戰鬥精英 魔法導師",
+   "categoryId": 34,
+   "startClassJobId": null,
+   "previous": [],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1005550,
+   "name": "菲布布・夏",
+   "territoryId": 146,
+   "levelRow": 4496854,
+   "position": [
+    105.283,
+    15.361,
+    -357.37
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1005550,
+   "name": "菲布布・夏",
+   "territoryId": 146,
+   "levelRow": 4496854,
+   "position": [
+    105.283,
+    15.361,
+    -357.37
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1005550,
+      "name": "菲布布・夏",
+      "territoryId": 146,
+      "levelRow": 4496854,
+      "position": [
+       105.283,
+       15.361,
+       -357.37
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1005550,
+      "actorName": "菲布布・夏",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "灰陣營的菲布布・夏看中冒險者的實力，有事相托。"
+   },
+   {
+    "seq": 1,
+    "type": "interact-eobj",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 0,
+      "text": "對贊拉克的〔…〕使用〔…〕",
+      "qty": 0,
+      "counter": "UI8AH",
+      "counterMax": 5
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2003066,
+      "actorName": "蜥蜴人族的篝火",
+      "trigger": "interact-eobj",
+      "headScene": 2,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003066,
+      "actorName": "蜥蜴人族的篝火",
+      "trigger": "interact-eobj",
+      "headScene": 3,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1005550,
+      "actorName": "菲布布・夏",
+      "trigger": "talk",
+      "headScene": 4,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 4,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003060,
+      "actorName": "蜥蜴人族的篝火",
+      "trigger": "interact-eobj",
+      "headScene": 5,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 5,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003060,
+      "actorName": "蜥蜴人族的篝火",
+      "trigger": "interact-eobj",
+      "headScene": 6,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 6,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003061,
+      "actorName": "蜥蜴人族的篝火",
+      "trigger": "interact-eobj",
+      "headScene": 7,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 7,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003061,
+      "actorName": "蜥蜴人族的篝火",
+      "trigger": "interact-eobj",
+      "headScene": 8,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 8,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003062,
+      "actorName": "蜥蜴人族的篝火",
+      "trigger": "interact-eobj",
+      "headScene": 9,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 9,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003062,
+      "actorName": "蜥蜴人族的篝火",
+      "trigger": "interact-eobj",
+      "headScene": 10,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 10,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003063,
+      "actorName": "蜥蜴人族的篝火",
+      "trigger": "interact-eobj",
+      "headScene": 11,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 11,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003063,
+      "actorName": "蜥蜴人族的篝火",
+      "trigger": "interact-eobj",
+      "headScene": 12,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 12,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003064,
+      "actorName": "蜥蜴人族的篝火",
+      "trigger": "interact-eobj",
+      "headScene": 13,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 13,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003064,
+      "actorName": "蜥蜴人族的篝火",
+      "trigger": "interact-eobj",
+      "headScene": 14,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 14,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003065,
+      "actorName": "蜥蜴人族的篝火",
+      "trigger": "interact-eobj",
+      "headScene": 15,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 15,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003065,
+      "actorName": "蜥蜴人族的篝火",
+      "trigger": "interact-eobj",
+      "headScene": 24,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 24,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2003066,
+      "name": "蜥蜴人族的篝火",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2003066,
+      "name": "蜥蜴人族的篝火",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2003060,
+      "name": "蜥蜴人族的篝火",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2003060,
+      "name": "蜥蜴人族的篝火",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2003061,
+      "name": "蜥蜴人族的篝火",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2003061,
+      "name": "蜥蜴人族的篝火",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2003062,
+      "name": "蜥蜴人族的篝火",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2003062,
+      "name": "蜥蜴人族的篝火",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2003063,
+      "name": "蜥蜴人族的篝火",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2003063,
+      "name": "蜥蜴人族的篝火",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2003064,
+      "name": "蜥蜴人族的篝火",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2003064,
+      "name": "蜥蜴人族的篝火",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2003065,
+      "name": "蜥蜴人族的篝火",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2003065,
+      "name": "蜥蜴人族的篝火",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [
+     {
+      "todoIndex": 0,
+      "rows": [
+       {
+        "levelId": 4517562,
+        "territoryId": 146,
+        "position": [
+         -150.951,
+         -15.165,
+         54.566
+        ],
+        "radius": 405.0,
+        "levelType": 51,
+        "object": 0
+       },
+       {
+        "levelId": 4517561,
+        "territoryId": 146,
+        "position": [
+         -132.225,
+         -10.203,
+         -101.153
+        ],
+        "radius": 305.0,
+        "levelType": 51,
+        "object": 0
+       },
+       {
+        "levelId": 4517561,
+        "territoryId": 146,
+        "position": [
+         -132.225,
+         -10.203,
+         -101.153
+        ],
+        "radius": 305.0,
+        "levelType": 51,
+        "object": 0
+       },
+       {
+        "levelId": 4517561,
+        "territoryId": 146,
+        "position": [
+         -132.225,
+         -10.203,
+         -101.153
+        ],
+        "radius": 305.0,
+        "levelType": 51,
+        "object": 0
+       },
+       {
+        "levelId": 4517562,
+        "territoryId": 146,
+        "position": [
+         -150.951,
+         -15.165,
+         54.566
+        ],
+        "radius": 405.0,
+        "levelType": 51,
+        "object": 0
+       },
+       {
+        "levelId": 4517562,
+        "territoryId": 146,
+        "position": [
+         -150.951,
+         -15.165,
+         54.566
+        ],
+        "radius": 405.0,
+        "levelType": 51,
+        "object": 0
+       },
+       {
+        "levelId": 4517562,
+        "territoryId": 146,
+        "position": [
+         -150.951,
+         -15.165,
+         54.566
+        ],
+        "radius": 405.0,
+        "levelType": 51,
+        "object": 0
+       }
+      ]
+     }
+    ],
+    "journalText": "接受了菲布布・夏的委託。對贊拉克的〔…〕使用〔…〕。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1005550,
+      "name": "菲布布・夏",
+      "territoryId": 146,
+      "levelRow": 4496854,
+      "position": [
+       105.283,
+       15.361,
+       -357.37
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "向菲布布・夏報告",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2003066,
+      "actorName": "蜥蜴人族的篝火",
+      "trigger": "interact-eobj",
+      "headScene": 25,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 25,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1005550,
+      "actorName": "菲布布・夏",
+      "trigger": "talk",
+      "headScene": 19,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 19,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 2003060,
+      "actorName": "蜥蜴人族的篝火",
+      "trigger": "interact-eobj",
+      "headScene": 26,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 26,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003061,
+      "actorName": "蜥蜴人族的篝火",
+      "trigger": "interact-eobj",
+      "headScene": 27,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 27,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003062,
+      "actorName": "蜥蜴人族的篝火",
+      "trigger": "interact-eobj",
+      "headScene": 28,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 28,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003063,
+      "actorName": "蜥蜴人族的篝火",
+      "trigger": "interact-eobj",
+      "headScene": 29,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 29,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003064,
+      "actorName": "蜥蜴人族的篝火",
+      "trigger": "interact-eobj",
+      "headScene": 30,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 30,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003065,
+      "actorName": "蜥蜴人族的篝火",
+      "trigger": "interact-eobj",
+      "headScene": 31,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 31,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2003066,
+      "name": "蜥蜴人族的篝火",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2003060,
+      "name": "蜥蜴人族的篝火",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2003061,
+      "name": "蜥蜴人族的篝火",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2003062,
+      "name": "蜥蜴人族的篝火",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2003063,
+      "name": "蜥蜴人族的篝火",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2003064,
+      "name": "蜥蜴人族的篝火",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2003065,
+      "name": "蜥蜴人族的篝火",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "對〔…〕使用了〔…〕。向灰陣營的菲布布・夏報告。"
+   }
+  ],
+  "rewards": {
+   "gil": 480,
+   "expFactor": 75,
+   "expAmount": null,
+   "items": [
+    {
+     "itemId": 21072,
+     "name": "探險幣",
+     "count": 1
+    }
+   ],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [
+   "eobj-interact"
+  ],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/66763.json",
+  "sceneSchema": 2,
+  "gates": [
+   "steps [1] have no scene mapping",
+   "issuer ENpc 1005550 (菲布布・夏) is not in the placement files (territory 146)",
+   "receiver ENpc 1005550 (菲布布・夏) is not in the placement files (territory 146)"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/66763.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

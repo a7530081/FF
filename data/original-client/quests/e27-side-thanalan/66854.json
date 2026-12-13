@@ -1,0 +1,1293 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 66854,
+ "name": "天下無雙的挑戰者",
+ "nativeId": "ChrHdb204_01318",
+ "level": 50,
+ "journalCategory": "非著名調查員支線任務",
+ "genre": "非著名調查員",
+ "group": "investigator",
+ "hub": "140-8",
+ "hubLabel": "西薩納蘭 #8 (issuers: 奈德里克・艾恩哈特, 斯威爾蓋姆, 阿琳, 希爾迪布蘭德)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1008736,
+  "name": "希爾迪布蘭德",
+  "territoryId": 140,
+  "position": [
+   -418.444,
+   23.101,
+   -367.797
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1008788,
+  "name": "多莉爾達",
+  "territoryId": 140,
+  "position": [
+   -421.458,
+   23.087,
+   -367.547
+  ]
+ },
+ "rewards": {
+  "gil": 1642,
+  "expFactor": 0,
+  "originalExp": 0,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [
+   {
+    "itemId": 4559,
+    "name": "聖靈藥",
+    "count": 5
+   }
+  ],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [
+  {
+   "questId": 66853,
+   "name": "危險的金工師",
+   "state": "not-defined-anywhere-local"
+  }
+ ],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 34,
+  "name": "戰鬥精英 魔法導師"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [
+   "UNLOCK_IMAGE_DUNGEON_GILGAMESH",
+   "UNLOCK_ADD_NEW_CONTENT_TO_CF"
+  ],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "join",
+  "order-dp",
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "scene-map-missing",
+   "text": "steps [3, 5, 6] have no scene mapping"
+  },
+  {
+   "kind": "scene-map-order-dp",
+   "text": "steps [1, 2] are mapped by order alone (order-dp): measure in the client first"
+  }
+ ],
+ "definition": {
+  "questId": 66854,
+  "name": "天下無雙的挑戰者",
+  "nativeId": "ChrHdb204_01318",
+  "level": 50,
+  "genre": "非著名調查員",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "戰鬥精英 魔法導師",
+   "categoryId": 34,
+   "startClassJobId": null,
+   "previous": [
+    66853
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1008736,
+   "name": "希爾迪布蘭德",
+   "territoryId": 140,
+   "levelRow": 4622564,
+   "position": [
+    -418.444,
+    23.101,
+    -367.797
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1008788,
+   "name": "多莉爾達",
+   "territoryId": 140,
+   "levelRow": 4628179,
+   "position": [
+    -421.458,
+    23.087,
+    -367.547
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1008736,
+      "name": "希爾迪布蘭德",
+      "territoryId": 140,
+      "levelRow": 4622564,
+      "position": [
+       -418.444,
+       23.101,
+       -367.797
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1008736,
+      "actorName": "希爾迪布蘭德",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1008737,
+      "actorName": null,
+      "trigger": "talk",
+      "headScene": 3,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1008738,
+      "actorName": "吉爾伽美什",
+      "trigger": "talk",
+      "headScene": 5,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 5,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1008765,
+      "actorName": null,
+      "trigger": "talk",
+      "headScene": 8,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 8,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "調查員希爾迪布蘭德為了尋找武器怪盜，正要前往阿德內爾占星台。"
+   },
+   {
+    "seq": 1,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1008739,
+      "name": "作為誘餌的傭兵",
+      "territoryId": 155,
+      "levelRow": 4622708,
+      "position": [
+       176.731,
+       222.135,
+       347.22
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "在阿德內爾占星台 和作為誘餌的傭兵對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1008739,
+      "actorName": "作為誘餌的傭兵",
+      "trigger": "talk",
+      "headScene": 10,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 10,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1008740,
+      "actorName": null,
+      "trigger": "talk",
+      "headScene": 12,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 12,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003670,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 13,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 13,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1008736,
+      "actorName": "希爾迪布蘭德",
+      "trigger": "talk",
+      "headScene": 16,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 16,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1008765,
+      "actorName": null,
+      "trigger": "talk",
+      "headScene": 18,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 18,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2003670,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "被允許參與搜查後，希爾迪布蘭德很開心。立刻前往庫爾札斯中央高地的阿德內爾占星台，和作為誘餌的傭兵談談。"
+   },
+   {
+    "seq": 2,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1008741,
+      "name": "巡邏的傭兵",
+      "territoryId": 155,
+      "levelRow": 4623888,
+      "position": [
+       249.5,
+       222.364,
+       353.628
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "和巡邏的傭兵對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1008741,
+      "actorName": "巡邏的傭兵",
+      "trigger": "talk",
+      "headScene": 19,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 19,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 2003670,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 23,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 23,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": true,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1008744,
+      "actorName": "希爾迪布蘭德",
+      "trigger": "talk",
+      "headScene": 24,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 24,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1008745,
+      "actorName": null,
+      "trigger": "talk",
+      "headScene": 25,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 25,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2003670,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "作為誘餌的傭兵委託冒險者進行巡邏。在阿德內爾占星台，和巡邏的傭兵談談。"
+   },
+   {
+    "seq": 3,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1008746,
+      "name": "希爾迪布蘭德",
+      "territoryId": 155,
+      "levelRow": 4623946,
+      "position": [
+       261.483,
+       222.272,
+       320.27
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 2,
+      "text": "和希爾迪布蘭德對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1008739,
+      "actorName": "作為誘餌的傭兵",
+      "trigger": "talk",
+      "headScene": 26,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 26,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1008740,
+      "actorName": null,
+      "trigger": "talk",
+      "headScene": 27,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 27,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003670,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 28,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 28,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2003670,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "和巡邏的傭兵進行了交談。他並未發現疑似武器怪盜的人。和阿德內爾占星台的希爾迪布蘭德談談。"
+   },
+   {
+    "seq": 4,
+    "type": "wait-at-location",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 3,
+      "text": "在〔…〕等待",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2003741,
+      "actorName": "指定地點",
+      "trigger": "interact-eobj",
+      "headScene": 29,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 29,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1008748,
+      "actorName": "希爾迪布蘭德",
+      "trigger": "talk",
+      "headScene": 30,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 30,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1008740,
+      "actorName": null,
+      "trigger": "talk",
+      "headScene": 31,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 31,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": true,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003670,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 32,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 32,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2003741,
+      "name": "指定地點",
+      "territoryId": 155,
+      "levelRow": 4627127,
+      "position": [
+       394.823,
+       225.083,
+       378.808
+      ],
+      "radius": 1.0,
+      "evidence": "client-sheet"
+     },
+     {
+      "eobjId": 2003670,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [
+     {
+      "todoIndex": 3,
+      "rows": [
+       {
+        "levelId": 4627127,
+        "territoryId": 155,
+        "position": [
+         394.823,
+         225.083,
+         378.808
+        ],
+        "radius": 1.0,
+        "levelType": 45,
+        "object": 2003741
+       }
+      ]
+     }
+    ],
+    "journalText": "根據艾莉的意見，到阿德內爾占星台外面進行巡視。在阿德內爾占星台東邊的〔…〕等待。"
+   },
+   {
+    "seq": 5,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1008752,
+      "name": "希爾迪布蘭德",
+      "territoryId": 155,
+      "levelRow": 4627172,
+      "position": [
+       487.836,
+       206.953,
+       479.708
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 4,
+      "text": "和希爾迪布蘭德對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1008749,
+      "actorName": "娜修・瑪卡拉卡",
+      "trigger": "talk",
+      "headScene": 33,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 33,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1008750,
+      "actorName": "艾莉",
+      "trigger": "talk",
+      "headScene": 34,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 34,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1008751,
+      "actorName": "布里亞迪安",
+      "trigger": "talk",
+      "headScene": 35,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 35,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "武器怪盜竟然是吉爾伽美什。前往庫爾札斯中央高地的獅鷲大橋，和希爾迪布蘭德談談。"
+   },
+   {
+    "seq": 6,
+    "type": "instance-entry",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 5,
+      "text": "討伐吉爾伽美什",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1008752,
+      "actorName": "希爾迪布蘭德",
+      "trigger": "talk",
+      "headScene": 36,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 36,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1008749,
+      "actorName": "娜修・瑪卡拉卡",
+      "trigger": "talk",
+      "headScene": 37,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 37,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1008750,
+      "actorName": "艾莉",
+      "trigger": "talk",
+      "headScene": 38,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 38,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1008751,
+      "actorName": "布里亞迪安",
+      "trigger": "talk",
+      "headScene": 39,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 39,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "吉爾伽美什打算在獅鷲大橋的深處和冒險者決鬥。討伐武器怪盜吉爾伽美什。\n\n※可以透過任務搜尋器參加。"
+   },
+   {
+    "seq": 7,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1008756,
+      "name": "布里亞迪安",
+      "territoryId": 155,
+      "levelRow": 4627218,
+      "position": [
+       480.152,
+       207.335,
+       475.364
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 6,
+      "text": "和布里亞迪安對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1008756,
+      "actorName": "布里亞迪安",
+      "trigger": "talk",
+      "headScene": 40,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 40,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1008753,
+      "actorName": "希爾迪布蘭德",
+      "trigger": "talk",
+      "headScene": 41,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 41,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1008754,
+      "actorName": "娜修・瑪卡拉卡",
+      "trigger": "talk",
+      "headScene": 42,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 42,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1008755,
+      "actorName": "艾莉",
+      "trigger": "talk",
+      "headScene": 43,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 43,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003742,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 46,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 46,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": true,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2003742,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "成功討伐了吉爾伽美什。向獅鷲大橋外的布里亞迪安報告。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1008788,
+      "name": "多莉爾達",
+      "territoryId": 140,
+      "levelRow": 4628179,
+      "position": [
+       -421.458,
+       23.087,
+       -367.547
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 7,
+      "text": "和黃昏灣的多莉爾達對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1008788,
+      "actorName": "多莉爾達",
+      "trigger": "talk",
+      "headScene": 45,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 45,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": true,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1008756,
+      "actorName": "布里亞迪安",
+      "trigger": "talk",
+      "headScene": 47,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 47,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1008753,
+      "actorName": "希爾迪布蘭德",
+      "trigger": "talk",
+      "headScene": 48,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 48,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1008754,
+      "actorName": "娜修・瑪卡拉卡",
+      "trigger": "talk",
+      "headScene": 49,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 49,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1008755,
+      "actorName": "艾莉",
+      "trigger": "talk",
+      "headScene": 50,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 50,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003742,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 54,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 54,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2003742,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "向布里亞迪安報告了討伐吉爾伽美什的情況。前往西薩納蘭的黃昏灣，將成功守護了契約之劍這件事，報告給多莉爾達。"
+   }
+  ],
+  "rewards": {
+   "gil": 1642,
+   "expFactor": 0,
+   "expAmount": null,
+   "items": [
+    {
+     "itemId": 4559,
+     "name": "聖靈藥",
+     "count": 5
+    }
+   ],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [
+   {
+    "cfcId": 76,
+    "name": "吉爾伽美什殲滅戰",
+    "territoryId": 366,
+    "levelRequired": 50,
+    "evidence": "client-sheet"
+   }
+  ],
+  "capabilities": [
+   "cutscene",
+   "eobj-interact",
+   "instance-duty"
+  ],
+  "tier": "B",
+  "sceneMapFile": "e27-side-thanalan/scenes/66854.json",
+  "sceneSchema": 2,
+  "gates": [
+   "steps [3, 5, 6] have no scene mapping",
+   "steps [1, 2] are mapped by order alone (order-dp): measure in the client first"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/66854.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

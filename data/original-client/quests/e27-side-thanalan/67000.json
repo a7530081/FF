@@ -1,0 +1,278 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 67000,
+ "name": "新星璀璨",
+ "nativeId": "JobRel004_01464",
+ "level": 50,
+ "journalCategory": "武器強化支線任務",
+ "genre": "黃道武器",
+ "group": "relic-weapon",
+ "hub": "141-4",
+ "hubLabel": "中薩納蘭 #4 (issuers: 阿德金, 斯維因布魯斯, 芙・霍芭絲, 繆塔米克斯)",
+ "status": "HELD-OWNER",
+ "statusNote": "relic-weapon quest: the relic/zodiac system is not served",
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1009151,
+  "name": "于貝爾坦",
+  "territoryId": 141,
+  "position": [
+   105.363,
+   30.904,
+   -385.135
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1008948,
+  "name": "加爾贊",
+  "territoryId": 154,
+  "position": [
+   405.12,
+   -4.498,
+   -89.15
+  ]
+ },
+ "rewards": {
+  "gil": 658,
+  "expFactor": 0,
+  "originalExp": 0,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [
+  {
+   "questId": 66998,
+   "name": "天球的光芒",
+   "state": "not-defined-anywhere-local"
+  }
+ ],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 34,
+  "name": "戰鬥精英 魔法導師"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "capability-not-served",
+   "text": "held: relic-weapon quest: the relic/zodiac system is not served"
+  }
+ ],
+ "definition": {
+  "questId": 67000,
+  "name": "新星璀璨",
+  "nativeId": "JobRel004_01464",
+  "level": 50,
+  "genre": "黃道武器",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "戰鬥精英 魔法導師",
+   "categoryId": 34,
+   "startClassJobId": null,
+   "previous": [
+    66998
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1009151,
+   "name": "于貝爾坦",
+   "territoryId": 141,
+   "levelRow": 4739886,
+   "position": [
+    105.363,
+    30.904,
+    -385.135
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1008948,
+   "name": "加爾贊",
+   "territoryId": 154,
+   "levelRow": 4697909,
+   "position": [
+    405.12,
+    -4.498,
+    -89.15
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1009151,
+      "name": "于貝爾坦",
+      "territoryId": 141,
+      "levelRow": 4739886,
+      "position": [
+       105.363,
+       30.904,
+       -385.135
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1009151,
+      "actorName": "于貝爾坦",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "狼煙丘的于貝爾坦好像很期待「上古武器・魂靈」的強化。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1008948,
+      "name": "加爾贊",
+      "territoryId": 154,
+      "levelRow": 4697909,
+      "position": [
+       405.12,
+       -4.498,
+       -89.15
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "與林場水車的加爾贊對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 3,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1008948,
+      "actorName": "加爾贊",
+      "trigger": "talk",
+      "headScene": 3,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "于貝爾坦表示會不遺餘力協助有關《天球書卷》的相關事宜。把從于貝爾坦那裡聽到的情報轉達給北部林區林場水車的加爾贊。"
+   }
+  ],
+  "rewards": {
+   "gil": 658,
+   "expFactor": 0,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/67000.json",
+  "sceneSchema": 2,
+  "gates": []
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/67000.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

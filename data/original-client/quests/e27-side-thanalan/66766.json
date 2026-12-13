@@ -1,0 +1,548 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 66766,
+ "name": "尋回被奪走的榮譽",
+ "nativeId": "BanAma109_01230",
+ "level": 43,
+ "journalCategory": "蜥蜴人族任務",
+ "genre": "日常任務",
+ "group": "beast-tribe",
+ "hub": "146-8",
+ "hubLabel": "南薩納蘭 #8 (issuers: 雅德夫・夏, 菲布布・夏, 納爾基・冬, 哈姆基・夏)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1005550,
+  "name": "菲布布・夏",
+  "territoryId": 146,
+  "position": [
+   105.283,
+   15.361,
+   -357.37
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1005550,
+  "name": "菲布布・夏",
+  "territoryId": 146,
+  "position": [
+   105.283,
+   15.361,
+   -357.37
+  ]
+ },
+ "rewards": {
+  "gil": 480,
+  "expFactor": 75,
+  "originalExp": 4290,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [
+   {
+    "itemId": 21072,
+    "name": "探險幣",
+    "count": 1
+   }
+  ],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 34,
+  "name": "戰鬥精英 魔法導師"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": [
+   "HOW_TO_PROOF_OF_FRIENDSHIP"
+  ]
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "join",
+  "order-dp",
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "npc-placement",
+   "text": "issuer ENpc 1005550 (菲布布・夏) is not in the placement files (territory 146)"
+  },
+  {
+   "kind": "npc-placement",
+   "text": "receiver ENpc 1005550 (菲布布・夏) is not in the placement files (territory 146)"
+  }
+ ],
+ "definition": {
+  "questId": 66766,
+  "name": "尋回被奪走的榮譽",
+  "nativeId": "BanAma109_01230",
+  "level": 43,
+  "genre": "日常任務",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "戰鬥精英 魔法導師",
+   "categoryId": 34,
+   "startClassJobId": null,
+   "previous": [],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1005550,
+   "name": "菲布布・夏",
+   "territoryId": 146,
+   "levelRow": 4496854,
+   "position": [
+    105.283,
+    15.361,
+    -357.37
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1005550,
+   "name": "菲布布・夏",
+   "territoryId": 146,
+   "levelRow": 4496854,
+   "position": [
+    105.283,
+    15.361,
+    -357.37
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1005550,
+      "name": "菲布布・夏",
+      "territoryId": 146,
+      "levelRow": 4496854,
+      "position": [
+       105.283,
+       15.361,
+       -357.37
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1005550,
+      "actorName": "菲布布・夏",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "灰陣營的菲布布・夏遇到了難以原諒的事。"
+   },
+   {
+    "seq": 1,
+    "type": "kill",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 0,
+      "text": "從不悔戰陣西邊的〔…〕中得到〔…〕",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 3
+     },
+     {
+      "index": 1,
+      "text": "從〔…〕身上得到〔…〕",
+      "qty": 0,
+      "counter": "UI8CL",
+      "counterMax": 1
+     },
+     {
+      "index": 2,
+      "text": "從〔…〕身上得到〔…〕",
+      "qty": 0,
+      "counter": "UI8DH",
+      "counterMax": 1
+     }
+    ],
+    "kills": [
+     {
+      "bnpcNameId": 1388,
+      "name": "蜥蜴人劫道兵",
+      "qty": 1,
+      "qtySource": "script counter max (Lua GetTodoArgs)",
+      "todoIndex": 1,
+      "counter": "UI8CL",
+      "bnpcBaseId": 740,
+      "nameEvidence": "INFERRED",
+      "spawnTerritories": [
+       146
+      ]
+     },
+     {
+      "bnpcNameId": 1389,
+      "name": "蜥蜴人清道夫",
+      "qty": 1,
+      "qtySource": "script counter max (Lua GetTodoArgs)",
+      "todoIndex": 2,
+      "counter": "UI8DH",
+      "bnpcBaseId": 741,
+      "nameEvidence": "INFERRED",
+      "spawnTerritories": [
+       146
+      ]
+     }
+    ],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2003136,
+      "actorName": "蠻風金箱",
+      "trigger": "interact-eobj",
+      "headScene": 2,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003140,
+      "actorName": "蠻風金箱",
+      "trigger": "interact-eobj",
+      "headScene": 3,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003141,
+      "actorName": "蠻風金箱",
+      "trigger": "interact-eobj",
+      "headScene": 9,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 9,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003147,
+      "actorName": "蠻風金箱",
+      "trigger": "interact-eobj",
+      "headScene": 10,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 10,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2003148,
+      "actorName": "蠻風金箱",
+      "trigger": "interact-eobj",
+      "headScene": 11,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 11,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1005550,
+      "actorName": "菲布布・夏",
+      "trigger": "talk",
+      "headScene": 12,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 12,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2003136,
+      "name": "蠻風金箱",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2003140,
+      "name": "蠻風金箱",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2003141,
+      "name": "蠻風金箱",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2003147,
+      "name": "蠻風金箱",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2003148,
+      "name": "蠻風金箱",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "接受了菲布布・夏的委託。調查不悔戰陣西邊的〔…〕，獲取〔…〕；然後討伐〔…〕，獲取〔…〕；再討伐〔…〕，獲取〔…〕。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1005550,
+      "name": "菲布布・夏",
+      "territoryId": 146,
+      "levelRow": 4496854,
+      "position": [
+       105.283,
+       15.361,
+       -357.37
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 3,
+      "text": "將收集到的武器交給菲布布・夏",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 13,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 14,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1005550,
+      "actorName": "菲布布・夏",
+      "trigger": "talk",
+      "headScene": 13,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 13,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 14,
+        "playAfter": 13,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": true,
+      "tradeItems": [
+       {
+        "define": "ITEM0",
+        "eventItemId": 2001172,
+        "name": "獵人的獵具"
+       },
+       {
+        "define": "ITEM1",
+        "eventItemId": 2001173,
+        "name": "獵人的長槍"
+       },
+       {
+        "define": "ITEM2",
+        "eventItemId": 2001174,
+        "name": "獵人的弓箭"
+       }
+      ],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "獲得了貓魅族的武器。將收集到的貓魅族的武器交給灰陣營的菲布布・夏。"
+   }
+  ],
+  "rewards": {
+   "gil": 480,
+   "expFactor": 75,
+   "expAmount": null,
+   "items": [
+    {
+     "itemId": 21072,
+     "name": "探險幣",
+     "count": 1
+    }
+   ],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/66766.json",
+  "sceneSchema": 2,
+  "gates": [
+   "issuer ENpc 1005550 (菲布布・夏) is not in the placement files (territory 146)",
+   "receiver ENpc 1005550 (菲布布・夏) is not in the placement files (territory 146)"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/66766.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

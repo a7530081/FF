@@ -1,0 +1,509 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 65932,
+ "name": "富豪的小錢",
+ "nativeId": "SubWil018_00396",
+ "level": 1,
+ "journalCategory": "薩納蘭支線任務",
+ "genre": "支線任務：薩納蘭",
+ "group": "side",
+ "hub": "131-2",
+ "hubLabel": "烏爾達哈來生回廊 #2 (issuers: 扎扎歷庫, 吉納維芙, 艾莉, 沃爾坎)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1001675,
+  "name": "吉納維芙",
+  "territoryId": 131,
+  "position": [
+   -89.475,
+   7.008,
+   10.859
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1001675,
+  "name": "吉納維芙",
+  "territoryId": 131,
+  "position": [
+   -89.475,
+   7.008,
+   10.859
+  ]
+ },
+ "rewards": {
+  "gil": 102,
+  "expFactor": 50,
+  "originalExp": 50,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 1,
+  "name": "所有職業"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "order-dp",
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "scene-map-missing",
+   "text": "steps [1] have no scene mapping"
+  }
+ ],
+ "definition": {
+  "questId": 65932,
+  "name": "富豪的小錢",
+  "nativeId": "SubWil018_00396",
+  "level": 1,
+  "genre": "支線任務：薩納蘭",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1001675,
+   "name": "吉納維芙",
+   "territoryId": 131,
+   "levelRow": 3689362,
+   "position": [
+    -89.475,
+    7.008,
+    10.859
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1001675,
+   "name": "吉納維芙",
+   "territoryId": 131,
+   "levelRow": 3689362,
+   "position": [
+    -89.475,
+    7.008,
+    10.859
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001675,
+      "name": "吉納維芙",
+      "territoryId": 131,
+      "levelRow": 3689362,
+      "position": [
+       -89.475,
+       7.008,
+       10.859
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1001675,
+      "actorName": "吉納維芙",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "自稱是大富豪千金的吉納維芙，希望冒險者將她受到驚嚇而掉落的散落的Gil全都撿回來。"
+   },
+   {
+    "seq": 1,
+    "type": "interact-eobj",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 0,
+      "text": "撿起散落的Gil",
+      "qty": 5,
+      "counter": "UI8AL",
+      "counterMax": 5
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2000695,
+      "actorName": "散落的Gil",
+      "trigger": "interact-eobj",
+      "headScene": 1,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 1,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2000696,
+      "actorName": "散落的Gil",
+      "trigger": "interact-eobj",
+      "headScene": 2,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2000697,
+      "actorName": "散落的Gil",
+      "trigger": "interact-eobj",
+      "headScene": 14,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 14,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2001089,
+      "actorName": "散落的Gil",
+      "trigger": "interact-eobj",
+      "headScene": 15,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 15,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2001090,
+      "actorName": "散落的Gil",
+      "trigger": "interact-eobj",
+      "headScene": 18,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 18,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2000695,
+      "name": "散落的Gil",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2000696,
+      "name": "散落的Gil",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2000697,
+      "name": "散落的Gil",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2001089,
+      "name": "散落的Gil",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2001090,
+      "name": "散落的Gil",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [
+     {
+      "todoIndex": 0,
+      "rows": [
+       {
+        "levelId": 3706679,
+        "territoryId": 131,
+        "position": [
+         -89.371,
+         -3.008,
+         12.161
+        ],
+        "radius": 202.0,
+        "levelType": 51,
+        "object": 0
+       },
+       {
+        "levelId": 3706679,
+        "territoryId": 131,
+        "position": [
+         -89.371,
+         -3.008,
+         12.161
+        ],
+        "radius": 202.0,
+        "levelType": 51,
+        "object": 0
+       },
+       {
+        "levelId": 3706679,
+        "territoryId": 131,
+        "position": [
+         -89.371,
+         -3.008,
+         12.161
+        ],
+        "radius": 202.0,
+        "levelType": 51,
+        "object": 0
+       },
+       {
+        "levelId": 3706679,
+        "territoryId": 131,
+        "position": [
+         -89.371,
+         -3.008,
+         12.161
+        ],
+        "radius": 202.0,
+        "levelType": 51,
+        "object": 0
+       },
+       {
+        "levelId": 3706679,
+        "territoryId": 131,
+        "position": [
+         -89.371,
+         -3.008,
+         12.161
+        ],
+        "radius": 202.0,
+        "levelType": 51,
+        "object": 0
+       }
+      ]
+     }
+    ],
+    "journalText": "自稱是大富豪千金的吉納維芙受到冒險者的驚嚇，把錢包裡的錢散落了一地。分別在5處地點撿回散落的Gil。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001675,
+      "name": "吉納維芙",
+      "territoryId": 131,
+      "levelRow": 3689362,
+      "position": [
+       -89.475,
+       7.008,
+       10.859
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "將散落的Gil交給吉納維芙",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 16,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 17,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1001675,
+      "actorName": "吉納維芙",
+      "trigger": "talk",
+      "headScene": 16,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 16,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 17,
+        "playAfter": 16,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": true,
+      "tradeItems": [
+       {
+        "define": "ITEM0",
+        "eventItemId": 2000198,
+        "name": "散落的Gil"
+       }
+      ],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "成功撿回了全部的散落的Gil。交給吉納維芙。"
+   }
+  ],
+  "rewards": {
+   "gil": 102,
+   "expFactor": 50,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [
+   "eobj-interact"
+  ],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/65932.json",
+  "sceneSchema": 2,
+  "gates": [
+   "steps [1] have no scene mapping"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/65932.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

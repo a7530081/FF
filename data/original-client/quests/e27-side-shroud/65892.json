@@ -1,0 +1,196 @@
+{
+ "schema": "e27-side-quest/1",
+ "lane": "side-shroud",
+ "questId": 65892,
+ "nativeId": "JobRel010_00356",
+ "name": "踏上黃道的征途",
+ "nameEvidence": "MEASURED TC Quest sheet row 65892",
+ "nameMatchesSheet": true,
+ "level": 50,
+ "genre": "黃道武器",
+ "journalCategory": "武器強化支線任務",
+ "questPlaceName": {
+  "id": 57,
+  "name": "黑衣森林北部林區"
+ },
+ "hub": {
+  "territoryId": 154,
+  "name": "黑衣森林北部林區",
+  "issuer": "加爾贊",
+  "issuerId": 1008948
+ },
+ "requirements": {
+  "previous": [
+   {
+    "id": 65742,
+    "name": "注入武器的靈魂",
+    "genre": "黃道武器",
+    "where": "lane"
+   }
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "classCategory": "戰鬥精英 魔法導師",
+  "classCategoryNote": "name not in ClientQuests.CategoryJobs: the rules do not restrict it (INFERRED)",
+  "classJobRequired": null,
+  "grandCompany": null,
+  "startClassVariant": null,
+  "evidence": "MEASURED data/story/quests/quests/65892.json (local Quest sheet)"
+ },
+ "issuer": {
+  "id": 1008948,
+  "name": "加爾贊",
+  "levelRow": 4697909,
+  "territoryId": 154,
+  "position": [
+   405.12,
+   -4.498,
+   -89.15
+  ]
+ },
+ "actors": [
+  {
+   "id": 1003075,
+   "name": "蓋羅爾特",
+   "placedInTerritories": [
+    154
+   ],
+   "placed": true
+  },
+  {
+   "id": 1008948,
+   "name": "加爾贊",
+   "placedInTerritories": [
+    154
+   ],
+   "placed": true
+  }
+ ],
+ "steps": [
+  {
+   "todoIndex": 0,
+   "completesSeq": 1,
+   "qty": 1,
+   "kind": "talk",
+   "text": "和蓋羅爾特對話",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "role": "target",
+     "id": 1003075,
+     "name": "蓋羅爾特"
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林北部林區",
+    "xyz": [
+     440.726,
+     -0.937,
+     -62.192
+    ]
+   }
+  },
+  {
+   "todoIndex": 1,
+   "completesSeq": 255,
+   "qty": 1,
+   "kind": "talk",
+   "text": "和加爾贊對話",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "role": "target",
+     "id": 1008948,
+     "name": "加爾贊"
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林北部林區",
+    "xyz": [
+     405.12,
+     -4.498,
+     -89.15
+    ]
+   }
+  }
+ ],
+ "enemies": [],
+ "eventItems": [],
+ "eventObjects": [],
+ "scenes": {
+  "source": "data/story/scenes/65892.json (client-lua-static)",
+  "scenes": 7,
+  "npcTrade": 0,
+  "playCutScene": 0,
+  "staged": true,
+  "yesNo": 0,
+  "inventory": 0,
+  "howTo": 0
+ },
+ "rewards": {
+  "gil": 517,
+  "expFactor": 0,
+  "expAmount": 0,
+  "expAmountBasis": "INFERRED floor(ExpFactor*ScaledQuestXP[L]*QuestExpModifier[L]/100), L=ClassJobLevel[0]; columns MEASURED in data/original-client/quests/quest-exp.json, formula shape = ClientQuests.cs:272",
+  "items": [],
+  "optionalItems": [],
+  "itemRewardType": 1,
+  "itemRewardTypeNote": "raw sheet value; meaning (fixed vs choose-one) is OPEN",
+  "currency": null,
+  "tomestone": null,
+  "reputation": null,
+  "emote": null,
+  "action": null,
+  "instanceContentUnlock": null,
+  "gcTypeReward": null,
+  "systemReward": [],
+  "generalActions": [],
+  "otherReward": null,
+  "evidence": "MEASURED local Quest sheet row 65892 (direct read); item names Item sheet",
+  "crossCheckStoryFile": {
+   "gil": true,
+   "expFactor": true,
+   "items": true,
+   "optionalItems": true
+  }
+ },
+ "unlockParams": [
+  {
+   "instruction": "SCREEN_IMAGE_RELIC5",
+   "value": 263
+  }
+ ],
+ "journal": [
+  "林場水車的加爾贊想要再現黃道武器。",
+  "加爾贊認為上古武器・鎮魂和黃道武器的靈魂性質不同。和林場水車的蓋羅爾特商量一下該如何再現黃道武器。",
+  "蓋羅爾特決定出手相助。向林場水車的加爾贊報告。",
+  "向加爾贊報告後，和蓋羅爾特一起進行了討論。蓋羅爾特認為如果想重現黃道武器，需要對靈魂的容器——即武器本體進行重鑄。為此需要以下四種材料。一是描述有黃道勇士所佩戴的黃道武器相關資訊的古書，可以去詢問管理古籍的人。二是作為武器素材的特殊物質，可以去詢問熟知製作與採集的人。三是特殊的天球書卷，可以去詢問狼煙丘的專業人士。四是特殊的星光變石，得找到寶藏獵人問問才行。集齊全部的四種材料後，交給林場水車的蓋羅爾特。"
+ ],
+ "capabilities": [],
+ "unservedCapabilities": [],
+ "stepKinds": [
+  "talk"
+ ],
+ "blockers": [
+  {
+   "code": "B-RELIC-SYSTEM",
+   "text": "journal genre 黃道武器 (Zodiac weapon chain): progress depends on the relic weapon / book items, which no served capability or item system provides (dependence INFERRED from the genre; steps themselves are MEASURED)",
+   "evidence": "INFERRED genre-based"
+  }
+ ],
+ "selfServed": false,
+ "otherLaneMentions": [
+  "gap-unlock-1",
+  "gap-unlock-2"
+ ],
+ "presentationHints": [
+  "SCREEN_IMAGE_RELIC5"
+ ],
+ "status": "DATA ONLY; nothing played in the client",
+ "chainReady": false,
+ "dependsOnOutside": [],
+ "dependsInLane": [
+  65742
+ ],
+ "alreadyPlayable": false
+}

@@ -1,0 +1,446 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 66042,
+ "name": "將心願編入網中",
+ "nativeId": "SubWil094_00506",
+ "level": 10,
+ "journalCategory": "薩納蘭支線任務",
+ "genre": "支線任務：薩納蘭",
+ "group": "side",
+ "hub": "140-4",
+ "hubLabel": "西薩納蘭 #4 (issuers: 奧斯門特, 艾坦琳)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1002070,
+  "name": "艾坦琳",
+  "territoryId": 140,
+  "position": [
+   -290.364,
+   17.752,
+   -165.576
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1002070,
+  "name": "艾坦琳",
+  "territoryId": 140,
+  "position": [
+   -290.364,
+   17.752,
+   -165.576
+  ]
+ },
+ "rewards": {
+  "gil": 0,
+  "expFactor": 100,
+  "originalExp": 855,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [
+   {
+    "itemId": 3017,
+    "name": "硬革格鬥服",
+    "count": 1
+   },
+   {
+    "itemId": 3018,
+    "name": "草布長袍",
+    "count": 1
+   },
+   {
+    "itemId": 5824,
+    "name": "亞拉戈銅幣",
+    "count": 3
+   }
+  ],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [
+  {
+   "questId": 65868,
+   "name": "世代相傳的護身刀",
+   "state": "listed-in-playable.json"
+  }
+ ],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 1,
+  "name": "所有職業"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "order-dp",
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "scene-map-missing",
+   "text": "steps [1] have no scene mapping"
+  }
+ ],
+ "definition": {
+  "questId": 66042,
+  "name": "將心願編入網中",
+  "nativeId": "SubWil094_00506",
+  "level": 10,
+  "genre": "支線任務：薩納蘭",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [
+    65868
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1002070,
+   "name": "艾坦琳",
+   "territoryId": 140,
+   "levelRow": 3629900,
+   "position": [
+    -290.364,
+    17.752,
+    -165.576
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1002070,
+   "name": "艾坦琳",
+   "territoryId": 140,
+   "levelRow": 3629900,
+   "position": [
+    -290.364,
+    17.752,
+    -165.576
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1002070,
+      "name": "艾坦琳",
+      "territoryId": 140,
+      "levelRow": 3629900,
+      "position": [
+       -290.364,
+       17.752,
+       -165.576
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1002070,
+      "actorName": "艾坦琳",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "月牙灣的艾妲琳正在尋找可以幫忙清除糾纏在漁網上的垃圾的人。"
+   },
+   {
+    "seq": 1,
+    "type": "interact-eobj",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 0,
+      "text": "清理纏在海底拉網上的垃圾",
+      "qty": 3,
+      "counter": "UI8AL",
+      "counterMax": 3
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2001385,
+      "actorName": "纏在網上的異物",
+      "trigger": "interact-eobj",
+      "headScene": 1,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 1,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2001386,
+      "actorName": "纏在網上的異物",
+      "trigger": "interact-eobj",
+      "headScene": 2,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2001387,
+      "actorName": "纏在網上的異物",
+      "trigger": "interact-eobj",
+      "headScene": 9,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 9,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2001385,
+      "name": "纏在網上的異物",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2001386,
+      "name": "纏在網上的異物",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2001387,
+      "name": "纏在網上的異物",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [
+     {
+      "todoIndex": 0,
+      "rows": [
+       {
+        "levelId": 4191005,
+        "territoryId": 140,
+        "position": [
+         -287.822,
+         9.53,
+         -165.708
+        ],
+        "radius": 202.0,
+        "levelType": 51,
+        "object": 0
+       },
+       {
+        "levelId": 4191005,
+        "territoryId": 140,
+        "position": [
+         -287.822,
+         9.53,
+         -165.708
+        ],
+        "radius": 202.0,
+        "levelType": 51,
+        "object": 0
+       },
+       {
+        "levelId": 4191005,
+        "territoryId": 140,
+        "position": [
+         -287.822,
+         9.53,
+         -165.708
+        ],
+        "radius": 202.0,
+        "levelType": 51,
+        "object": 0
+       }
+      ]
+     }
+    ],
+    "journalText": "幫助艾妲琳清除海底拉網上的垃圾。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1002070,
+      "name": "艾坦琳",
+      "territoryId": 140,
+      "levelRow": 3629900,
+      "position": [
+       -290.364,
+       17.752,
+       -165.576
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "向艾妲琳報告",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 10,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1002070,
+      "actorName": "艾坦琳",
+      "trigger": "talk",
+      "headScene": 10,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 10,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "網清理乾淨了。向艾妲琳報告。"
+   }
+  ],
+  "rewards": {
+   "gil": 0,
+   "expFactor": 100,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [
+    {
+     "itemId": 3017,
+     "name": "硬革格鬥服",
+     "count": 1
+    },
+    {
+     "itemId": 3018,
+     "name": "草布長袍",
+     "count": 1
+    },
+    {
+     "itemId": 5824,
+     "name": "亞拉戈銅幣",
+     "count": 3
+    }
+   ],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [
+   "eobj-interact"
+  ],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/66042.json",
+  "sceneSchema": 2,
+  "gates": [
+   "steps [1] have no scene mapping"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/66042.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

@@ -1,0 +1,187 @@
+{
+ "schema": "e27-side-quest/1",
+ "lane": "side-shroud",
+ "questId": 65731,
+ "nativeId": "SubFst044_00195",
+ "name": "發光的燈火茸",
+ "nameEvidence": "MEASURED TC Quest sheet row 65731",
+ "nameMatchesSheet": true,
+ "level": 4,
+ "genre": "支線任務：黑衣森林",
+ "journalCategory": "黑衣森林支線任務",
+ "questPlaceName": {
+  "id": 57,
+  "name": "黑衣森林北部林區"
+ },
+ "hub": {
+  "territoryId": 154,
+  "name": "黑衣森林北部林區",
+  "issuer": "琳妮薇",
+  "issuerId": 1000671
+ },
+ "requirements": {
+  "previous": [],
+  "previousJoin": "all",
+  "questLock": [],
+  "classCategory": "所有職業",
+  "classCategoryNote": null,
+  "classJobRequired": null,
+  "grandCompany": null,
+  "startClassVariant": null,
+  "evidence": "MEASURED data/story/quests/quests/65731.json (local Quest sheet)"
+ },
+ "issuer": {
+  "id": 1000671,
+  "name": "琳妮薇",
+  "levelRow": 1146933,
+  "territoryId": 154,
+  "position": [
+   384.665,
+   -5.82,
+   -136.462
+  ]
+ },
+ "actors": [
+  {
+   "id": 1000671,
+   "name": "琳妮薇",
+   "placedInTerritories": [
+    154
+   ],
+   "placed": true
+  }
+ ],
+ "steps": [
+  {
+   "todoIndex": 0,
+   "completesSeq": 1,
+   "qty": 1,
+   "kind": "eobj-interact",
+   "text": "獲取燈火茸",
+   "targets": [
+    {
+     "kind": "EObj",
+     "role": "target",
+     "id": 2000145,
+     "name": "燈火茸"
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林北部林區",
+    "xyz": [
+     212.993,
+     -8.22,
+     76.253
+    ]
+   }
+  },
+  {
+   "todoIndex": 1,
+   "completesSeq": 255,
+   "qty": 1,
+   "kind": "hand-over",
+   "text": "將燈火茸交給琳妮薇",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "role": "target",
+     "id": 1000671,
+     "name": "琳妮薇"
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林北部林區",
+    "xyz": [
+     384.665,
+     -5.82,
+     -136.462
+    ]
+   }
+  }
+ ],
+ "enemies": [],
+ "eventItems": [
+  {
+   "param": "ITEM0",
+   "eventItemId": 2000143,
+   "name": "燈火茸"
+  }
+ ],
+ "eventObjects": [
+  {
+   "instruction": "EOBJECT0",
+   "id": 2000145,
+   "name": "燈火茸"
+  }
+ ],
+ "scenes": {
+  "source": "data/story/scenes/65731.json (client-lua-static)",
+  "scenes": 7,
+  "npcTrade": 1,
+  "playCutScene": 0,
+  "staged": false,
+  "yesNo": 0,
+  "inventory": 0,
+  "howTo": 0
+ },
+ "rewards": {
+  "gil": 138,
+  "expFactor": 100,
+  "expAmount": 260,
+  "expAmountBasis": "INFERRED floor(ExpFactor*ScaledQuestXP[L]*QuestExpModifier[L]/100), L=ClassJobLevel[0]; columns MEASURED in data/original-client/quests/quest-exp.json, formula shape = ClientQuests.cs:272",
+  "items": [],
+  "optionalItems": [],
+  "itemRewardType": 1,
+  "itemRewardTypeNote": "raw sheet value; meaning (fixed vs choose-one) is OPEN",
+  "currency": null,
+  "tomestone": null,
+  "reputation": null,
+  "emote": null,
+  "action": null,
+  "instanceContentUnlock": null,
+  "gcTypeReward": null,
+  "systemReward": [],
+  "generalActions": [],
+  "otherReward": null,
+  "evidence": "MEASURED local Quest sheet row 65731 (direct read); item names Item sheet",
+  "crossCheckStoryFile": {
+   "gil": true,
+   "expFactor": true,
+   "items": true,
+   "optionalItems": true
+  }
+ },
+ "unlockParams": [],
+ "journal": [
+  "倉庫管理人琳妮薇正在尋找可以幫她採集燈火茸的人。",
+  "獲取生長在和平苑西南方山崖上的燈火茸。據說需要光芒最強烈的那隻。",
+  "將獲得的燈火茸交給林場水車的琳妮薇。",
+  "燈火茸是療傷鎖死病這種地方病的藥材原料。因為林場水車的魔道士人數較少，所以有必要儲備一些以防萬一。"
+ ],
+ "capabilities": [
+  "hand-over"
+ ],
+ "unservedCapabilities": [],
+ "stepKinds": [
+  "eobj-interact",
+  "hand-over"
+ ],
+ "blockers": [
+  {
+   "code": "B-EOBJ",
+   "text": "EObj interaction step (EOBJECT params [2000145], EVENT_ACTION_SEARCH [1]): eobj-interact is a rules step type but not among the front served capabilities ['guild-join', 'scene-zone-move', 'hand-over', 'cutscene', 'quest-var-sync', 'quest-battle', 'event-abort-cleanup']",
+   "evidence": "MEASURED questParams + ClientQuests.cs:140"
+  }
+ ],
+ "selfServed": false,
+ "otherLaneMentions": [
+  "c5-sys-leves",
+  "leve"
+ ],
+ "presentationHints": [],
+ "status": "DATA ONLY; nothing played in the client",
+ "chainReady": false,
+ "dependsOnOutside": [],
+ "dependsInLane": [],
+ "alreadyPlayable": false
+}

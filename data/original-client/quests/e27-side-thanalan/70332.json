@@ -1,0 +1,548 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 70332,
+ "name": "於烈焰焚燒的大地",
+ "nativeId": "FesSxt101_04796",
+ "level": 50,
+ "journalCategory": "其他任務",
+ "genre": "來訪者任務",
+ "group": "other",
+ "hub": "130-1",
+ "hubLabel": "烏爾達哈現世回廊 #1 (issuers: 斯威夫特, 維蒙德, 彌彌奧, 希爾迪布蘭德)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1046043,
+  "name": "新人冒險者",
+  "territoryId": 130,
+  "position": [
+   -117.614,
+   4.0,
+   -67.138
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1046046,
+  "name": "克萊夫",
+  "territoryId": 131,
+  "position": [
+   -86.897,
+   41.0,
+   66.17
+  ]
+ },
+ "rewards": {
+  "gil": 714,
+  "expFactor": 100,
+  "originalExp": 11700,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [
+  {
+   "questId": 70058,
+   "name": "超越幻想，究極武器",
+   "state": "defined-e25d-not-listed"
+  }
+ ],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 142,
+  "name": "戰鬥精英和魔法導師（除設限特職）"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "join",
+  "order-dp",
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "scene-map-order-dp",
+   "text": "steps [2] are mapped by order alone (order-dp): measure in the client first"
+  },
+  {
+   "kind": "npc-placement",
+   "text": "issuer ENpc 1046043 (新人冒險者) is not in the placement files (territory 130)"
+  },
+  {
+   "kind": "npc-placement",
+   "text": "receiver ENpc 1046046 (克萊夫) is not in the placement files (territory 131)"
+  },
+  {
+   "kind": "npc-placement",
+   "text": "talk target 1046044 not placed"
+  }
+ ],
+ "definition": {
+  "questId": 70332,
+  "name": "於烈焰焚燒的大地",
+  "nativeId": "FesSxt101_04796",
+  "level": 50,
+  "genre": "來訪者任務",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+   "categoryId": 142,
+   "startClassJobId": null,
+   "previous": [
+    70058
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1046043,
+   "name": "新人冒險者",
+   "territoryId": 130,
+   "levelRow": 10212430,
+   "position": [
+    -117.614,
+    4.0,
+    -67.138
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1046046,
+   "name": "克萊夫",
+   "territoryId": 131,
+   "levelRow": 10199249,
+   "position": [
+    -86.897,
+    41.0,
+    66.17
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1046043,
+      "name": "新人冒險者",
+      "territoryId": 130,
+      "levelRow": 10212430,
+      "position": [
+       -117.614,
+       4.0,
+       -67.138
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 2,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1046043,
+      "actorName": "新人冒險者",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": null,
+         "op": "any",
+         "value": null,
+         "meaning": "after the previous scene returns"
+        }
+       },
+       {
+        "scene": 2,
+        "playAfter": 1,
+        "when": {
+         "returnIndex": null,
+         "op": "any",
+         "value": null,
+         "meaning": "after the previous scene returns"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "※本任務是特定期間內的任務。\n\n翠玉大街的新人冒險者正在尋找光之戰士。"
+   },
+   {
+    "seq": 1,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1046044,
+      "name": "異國的詩人",
+      "territoryId": 145,
+      "levelRow": 10155385,
+      "position": [
+       346.337,
+       -6.978,
+       151.914
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "和火牆的異國的詩人對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 3,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1046044,
+      "actorName": "異國的詩人",
+      "trigger": "talk",
+      "headScene": 3,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "※本任務只有在季節活動開放期間才能承接和進行。\n　季節活動結束後無法進行，敬請注意。\n　詳情請參閱官方網站。\n\n原來是異國的詩人委託了新人冒險者來找光之戰士。異國的詩人此次因為一個預知夢向冒險者提出了不可思議的委託。和東薩納蘭火牆的異國的詩人交談。"
+   },
+   {
+    "seq": 2,
+    "type": "interact-eobj",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 1,
+      "text": "在指定地點用望遠鏡觀察",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2013582,
+      "actorName": "指定地點",
+      "trigger": "interact-eobj",
+      "headScene": 6,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 6,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1046044,
+      "actorName": "異國的詩人",
+      "trigger": "talk",
+      "headScene": 8,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 8,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2013582,
+      "name": "指定地點",
+      "territoryId": 145,
+      "levelRow": 10213605,
+      "position": [
+       347.245,
+       -6.665,
+       155.074
+      ],
+      "radius": 1.0,
+      "evidence": "client-sheet"
+     }
+    ],
+    "areaRows": [
+     {
+      "todoIndex": 1,
+      "rows": [
+       {
+        "levelId": 10213605,
+        "territoryId": 145,
+        "position": [
+         347.245,
+         -6.665,
+         155.074
+        ],
+        "radius": 1.0,
+        "levelType": 45,
+        "object": 2013582
+       }
+      ]
+     }
+    ],
+    "journalText": "已和異國的詩人交談。在火牆的〔…〕用望遠鏡確認周圍是否有可疑的東西。"
+   },
+   {
+    "seq": 3,
+    "type": "wait-at-location",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 2,
+      "text": "在烏爾達哈的指定地點等待",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 9,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 2013507,
+      "actorName": "指定地點",
+      "trigger": "interact-eobj",
+      "headScene": 9,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 9,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2013507,
+      "name": "指定地點",
+      "territoryId": 131,
+      "levelRow": 10212496,
+      "position": [
+       -85.486,
+       41.0,
+       67.398
+      ],
+      "radius": 0.992,
+      "evidence": "client-sheet"
+     }
+    ],
+    "areaRows": [
+     {
+      "todoIndex": 2,
+      "rows": [
+       {
+        "levelId": 10212496,
+        "territoryId": 131,
+        "position": [
+         -85.486,
+         41.0,
+         67.398
+        ],
+        "radius": 0.992,
+        "levelType": 45,
+        "object": 2013507
+       }
+      ]
+     }
+    ],
+    "journalText": "已使用望遠鏡發現昏迷的青年。與異國的詩人一起救助了青年，青年自稱克萊夫，並失去了名字以外的記憶。異國的詩人帶克萊夫去了福隆戴爾藥學院。在烏爾達哈學者走廊的〔…〕等待。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1046046,
+      "name": "克萊夫",
+      "territoryId": 131,
+      "levelRow": 10199249,
+      "position": [
+       -86.897,
+       41.0,
+       66.17
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 3,
+      "text": "和克萊夫對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 11,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1046046,
+      "actorName": "克萊夫",
+      "trigger": "talk",
+      "headScene": 11,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 11,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "與異國的詩人和克萊夫會合了。交流過後，冒險者決定幫助失憶的克萊夫找回記憶。和學者走廊的克萊夫交談。"
+   }
+  ],
+  "rewards": {
+   "gil": 714,
+   "expFactor": 100,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [
+   "eobj-interact"
+  ],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/70332.json",
+  "sceneSchema": 2,
+  "gates": [
+   "steps [2] are mapped by order alone (order-dp): measure in the client first",
+   "issuer ENpc 1046043 (新人冒險者) is not in the placement files (territory 130)",
+   "receiver ENpc 1046046 (克萊夫) is not in the placement files (territory 131)",
+   "talk target 1046044 not placed"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/70332.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

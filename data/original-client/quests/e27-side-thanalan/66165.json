@@ -1,0 +1,539 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 66165,
+ "name": "小小的墓石",
+ "nativeId": "SubWil119_00629",
+ "level": 18,
+ "journalCategory": "薩納蘭支線任務",
+ "genre": "支線任務：薩納蘭",
+ "group": "side",
+ "hub": "145-2",
+ "hubLabel": "東薩納蘭 #2 (issuers: 愛蕾爾, 巴爾林, 艾斯穆爾, 艾德瓦德)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1003937,
+  "name": "艾德瓦德",
+  "territoryId": 145,
+  "position": [
+   -518.099,
+   -16.22,
+   0.183
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1003937,
+  "name": "艾德瓦德",
+  "territoryId": 145,
+  "position": [
+   -518.099,
+   -16.22,
+   0.183
+  ]
+ },
+ "rewards": {
+  "gil": 0,
+  "expFactor": 100,
+  "originalExp": 1620,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [
+   {
+    "itemId": 5743,
+    "name": "鮭魚粉染劑",
+    "count": 3
+   }
+  ],
+  "optionalItems(choose one)": [
+   {
+    "itemId": 4552,
+    "name": "高級治療劑",
+    "count": 10
+   },
+   {
+    "itemId": 4555,
+    "name": "乙太藥",
+    "count": 10
+   }
+  ],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [
+  {
+   "questId": 66162,
+   "name": "死者的心願",
+   "state": "proposed-by-this-lane"
+  }
+ ],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 1,
+  "name": "所有職業"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "order-dp",
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "kill-name-unbound",
+   "text": "kill target BNpcBase 206 has no BNpcName",
+   "bnpcBaseId": 206,
+   "nameCandidates(not bound)": [],
+   "shortestMeasurement": "live: kill the enemy that advances this ToDo once and read its BNpcName from the actor spawn, or bind by quest-script ConditionType 1 (INFERRED) after a client check"
+  },
+  {
+   "kind": "kill-name-unbound",
+   "text": "kill target BNpcBase 206 has no BNpcName",
+   "bnpcBaseId": 206,
+   "nameCandidates(not bound)": [],
+   "shortestMeasurement": "live: kill the enemy that advances this ToDo once and read its BNpcName from the actor spawn, or bind by quest-script ConditionType 1 (INFERRED) after a client check"
+  }
+ ],
+ "definition": {
+  "questId": 66165,
+  "name": "小小的墓石",
+  "nativeId": "SubWil119_00629",
+  "level": 18,
+  "genre": "支線任務：薩納蘭",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [
+    66162
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1003937,
+   "name": "艾德瓦德",
+   "territoryId": 145,
+   "levelRow": 3967939,
+   "position": [
+    -518.099,
+    -16.22,
+    0.183
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1003937,
+   "name": "艾德瓦德",
+   "territoryId": 145,
+   "levelRow": 3967939,
+   "position": [
+    -518.099,
+    -16.22,
+    0.183
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1003937,
+      "name": "艾德瓦德",
+      "territoryId": 145,
+      "levelRow": 3967939,
+      "position": [
+       -518.099,
+       -16.22,
+       0.183
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1003937,
+      "actorName": "艾德瓦德",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "艾德瓦德想要得到能作為自己妹妹的墓石的石頭。"
+   },
+   {
+    "seq": 1,
+    "type": "kill",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 0,
+      "text": "獲取白輝石",
+      "qty": 1,
+      "counter": "UI8AH",
+      "counterMax": 0
+     }
+    ],
+    "kills": [
+     {
+      "bnpcNameId": null,
+      "name": null,
+      "qty": 0,
+      "qtySource": "script counter max (Lua GetTodoArgs)",
+      "todoIndex": 255,
+      "counter": null,
+      "eventEnemy": {
+       "levelRow": 3982707,
+       "placement": {
+        "levelId": 3982707,
+        "territoryId": 145,
+        "mapId": 22,
+        "position": [
+         -386.169,
+         -21.924,
+         -38.824
+        ],
+        "yaw": 1.0716,
+        "radius": 6.0,
+        "levelType": 9,
+        "object": 206,
+        "eventId": 0
+       },
+       "evidence": "client-sheet listener (ToDo 255) + Level row"
+      },
+      "bnpcBaseId": 206,
+      "nameEvidence": "unknown",
+      "spawnTerritories": []
+     },
+     {
+      "bnpcNameId": null,
+      "name": null,
+      "qty": 0,
+      "qtySource": "script counter max (Lua GetTodoArgs)",
+      "todoIndex": 255,
+      "counter": null,
+      "eventEnemy": {
+       "levelRow": 3982707,
+       "placement": {
+        "levelId": 3982707,
+        "territoryId": 145,
+        "mapId": 22,
+        "position": [
+         -386.169,
+         -21.924,
+         -38.824
+        ],
+        "yaw": 1.0716,
+        "radius": 6.0,
+        "levelType": 9,
+        "object": 206,
+        "eventId": 0
+       },
+       "evidence": "client-sheet listener (ToDo 255) + Level row"
+      },
+      "bnpcBaseId": 206,
+      "nameEvidence": "unknown",
+      "spawnTerritories": []
+     }
+    ],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2001418,
+      "actorName": "白輝石",
+      "trigger": "interact-eobj",
+      "headScene": 2,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2001867,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 3,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2001418,
+      "name": "白輝石",
+      "territoryId": 145,
+      "levelRow": 3975318,
+      "position": [
+       -389.212,
+       -22.354,
+       -44.846
+      ],
+      "radius": 4.99,
+      "evidence": "client-sheet"
+     },
+     {
+      "eobjId": 2001867,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "為了製作艾德瓦德妹妹的墓石，需要石頭來作為材料。前往東邊的石場取得白輝石。"
+   },
+   {
+    "seq": 2,
+    "type": "deliver-item",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1003946,
+      "name": "艾斯穆爾",
+      "territoryId": 145,
+      "levelRow": 3982557,
+      "position": [
+       -516.348,
+       -16.22,
+       -8.133
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "將白輝石交給艾斯穆爾",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 7,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 8,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1003946,
+      "actorName": "艾斯穆爾",
+      "trigger": "talk",
+      "headScene": 7,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 7,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 8,
+        "playAfter": 7,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": true,
+      "tradeItems": [
+       {
+        "define": "ITEM0",
+        "eventItemId": 2000391,
+        "name": "白輝石"
+       }
+      ],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "成功得到了白輝石。交給聖阿達瑪・蘭達瑪教會的艾斯穆爾。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1003937,
+      "name": "艾德瓦德",
+      "territoryId": 145,
+      "levelRow": 3967939,
+      "position": [
+       -518.099,
+       -16.22,
+       0.183
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 2,
+      "text": "向艾德瓦德報告",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 9,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1003937,
+      "actorName": "艾德瓦德",
+      "trigger": "talk",
+      "headScene": 9,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 9,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "將白輝石交給了艾斯穆爾。向聖阿達瑪・蘭達瑪教會的艾德瓦德報告。"
+   }
+  ],
+  "rewards": {
+   "gil": 0,
+   "expFactor": 100,
+   "expAmount": null,
+   "items": [
+    {
+     "itemId": 5743,
+     "name": "鮭魚粉染劑",
+     "count": 3
+    }
+   ],
+   "optionalItems": [
+    {
+     "itemId": 4552,
+     "name": "高級治療劑",
+     "count": 10
+    },
+    {
+     "itemId": 4555,
+     "name": "乙太藥",
+     "count": 10
+    }
+   ],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [
+   "event-enemies",
+   "hand-over"
+  ],
+  "tier": "C",
+  "sceneMapFile": "e27-side-thanalan/scenes/66165.json",
+  "sceneSchema": 2,
+  "gates": [
+   "kill target BNpcBase 206 has no BNpcName",
+   "kill target BNpcBase 206 has no BNpcName"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/66165.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

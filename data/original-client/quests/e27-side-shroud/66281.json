@@ -1,0 +1,247 @@
+{
+ "schema": "e27-side-quest/1",
+ "lane": "side-shroud",
+ "questId": 66281,
+ "nativeId": "GaiUsa403_00745",
+ "name": "風精靈族的護身符",
+ "nameEvidence": "MEASURED TC Quest sheet row 66281",
+ "nameMatchesSheet": true,
+ "level": 24,
+ "genre": "支線任務：黑衣森林",
+ "journalCategory": "黑衣森林支線任務",
+ "questPlaceName": {
+  "id": 55,
+  "name": "黑衣森林東部林區"
+ },
+ "hub": {
+  "territoryId": 152,
+  "name": "黑衣森林東部林區",
+  "issuer": "諾蕾克希亞",
+  "issuerId": 1000576
+ },
+ "requirements": {
+  "previous": [
+   {
+    "id": 66050,
+    "name": "千獄深處的響聲",
+    "genre": "新生艾奧傑亞",
+    "where": "other"
+   }
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "classCategory": "所有職業",
+  "classCategoryNote": null,
+  "classJobRequired": null,
+  "grandCompany": null,
+  "startClassVariant": null,
+  "evidence": "MEASURED data/story/quests/quests/66281.json (local Quest sheet)"
+ },
+ "issuer": {
+  "id": 1000576,
+  "name": "諾蕾克希亞",
+  "levelRow": 1146512,
+  "territoryId": 152,
+  "position": [
+   21.469,
+   -4.562,
+   221.79
+  ]
+ },
+ "actors": [
+  {
+   "id": 1000576,
+   "name": "諾蕾克希亞",
+   "placedInTerritories": [
+    152
+   ],
+   "placed": true
+  }
+ ],
+ "steps": [
+  {
+   "todoIndex": 0,
+   "completesSeq": 1,
+   "qty": 0,
+   "kind": "kill",
+   "text": "削弱〔…〕的體力 使用〔…〕採集所需物品",
+   "targets": [
+    {
+     "kind": "BNpcBase",
+     "role": "enemy-target",
+     "id": 2264,
+     "name": null
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林東部林區",
+    "xyz": [
+     -281.511,
+     6.529,
+     -29.816
+    ]
+   }
+  },
+  {
+   "todoIndex": 1,
+   "completesSeq": 255,
+   "qty": 0,
+   "kind": "hand-over",
+   "text": "將〔…〕交給諾蕾克希亞",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "role": "target",
+     "id": 1000576,
+     "name": "諾蕾克希亞"
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林東部林區",
+    "xyz": [
+     21.469,
+     -4.562,
+     221.79
+    ]
+   }
+  }
+ ],
+ "enemies": [
+  {
+   "param": "ENEMY0",
+   "bnpcBaseId": 2264,
+   "candidateKind": "single",
+   "questCandidates": [
+    {
+     "bnpcNameId": 2187,
+     "name": "腫脹血蚤",
+     "nameSheetTC": "腫脹血蚤",
+     "matchesSheet": true,
+     "captureCount": 3,
+     "territory": 152
+    }
+   ],
+   "enemyBindingsFile": {
+    "status": "unresolved",
+    "candidateKind": "single-consistent",
+    "territories": [
+     152
+    ]
+   },
+   "spawnGroups": [
+    {
+     "territory": 152,
+     "list": "ambient",
+     "groupKey": "152.ambient.2187.2264",
+     "tier": "legacy_layout_candidate",
+     "count": 3
+    }
+   ],
+   "spawnDatasetsChecked": [
+    "data/original-client/spawns/148.json",
+    "data/original-client/spawns/152.json",
+    "data/original-client/spawns/153.json",
+    "data/original-client/spawns/154.json"
+   ],
+   "readiness": "spawn-group+single-candidate",
+   "candidateBasis": "candidates are spawn-capture names for the BNpcBase (reference-derived, placement not confirmed): NOT a binding",
+   "bindings": [],
+   "status": "open"
+  }
+ ],
+ "eventItems": [
+  {
+   "param": "ITEM0",
+   "eventItemId": 2000597,
+   "name": "空瓶"
+  },
+  {
+   "param": "ITEM1",
+   "eventItemId": 2000598,
+   "name": "血蚤的鮮血"
+  }
+ ],
+ "eventObjects": [],
+ "scenes": {
+  "source": "data/story/scenes/66281.json (client-lua-static)",
+  "scenes": 4,
+  "npcTrade": 1,
+  "playCutScene": 0,
+  "staged": false,
+  "yesNo": 0,
+  "inventory": 0,
+  "howTo": 1
+ },
+ "rewards": {
+  "gil": 1399,
+  "expFactor": 100,
+  "expAmount": 1980,
+  "expAmountBasis": "INFERRED floor(ExpFactor*ScaledQuestXP[L]*QuestExpModifier[L]/100), L=ClassJobLevel[0]; columns MEASURED in data/original-client/quests/quest-exp.json, formula shape = ClientQuests.cs:272",
+  "items": [
+   {
+    "itemId": 3062,
+    "name": "棉布長袍",
+    "count": 1
+   }
+  ],
+  "optionalItems": [],
+  "itemRewardType": 1,
+  "itemRewardTypeNote": "raw sheet value; meaning (fixed vs choose-one) is OPEN",
+  "currency": null,
+  "tomestone": null,
+  "reputation": null,
+  "emote": null,
+  "action": null,
+  "instanceContentUnlock": null,
+  "gcTypeReward": null,
+  "systemReward": [],
+  "generalActions": [],
+  "otherReward": null,
+  "evidence": "MEASURED local Quest sheet row 66281 (direct read); item names Item sheet",
+  "crossCheckStoryFile": {
+   "gil": true,
+   "expFactor": true,
+   "items": true,
+   "optionalItems": true
+  }
+ },
+ "unlockParams": [
+  {
+   "instruction": "HOWTO_EITEM",
+   "value": 139
+  }
+ ],
+ "journal": [
+  "風精靈暫留地的諾蕾克希亞，十分感謝冒險者。",
+  "諾蕾克希亞似乎想報答冒險者。削弱〔…〕的體力後，對其使用〔…〕，獲得3份〔…〕。",
+  "成功獲得了〔…〕。返回風精靈暫留地，將〔…〕交給諾蕾克希亞。",
+  "諾蕾克希亞使用〔…〕為冒險者製作了一件作為護身符的衣服。衣服中飽含諾蕾克希亞的感謝之意，請愛惜使用。"
+ ],
+ "capabilities": [
+  "hand-over"
+ ],
+ "unservedCapabilities": [],
+ "stepKinds": [
+  "hand-over",
+  "kill"
+ ],
+ "blockers": [
+  {
+   "code": "B-KILL-UNBOUND",
+   "text": "kill target ENEMY0 (BNpcBase 2264) has no BNpcName binding in kill-bindings(-e25d).json; candidates (single): ['腫脹血蚤']; spawn dataset: spawn-group+single-candidate",
+   "evidence": "MEASURED"
+  }
+ ],
+ "selfServed": false,
+ "otherLaneMentions": [],
+ "presentationHints": [
+  "HOWTO_EITEM"
+ ],
+ "status": "DATA ONLY; nothing played in the client",
+ "chainReady": false,
+ "dependsOnOutside": [
+  66050
+ ],
+ "dependsInLane": [],
+ "alreadyPlayable": false
+}

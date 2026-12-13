@@ -1,0 +1,300 @@
+{
+ "schema": "e27-side-quest/1",
+ "lane": "side-shroud",
+ "questId": 65694,
+ "nativeId": "SubFst052_00158",
+ "name": "瓶中毒物",
+ "nameEvidence": "MEASURED TC Quest sheet row 65694",
+ "nameMatchesSheet": true,
+ "level": 10,
+ "genre": "支線任務：黑衣森林",
+ "journalCategory": "黑衣森林支線任務",
+ "questPlaceName": {
+  "id": 54,
+  "name": "黑衣森林中央林區"
+ },
+ "hub": {
+  "territoryId": 148,
+  "name": "黑衣森林中央林區",
+  "issuer": "瓦爾塞奧夫",
+  "issuerId": 1000501
+ },
+ "requirements": {
+  "previous": [
+   {
+    "id": 65922,
+    "name": "鏡池棧橋運貨工",
+    "genre": "支線任務：黑衣森林",
+    "where": "lane"
+   }
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "classCategory": "所有職業",
+  "classCategoryNote": null,
+  "classJobRequired": null,
+  "grandCompany": null,
+  "startClassVariant": null,
+  "evidence": "MEASURED data/story/quests/quests/65694.json (local Quest sheet)"
+ },
+ "issuer": {
+  "id": 1000501,
+  "name": "瓦爾塞奧夫",
+  "levelRow": 1146421,
+  "territoryId": 148,
+  "position": [
+   181.816,
+   -32.118,
+   321.814
+  ]
+ },
+ "actors": [
+  {
+   "id": 1000473,
+   "name": "瑪爾戈",
+   "placedInTerritories": [
+    148
+   ],
+   "placed": true
+  },
+  {
+   "id": 1000501,
+   "name": "瓦爾塞奧夫",
+   "placedInTerritories": [
+    148
+   ],
+   "placed": true
+  }
+ ],
+ "steps": [
+  {
+   "todoIndex": 0,
+   "completesSeq": 1,
+   "qty": 4,
+   "kind": "kill-drop-event-item",
+   "text": "從黃蜂群身上得到黃蜂屍骸",
+   "targets": [
+    {
+     "kind": "BNpcBase",
+     "role": "enemy-target",
+     "id": 57,
+     "name": null
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林中央林區",
+    "xyz": [
+     163.742,
+     -41.501,
+     390.065
+    ]
+   }
+  },
+  {
+   "todoIndex": 1,
+   "completesSeq": 2,
+   "qty": 1,
+   "kind": "hand-over",
+   "text": "將黃蜂屍骸交給瓦爾塞奧夫",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "role": "target",
+     "id": 1000501,
+     "name": "瓦爾塞奧夫"
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林中央林區",
+    "xyz": [
+     181.816,
+     -32.118,
+     321.814
+    ]
+   }
+  },
+  {
+   "todoIndex": 2,
+   "completesSeq": 255,
+   "qty": 1,
+   "kind": "hand-over",
+   "text": "將蜂毒酒交給瑪爾戈",
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "role": "target",
+     "id": 1000473,
+     "name": "瑪爾戈"
+    }
+   ],
+   "position": {
+    "territory": "黑衣森林中央林區",
+    "xyz": [
+     -44.144,
+     0.85,
+     -32.857
+    ]
+   }
+  }
+ ],
+ "enemies": [
+  {
+   "param": "ENEMY0",
+   "bnpcBaseId": 57,
+   "candidateKind": "single",
+   "questCandidates": [
+    {
+     "bnpcNameId": 54,
+     "name": "黃蜂群",
+     "nameSheetTC": "黃蜂群",
+     "matchesSheet": true,
+     "captureCount": 50,
+     "territory": 148
+    }
+   ],
+   "enemyBindingsFile": {
+    "status": "unresolved",
+    "candidateKind": "ambiguous",
+    "territories": [
+     148
+    ]
+   },
+   "spawnGroups": [
+    {
+     "territory": 148,
+     "list": "ambient",
+     "groupKey": "148.ambient.54.57",
+     "tier": "legacy_layout_candidate",
+     "count": 50
+    },
+    {
+     "territory": 152,
+     "list": "ambient",
+     "groupKey": "152.ambient.54.57",
+     "tier": "legacy_layout_candidate",
+     "count": 18
+    }
+   ],
+   "spawnDatasetsChecked": [
+    "data/original-client/spawns/148.json",
+    "data/original-client/spawns/152.json",
+    "data/original-client/spawns/153.json",
+    "data/original-client/spawns/154.json"
+   ],
+   "readiness": "spawn-group+single-candidate",
+   "candidateBasis": "candidates are spawn-capture names for the BNpcBase (reference-derived, placement not confirmed): NOT a binding",
+   "bindings": [],
+   "status": "open"
+  }
+ ],
+ "eventItems": [
+  {
+   "param": "ITEM0",
+   "eventItemId": 2000099,
+   "name": "黃蜂屍骸"
+  },
+  {
+   "param": "ITEM1",
+   "eventItemId": 2000094,
+   "name": "蜂毒酒"
+  }
+ ],
+ "eventObjects": [],
+ "scenes": {
+  "source": "data/story/scenes/65694.json (client-lua-static)",
+  "scenes": 7,
+  "npcTrade": 2,
+  "playCutScene": 0,
+  "staged": false,
+  "yesNo": 0,
+  "inventory": 0,
+  "howTo": 0
+ },
+ "rewards": {
+  "gil": 220,
+  "expFactor": 100,
+  "expAmount": 855,
+  "expAmountBasis": "INFERRED floor(ExpFactor*ScaledQuestXP[L]*QuestExpModifier[L]/100), L=ClassJobLevel[0]; columns MEASURED in data/original-client/quests/quest-exp.json, formula shape = ClientQuests.cs:272",
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 27636,
+    "name": "硬革腿套",
+    "count": 1,
+    "hq": false
+   },
+   {
+    "itemId": 3320,
+    "name": "棉布條紋工作褲",
+    "count": 1,
+    "hq": false
+   },
+   {
+    "itemId": 5824,
+    "name": "亞拉戈銅幣",
+    "count": 2,
+    "hq": false
+   }
+  ],
+  "itemRewardType": 1,
+  "itemRewardTypeNote": "raw sheet value; meaning (fixed vs choose-one) is OPEN",
+  "currency": null,
+  "tomestone": null,
+  "reputation": null,
+  "emote": null,
+  "action": null,
+  "instanceContentUnlock": null,
+  "gcTypeReward": null,
+  "systemReward": [],
+  "generalActions": [],
+  "otherReward": null,
+  "evidence": "MEASURED local Quest sheet row 65694 (direct read); item names Item sheet",
+  "crossCheckStoryFile": {
+   "gil": true,
+   "expFactor": true,
+   "items": true,
+   "optionalItems": true
+  }
+ },
+ "unlockParams": [],
+ "journal": [
+  "鏡池棧橋的瓦爾塞奧夫正在尋找可以協助他工作的人。",
+  "討伐從彎枝牧場到鏡池棧橋這段路上的黃蜂群，收集4袋黃蜂屍骸。",
+  "成功收集了黃蜂屍骸。交給鏡池棧橋的瓦爾塞奧夫。",
+  "將獲得的蜂毒酒交給彎枝牧場的瑪爾戈。",
+  "將蜂毒酒交給了瑪爾戈。據說，使用黃蜂群的屍骸製作的蜂毒酒是培育基沙爾野菜不可或缺的東西，而野菜正是陸行鳥的飼料。祝願吃了野菜的陸行鳥能夠茁壯成長。"
+ ],
+ "capabilities": [
+  "hand-over"
+ ],
+ "unservedCapabilities": [],
+ "stepKinds": [
+  "hand-over",
+  "kill-drop-event-item"
+ ],
+ "blockers": [
+  {
+   "code": "B-EVENTITEM-DROP",
+   "text": "an event item is obtained from a defeated enemy (ToDo \"從黃蜂群身上得到黃蜂屍骸\"); no served capability grants an event item from a kill",
+   "evidence": "MEASURED ToDo text"
+  },
+  {
+   "code": "B-KILL-UNBOUND",
+   "text": "kill target ENEMY0 (BNpcBase 57) has no BNpcName binding in kill-bindings(-e25d).json; candidates (single): ['黃蜂群']; spawn dataset: spawn-group+single-candidate",
+   "evidence": "MEASURED"
+  }
+ ],
+ "selfServed": false,
+ "otherLaneMentions": [
+  "c5-sys-leves",
+  "leve"
+ ],
+ "presentationHints": [],
+ "status": "DATA ONLY; nothing played in the client",
+ "chainReady": false,
+ "dependsOnOutside": [],
+ "dependsInLane": [
+  65922
+ ],
+ "alreadyPlayable": false
+}

@@ -1,0 +1,315 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 65760,
+ "name": "展翅的祝願",
+ "nativeId": "SubWil032_00224",
+ "level": 4,
+ "journalCategory": "薩納蘭支線任務",
+ "genre": "支線任務：薩納蘭",
+ "group": "side",
+ "hub": "140-2",
+ "hubLabel": "西薩納蘭 #2 (issuers: 奧斯韋爾, 伊玫, 古恩特拉姆)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1001992,
+  "name": "奧斯韋爾",
+  "territoryId": 140,
+  "position": [
+   223.163,
+   52.018,
+   141.253
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1002014,
+  "name": "琪琪普",
+  "territoryId": 140,
+  "position": [
+   -253.427,
+   33.219,
+   404.063
+  ]
+ },
+ "rewards": {
+  "gil": 139,
+  "expFactor": 100,
+  "originalExp": 260,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [
+  {
+   "questId": 65758,
+   "name": "忙碌的轉運站",
+   "state": "not-defined-anywhere-local"
+  }
+ ],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 1,
+  "name": "所有職業"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "npc-placement",
+   "text": "issuer ENpc 1001992 (奧斯韋爾) is not in the placement files (territory 140)"
+  },
+  {
+   "kind": "npc-placement",
+   "text": "receiver ENpc 1002014 (琪琪普) is not in the placement files (territory 140)"
+  },
+  {
+   "kind": "kill-name-unbound",
+   "text": "kill target BNpcBase 431 has no BNpcName",
+   "bnpcBaseId": 431,
+   "nameCandidates(not bound)": [
+    {
+     "bnpcNameId": 282,
+     "name": "錘喙魔鳥",
+     "territoryId": 140,
+     "category": "ambient"
+    }
+   ],
+   "shortestMeasurement": "live: kill the enemy that advances this ToDo once and read its BNpcName from the actor spawn, or bind by quest-script ConditionType 1 (INFERRED) after a client check"
+  }
+ ],
+ "definition": {
+  "questId": 65760,
+  "name": "展翅的祝願",
+  "nativeId": "SubWil032_00224",
+  "level": 4,
+  "genre": "支線任務：薩納蘭",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [
+    65758
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1001992,
+   "name": "奧斯韋爾",
+   "territoryId": 140,
+   "levelRow": 2804777,
+   "position": [
+    223.163,
+    52.018,
+    141.253
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1002014,
+   "name": "琪琪普",
+   "territoryId": 140,
+   "levelRow": 3924793,
+   "position": [
+    -253.427,
+    33.219,
+    404.063
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001992,
+      "name": "奧斯韋爾",
+      "territoryId": 140,
+      "levelRow": 2804777,
+      "position": [
+       223.163,
+       52.018,
+       141.253
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1001992,
+      "actorName": "奧斯韋爾",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "毒蠍交易所的奧斯韋爾希望寄信給白銀市集的老朋友。"
+   },
+   {
+    "seq": 1,
+    "type": "kill",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 0,
+      "text": "從錘喙魔鳥身上獲取錘喙魔鳥的尾羽",
+      "qty": 5,
+      "counter": "UI8AL",
+      "counterMax": 5
+     }
+    ],
+    "kills": [
+     {
+      "bnpcNameId": null,
+      "name": null,
+      "qty": 5,
+      "qtySource": "sheet ToDoQty",
+      "todoIndex": 0,
+      "counter": "UI8AL",
+      "bnpcBaseId": 431,
+      "nameEvidence": "unknown",
+      "spawnTerritories": []
+     }
+    ],
+    "scenes": [],
+    "interactions": [],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "奧斯韋爾想給住在白銀市集的老朋友寄信。信件需要附上5根錘喙魔鳥的尾羽，去錘喙魔鳥身上獲取。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1002014,
+      "name": "琪琪普",
+      "territoryId": 140,
+      "levelRow": 3924793,
+      "position": [
+       -253.427,
+       33.219,
+       404.063
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "將尾羽和信交給琪琪普",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 100,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1002014,
+      "actorName": "琪琪普",
+      "trigger": "talk",
+      "headScene": 100,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 100,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "獲得了錘喙魔鳥的尾羽。將給琪琪普的信和錘喙魔鳥的尾羽交給白銀市集的琪琪普。"
+   }
+  ],
+  "rewards": {
+   "gil": 139,
+   "expFactor": 100,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/65760.json",
+  "sceneSchema": 2,
+  "gates": [
+   "issuer ENpc 1001992 (奧斯韋爾) is not in the placement files (territory 140)",
+   "receiver ENpc 1002014 (琪琪普) is not in the placement files (territory 140)",
+   "kill target BNpcBase 431 has no BNpcName"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/65760.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

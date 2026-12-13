@@ -1,0 +1,286 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 66642,
+ "name": "獄中鬥狼（不滅隊）",
+ "nativeId": "ComUld001_01106",
+ "level": 30,
+ "journalCategory": "軍隊任務",
+ "genre": "不滅隊任務",
+ "group": "grand-company",
+ "hub": "130-1",
+ "hubLabel": "烏爾達哈現世回廊 #1 (issuers: 斯威夫特, 維蒙德, 彌彌奧, 希爾迪布蘭德)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1004576,
+  "name": "斯威夫特",
+  "territoryId": 130,
+  "position": [
+   -141.637,
+   4.1,
+   -114.663
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1005184,
+  "name": "貝爾克雅大甲士",
+  "territoryId": 250,
+  "position": [
+   0.04,
+   3.584,
+   -30.354
+  ]
+ },
+ "rewards": {
+  "gil": 0,
+  "expFactor": 0,
+  "originalExp": 0,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 34,
+  "name": "戰鬥精英 魔法導師"
+ },
+ "grandCompany": {
+  "id": 3,
+  "name": "不滅隊"
+ },
+ "sideEffects": {
+  "unlockParams": [
+   "UNLOCK_ADD_NEW_CONTENT_TO_CF"
+  ],
+  "tutorialPopups": [
+   "SCREENIMAGE0",
+   "HOW_TO_001",
+   "SCREENIMAGE1"
+  ]
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "grand-company",
+   "text": "grand company requirement"
+  },
+  {
+   "kind": "npc-placement",
+   "text": "receiver ENpc 1005184 (貝爾克雅大甲士) is not in the placement files (territory 250)"
+  }
+ ],
+ "definition": {
+  "questId": 66642,
+  "name": "獄中鬥狼（不滅隊）",
+  "nativeId": "ComUld001_01106",
+  "level": 30,
+  "genre": "不滅隊任務",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "戰鬥精英 魔法導師",
+   "categoryId": 34,
+   "startClassJobId": null,
+   "previous": [],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1004576,
+   "name": "斯威夫特",
+   "territoryId": 130,
+   "levelRow": 4101490,
+   "position": [
+    -141.637,
+    4.1,
+    -114.663
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1005184,
+   "name": "貝爾克雅大甲士",
+   "territoryId": 250,
+   "levelRow": 4256835,
+   "position": [
+    0.04,
+    3.584,
+    -30.354
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1004576,
+      "name": "斯威夫特",
+      "territoryId": 130,
+      "levelRow": 4101490,
+      "position": [
+       -141.637,
+       4.1,
+       -114.663
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1004576,
+      "actorName": "斯威夫特",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "不滅隊的斯威夫特有話要對冒險者說。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1005184,
+      "name": "貝爾克雅大甲士",
+      "territoryId": 250,
+      "levelRow": 4256835,
+      "position": [
+       0.04,
+       3.584,
+       -30.354
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "和狼獄水上鬥技場的貝爾克雅對話",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 4,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1005184,
+      "actorName": "貝爾克雅大甲士",
+      "trigger": "talk",
+      "headScene": 4,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 4,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "斯威夫特介紹了大國防聯軍兵將們的練兵所——狼獄水上鬥技場。前往位於利姆薩・羅敏薩海上的狼獄水上鬥技場，和貝爾克雅對話。"
+   }
+  ],
+  "rewards": {
+   "gil": 0,
+   "expFactor": 0,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/66642.json",
+  "sceneSchema": 2,
+  "gates": [
+   "grand company requirement",
+   "receiver ENpc 1005184 (貝爾克雅大甲士) is not in the placement files (territory 250)"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/66642.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

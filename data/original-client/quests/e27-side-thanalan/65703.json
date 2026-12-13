@@ -1,0 +1,640 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 65703,
+ "name": "歡迎臨時職員",
+ "nativeId": "SubWil007_00167",
+ "level": 1,
+ "journalCategory": "薩納蘭支線任務",
+ "genre": "支線任務：薩納蘭",
+ "group": "side",
+ "hub": "131-3",
+ "hubLabel": "烏爾達哈來生回廊 #3 (issuers: 茱莉安娜, 艾瑟爾威恩)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1007621,
+  "name": "茱莉安娜",
+  "territoryId": 131,
+  "position": [
+   144.319,
+   6.392,
+   89.146
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1007621,
+  "name": "茱莉安娜",
+  "territoryId": 131,
+  "position": [
+   144.319,
+   6.392,
+   89.146
+  ]
+ },
+ "rewards": {
+  "gil": 102,
+  "expFactor": 50,
+  "originalExp": 50,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 1,
+  "name": "所有職業"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": [
+   "HOW_TO_39"
+  ]
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "join",
+  "order-dp",
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "scene-map-order-dp",
+   "text": "steps [2] are mapped by order alone (order-dp): measure in the client first"
+  },
+  {
+   "kind": "npc-placement",
+   "text": "talk target 1001297 not placed"
+  },
+  {
+   "kind": "npc-placement",
+   "text": "talk target 1001697 not placed"
+  },
+  {
+   "kind": "npc-placement",
+   "text": "talk target 1001698 not placed"
+  }
+ ],
+ "definition": {
+  "questId": 65703,
+  "name": "歡迎臨時職員",
+  "nativeId": "SubWil007_00167",
+  "level": 1,
+  "genre": "支線任務：薩納蘭",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1007621,
+   "name": "茱莉安娜",
+   "territoryId": 131,
+   "levelRow": 4322812,
+   "position": [
+    144.319,
+    6.392,
+    89.146
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1007621,
+   "name": "茱莉安娜",
+   "territoryId": 131,
+   "levelRow": 4322812,
+   "position": [
+    144.319,
+    6.392,
+    89.146
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1007621,
+      "name": "茱莉安娜",
+      "territoryId": 131,
+      "levelRow": 4322812,
+      "position": [
+       144.319,
+       6.392,
+       89.146
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1007621,
+      "actorName": "茱莉安娜",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "裁縫師行會的茱莉安娜正因人手不足而煩惱。"
+   },
+   {
+    "seq": 1,
+    "type": "use-emote",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1007621,
+      "name": "茱莉安娜",
+      "territoryId": 131,
+      "levelRow": 4322812,
+      "position": [
+       144.319,
+       6.392,
+       89.146
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "對茱莉安娜做「歡迎」的情感動作",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1007621,
+      "actorName": "茱莉安娜",
+      "trigger": "talk",
+      "headScene": 3,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1007621,
+      "actorName": "茱莉安娜",
+      "trigger": "talk",
+      "headScene": 4,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 4,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "最近有一場有錢人雲集的社交宴會，裁縫師行會的工坊忙得不可開交。為了招募臨時員工，使用情感動作「歡迎」，邀請店門口的人們。首先對茱莉安娜做一次「歡迎」試試看。",
+    "emoteIds": [
+     41
+    ]
+   },
+   {
+    "seq": 2,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001297,
+      "name": "畢畢丘亞",
+      "territoryId": 131,
+      "levelRow": 2377500,
+      "position": [
+       98.344,
+       12.279,
+       54.068
+      ],
+      "evidence": "client-sheet"
+     },
+     {
+      "enpcBaseId": 1001692,
+      "name": "艾斯蒂莉妮",
+      "territoryId": 131,
+      "levelRow": 2763100,
+      "position": [
+       124.294,
+       7.993,
+       89.57
+      ],
+      "evidence": "client-sheet"
+     },
+     {
+      "enpcBaseId": 1001693,
+      "name": "傑莉昂",
+      "territoryId": 131,
+      "levelRow": 2763102,
+      "position": [
+       123.363,
+       7.992,
+       88.942
+      ],
+      "evidence": "client-sheet"
+     },
+     {
+      "enpcBaseId": 1001697,
+      "name": "索索塔",
+      "territoryId": 131,
+      "levelRow": 2763200,
+      "position": [
+       98.576,
+       12.279,
+       54.807
+      ],
+      "evidence": "client-sheet"
+     },
+     {
+      "enpcBaseId": 1001698,
+      "name": "勒京・理琦",
+      "territoryId": 131,
+      "levelRow": 2763235,
+      "position": [
+       86.458,
+       12.279,
+       67.886
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "使用情感動作「歡迎」 募集臨時員工",
+      "qty": 5,
+      "counter": "UI8AL",
+      "counterMax": 5
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1001297,
+      "actorName": "畢畢丘亞",
+      "trigger": "talk",
+      "headScene": 10,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 10,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1001297,
+      "actorName": "畢畢丘亞",
+      "trigger": "talk",
+      "headScene": 11,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 11,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1001692,
+      "actorName": "艾斯蒂莉妮",
+      "trigger": "talk",
+      "headScene": 12,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 12,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1001692,
+      "actorName": "艾斯蒂莉妮",
+      "trigger": "talk",
+      "headScene": 13,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 13,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1001693,
+      "actorName": "傑莉昂",
+      "trigger": "talk",
+      "headScene": 14,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 14,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1001693,
+      "actorName": "傑莉昂",
+      "trigger": "talk",
+      "headScene": 15,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 15,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1001697,
+      "actorName": "索索塔",
+      "trigger": "talk",
+      "headScene": 16,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 16,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1001697,
+      "actorName": "索索塔",
+      "trigger": "talk",
+      "headScene": 17,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 17,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1001698,
+      "actorName": "勒京・理琦",
+      "trigger": "talk",
+      "headScene": 18,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 18,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1001698,
+      "actorName": "勒京・理琦",
+      "trigger": "talk",
+      "headScene": 19,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 19,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "這一次，在店舖外面使用情感動作「歡迎」，募集臨時員工。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1007621,
+      "name": "茱莉安娜",
+      "territoryId": 131,
+      "levelRow": 4322812,
+      "position": [
+       144.319,
+       6.392,
+       89.146
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 2,
+      "text": "向裁縫師行會的茱莉安娜報告",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 20,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1007621,
+      "actorName": "茱莉安娜",
+      "trigger": "talk",
+      "headScene": 20,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 20,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "回到裁縫師行會，向茱莉安娜報告。"
+   }
+  ],
+  "rewards": {
+   "gil": 102,
+   "expFactor": 50,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [
+   "emote"
+  ],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/65703.json",
+  "sceneSchema": 2,
+  "gates": [
+   "steps [2] are mapped by order alone (order-dp): measure in the client first",
+   "talk target 1001297 not placed",
+   "talk target 1001697 not placed",
+   "talk target 1001698 not placed"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/65703.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

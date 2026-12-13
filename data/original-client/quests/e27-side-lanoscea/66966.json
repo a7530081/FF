@@ -1,0 +1,484 @@
+{
+ "questId": 66966,
+ "name": "海川魚神",
+ "nativeId": "SubSea922_01430",
+ "level": 50,
+ "genre": "支線任務：拉諾西亞",
+ "groups": [
+  "side:side"
+ ],
+ "requirements": {
+  "categoryName": "漁師",
+  "categoryId": 19,
+  "startClassJobId": null,
+  "previous": [
+   66654
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1000857,
+  "name": "希希蒲",
+  "territoryId": 129,
+  "levelRow": 1673578,
+  "position": [
+   -165.27,
+   5.234,
+   164.294
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1000856,
+  "name": "瓦瓦拉哥",
+  "territoryId": 129,
+  "levelRow": 1673577,
+  "position": [
+   -155.077,
+   4.044,
+   202.716
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1000857,
+     "name": "希希蒲",
+     "territoryId": 129,
+     "levelRow": 1673578,
+     "position": [
+      -165.27,
+      5.234,
+      164.294
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 1,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1000857,
+     "actorName": "希希蒲",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "漁師行會的希希蒲有事情想要委託給冒險者。"
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1000856,
+     "name": "瓦瓦拉哥",
+     "territoryId": 129,
+     "levelRow": 1673577,
+     "position": [
+      -155.077,
+      4.044,
+      202.716
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "和瓦瓦拉哥對話",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1000856,
+     "actorName": "瓦瓦拉哥",
+     "trigger": "talk",
+     "headScene": 2,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "接受了希希蒲的委託。和利姆薩・羅敏薩網倉的瓦瓦拉哥對話。"
+  },
+  {
+   "seq": 2,
+   "type": "deliver-item",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1000856,
+     "name": "瓦瓦拉哥",
+     "territoryId": 129,
+     "levelRow": 1673577,
+     "position": [
+      -155.077,
+      4.044,
+      202.716
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 1,
+     "text": "將〔…〕交給瓦瓦拉哥",
+     "qty": 1,
+     "counter": null,
+     "counterMax": null
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1000856,
+     "actorName": "瓦瓦拉哥",
+     "trigger": "talk",
+     "headScene": 3,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 3,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 4,
+       "playAfter": 3,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1008882,
+     "actorName": "阿塞林",
+     "trigger": "talk",
+     "headScene": 5,
+     "confidence": "order-exact",
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "和瓦瓦拉哥進行了交談。瓦瓦拉哥想要冒險者去釣魚。將1條〔…〕交給瓦瓦拉哥。在西薩納蘭的西風岬釣場，用〔…〕作魚餌釣到〔…〕，再用這個魚當餌，以小釣大，可以釣到〔…〕，再一次以小釣大，就可以釣到〔…〕。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1000856,
+     "name": "瓦瓦拉哥",
+     "territoryId": 129,
+     "levelRow": 1673577,
+     "position": [
+      -155.077,
+      4.044,
+      202.716
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 2,
+     "text": "將〔…〕交給瓦瓦拉哥",
+     "qty": 1,
+     "counter": null,
+     "counterMax": null
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1000856,
+     "actorName": "瓦瓦拉哥",
+     "trigger": "talk",
+     "headScene": 6,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 6,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 7,
+       "playAfter": 6,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1008882,
+     "actorName": "阿塞林",
+     "trigger": "talk",
+     "headScene": 8,
+     "confidence": "order-exact",
+     "playPlan": [
+      {
+       "scene": 8,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "將〔…〕交給了瓦瓦拉哥。瓦瓦拉哥委託冒險者再去釣一次魚。將1條〔…〕交給瓦瓦拉哥。在西拉諾西亞的釀酒師燈塔釣場裡，用〔…〕作魚餌就可以釣到〔…〕。但是要釣到〔…〕就必須有足夠的獲得力。調整好裝備後再進行挑戰。"
+  }
+ ],
+ "rewards": {
+  "gil": 1220,
+  "expFactor": 0,
+  "expAmount": 0,
+  "items": [
+   {
+    "itemId": 4714,
+    "name": "番茄派",
+    "count": 3
+   }
+  ],
+  "optionalItems": [
+   {
+    "itemId": 2587,
+    "name": "潮蟲",
+    "count": 99
+   },
+   {
+    "itemId": 2588,
+    "name": "小龍蝦丸子",
+    "count": 99
+   },
+   {
+    "itemId": 2594,
+    "name": "奶油蟲",
+    "count": 99
+   },
+   {
+    "itemId": 2614,
+    "name": "烏鴉擬餌",
+    "count": 15
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet",
+  "expAmountLabel": "INFERRED: floor(ExpFactor*ScaledQuestXP(Lq)*QuestExpModifier(Lq)/100), tables data/original-client/quests/quest-exp.json (community formula shape over TC ParamGrow columns), Lq=ClassJobLevel[0]=50"
+ },
+ "sceneDispatch": "speaker-join",
+ "clientEvidenceComplete": false,
+ "routeOrder": null,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [
+  "hand-over"
+ ],
+ "tier": "C",
+ "sceneMapFile": "e27-side-lanoscea/scenes/66966.json",
+ "sceneSchema": 2,
+ "gates": [
+  "e27 side-lanoscea: HAND-OVER-SHAPE: step 2: 1 hand-over interaction(s), [0] event item(s); served shape is exactly one event-item trade; inventory-item or multi-NPC hand-over is not served"
+ ],
+ "e27SideLanoscea": {
+  "schema": "e27-side-lanoscea-definition/1",
+  "lane": "side-lanoscea",
+  "kind": "side",
+  "hub": {
+   "territoryId": 129,
+   "territoryName": "利姆薩・羅敏薩下層甲板",
+   "placeName": "利姆薩・羅敏薩",
+   "label": "MEASURED: issuer territory = Level sheet row of the issuer ENpc (data/story/quests-index.json); placeName = Quest.PlaceName, verbatim"
+  },
+  "status": "conditional",
+  "blockers": [
+   {
+    "code": "HAND-OVER-SHAPE",
+    "text": "step 2: 1 hand-over interaction(s), [0] event item(s); served shape is exactly one event-item trade; inventory-item or multi-NPC hand-over is not served",
+    "label": "INFERRED"
+   }
+  ],
+  "previous": [
+   {
+    "questId": 66654,
+    "name": "網倉大危機",
+    "where": "outside (職業任務; 漁師任務)"
+   }
+  ],
+  "previousJoin": "all",
+  "rewardsSheet": {
+   "gil": 1220,
+   "expFactor": 0,
+   "expFactorLabel": "MEASURED client-sheet Quest.ExpFactor",
+   "expOriginal": 0,
+   "expOriginalLabel": "INFERRED: floor(ExpFactor*ScaledQuestXP(Lq)*QuestExpModifier(Lq)/100), tables data/original-client/quests/quest-exp.json (community formula shape over TC ParamGrow columns), Lq=ClassJobLevel[0]=50",
+   "items": [
+    {
+     "itemId": 4714,
+     "name": "番茄派",
+     "count": 3,
+     "stain": 0,
+     "label": "client-sheet"
+    }
+   ],
+   "optionalItems": [
+    {
+     "itemId": 2587,
+     "name": "潮蟲",
+     "count": 99,
+     "stain": 0,
+     "label": "client-sheet",
+     "choice": true
+    },
+    {
+     "itemId": 2588,
+     "name": "小龍蝦丸子",
+     "count": 99,
+     "stain": 0,
+     "label": "client-sheet",
+     "choice": true
+    },
+    {
+     "itemId": 2594,
+     "name": "奶油蟲",
+     "count": 99,
+     "stain": 0,
+     "label": "client-sheet",
+     "choice": true
+    },
+    {
+     "itemId": 2614,
+     "name": "烏鴉擬餌",
+     "count": 15,
+     "stain": 0,
+     "label": "client-sheet",
+     "choice": true
+    }
+   ],
+   "itemRewardType": 1,
+   "label": "MEASURED client-sheet Quest GilReward / Reward[n] / ItemCountReward[n] / OptionalItemReward[n]; item names via Item sheet"
+  },
+  "sheetColumnsNonZero": {
+   "ItemRewardType": 1
+  },
+  "classJobCategory": {
+   "id": 19,
+   "name": "漁師"
+  },
+  "sceneMapLabel": "INFERRED: lane-scenes mapper (validated on MSQ/class only) run on this quest; no client observation",
+  "inventoryRow": {
+   "genre": "支線任務：拉諾西亞",
+   "section": "支線任務",
+   "category": "拉諾西亞支線任務"
+  }
+ }
+}

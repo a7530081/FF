@@ -1,0 +1,344 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 66112,
+ "name": "將希望託付於未來",
+ "nativeId": "SubGsc106_00576",
+ "level": 15,
+ "journalCategory": "薩納蘭支線任務",
+ "genre": "支線任務：薩納蘭",
+ "group": "side",
+ "hub": "388-1",
+ "hubLabel": "陸行鳥廣場 #1 (issuers: 參賽登記員, 陸行鳥廄管理員)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1011030,
+  "name": "陸行鳥廄管理員",
+  "territoryId": 388,
+  "position": [
+   7.553,
+   -0.015,
+   -68.589
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1010472,
+  "name": "凱特瑞",
+  "territoryId": 148,
+  "position": [
+   -53.243,
+   0.309,
+   69.419
+  ]
+ },
+ "rewards": {
+  "gil": 0,
+  "expFactor": 0,
+  "originalExp": 0,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [
+   {
+    "itemId": 10147,
+    "name": "2級秘製速度飼料",
+    "count": 1
+   },
+   {
+    "itemId": 10148,
+    "name": "2級秘製加速飼料",
+    "count": 1
+   },
+   {
+    "itemId": 10149,
+    "name": "2級秘製適應飼料",
+    "count": 1
+   },
+   {
+    "itemId": 10150,
+    "name": "2級秘製體力飼料",
+    "count": 1
+   },
+   {
+    "itemId": 10151,
+    "name": "2級秘製持久飼料",
+    "count": 1
+   }
+  ],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [
+  {
+   "questId": 66101,
+   "name": "奔跑！陸行鳥競賽",
+   "state": "not-defined-anywhere-local"
+  }
+ ],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 1,
+  "name": "所有職業"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "order-exact",
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "npc-placement",
+   "text": "issuer ENpc 1011030 (陸行鳥廄管理員) is not in the placement files (territory 388)"
+  }
+ ],
+ "definition": {
+  "questId": 66112,
+  "name": "將希望託付於未來",
+  "nativeId": "SubGsc106_00576",
+  "level": 15,
+  "genre": "支線任務：薩納蘭",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [
+    66101
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1011030,
+   "name": "陸行鳥廄管理員",
+   "territoryId": 388,
+   "levelRow": 5764534,
+   "position": [
+    7.553,
+    -0.015,
+    -68.589
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1010472,
+   "name": "凱特瑞",
+   "territoryId": 148,
+   "levelRow": 5757969,
+   "position": [
+    -53.243,
+    0.309,
+    69.419
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1011030,
+      "name": "陸行鳥廄管理員",
+      "territoryId": 388,
+      "levelRow": 5764534,
+      "position": [
+       7.553,
+       -0.015,
+       -68.589
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1011030,
+      "actorName": "陸行鳥廄管理員",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "競賽櫃台的陸行鳥欄管理員想告訴冒險者有關陸行鳥配種的事情。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1010472,
+      "name": "凱特瑞",
+      "territoryId": 148,
+      "levelRow": 5757969,
+      "position": [
+       -53.243,
+       0.309,
+       69.419
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "和彎枝牧場的凱特瑞對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1010472,
+      "actorName": "凱特瑞",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1011030,
+      "actorName": "陸行鳥廄管理員",
+      "trigger": "talk",
+      "headScene": 3,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "從陸行鳥欄管理員處了解到有關陸行鳥配種的事情。陸行鳥的配種是由凱特瑞負責的，前往中央林區的彎枝牧場，和凱特瑞談談。"
+   }
+  ],
+  "rewards": {
+   "gil": 0,
+   "expFactor": 0,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [
+    {
+     "itemId": 10147,
+     "name": "2級秘製速度飼料",
+     "count": 1
+    },
+    {
+     "itemId": 10148,
+     "name": "2級秘製加速飼料",
+     "count": 1
+    },
+    {
+     "itemId": 10149,
+     "name": "2級秘製適應飼料",
+     "count": 1
+    },
+    {
+     "itemId": 10150,
+     "name": "2級秘製體力飼料",
+     "count": 1
+    },
+    {
+     "itemId": 10151,
+     "name": "2級秘製持久飼料",
+     "count": 1
+    }
+   ],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/66112.json",
+  "sceneSchema": 2,
+  "gates": [
+   "issuer ENpc 1011030 (陸行鳥廄管理員) is not in the placement files (territory 388)"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/66112.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

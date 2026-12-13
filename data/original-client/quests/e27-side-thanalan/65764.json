@@ -1,0 +1,536 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 65764,
+ "name": "修理指南針",
+ "nativeId": "SubWil036_00228",
+ "level": 4,
+ "journalCategory": "薩納蘭支線任務",
+ "genre": "支線任務：薩納蘭",
+ "group": "side",
+ "hub": "140-3",
+ "hubLabel": "西薩納蘭 #3 (issuers: 法法弗諾, 琪琪普, 丹尼爾, 加爾弗里德斯)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1002030,
+  "name": "丹尼爾",
+  "territoryId": 140,
+  "position": [
+   -296.291,
+   16.936,
+   334.173
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1002044,
+  "name": "加爾弗里德斯",
+  "territoryId": 140,
+  "position": [
+   -253.48,
+   33.229,
+   409.988
+  ]
+ },
+ "rewards": {
+  "gil": 141,
+  "expFactor": 100,
+  "originalExp": 260,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [],
+  "optionalItems(choose one)": [],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 1,
+  "name": "所有職業"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "order-dp",
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "npc-placement",
+   "text": "issuer ENpc 1002030 (丹尼爾) is not in the placement files (territory 140)"
+  },
+  {
+   "kind": "npc-placement",
+   "text": "receiver ENpc 1002044 (加爾弗里德斯) is not in the placement files (territory 140)"
+  },
+  {
+   "kind": "kill-name-unbound",
+   "text": "kill target BNpcBase 131 has no BNpcName",
+   "bnpcBaseId": 131,
+   "nameCandidates(not bound)": [],
+   "shortestMeasurement": "live: kill the enemy that advances this ToDo once and read its BNpcName from the actor spawn, or bind by quest-script ConditionType 1 (INFERRED) after a client check"
+  },
+  {
+   "kind": "kill-name-unbound",
+   "text": "kill target BNpcBase 131 has no BNpcName",
+   "bnpcBaseId": 131,
+   "nameCandidates(not bound)": [],
+   "shortestMeasurement": "live: kill the enemy that advances this ToDo once and read its BNpcName from the actor spawn, or bind by quest-script ConditionType 1 (INFERRED) after a client check"
+  },
+  {
+   "kind": "kill-name-unbound",
+   "text": "kill target BNpcBase 131 has no BNpcName",
+   "bnpcBaseId": 131,
+   "nameCandidates(not bound)": [],
+   "shortestMeasurement": "live: kill the enemy that advances this ToDo once and read its BNpcName from the actor spawn, or bind by quest-script ConditionType 1 (INFERRED) after a client check"
+  }
+ ],
+ "definition": {
+  "questId": 65764,
+  "name": "修理指南針",
+  "nativeId": "SubWil036_00228",
+  "level": 4,
+  "genre": "支線任務：薩納蘭",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1002030,
+   "name": "丹尼爾",
+   "territoryId": 140,
+   "levelRow": 2826876,
+   "position": [
+    -296.291,
+    16.936,
+    334.173
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1002044,
+   "name": "加爾弗里德斯",
+   "territoryId": 140,
+   "levelRow": 2828005,
+   "position": [
+    -253.48,
+    33.229,
+    409.988
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1002030,
+      "name": "丹尼爾",
+      "territoryId": 140,
+      "levelRow": 2826876,
+      "position": [
+       -296.291,
+       16.936,
+       334.173
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1002030,
+      "actorName": "丹尼爾",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "為了修理父親的指南針，白銀市集的丹尼爾正在尋找一種特殊的材料。"
+   },
+   {
+    "seq": 1,
+    "type": "kill",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 0,
+      "text": "獲取天然磁石",
+      "qty": 3,
+      "counter": "UI8AH",
+      "counterMax": 3
+     }
+    ],
+    "kills": [
+     {
+      "bnpcNameId": null,
+      "name": null,
+      "qty": 0,
+      "qtySource": "script counter max (Lua GetTodoArgs)",
+      "todoIndex": 255,
+      "counter": null,
+      "eventEnemy": {
+       "levelRow": 3923955,
+       "placement": {
+        "levelId": 3923955,
+        "territoryId": 140,
+        "mapId": 20,
+        "position": [
+         -162.859,
+         50.055,
+         312.212
+        ],
+        "yaw": -0.0003,
+        "radius": 6.0,
+        "levelType": 9,
+        "object": 131,
+        "eventId": 0
+       },
+       "evidence": "client-sheet listener (ToDo 255) + Level row"
+      },
+      "bnpcBaseId": 131,
+      "nameEvidence": "unknown",
+      "spawnTerritories": []
+     },
+     {
+      "bnpcNameId": null,
+      "name": null,
+      "qty": 0,
+      "qtySource": "script counter max (Lua GetTodoArgs)",
+      "todoIndex": 255,
+      "counter": null,
+      "eventEnemy": {
+       "levelRow": 3923955,
+       "placement": {
+        "levelId": 3923955,
+        "territoryId": 140,
+        "mapId": 20,
+        "position": [
+         -162.859,
+         50.055,
+         312.212
+        ],
+        "yaw": -0.0003,
+        "radius": 6.0,
+        "levelType": 9,
+        "object": 131,
+        "eventId": 0
+       },
+       "evidence": "client-sheet listener (ToDo 255) + Level row"
+      },
+      "bnpcBaseId": 131,
+      "nameEvidence": "unknown",
+      "spawnTerritories": []
+     },
+     {
+      "bnpcNameId": null,
+      "name": null,
+      "qty": 0,
+      "qtySource": "script counter max (Lua GetTodoArgs)",
+      "todoIndex": 255,
+      "counter": null,
+      "eventEnemy": {
+       "levelRow": 3923955,
+       "placement": {
+        "levelId": 3923955,
+        "territoryId": 140,
+        "mapId": 20,
+        "position": [
+         -162.859,
+         50.055,
+         312.212
+        ],
+        "yaw": -0.0003,
+        "radius": 6.0,
+        "levelType": 9,
+        "object": 131,
+        "eventId": 0
+       },
+       "evidence": "client-sheet listener (ToDo 255) + Level row"
+      },
+      "bnpcBaseId": 131,
+      "nameEvidence": "unknown",
+      "spawnTerritories": []
+     }
+    ],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2001276,
+      "actorName": "天然磁石",
+      "trigger": "interact-eobj",
+      "headScene": 2,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2001356,
+      "actorName": "天然磁石",
+      "trigger": "interact-eobj",
+      "headScene": 5,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 5,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2001357,
+      "actorName": "天然磁石",
+      "trigger": "interact-eobj",
+      "headScene": 8,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 8,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2001276,
+      "name": "天然磁石",
+      "territoryId": 140,
+      "levelRow": 3923953,
+      "position": [
+       -162.86,
+       49.869,
+       312.337
+      ],
+      "radius": 1.3,
+      "evidence": "client-sheet"
+     },
+     {
+      "eobjId": 2001356,
+      "name": "天然磁石",
+      "territoryId": 140,
+      "levelRow": 3949808,
+      "position": [
+       -118.517,
+       56.229,
+       411.124
+      ],
+      "radius": 1.297,
+      "evidence": "client-sheet"
+     },
+     {
+      "eobjId": 2001357,
+      "name": "天然磁石",
+      "territoryId": 140,
+      "levelRow": 3949809,
+      "position": [
+       -99.895,
+       59.124,
+       389.091
+      ],
+      "radius": 1.3,
+      "evidence": "client-sheet"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "為了修好加爾弗里德斯的指南針，需要一種特殊的材料。獲取天然磁石。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1002044,
+      "name": "加爾弗里德斯",
+      "territoryId": 140,
+      "levelRow": 2828005,
+      "position": [
+       -253.48,
+       33.229,
+       409.988
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "將天然磁石交給加爾弗里德斯",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 11,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 12,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1002044,
+      "actorName": "加爾弗里德斯",
+      "trigger": "talk",
+      "headScene": 11,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 11,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 12,
+        "playAfter": 11,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": true,
+      "tradeItems": [
+       {
+        "define": "ITEM0",
+        "eventItemId": 2000153,
+        "name": "天然磁石"
+       }
+      ],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "獲得了天然磁石。將它交給白銀市集的加爾弗里德斯。"
+   }
+  ],
+  "rewards": {
+   "gil": 141,
+   "expFactor": 100,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [
+   "event-enemies"
+  ],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/65764.json",
+  "sceneSchema": 2,
+  "gates": [
+   "issuer ENpc 1002030 (丹尼爾) is not in the placement files (territory 140)",
+   "receiver ENpc 1002044 (加爾弗里德斯) is not in the placement files (territory 140)",
+   "kill target BNpcBase 131 has no BNpcName",
+   "kill target BNpcBase 131 has no BNpcName",
+   "kill target BNpcBase 131 has no BNpcName"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/65764.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}

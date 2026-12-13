@@ -1,0 +1,510 @@
+{
+ "schema": "e27-side-thanalan-quest/1",
+ "questId": 66783,
+ "name": "破壞火神像",
+ "nativeId": "BanAma306_01247",
+ "level": 48,
+ "journalCategory": "蜥蜴人族任務",
+ "genre": "日常任務",
+ "group": "beast-tribe",
+ "hub": "146-8",
+ "hubLabel": "南薩納蘭 #8 (issuers: 雅德夫・夏, 菲布布・夏, 納爾基・冬, 哈姆基・夏)",
+ "status": "BLOCKED",
+ "statusNote": null,
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1005552,
+  "name": "雅德夫・夏",
+  "territoryId": 146,
+  "position": [
+   85.644,
+   15.295,
+   -355.697
+  ]
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1005552,
+  "name": "雅德夫・夏",
+  "territoryId": 146,
+  "position": [
+   85.644,
+   15.295,
+   -355.697
+  ]
+ },
+ "rewards": {
+  "gil": 780,
+  "expFactor": 75,
+  "originalExp": 5130,
+  "originalExpBasis": "INFERRED: floor(ExpFactor * ScaledQuestXP(Lq) * QuestExpModifier(Lq) / 100) with data/original-client/quest-exp.json (TC ParamGrow columns; formula shape community datamining)",
+  "items": [
+   {
+    "itemId": 21076,
+    "name": "白鋼刀幣",
+    "count": 1
+   }
+  ],
+  "optionalItems(choose one)": [
+   {
+    "itemId": 5667,
+    "name": "神眼魔晶石肆型",
+    "count": 1
+   },
+   {
+    "itemId": 5677,
+    "name": "雄略魔晶石肆型",
+    "count": 1
+   },
+   {
+    "itemId": 5722,
+    "name": "詠唱魔晶石肆型",
+    "count": 1
+   }
+  ],
+  "systemRewards": [],
+  "emote": null,
+  "action": null,
+  "evidence": "MEASURED: Quest sheet GilReward / ExpFactor / ItemReward / ItemCountReward / OptionalItemReward (re-read by the checker)"
+ },
+ "prerequisites": [],
+ "prerequisiteJoin": "all",
+ "reachableFromListedQuests": null,
+ "classJobCategory": {
+  "id": 34,
+  "name": "戰鬥精英 魔法導師"
+ },
+ "grandCompany": null,
+ "sideEffects": {
+  "unlockParams": [],
+  "tutorialPopups": []
+ },
+ "otherLanes": [],
+ "sceneConfidence": [
+  "join",
+  "order-dp",
+  "structure"
+ ],
+ "blockers": [
+  {
+   "kind": "scene-map-order-dp",
+   "text": "steps [2] are mapped by order alone (order-dp): measure in the client first"
+  }
+ ],
+ "definition": {
+  "questId": 66783,
+  "name": "破壞火神像",
+  "nativeId": "BanAma306_01247",
+  "level": 48,
+  "genre": "日常任務",
+  "groups": [
+   "side:thanalan"
+  ],
+  "requirements": {
+   "categoryName": "戰鬥精英 魔法導師",
+   "categoryId": 34,
+   "startClassJobId": null,
+   "previous": [],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1005552,
+   "name": "雅德夫・夏",
+   "territoryId": 146,
+   "levelRow": 4496979,
+   "position": [
+    85.644,
+    15.295,
+    -355.697
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1005552,
+   "name": "雅德夫・夏",
+   "territoryId": 146,
+   "levelRow": 4496979,
+   "position": [
+    85.644,
+    15.295,
+    -355.697
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1005552,
+      "name": "雅德夫・夏",
+      "territoryId": 146,
+      "levelRow": 4496979,
+      "position": [
+       85.644,
+       15.295,
+       -355.697
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1005552,
+      "actorName": "雅德夫・夏",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "灰陣營的雅德夫・夏想要弱化蠻神的加護。"
+   },
+   {
+    "seq": 1,
+    "type": "kill",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 0,
+      "text": "從〔…〕身上得到〔…〕",
+      "qty": 0,
+      "counter": "UI8BH",
+      "counterMax": 2
+     }
+    ],
+    "kills": [
+     {
+      "bnpcNameId": 2303,
+      "name": "贊拉克預言師",
+      "qty": 2,
+      "qtySource": "script counter max (Lua GetTodoArgs)",
+      "todoIndex": 0,
+      "counter": "UI8BH",
+      "bnpcBaseId": 2457,
+      "nameEvidence": "INFERRED",
+      "spawnTerritories": [
+       146
+      ]
+     }
+    ],
+    "scenes": [
+     {
+      "scene": 2,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1005552,
+      "actorName": "雅德夫・夏",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "接受了雅德夫・夏的委託。討伐不悔戰陣的〔…〕，獲取2個〔…〕。"
+   },
+   {
+    "seq": 2,
+    "type": "interact-eobj",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 1,
+      "text": "對〔…〕使用〔…〕",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2002918,
+      "actorName": "火神祭壇",
+      "trigger": "interact-eobj",
+      "headScene": 3,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 4,
+        "playAfter": 3,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": true,
+      "tradeItems": [
+       {
+        "define": "ITEM0",
+        "eventItemId": 2001123,
+        "name": "火神圖騰"
+       }
+      ],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1005552,
+      "actorName": "雅德夫・夏",
+      "trigger": "talk",
+      "headScene": 5,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 5,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2002918,
+      "name": "火神祭壇",
+      "territoryId": 146,
+      "levelRow": 4504684,
+      "position": [
+       483.823,
+       11.184,
+       -164.2
+      ],
+      "radius": 1.0,
+      "evidence": "client-sheet"
+     }
+    ],
+    "areaRows": [
+     {
+      "todoIndex": 1,
+      "rows": [
+       {
+        "levelId": 4504684,
+        "territoryId": 146,
+        "position": [
+         483.823,
+         11.184,
+         -164.2
+        ],
+        "radius": 1.0,
+        "levelType": 45,
+        "object": 2002918
+       }
+      ]
+     }
+    ],
+    "journalText": "討伐了〔…〕，獲得了〔…〕。對不悔戰陣北邊的〔…〕使用〔…〕。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1005552,
+      "name": "雅德夫・夏",
+      "territoryId": 146,
+      "levelRow": 4496979,
+      "position": [
+       85.644,
+       15.295,
+       -355.697
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 2,
+      "text": "向雅德夫・夏報告",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1005552,
+      "actorName": "雅德夫・夏",
+      "trigger": "talk",
+      "headScene": 6,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 6,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 2002918,
+      "actorName": "火神祭壇",
+      "trigger": "interact-eobj",
+      "headScene": 7,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 7,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2002918,
+      "name": "火神祭壇",
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "對〔…〕使用了〔…〕。向灰陣營的雅德夫・夏報告。"
+   }
+  ],
+  "rewards": {
+   "gil": 780,
+   "expFactor": 75,
+   "expAmount": null,
+   "items": [
+    {
+     "itemId": 21076,
+     "name": "白鋼刀幣",
+     "count": 1
+    }
+   ],
+   "optionalItems": [
+    {
+     "itemId": 5667,
+     "name": "神眼魔晶石肆型",
+     "count": 1
+    },
+    {
+     "itemId": 5677,
+     "name": "雄略魔晶石肆型",
+     "count": 1
+    },
+    {
+     "itemId": 5722,
+     "name": "詠唱魔晶石肆型",
+     "count": 1
+    }
+   ],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": null,
+  "clientEvidenceComplete": null,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [
+   "eobj-interact"
+  ],
+  "tier": "A",
+  "sceneMapFile": "e27-side-thanalan/scenes/66783.json",
+  "sceneSchema": 2,
+  "gates": [
+   "steps [2] are mapped by order alone (order-dp): measure in the client first"
+  ]
+ },
+ "evidence": {
+  "quest/actors/rewards": "MEASURED (Quest, ENpcResident, Level sheets via data/story/quests/quests/66783.json)",
+  "scene map": "INFERRED (work/lane-scenes scene_mapper over the decoded client scripts; client never plays it)",
+  "kill names": "INFERRED (quest listener ConditionType 1 read as BNpcName id; repo policy), not bound by placement evidence",
+  "client behaviour": "OPEN (nothing was run)"
+ }
+}
