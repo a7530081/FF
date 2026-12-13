@@ -212,6 +212,7 @@ public sealed class QuestCatalog
         using var doc = JsonDocument.Parse(File.ReadAllBytes(playableJsonPath));
         var root = doc.RootElement;
         var defs = new List<QuestDef>();
+        bool multiTalk = Environment.GetEnvironmentVariable("OF_TALK_COUNTER_MAX") == "1";
         var trades = TradeTable.Load(TradeTable.Discover(playableJsonPath));   // E27-handover (missing file = empty: no quest gets a row)
         var qvars = QuestVarTable.Load(QuestVarTable.Discover(playableJsonPath));   // E28 quest-var-sync (missing file = empty)
         foreach (var q in root.GetProperty("quests").EnumerateArray())
@@ -259,6 +260,10 @@ public sealed class QuestCatalog
                     {
                         var tq = t.TryGetProperty("qty", out var tqv) && tqv.ValueKind == JsonValueKind.Number ? tqv.GetInt32() : 0;
                         var tc = t.TryGetProperty("counter", out var tcv) && tcv.ValueKind == JsonValueKind.String ? tcv.GetString() : null;
+                        if (multiTalk && tq == 0 && tds.GetArrayLength() == 1 && s.GetProperty("type").GetString() == "talk"
+                            && t.TryGetProperty("counterMax", out var max) && max.ValueKind == JsonValueKind.Number
+                            && max.TryGetInt32(out int distinct) && distinct is > 1 and <= 15 && distinct <= targets.Distinct().Count())
+                            tq = distinct;
                         if (tq > qty && tc is not null && Array.IndexOf(CounterNames, tc) >= 0) { qty = tq; todoCounter = tc; }
                     }
                 int[] Ints(string n) => s.TryGetProperty(n, out var a) && a.ValueKind == JsonValueKind.Array ? a.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.Number).Select(x => x.GetInt32()).ToArray() : [];

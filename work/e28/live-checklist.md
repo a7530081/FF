@@ -86,3 +86,7 @@ OF_WEAKNESS_CLOCK=1。記錄復活時刻、狀態 43 秒數、換區前後秒數
 ## E28 live3 #12 建角、換區 OPEN
 
 獨立新測試角色開 OF_UNIQUE_CONTENT_ID=1，觀察快捷列是否沿用。開 OF_ZONE_LEVEL=1，分別在換區中及抵達後改等級，對照進場與經驗條。OF_ZONELINE_RESCUE=1 與 OF_ZONE_RESCUE_GUARD=1，比對 130→131、131→141 的 527、進場完成與二次讀取時序。refusezone 不能保證拒絕位置觸發。
+
+## 多目標對話 OPEN
+
+OF_TALK_COUNTER_MAX=1，66284 第一段逐個交談，重點同一人不可多算，第三個不同目標才推進。66313 需四個。66711 五筆獨立目標另記每次任務列變化。

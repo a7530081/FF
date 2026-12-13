@@ -50,6 +50,39 @@ Check("weakness survives world clock reset without duration inflation", () =>
     }
 });
 
+Check("single zero-qty talk todo uses a proven distinct target count only", () =>
+{
+    var saved = Environment.GetEnvironmentVariable("OF_TALK_COUNTER_MAX");
+    try
+    {
+        foreach (var mode in new[] { "0", "1" })
+        {
+            Environment.SetEnvironmentVariable("OF_TALK_COUNTER_MAX", mode);
+            var catalog = QuestCatalog.Load(playable);
+            var rules = new QuestRules(catalog);
+            foreach (var (id, seqNo, count) in new[] { (66313,1,4), (66379,1,2), (66474,1,4), (66496,1,3),
+                         (66499,1,3), (66284,1,3), (66155,2,1), (66711,1,1) })
+            {
+                var quest = catalog.Find(id)!;
+                var progress = new QuestProgress { Seq = seqNo };
+                var log = new ClientQuestLog();
+                log.Active.Add(id, progress);
+                var targets = quest.Step(seqNo)!.TargetNpcs.Distinct().ToArray();
+                var needed = mode == "1" ? count : 1;
+                for (var j = 0; j < needed; j++)
+                {
+                    Eq(seqNo, progress.Seq);
+                    True(rules.Talk(log, quest, targets[j]).Ok, id.ToString());
+                    if (j + 1 < needed)
+                        True(!rules.Talk(log, quest, targets[j]).Ok, "duplicate " + id);
+                }
+                Eq(quest.NextSeq(seqNo), progress.Seq, id.ToString());
+            }
+        }
+    }
+    finally { Environment.SetEnvironmentVariable("OF_TALK_COUNTER_MAX", saved); }
+});
+
 var seq = 0;
 Operation Op() => new("sop-" + ++seq, "owner", "character");
 string Dir(string tag) { var d = Path.Combine(tmpRoot, tag + "-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(d); return d; }
