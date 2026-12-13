@@ -12,6 +12,7 @@
 | validate_mob_data.py | 檢查第 10 包的技能表與時間軸檔 | `python tools/claude/validate_mob_data.py --self-test` |
 | unlock_rank.py | 依「補上哪一項能多走通幾個任務」排出剩下工作的順序。輸入檔由 Codex 任務 12 產生，格式見 examples/unlock | `python tools/claude/unlock_rank.py work/codex/unlock/quests.json --out work/codex/unlock/rank.md` |
 | patch_audit.py | 盤點一個資料夾裡所有修補檔對某個提交的狀態：可單獨套用、已在裡面、要先套前面的；並重放旁邊記錄的套用順序；加 `--commit-order 前綴` 會照修補檔第一次提交的先後重放，找回沒寫下來的順序。全程只讀 git 物件，不動工作目錄 | `python tools/claude/patch_audit.py --rev HEAD --root work/codex --md work/codex/patch-audit.md` |
+| unlock_sim.py | 能力放行模擬：照 2.0 狀態表和可玩清單，算三座城主線現在連續走到第幾站、卡在哪個任務，以及放行哪一種能力或升格哪幾個任務（`--assume`）能多走幾站；另列出主線前幾站的安裝現況。只讀，結果是靜態推論 | `python tools/claude/unlock_sim.py --root . --md docs/claude/unblock/unlock-sim.md` |
 | run_codex.py | 把 docs/claude/codex-tasks 的任務交給 Codex 非互動執行，只印摘要 | `python tools/claude/run_codex.py --tasks 1 2` |
 
 測試：`python -m unittest discover -s tools/claude/tests`
