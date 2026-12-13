@@ -198,6 +198,13 @@ public sealed partial class FieldWorlds
     {
         var def = b.Def;
         b.Wave = wave.Wave;
+        // Adapted QB62 reinforcements in companion mode. The tank takes initial
+        // contact only. Normal enmity applies from then on, with the player as fallback.
+        var contact = s.Id;
+        if (b.Instance && def is { QuestBattleId:62, QuestId:66519, TerritoryTypeId:304 } && wave.Wave>1 &&
+            s.Companions.FirstOrDefault(c=>catalog.Job(c.JobId).PartyRole=="tank" &&
+                s.World.TryGetActor(c.Id,out _,out var hp,out _) && hp>0) is {} tank)
+            contact = tank.Id;
         var loaded = fields.Values.Where(f => f.IsValueCreated).SelectMany(f => f.Value.Spawns).ToArray();
         foreach (var param in wave.Members)
         {
@@ -221,7 +228,9 @@ public sealed partial class FieldWorlds
             s.QuestMonsters[key] = monster;
             s.ById[key] = monster;
             // Force-engaged: the duty's enemies fight at once (no sight/hearing, no level-gap rule).
-            Engage(s, monster, s.Id, tick);
+            Engage(s, monster, contact, tick);
+            if (contact!=s.Id && monster.State==MonsterState.Engaged)
+                s.World.AddEnmity(key,s.Id,1e-3);
         }
         foreach (var ally in def.Allies.Where(a => a.Wave == wave.Wave && wave.Wave > 1)) AddBattleAlly(s, def, ally, tick);
         foreach (var line in def.Talk.Where(t => t.Trigger == "wave:" + wave.Wave)) Say(b, line, tick);

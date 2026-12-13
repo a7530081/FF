@@ -1229,13 +1229,103 @@ void CheckGuardian(string job,string order,QuestCatalog trial)
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(66511),"Enterprise saved");
 }
 
-void CheckCampfire(string job,QuestCatalog trial,IReadOnlyDictionary<int,QuestBattleInstanceDef> table)
+// Exercise the companion trial with a level-appropriate test kit. Stage beside each target.
+// The full walk-graph coverage probe is optional and separate from the combat assertions.
+Func<string> StageWaves(RunService s,string job,QuestBattleInstanceDef def,StoryQuestBattle story,bool companions)
+{
+    var travel=new Reimagined.Server.FieldTravel([],new Reimagined.Server.RideBook([],0),"",[],
+        Reimagined.Server.FieldFlight.Load(Path.Combine(root,"config/travel/flight.json")));
+    var world=new Reimagined.Server.FieldWorlds(manorMaps,s,skills,travel,
+        skills.NativeItems.Where(x=>x.Slot!=null).Select(x=>x.AsEquipment()).ToDictionary(x=>x.Id),[])
+        {ClientLoadingHold=false,AutoAttacks=true,NonceSource=()=>"waves-"+job+"-"+def.QuestBattleId};
+    world.LevelSync[def.TerritoryTypeId]=def.LevelSync;
+    const string who="test-character";
+    int level=Math.Min(s.GetQuestSnapshot(Op()).Level,def.QuestLevel);
+    var kit=skills.NativeItems.Where(x=>x.Slot is not null and not "soul" && x.RequiredLevel<=level &&
+        x.ItemLevel<=level && x.AllowedJobs.Contains(job) && (x.OccupiedSlots.Count==0 || x.Slot=="weapon"))
+        .GroupBy(x=>x.Slot).Select(g=>g.OrderByDescending(x=>x.ItemLevel).ThenBy(x=>x.SourceItemId).First()).ToArray();
+    var weapon=kit.Single(x=>x.Slot=="weapon");
+    foreach(var item in kit.Where(x=>!weapon.OccupiedSlots.Contains(x.Slot!)))
+    {
+        s.GrantEquipment(Op(),item.Id);
+        s.Equip(Op(),item.AsEquipment());
+    }
+    var career=s.GetCharacter("test-owner",who).Career;
+    var launch=new TownLocation(def.HostTerritoryId,1,2,3,.5);
+    long tick=1;
+    world.StartQuestBattleInstance(career,story,manorMaps.FieldMaps[def.HostTerritoryId],launch,tick,companions);
+    return ()=>
+    {
+        var label=$"QB{def.QuestBattleId} {job}";
+        if(Environment.GetEnvironmentVariable("ARR_WAVE_PATHS")=="1")
+        {
+            var routes=world.WaitQuestBattleRoutes(who,TimeSpan.FromSeconds(300));
+            Need(routes.Missing.Count==0,label+" missing paths "+routes.Missing.Count+" "+world.RegionsDebug(who)+" at "+routes.Missing.FirstOrDefault());
+        }
+        HashSet<int> seen=[];
+        string? target=null;
+        while(tick<60*300 && world.QuestBattleOutcome(who)==null)
+        {
+            world.Tick(++tick);
+            if(tick%15!=2 || world.QuestBattleOutcome(who)!=null) continue;
+            var field=world.View(career,tick)!;
+            var view=field.QuestBattle!;
+            if(def.QuestBattleId==60 && world.InquestReady(who))
+            {
+                Need(world.QuestBattleEnemiesAlive(who)==0 && seen.Count==4,"pickup too early");
+                var rose=Reimagined.Server.FieldTerritory.Stand(manorMaps.FieldMaps[155].Collision,Reimagined.Server.InquestPickup.Position);
+                world.Relocate(who,rose!.Value,0,tick);
+                Need(!world.TakeInquestPickup(who,2002279,4285064,tick) && world.TakeInquestPickup(who,2002279,4285063,tick)
+                    && !world.TakeInquestPickup(who,2002279,4285063,tick),"rosary once");
+                continue;
+            }
+            if(seen.Add(view.Wave))
+                Need(view.Enemies.Where(x=>x.Wave==view.Wave).All(x=>x.State!="not-spawned"),label+" missing wave actor");
+            var candidates=view.Enemies.Where(x=>x.Wave==view.Wave && x.State!="dead");
+            // The rescue reinforcements start downhill. Approach the high side first.
+            var mob=def.QuestBattleId==62
+                ? candidates.OrderByDescending(x=>story.Enemies.Single(e=>e.Param==x.Param).Y).FirstOrDefault()
+                : candidates.FirstOrDefault();
+            if(mob==null || (mob.MonsterId==target && tick%300!=2)) continue;
+            var live=field.Monsters.FirstOrDefault(x=>x.Id==mob.MonsterId);
+            var e=story.Enemies.Single(x=>x.Param==mob.Param);
+            var position=new System.Numerics.Vector3((float)(live?.X??e.X),(float)(live?.Y??e.Y),(float)(live?.Z??e.Z));
+            var collision=manorMaps.FieldMaps[def.HostTerritoryId].Collision;
+            var offset=job=="THM" ? ((tick/300)%4) switch
+            {
+                0=>new System.Numerics.Vector3(3,0,0), 1=>new System.Numerics.Vector3(0,0,3),
+                2=>new System.Numerics.Vector3(-3,0,0), _=>new System.Numerics.Vector3(0,0,-3)
+            } : System.Numerics.Vector3.Zero;
+            var floor=Reimagined.Server.FieldTerritory.Stand(collision,position+offset,1.5f,2f)
+                ?? Reimagined.Server.FieldTerritory.Stand(collision,position,1.5f,6f);
+            if(floor==null) continue;
+            world.Relocate(who,floor.Value,0,tick);
+            if(live==null) continue;
+            if(world.Command(career,Op(),"field-engage",JsonSerializer.SerializeToElement(new {targetId=mob.MonsterId}),tick,out _))
+                target=mob.MonsterId;
+        }
+        var outcome=world.QuestBattleOutcome(who);
+        var dead=world.View(career,tick)!.QuestBattle!.Enemies.Count(x=>x.State=="dead");
+        string log=$"{label} field={outcome} waves={seen.Count}/{story.Waves.Count} dead={dead}/{story.Enemies.Count} tick={tick} companions={companions} kit={level} target={target}";
+        Console.WriteLine(log);
+        Need(outcome!=null && (outcome!="won" || seen.Count==story.Waves.Count && dead==story.Enemies.Count),log);
+        tick+=600;
+        var result=world.TakeFinishedQuestBattles(tick).Single();
+        Need(result.Outcome==outcome && result.Launch==launch && !world.TakeFinishedQuestBattles(tick).Any(),label+" return");
+        world.Leave(who,"quest-return",tick,launch);
+        return result.Outcome;
+    };
+}
+
+void CheckCampfire(string job,string order,QuestCatalog trial,IReadOnlyDictionary<int,QuestBattleInstanceDef> table)
 {
     const int id=66503, fire=2002189, site=4300218;
     var s=Fresh(job,trial,oldTable,true);
     int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id).Seq;
     var dir=Path.Combine(root,"data/original-client/quest-battles");
-    var battle=new QuestBattleInstanceHost(table,trial,s,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(""))
+    Func<string>? finish=null;
+    bool stage=false;
+    var battle=new QuestBattleInstanceHost(table,trial,s,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(order=="agm"?"companions":""))
     {
         DutyOn=()=>true,
         WavesOf=qb=>QuestBattleInstanceHost.FileWaves(dir,qb),
@@ -1244,6 +1334,7 @@ void CheckCampfire(string job,QuestCatalog trial,IReadOnlyDictionary<int,QuestBa
             Need(def.TerritoryTypeId==330 && def.HostTerritoryId==138 && def.Cfc==379 && def.LevelSync==46 &&
                 def.PromptScene==9 && story.Enemies.Count()==22 &&
                 story.Enemies.GroupBy(x=>x.Wave).OrderBy(g=>g.Key).Select(g=>g.Count()).SequenceEqual(new[]{6,3,4,3,3,3}),"QB86 adapted waves");
+            if(stage) finish=StageWaves(s,job,def,story,comp);
             return (null,new QuestBattleSpot(138,1,2,3,0.5));
         }
     };
@@ -1262,9 +1353,12 @@ void CheckCampfire(string job,QuestCatalog trial,IReadOnlyDictionary<int,QuestBa
     Need(Seq()==3 && battle.TakePendingEnter()==null,"check only");
     foreach(string outcome in new[]{"lost","abandoned","timeout","won"})
     {
+        stage=order=="agm" && outcome=="won";
         Yes(st.BattleEnter(id,86,0,fire,site),"QB86 enter");
         Need(Seq()==3 && battle.TakePendingEnter()!=null,"QB86 pending");
-        var result=battle.Result(outcome)!.Value;
+        var observed=stage ? finish!() : outcome;
+        Need(observed==outcome,$"QB86 {job} {observed}");
+        var result=battle.Result(observed)!.Value;
         Need(result.Quest.Count==(outcome=="won"?1:0) && result.Quest.All(x=>x.Accepted),"QB86 outcome");
         Need(battle.Result("won")==null && battle.Return()!=null && Seq()==(outcome=="won"?4:3),"QB86 retry");
     }
@@ -1277,13 +1371,15 @@ void CheckCampfire(string job,QuestCatalog trial,IReadOnlyDictionary<int,QuestBa
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"QB86 persisted");
 }
 
-void CheckRescue62Trial(string job,QuestCatalog trial,IReadOnlyDictionary<int,QuestBattleInstanceDef> table)
+void CheckRescue62Trial(string job,string order,QuestCatalog trial,IReadOnlyDictionary<int,QuestBattleInstanceDef> table)
 {
     const int id=66519, wedge=1006520, npc=1006525;
     var s=Fresh(job,trial,oldTable,true);
     int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id).Seq;
     var dir=Path.Combine(root,"data/original-client/quest-battles");
-    var battle=new QuestBattleInstanceHost(table,trial,s,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(""))
+    Func<string>? finish=null;
+    bool stage=false;
+    var battle=new QuestBattleInstanceHost(table,trial,s,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(order=="agm"?"companions":""))
     {
         DutyOn=()=>true,
         WavesOf=qb=>QuestBattleInstanceHost.FileWaves(dir,qb),
@@ -1292,6 +1388,7 @@ void CheckRescue62Trial(string job,QuestCatalog trial,IReadOnlyDictionary<int,Qu
             Need(def.TerritoryTypeId==304 && def.HostTerritoryId==155 && def.Cfc==351 && def.LevelSync==48 &&
                 def.PromptScene==3 && story.Enemies.Count()==17 &&
                 story.Enemies.GroupBy(x=>x.Wave).OrderBy(g=>g.Key).Select(g=>g.Count()).SequenceEqual(new[]{4,6,7}),"QB62 adapted waves");
+            if(stage) finish=StageWaves(s,job,def,story,comp);
             return (null,new QuestBattleSpot(155,1,2,3,0.5));
         }
     };
@@ -1308,9 +1405,12 @@ void CheckRescue62Trial(string job,QuestCatalog trial,IReadOnlyDictionary<int,Qu
     Need(Seq()==2 && battle.TakePendingEnter()==null,"QB62 check only");
     foreach(string outcome in new[]{"lost","abandoned","timeout","won"})
     {
+        stage=order=="agm" && outcome=="won";
         Yes(st.BattleEnter(id,62,npc,0,0),"QB62 enter");
         Need(Seq()==2 && battle.TakePendingEnter()!=null,"QB62 pending");
-        var result=battle.Result(outcome)!.Value;
+        var observed=stage ? finish!() : outcome;
+        Need(observed==outcome,$"QB62 {job} {observed}");
+        var result=battle.Result(observed)!.Value;
         Need(result.Quest.Count==(outcome=="won"?1:0) && result.Quest.All(x=>x.Accepted),"QB62 outcome");
         Need(battle.Result("won")==null && battle.Return()!=null && Seq()==(outcome=="won"?255:2),"QB62 retry");
     }
@@ -1322,13 +1422,15 @@ void CheckRescue62Trial(string job,QuestCatalog trial,IReadOnlyDictionary<int,Qu
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"QB62 saved");
 }
 
-void CheckDragonTrial(string job,QuestCatalog trial,IReadOnlyDictionary<int,QuestBattleInstanceDef> table)
+void CheckDragonTrial(string job,string order,QuestCatalog trial,IReadOnlyDictionary<int,QuestBattleInstanceDef> table)
 {
     const int id=66477, knight=1006444, npc=1006469;
     var s=Fresh(job,trial,oldTable,true);
     int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id).Seq;
     var dir=Path.Combine(root,"data/original-client/quest-battles");
-    var battle=new QuestBattleInstanceHost(table,trial,s,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(""))
+    Func<string>? finish=null;
+    bool stage=false;
+    var battle=new QuestBattleInstanceHost(table,trial,s,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(order=="agm"?"companions":""))
     {
         DutyOn=()=>true,
         WavesOf=qb=>QuestBattleInstanceHost.FileWaves(dir,qb),
@@ -1337,6 +1439,7 @@ void CheckDragonTrial(string job,QuestCatalog trial,IReadOnlyDictionary<int,Ques
             Need(def.TerritoryTypeId==302 && def.HostTerritoryId==155 && def.Cfc==344 && def.LevelSync==44 &&
                 def.PromptScene==2 && story.Enemies.Count()==10 &&
                 story.Enemies.GroupBy(x=>x.Wave).OrderBy(g=>g.Key).Select(g=>g.Count()).SequenceEqual(new[]{4,2,3,1}),"QB61 adapted waves");
+            if(stage) finish=StageWaves(s,job,def,story,comp);
             return (null,new QuestBattleSpot(155,1,2,3,0.5));
         }
     };
@@ -1352,9 +1455,12 @@ void CheckDragonTrial(string job,QuestCatalog trial,IReadOnlyDictionary<int,Ques
     Need(Seq()==1 && battle.TakePendingEnter()==null,"QB61 check only");
     foreach(string outcome in new[]{"lost","abandoned","timeout","won"})
     {
+        stage=order=="agm" && outcome=="won";
         Yes(st.BattleEnter(id,61,npc,0,0),"QB61 enter");
         Need(Seq()==1 && battle.TakePendingEnter()!=null,"QB61 pending");
-        var result=battle.Result(outcome)!.Value;
+        var observed=stage ? finish!() : outcome;
+        Need(observed==outcome,$"QB61 {job} {observed}");
+        var result=battle.Result(observed)!.Value;
         Need(result.Quest.Count==(outcome=="won"?1:0) && result.Quest.All(x=>x.Accepted),"QB61 outcome");
         Need(battle.Result("won")==null && battle.Return()!=null && Seq()==(outcome=="won"?255:1),"QB61 retry");
     }
@@ -1366,13 +1472,15 @@ void CheckDragonTrial(string job,QuestCatalog trial,IReadOnlyDictionary<int,Ques
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"QB61 saved");
 }
 
-void CheckInquest(string job,QuestCatalog trial,IReadOnlyDictionary<int,QuestBattleInstanceDef> table)
+void CheckInquest(string job,string order,QuestCatalog trial,IReadOnlyDictionary<int,QuestBattleInstanceDef> table)
 {
     const int id=66448, knight=1006384, npc=1006416;
     var s=Fresh(job,trial,oldTable,true);
     int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id).Seq;
     var dir=Path.Combine(root,"data/original-client/quest-battles");
-    var battle=new QuestBattleInstanceHost(table,trial,s,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(""))
+    Func<string>? finish=null;
+    bool stage=false;
+    var battle=new QuestBattleInstanceHost(table,trial,s,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(order=="agm"?"companions":""))
     {
         DutyOn=()=>true,
         WavesOf=qb=>QuestBattleInstanceHost.FileWaves(dir,qb),
@@ -1389,6 +1497,7 @@ void CheckInquest(string job,QuestCatalog trial,IReadOnlyDictionary<int,QuestBat
             Need(def.TerritoryTypeId==301 && def.HostTerritoryId==155 && def.Cfc==343 && def.LevelSync==42 &&
                 def.PromptScene==4 && story.Enemies.Count()==10 &&
                 story.Enemies.GroupBy(x=>x.Wave).OrderBy(g=>g.Key).Select(g=>g.Count()).SequenceEqual(new[]{4,2,3,1}),"QB60 adapted waves");
+            if(stage) finish=StageWaves(s,job,def,story,comp);
             return (null,new QuestBattleSpot(155,1,2,3,0.5));
         }
     };
@@ -1405,9 +1514,12 @@ void CheckInquest(string job,QuestCatalog trial,IReadOnlyDictionary<int,QuestBat
     Need(Seq()==3 && battle.TakePendingEnter()==null,"inquest check only");
     foreach(string outcome in new[]{"lost","abandoned","won"})
     {
+        stage=order=="agm" && outcome=="won";
         Yes(st.BattleEnter(id,60,npc,0,0),"inquest enter");
         Need(Seq()==3 && battle.TakePendingEnter()!=null,"inquest pending");
-        var result=battle.Result(outcome)!.Value;
+        var observed=stage ? finish!() : outcome;
+        Need(observed==outcome,$"QB60 {job} {observed}");
+        var result=battle.Result(observed)!.Value;
         Need(result.Quest.Count==(outcome=="won"?1:0) && result.Quest.All(x=>x.Accepted),"inquest outcome");
         Need(battle.Result("won")==null && battle.Return()!=null && Seq()==(outcome=="won"?255:3),"inquest retry");
     }
@@ -5594,25 +5706,25 @@ try
             CheckHouses(job,order,letterTrial);
             CheckSteelVigil(job,order,vigilTrial);
             CheckRosaries(job,order,clueTrial);
-            CheckInquest(job,inquestTrial,bindings);
+            CheckInquest(job,order,inquestTrial,bindings);
             CheckMeals(job,order,mealsTrial);
             CheckSnow(job,order,snowTrial);
             CheckLetter(job,order,snowLetterTrial);
-            CheckDragonTrial(job,dragonTrial,bindings);
+            CheckDragonTrial(job,order,dragonTrial,bindings);
             CheckStone11(job,order,stone11Trial);
             CheckCrystals(job,order,crystalTrial);
-            CheckCampfire(job,song86Trial,bindings);
+            CheckCampfire(job,order,song86Trial,bindings);
             CheckGuardian(job,order,guardianTrial);
             CheckWind58(job,order,wind58Trial);
             CheckFootprints(job,order,footprintTrial);
             CheckCave(job,order,caveTrial);
-            CheckRescue62Trial(job,rescue62Trial,bindings);
+            CheckRescue62Trial(job,order,rescue62Trial,bindings);
             CheckMarsh(job,order,marshTrial);
             CheckRelays(job,order,relayTrial);
             CheckUniform(job,order,uniformTrial,bindings);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?70058:0,syntheticFinalResults=ul,isolatedPraetoriumCombat=ul && order=="agm",syntheticCastrumResult=ul && order!="agm",isolatedCastrumCombat=ul && order=="agm",syntheticIC5060Result=ul,syntheticQB65Result=ul,syntheticQB64Result=ul,syntheticQB63Result=ul,saluteAndRelay=ul,syntheticQB62Result=ul,syntheticGarudaDefeat=ul && order!="agm",isolatedGarudaCombat=ul && order=="agm",syntheticQB86Result=ul,syntheticVigilDefeat=ul && order!="agm",isolatedVigilCombat=ul && order=="agm",syntheticQB61Result=ul,syntheticQB60Result=ul,riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul && order!="agm",isolatedTitanCombat=ul && order=="agm",banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul && order!="agm",isolatedBrayCombat=ul && order=="agm",desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul && order!="agm",isolatedManorCombat=ul && order=="agm",lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?70058:0,syntheticFinalResults=ul,isolatedPraetoriumCombat=ul && order=="agm",syntheticCastrumResult=ul && order!="agm",isolatedCastrumCombat=ul && order=="agm",syntheticIC5060Result=ul,syntheticQB65Result=ul,syntheticQB64Result=ul,syntheticQB63Result=ul,saluteAndRelay=ul,syntheticQB62Result=ul && order!="agm",isolatedQB62Combat=ul && order=="agm",syntheticGarudaDefeat=ul && order!="agm",isolatedGarudaCombat=ul && order=="agm",syntheticQB86Result=ul && order!="agm",isolatedQB86Combat=ul && order=="agm",syntheticVigilDefeat=ul && order!="agm",isolatedVigilCombat=ul && order=="agm",syntheticQB61Result=ul && order!="agm",isolatedQB61Combat=ul && order=="agm",syntheticQB60Result=ul && order!="agm",isolatedQB60Combat=ul && order=="agm",riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul && order!="agm",isolatedTitanCombat=ul && order=="agm",banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul && order!="agm",isolatedBrayCombat=ul && order=="agm",desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul && order!="agm",isolatedManorCombat=ul && order=="agm",lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");
