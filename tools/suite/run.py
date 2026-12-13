@@ -40,9 +40,7 @@ DOTNET = os.path.join(ENGINE, 'dotnet', 'dotnet.exe')
 PY = os.path.join(ROOT, 'work', 'original-client-study', 'venv', 'Scripts', 'python.exe')
 FRONT = os.path.join(ROOT, 'work', 'original-client-run')
 PYGUARD = os.path.join(HERE, 'pyguard')
-REPLAY = os.path.join(HERE, 'tests', 'replay_host')
 OLD_RUNNER = os.path.join(ROOT, 'work', 'e14', 'run-suites.sh')
-LANE_PATCH = os.path.join(ROOT, 'work', 'e27', 'lanes', 'replay-real-host', 'replay-real-host.patch')
 
 # --------------------------------------------------------------------------------------------------------------------------- suites
 PORT_GROUP = 'loopback-ports'      # tests that pick a free port, close it and let a child bind it later (bind/close/rebind window)
@@ -112,18 +110,22 @@ def suites(args, rundir):
     dotnet('route-rotation', 'Reimagined.RouteRotation', 'fast', '新：起始職業以前端實際的 OriginalKit＋SpecRotations＋client-timed 路徑自動施放的合法性',
            [ROOT, os.path.join(rundir, 'route-rotation.json')])
     host = bin_dll('Reimagined.ReplayHost')
-    out.append(Suite('replay-host', 'fast', [PY, '-B', os.path.join(REPLAY, 'py', 'test_live_replay_host.py')], cwd=FRONT,
+    out.append(Suite('replay-host', 'fast', [PY, '-B', os.path.join(FRONT, 'test_live_replay_host.py')], cwd=FRONT,
                      env={'FFXIV_REPLAYHOST_DLL': host, 'REPLAY_ALLOW_STALE': '1', 'REPLAY_PROJECT_ROOT': ROOT, 'REPLAY_FRONT_DIR': FRONT},
                      protects='新：真規則主機（stdio，無埠）重放開場→66130 接取／回報→66105 入門任務目標計數', needs_dll=[host],
                      after='replay-host'))
-    out.append(Suite('replay-kit', 'fast', [PY, '-B', os.path.join(REPLAY, 'py', 'test_real_host_kit.py')], cwd=FRONT,
+    out.append(Suite('replay-kit', 'fast', [PY, '-B', os.path.join(FRONT, 'test_real_host_kit.py')], cwd=FRONT,
                      env={'REPLAY_PROJECT_ROOT': ROOT, 'REPLAY_FRONT_DIR': FRONT}, protects='新：重放工具本身（不開主機），含與 test_live_replay.py 封包一致'))
     front = bin_dll('Reimagined.OriginalFront')
     for path in sorted(os.listdir(FRONT)):
         if not (path.startswith('test_') and path.endswith('.py')):
             continue
+        if path in ('test_live_replay_host.py', 'test_real_host_kit.py'):
+            continue  # Covered by the two explicit suites above, with the built host.
         argv = [PY, '-B', os.path.join(HERE, 'pyshim.py'), path] if path in SHIM_TESTS else [PY, '-B', path]
         skip = None
+        if path == 'test_e3.py' and args.desktop:
+            argv.append('--desktop')
         if path in DESKTOP_TESTS and not args.desktop:
             skip = 'opens real desktop windows (Edge/WebView2 following a fake game window); run with --desktop'
         out.append(Suite('py:' + path, 'fast', argv, cwd=FRONT, env={'SUITE_FRONT_DLL': front} if path in SHIM_TESTS else {},
@@ -183,6 +185,9 @@ def all_csproj():
             dirs[:] = [x for x in dirs if x not in ('bin', 'obj', '__pycache__')]
             for f in files:
                 if f.endswith('.csproj'):
+                    # The integrated host supersedes the earlier extracted copy.
+                    if f == 'Reimagined.ReplayHost.csproj' and top != 'tests':
+                        continue
                     found[f[:-7]] = os.path.join(d, f)
     return found
 
@@ -627,11 +632,6 @@ def main():
             for f in foreign[:6]:
                 print('   ' + f)
         os.makedirs(os.path.join(rundir, 'logs'), exist_ok=True)
-        if os.path.isfile(LANE_PATCH):
-            want = hashlib.sha256(open(LANE_PATCH, 'rb').read()).hexdigest()
-            have = open(os.path.join(REPLAY, 'SOURCE.txt'), encoding='utf-8').read() if os.path.isfile(os.path.join(REPLAY, 'SOURCE.txt')) else ''
-            if want not in have:
-                print('NOTE: the replay-real-host lane patch changed since tools/suite/tests/replay_host was extracted; run tools/suite/extract_replay.py')
         t0 = time.time()
         if args.no_build:
             b = dict(status='skip', seconds=0.0, reason='--no-build')

@@ -386,7 +386,13 @@ def sc_freeform_and_when():
     return finish(box, t, z, ports, 'freeform')[0]
 
 if __name__ == '__main__':
-    static(); sheets(); exe_checks(); png(); real_capture(); args()
+    static(); sheets(); exe_checks(); png()
+    if '--desktop' in sys.argv[1:]:
+        sys.argv.remove('--desktop')
+        real_capture()
+    else:
+        print('SKIP desktop capture (requires explicit --desktop)')
+    args()
     ports = sc_freeform_and_when() + sc_load() + sc_move() + sc_monster() + sc_party() + sc_fight() + sc_actions() + sc_control()
     check('all E3 loopback sockets released', ports_free(ports))
     n = sum(ok for _, ok in R)
