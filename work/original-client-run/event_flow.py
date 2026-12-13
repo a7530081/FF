@@ -75,6 +75,8 @@ try:
 except ImportError:   # pragma: no cover
     eab = None
 
+import e27_leves_talk as e27lv  # opt-in journal diagnostics only
+
 # ---------------------------------------------------------------- constants
 INVALID = ep.INVALID_ACTOR
 EV_TALK = ep.EVENT_TYPE['Talk']
@@ -881,6 +883,8 @@ class EventFlow:
         if stn is not None and resolved is not None and resolved[0] == 'eobj' and stn.on('eobj'):   # E26-stations
             route = stn.eobj_route(self, kind, resolved[1], route)
         if route is None:
+            if e27lv.on() and kind == 'GuildleveAssignment':
+                step.notes.append(e27lv.talk_note(handler, base))
             step.notes.append('%s handler %#x: scene numbers are not traced, started and finished without a scene' % (kind, handler))
             self._finish(s, step)
             return step

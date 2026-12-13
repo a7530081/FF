@@ -1,0 +1,4473 @@
+{
+ "schema": "e27-sys-leves/leve-journal/1",
+ "source": "installed TC 7.3 EXD (read-only) via tools/story/_msq_schema.py; schemas work/lane-leves/schemas + tools/engine_route/town_schemas",
+ "evidence": "MEASURED sheet values unless a key name says inferred; nothing here is client behaviour",
+ "leveRowsNamed": 1757,
+ "battleLeves": 191,
+ "limits": {
+  "acceptedCap": 16,
+  "acceptedCapSource": "HowToPage:501 text",
+  "allowanceCapInferred": 100,
+  "allowanceRegenInferred": {
+   "everyHours": 12,
+   "amount": 3
+  },
+  "allowanceNote": "HowToPage:501 states +3 per 12 h (MEASURED text); LeveSystemDefine rows 15/16/37 have blank names, so their binding to 12 h / 3 / cap 100 is INFERRED. Starting stock and regeneration are owner decisions (not applied)."
+ },
+ "sequence": {
+  "GL_SEQ_OFFER": 0,
+  "GL_SEQ_ACCEPTED": 1,
+  "GL_SEQ_RETRY": 3,
+  "GL_SEQ_FINISH": 255
+ },
+ "classJobCategory": {
+  "34": {
+   "name": "戰鬥精英 魔法導師",
+   "classJobs": [
+    "GLA",
+    "PGL",
+    "MRD",
+    "LNC",
+    "ARC",
+    "CNJ",
+    "THM",
+    "PLD",
+    "MNK",
+    "WAR",
+    "DRG",
+    "BRD",
+    "WHM",
+    "BLM",
+    "ACN",
+    "SMN",
+    "SCH",
+    "ROG",
+    "NIN",
+    "MCH",
+    "DRK",
+    "AST",
+    "SAM",
+    "RDM",
+    "BLU",
+    "GNB",
+    "DNC",
+    "RPR",
+    "SGE",
+    "VPR",
+    "PCT"
+   ]
+  }
+ },
+ "texts": {
+  "HowToPage:501": "\n行會理符任務有一定的受理限度，最多可以接受16個。\n\n所消耗的限額會隨時間經過逐漸恢復，地球時間每經過12小時恢復3個限額。",
+  "Addon:469": "放棄",
+  "Addon:473": "確定要放棄〔…〕嗎？",
+  "Addon:468": "重新挑戰",
+  "Addon:478": "要重新挑戰理符任務嗎？\n消耗〔…〕次受理限額即可再次挑戰。",
+  "Addon:582": "難度",
+  "Addon:584": "以非推薦等級接受任務，或任務途中改變職業，有可能會減少完成任務時獲得的經驗值。",
+  "Addon:587": "目前沒有理符的受理限額，距下次追加發行時間還有〔…〕〔…〕分。",
+  "Addon:588": "領取數量已經達到上限，無法再繼續領取理符任務了。",
+  "Addon:606": "以非推薦等級完成任務，理符的經驗值報酬會減少。仍然要領取嗎？",
+  "Addon:607": "中止會導致目前執行的任務失敗。\n要中止目前任務嗎？",
+  "LogMessage:1372": "已經可以再次執行理符任務「〔…〕」。",
+  "LogMessage:1373": "放棄了理符任務「〔…〕」。",
+  "LogMessage:1374": "沒能放棄理符任務。",
+  "LogMessage:1375": "執行中的理符任務無法放棄。",
+  "LogMessage:1431": "理符任務「〔…〕」中止。",
+  "LogMessage:1432": "理符受理限額不足，距離下次更新限額還有〔…〕〔…〕分鐘。"
+ },
+ "assignments": {
+  "393216": {
+   "type": "行會理符發行處",
+   "assignmentTalk": 1,
+   "quest": [
+    65756,
+    65756
+   ],
+   "gateQuests": [
+    65756
+   ]
+  },
+  "393217": {
+   "type": "行會理符發行處",
+   "assignmentTalk": 2,
+   "quest": [
+    65756,
+    65756
+   ],
+   "gateQuests": [
+    65756
+   ]
+  },
+  "393218": {
+   "type": "行會理符發行處",
+   "assignmentTalk": 3,
+   "quest": [
+    65757,
+    65757
+   ],
+   "gateQuests": [
+    65757
+   ]
+  },
+  "393219": {
+   "type": "行會理符發行處",
+   "assignmentTalk": 4,
+   "quest": [
+    65979,
+    65979
+   ],
+   "gateQuests": [
+    65979
+   ]
+  },
+  "393220": {
+   "type": "行會理符發行處",
+   "assignmentTalk": 5,
+   "quest": [
+    65756,
+    65756
+   ],
+   "gateQuests": [
+    65756
+   ]
+  },
+  "393221": {
+   "type": "行會理符發行處",
+   "assignmentTalk": 6,
+   "quest": [
+    66229,
+    66229
+   ],
+   "gateQuests": [
+    66229
+   ]
+  },
+  "393222": {
+   "type": "行會理符發行處",
+   "assignmentTalk": 7,
+   "quest": [
+    66223,
+    66223
+   ],
+   "gateQuests": [
+    66223
+   ]
+  },
+  "393223": {
+   "type": "行會理符發行處",
+   "assignmentTalk": 8,
+   "quest": [
+    66223,
+    66223
+   ],
+   "gateQuests": [
+    66223
+   ]
+  },
+  "393224": {
+   "type": "行會理符發行處",
+   "assignmentTalk": 9,
+   "quest": [
+    66224,
+    66224
+   ],
+   "gateQuests": [
+    66224
+   ]
+  },
+  "393225": {
+   "type": "行會理符發行處",
+   "assignmentTalk": 10,
+   "quest": [
+    66229,
+    66229
+   ],
+   "gateQuests": [
+    66229
+   ]
+  },
+  "393226": {
+   "type": "行會理符發行處",
+   "assignmentTalk": 11,
+   "quest": [
+    66230,
+    66230
+   ],
+   "gateQuests": [
+    66230
+   ]
+  },
+  "393227": {
+   "type": "行會理符發行處",
+   "assignmentTalk": 12,
+   "quest": [
+    65756,
+    65536
+   ],
+   "gateQuests": [
+    65756
+   ]
+  },
+  "393228": {
+   "type": "行會理符發行處",
+   "assignmentTalk": 13,
+   "quest": [
+    66228,
+    66228
+   ],
+   "gateQuests": [
+    66228
+   ]
+  },
+  "393229": {
+   "type": "行會理符發行處",
+   "assignmentTalk": 14,
+   "quest": [
+    65550,
+    65550
+   ],
+   "gateQuests": [
+    65550
+   ]
+  },
+  "393230": {
+   "type": "行會理符發行處",
+   "assignmentTalk": 15,
+   "quest": [
+    65552,
+    65552
+   ],
+   "gateQuests": [
+    65552
+   ]
+  },
+  "393231": {
+   "type": "行會理符發行處",
+   "assignmentTalk": 16,
+   "quest": [
+    65553,
+    65553
+   ],
+   "gateQuests": [
+    65553
+   ]
+  },
+  "393232": {
+   "type": "行會理符發行處",
+   "assignmentTalk": 17,
+   "quest": [
+    65980,
+    65980
+   ],
+   "gateQuests": [
+    65980
+   ]
+  },
+  "393233": {
+   "type": "行會理符發行處",
+   "assignmentTalk": 18,
+   "quest": [
+    65551,
+    65551
+   ],
+   "gateQuests": [
+    65551
+   ]
+  },
+  "393234": {
+   "type": "行會理符發行處",
+   "assignmentTalk": 19,
+   "quest": [
+    66223,
+    65536
+   ],
+   "gateQuests": [
+    66223
+   ]
+  },
+  "393235": {
+   "type": "行會理符發行處",
+   "assignmentTalk": 20,
+   "quest": [
+    66229,
+    65536
+   ],
+   "gateQuests": [
+    66229
+   ]
+  },
+  "393236": {
+   "type": "行會理符發行處",
+   "assignmentTalk": 21,
+   "quest": [
+    66232,
+    66232
+   ],
+   "gateQuests": [
+    66232
+   ]
+  },
+  "393237": {
+   "type": "行會理符發行處",
+   "assignmentTalk": 22,
+   "quest": [
+    66231,
+    66231
+   ],
+   "gateQuests": [
+    66231
+   ]
+  },
+  "393238": {
+   "type": "行會理符發行處",
+   "assignmentTalk": 23,
+   "quest": [
+    65554,
+    65554
+   ],
+   "gateQuests": [
+    65554
+   ]
+  },
+  "393239": {
+   "type": "軍隊理符發行處",
+   "assignmentTalk": 24,
+   "quest": [
+    66229,
+    65536
+   ],
+   "gateQuests": [
+    66229
+   ]
+  },
+  "393240": {
+   "type": "軍隊理符發行處",
+   "assignmentTalk": 25,
+   "quest": [
+    66229,
+    65536
+   ],
+   "gateQuests": [
+    66229
+   ]
+  },
+  "393241": {
+   "type": "軍隊理符發行處",
+   "assignmentTalk": 26,
+   "quest": [
+    65756,
+    65536
+   ],
+   "gateQuests": [
+    65756
+   ]
+  },
+  "393242": {
+   "type": "軍隊理符發行處",
+   "assignmentTalk": 27,
+   "quest": [
+    65756,
+    65536
+   ],
+   "gateQuests": [
+    65756
+   ]
+  },
+  "393243": {
+   "type": "軍隊理符發行處",
+   "assignmentTalk": 28,
+   "quest": [
+    66223,
+    65536
+   ],
+   "gateQuests": [
+    66223
+   ]
+  },
+  "393244": {
+   "type": "軍隊理符發行處",
+   "assignmentTalk": 29,
+   "quest": [
+    66223,
+    65536
+   ],
+   "gateQuests": [
+    66223
+   ]
+  },
+  "393245": {
+   "type": "軍隊理符發行處",
+   "assignmentTalk": 30,
+   "quest": [
+    65756,
+    65536
+   ],
+   "gateQuests": [
+    65756
+   ]
+  },
+  "393246": {
+   "type": "軍隊理符發行處",
+   "assignmentTalk": 31,
+   "quest": [
+    65756,
+    65536
+   ],
+   "gateQuests": [
+    65756
+   ]
+  },
+  "393247": {
+   "type": "軍隊理符發行處",
+   "assignmentTalk": 32,
+   "quest": [
+    66223,
+    65536
+   ],
+   "gateQuests": [
+    66223
+   ]
+  },
+  "393248": {
+   "type": "神殿騎士團理符發行處",
+   "assignmentTalk": 33,
+   "quest": [
+    67642,
+    67642
+   ],
+   "gateQuests": [
+    67642
+   ]
+  },
+  "393249": {
+   "type": "行會理符發行處",
+   "assignmentTalk": 34,
+   "quest": [
+    68457,
+    68457
+   ],
+   "gateQuests": [
+    68457
+   ]
+  },
+  "393250": {
+   "type": "中庸工藝館理符發行處",
+   "assignmentTalk": 35,
+   "quest": [
+    69138,
+    69138
+   ],
+   "gateQuests": [
+    69138
+   ]
+  },
+  "393251": {
+   "type": "拾穗人理符發行處",
+   "assignmentTalk": 36,
+   "quest": [
+    69706,
+    69706
+   ],
+   "gateQuests": [
+    69706
+   ]
+  },
+  "393252": {
+   "type": "圖萊尤拉理符發行處",
+   "assignmentTalk": 37,
+   "quest": [
+    70539,
+    70539
+   ],
+   "gateQuests": [
+    70539
+   ]
+  }
+ },
+ "levemetes": [
+  {
+   "enpcBaseId": 1000105,
+   "name": "蒂爾尼",
+   "handlers": [
+    393217
+   ],
+   "territory": 148
+  },
+  {
+   "enpcBaseId": 1000821,
+   "name": "奇娜・莉艾佳",
+   "handlers": [
+    393218
+   ],
+   "territory": 152
+  },
+  {
+   "enpcBaseId": 1000823,
+   "name": "尼艾爾",
+   "handlers": [
+    393219
+   ],
+   "territory": 153
+  },
+  {
+   "enpcBaseId": 1001788,
+   "name": "斯威古斯奇夫",
+   "handlers": [
+    393225
+   ],
+   "territory": 138
+  },
+  {
+   "enpcBaseId": 1001791,
+   "name": "奧爾溫",
+   "handlers": [
+    393226
+   ],
+   "territory": 138
+  },
+  {
+   "enpcBaseId": 1001796,
+   "name": "托托諾瓦",
+   "handlers": [
+    393223
+   ],
+   "territory": 140
+  },
+  {
+   "enpcBaseId": 1001799,
+   "name": "珀珀納古",
+   "handlers": [
+    393224
+   ],
+   "territory": 145
+  },
+  {
+   "enpcBaseId": 1001866,
+   "name": "米麗奧勒",
+   "handlers": [
+    393227
+   ],
+   "territory": 148
+  },
+  {
+   "enpcBaseId": 1002365,
+   "name": "艾斯蒙德",
+   "handlers": [
+    393228
+   ],
+   "territory": 146
+  },
+  {
+   "enpcBaseId": 1002367,
+   "name": "艾琳",
+   "handlers": [
+    393229
+   ],
+   "territory": 137
+  },
+  {
+   "enpcBaseId": 1002384,
+   "name": "西莫朗",
+   "handlers": [
+    393230
+   ],
+   "territory": 155
+  },
+  {
+   "enpcBaseId": 1002397,
+   "name": "梅爾特蘭",
+   "handlers": [
+    393232
+   ],
+   "territory": 153
+  },
+  {
+   "enpcBaseId": 1002398,
+   "name": "魯魯巴納",
+   "handlers": [
+    393233
+   ],
+   "territory": 147
+  },
+  {
+   "enpcBaseId": 1002401,
+   "name": "瓦力諾",
+   "handlers": [
+    393231
+   ],
+   "territory": 155
+  },
+  {
+   "enpcBaseId": 1003888,
+   "name": "格瑞斯芙・尚",
+   "handlers": [
+    393234
+   ],
+   "territory": 140
+  },
+  {
+   "enpcBaseId": 1004342,
+   "name": "維爾克荷爾斯克",
+   "handlers": [
+    393235
+   ],
+   "territory": 135
+  },
+  {
+   "enpcBaseId": 1004344,
+   "name": "納克特阿厄",
+   "handlers": [
+    393236
+   ],
+   "territory": 137
+  },
+  {
+   "enpcBaseId": 1004347,
+   "name": "奧拉凡",
+   "handlers": [
+    393237
+   ],
+   "territory": 135
+  },
+  {
+   "enpcBaseId": 1004348,
+   "name": "克・蕾塔伊",
+   "handlers": [
+    393238
+   ],
+   "territory": 156
+  },
+  {
+   "enpcBaseId": 1011208,
+   "name": "艾洛因",
+   "handlers": [
+    393248
+   ],
+   "territory": 418
+  }
+ ],
+ "leves": [
+  {
+   "id": 501,
+   "name": "討伐任務：確保漁場的安全",
+   "classJobLevel": 1,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65602,
+   "levelLevemete": 2648030,
+   "levemete": 1001866,
+   "handler": 393227,
+   "handlerCandidates": [
+    393227
+   ]
+  },
+  {
+   "id": 502,
+   "name": "獲得任務：訓練用的毒孢子囊",
+   "classJobLevel": 1,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65603,
+   "levelLevemete": 2648030,
+   "levemete": 1001866,
+   "handler": 393227,
+   "handlerCandidates": [
+    393227
+   ]
+  },
+  {
+   "id": 503,
+   "name": "追擊任務：驅趕擇伐區的害蟲",
+   "classJobLevel": 1,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65604,
+   "levelLevemete": 2648030,
+   "levemete": 1001866,
+   "handler": 393227,
+   "handlerCandidates": [
+    393227
+   ]
+  },
+  {
+   "id": 504,
+   "name": "巡邏任務：害蟲的定期處理",
+   "classJobLevel": 1,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65609,
+   "levelLevemete": 2648030,
+   "levemete": 1001866,
+   "handler": 393227,
+   "handlerCandidates": [
+    393227
+   ]
+  },
+  {
+   "id": 505,
+   "name": "懷柔任務：捕捉訓練用松鼠",
+   "classJobLevel": 1,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65610,
+   "levelLevemete": 2648030,
+   "levemete": 1001866,
+   "handler": 393227,
+   "handlerCandidates": [
+    393227
+   ]
+  },
+  {
+   "id": 506,
+   "name": "搜索任務：模擬戰用的長槍",
+   "classJobLevel": 1,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65611,
+   "levelLevemete": 2648030,
+   "levemete": 1001866,
+   "handler": 393227,
+   "handlerCandidates": [
+    393227
+   ]
+  },
+  {
+   "id": 507,
+   "name": "討伐任務：清除攜帶病原的花甲蟲",
+   "classJobLevel": 1,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65702,
+   "levelLevemete": 3998968,
+   "levemete": 1004342,
+   "handler": 393235,
+   "handlerCandidates": [
+    393235
+   ]
+  },
+  {
+   "id": 508,
+   "name": "獲得任務：オーレリアのバラスト袋",
+   "classJobLevel": 1,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65703,
+   "levelLevemete": 3998968,
+   "levemete": 1004342,
+   "handler": 393235,
+   "handlerCandidates": [
+    393235
+   ]
+  },
+  {
+   "id": 509,
+   "name": "追擊任務：果樹園的天敵",
+   "classJobLevel": 1,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65704,
+   "levelLevemete": 3998968,
+   "levemete": 1004342,
+   "handler": 393235,
+   "handlerCandidates": [
+    393235
+   ]
+  },
+  {
+   "id": 510,
+   "name": "巡邏任務：巡視拉諾西亞低地的道路",
+   "classJobLevel": 1,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65705,
+   "levelLevemete": 3998968,
+   "levemete": 1004342,
+   "handler": 393235,
+   "handlerCandidates": [
+    393235
+   ]
+  },
+  {
+   "id": 511,
+   "name": "懷柔任務：領回興奮狀態的綿羊",
+   "classJobLevel": 1,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65706,
+   "levelLevemete": 3998968,
+   "levemete": 1004342,
+   "handler": 393235,
+   "handlerCandidates": [
+    393235
+   ]
+  },
+  {
+   "id": 512,
+   "name": "搜索任務：狩獵益蟲的天敵",
+   "classJobLevel": 1,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65707,
+   "levelLevemete": 3998968,
+   "levemete": 1004342,
+   "handler": 393235,
+   "handlerCandidates": [
+    393235
+   ]
+  },
+  {
+   "id": 513,
+   "name": "討伐任務：驅趕搶奪穀物的魔物",
+   "classJobLevel": 1,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65690,
+   "levelLevemete": 3958072,
+   "levemete": 1003888,
+   "handler": 393234,
+   "handlerCandidates": [
+    393234
+   ]
+  },
+  {
+   "id": 514,
+   "name": "獲得任務：装飾用の羽",
+   "classJobLevel": 1,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65691,
+   "levelLevemete": 3958072,
+   "levemete": 1003888,
+   "handler": 393234,
+   "handlerCandidates": [
+    393234
+   ]
+  },
+  {
+   "id": 515,
+   "name": "追擊任務：破壞道路的鼩鼱",
+   "classJobLevel": 1,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65692,
+   "levelLevemete": 3958072,
+   "levemete": 1003888,
+   "handler": 393234,
+   "handlerCandidates": [
+    393234
+   ]
+  },
+  {
+   "id": 516,
+   "name": "巡邏任務：消滅烏爾達哈近郊的魔物",
+   "classJobLevel": 1,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65693,
+   "levelLevemete": 3958072,
+   "levemete": 1003888,
+   "handler": 393234,
+   "handlerCandidates": [
+    393234
+   ]
+  },
+  {
+   "id": 517,
+   "name": "懷柔任務：作為新商品的栗鼠",
+   "classJobLevel": 1,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65694,
+   "levelLevemete": 3958072,
+   "levemete": 1003888,
+   "handler": 393234,
+   "handlerCandidates": [
+    393234
+   ]
+  },
+  {
+   "id": 518,
+   "name": "搜索任務：散亂的貨物",
+   "classJobLevel": 1,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65695,
+   "levelLevemete": 3958072,
+   "levemete": 1003888,
+   "handler": 393234,
+   "handlerCandidates": [
+    393234
+   ]
+  },
+  {
+   "id": 519,
+   "name": "討伐任務：驅趕植樹區的魔物",
+   "classJobLevel": 5,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65605,
+   "levelLevemete": 2648030,
+   "levemete": 1001866,
+   "handler": 393227,
+   "handlerCandidates": [
+    393227
+   ]
+  },
+  {
+   "id": 520,
+   "name": "獲得任務：訓練用的結實卷鬚",
+   "classJobLevel": 5,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65606,
+   "levelLevemete": 2648030,
+   "levemete": 1001866,
+   "handler": 393227,
+   "handlerCandidates": [
+    393227
+   ]
+  },
+  {
+   "id": 521,
+   "name": "追擊任務：水質污染的原因",
+   "classJobLevel": 5,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65607,
+   "levelLevemete": 2648030,
+   "levemete": 1001866,
+   "handler": 393227,
+   "handlerCandidates": [
+    393227
+   ]
+  },
+  {
+   "id": 522,
+   "name": "巡邏任務：維持森林的和諧",
+   "classJobLevel": 5,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65612,
+   "levelLevemete": 2648030,
+   "levemete": 1001866,
+   "handler": 393227,
+   "handlerCandidates": [
+    393227
+   ]
+  },
+  {
+   "id": 523,
+   "name": "懷柔任務：訓練安樂蜥計畫",
+   "classJobLevel": 5,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65613,
+   "levelLevemete": 2648030,
+   "levemete": 1001866,
+   "handler": 393227,
+   "handlerCandidates": [
+    393227
+   ]
+  },
+  {
+   "id": 524,
+   "name": "搜索任務：回收堆肥袋",
+   "classJobLevel": 5,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65614,
+   "levelLevemete": 2648030,
+   "levemete": 1001866,
+   "handler": 393227,
+   "handlerCandidates": [
+    393227
+   ]
+  },
+  {
+   "id": 525,
+   "name": "討伐任務：シープを狙う獣たち",
+   "classJobLevel": 5,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65708,
+   "levelLevemete": 3998968,
+   "levemete": 1004342,
+   "handler": 393235,
+   "handlerCandidates": [
+    393235
+   ]
+  },
+  {
+   "id": 526,
+   "name": "獲得任務：乾燥用的風元精核心",
+   "classJobLevel": 5,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65709,
+   "levelLevemete": 3998968,
+   "levemete": 1004342,
+   "handler": 393235,
+   "handlerCandidates": [
+    393235
+   ]
+  },
+  {
+   "id": 527,
+   "name": "追擊任務：吸取養分的曼德拉草",
+   "classJobLevel": 5,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65710,
+   "levelLevemete": 3998968,
+   "levemete": 1004342,
+   "handler": 393235,
+   "handlerCandidates": [
+    393235
+   ]
+  },
+  {
+   "id": 528,
+   "name": "巡邏任務：破壞田地的野獸們",
+   "classJobLevel": 5,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65711,
+   "levelLevemete": 3998968,
+   "levemete": 1004342,
+   "handler": 393235,
+   "handlerCandidates": [
+    393235
+   ]
+  },
+  {
+   "id": 529,
+   "name": "懷柔任務：出口用的曼德拉草",
+   "classJobLevel": 5,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65712,
+   "levelLevemete": 3998968,
+   "levemete": 1004342,
+   "handler": 393235,
+   "handlerCandidates": [
+    393235
+   ]
+  },
+  {
+   "id": 530,
+   "name": "搜索任務：採摘釀造葡萄酒用的葡萄",
+   "classJobLevel": 5,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65713,
+   "levelLevemete": 3998968,
+   "levemete": 1004342,
+   "handler": 393235,
+   "handlerCandidates": [
+    393235
+   ]
+  },
+  {
+   "id": 531,
+   "name": "討伐任務：ウルダハ近郊の害虫駆除",
+   "classJobLevel": 5,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65696,
+   "levelLevemete": 3958072,
+   "levemete": 1003888,
+   "handler": 393234,
+   "handlerCandidates": [
+    393234
+   ]
+  },
+  {
+   "id": 532,
+   "name": "獲得任務：暢銷的鐵礦",
+   "classJobLevel": 5,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65697,
+   "levelLevemete": 3958072,
+   "levemete": 1003888,
+   "handler": 393234,
+   "handlerCandidates": [
+    393234
+   ]
+  },
+  {
+   "id": 533,
+   "name": "追擊任務：逃跑迅速的仙人掌怪",
+   "classJobLevel": 5,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65698,
+   "levelLevemete": 3958072,
+   "levemete": 1003888,
+   "handler": 393234,
+   "handlerCandidates": [
+    393234
+   ]
+  },
+  {
+   "id": 534,
+   "name": "巡邏任務：消滅交易所附近的魔物",
+   "classJobLevel": 5,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65699,
+   "levelLevemete": 3958072,
+   "levemete": 1003888,
+   "handler": 393234,
+   "handlerCandidates": [
+    393234
+   ]
+  },
+  {
+   "id": 535,
+   "name": "懷柔任務：採集毒液用的魔鳥",
+   "classJobLevel": 5,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65700,
+   "levelLevemete": 3958072,
+   "levemete": 1003888,
+   "handler": 393234,
+   "handlerCandidates": [
+    393234
+   ]
+  },
+  {
+   "id": 536,
+   "name": "搜索任務：騙來的東西",
+   "classJobLevel": 5,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65701,
+   "levelLevemete": 3958072,
+   "levemete": 1003888,
+   "handler": 393234,
+   "handlerCandidates": [
+    393234
+   ]
+  },
+  {
+   "id": 537,
+   "name": "討伐任務：驅趕糟蹋田地的魔物",
+   "classJobLevel": 10,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65563,
+   "levelLevemete": 1672782,
+   "levemete": 1000105,
+   "handler": 393217,
+   "handlerCandidates": [
+    393217
+   ]
+  },
+  {
+   "id": 538,
+   "name": "獲得任務：消滅沙蚤",
+   "classJobLevel": 10,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65564,
+   "levelLevemete": 1672782,
+   "levemete": 1000105,
+   "handler": 393217,
+   "handlerCandidates": [
+    393217
+   ]
+  },
+  {
+   "id": 539,
+   "name": "追擊任務：驅趕牧場周圍的魔物",
+   "classJobLevel": 10,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65568,
+   "levelLevemete": 1672782,
+   "levemete": 1000105,
+   "handler": 393217,
+   "handlerCandidates": [
+    393217
+   ]
+  },
+  {
+   "id": 540,
+   "name": "索敵任務：鬼火的真身",
+   "classJobLevel": 10,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65615,
+   "levelLevemete": 1672782,
+   "levemete": 1000105,
+   "handler": 393217,
+   "handlerCandidates": [
+    393217
+   ]
+  },
+  {
+   "id": 541,
+   "name": "巡邏任務：淨化死靈",
+   "classJobLevel": 10,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65616,
+   "levelLevemete": 1672782,
+   "levemete": 1000105,
+   "handler": 393217,
+   "handlerCandidates": [
+    393217
+   ]
+  },
+  {
+   "id": 542,
+   "name": "懷柔任務：飼養用仔豬",
+   "classJobLevel": 10,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65617,
+   "levelLevemete": 1672782,
+   "levemete": 1000105,
+   "handler": 393217,
+   "handlerCandidates": [
+    393217
+   ]
+  },
+  {
+   "id": 543,
+   "name": "懷柔任務：調查妖花的生態",
+   "classJobLevel": 10,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65618,
+   "levelLevemete": 1672782,
+   "levemete": 1000105,
+   "handler": 393217,
+   "handlerCandidates": [
+    393217
+   ]
+  },
+  {
+   "id": 544,
+   "name": "搜索任務：清除彎枝的蛛蠍卵",
+   "classJobLevel": 10,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65619,
+   "levelLevemete": 1672782,
+   "levemete": 1000105,
+   "handler": 393217,
+   "handlerCandidates": [
+    393217
+   ]
+  },
+  {
+   "id": 545,
+   "name": "搜索任務：觀察菌床",
+   "classJobLevel": 10,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65620,
+   "levelLevemete": 1672782,
+   "levemete": 1000105,
+   "handler": 393217,
+   "handlerCandidates": [
+    393217
+   ]
+  },
+  {
+   "id": 546,
+   "name": "追擊任務：驅趕離群的安樂蜥",
+   "classJobLevel": 10,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65608,
+   "levelLevemete": 1672782,
+   "levemete": 1000105,
+   "handler": 393217,
+   "handlerCandidates": [
+    393217
+   ]
+  },
+  {
+   "id": 547,
+   "name": "討伐任務：盯上醃肉的野獸",
+   "classJobLevel": 10,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65590,
+   "levelLevemete": 2540254,
+   "levemete": 1001788,
+   "handler": 393225,
+   "handlerCandidates": [
+    393225
+   ]
+  },
+  {
+   "id": 548,
+   "name": "獲得任務：雷元精核心",
+   "classJobLevel": 10,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65591,
+   "levelLevemete": 2540254,
+   "levemete": 1001788,
+   "handler": 393225,
+   "handlerCandidates": [
+    393225
+   ]
+  },
+  {
+   "id": 549,
+   "name": "追擊任務：凶猛的黑豺",
+   "classJobLevel": 10,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65592,
+   "levelLevemete": 2540254,
+   "levemete": 1001788,
+   "handler": 393225,
+   "handlerCandidates": [
+    393225
+   ]
+  },
+  {
+   "id": 550,
+   "name": "索敵任務：懲罰愉快犯",
+   "classJobLevel": 10,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65593,
+   "levelLevemete": 2540254,
+   "levemete": 1001788,
+   "handler": 393225,
+   "handlerCandidates": [
+    393225
+   ]
+  },
+  {
+   "id": 551,
+   "name": "巡邏任務：巡察德內維爾西路",
+   "classJobLevel": 10,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65594,
+   "levelLevemete": 2540254,
+   "levemete": 1001788,
+   "handler": 393225,
+   "handlerCandidates": [
+    393225
+   ]
+  },
+  {
+   "id": 552,
+   "name": "懐柔任務：入植地の番犬候補",
+   "classJobLevel": 10,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65595,
+   "levelLevemete": 2540254,
+   "levemete": 1001788,
+   "handler": 393225,
+   "handlerCandidates": [
+    393225
+   ]
+  },
+  {
+   "id": 553,
+   "name": "懷柔任務：鮮活的儲備糧",
+   "classJobLevel": 10,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65686,
+   "levelLevemete": 2540254,
+   "levemete": 1001788,
+   "handler": 393225,
+   "handlerCandidates": [
+    393225
+   ]
+  },
+  {
+   "id": 554,
+   "name": "捜索任務：ばらまかれた妖花の種",
+   "classJobLevel": 10,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65687,
+   "levelLevemete": 2540254,
+   "levemete": 1001788,
+   "handler": 393225,
+   "handlerCandidates": [
+    393225
+   ]
+  },
+  {
+   "id": 555,
+   "name": "搜索任務：製作煎蛋捲用的蛋",
+   "classJobLevel": 10,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65688,
+   "levelLevemete": 2540254,
+   "levemete": 1001788,
+   "handler": 393225,
+   "handlerCandidates": [
+    393225
+   ]
+  },
+  {
+   "id": 556,
+   "name": "追擊任務：破壞漁場的巨型陸蟹",
+   "classJobLevel": 10,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65689,
+   "levelLevemete": 2540254,
+   "levemete": 1001788,
+   "handler": 393225,
+   "handlerCandidates": [
+    393225
+   ]
+  },
+  {
+   "id": 557,
+   "name": "討伐任務：污染水源的水棲魔物",
+   "classJobLevel": 10,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65578,
+   "levelLevemete": 2540071,
+   "levemete": 1001796,
+   "handler": 393223,
+   "handlerCandidates": [
+    393223
+   ]
+  },
+  {
+   "id": 558,
+   "name": "獲得任務：柔軟的毒蜥蜴粗皮",
+   "classJobLevel": 10,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65579,
+   "levelLevemete": 2540071,
+   "levemete": 1001796,
+   "handler": 393223,
+   "handlerCandidates": [
+    393223
+   ]
+  },
+  {
+   "id": 559,
+   "name": "追擊任務：盯上陸行鳥的魔物",
+   "classJobLevel": 10,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65580,
+   "levelLevemete": 2540071,
+   "levemete": 1001796,
+   "handler": 393223,
+   "handlerCandidates": [
+    393223
+   ]
+  },
+  {
+   "id": 560,
+   "name": "索敵任務：附身於試驗對象的惡靈",
+   "classJobLevel": 10,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65581,
+   "levelLevemete": 2540071,
+   "levemete": 1001796,
+   "handler": 393223,
+   "handlerCandidates": [
+    393223
+   ]
+  },
+  {
+   "id": 561,
+   "name": "巡邏任務：消滅開墾地的魔物",
+   "classJobLevel": 10,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65582,
+   "levelLevemete": 2540071,
+   "levemete": 1001796,
+   "handler": 393223,
+   "handlerCandidates": [
+    393223
+   ]
+  },
+  {
+   "id": 562,
+   "name": "懐柔任務：発破代わりのボム",
+   "classJobLevel": 10,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65583,
+   "levelLevemete": 2540071,
+   "levemete": 1001796,
+   "handler": 393223,
+   "handlerCandidates": [
+    393223
+   ]
+  },
+  {
+   "id": 563,
+   "name": "懷柔任務：精煉用的礦爬蟲",
+   "classJobLevel": 10,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65632,
+   "levelLevemete": 2540071,
+   "levemete": 1001796,
+   "handler": 393223,
+   "handlerCandidates": [
+    393223
+   ]
+  },
+  {
+   "id": 564,
+   "name": "捜索任務：ペイストの罠",
+   "classJobLevel": 10,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65633,
+   "levelLevemete": 2540071,
+   "levemete": 1001796,
+   "handler": 393223,
+   "handlerCandidates": [
+    393223
+   ]
+  },
+  {
+   "id": 565,
+   "name": "搜索任務：尋找古代的土器",
+   "classJobLevel": 10,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65634,
+   "levelLevemete": 2540071,
+   "levemete": 1001796,
+   "handler": 393223,
+   "handlerCandidates": [
+    393223
+   ]
+  },
+  {
+   "id": 566,
+   "name": "追擊任務：討伐毒蜥蜴",
+   "classJobLevel": 10,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65635,
+   "levelLevemete": 2540071,
+   "levemete": 1001796,
+   "handler": 393223,
+   "handlerCandidates": [
+    393223
+   ]
+  },
+  {
+   "id": 567,
+   "name": "討伐任務：猿猴的領地紛爭",
+   "classJobLevel": 15,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65569,
+   "levelLevemete": 1646078,
+   "levemete": 1000821,
+   "handler": 393218,
+   "handlerCandidates": [
+    393218
+   ]
+  },
+  {
+   "id": 568,
+   "name": "獲得任務：佳餚食材蜜蜂",
+   "classJobLevel": 15,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65570,
+   "levelLevemete": 1646078,
+   "levemete": 1000821,
+   "handler": 393218,
+   "handlerCandidates": [
+    393218
+   ]
+  },
+  {
+   "id": 569,
+   "name": "追擊任務：討伐操縱飛蟲的妖異",
+   "classJobLevel": 15,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65571,
+   "levelLevemete": 1646078,
+   "levemete": 1000821,
+   "handler": 393218,
+   "handlerCandidates": [
+    393218
+   ]
+  },
+  {
+   "id": 570,
+   "name": "索敵任務：阻止葉血病感染擴大",
+   "classJobLevel": 15,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65572,
+   "levelLevemete": 1646078,
+   "levemete": 1000821,
+   "handler": 393218,
+   "handlerCandidates": [
+    393218
+   ]
+  },
+  {
+   "id": 571,
+   "name": "搜索任務：籌集白傘茸",
+   "classJobLevel": 15,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65622,
+   "levelLevemete": 1646078,
+   "levemete": 1000821,
+   "handler": 393218,
+   "handlerCandidates": [
+    393218
+   ]
+  },
+  {
+   "id": 572,
+   "name": "引導任務：能吃的盧恩族",
+   "classJobLevel": 15,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65623,
+   "levelLevemete": 1646078,
+   "levemete": 1000821,
+   "handler": 393218,
+   "handlerCandidates": [
+    393218
+   ]
+  },
+  {
+   "id": 573,
+   "name": "引導任務：護送迷路的風精靈",
+   "classJobLevel": 15,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65624,
+   "levelLevemete": 1646078,
+   "levemete": 1000821,
+   "handler": 393218,
+   "handlerCandidates": [
+    393218
+   ]
+  },
+  {
+   "id": 574,
+   "name": "追擊任務：消滅血蝙蝠",
+   "classJobLevel": 15,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65596,
+   "levelLevemete": 2540476,
+   "levemete": 1001791,
+   "handler": 393226,
+   "handlerCandidates": [
+    393226
+   ]
+  },
+  {
+   "id": 575,
+   "name": "索敵任務：變成海盜的小頑童",
+   "classJobLevel": 15,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65597,
+   "levelLevemete": 2540476,
+   "levemete": 1001791,
+   "handler": 393226,
+   "handlerCandidates": [
+    393226
+   ]
+  },
+  {
+   "id": 576,
+   "name": "巡邏任務：維持德內維爾西路的治安",
+   "classJobLevel": 15,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65598,
+   "levelLevemete": 2540476,
+   "levemete": 1001791,
+   "handler": 393226,
+   "handlerCandidates": [
+    393226
+   ]
+  },
+  {
+   "id": 577,
+   "name": "懷柔任務：運貨的原牛",
+   "classJobLevel": 15,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65599,
+   "levelLevemete": 2540476,
+   "levemete": 1001791,
+   "handler": 393226,
+   "handlerCandidates": [
+    393226
+   ]
+  },
+  {
+   "id": 578,
+   "name": "搜索任務：試飲用的麥酒",
+   "classJobLevel": 15,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65600,
+   "levelLevemete": 2540476,
+   "levemete": 1001791,
+   "handler": 393226,
+   "handlerCandidates": [
+    393226
+   ]
+  },
+  {
+   "id": 579,
+   "name": "引導任務：尋找大麥的釀酒師",
+   "classJobLevel": 15,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65601,
+   "levelLevemete": 2540476,
+   "levemete": 1001791,
+   "handler": 393226,
+   "handlerCandidates": [
+    393226
+   ]
+  },
+  {
+   "id": 580,
+   "name": "引導任務：返回交易商店的梅梅盧恩",
+   "classJobLevel": 15,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65728,
+   "levelLevemete": 2540476,
+   "levemete": 1001791,
+   "handler": 393226,
+   "handlerCandidates": [
+    393226
+   ]
+  },
+  {
+   "id": 581,
+   "name": "討伐任務：愚蠢戰士們的遺骸",
+   "classJobLevel": 15,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65584,
+   "levelLevemete": 2540213,
+   "levemete": 1001799,
+   "handler": 393224,
+   "handlerCandidates": [
+    393224
+   ]
+  },
+  {
+   "id": 582,
+   "name": "追撃任務：砂を呼ぶゴート",
+   "classJobLevel": 15,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65585,
+   "levelLevemete": 2540213,
+   "levemete": 1001799,
+   "handler": 393224,
+   "handlerCandidates": [
+    393224
+   ]
+  },
+  {
+   "id": 583,
+   "name": "索敵任務：襲擊商隊的小頑童",
+   "classJobLevel": 15,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65586,
+   "levelLevemete": 2540213,
+   "levemete": 1001799,
+   "handler": 393224,
+   "handlerCandidates": [
+    393224
+   ]
+  },
+  {
+   "id": 584,
+   "name": "巡邏任務：徘徊於墓園的遺骸",
+   "classJobLevel": 15,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65587,
+   "levelLevemete": 2540213,
+   "levemete": 1001799,
+   "handler": 393224,
+   "handlerCandidates": [
+    393224
+   ]
+  },
+  {
+   "id": 585,
+   "name": "懷柔任務：拉貨用的山羊",
+   "classJobLevel": 15,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65588,
+   "levelLevemete": 2540213,
+   "levemete": 1001799,
+   "handler": 393224,
+   "handlerCandidates": [
+    393224
+   ]
+  },
+  {
+   "id": 586,
+   "name": "搜索任務：土屬性的偏屬性水晶",
+   "classJobLevel": 15,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65589,
+   "levelLevemete": 2540213,
+   "levemete": 1001799,
+   "handler": 393224,
+   "handlerCandidates": [
+    393224
+   ]
+  },
+  {
+   "id": 587,
+   "name": "引導任務：格里達尼亞的商人",
+   "classJobLevel": 15,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65639,
+   "levelLevemete": 2540213,
+   "levemete": 1001799,
+   "handler": 393224,
+   "handlerCandidates": [
+    393224
+   ]
+  },
+  {
+   "id": 588,
+   "name": "引導任務：禁止哥布林商隊行商的命令",
+   "classJobLevel": 15,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65640,
+   "levelLevemete": 2540213,
+   "levemete": 1001799,
+   "handler": 393224,
+   "handlerCandidates": [
+    393224
+   ]
+  },
+  {
+   "id": 589,
+   "name": "討伐委託：排除偷獵團夥",
+   "classJobLevel": 20,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65574,
+   "levelLevemete": 2257020,
+   "levemete": 1000823,
+   "handler": 393219,
+   "handlerCandidates": [
+    393219
+   ]
+  },
+  {
+   "id": 590,
+   "name": "獲得任務：滑潤的嫩葉",
+   "classJobLevel": 20,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65575,
+   "levelLevemete": 2257020,
+   "levemete": 1000823,
+   "handler": 393219,
+   "handlerCandidates": [
+    393219
+   ]
+  },
+  {
+   "id": 591,
+   "name": "獲得任務：沒收偷獵物品",
+   "classJobLevel": 20,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65576,
+   "levelLevemete": 2257020,
+   "levemete": 1000823,
+   "handler": 393219,
+   "handlerCandidates": [
+    393219
+   ]
+  },
+  {
+   "id": 592,
+   "name": "追擊任務：啃食嫩芽的羚羊",
+   "classJobLevel": 20,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65577,
+   "levelLevemete": 2257020,
+   "levemete": 1000823,
+   "handler": 393219,
+   "handlerCandidates": [
+    393219
+   ]
+  },
+  {
+   "id": 593,
+   "name": "巡邏任務：確保難民的安全",
+   "classJobLevel": 20,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65625,
+   "levelLevemete": 2257020,
+   "levemete": 1000823,
+   "handler": 393219,
+   "handlerCandidates": [
+    393219
+   ]
+  },
+  {
+   "id": 594,
+   "name": "搜索任務：偷獵者的陷阱",
+   "classJobLevel": 20,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65626,
+   "levelLevemete": 2257020,
+   "levemete": 1000823,
+   "handler": 393219,
+   "handlerCandidates": [
+    393219
+   ]
+  },
+  {
+   "id": 595,
+   "name": "引導任務：保護吟遊莫古利",
+   "classJobLevel": 20,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65627,
+   "levelLevemete": 2257020,
+   "levemete": 1000823,
+   "handler": 393219,
+   "handlerCandidates": [
+    393219
+   ]
+  },
+  {
+   "id": 596,
+   "name": "懷柔任務：安撫發狂的樹妖",
+   "classJobLevel": 20,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65628,
+   "levelLevemete": 2257020,
+   "levemete": 1000823,
+   "handler": 393219,
+   "handlerCandidates": [
+    393219
+   ]
+  },
+  {
+   "id": 597,
+   "name": "討伐任務：放牧されたドードー退治",
+   "classJobLevel": 20,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65714,
+   "levelLevemete": 4018485,
+   "levemete": 1004347,
+   "handler": 393237,
+   "handlerCandidates": [
+    393237
+   ]
+  },
+  {
+   "id": 598,
+   "name": "索敵任務：潛伏於蟹群的食人蟹",
+   "classJobLevel": 20,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65715,
+   "levelLevemete": 4018485,
+   "levemete": 1004347,
+   "handler": 393237,
+   "handlerCandidates": [
+    393237
+   ]
+  },
+  {
+   "id": 599,
+   "name": "巡邏任務：帶著夸爾的海盜團",
+   "classJobLevel": 20,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65716,
+   "levelLevemete": 4018485,
+   "levemete": 1004347,
+   "handler": 393237,
+   "handlerCandidates": [
+    393237
+   ]
+  },
+  {
+   "id": 600,
+   "name": "懷柔任務：偷蛋的盧恩族",
+   "classJobLevel": 20,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65717,
+   "levelLevemete": 4018485,
+   "levemete": 1004347,
+   "handler": 393237,
+   "handlerCandidates": [
+    393237
+   ]
+  },
+  {
+   "id": 601,
+   "name": "搜索任務：測定鹽分用的水",
+   "classJobLevel": 20,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65718,
+   "levelLevemete": 4018485,
+   "levemete": 1004347,
+   "handler": 393237,
+   "handlerCandidates": [
+    393237
+   ]
+  },
+  {
+   "id": 602,
+   "name": "引導任務：哥布林族礦石商人",
+   "classJobLevel": 20,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65719,
+   "levelLevemete": 4018485,
+   "levemete": 1004347,
+   "handler": 393237,
+   "handlerCandidates": [
+    393237
+   ]
+  },
+  {
+   "id": 603,
+   "name": "索敵任務：潛藏的食人蟹",
+   "classJobLevel": 20,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65720,
+   "levelLevemete": 4018485,
+   "levemete": 1004347,
+   "handler": 393237,
+   "handlerCandidates": [
+    393237
+   ]
+  },
+  {
+   "id": 604,
+   "name": "獲得任務：羚羊腿肉",
+   "classJobLevel": 25,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65641,
+   "levelLevemete": 2257020,
+   "levemete": 1000823,
+   "handler": 393219,
+   "handlerCandidates": [
+    393219
+   ]
+  },
+  {
+   "id": 605,
+   "name": "索敵任務：消滅冒牌偷獵團夥",
+   "classJobLevel": 25,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65642,
+   "levelLevemete": 2257020,
+   "levemete": 1000823,
+   "handler": 393219,
+   "handlerCandidates": [
+    393219
+   ]
+  },
+  {
+   "id": 606,
+   "name": "焚書任務：回收禁書《散發腐臭的怪物》",
+   "classJobLevel": 25,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65643,
+   "levelLevemete": 2257020,
+   "levemete": 1000823,
+   "handler": 393219,
+   "handlerCandidates": [
+    393219
+   ]
+  },
+  {
+   "id": 607,
+   "name": "懷柔任務：調查羚羊的生態",
+   "classJobLevel": 25,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65644,
+   "levelLevemete": 2257020,
+   "levemete": 1000823,
+   "handler": 393219,
+   "handlerCandidates": [
+    393219
+   ]
+  },
+  {
+   "id": 608,
+   "name": "搜索任務：回收秘藏的蜂蜜酒",
+   "classJobLevel": 25,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65645,
+   "levelLevemete": 2257020,
+   "levemete": 1000823,
+   "handler": 393219,
+   "handlerCandidates": [
+    393219
+   ]
+  },
+  {
+   "id": 609,
+   "name": "引導任務：阻止偷獵行為",
+   "classJobLevel": 25,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65646,
+   "levelLevemete": 2257020,
+   "levemete": 1000823,
+   "handler": 393219,
+   "handlerCandidates": [
+    393219
+   ]
+  },
+  {
+   "id": 610,
+   "name": "焚書任務：回收禁書《邪眼閃光的怪物》",
+   "classJobLevel": 25,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65647,
+   "levelLevemete": 2257020,
+   "levemete": 1000823,
+   "handler": 393219,
+   "handlerCandidates": [
+    393219
+   ]
+  },
+  {
+   "id": 611,
+   "name": "追擊任務：骸旅團的殘黨部隊",
+   "classJobLevel": 25,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65648,
+   "levelLevemete": 3974981,
+   "levemete": 1002365,
+   "handler": 393228,
+   "handlerCandidates": [
+    393228
+   ]
+  },
+  {
+   "id": 612,
+   "name": "索敵任務：變成火蛟的小頑童",
+   "classJobLevel": 25,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65649,
+   "levelLevemete": 3974981,
+   "levemete": 1002365,
+   "handler": 393228,
+   "handlerCandidates": [
+    393228
+   ]
+  },
+  {
+   "id": 613,
+   "name": "焚書任務：回收禁書《滴落腐液的怪物》",
+   "classJobLevel": 25,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65650,
+   "levelLevemete": 3974981,
+   "levemete": 1002365,
+   "handler": 393228,
+   "handlerCandidates": [
+    393228
+   ]
+  },
+  {
+   "id": 614,
+   "name": "懷柔任務：稀少的開花仙人掌",
+   "classJobLevel": 25,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65651,
+   "levelLevemete": 3974981,
+   "levemete": 1002365,
+   "handler": 393228,
+   "handlerCandidates": [
+    393228
+   ]
+  },
+  {
+   "id": 615,
+   "name": "引導任務：孤兒 貝拉斯拉貝恩",
+   "classJobLevel": 25,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65652,
+   "levelLevemete": 3974981,
+   "levemete": 1002365,
+   "handler": 393228,
+   "handlerCandidates": [
+    393228
+   ]
+  },
+  {
+   "id": 616,
+   "name": "焚書任務：回收禁書《暗夜潛行的怪物》",
+   "classJobLevel": 25,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65653,
+   "levelLevemete": 3974981,
+   "levemete": 1002365,
+   "handler": 393228,
+   "handlerCandidates": [
+    393228
+   ]
+  },
+  {
+   "id": 617,
+   "name": "獲得任務：鬼哭隊的糧草",
+   "classJobLevel": 30,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65680,
+   "levelLevemete": 3643652,
+   "levemete": 1002397,
+   "handler": 393232,
+   "handlerCandidates": [
+    393232
+   ]
+  },
+  {
+   "id": 618,
+   "name": "追擊任務：追擊偷獵者",
+   "classJobLevel": 30,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65681,
+   "levelLevemete": 3643652,
+   "levemete": 1002397,
+   "handler": 393232,
+   "handlerCandidates": [
+    393232
+   ]
+  },
+  {
+   "id": 619,
+   "name": "焚書任務：回收禁書《污濁不淨的怪物》",
+   "classJobLevel": 30,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65682,
+   "levelLevemete": 3643652,
+   "levemete": 1002397,
+   "handler": 393232,
+   "handlerCandidates": [
+    393232
+   ]
+  },
+  {
+   "id": 620,
+   "name": "搜索任務：堅鋼龜的蛋",
+   "classJobLevel": 30,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65683,
+   "levelLevemete": 3643652,
+   "levemete": 1002397,
+   "handler": 393232,
+   "handlerCandidates": [
+    393232
+   ]
+  },
+  {
+   "id": 621,
+   "name": "引導任務：護衛哥布林商隊",
+   "classJobLevel": 30,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65684,
+   "levelLevemete": 3643652,
+   "levemete": 1002397,
+   "handler": 393232,
+   "handlerCandidates": [
+    393232
+   ]
+  },
+  {
+   "id": 622,
+   "name": "搜索任務：沒收黑市商品",
+   "classJobLevel": 30,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65685,
+   "levelLevemete": 3643652,
+   "levemete": 1002397,
+   "handler": 393232,
+   "handlerCandidates": [
+    393232
+   ]
+  },
+  {
+   "id": 623,
+   "name": "討伐任務：維護太陽海岸的景色",
+   "classJobLevel": 30,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65721,
+   "levelLevemete": 3999029,
+   "levemete": 1004344,
+   "handler": 393236,
+   "handlerCandidates": [
+    393236
+   ]
+  },
+  {
+   "id": 624,
+   "name": "追擊任務：消滅太陽海岸的噪音",
+   "classJobLevel": 30,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65722,
+   "levelLevemete": 3999029,
+   "levemete": 1004344,
+   "handler": 393236,
+   "handlerCandidates": [
+    393236
+   ]
+  },
+  {
+   "id": 625,
+   "name": "焚書任務：回收禁書《烈焰旺盛的怪物》",
+   "classJobLevel": 30,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65723,
+   "levelLevemete": 3999029,
+   "levemete": 1004344,
+   "handler": 393236,
+   "handlerCandidates": [
+    393236
+   ]
+  },
+  {
+   "id": 626,
+   "name": "懷柔任務：逃跑的蜂鳥",
+   "classJobLevel": 30,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65724,
+   "levelLevemete": 3999029,
+   "levemete": 1004344,
+   "handler": 393236,
+   "handlerCandidates": [
+    393236
+   ]
+  },
+  {
+   "id": 627,
+   "name": "搜索任務：冷卻的葡萄酒",
+   "classJobLevel": 30,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65725,
+   "levelLevemete": 3999029,
+   "levemete": 1004344,
+   "handler": 393236,
+   "handlerCandidates": [
+    393236
+   ]
+  },
+  {
+   "id": 628,
+   "name": "引導任務：迷路的大水牛",
+   "classJobLevel": 30,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65726,
+   "levelLevemete": 3999029,
+   "levemete": 1004344,
+   "handler": 393236,
+   "handlerCandidates": [
+    393236
+   ]
+  },
+  {
+   "id": 629,
+   "name": "巡邏任務：維護太陽海岸的安全",
+   "classJobLevel": 30,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65727,
+   "levelLevemete": 3999029,
+   "levemete": 1004344,
+   "handler": 393236,
+   "handlerCandidates": [
+    393236
+   ]
+  },
+  {
+   "id": 630,
+   "name": "追擊任務：懲罰夸爾",
+   "classJobLevel": 35,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65654,
+   "levelLevemete": 3629068,
+   "levemete": 1002367,
+   "handler": 393229,
+   "handlerCandidates": [
+    393229
+   ]
+  },
+  {
+   "id": 631,
+   "name": "索敵任務：葡萄酒倉的入侵者",
+   "classJobLevel": 35,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65655,
+   "levelLevemete": 3629068,
+   "levemete": 1002367,
+   "handler": 393229,
+   "handlerCandidates": [
+    393229
+   ]
+  },
+  {
+   "id": 632,
+   "name": "焚書任務：回收禁書《烈焰高漲的怪物》",
+   "classJobLevel": 35,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65656,
+   "levelLevemete": 3629068,
+   "levemete": 1002367,
+   "handler": 393229,
+   "handlerCandidates": [
+    393229
+   ]
+  },
+  {
+   "id": 633,
+   "name": "迎擊任務：葡萄酒港的威脅",
+   "classJobLevel": 35,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65657,
+   "levelLevemete": 3629068,
+   "levemete": 1002367,
+   "handler": 393229,
+   "handlerCandidates": [
+    393229
+   ]
+  },
+  {
+   "id": 634,
+   "name": "引導任務：運送香料葡萄酒",
+   "classJobLevel": 35,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65658,
+   "levelLevemete": 3629068,
+   "levemete": 1002367,
+   "handler": 393229,
+   "handlerCandidates": [
+    393229
+   ]
+  },
+  {
+   "id": 635,
+   "name": "迎擊任務：暴食的古卜",
+   "classJobLevel": 35,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65659,
+   "levelLevemete": 3629068,
+   "levemete": 1002367,
+   "handler": 393229,
+   "handlerCandidates": [
+    393229
+   ]
+  },
+  {
+   "id": 636,
+   "name": "獲得任務：白狼的毛皮",
+   "classJobLevel": 35,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65660,
+   "levelLevemete": 3643001,
+   "levemete": 1002384,
+   "handler": 393230,
+   "handlerCandidates": [
+    393230
+   ]
+  },
+  {
+   "id": 637,
+   "name": "索敵任務：違禁藥物的溫床",
+   "classJobLevel": 35,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65661,
+   "levelLevemete": 3643001,
+   "levemete": 1002384,
+   "handler": 393230,
+   "handlerCandidates": [
+    393230
+   ]
+  },
+  {
+   "id": 638,
+   "name": "焚書任務：回收禁書《嚴寒冰封的怪物》",
+   "classJobLevel": 35,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65662,
+   "levelLevemete": 3643001,
+   "levemete": 1002384,
+   "handler": 393230,
+   "handlerCandidates": [
+    393230
+   ]
+  },
+  {
+   "id": 639,
+   "name": "迎擊任務：為可憐的牧童報仇",
+   "classJobLevel": 35,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65663,
+   "levelLevemete": 3643001,
+   "levemete": 1002384,
+   "handler": 393230,
+   "handlerCandidates": [
+    393230
+   ]
+  },
+  {
+   "id": 640,
+   "name": "引導任務：引導離群羊",
+   "classJobLevel": 35,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65664,
+   "levelLevemete": 3643001,
+   "levemete": 1002384,
+   "handler": 393230,
+   "handlerCandidates": [
+    393230
+   ]
+  },
+  {
+   "id": 641,
+   "name": "搜索任務：調查庫爾札斯的植被",
+   "classJobLevel": 35,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65665,
+   "levelLevemete": 3643001,
+   "levemete": 1002384,
+   "handler": 393230,
+   "handlerCandidates": [
+    393230
+   ]
+  },
+  {
+   "id": 642,
+   "name": "迎擊任務：邪惡的龍族眷屬",
+   "classJobLevel": 35,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65666,
+   "levelLevemete": 3643001,
+   "levemete": 1002384,
+   "handler": 393230,
+   "handlerCandidates": [
+    393230
+   ]
+  },
+  {
+   "id": 643,
+   "name": "討伐任務：犯罪組織巴特商會",
+   "classJobLevel": 40,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65674,
+   "levelLevemete": 3645035,
+   "levemete": 1002398,
+   "handler": 393233,
+   "handlerCandidates": [
+    393233
+   ]
+  },
+  {
+   "id": 644,
+   "name": "焚書任務：回收禁書《異界火焰的怪物》",
+   "classJobLevel": 40,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65675,
+   "levelLevemete": 3645035,
+   "levemete": 1002398,
+   "handler": 393233,
+   "handlerCandidates": [
+    393233
+   ]
+  },
+  {
+   "id": 645,
+   "name": "迎擊任務：惡神之眼巴羅爾",
+   "classJobLevel": 40,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65676,
+   "levelLevemete": 3645035,
+   "levemete": 1002398,
+   "handler": 393233,
+   "handlerCandidates": [
+    393233
+   ]
+  },
+  {
+   "id": 646,
+   "name": "巡邏任務：確保補給通道的安全",
+   "classJobLevel": 40,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65677,
+   "levelLevemete": 3645035,
+   "levemete": 1002398,
+   "handler": 393233,
+   "handlerCandidates": [
+    393233
+   ]
+  },
+  {
+   "id": 647,
+   "name": "引導任務：失蹤的警犬",
+   "classJobLevel": 40,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65678,
+   "levelLevemete": 3645035,
+   "levemete": 1002398,
+   "handler": 393233,
+   "handlerCandidates": [
+    393233
+   ]
+  },
+  {
+   "id": 648,
+   "name": "獲得任務：新型炸藥的試驗材料",
+   "classJobLevel": 40,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65679,
+   "levelLevemete": 3645035,
+   "levemete": 1002398,
+   "handler": 393233,
+   "handlerCandidates": [
+    393233
+   ]
+  },
+  {
+   "id": 649,
+   "name": "焚書任務：回收禁書《黑暗羽翼的怪物》",
+   "classJobLevel": 40,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65667,
+   "levelLevemete": 3643492,
+   "levemete": 1002401,
+   "handler": 393231,
+   "handlerCandidates": [
+    393231
+   ]
+  },
+  {
+   "id": 650,
+   "name": "迎擊任務：徘徊的利劍牛頭魔",
+   "classJobLevel": 40,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65668,
+   "levelLevemete": 3643492,
+   "levemete": 1002401,
+   "handler": 393231,
+   "handlerCandidates": [
+    393231
+   ]
+  },
+  {
+   "id": 651,
+   "name": "迎擊任務：龍族眷屬鮮紅龍鳥",
+   "classJobLevel": 40,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65669,
+   "levelLevemete": 3643492,
+   "levemete": 1002401,
+   "handler": 393231,
+   "handlerCandidates": [
+    393231
+   ]
+  },
+  {
+   "id": 652,
+   "name": "巡邏任務：巡邏白雲崖的街道",
+   "classJobLevel": 40,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65670,
+   "levelLevemete": 3643492,
+   "levemete": 1002401,
+   "handler": 393231,
+   "handlerCandidates": [
+    393231
+   ]
+  },
+  {
+   "id": 653,
+   "name": "懷柔任務：狩獵表演的重頭戲",
+   "classJobLevel": 40,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65671,
+   "levelLevemete": 3643492,
+   "levemete": 1002401,
+   "handler": 393231,
+   "handlerCandidates": [
+    393231
+   ]
+  },
+  {
+   "id": 654,
+   "name": "引導任務：貴族的寵物",
+   "classJobLevel": 40,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65672,
+   "levelLevemete": 3643492,
+   "levemete": 1002401,
+   "handler": 393231,
+   "handlerCandidates": [
+    393231
+   ]
+  },
+  {
+   "id": 655,
+   "name": "討伐任務：討伐白雲崖的野獸",
+   "classJobLevel": 40,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65673,
+   "levelLevemete": 3643492,
+   "levemete": 1002401,
+   "handler": 393231,
+   "handlerCandidates": [
+    393231
+   ]
+  },
+  {
+   "id": 656,
+   "name": "索敵任務：欺弱怕強的妖異",
+   "classJobLevel": 45,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65729,
+   "levelLevemete": 4258822,
+   "levemete": 1004348,
+   "handler": 393238,
+   "handlerCandidates": [
+    393238
+   ]
+  },
+  {
+   "id": 657,
+   "name": "焚書任務：回收禁書《尖牙利齒的怪物》",
+   "classJobLevel": 45,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65730,
+   "levelLevemete": 4258822,
+   "levemete": 1004348,
+   "handler": 393238,
+   "handlerCandidates": [
+    393238
+   ]
+  },
+  {
+   "id": 658,
+   "name": "迎擊任務：驗證哈帕利特奴隸末裔說的真偽",
+   "classJobLevel": 45,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65731,
+   "levelLevemete": 4258822,
+   "levemete": 1004348,
+   "handler": 393238,
+   "handlerCandidates": [
+    393238
+   ]
+  },
+  {
+   "id": 659,
+   "name": "巡邏任務：搶奪寶石飾品的基迦巨人族",
+   "classJobLevel": 45,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65732,
+   "levelLevemete": 4258822,
+   "levemete": 1004348,
+   "handler": 393238,
+   "handlerCandidates": [
+    393238
+   ]
+  },
+  {
+   "id": 660,
+   "name": "引導任務：落單的學士",
+   "classJobLevel": 45,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65733,
+   "levelLevemete": 4258822,
+   "levemete": 1004348,
+   "handler": 393238,
+   "handlerCandidates": [
+    393238
+   ]
+  },
+  {
+   "id": 661,
+   "name": "懷柔任務：驗證夜蟾蜍品種改良說的真偽",
+   "classJobLevel": 45,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 4,
+   "expReward": 0,
+   "expFactor": 0.8,
+   "gilReward": 0,
+   "dataId": 65734,
+   "levelLevemete": 4258822,
+   "levemete": 1004348,
+   "handler": 393238,
+   "handlerCandidates": [
+    393238
+   ]
+  },
+  {
+   "id": 878,
+   "name": "討伐任務：消滅交會河的魔物",
+   "classJobLevel": 50,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 1,
+   "expReward": 0,
+   "expFactor": 0.6,
+   "gilReward": 779,
+   "dataId": 65735,
+   "levelLevemete": 5581915,
+   "levemete": 1011208,
+   "handler": 393248,
+   "handlerCandidates": [
+    393248
+   ]
+  },
+  {
+   "id": 879,
+   "name": "引導任務：向老犛牛報恩",
+   "classJobLevel": 50,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 1,
+   "expReward": 0,
+   "expFactor": 0.6,
+   "gilReward": 839,
+   "dataId": 65736,
+   "levelLevemete": 5581915,
+   "levemete": 1011208,
+   "handler": 393248,
+   "handlerCandidates": [
+    393248
+   ]
+  },
+  {
+   "id": 880,
+   "name": "焚書任務：回收禁書《假面怪物》",
+   "classJobLevel": 50,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 1,
+   "expReward": 0,
+   "expFactor": 0.6,
+   "gilReward": 779,
+   "dataId": 65737,
+   "levelLevemete": 5581915,
+   "levemete": 1011208,
+   "handler": 393248,
+   "handlerCandidates": [
+    393248
+   ]
+  },
+  {
+   "id": 881,
+   "name": "大規模討伐任務：消滅交會河的魔物",
+   "classJobLevel": 50,
+   "classJobCategory": 34,
+   "allowanceCost": 10,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 1,
+   "expReward": 0,
+   "expFactor": 2.4,
+   "gilReward": 6419,
+   "dataId": 65738,
+   "levelLevemete": 5581915,
+   "levemete": 1011208,
+   "handler": 393248,
+   "handlerCandidates": [
+    393248
+   ]
+  },
+  {
+   "id": 882,
+   "name": "大規模引導任務：向老犛牛報恩",
+   "classJobLevel": 50,
+   "classJobCategory": 34,
+   "allowanceCost": 10,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 1,
+   "expReward": 0,
+   "expFactor": 2.4,
+   "gilReward": 5219,
+   "dataId": 65739,
+   "levelLevemete": 5581915,
+   "levemete": 1011208,
+   "handler": 393248,
+   "handlerCandidates": [
+    393248
+   ]
+  },
+  {
+   "id": 883,
+   "name": "大規模焚書任務：回收禁書《假面怪物》",
+   "classJobLevel": 50,
+   "classJobCategory": 34,
+   "allowanceCost": 10,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 1,
+   "expReward": 0,
+   "expFactor": 2.4,
+   "gilReward": 6719,
+   "dataId": 65740,
+   "levelLevemete": 5581915,
+   "levemete": 1011208,
+   "handler": 393248,
+   "handlerCandidates": [
+    393248
+   ]
+  },
+  {
+   "id": 884,
+   "name": "索敵任務：手不乾淨的小頑童",
+   "classJobLevel": 52,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 1,
+   "expReward": 0,
+   "expFactor": 0.6,
+   "gilReward": 1207,
+   "dataId": 65741,
+   "levelLevemete": 5581915,
+   "levemete": 1011208,
+   "handler": 393248,
+   "handlerCandidates": [
+    393248
+   ]
+  },
+  {
+   "id": 885,
+   "name": "巡邏任務：維護陸行鳥之森的安全",
+   "classJobLevel": 52,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 1,
+   "expReward": 0,
+   "expFactor": 0.6,
+   "gilReward": 1207,
+   "dataId": 65742,
+   "levelLevemete": 5581915,
+   "levemete": 1011208,
+   "handler": 393248,
+   "handlerCandidates": [
+    393248
+   ]
+  },
+  {
+   "id": 886,
+   "name": "引導任務：找回逃走的陸行鳥",
+   "classJobLevel": 52,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 1,
+   "expReward": 0,
+   "expFactor": 0.6,
+   "gilReward": 1009,
+   "dataId": 65743,
+   "levelLevemete": 5581915,
+   "levemete": 1011208,
+   "handler": 393248,
+   "handlerCandidates": [
+    393248
+   ]
+  },
+  {
+   "id": 887,
+   "name": "大規模索敵任務：手不乾淨的小頑童",
+   "classJobLevel": 52,
+   "classJobCategory": 34,
+   "allowanceCost": 10,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 1,
+   "expReward": 0,
+   "expFactor": 2.4,
+   "gilReward": 7807,
+   "dataId": 65744,
+   "levelLevemete": 5581915,
+   "levemete": 1011208,
+   "handler": 393248,
+   "handlerCandidates": [
+    393248
+   ]
+  },
+  {
+   "id": 888,
+   "name": "大規模巡邏任務：維護陸行鳥之森的安全",
+   "classJobLevel": 52,
+   "classJobCategory": 34,
+   "allowanceCost": 10,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 1,
+   "expReward": 0,
+   "expFactor": 2.4,
+   "gilReward": 6157,
+   "dataId": 65745,
+   "levelLevemete": 5581915,
+   "levemete": 1011208,
+   "handler": 393248,
+   "handlerCandidates": [
+    393248
+   ]
+  },
+  {
+   "id": 889,
+   "name": "大規模引導任務：找回逃走的陸行鳥",
+   "classJobLevel": 52,
+   "classJobCategory": 34,
+   "allowanceCost": 10,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 1,
+   "expReward": 0,
+   "expFactor": 2.4,
+   "gilReward": 5497,
+   "dataId": 65746,
+   "levelLevemete": 5581915,
+   "levemete": 1011208,
+   "handler": 393248,
+   "handlerCandidates": [
+    393248
+   ]
+  },
+  {
+   "id": 890,
+   "name": "討伐任務：強襲德拉瓦尼亞雲海",
+   "classJobLevel": 54,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 1,
+   "expReward": 0,
+   "expFactor": 0.6,
+   "gilReward": 1332,
+   "dataId": 65747,
+   "levelLevemete": 5581915,
+   "levemete": 1011208,
+   "handler": 393248,
+   "handlerCandidates": [
+    393248
+   ]
+  },
+  {
+   "id": 891,
+   "name": "獲得任務：龍鱗標靶",
+   "classJobLevel": 54,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 1,
+   "expReward": 0,
+   "expFactor": 0.6,
+   "gilReward": 1332,
+   "dataId": 65748,
+   "levelLevemete": 5581915,
+   "levemete": 1011208,
+   "handler": 393248,
+   "handlerCandidates": [
+    393248
+   ]
+  },
+  {
+   "id": 892,
+   "name": "追擊任務：討伐邪龍眷屬",
+   "classJobLevel": 54,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 1,
+   "expReward": 0,
+   "expFactor": 0.6,
+   "gilReward": 1188,
+   "dataId": 65749,
+   "levelLevemete": 5581915,
+   "levemete": 1011208,
+   "handler": 393248,
+   "handlerCandidates": [
+    393248
+   ]
+  },
+  {
+   "id": 893,
+   "name": "大規模討伐任務：強襲德拉瓦尼亞雲海",
+   "classJobLevel": 54,
+   "classJobCategory": 34,
+   "allowanceCost": 10,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 1,
+   "expReward": 0,
+   "expFactor": 2.4,
+   "gilReward": 8532,
+   "dataId": 65750,
+   "levelLevemete": 5581915,
+   "levemete": 1011208,
+   "handler": 393248,
+   "handlerCandidates": [
+    393248
+   ]
+  },
+  {
+   "id": 894,
+   "name": "大規模獲得任務：龍鱗標靶",
+   "classJobLevel": 54,
+   "classJobCategory": 34,
+   "allowanceCost": 10,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 1,
+   "expReward": 0,
+   "expFactor": 2.4,
+   "gilReward": 8532,
+   "dataId": 65751,
+   "levelLevemete": 5581915,
+   "levemete": 1011208,
+   "handler": 393248,
+   "handlerCandidates": [
+    393248
+   ]
+  },
+  {
+   "id": 895,
+   "name": "大規模追擊任務：討伐邪龍眷屬",
+   "classJobLevel": 54,
+   "classJobCategory": 34,
+   "allowanceCost": 10,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 1,
+   "expReward": 0,
+   "expFactor": 2.4,
+   "gilReward": 7812,
+   "dataId": 65752,
+   "levelLevemete": 5581915,
+   "levemete": 1011208,
+   "handler": 393248,
+   "handlerCandidates": [
+    393248
+   ]
+  },
+  {
+   "id": 896,
+   "name": "迎擊任務：支援薔薇騎兵團",
+   "classJobLevel": 56,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 1,
+   "expReward": 0,
+   "expFactor": 0.6,
+   "gilReward": 1504,
+   "dataId": 65753,
+   "levelLevemete": 5581915,
+   "levemete": 1011208,
+   "handler": 393248,
+   "handlerCandidates": [
+    393248
+   ]
+  },
+  {
+   "id": 897,
+   "name": "巡邏任務：巡視雲頂",
+   "classJobLevel": 56,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 1,
+   "expReward": 0,
+   "expFactor": 0.6,
+   "gilReward": 1426,
+   "dataId": 65754,
+   "levelLevemete": 5581915,
+   "levemete": 1011208,
+   "handler": 393248,
+   "handlerCandidates": [
+    393248
+   ]
+  },
+  {
+   "id": 898,
+   "name": "搜索任務：自給自足的關鍵",
+   "classJobLevel": 56,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 1,
+   "expReward": 0,
+   "expFactor": 0.6,
+   "gilReward": 958,
+   "dataId": 65755,
+   "levelLevemete": 5581915,
+   "levemete": 1011208,
+   "handler": 393248,
+   "handlerCandidates": [
+    393248
+   ]
+  },
+  {
+   "id": 899,
+   "name": "大規模迎擊任務：支援薔薇騎兵團",
+   "classJobLevel": 56,
+   "classJobCategory": 34,
+   "allowanceCost": 10,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 1,
+   "expReward": 0,
+   "expFactor": 2.4,
+   "gilReward": 9538,
+   "dataId": 65756,
+   "levelLevemete": 5581915,
+   "levemete": 1011208,
+   "handler": 393248,
+   "handlerCandidates": [
+    393248
+   ]
+  },
+  {
+   "id": 900,
+   "name": "大規模巡邏任務：巡視雲頂",
+   "classJobLevel": 56,
+   "classJobCategory": 34,
+   "allowanceCost": 10,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 1,
+   "expReward": 0,
+   "expFactor": 2.4,
+   "gilReward": 9538,
+   "dataId": 65757,
+   "levelLevemete": 5581915,
+   "levemete": 1011208,
+   "handler": 393248,
+   "handlerCandidates": [
+    393248
+   ]
+  },
+  {
+   "id": 901,
+   "name": "大規模搜索任務：自給自足的關鍵",
+   "classJobLevel": 56,
+   "classJobCategory": 34,
+   "allowanceCost": 10,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 1,
+   "expReward": 0,
+   "expFactor": 2.4,
+   "gilReward": 4858,
+   "dataId": 65758,
+   "levelLevemete": 5581915,
+   "levemete": 1011208,
+   "handler": 393248,
+   "handlerCandidates": [
+    393248
+   ]
+  },
+  {
+   "id": 902,
+   "name": "追擊任務：報復哥布林族集團",
+   "classJobLevel": 58,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 1,
+   "expReward": 0,
+   "expFactor": 0.6,
+   "gilReward": 1610,
+   "dataId": 65759,
+   "levelLevemete": 5581915,
+   "levemete": 1011208,
+   "handler": 393248,
+   "handlerCandidates": [
+    393248
+   ]
+  },
+  {
+   "id": 903,
+   "name": "焚書任務：回收禁書《青眼怪物》",
+   "classJobLevel": 58,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 1,
+   "expReward": 0,
+   "expFactor": 0.6,
+   "gilReward": 1358,
+   "dataId": 65760,
+   "levelLevemete": 5581915,
+   "levemete": 1011208,
+   "handler": 393248,
+   "handlerCandidates": [
+    393248
+   ]
+  },
+  {
+   "id": 904,
+   "name": "懷柔任務：對龍毒素的研究對象",
+   "classJobLevel": 58,
+   "classJobCategory": 34,
+   "allowanceCost": 1,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 1,
+   "expReward": 0,
+   "expFactor": 0.6,
+   "gilReward": 1358,
+   "dataId": 65761,
+   "levelLevemete": 5581915,
+   "levemete": 1011208,
+   "handler": 393248,
+   "handlerCandidates": [
+    393248
+   ]
+  },
+  {
+   "id": 905,
+   "name": "大規模追擊任務：報復哥布林族集團",
+   "classJobLevel": 58,
+   "classJobCategory": 34,
+   "allowanceCost": 10,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 1,
+   "expReward": 0,
+   "expFactor": 2.4,
+   "gilReward": 10346,
+   "dataId": 65762,
+   "levelLevemete": 5581915,
+   "levemete": 1011208,
+   "handler": 393248,
+   "handlerCandidates": [
+    393248
+   ]
+  },
+  {
+   "id": 906,
+   "name": "大規模焚書任務：回收禁書《青眼怪物》",
+   "classJobLevel": 58,
+   "classJobCategory": 34,
+   "allowanceCost": 10,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 1,
+   "expReward": 0,
+   "expFactor": 2.4,
+   "gilReward": 9506,
+   "dataId": 65763,
+   "levelLevemete": 5581915,
+   "levemete": 1011208,
+   "handler": 393248,
+   "handlerCandidates": [
+    393248
+   ]
+  },
+  {
+   "id": 907,
+   "name": "大規模懷柔任務：對龍毒素的研究對象",
+   "classJobLevel": 58,
+   "classJobCategory": 34,
+   "allowanceCost": 10,
+   "canCancel": true,
+   "timeLimitMinutes": 20,
+   "maxDifficulty": 1,
+   "expReward": 0,
+   "expFactor": 2.4,
+   "gilReward": 9926,
+   "dataId": 65764,
+   "levelLevemete": 5581915,
+   "levemete": 1011208,
+   "handler": 393248,
+   "handlerCandidates": [
+    393248
+   ]
+  }
+ ]
+}

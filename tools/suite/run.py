@@ -156,9 +156,13 @@ def suites(args, rundir):
                              needs_dll=[front], protects='Opt-in disconnect with pending combat timers'))
     out.append(Suite('suite-selection', 'fast', [PY, '-B', os.path.join(HERE, 'check_selection.py')],
                      protects='Changed-path coverage and explicit suite selection'))
-    for script in ('e27_weather_time_check', 'e27_loot_coffers_test', 'e27_loot_coffers_check'):
+    dotnet('journals', 'Reimagined.JournalChecks', 'fast', 'Isolated leve and FATE catalog replay', [ROOT])
+    out.append(Suite('fate-overlap', 'fast', [PY, '-I', '-B', '-X', 'utf8',
+                     'data/original-client/e27-sys-fates/check_overlap.py'], protects='Regional FATE overlaps and refusal tests'))
+    for script in ('e27_weather_time_check', 'e27_loot_coffers_test', 'e27_loot_coffers_check',
+                   'e27_fates_replay_test', 'e27_leves_replay'):
         out.append(Suite(script, 'fast', [PY, '-I', '-B', '-X', 'utf8', os.path.join(FRONT, script + '.py')],
-                         protects='Offline duty weather or coffer replay and local data consistency'))
+                         protects='Offline replay and local data consistency: ' + script))
     out.append(Suite('combat-close', 'fast', [PY, '-B', 'work/codex/takeover3/check_combat_close.py'],
                      protects='Deferred combat events before and after connection close'))
     out.append(Suite('battle-registers', 'fast', [PY, '-B', 'tools/suite/check_battle_registers.py'],
@@ -632,7 +636,13 @@ def main():
     ap.add_argument('--wait-idle', type=float, default=0, help='minutes to wait until no foreign suite process runs')
     ap.add_argument('--force', action='store_true', help='ignore a lock held by a live run.py')
     ap.add_argument('--list', action='store_true', help='print the selected suites and exit')
+    ap.add_argument('--parallel-offline', action='store_true',
+                    help='isolate Combat timing first, then parallelize Server checks and selftest regional walk graphs')
     args = ap.parse_args()
+    if args.parallel_offline:
+        if args.desktop or args.tier == 'legacy':
+            ap.error('--parallel-offline is for headless current-route tests only')
+        os.environ.update(SUITE_PARALLEL_SERVER='1', SUITE_PARALLEL_WALK='1')
 
     stamp = datetime.datetime.now().strftime('%Y%m%d-%H%M%S')
     rundir = os.path.join(RESULTS, '%s-%s' % (stamp, args.tier))
@@ -710,7 +720,13 @@ def main():
                       (rec.get('first') or [rec.get('reason', '')])[0][:110]), flush=True)
         print('run: %d suites, %d workers' % (len(selected), workers), flush=True)
         t1 = time.time()
-        results += run_pool(selected, rundir, workers, estimates, progress)
+        timed = [s for s in selected if args.parallel_offline and s.name == 'Combat']
+        if timed:
+            print('isolating Combat timing before the parallel pool', flush=True)
+            results += run_pool(timed, rundir, 1, estimates, lambda rec, n, _: progress(rec, n, len(selected)))
+        remaining = [s for s in selected if s not in timed]
+        results += run_pool(remaining, rundir, workers, estimates,
+                            lambda rec, n, _: progress(rec, n + len(timed), len(selected)))
         wall = time.time() - t0
         order = {s.name: i for i, s in enumerate(every)}
         results.sort(key=lambda r: order.get(r['name'], 999))
@@ -720,6 +736,9 @@ def main():
             counts[r['status']] = counts.get(r['status'], 0) + 1
         doc = dict(tier=args.tier, started=stamp, wall_seconds=round(wall, 1), test_seconds=round(time.time() - t1, 1),
                    build=b, workers=workers, counts=counts, foreign_processes=foreign, changed_unknown=unknown, changed_reason=why,
+                   isolated_timing=[s.name for s in timed],
+                   test_options={name: os.environ.get(name) == '1' for name in
+                                 ('SUITE_PARALLEL_SERVER', 'SUITE_PARALLEL_WALK', 'SUITE_COMPARE_E12', 'SUITE_TRACE_E12')},
                    suites=results)
         with open(os.path.join(rundir, 'result.json'), 'w', encoding='utf-8') as f:
             json.dump(doc, f, ensure_ascii=False, indent=1)
