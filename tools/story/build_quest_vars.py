@@ -834,13 +834,15 @@ def build_quest(qid, srcs, trade, intro):
                 r.update(seed=int(index==scene-1),seedBasis=f'Scene {scene} NpcTrade x1; one active letter at a time (INFERRED)')
                 item_rows.append(r)
                 continue
-            if qid in (65711,65915) and seq == 255:
-                trade, = [s['args'] for s in lua_scene(lua,5)['steps'] if s.get('method')=='NpcTrade']
+            if qid in (65711,65915,65982) and seq == 255:
+                trade_scene = 1 if qid==65982 else 5
+                trade, = [s['args'] for s in lua_scene(lua,trade_scene)['steps'] if s.get('method')=='NpcTrade']
                 counts = {a['define']: n for a,n in zip(trade[3::3],trade[4::3],strict=True)}
                 expected = {'ITEM0':1,'ITEM1':2,'ITEM2':1} if qid==65711 else {'ITEM0':1}
-                if counts != expected or (qid==65915 and (x['eventItemId'],x['var'])!=(2000191,'UI8BH')):
+                single_items = {65915:2000191,65982:2000240}
+                if counts != expected or (qid in single_items and (x['eventItemId'],x['var'])!=(single_items[qid],'UI8BH')):
                     raise ValueError(f'{qid} report items changed')
-                r.update(seed=counts[x['define']],seedBasis='Scene 5 NpcTrade literal quantities, report timing INFERRED')
+                r.update(seed=counts[x['define']],seedBasis=f'Scene {trade_scene} NpcTrade literal quantities, report timing INFERRED')
                 item_rows.append(r)
                 continue
             if (seq, x['eventItemId']) in exchange:

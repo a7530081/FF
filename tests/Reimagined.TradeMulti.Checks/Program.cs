@@ -206,7 +206,8 @@ Check("structural_report_trades_require_confirmation_and_allow_reward_retry", ()
     {
         var rules = new QuestRules(plain);
         var selected = plain.Quests.Values.Where(q=>q.Step(255)?.ReportTradeNpc > 0).ToArray();
-        True(selected.Length==33 && selected.Single(q=>q.Id==65916).Step(255)!.ReportTradeNpc==1000741, $"review structural trade coverage {selected.Length}");
+        True(selected.Length==34 && selected.Single(q=>q.Id==65982).Step(255)!.ReportTradeNpc==1000100 &&
+            selected.Single(q=>q.Id==65916).Step(255)!.ReportTradeNpc==1000741, $"review structural trade coverage {selected.Length}");
         foreach(var q in selected)
         {
             var log=new ClientQuestLog();
@@ -226,7 +227,7 @@ Check("structural_report_trades_require_confirmation_and_allow_reward_retry", ()
                 True(!rules.HandOver(log,q,npc).Ok && rules.CompleteBlock(log,q,npc)=="trade-first","missing third egg sac");
                 log.Active[q.Id].Counters["UI8BH"]=3;
             }
-            if(q.Id==65916)
+            if(q.Id is 65916 or 65982)
             {
                 var vars=Environment.GetEnvironmentVariable(QuestVars.Switch);
                 var seed=Environment.GetEnvironmentVariable(QuestVars.SeedSwitch);
@@ -235,9 +236,9 @@ Check("structural_report_trades_require_confirmation_and_allow_reward_retry", ()
                     Environment.SetEnvironmentVariable(QuestVars.Switch,"1");
                     Environment.SetEnvironmentVariable(QuestVars.SeedSwitch,null);
                     log.Active[q.Id].Counters["UI8BL"]=1;
-                    True(!rules.HandOver(log,q,npc).Ok && rules.CompleteBlock(log,q,npc)=="trade-first","previous letter cannot finish relay");
+                    True(!rules.HandOver(log,q,npc).Ok && rules.CompleteBlock(log,q,npc)=="trade-first",$"wrong letter for {q.Id}");
                     log.Active[q.Id].Counters.Clear();
-                    log.Active[q.Id].Counters["UI8CH"]=1;
+                    log.Active[q.Id].Counters[q.Id==65982?"UI8BH":"UI8CH"]=1;
                 }
                 finally
                 {

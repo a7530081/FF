@@ -6102,6 +6102,21 @@ try
                 relicPay.Reward.Items.Any(i=>i.ItemId==(choice%2==0?2229:5824)) &&
                 Fresh(job,prison,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(65697),"relic saved");
             Console.WriteLine($"PASS 65697 QB14 {job} {order}");
+            var note206=Fresh(job,prison,oldTable,true);
+            Yes(note206.QuestAccept(Op(),65982,1000471),"sealed letter accept");
+            note206=Fresh(job,prison,oldTable,true);
+            var held206=note206.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==65982);
+            Need(held206.Seq==255 && held206.Counters.GetValueOrDefault("UI8BH")==1,"sealed letter quantity");
+            No(note206.QuestHandOver(Op(),65982,1000471),"sender cannot receive");
+            No(note206.QuestComplete(Op(),65982,1000100,-1),"letter required");
+            Yes(note206.QuestHandOver(Op(),65982,1000100),"sealed letter handover");
+            Yes(note206.QuestHandOver(Op(),65982,1000100),"sealed letter reward retry");
+            var paid206=note206.QuestComplete(Op(),65982,1000100,-1);
+            Yes(paid206,"sealed letter reward");
+            note206=Fresh(job,prison,oldTable,true);
+            Need(paid206.Reward?.Gil==230 && note206.GetQuestSnapshot(Op()).Completed.Contains(65982),"sealed letter saved");
+            No(note206.QuestComplete(Op(),65982,1000100,-1),"duplicate sealed letter payment");
+            Console.WriteLine($"PASS 65982 sealed letter {job} {order}");
         }
         if (ul)
         {
@@ -6235,7 +6250,7 @@ try
             CheckUniform(job,order,uniformTrial,bindings);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?70058:65697,isolatedNestCombat=!ul && order=="agm",isolatedToadCombat=!ul && order=="agm",syntheticFinalResults=ul,isolatedPraetoriumCombat=ul && order=="agm",syntheticCastrumResult=ul && order!="agm",isolatedCastrumCombat=ul && order=="agm",syntheticIC5060Result=ul,syntheticQB65Result=ul,syntheticQB64Result=ul,syntheticQB63Result=ul,saluteAndRelay=ul,syntheticQB62Result=ul && order!="agm",isolatedQB62Combat=ul && order=="agm",syntheticGarudaDefeat=ul && order!="agm",isolatedGarudaCombat=ul && order=="agm",syntheticQB86Result=ul && order!="agm",isolatedQB86Combat=ul && order=="agm",syntheticVigilDefeat=ul && order!="agm",isolatedVigilCombat=ul && order=="agm",syntheticQB61Result=ul && order!="agm",isolatedQB61Combat=ul && order=="agm",syntheticQB60Result=ul && order!="agm",isolatedQB60Combat=ul && order=="agm",riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul && order!="agm",isolatedTitanCombat=ul && order=="agm",banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul && order!="agm",isolatedBrayCombat=ul && order=="agm",desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul && order!="agm",isolatedManorCombat=ul && order=="agm",lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?70058:65982,isolatedNestCombat=!ul && order=="agm",isolatedToadCombat=!ul && order=="agm",syntheticFinalResults=ul,isolatedPraetoriumCombat=ul && order=="agm",syntheticCastrumResult=ul && order!="agm",isolatedCastrumCombat=ul && order=="agm",syntheticIC5060Result=ul,syntheticQB65Result=ul,syntheticQB64Result=ul,syntheticQB63Result=ul,saluteAndRelay=ul,syntheticQB62Result=ul && order!="agm",isolatedQB62Combat=ul && order=="agm",syntheticGarudaDefeat=ul && order!="agm",isolatedGarudaCombat=ul && order=="agm",syntheticQB86Result=ul && order!="agm",isolatedQB86Combat=ul && order=="agm",syntheticVigilDefeat=ul && order!="agm",isolatedVigilCombat=ul && order=="agm",syntheticQB61Result=ul && order!="agm",isolatedQB61Combat=ul && order=="agm",syntheticQB60Result=ul && order!="agm",isolatedQB60Combat=ul && order=="agm",riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul && order!="agm",isolatedTitanCombat=ul && order=="agm",banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul && order!="agm",isolatedBrayCombat=ul && order=="agm",desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul && order!="agm",isolatedManorCombat=ul && order=="agm",lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:forestOnly?18:12),"case count");

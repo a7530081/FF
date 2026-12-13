@@ -84,21 +84,25 @@ class SceneDocs:
         if quest_id not in self._cache:
             p = os.path.join(self.root, '%d.json' % quest_id)
             self._cache[quest_id] = json.load(open(p, encoding='utf-8')) if os.path.isfile(p) else None
-            if (quest_id==65916 and self._cache[quest_id] and all(os.environ.get(k)=='1'
+            if (quest_id in (65916,65982) and self._cache[quest_id] and all(os.environ.get(k)=='1'
                     for k in ('OF_SCENES_NEW','OF_QUEST_REPORT_TRADE','OF_QUEST_ALLOW_HANDOVER'))):
                 # GetEventItems lists neighbouring letter versions. Each NpcTrade requests just one.
                 import trade_multi
                 doc=self._cache[quest_id]
-                for row in doc['interactions']:
-                    seq=row['sequence']
-                    if seq in (1,2) and row['actor']['id']==(1001280,1000483)[seq-1]:
-                        row['tradeItems']=[dict(define='ITEM%d'%(seq-1),eventItemId=2000185+seq,count=1)]
-                self._cache[quest_id]=trade_multi._patched(doc,[dict(seq=255,actorId=1000741,
-                    basis='SubFst059 scene 3 NpcTrade; inferred reward link',
-                    scenes=[dict(scene=3,role='item-hand-over',handsOverItems=True,isCutscene=False)],
-                    tradeItems=[dict(define='ITEM2',eventItemId=2000188,count=1)],
-                    playPlan=[dict(scene=3,playAfter=None,when=None),
-                              dict(scene=96,playAfter=3,when=dict(returnIndex=0,op='==',value=1))])])
+                if quest_id==65916:
+                    for row in doc['interactions']:
+                        seq=row['sequence']
+                        if seq in (1,2) and row['actor']['id']==(1001280,1000483)[seq-1]:
+                            row['tradeItems']=[dict(define='ITEM%d'%(seq-1),eventItemId=2000185+seq,count=1)]
+                    actor,trade,reward,item,key=1000741,3,96,2000188,'ITEM2'
+                else:
+                    actor,trade,reward,item,key=1000100,1,100,2000240,'ITEM0'
+                self._cache[quest_id]=trade_multi._patched(doc,[dict(seq=255,actorId=actor,
+                    basis=f'Quest {quest_id} scene {trade} NpcTrade; inferred reward link',
+                    scenes=[dict(scene=trade,role='item-hand-over',handsOverItems=True,isCutscene=False)],
+                    tradeItems=[dict(define=key,eventItemId=item,count=1)],
+                    playPlan=[dict(scene=trade,playAfter=None,when=None),
+                              dict(scene=reward,playAfter=trade,when=dict(returnIndex=0,op='==',value=1))])])
         return self._cache[quest_id]
 
     def interaction(self, quest_id, seq, actor_id=None, trigger=None, min_rank=0):

@@ -35,7 +35,7 @@ def probe():
             b.evmirror=ev.QuestMirror()
             plans=b._events_build().plans
             for job,intro in variants.items():
-                route=[seq[1],intro]+[seq[x] for x in range(3,19 if profile=='gridania-forest' else 13)]
+                route=[seq[1],intro]+[seq[x] for x in range(3,20 if profile=='gridania-forest' else 13)]
                 done=[]
                 for qid in route:
                     q=plans.get(qid)
@@ -46,8 +46,8 @@ def probe():
                         break
                     done.append(qid)
                 else:
-                    assert profile=='gridania-forest' and len(done)==18 and done[-9:]==[65712,65912,65913,65915,65916,65917,65920,65923,65697]
-                    print(profile,city,job,done,'all sixteen post-intro stations offered')
+                    assert profile=='gridania-forest' and len(done)==19 and done[-10:]==[65712,65912,65913,65915,65916,65917,65920,65923,65697,65982]
+                    print(profile,city,job,done,'all seventeen post-intro stations offered')
                     checked+=1
                     continue
                 print(profile,city,job,done,'stop',qid,reason)

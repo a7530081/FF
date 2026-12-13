@@ -1719,6 +1719,32 @@ for pick in (2229,5824):
     ret(b,65697,18,[1,pick,0,0])
     check('QB14 reward %d'%pick,plays(b)==[18] and [o['choice'] for o in qops(b,'complete')]==[pick],b.logs[-6:])
 
+env(**relic_env)
+b=bridge(148,level=14)
+check('65982 requires relic',not available(65982))
+b=bridge(148,completed=[65697],level=14)
+talk(b,obj(1145877),65982)
+ret(b,65982,0,[1,0,0])
+check('65982 offer',plays(b)==[0] and len(qops(b,'accept'))==1,b.logs[-5:])
+for confirm,take in ((0,0),(1,0),(1,1)):
+    b=bridge(132,active=[(65982,255)],level=14)
+    note=entry(65982,255,counters={'UI8BH':1})
+    b.evmirror.active[65982]=note
+    talk(b,obj(1140490),65982)
+    ret(b,65982,1,[confirm,0,0])
+    trades=qops(b,'hand-over')
+    check('65982 trade %d'%confirm,len(trades)==confirm and (not trades or
+          [(i['eventItemId'],i['count']) for i in trades[0]['items']]==[(2000240,1)]),b.logs[-5:])
+    if trades:
+        answer(b,entry=note)
+        ret(b,65982,100,[take,0,0])
+    check('65982 report %d/%d'%(confirm,take),plays(b)==[1]+[100]*confirm and
+          len(qops(b,'complete'))==take,b.logs[-6:])
+env(**dict(relic_env,QUEST_REPORT_TRADE='0'))
+b=bridge(132,active=[(65982,255)],level=14)
+talk(b,obj(1140490),65982)
+check('65982 legacy report',plays(b)==[100] and not qops(b,'hand-over'),b.logs[-4:])
+
 song86 = dict(TRIAL, QUEST_TRIAL='66503', QB86='1', QUEST_EOBJ='1', QUEST_REPORT_TRADE='1')
 for key,value in [('QB86','0'),('QB_BIND','strict'),('DUTY','0'),('QB_PROMPT','0'),('QUEST_BATTLE','prompt'),
                   ('QUEST_EOBJ','0'),('QUEST_REPORT_TRADE','0'),('QUEST_VARS_SEED','off')]:

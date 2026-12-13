@@ -196,7 +196,9 @@ public sealed class QuestCatalog
         var matches = rows.EnumerateArray().Where(r => Number(r,"actorId") == targets[0]).ToArray();
         if (matches.Length != 1) return 0;
         var row = matches[0];
-        // The extracted report omits scene 5 (NpcTrade ITEM0 x1) before reward 94.
+        // The extracted reports omit the trade before their sole reward scene.
+        if (questId==65982 && Number(step,"seq")==255 && targets[0]==1000100 && Number(row,"headScene")==100)
+            return targets[0]; // Scene 1 trades ITEM0 x1.
         if (questId==65916 && Number(step,"seq")==255 && targets[0]==1000741 && Number(row,"headScene")==96)
             return targets[0]; // Scene 3 trades ITEM2 before the sole reward scene.
         if (questId==65915 && Number(step,"seq")==255 && targets[0]==1000748 && Number(row,"headScene")==94)
@@ -1214,6 +1216,9 @@ public sealed class QuestRules(QuestCatalog catalog)
             return (false,"relic-required",null);
         if (q.Id==65923 && q.IsTrial && (!ReportTrades || st.ReportTradeNpc!=npc ||
             p.Counters.GetValueOrDefault("UI8BH")!=2)) return (false,"cargo-required",null);
+        if (q.Id==65982 && ReportTrades && QuestVars.On && QuestVars.SeedOn &&
+            (st.ReportTradeNpc!=npc || p.Counters.GetValueOrDefault("UI8BH")!=1))
+            return (false,"sealed-letter-required",null);
         if (q.Id==65916 && ReportTrades && QuestVars.On && QuestVars.SeedOn)
         {
             var letter=(p.Seq,npc) switch { (1,1001280)=>"UI8BH", (2,1000483)=>"UI8BL",
