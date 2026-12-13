@@ -58,3 +58,7 @@ Launcher: Play-Trial.cmd (sets the trial defaults). Nothing below has been obser
 ## E28 live3 #5 物件
 
 - 66003 在 134，OF_QUEST_TRIAL=66003、OF_SCENES_NEW=1、OF_QUEST_EOBJ=1、OF_QUEST_VARS=1。OF_QUEST_EOBJ_CAST=3 為候選秒數，未設定為對照。核對 2001237、2001238、2001239 的讀條、取消、重點、計數及最後交件。畫面是否顯示仍 OPEN。
+
+## E28 live3 #6 格鬥士
+
+- 區 130 哈蒙 1003817 的 1 級「一擊」為 66089。第 3 場 5 級「堅若磐石」為 66090，沒有安裝，回 5784 且可繼續互動。不得將 66089 當作它的替代。待試煉之岩位置及 5／4 計數核實後再測。

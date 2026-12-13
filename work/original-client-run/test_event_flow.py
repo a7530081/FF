@@ -360,6 +360,32 @@ def _():
     rec.assert_paired()
 
 
+@check('live3_hamon_uninstalled_66090_finishes_once_without_substituting_66089')
+def _():
+    import copy
+    flow, table, mirror = new_flow(130, level=7, completed=[66068, 66069])
+    # Keep the live3 missing-plan condition reproducible even after a future registration.
+    local = copy.copy(PLANS_NEW)
+    local.quests = dict(local.quests)
+    local.quests.pop(66090, None)
+    flow.plans = local
+    rec = Rec()
+    raw = bytes.fromhex('d63a3c00010000002a02010000000000')
+    assert (struct.unpack_from('<Q', raw)[0] & 0xffffffff) == 3947222
+    assert any(x['instanceId'] == 3947222 for x in table.by_base[1003817])
+    for _ in range(2):
+        step = rec.add(flow.on_client(766, raw))
+        assert [x[0] for x in step.packets] == ['EventStart', 'EventFinish', 'SystemLogMessage']
+        assert decoded(step.packets)[1][1]['handler'] == 66090
+        assert struct.unpack_from('<IIB', step.packets[-1][2]) == (0, 5784, 0)
+        assert not flow.open and not step.rules and not mirror.active and mirror.completed == {66068, 66069}
+    rec.assert_paired()
+    # The same NPC still offers the installed earlier quest on its own handler.
+    offer = flow.on_client(766, struct.pack('<QII', 0x1003c3ad6, 66089, 0))
+    assert [x[0] for x in offer.packets][:2] == ['EventStart', 'EventPlay'], offer.notes
+    assert 66089 in flow.open and 66090 not in flow.open and not offer.rules
+
+
 @check('quest_without_plan_is_started_and_finished')
 def _():
     flow, table, m, rec, tgt, s1 = accept_sequence(99999, 1002279)
