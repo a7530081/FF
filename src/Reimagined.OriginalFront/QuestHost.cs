@@ -27,6 +27,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     /// <summary>E26-stations (StationTrial.cs; both default off = every line below behaves as before; set by the live Bridge only, as plain
     /// members so this file needs no other type). EventEnemiesOn = the served capability OR the trial switch OF_QUEST_EVENT_ENEMIES=1 of this
     /// host instance. StationBattleEnter (questId, questBattleId, npc, eobj, instance) answers the op "battle-enter" (OF_QUEST_BATTLE).</summary>
+    public Func<System.Numerics.Vector3?>? FieldPosition { get; set; }
     public Func<int>? CurrentTerritory { get; set; }
     public bool StationEventEnemies { get; set; }
     public Func<int, int, int, int, int, QuestOutcome>? StationBattleEnter { get; set; }
@@ -119,6 +120,8 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         // E26-ranges (host switch OF_QUEST_RANGE=1 attaches the table; without it RangeAttached is false and the op stays "unknown-op" as before)
                         "room-arrival" when q==66053 && CurrentTerritory!=null =>
                             runs.QuestRoomArrival(op("quest-room-arrival"),q,CurrentTerritory()),
+                        "range" when q==66422 && runs.RangeAttached && EventEnemiesOn =>
+                            runs.QuestRange(op("quest-range"),q,I("levelRow"),CurrentTerritory?.Invoke() ?? 0,FieldPosition?.Invoke()),
                         "range" when runs.RangeAttached => runs.QuestRange(op("quest-range"), q, I("levelRow")),
                         "interact" => runs.QuestInteract(op("quest-interact"), q, I("eobj"), I("instance"), I("action"), I("eventItem")),   // E24: EObj / location objectives (front routing: OPEN); E25-B instance/action
                         "emote" => runs.QuestEmote(op("quest-emote"), q, npc, I("emote")),                                  // E25-B use-emote (front routing: work/e25b/for-A.md)

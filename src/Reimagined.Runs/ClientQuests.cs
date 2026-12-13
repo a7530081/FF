@@ -803,7 +803,14 @@ public sealed class QuestRules(QuestCatalog catalog)
                 (k.EventLevelRow switch {4291285=>(2240,678),4291318=>(1900,1986),_=>(2239,417)}));
     }
 
+    internal static bool RiderAmbush(QuestDef q,QuestStepDef st) =>
+        q.IsTrial && q.Id==66422 && st is {Type:"kill",Seq:1,TargetNpcs:[1006731],TodoCounter:"UI8AL",Qty:2}
+        && st.Kills.Count==2 && st.Kills.All(k=>k.IsEventEnemy && k.BNpcNameId==1989 && k.Placement?.TerritoryId==155)
+        && st.Kills.Any(k=>k.EventLevelRow==4289901 && k.Placement?.BNpcBaseId==724)
+        && st.Kills.Any(k=>k.EventLevelRow==4289905 && k.Placement?.BNpcBaseId==725);
+
     private static bool SearchReady(QuestDef q,QuestStepDef st,QuestProgress p) =>
+        q.IsTrial && q.Id==66422 ? RiderAmbush(q,st) && p.Credited?.Contains(4289908)==true :
         q.VineyardTrial ? q.Id==66386 && p.Seq==2 && p.Credited?.Contains(2002062)==true :
         q.EggTrial ? p.Seq==1 && p.Credited?.Contains(2002646)==true :
         q.Bait is { } bait ? p.Seq==bait.Seq+1 && p.Credited?.Contains(bait.Wait)==true :
@@ -834,7 +841,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         var member = st?.Kills.FirstOrDefault(k => k.IsEventEnemy && k.EventLevelRow == levelRow);
         if (st is null || member is null) return (false, "not-an-event-enemy", null);
         if (!SearchReady(q,st,p)) return (false,"search-first",null);
-        if ((bnpcNameId != 0 || q.SearchTrial || q.Bait!=null || q.EggTrial || q.VineyardTrial) && member.BNpcNameId != bnpcNameId) return (false, "wrong-bnpcname", null);
+        if ((bnpcNameId != 0 || (q.Id==66422 && q.IsTrial) || q.SearchTrial || q.Bait!=null || q.EggTrial || q.VineyardTrial) && member.BNpcNameId != bnpcNameId) return (false, "wrong-bnpcname", null);
         p.Credited ??= [];
         if (!p.Credited.Add(levelRow)) return (false, "already-credited", null);
         if (st.TodoCounter is { } c) p.Counters[c] = Math.Min(15, st.Kills.Count(k => k.IsEventEnemy && p.Credited.Contains(k.EventLevelRow)));
@@ -858,6 +865,14 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         var st = q.Step(p.Seq);
+        if (q.Id==66422 && q.IsTrial && p.Seq==1)
+        {
+            if (npc!=1006731 || st==null || !SearchReady(q,st,p) ||
+                !st.Kills.All(k=>p.Credited?.Contains(k.EventLevelRow)==true) || p.Counters.GetValueOrDefault("UI8AL")!=2)
+                return (false,"rider-not-rescued",null);
+            Advance(q,p);
+            return (true,null,View(q.Id,p));
+        }
         if (q.Id == 66047 && p.Seq == 2 && npc == 1001029)
         {
             if (st is null || !SpeechTargets(q,st)) return (false, "speech-targets-unavailable", null);

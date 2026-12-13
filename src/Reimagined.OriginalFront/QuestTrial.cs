@@ -81,6 +81,14 @@ public static class QuestTrial
         var added = new List<int>();
         foreach (var id in ids)
         {
+            if (id==66422 && (new[]{"OF_SCENES_NEW","OF_QUEST_RANGE","OF_QUEST_EVENT_ENEMIES"}.Any(k=>Environment.GetEnvironmentVariable(k)!="1")
+                || Environment.GetEnvironmentVariable("OF_QUEST_RANGE_FALLBACK")=="0"
+                || !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66422.json"))
+                || !File.Exists(Path.Combine(projectRoot,"data/original-client/quests/range-triggers.json"))))
+            {
+                say("QUEST TRIAL: 66422 needs range positions, event enemies and rider scenes");
+                continue;
+            }
             if (id==66412 && (new[]{"OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_ALLOW_HANDOVER"}.Any(k=>Environment.GetEnvironmentVariable(k)!="1")
                 || Environment.GetEnvironmentVariable("OF_QUEST_VARS_COMPLETE")=="first" || Environment.GetEnvironmentVariable("OF_QUEST_VARS_SEED")=="off"
                 || !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66412.json"))))

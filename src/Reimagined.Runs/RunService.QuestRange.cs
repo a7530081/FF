@@ -71,7 +71,10 @@ public sealed partial class RunService
     /// Refusals: range-not-attached, unknown-range, unknown-quest, not-active, wrong-seq, no-server-effect (an outside-range row, a range
     /// without a counter gate, or a row the generator did not give the effect), counter-in-use (the gate counter is a kill counter of the
     /// step or its ToDo counter with a quantity above 1: QuestRules.Credit and the kill rules read those), already-credited.</summary>
-    public QuestOutcome QuestRange(Operation operation, int questId, int levelRow) => store.Mutate(operation,
+    public QuestOutcome QuestRange(Operation operation, int questId, int levelRow) =>
+        QuestRange(operation,questId,levelRow,0,null);
+
+    public QuestOutcome QuestRange(Operation operation, int questId, int levelRow, int territory, System.Numerics.Vector3? feet) => store.Mutate(operation,
         new { kind = "quest-range", operation.CharacterId, questId, levelRow }, state =>
     {
         const string name = "range";
@@ -86,6 +89,17 @@ public sealed partial class RunService
         if (!log.Active.TryGetValue(questId, out var p)) return Refuse(name, questId, "not-active");
         var atSeq = candidates.Where(r => r.Seq == p.Seq).ToList();
         if (atSeq.Count == 0) return Refuse(name, questId, "wrong-seq");
+        if (questId==66422 && q.IsTrial && q.Step(p.Seq) is {} stage && QuestRules.RiderAmbush(q,stage))
+        {
+            // QST_GaiUsb604 cylinder, baked scene/markers.json. The client cannot supply the host position.
+            if (atSeq is not [{LevelRow:4289908,Territory:155,EventType:QuestRangeTable.WithinRange}] ||
+                territory!=155 || feet is not {} v || !(Math.Abs(v.Y-234.9147)<=3.139927 &&
+                Math.Pow(v.X-50.78757,2)+Math.Pow(v.Z-348.7843,2)<=3.480394*3.480394))
+                return Refuse(name,questId,"outside-rider-range");
+            p.Credited ??= [];
+            if (!p.Credited.Add(levelRow)) return Refuse(name,questId,"already-credited");
+            return new QuestOutcome(name,questId,true,null,QuestRules.View(questId,p),false,false,null,[],p.Slot);
+        }
         if (atSeq.FirstOrDefault(r => r.EventType == QuestRangeTable.WithinRange && r.ServerEffect == "set-counter" && r.Counter is not null) is not { Counter: { } counter } row)
             return Refuse(name, questId, "no-server-effect");
         if (q.Step(p.Seq) is { } st && (st.Kills.Any(k => k.Counter == counter) || (st.TodoCounter == counter && st.Qty > 1)))

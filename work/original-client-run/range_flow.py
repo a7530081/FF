@@ -290,7 +290,16 @@ def _evaluate(bridge, pos, now, table):
         return
     table = table or RangeTable.load()
     territory = int(bridge.a.territory)
-    cand = [r for r in armed(table, flow.mirror, territory) if int(r['eventType']) == TYPE_WITHIN and r.get('serverEffect') == 'set-counter']
+    rows = armed(table, flow.mirror, territory)
+    if territory == 155 and 66422 in flow.mirror.active and (flow.plans.get(66422) or {}).get('trial'):
+        rider = next((r for r in rows if key_of(r) == (66422, 1, 4289908) and r['eventType'] == TYPE_WITHIN), None)
+        if rider and not flow.open and contains(rider, pos) and counter_value(flow.mirror, 66422, 'UI8AL') == 0:
+            tracker = tracker_of(flow)
+            key = key_of(rider)
+            if key not in tracker.sent:
+                tracker.sent[key] = 'server-pos'
+                _send(bridge, rider, 'server-pos')
+    cand = [r for r in rows if int(r['eventType']) == TYPE_WITHIN and r.get('serverEffect') == 'set-counter']
     tracker = getattr(flow, ATTR, None)
     if not cand and tracker is None:
         return

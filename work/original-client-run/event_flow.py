@@ -1166,6 +1166,19 @@ class EventFlow:
             self._play_next(s, step)
             return
         st = self.plans.step(qid, act['seq'])
+        if qid == 66422 and act['seq'] == 1 and base == 1006731 and self.plans.get(qid).get('trial'):
+            # ACCESS_MESSAGE in scene 3 uses UI8AL < 2. The host also checks both distinct placements.
+            ready = (int(act['vars'][0]) & 15) == 2
+            doc = self.scene_docs.get(qid) if self.scene_docs else None
+            it = next((x for x in (doc or {}).get('interactions', []) if x['sequence'] == 1
+                       and x['actor']['id'] == base and x['headScene'] == (4 if ready else 3)
+                       and x.get('completesStep') == ready), None)
+            if it is None:
+                self._finish(s, step)
+                return
+            s.ctx.update(quest=qid, seq=1)
+            self._scene_begin(s, step, it, 'talk')
+            return
         if qid == 69399 and act['seq'] == 255 and base == 1006240:
             # Medrod's reminder must never dispatch the reward until rules confirm the targeted emote.
             ready = act.get('reportEmoteConfirmed') is True
@@ -1463,6 +1476,14 @@ class EventFlow:
                 return step.extend(unhandled_start_step(d, self.player_id, terr))
             return unhandled_start_step(d, self.player_id, terr)
         return None
+
+    def rider_notice(self):
+        step = Step()
+        s = Session('RiderRange', 66422, self.player_id, ev_type=ep.EVENT_TYPE['WithinRange'], arg=4289908)
+        self._start(s, step)
+        s.scenes = [dict(scene=2)]
+        self._play_next(s, step)
+        return step
 
     def sands_arrival(self):
         # Trial 66053. Scene 3 is FadeIn only. Do not advance on zone sync alone.

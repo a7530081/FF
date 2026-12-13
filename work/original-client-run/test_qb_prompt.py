@@ -31,7 +31,7 @@ def check(name, ok, info=''):
     print(('PASS ' if ok else 'FAIL ') + name + ((' :: ' + str(info)) if info and not ok else ''))
 
 
-LANE = ('OF_QUEST_VARS_SEED', 'OF_QUEST_VARS_COMPLETE', 'OF_DUTY_TITAN_TRIAL', 'OF_DUTY_BRAY_TRIAL', 'OF_DUTY_COMBAT', 'OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB35', 'OF_QB39', 'OF_QB44', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
+LANE = ('OF_QUEST_RANGE', 'OF_QUEST_RANGE_FALLBACK', 'OF_QUEST_VARS_SEED', 'OF_QUEST_VARS_COMPLETE', 'OF_DUTY_TITAN_TRIAL', 'OF_DUTY_BRAY_TRIAL', 'OF_DUTY_COMBAT', 'OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB35', 'OF_QB39', 'OF_QB44', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
         'OF_QUEST_EVENT_ENEMIES', 'OF_QUEST_EMOTE', 'OF_QUEST_TRIAL', 'OF_SCENES_NEW', 'OF_QUEST_ALLOW_HANDOVER',
         'OF_QB_PROMPT', 'OF_QB_PROMPT_WIRE', 'OF_DUTY', 'OF_QB_WIRE', 'OF_QB_BIND', 'OF_DUTY_WIRE',
         'OF_OPENING', 'OF_QUEST_INTRO', 'OF_QUEST_SCENE_FLAGS', 'OF_QUEST_VARS', 'OF_QUEST_CUTSCENE_FLAGS')
@@ -759,6 +759,48 @@ for seq,site,scene,after in [(1,8371789,2,2),(2,4248257,4,255),(255,4100772,7,25
         ret(b,69403,scene+1,[0,0])
     check('watch closed %d' % seq,not b.evflow.open,b.logs[-4:])
 
+rider = dict(TRIAL, QUEST_TRIAL='66422', QUEST_EVENT_ENEMIES='1', QUEST_RANGE='1')
+for key in ('QUEST_RANGE','QUEST_RANGE_FALLBACK','QUEST_EVENT_ENEMIES'):
+    env(**dict(rider, **{key:'0'}))
+    b = bridge(155,completed=[66420],level=36)
+    check('rider closed '+key,66422 not in b.evflow.plans.quests)
+env(**rider)
+b = bridge(155,completed=[66420],level=36)
+check('rider offer',available(66422),b.build_logs[-4:])
+talk(b,obj(4260907),66422)
+check('rider offer scene',plays(b)==[0],b.logs[-4:])
+ret(b,66422,0,[0,0,0])
+check('rider refusal',not ops(b) and not b.evflow.open)
+b = bridge(155,active=[(66422,1)],level=36)
+for pos in [(55,235,349),(51,239,349)]:
+    bf.rgf.on_pos(b,pos,0)
+check('rider outside',not ops(b))
+centre = (50.788,234.915,348.784)
+bf.rgf.on_pos(b,centre,1)
+bf.rgf.on_pos(b,centre,2)
+check('rider once',[(m['op'],m.get('levelRow')) for m in ops(b)]==[('range',4289908)],b.logs[-4:])
+answer(b,accepted=False,reason='outside-rider-range')
+bf.rgf.on_pos(b,centre,3)
+check('rider retry after mismatch',len(ops(b))==2 and not plays(b))
+answer(b,entry=entry(66422,1))
+check('rider notice',plays(b)==[2],b.logs[-4:])
+ret(b,66422,2,[0,0])
+bf.rgf.on_pos(b,centre,4)
+check('rider notice closed once',not b.evflow.open and len(ops(b))==2)
+for n in (0,1,2):
+    b = bridge(155,active=[(66422,1)],level=36)
+    b.r_quest_update(dict(type='quest-update',entry=entry(66422,1,counters={'UI8AL':n})))
+    talk(b,obj(4275515),66422)
+    scene = 3 if n<2 else 4
+    check('rider dialogue %d'%n,plays(b)==[scene],b.logs[-4:])
+    ret(b,66422,scene,[0,0])
+    check('rider dialogue credit %d'%n,[m['op'] for m in ops(b)]==(['talk'] if n==2 else []),b.logs[-4:])
+for qid,seq,site,scene in [(66422,2,4260907,7),(66422,3,4260913,8),(66422,255,4260915,9),
+                           (66423,1,4261306,3),(66423,2,4260916,4),(66423,255,4260908,5)]:
+    b = bridge(155,active=[(qid,seq)],level=36)
+    talk(b,obj(site),qid)
+    ret(b,qid,scene,[1,0,0,0] if seq==255 else [0,0])
+    check('rider route %d/%d'%(qid,seq),plays(b)==[scene] and [m['op'] for m in ops(b)]==['complete' if seq==255 else 'talk'],b.logs[-4:])
 investigation = dict(TRIAL, QUEST_TRIAL='66054', QUEST_EOBJ='1', QUEST_EVENT_ENEMIES='1', QUEST_REPORT_TRADE='1')
 for key in ('QUEST_EOBJ','QUEST_EVENT_ENEMIES','QUEST_REPORT_TRADE','QUEST_ALLOW_HANDOVER','QUEST_VARS'):
     env(**dict(investigation, **{key:'0'}))

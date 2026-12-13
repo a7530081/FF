@@ -27,7 +27,7 @@ public sealed partial class RunService
         AddStationField(operation,log,result);
         foreach (var (id, progress) in log.Active)
         {
-            if (rules.Catalog.Find(id) is not { } q || q.Step(progress.Seq) is not { } step || !QuestRules.IsK1Step(step)) continue;
+            if (rules.Catalog.Find(id) is not { } q || q.Step(progress.Seq) is not { } step || (!QuestRules.IsK1Step(step) && !QuestRules.RiderAmbush(q,step))) continue;
             foreach (var k in rules.EventEnemyGroup(log, q))
                 if (k.Placement is { } p) result.Add(new(q.Id, step.Seq, k.EventLevelRow, k.BNpcNameId, k.Name, p.BNpcBaseId,
                     q.Level, p.TerritoryId, p.X, p.Y, p.Z, p.Yaw, null, "client-sheet Level placement; quest-level stats INFERRED"));
