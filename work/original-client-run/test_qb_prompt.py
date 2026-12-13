@@ -31,7 +31,7 @@ def check(name, ok, info=''):
     print(('PASS ' if ok else 'FAIL ') + name + ((' :: ' + str(info)) if info and not ok else ''))
 
 
-LANE = ('OF_DUTY_PRAETORIUM_TRIAL', 'OF_DUTY_ULTIMA_TRIAL', 'OF_DUTY_CASTRUM_TRIAL', 'OF_QB5061', 'OF_WORKSHOP_TRIAL', 'OF_ROOM_WARP', 'OF_QUEST_RANGE', 'OF_QUEST_RANGE_FALLBACK', 'OF_QUEST_VARS_SEED', 'OF_QUEST_VARS_COMPLETE', 'OF_DUTY_TITAN_TRIAL', 'OF_SPARK_REPORT', 'OF_DUTY_GARUDA_TRIAL', 'OF_DUTY_VIGIL_TRIAL', 'OF_DUTY_BRAY_TRIAL', 'OF_DUTY_COMBAT', 'OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB35', 'OF_QB39', 'OF_QB44', 'OF_QB60', 'OF_QB61', 'OF_QB62', 'OF_QB63', 'OF_QB64', 'OF_NO_TRAVEL', 'OF_QB86', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
+LANE = ('OF_DUTY_PRAETORIUM_TRIAL', 'OF_DUTY_ULTIMA_TRIAL', 'OF_DUTY_CASTRUM_TRIAL', 'OF_QB5061', 'OF_WORKSHOP_TRIAL', 'OF_ROOM_WARP', 'OF_QUEST_RANGE', 'OF_QUEST_RANGE_FALLBACK', 'OF_QUEST_VARS_SEED', 'OF_QUEST_VARS_COMPLETE', 'OF_DUTY_TITAN_TRIAL', 'OF_SPARK_REPORT', 'OF_DUTY_GARUDA_TRIAL', 'OF_DUTY_VIGIL_TRIAL', 'OF_DUTY_BRAY_TRIAL', 'OF_DUTY_COMBAT', 'OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB11', 'OF_QB35', 'OF_QB39', 'OF_QB44', 'OF_QB60', 'OF_QB61', 'OF_QB62', 'OF_QB63', 'OF_QB64', 'OF_NO_TRAVEL', 'OF_QB86', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
         'OF_QUEST_EVENT_ENEMIES', 'OF_QUEST_EMOTE', 'OF_QUEST_TRIAL', 'OF_SCENES_NEW', 'OF_QUEST_ALLOW_HANDOVER',
         'OF_QB_PROMPT', 'OF_QB_PROMPT_WIRE', 'OF_DUTY', 'OF_QB_WIRE', 'OF_QB_BIND', 'OF_DUTY_WIRE',
         'OF_OPENING', 'OF_QUEST_INTRO', 'OF_QUEST_SCENE_FLAGS', 'OF_QUEST_VARS', 'OF_QUEST_CUTSCENE_FLAGS')
@@ -511,6 +511,11 @@ for selection in (0, 1):
     check_answer(b, True)
     ret(b, 65872, 2, [selection])
     check('captain choice %d' % selection, len(qops(b, 'battle-enter')) == selection and not qops(b, 'talk'))
+for overrides in ({}, dict(QB11='1'), dict(QUEST_EOBJ='1'), dict(QB11='1',QUEST_EOBJ='1',QB_BIND='strict')):
+    env(**dict(TRIAL, **overrides))
+    check('QB11 disabled %s' % overrides, 65981 not in qbp.served_quests())
+env(**dict(TRIAL, QB11='1', QUEST_EOBJ='1'))
+check('QB11 data bindings only with both switches', 65981 in qbp.served_quests())
 for settings in (dict(QB35='1'), dict(QUEST_EOBJ='1'), dict(QB35='1', QUEST_EOBJ='1', QB_BIND='strict')):
     env(**dict(TRIAL, **settings))
     check('QB35 stays gated: %s' % settings, 66079 not in qbp.served_quests())

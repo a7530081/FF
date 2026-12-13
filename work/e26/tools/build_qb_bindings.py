@@ -27,7 +27,7 @@ docs/original-client-play.md (E28 build-2): the hosts accept a data-level `bound
 checklist); OF_QB_BIND=strict restores the earlier gate (a data-level row counts as a candidate only). QB18 (65856) is written `waive: false`
 (E27 review S7: its seq 3 has no scene; hand-over-multi is still closed), so neither end waives its capability.
 
-Usage: work/original-client-study/venv/Scripts/python.exe -I -B work/e26/tools/build_qb_bindings.py [--limsa] [--check]
+Usage: work/original-client-study/venv/Scripts/python.exe -I -B work/e26/tools/build_qb_bindings.py [--limsa | --gridania] [--check]
 """
 import json
 import os
@@ -60,10 +60,10 @@ def rel(p):
     return os.path.relpath(p, ROOT).replace('\\', '/')
 
 
-def build(*, limsa=False, captain=False, shadow=False, copper=False, ifrit=False, company=False, sylph=False, laurentius=False, wilred=False):
-    if sum((limsa,captain,shadow,copper,ifrit,company,sylph,laurentius,wilred)) > 1:
+def build(*, gridania=False, limsa=False, captain=False, shadow=False, copper=False, ifrit=False, company=False, sylph=False, laurentius=False, wilred=False):
+    if sum((gridania,limsa,captain,shadow,copper,ifrit,company,sylph,laurentius,wilred)) > 1:
         raise SystemExit('choose one trial')
-    selected = (58,) if wilred else (13,) if laurentius else (57,) if sylph else (46, 47, 48) if company else (45,) if ifrit else (44,) if copper else (38,) if shadow else (39,) if captain else (35,) if limsa else BATTLES
+    selected = (11,) if gridania else (58,) if wilred else (13,) if laurentius else (57,) if sylph else (46, 47, 48) if company else (45,) if ifrit else (44,) if copper else (38,) if shadow else (39,) if captain else (35,) if limsa else BATTLES
     tt = C.rd('TerritoryType')
     qbs = C.rd('QuestBattle')
     cfcs = C.rd('ContentFinderCondition')
@@ -78,7 +78,7 @@ def build(*, limsa=False, captain=False, shadow=False, copper=False, ifrit=False
     overlay = {(r['questBattleId'], r['levelRow'], r['param']): r for r in load(OVERLAY)['rows'] if r.get('role') == 'enemy'}
     out = []
     for qb in selected:
-        section = '### QB58 - 66318' if wilred else '### QB13 - 69398' if laurentius else '### QB57 - 66260' if sylph else ('### QB%d - %d' % (qb, {46:66216, 47:66218, 48:66217}[qb])) if company else '### QB45 - 65879' if ifrit else '### QB44 - 66196' if copper else '### QB38 - 66087' if shadow else '### QB39 - 65872' if captain else '### QB35 - 66079' if limsa else PLAN_SECTION[qb]
+        section = '### QB11 - 65981' if gridania else '### QB58 - 66318' if wilred else '### QB13 - 69398' if laurentius else '### QB57 - 66260' if sylph else ('### QB%d - %d' % (qb, {46:66216, 47:66218, 48:66217}[qb])) if company else '### QB45 - 65879' if ifrit else '### QB44 - 66196' if copper else '### QB38 - 66087' if shadow else '### QB39 - 65872' if captain else '### QB35 - 66079' if limsa else PLAN_SECTION[qb]
         d = files[qb]
         t = terr_of[qb]
         trow, qrow = tt[t], qbs[qb]
@@ -178,6 +178,20 @@ def build(*, limsa=False, captain=False, shadow=False, copper=False, ifrit=False
         if not pops:
             raise SystemExit('QB%d: no PopRange (Level Type 40) row in territory %d' % (qb, t))
         start_id, start = pops[0]
+        if gridania:
+            from math import dist
+            def point(lid):
+                return tuple(levels[lid][k] for k in 'XYZ')
+            objects = [(s['seq'], o['eobjId'], o['levelRow']) for s in steps for o in s.get('targetEobj', [])]
+            lua = load(os.path.join(ROOT, 'data', 'story', 'scenes', '65981.json'))
+            if (objects != [(1,2000953,3802075),(3,2001194,4202446)] or
+                    any((levels[lid]['Object'],levels[lid]['Territory']) != (eid,148) for _,eid,lid in objects) or
+                    [lua['defines'][k]['value'] for k in ('EOBJECT0','EOBJECT1','QUESTBATTLE0','ITEM0')] != [2000953,2001194,11,2000229] or
+                    [s['scene'] for s in lua['scenes'] if any(a.get('method')=='YesNoQuestBattle' and
+                        a['args']==[dict(define='QUESTBATTLE0')] for a in s['steps'])] != [3] or
+                    [lid for lid,_ in pops] != [3802252,3854496,3986523] or
+                    any([lid for lid,_ in pops if dist(point(lid),point(obj)) < 0.5] != [start_id] for _,_,obj in objects)):
+                raise SystemExit('QB11: recheck object phases, prompt or arrival candidates')
         host = d['territory']['survey']
         if host.get('bg') != trow['Bg']:
             raise SystemExit('QB%d: host bg %r differs from TerritoryType.Bg %r' % (qb, host.get('bg'), trow['Bg']))
@@ -202,7 +216,7 @@ def build(*, limsa=False, captain=False, shadow=False, copper=False, ifrit=False
             actors = [dict(kind='eobj', id=2001592, source='INFERRED: SEQ_02 wait location before SEQ_03 captivity. Scene 8 timing OPEN.')]
         if company:
             actors = [dict(kind='npc', id=crew['enpcBaseId'], source='INFERRED: ACTOR4 and EVENTRANGE0 are both announced at sequence 2. Prompt scene order OPEN.')]
-        for kind, aid in ([] if limsa or captain or shadow or copper or ifrit or company or sylph or laurentius or wilred else PROMPT_CLUES[qb]):
+        for kind, aid in ([] if gridania or limsa or captain or shadow or copper or ifrit or company or sylph or laurentius or wilred else PROMPT_CLUES[qb]):
             if not any(a['id'] == aid for a in actors):
                 actors.append(dict(kind=kind, id=aid, source='%s section 3.1 (Codex live-support STATUS / R10 route: clue tier)' % SPEC))
         enemies = []
@@ -290,6 +304,7 @@ def text(doc):
 
 
 def main():
+    gridania = '--gridania' in sys.argv
     limsa = '--limsa' in sys.argv
     target = os.path.join(QB_DIR, 'instance-qb35.json') if limsa else OUT
     captain = '--captain' in sys.argv
@@ -297,7 +312,7 @@ def main():
     copper = '--copper' in sys.argv
     ifrit = '--ifrit' in sys.argv
     company = '--company' in sys.argv
-    doc = build(limsa=limsa, captain=captain, shadow=shadow, copper=copper, ifrit=ifrit, company=company, sylph='--sylph' in sys.argv, laurentius='--laurentius' in sys.argv, wilred='--wilred' in sys.argv)
+    doc = build(gridania=gridania, limsa=limsa, captain=captain, shadow=shadow, copper=copper, ifrit=ifrit, company=company, sylph='--sylph' in sys.argv, laurentius='--laurentius' in sys.argv, wilred='--wilred' in sys.argv)
     if '--wilred' in sys.argv:
         target = os.path.join(ROOT,'work','codex','takeover3','arr-city-rules','qb58-trial.json')
         doc['switch'] = 'Offline only. No live registration.'
@@ -382,6 +397,15 @@ def main():
                 (e['levelRow'], e['bnpcBaseId'], e['bnpcNameId']) for e in b['enemies']] != [
                 (4093955,954,1381), (4093957,955,1380), (4093961,956,1277), (4093962,956,1277)]:
             raise SystemExit('QB39: review sheet change')
+    if gridania:
+        target = os.path.join(QB_DIR, 'instance-qb11.json')
+        doc['switch'] = 'OF_QB11=1 with matching instance, object and prompt switches'
+        b, = doc['battles']
+        if ((b['questId'],b['territoryTypeId'],b['hostTerritoryId'],b['cfc'],b['promptSeq'],b['battleSeq']) != (65981,233,148,296,1,2)
+                or [(a['kind'],a['id']) for a in b['promptActors']] != [('eobj',2000953)] or len(b['enemies']) != 13
+                or any(e.get('matchLevel') != 'position' or e['status'] != 'bound' for e in b['enemies'])):
+            raise SystemExit('QB11: review binding evidence')
+        b['start']['basis'] = 'INFERRED: only Type 40 row within 0.5m of both phase objects in the matching host map. Client arrival OPEN.'
     if limsa:
         doc['switch'] = 'OF_QB35=1 with matching instance mode and prompt switches'
         b, = doc['battles']

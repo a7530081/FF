@@ -1,8 +1,8 @@
 # QB11、QB35 入場資料核對
 
-**離線資料檢查通過。兩場均未登記，實機 OPEN。** QB35 的一般區域已列任務物件，且僅有一個 Type 40 點，適合先驗證。QB11 還缺兩把劍的階段顯示與起點確認。
+**兩場均有獨立試驗綁定，預設關閉，實機 OPEN。** QB11 在 OF_QB11=1 及 OF_QUEST_EOBJ=1 時載入，戰鬥另需 instance、提示與副本開關。這份檢查只驗資料。QB11 的 3802252 是唯一距兩階段物件都小於 0.5 公尺的 Type 40 點，起點仍屬推定。
 
-在本目錄以專案既有 Python 執行 `python -I -B -X utf8 entry_check.py`。程式只讀，不呼叫產生器。透過 work/quest-data/common.py 重讀 TC TerritoryType、QuestBattle、ContentFinderCondition、Level、BNpcName、Quest，未報缺頁。work/e26/tools/build_qb_bindings.py 第 45、47、49 行的三份清單均未含兩場，quest-battles/instance-bindings.json 亦無兩場。若日後正式整合，這項檢查應改為比對登記內容。
+在本目錄以專案既有 Python 執行 `python -I -B -X utf8 entry_check.py`。程式只讀，不呼叫產生器。透過 work/quest-data/common.py 重讀 TC TerritoryType、QuestBattle、ContentFinderCondition、Level、BNpcName、Quest，未報缺頁。work/e26/tools/build_qb_bindings.py 第 45、47、49 行的三份清單均未含兩場，quest-battles/instance-bindings.json 亦無兩場。另逐列比對 instance-qb11.json 和 instance-qb35.json 的獨立試驗內容，並檢查預設表未新增兩場。
 
 | 核對項目 | QB11 追蹤可疑者 65981 | QB35 海詞石窟的潛伏者 66079 |
 |---|---|---|

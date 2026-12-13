@@ -67,6 +67,18 @@ def run():
                 if nc and nc.get('bnpcNameId'):
                     assert names[nc['bnpcNameId']]['Column0']==nc['displayNameTC']
         assert not by_key
+        b,=read(f'quest-battles/instance-qb{i}.json')['battles']
+        assert (b['questBattleId'],b['questId'],b['territoryTypeId'],b['cfc'],b['hostTerritoryId'])==(i,qid,t,cfc,host)
+        assert (b['promptSeq'],b['battleSeq'])==(1,2)
+        assert [(r['kind'],r['id']) for r in b['promptActors']]==[('eobj',2000953 if i==11 else 2001582)]
+        assert all(b['start'][key]==value for key,value in starts[0].items())
+        assert b['start']['others']==[dict(levelRow=r['levelRow'],position=r['position']) for r in starts[1:]]
+        ref={r['levelRow']:r for r in match if r['role']=='enemy'}
+        for enemy in b['enemies']:
+            src=ref.pop(enemy['levelRow'])
+            assert all(enemy[k]==src[k] for k in ('param','bnpcBaseId','bnpcNameId','position','name','matchLevel'))
+            assert (enemy['bindingLevel'],enemy['status'],enemy['nameplateCheck'])==('data','bound','OPEN')
+        assert not ref
         print('roles',[(r['role'],r['matchLevel']) for r in match if r['matchLevel']!='position'])
         assert q['issuer']==q['receiver']
         for a in [q['issuer']]+[e for s in q['steps'] for e in s['targetEobj']]:
@@ -115,7 +127,7 @@ def run():
         wc=enc['x_encounter']['winCondition']
         assert wc['original'].startswith('REF') and wc['originalStructured']==dict(kind='allEnemiesDefeated',afterLastScriptedSpawn=True)
         print('defeat',wc['defeat'])
-    print('PASS: data only; both instances unregistered')
+    print('PASS: data only; QB11 and QB35 trial bindings match; both absent from default table')
 
 if __name__=='__main__':
     run()

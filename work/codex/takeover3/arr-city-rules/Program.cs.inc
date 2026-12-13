@@ -5118,7 +5118,7 @@ void CheckOre(string job,string order)
     No(restored.QuestComplete(Op(),id,issuer,3),"ore duplicate reward");
 }
 
-var flags = new[]{"OF_DUTY_PRAETORIUM_TRIAL","OF_DUTY_ULTIMA_TRIAL","OF_QUEST_RANGE","OF_QUEST_RANGE_FALLBACK","OF_DUTY_TITAN_TRIAL","OF_DUTY_GARUDA_TRIAL","OF_DUTY_VIGIL_TRIAL","OF_DUTY_CASTRUM_TRIAL","OF_DUTY_BRAY_TRIAL","OF_DUTY_COMBAT","OF_QUEST_EOBJ_SPAWN","OF_QUEST_EOBJ","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EMOTE","OF_QB86","OF_QB63","OF_QB65","OF_QB5061","OF_QB64","OF_ROOM_WARP","OF_WORKSHOP_TRIAL","OF_NO_TRAVEL","OF_QB62","OF_QB61","OF_QB60","OF_QB44","OF_QB39",TradeMulti.Switch,TradeMulti.HandOverSwitch,QuestVars.Switch,
+var flags = new[]{"OF_DUTY_PRAETORIUM_TRIAL","OF_DUTY_ULTIMA_TRIAL","OF_QUEST_RANGE","OF_QUEST_RANGE_FALLBACK","OF_DUTY_TITAN_TRIAL","OF_DUTY_GARUDA_TRIAL","OF_DUTY_VIGIL_TRIAL","OF_DUTY_CASTRUM_TRIAL","OF_DUTY_BRAY_TRIAL","OF_DUTY_COMBAT","OF_QUEST_EOBJ_SPAWN","OF_QUEST_EOBJ","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EMOTE","OF_QB11","OF_QB86","OF_QB63","OF_QB65","OF_QB5061","OF_QB64","OF_ROOM_WARP","OF_WORKSHOP_TRIAL","OF_NO_TRAVEL","OF_QB62","OF_QB61","OF_QB60","OF_QB44","OF_QB39",TradeMulti.Switch,TradeMulti.HandOverSwitch,QuestVars.Switch,
     "OF_QB_PROMPT","OF_DUTY","OF_QUEST_BATTLE","OF_QB_WIRE","OF_QB_BIND","OF_SCENES_NEW","OF_QUEST_REPORT_TRADE"};
 var before = flags.ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
 int cases=0;
@@ -5374,6 +5374,25 @@ try
         Need(!QuestBattleInstanceDef.Load(Path.Combine(root,"data/original-client/quest-battles/instance-bindings.json")).ContainsKey(66540),"QB63 disabled "+flag);
         Environment.SetEnvironmentVariable(flag,"1");
     }
+    var def11=bindings[65981];
+    Need(def11.QuestBattleId==11 && def11.TerritoryTypeId==233 && def11.HostTerritoryId==148 &&
+         def11.Cfc==296 && def11.LevelSync==9 && def11.PromptSeq==1 && def11.BattleSeq==2 &&
+         def11.PromptActors.SequenceEqual(new[]{("eobj",2000953)}) && def11.AllBound &&
+         def11.Enemies.Count==13 && def11.Enemies.Select(e=>e.LevelRow).Distinct().Count()==13,"QB11 binding");
+    var floor11=manorMaps.FieldMaps[148].Collision;
+    Need(Reimagined.Server.FieldTerritory.Stand(floor11,new((float)def11.StartX,(float)def11.StartY,(float)def11.StartZ))!=null,"QB11 entry ground");
+    foreach(var e in def11.Enemies)
+        Need(Reimagined.Server.FieldTerritory.Stand(floor11,new((float)e.X,(float)e.Y,(float)e.Z),1.5f,6f)!=null,"QB11 enemy floor "+e.Param);
+    foreach(var flag in new[]{"OF_QB11","OF_QUEST_EOBJ"})
+    {
+        Environment.SetEnvironmentVariable(flag,"0");
+        Need(!QuestBattleInstanceDef.Load(QuestBattlePrompt.Discover(original)!).ContainsKey(65981),"QB11 disabled "+flag);
+        Environment.SetEnvironmentVariable(flag,"1");
+    }
+    Environment.SetEnvironmentVariable("OF_QB_BIND","strict");
+    Need(!def11.AllBound,"QB11 client names still open");
+    Environment.SetEnvironmentVariable("OF_QB_BIND",null);
+    Console.WriteLine("PASS QB11 gates, entry and 13 enemy floors");
     var def86=bindings[66503];
     var floor86=manorMaps.FieldMaps[def86.HostTerritoryId].Collision;
     Need(Reimagined.Server.FieldTerritory.Stand(floor86,new((float)def86.StartX,(float)def86.StartY,(float)def86.StartZ))!=null,"QB86 entry ground");
