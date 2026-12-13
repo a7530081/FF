@@ -207,7 +207,7 @@ def suites(args, rundir):
     dotnet('ArrLimsa', 'Reimagined.ArrLimsa.Checks', 'fast', 'Limsa class routes with scratch-only ACN variant',
            [ROOT, os.path.abspath(tmp)])
     dotnet('ArrCities', 'Reimagined.ArrCities.Checks', 'fast', 'Synthetic city routes without prerequisite grants',
-           [ROOT, os.path.abspath(tmp)])
+           [ROOT, os.path.abspath(tmp)] + (['--parallel-cities'] if getattr(args, 'parallel_offline', False) else []))
     out.append(Suite('arr-entry', 'fast', [PY, '-I', '-B', '-X', 'utf8',
                      'work/codex/takeover3/arr-gridania/entry_check.py'],
                      protects='QB11 and QB35 native prerequisites and data gaps'))

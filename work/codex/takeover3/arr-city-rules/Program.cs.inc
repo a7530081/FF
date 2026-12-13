@@ -6,6 +6,46 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using static Reimagined.Runs.StationObjectives;
 
+// Each pair runs in its own process: the test changes environment switches and uses a private synthetic store.
+string[][] jobPairs=[["GLA","LNC"],["PGL","ARC"],["THM","CNJ"]];
+string[] orders=["agm","amg","gam","gma","mag","mga"];
+if(args.Length==3 && args[2]=="--parallel-cities")
+{
+    var workers=Enumerable.Range(0,jobPairs.Length).Select(async index=>
+    {
+        var exe=Environment.ProcessPath ?? throw new InvalidOperationException("missing host");
+        var start=new System.Diagnostics.ProcessStartInfo(exe)
+        {
+            UseShellExecute=false, CreateNoWindow=true, RedirectStandardOutput=true
+        };
+        if(Path.GetFileNameWithoutExtension(exe).Equals("dotnet",StringComparison.OrdinalIgnoreCase))
+            start.ArgumentList.Add(typeof(Program).Assembly.Location);
+        start.ArgumentList.Add(args[0]);
+        start.ArgumentList.Add(args[1]);
+        start.ArgumentList.Add(index.ToString());
+        using var child=System.Diagnostics.Process.Start(start) ?? throw new InvalidOperationException("city worker");
+        var output=child.StandardOutput.ReadToEndAsync();
+        await child.WaitForExitAsync();
+        return (child.ExitCode,Log:await output);
+    }).ToArray();
+    var results=Task.WhenAll(workers).GetAwaiter().GetResult();
+    var actual=new HashSet<(string,string)>();
+    foreach(var result in results)
+    {
+        Console.Write(result.Log);
+        foreach(var line in result.Log.Split('\n').Where(x=>x.StartsWith("{\"job\":",StringComparison.Ordinal)))
+        {
+            using var doc=JsonDocument.Parse(line);
+            if(!actual.Add((doc.RootElement.GetProperty("job").GetString()!,doc.RootElement.GetProperty("order").GetString()!)))
+                throw new InvalidDataException("duplicate city case");
+        }
+    }
+    if(results.Any(r=>r.ExitCode!=0) || !actual.SetEquals(jobPairs.SelectMany(p=>p).SelectMany(j=>orders.Select(o=>(j,o)))) ||
+        actual.Count!=36) throw new InvalidDataException("incomplete city run");
+    Console.WriteLine("PASS 36 rules-only cases, reloads and synthetic kill credits");
+    return;
+}
+var selectedJobs=args.Length==2 ? null : jobPairs[int.Parse(args[2])];
 var root = Path.GetFullPath(args[0]);
 OreCheck.Run(root);
 var tmp = Path.GetFullPath(args[1]);
@@ -338,11 +378,58 @@ void CheckCompanies(string job,string order)
         Environment.SetEnvironmentVariable("OF_E27_GC",null);
         Need(QuestRules.InitialCompany(snap.Completed)==0,"company switch off");
         Environment.SetEnvironmentVariable("OF_E27_GC","1");
-        Need(QuestRules.InitialCompany(snap.Completed)==(id==66216?2:id==66217?1:3),"company after reload");
+        int membership=QuestRules.InitialCompany(snap.Completed);
+        Need(membership==(id==66216?2:id==66217?1:3),"company after reload");
+        var inventory=new InventoryRules(items);
+        foreach(var (cap,company) in new[]{(2715,2),(2716,1),(2717,3)})
+        {
+            var bag=new ClientInventory();
+            Need(inventory.Add(bag,cap,1).Accepted,"sample company cap");
+            var src=bag.All().Single();
+            var move=new InventoryRequest("move",src.Container,src.Slot,SrcItem:cap,DstContainer:1000,DstSlot:2);
+            var worn=inventory.Apply(bag,move,new EquipContext(job,20,GrandCompany:membership));
+            Need(company==membership ? worn.Accepted && bag.Get(1000,2)?.ItemId==cap :
+                !worn.Accepted && worn.Reason=="grand-company-restricted" && bag.Get(1000,2)==null,"company gear restriction");
+        }
         Need(QuestRules.InitialCompany([id])==0 && QuestRules.InitialCompany([id+3])==0 &&
             QuestRules.InitialCompany([66216,66219,66217,66220])==0,"no partial or ambiguous company");
     }
     finally { Environment.SetEnvironmentVariable("OF_E27_GC",prev); }
+}
+
+void CheckHawthorne(string job,string order)
+{
+    var s=Fresh(job,plain,oldTable,true);
+    Yes(s.QuestAccept(Op(),66049,1005128),"any completed company route");
+    Yes(s.QuestComplete(Op(),66049,1000168,-1),"Vorsaile");
+    Yes(s.QuestAccept(Op(),69392,1000168),"nectar route");
+    No(s.QuestComplete(Op(),69392,1006188,-1),"need pier briefing");
+    Yes(s.QuestTalk(Op(),69392,1000257),"pier briefing");
+    Yes(s.QuestComplete(Op(),69392,1006188,-1),"Hawthorne arrival");
+    const int id=66245;
+    Yes(s.QuestAccept(Op(),id,1000540),"greetings");
+    var heard=new HashSet<char>();
+    foreach(char c in order)
+    {
+        int npc=new[]{1000615,1000557,1000553}["agm".IndexOf(c)];
+        var talk=s.QuestTalk(Op(),id,npc);
+        Yes(talk,"Hawthorne interview");
+        heard.Add(c);
+        s=Fresh(job,plain,oldTable,true);
+        No(s.QuestTalk(Op(),id,npc),"repeated interview");
+        var entry=s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
+        if(heard.Count<3)
+        {
+            Need(entry.Seq==1 && entry.Counters.GetValueOrDefault("UI8AL")== (heard.Contains('a')?1:0)
+                && entry.Counters.GetValueOrDefault("UI8BH")== (heard.Contains('g')?1:0)
+                && entry.Counters.GetValueOrDefault("UI8BL")== (heard.Contains('m')?1:0),"three greeting flags");
+            No(s.QuestComplete(Op(),id,1000540,-1),"interview incomplete");
+        }
+        else Need(entry.Seq==255,"three greetings");
+    }
+    Yes(s.QuestComplete(Op(),id,1000540,-1),"greetings report");
+    var saved=Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op());
+    Need(new[]{66049,69392,66245}.All(saved.Completed.Contains),"Hawthorne reload");
 }
 
 void CheckSpeeches(string job,string order)
@@ -1268,8 +1355,9 @@ try
     foreach(var (job,intro,starterId,followId) in new[] {
         ("GLA",66104,65789,65822), ("PGL",66105,66069,66089), ("THM",66106,65881,65882),
         ("LNC",65621,65559,65754), ("ARC",65659,65557,65755), ("CNJ",65660,65558,65747)})
-    foreach(var order in new[]{"agm","amg","gam","gma","mag","mga"})
+    foreach(var order in orders)
     {
+        if(selectedJobs!=null && !selectedJobs.Contains(job)) continue;
         bool ul=intro>=66104;
         var cat=ul?trial:plain;
         int first=ul?66130:65575, issuer=ul?1003987:1001148, host=ul?1003988:1001140;
@@ -1441,13 +1529,14 @@ try
             CheckIfrit(job);
             CheckSpeeches(job,order);
             CheckCompanies(job,order);
+            CheckHawthorne(job,order);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66245:0,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
-    Need(cases==36,"case count");
-    Console.WriteLine("PASS 36 rules-only cases, reloads and synthetic kill credits");
+    Need(cases==(selectedJobs==null?36:12),"case count");
+    if(selectedJobs==null) Console.WriteLine("PASS 36 rules-only cases, reloads and synthetic kill credits");
 }
 finally
 {
