@@ -251,6 +251,28 @@ gen_check = subprocess.run([sys.executable, '-B', os.path.join(ROOT, 'tools', 's
 check('5 tools/story/build_quest_vars.py --check reproduces quest-vars.json byte for byte', gen_check.returncode == 0, gen_check.stdout + gen_check.stderr)
 spec = importlib.util.spec_from_file_location('build_quest_vars', os.path.join(ROOT, 'tools', 'story', 'build_quest_vars.py'))
 gen = importlib.util.module_from_spec(spec); spec.loader.exec_module(gen)
+def report_items(qid):
+    return [(i['eventItemId'], i['seed']) for s in TABLE[qid]['seqs'] if s['seq'] == 255 for i in s.get('items', [])]
+
+
+check('5 report counts use the matching final trade and preserve prior collection and multi-item stages',
+      all(report_items(q) == rows for q, rows in {
+          65923: [(2000237, 2)], 66039: [(2000369, 3)], 66447: [(2000711, 2)],
+          65991: [(2000796, 2)], 66310: [(2000612, 1), (2000613, 1)]}.items()))
+
+
+def literal_trade(actor=9, item=7, qty=3, seq='SEQ_FINISH', copies=1):
+    expr = '{1={1=ITEM0, 2=%d, 3=false, 4=0, 5=0, 6=0, 7=0, 8=0}}[p1]' % qty
+    step = dict(condition='p2 == %s and p3 == ACTOR1' % seq, args=[dict(expr=expr)])
+    lua = dict(defines=dict(ITEM0=dict(value=item), ACTOR1=dict(value=actor)),
+               hooks=dict(GetNpcTradeItemInfo=dict(steps=[step] * copies)))
+    return gen.finish_trade_count(lua, [dict(actor=dict(id=9), tradeItems=[dict(eventItemId=7)])],
+                                  dict(eventItemId=7, define='ITEM0'))
+
+
+check('5 only one unambiguous final trade with the correct recipient, item and nibble is accepted',
+      literal_trade() == 3 and all(x is None for x in (literal_trade(actor=8), literal_trade(item=6),
+          literal_trade(qty=16), literal_trade(seq='SEQ_01'), literal_trade(copies=2))))
 sources = gen.definition_sources()
 held_sources = [name for name, rows in sources if any('/e27-' + kind + '-' in name.lower()
                 for kind in ('class', 'job', 'doh', 'gap-unlock', 'side'))]

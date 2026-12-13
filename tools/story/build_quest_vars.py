@@ -229,6 +229,33 @@ def trade_count(lua, scene_nums, item_define):
     return total
 
 
+def finish_trade_count(lua, interactions, item):
+    """A literal single EventItem row returned to the reward NPC. Ignore other sequences and ambiguous tables."""
+    if len(interactions) != 1:
+        return None
+    trade = interactions[0]
+    actor = (trade.get('actor') or {}).get('id')
+    token = item.get('define')
+    defs = lua.get('defines') or {}
+    if not actor or not token or (defs.get(token) or {}).get('value') != item['eventItemId']:
+        return None
+    if not any(x.get('eventItemId') == item['eventItemId'] for x in trade.get('tradeItems') or []):
+        return None
+    matches = []
+    for step in (lua.get('hooks', {}).get('GetNpcTradeItemInfo') or {}).get('steps', []):
+        gate = re.fullmatch(r'(?:not \(p2 == SEQ_\d+\) and )*p2 == SEQ_FINISH and p3 == (ACTOR\d+)', step.get('condition') or '')
+        if not gate or (defs.get(gate[1]) or {}).get('value') != actor:
+            continue
+        args = step.get('args') or []
+        if len(args) != 1 or not isinstance(args[0], dict):
+            return None
+        row = re.fullmatch(r'\{1=\{1=(ITEM\d+), 2=([1-9]\d*), 3=false, 4=0, 5=0, 6=0, 7=0, 8=0\}\}\[p1\]', args[0].get('expr') or '')
+        if not row or row[1] != token or int(row[2]) > 15:
+            return None
+        matches.append(int(row[2]))
+    return matches[0] if len(matches) == 1 else None
+
+
 def record_items(qid):
     """(eventItemIds of the quest record's itemsUsed (local-sheet ITEM# -> EventItem), record path) or (set(), None)."""
     for d in RECORD_DIRS:
@@ -402,6 +429,8 @@ def build_quest(qid, srcs, trade, intro):
                     _, pbest = sheet_counters(pv)
                     q = pbest[1] if pbest else max(1, len(eobj_ids(pv)))
                     r.update(seed=min(q, 15), seedBasis='rule 5b carry: %d collected at seq %d (INFERRED)' % (q, pv['seq']))
+                elif scenes and x['eventItemId'] in used and seq == 255 and (final := finish_trade_count(lua, tr, x)) and final > 1:
+                    r.update(seed=final, seedBasis='rule 5a: GetNpcTradeItemInfo SEQ_FINISH literal count for the report NPC (seed INFERRED)')
                 elif scenes and x['eventItemId'] in used:
                     actors = sorted({it['actor']['id'] for it in tr})
                     k = len(actors) if len(items) == 1 else 1
