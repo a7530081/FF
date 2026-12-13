@@ -1,0 +1,106 @@
+diff --git a/src/Reimagined.Runs/PierJourney.cs b/src/Reimagined.Runs/PierJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/PierJourney.cs
+@@ -0,0 +1,101 @@
++using S=Reimagined.Runs.StoryDuty;
++using P=Reimagined.Runs.PhysicalDuty;
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public QuestOutcome TakePier(Operation op,RouteKey k,OpeningVisit? e,bool? eligible,bool enabled=false)
++    {
++        if(!enabled || k?.Quest is not (70415 or 70416) || !SameRoute(op,k,0) || eligible!=true ||
++           e is not {Visit.SeqZero:null,AL:0,Flag:false,OfferScene:0,Offered:true,Accepted:true,Prompt:null})
++            return Refuse("accept",k?.Quest??0,"pier-offer");
++        bool first=k.Quest==70415;
++        var who=first?new SceneActor(1046762,10313816,1185,null):new SceneActor(1046785,10314700,1188,null);
++        SceneActor[] bound=first?[]:[new(1046781,10314696,1188,3),new(1046784,10314699,1188,2),
++            new(1046782,10314697,1188,0),new(1046783,10314698,1188,1)];
++        if(!SeenAt(e.Visit,k,who,new(1,bound,[],[])) || QRules().Catalog.Find(k.Quest) is not {} q ||
++           q.IssuerNpc!=who.Npc || q.IssuerTerritory!=who.Area || !q.Previous.SequenceEqual([k.Quest-1]) ||
++           q.NextSeq(0)!=1)return Refuse("accept",k.Quest,"pier-wrong-offer");
++        return QuestAccept(op,k.Quest,who.Npc);
++    }
++
++    // The host lookup must be independent of the interaction request.
++    public sealed record PierDispatch(RouteKey Key,string Operation,int Stage,int Next,SceneActor Target,
++        int Scene,long Interaction,long Dispatched,long Finished,long Changed,bool? Accepted,bool? Successful,bool? CalledAccept,bool? CalledAnnounce,bool? DefaultHandled);
++    public sealed record PierTalk(SceneVisit Visit,int? AL,bool? Flag,P.Display? Notice,SceneVisit? Follow,bool? Ordered);
++    public QuestOutcome PierContact(Operation op,RouteKey k,int stage,PierTalk? e,
++        Func<RouteKey,string,PierDispatch?>? lookup,bool enabled=false,DirectBack? back=null,string? returnId=null)
++    {
++        if(!enabled || k?.Quest!=70415 || stage is not (1 or 2 or 5 or 6) || !SameRoute(op,k,stage) ||
++           e is not {Visit.SeqZero:null,AL:0,Flag:false} || lookup?.Invoke(k,op.Id) is not
++             {Accepted:true,Successful:true,Interaction:>0} d || d.Key!=k || d.Operation!=op.Id ||
++           d.Stage!=stage || d.Next!=(stage==6?255:stage+1) || d.Target!=e.Visit.Target ||
++           d.Scene!=e.Visit.Cast?.Scene || d.Interaction>=d.Dispatched || d.Dispatched>=d.Finished ||
++           d.Finished>=d.Changed)return Refuse("talk",70415,"pier-dispatch");
++        bool ok=stage switch
++        {
++            1=>SeenAt(e.Visit,k,new(1046764,10314350,1185,0),new(3,
++                [new(1046765,10314351,1185,1),new(1047095,10276848,1185,2)],[1047302,1045158],[])),
++            2=>SeenAt(e.Visit,k,new(1046766,10314674,1185,3),new(5,[new(1046764,10314350,1185,8)],[],[])) &&
++                e.Ordered==true && e.Follow is {SeqZero:null} && SeenAt(e.Follow,k,e.Visit.Target,new(6,[],[],[3285])),
++            5=>d is {CalledAccept:false,CalledAnnounce:false,DefaultHandled:true} &&
++                SeenAt(e.Visit,k,new(1046790,10756728,1188,20),new(22,[],[],[])),
++            6=>SeenAt(e.Visit,k,new(1046776,10314691,1188,21),new(23,
++                [new(1046777,10314692,1188,22),new(1046778,10314693,1188,23),
++                 new(1046779,10314694,1188,24),new(1046780,10314695,1188,25)],[],[])) && e.Ordered==true &&
++                e.Follow is {SeqZero:null} && SeenAt(e.Follow,k,e.Visit.Target,new(24,[],[],[3288,3289])),
++            _=>false
++        };
++        if(!ok || (stage is not (2 or 6) && (e.Follow!=null || e.Ordered!=null)) ||
++           e.Notice!=(stage==2?new P.Display(k.Owner,k.Actor,k.Attempt,70415,3,new(6,"LogMessageContentOpen",94,1249),true):null))
++            return Refuse("talk",70415,"pier-scene");
++        if(stage==5 && (string.IsNullOrWhiteSpace(returnId) || back is not {Victory.Evidence.Registered.Session:var active,
++            Arrival.Stage:4,BeforeScene:20,Movies:[3286,3287],MovieEnded:true} ||
++            active.Owner!=k.Owner || active.Actor!=k.Actor || active.Quest!=k.Quest || active.Attempt!=k.Attempt ||
++            !store.Read(state=>CommittedArrival(state,op,active,returnId,back.Victory,back.Arrival,5))))
++            return Refuse("talk",70415,"pier-previous-return");
++        return store.Mutate(op,new {kind="pier-contact",op.CharacterId,k,stage,e,d},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var rules=QRules();
++            if(rules.Catalog.Find(70415) is not {} q || c.ClientQuests is not {} log ||
++               log.Completed.Contains(70415) || !log.Active.TryGetValue(70415,out var p) || p.Seq!=stage ||
++               p.Credited!=null || p.Counters.Count!=0 || q.NextSeq(stage)!=d.Next ||
++               q.Step(stage) is not {Qty:<=1,Kills.Count:0,QuestBattleId:0,TargetNpcs.Count:1} step ||
++               step.TargetNpcs[0]!=d.Target.Npc || step.Type!="talk")
++                return Refuse("talk",70415,"pier-stage");
++            {
++                var result=rules.Talk(log,q,d.Target.Npc);
++                if(!result.Ok)return Refuse("talk",70415,result.Reason??"failed");
++            }
++            return new QuestOutcome("talk",70415,true,null,QuestRules.View(70415,p),false,false,null,[],p.Slot);
++        });
++    }
++
++    public S.Ack PierWon(Operation op,RouteKey k,P.Entry? entry,DutyObjective.Evidence? proof,PierTalk? e,PierDispatch? d,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=70415 || entry?.Registered is not {Stage:3} t || !SameRoute(op,k,3,t) ||
++           !P.SameVictory(t.Session,3,entry,proof?.Verdict,true) || P.MatchesDisplay(t.Session,3,e?.Notice,true)!=true ||
++           d is not {Stage:2,Next:3} || d.Key!=k || string.IsNullOrWhiteSpace(d.Operation) ||
++           !store.Read(state=>AfterContactRecord<QuestOutcome>(state,op,d.Operation,
++               new {kind="pier-contact",op.CharacterId,k,stage=2,e,d}) is {Accepted:true,Entry:{Quest:70415,Seq:3}}))
++            return S.Refused("pier-admission");
++        return StoryDutyVerified(op,t.Session,proof,true);
++    }
++    public S.Ack PierReturn(Operation op,RouteKey k,DirectBack? back,int? range,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=70415 || range!=10314701 ||
++           back is not {Victory:{ArriveAt:4,Evidence.Registered:{Stage:3,Cfc:826,Content:94,Zone:1167} t},
++             Arrival:{Stage:4,Slot:18,SeqZero:null},BeforeScene:20,Movies:[3286,3287],MovieEnded:true} ||
++           back.Arrival.Session!=t.Session || !SameRoute(op,k,4,t,back.Victory))return S.Refused("pier-return");
++        return StoryDutyReturned(op,t.Session,back.Victory,back.Arrival,true);
++    }
++    public QuestOutcome PierReport(Operation op,RouteKey k,SceneVisit? visit,bool? reward,bool? completed,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=70415 || !SameRoute(op,k,255) || reward!=true || completed!=true ||
++           visit is not {SeqZero:null} || !SeenAt(visit,k,new(1046781,10314696,1188,26),new(29,[new(1046782,10314697,1188,27),new(1046783,10314698,1188,28),new(1046784,10314699,1188,29),new(1046785,10314700,1188,30)],[],[])) ||
++           QRules().Catalog.Find(70415) is not {ReceiverNpc:1046781} q || q.Rewards.Gil!=3000 ||
++           q.Rewards.Items.Any() || q.Rewards.OptionalItems.Any())return Refuse("complete",70415,"pier-report");
++        return QuestComplete(op,70415,1046781,-1);
++    }
++}
