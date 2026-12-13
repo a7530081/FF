@@ -272,6 +272,17 @@ for envoy, first, second in ((66043,2000456,2000457), (66064,2000445,2000446), (
               [(x['eventItemId'], x['var'], x['seed']) for x in phase['items']] == pair)
 
 
+check('5 literal counts for lower-case trade helpers', all(report_items(q)==[(item,count)] for q,item,count in (
+    (66154,2000399,3),(66894,2001215,2),(69390,2003025,3),(69394,2003005,3),(69397,2003009,3),(69405,2003018,3))))
+lower = gen.load(os.path.join(gen.LUA_DIR,'66154.json'))
+lower_trade = [i for i in gen.load(os.path.join(gen.MAP_DIR,'66154.json'))['interactions']
+               if i['sequence']==255 and i.get('handsOverItems')]
+lower_item = dict(define='ITEM0',eventItemId=2000399)
+check('5 lower-case helper in matching trade scene',gen.finish_trade_count(lower,lower_trade,lower_item)==3)
+check('5 lower-case helper in unrelated scene is not sufficient',gen.finish_trade_count(
+    lower,[dict(lower_trade[0],scenes=[dict(scene=20,handsOverItems=True)])],lower_item) is None)
+
+
 def literal_trade(actor=9, item=7, qty=3, seq='SEQ_FINISH', copies=1):
     expr = '{1={1=ITEM0, 2=%d, 3=false, 4=0, 5=0, 6=0, 7=0, 8=0}}[p1]' % qty
     step = dict(condition='p2 == %s and p3 == ACTOR1' % seq, args=[dict(expr=expr)])

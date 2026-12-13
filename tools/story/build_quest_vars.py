@@ -242,7 +242,19 @@ def finish_trade_count(lua, interactions, item):
     if not any(x.get('eventItemId') == item['eventItemId'] for x in trade.get('tradeItems') or []):
         return None
     matches = []
-    for step in (lua.get('hooks', {}).get('GetNpcTradeItemInfo') or {}).get('steps', []):
+    hooks = lua.get('hooks') or {}
+    info = hooks.get('GetNpcTradeItemInfo')
+    if info is None and 'getNpcTradeItemInfo' in hooks:
+        # Some clients use a lower-case helper. Require the actual hand-over
+        # scene to call that helper, not just another scene in the same quest.
+        heads = [s['scene'] for s in trade.get('scenes', []) if s.get('handsOverItems')]
+        if len(heads) != 1:
+            return None
+        calls = [s for s in lua.get('scenes', []) if s.get('scene') == heads[0]]
+        if len(calls) != 1 or not {'getNpcTradeItemInfo', 'NpcTrade'} <= {x.get('method') for x in calls[0]['steps']}:
+            return None
+        info = hooks['getNpcTradeItemInfo']
+    for step in (info or {}).get('steps', []):
         gate = re.fullmatch(r'(?:not \(p2 == SEQ_\d+\) and )*p2 == SEQ_FINISH and p3 == (ACTOR\d+)', step.get('condition') or '')
         if not gate or (defs.get(gate[1]) or {}).get('value') != actor:
             continue
@@ -470,7 +482,8 @@ def build_quest(qid, srcs, trade, intro):
                     q = pbest[1] if pbest else max(1, len(eobj_ids(pv)))
                     r.update(seed=min(q, 15), seedBasis='rule 5b carry: %d collected at seq %d (INFERRED)' % (q, pv['seq']))
                 elif scenes and x['eventItemId'] in used and seq == 255 and (final := finish_trade_count(lua, tr, x)) and final > 1:
-                    r.update(seed=final, seedBasis='rule 5a: GetNpcTradeItemInfo SEQ_FINISH literal count for the report NPC (seed INFERRED)')
+                    method = 'GetNpcTradeItemInfo' if 'GetNpcTradeItemInfo' in lua['hooks'] else 'getNpcTradeItemInfo'
+                    r.update(seed=final, seedBasis='rule 5a: %s SEQ_FINISH literal count for the report NPC (seed INFERRED)' % method)
                 elif scenes and x['eventItemId'] in used:
                     actors = sorted({it['actor']['id'] for it in tr})
                     k = len(actors) if len(items) == 1 else 1
