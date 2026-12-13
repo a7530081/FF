@@ -33,6 +33,9 @@ public sealed partial class RunService
         66311 => (3,153,2),
         66314 => (1,146,3),
         66318 => (1,146,5),
+        66322 => (1,154,2),
+        66323 => (1,154,1),
+        66335 => (1,154,3),
         66050 => (3,153,1),
         66280 => (1,152,1),
         66282 => (2,212,2),
@@ -41,7 +44,7 @@ public sealed partial class RunService
 
     private static bool IsReceiptStation(QuestDef q)
     {
-        if (ReceiptRoute(q.Id) is not { } route || q.NextSeq(0) != 1 || q.NextSeq(route.Seq) != (q.Id switch {69398=>3,66311=>4,66314 or 66318=>2,_=>255}) ||
+        if (ReceiptRoute(q.Id) is not { } route || q.NextSeq(0) != 1 || q.NextSeq(route.Seq) != (q.Id switch {69398=>3,66311=>4,66314 or 66318 or 66323=>2,_=>255}) ||
             q.Step(route.Seq) is not { Type:"station-proof", Kills.Count:0 } step) return false;
         for(int i=1;i<route.Seq;i++)
             if(q.NextSeq(i)!=i+1 || q.Step(i)?.Type!=(q.Id==66050 && i==2?"instance-entry":"talk")) return false;
@@ -58,6 +61,18 @@ public sealed partial class RunService
                 q.Step(1)!.TargetNpcs.SequenceEqual([1006219]) && q.Step(2)!.TargetNpcs.SequenceEqual([1000332]) &&
                 step.TargetNpcs.SequenceEqual([1006679]) && q.NextSeq(4)==255 &&
                 q.Step(4) is {Type:"talk"} rescued && rescued.TargetNpcs.SequenceEqual([1006679]),
+            66322 => q.IssuerNpc==1006242 && q.ReceiverNpc==1006242 && q.Previous.SequenceEqual([69400]) &&
+                step.TargetEobjPlacements.SetEquals([(2001982,4273283)]),
+            66323 => q.IssuerNpc==1006241 && q.ReceiverNpc==1006241 && q.Previous.SequenceEqual([69400]) &&
+                step.TargetEobjPlacements.SetEquals([(2001983,4273290)]) && q.NextSeq(2)==255 &&
+                q.Step(2) is {Type:"interact-eobj",Qty:5,TodoCounter:"UI8AH"} rocks &&
+                rocks.TargetEobjs.Count==5 && rocks.TargetEobjPlacements.SetEquals([(2001984,4273291),(2001985,4273292),
+                    (2001986,4273293),(2001987,4273294),(2001988,4273296)]) &&
+                QuestVars.Rule8(q,2) is { } sites && rocks.TargetEobjs.All(id=>sites.Target(id)!=null) &&
+                QuestRules.ReportTrades && q.Step(255)?.ReportTradeNpc==1006241,
+            66335 => q.IssuerNpc==1006240 && q.ReceiverNpc==1002780 && q.PreviousJoin=="all" &&
+                q.Previous.Order().SequenceEqual([66322,66323]) && step.TargetEobjPlacements.SetEquals([(2002462,4311912)]) &&
+                QuestRules.ReportTrades && q.Step(255)?.ReportTradeNpc==1002780,
             66318 => q.IssuerNpc==1006215 && q.ReceiverNpc==1006215 && q.Previous.SequenceEqual([66314]) &&
                 step.Qty==5 && step.TodoCounter=="UI8AH" && step.TargetNpcs.Order().SequenceEqual([1006225,1007616,1007617]) &&
                 step.TargetEobjPlacements.SetEquals([(2001980,4272326),(2001981,4272327)]) &&

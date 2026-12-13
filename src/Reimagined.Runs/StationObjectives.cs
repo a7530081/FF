@@ -5,7 +5,7 @@ namespace Reimagined.Runs;
 public static class StationObjectives
 {
     public readonly record struct Stage(long Owner, long Attempt, int Quest, int Sequence, int Zone);
-    public enum ActionKind { Search, CollectEgg, Defeat, Rescue, PlaceOre, Recover, EnterRange, ApplyLiquid, UseOnNpc, Talk, SceneFinished, EmoteInRange, EnterTerritory, Ignite }
+    public enum ActionKind { Search, CollectEgg, Defeat, Rescue, PlaceOre, Recover, EnterRange, ApplyLiquid, UseOnNpc, Talk, SceneFinished, EmoteInRange, EnterTerritory, Ignite, UseOnObject }
     // Instance is a placement id, not necessarily a Level row. Life is unique per confirmed defeat and ties its recovery to it.
     public readonly record struct Proof(Stage Context, int Ordinal, bool Confirmed, ActionKind Kind,
         int Slot, int Target, int Instance, int Name = 0, int Item = 0, long Life = 0);
@@ -198,6 +198,25 @@ public static class StationObjectives
                 attackers|=p.Slot;
             }
             return new(true,attackers==3,0,0,0,attackers,false);
+        }
+        // Floating village trial. A confirmed use and a search are different events.
+        if (stage.Quest is 66322 or 66323 or 66335)
+        {
+            if (stage is not {Sequence:1,Zone:154}) return default;
+            if (stage.Quest==66323)
+                return log.Count==1 && log[0]==new Proof(stage,1,true,ActionKind.UseOnObject,0,2001983,4273290,Item:2000616)
+                    ? new(true,true,0,0,0,1,false) : default;
+            bool corpse=stage.Quest==66335;
+            int total=corpse?3:2;
+            var start=corpse ? new Proof(stage,1,true,ActionKind.EnterRange,0,5000000,4299594)
+                             : new Proof(stage,1,true,ActionKind.Search,0,2001982,4273283);
+            if (log.Count>total || log[0]!=start) return default;
+            if (log.Count>=2 && (log[1].Life<=0 || log[1]!=new Proof(stage,2,true,ActionKind.Defeat,1,
+                corpse?182:1899,corpse?4299601:4285321,corpse?207:1985,Life:log[1].Life))) return default;
+            // Inferred: require separate recovery at the object, not merely a kill or NPC talk.
+            if (log.Count==3 && log[2]!=new Proof(stage,3,true,ActionKind.Recover,2,2002462,4311912,Item:2000861,Life:log[1].Life))
+                return default;
+            return new(true,log.Count==total,log.Count>=2?1:0,0,0,(1<<log.Count)-1,false);
         }
         if (stage.Quest == 66318) return WilredEvidence(stage,log);
         if (stage.Quest == 66274) return ForestSurvey(stage,log);

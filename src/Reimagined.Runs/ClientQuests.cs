@@ -526,6 +526,9 @@ public sealed class QuestRules(QuestCatalog catalog)
         // The leaflet is bound by its quest layer's layout ID, with no sheet Level row.
         if (q.Id == 66158 && p.Seq == 2 && (eobj != 2001410 || instance != 3975264))
             return (false, "wrong-eobj-instance", null);
+        if (q.Id == 66323 && p.Seq == 2 && q.Step(1)?.Type=="station-proof" &&
+            (!st.TargetEobjPlacements.Contains((eobj,instance)) || QuestVars.Rule8(q,2)?.Target(eobj) is null))
+            return (false, "unverified-fragment", null);
         // Two overlapping burial objects represent different stages. Require the matching placement.
         if (q.Id == 66156 && p.Seq is 2 or 3 && !st.TargetEobjPlacements.Contains((eobj, instance)))
             return (false, "wrong-eobj-instance", null);
@@ -823,7 +826,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (!st.TargetNpcs.Contains(npc)) return "wrong-npc";
         if (q.Trade is not null && TradeMulti.On) return TradeMulti.CompleteBlock(q, p);   // E27-handover: a single report trade comes first
         if (q.Id==69399 && !p.ReportEmoteConfirmed) return "soothe-first";
-        if (q.Id is 66280 or 66292 && q.Step(1)?.Type=="station-proof" && !ReportTrades) return "trade-not-configured";
+        if (q.Id is 66280 or 66292 or 66323 or 66335 && q.Step(1)?.Type=="station-proof" && !ReportTrades) return "trade-not-configured";
         if ((p.EnvoyAcceptance is not null || (ReportTrades && st.ReportTradeNpc > 0)) && p.ReportTradeConfirmed != npc) return "trade-first";
         return null;
     }

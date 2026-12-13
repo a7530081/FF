@@ -601,6 +601,33 @@ wilredRow["steps"]![3]!["type"]="quest-battle";
 wilredRow["steps"]![3]!["questBattleId"]=58;
 sylphDoc["quests"]!.AsArray().Add(wilredRow);
 var wilredDef=QuestBattleInstanceDef.Load(Path.Combine(root,"work/codex/takeover3/arr-city-rules/qb58-trial.json"))[66318];
+foreach(int id in new[]{66322,66323,66335})
+{
+    Need(plain.Find(id)==null,"floating trial only");
+    var row=companyDefs.Single(x=>(int)x!["questId"]! ==id)!.DeepClone();
+    var steps=row["steps"]!;
+    var first=steps[1]!;
+    first["type"]="station-proof";
+    first["kills"]=new JsonArray();
+    if(id==66323)
+    {
+        var todo=steps[2]!["todos"]![0]!;
+        Need((int)todo["counterMax"]! ==5 && (string?)todo["counter"]=="UI8AH","five crystals");
+        todo["qty"]=5;
+        var fragments=steps[3]!["interactions"]![0]!["tradeItems"]!.AsArray();
+        Need((int)fragments[0]!["eventItemId"]! ==2000616 && (int)fragments[1]!["eventItemId"]! ==2000617,"fragment identities");
+        fragments.RemoveAt(0);
+        fragments[0]!["count"]=5;
+    }
+    if(id==66335)
+    {
+        var site=first["targetEobj"]![0]!;
+        Need((int)site["eobjId"]! ==2002462,"body identity");
+        site["levelRow"]=4311912;
+        site["territoryId"]=154;
+    }
+    sylphDoc["quests"]!.AsArray().Add(row);
+}
 var sylphPath=Path.Combine(sandbox,"sylph.json");
 File.WriteAllText(sylphPath,sylphDoc.ToJsonString());
 var sylphTrial=QuestCatalog.LoadTrial(sylphPath,original);
@@ -762,6 +789,86 @@ void CheckClueOrders()
     }
     Visit(0);
     Need(tested==120,"clue orders");
+}
+
+void CheckFloating(string job,string order)
+{
+    const int search=66322,rock=66323,body=66335;
+    var s=Fresh(job,sylphTrial,oldTable,true);
+    var accepts=new[]{search,rock,body}.ToDictionary(x=>x,x=>Op());
+    RunService.StationReceipt? receipt=null;
+    void Attach()=>s.AttachStationReceipts((op,qid)=>receipt,true);
+    void Reload(){s=Fresh(job,sylphTrial,oldTable,true); Attach();}
+    QuestOutcome Send(Proof p)
+    {
+        var a=accepts[p.Context.Quest];
+        receipt=new(a.OwnerId,a.CharacterId,a.Id,p);
+        return s.QuestStationReceipt(Op(),p.Context.Quest);
+    }
+    No(s.QuestAccept(Op(),rock,1006241),"no receipt source");
+    Attach();
+    Yes(s.QuestAccept(accepts[rock],rock,1006241),"rock offer");
+    Yes(s.QuestAccept(accepts[search],search,1006242),"search offer");
+    var stage=new Stage(1,31,search,1,154);
+    var inspect=new Proof(stage,1,true,ActionKind.Search,0,2001982,4273283);
+    var death=new Proof(stage,2,true,ActionKind.Defeat,1,1899,4285321,1985,Life:51);
+    No(Send(death with {Ordinal=1}),"pre-spawn");
+    No(Send(inspect with {Confirmed=false}),"search cancelled");
+    Yes(Send(inspect),"search site");
+    Reload();
+    No(Send(death with {Life=0}),"no death evidence");
+    No(Send(death with {Instance=4299601}),"another enemy");
+    Yes(Send(death),"defeat after search");
+    var use=new Proof(stage with {Quest=rock},1,true,ActionKind.UseOnObject,0,2001983,4273290,Item:2000616);
+    No(s.QuestInteract(Op(),rock,2001983,4273290),"requires use");
+    No(Send(use with {Confirmed=false}),"cancel item selection");
+    No(Send(use with {Item=2000617}),"fragment is not usable");
+    Yes(Send(use),"rock use");
+    No(Send(use),"no second use");
+    int[] levels=[4273291,4273292,4273293,4273294,4273296];
+    int n=0;
+    foreach(int i in order[0]<order[1]?Enumerable.Range(0,5):Enumerable.Range(0,5).Reverse())
+    {
+        if(n==2) Reload();
+        No(s.QuestHandOver(Op(),rock,1006241),"missing crystals");
+        No(s.QuestInteract(Op(),rock,2001984+i),"missing placement");
+        No(s.QuestInteract(Op(),rock,2001984+i,levels[(i+1)%5]),"wrong crystal");
+        var result=s.QuestInteract(Op(),rock,2001984+i,levels[i]);
+        Yes(result,"one crystal");
+        n++;
+        var e=result.Entry!;
+        Need(n<5 ? e.Seq==2 && e.Counters["UI8AH"]==n && e.Counters["UI8DL"]==n &&
+            e.Counters.GetValueOrDefault("UI8DH")==0 : e.Seq==255 && e.Counters["UI8BL"]==5 &&
+            e.Counters.GetValueOrDefault("UI8BH")==0,"fragment credit");
+        No(s.QuestInteract(Op(),rock,2001984+i,levels[i]),"duplicate crystal");
+    }
+    No(s.QuestComplete(Op(),rock,1006241,-1),"trade first");
+    Yes(s.QuestHandOver(Op(),rock,1006241),"five crystals");
+    foreach(int id in order[1]<order[2]?new[]{rock,search}:new[]{search,rock})
+    {
+        Reload();
+        Need(s.QuestAccept(Op(),body,1006240).Reason=="prerequisite","both reports needed");
+        Yes(s.QuestComplete(Op(),id,id==rock?1006241:1006242,-1),"village report");
+    }
+    Reload();
+    Yes(s.QuestAccept(accepts[body],body,1006240),"both reports persisted");
+    var zone=stage with {Quest=body};
+    var enter=new Proof(zone,1,true,ActionKind.EnterRange,0,5000000,4299594);
+    var ambush=new Proof(zone,2,true,ActionKind.Defeat,1,182,4299601,207,Life:52);
+    var find=new Proof(zone,3,true,ActionKind.Recover,2,2002462,4311912,Item:2000861,Life:52);
+    No(Send(enter with {Instance=4300021}),"npc is not range");
+    Yes(Send(enter),"approach");
+    No(Send(find with {Ordinal=2}),"early recovery");
+    Yes(Send(ambush),"ambush");
+    Reload();
+    No(Send(find with {Life=51}),"different encounter");
+    No(s.QuestHandOver(Op(),body,1002780),"missing body");
+    Yes(Send(find),"recover");
+    No(s.QuestComplete(Op(),body,1002780,-1),"body trade required");
+    Yes(s.QuestHandOver(Op(),body,1002780),"hand over body");
+    Yes(s.QuestComplete(Op(),body,1002780,-1),"investigation report");
+    Reload();
+    Need(accepts.Keys.All(id=>s.GetQuestSnapshot(Op()).Completed.Contains(id)),"floating persistence");
 }
 
 void CheckMedrod(string job,QuestCatalog trial)
@@ -2664,9 +2771,10 @@ try
             CheckAmbushes(job,order);
             CheckWilred(job,order);
             CheckMedrod(job,medrodTrial);
+            CheckFloating(job,order);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?69400:0,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66335:0,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");
