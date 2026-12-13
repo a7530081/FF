@@ -1762,7 +1762,7 @@ void CheckSands(string job,QuestCatalog trial)
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(watch),"watch persisted");
 }
 
-void CheckTitan(string job,QuestCatalog trial)
+void CheckTitan(string job,string order,QuestCatalog trial)
 {
     const int id=66393;
     var s=Fresh(job,trial,oldTable,true);
@@ -1797,7 +1797,13 @@ void CheckTitan(string job,QuestCatalog trial)
         host.OnInstanceDefeat(1041,1801,false,++tick,4039257,246)==null &&
         !Credit() && Seq()==2 && host.Active?.Phase==DutyPhase.Entered,"Titan still fighting");
     var boss=titanTargets[0];
-    var award=JsonSerializer.SerializeToNode(host.OnInstanceDefeat(1046,boss.BNpcNameId,false,++tick,boss.InstanceId,boss.BNpcBaseId))!;
+    object? result=null;
+    Need(host.Active!.BossDown(boss.BNpcNameId)!=null,"Titan rejects name only");
+    void Defeat(long site,int nameId,int basis) =>
+        result=host.OnInstanceDefeat(1046,nameId,false,++tick,site,basis);
+    if(order=="agm") FightTrial(s,job,host.Active!,20002,DutyCatalog.TitanHeld(),Defeat);
+    else Defeat(boss.InstanceId,boss.BNpcNameId,boss.BNpcBaseId);
+    var award=JsonSerializer.SerializeToNode(result)!;
     Need((string?)award["action"]=="award" && (int)award["cfc"]! ==57 && Credit() && !Credit() && Seq()==255,"Titan single clear");
     var exit=Duty("leave");
     Need((int)exit["returnTerritory"]! ==139 && (double)exit["x"]! ==382.58 && !Credit(),"Titan return");
@@ -1934,7 +1940,7 @@ void FightTrial(RunService s,string job,DutySession run,int content,HashSet<long
     var allies=string.Join(",",DutyHost.FillParty(run.Party,job).Where(x=>!x.Slot.Player).Select(x=>x.Job));
     var living=world.LivingMonsters(actor);
     Need(living.Count==spawns.Count(x=>!held.Contains(x.InstanceId)) && targets.All(t=>living.Any(x=>x.InstanceId==t.Instance)!=held.Contains(t.Instance)),"Duty full roster");
-    if(territoryId is 1042 or 1047)
+    if(territoryId is 1040 or 1042 or 1046 or 1047)
         Need(living.Count(x=>x.BNpcNameId==targets.Single().BNpcNameId)==1,"one active trial boss");
     Console.WriteLine($"IC{content} {job} allies={allies} active={living.Count}");
     var from=new System.Numerics.Vector3((float)entrance[0],(float)entrance[1],(float)entrance[2]);
@@ -2933,7 +2939,7 @@ void CheckStone11(string job,string order,QuestCatalog trial)
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"Vigil persisted");
 }
 
-void CheckBray(string job,QuestCatalog trial)
+void CheckBray(string job,string order,QuestCatalog trial)
 {
     const int id=66368,bray=1006268,npc=1006266;
     var s=Fresh(job,trial,oldTable,true);
@@ -2970,7 +2976,13 @@ void CheckBray(string job,QuestCatalog trial)
         host.OnInstanceDefeat(1040,1279,false,++tick,final.InstanceId,428)==null &&
         host.OnInstanceDefeat(1041,1279,false,++tick,final.InstanceId,14533)==null &&
         host.OnInstanceDefeat(1041,1279,false,++tick)==null && Seq()==3,"wrong Bray identity");
-    var award=JsonSerializer.SerializeToNode(host.OnInstanceDefeat(1041,final.BNpcNameId,false,++tick,final.InstanceId,final.BNpcBaseId))!;
+    object? result=null;
+    Need(host.Active!.BossDown(final.BNpcNameId)!=null,"Bray rejects name only");
+    void Defeat(long site,int nameId,int basis) =>
+        result=host.OnInstanceDefeat(1041,nameId,false,++tick,site,basis);
+    if(order=="agm") FightTrial(s,job,host.Active!,8,[],Defeat);
+    else Defeat(final.InstanceId,final.BNpcNameId,final.BNpcBaseId);
+    var award=JsonSerializer.SerializeToNode(result)!;
     Need((string?)award["action"]=="award" && (int)award["cfc"]! ==8 && Credit() && !Credit() && Seq()==4 &&
         host.OnInstanceDefeat(1041,1279,false,++tick,final.InstanceId,428)==null,"one Bray award");
     var exit=Duty("leave");
@@ -3614,7 +3626,7 @@ void CheckForestReturn(string job,string order)
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(66284),"bridge persisted");
 }
 
-void CheckForestDuty(string job,bool manor)
+void CheckForestDuty(string job,bool manor,string order)
 {
     int id=manor?66337:66050, issuer=manor?1006263:1000590, cfc=manor?6:1;
     int territory=manor?1040:1039, finalName=manor?422:444, outside=manor?148:153;
@@ -3671,7 +3683,15 @@ void CheckForestDuty(string job,bool manor)
     }
     object? Final()=>host.OnInstanceDefeat(territory,finalName,false,++tick,
         manor?manorBoss.InstanceId:0,manor?manorBoss.BNpcBaseId:0);
-    var award=JsonSerializer.SerializeToNode(Final())!;
+    object? result=null;
+    if(manor && order=="agm")
+    {
+        Need(host.Active!.BossDown(finalName)!=null,"manor rejects name only");
+        FightTrial(s,job,host.Active!,6,[],(site,nameId,basis)=>
+            result=host.OnInstanceDefeat(territory,nameId,false,++tick,site,basis));
+    }
+    else result=Final();
+    var award=JsonSerializer.SerializeToNode(result)!;
     Need((string?)award["action"]=="award" && (int)award["cfc"]! ==cfc && host.Active?.Phase==DutyPhase.Cleared,"forest duty final");
     var quests=new QuestHost(s,_=>Op(),_=>{});
     JsonNode Credit()=>JsonSerializer.SerializeToNode(quests.Handle(new JsonObject
@@ -5549,7 +5569,7 @@ try
             CheckTavern(job);
             CheckSurvey(job,order);
             CheckPursuit(job);
-            CheckForestDuty(job,false);
+            CheckForestDuty(job,false,order);
             CheckForestReturn(job,order);
             CheckBeacon(job,order);
             CheckAmbushes(job,order);
@@ -5557,15 +5577,15 @@ try
             CheckMedrod(job,medrodTrial);
             CheckFloating(job,order);
             CheckLily(job,lilyTrial);
-            CheckForestDuty(job,true);
+            CheckForestDuty(job,true,order);
             CheckWindmill(job,order,windTrial);
             CheckCoast(job,coastTrial);
             CheckEgg(job,eggTrial);
             CheckDesert(job,order,desertTrial);
-            CheckBray(job,brayTrial);
+            CheckBray(job,order,brayTrial);
             CheckVineyard(job,order,wineTrial);
             CheckCoastFeast(job,order,coastFeastTrial);
-            CheckTitan(job,titanQuest);
+            CheckTitan(job,order,titanQuest);
             CheckSands(job,sandsQuest);
             CheckFuneral(job,order,funeralTrial);
             CheckInvestigation(job,order,investigationTrial);
@@ -5592,7 +5612,7 @@ try
             CheckUniform(job,order,uniformTrial,bindings);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?70058:0,syntheticFinalResults=ul,isolatedPraetoriumCombat=ul && order=="agm",syntheticCastrumResult=ul && order!="agm",isolatedCastrumCombat=ul && order=="agm",syntheticIC5060Result=ul,syntheticQB65Result=ul,syntheticQB64Result=ul,syntheticQB63Result=ul,saluteAndRelay=ul,syntheticQB62Result=ul,syntheticGarudaDefeat=ul && order!="agm",isolatedGarudaCombat=ul && order=="agm",syntheticQB86Result=ul,syntheticVigilDefeat=ul && order!="agm",isolatedVigilCombat=ul && order=="agm",syntheticQB61Result=ul,syntheticQB60Result=ul,riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?70058:0,syntheticFinalResults=ul,isolatedPraetoriumCombat=ul && order=="agm",syntheticCastrumResult=ul && order!="agm",isolatedCastrumCombat=ul && order=="agm",syntheticIC5060Result=ul,syntheticQB65Result=ul,syntheticQB64Result=ul,syntheticQB63Result=ul,saluteAndRelay=ul,syntheticQB62Result=ul,syntheticGarudaDefeat=ul && order!="agm",isolatedGarudaCombat=ul && order=="agm",syntheticQB86Result=ul,syntheticVigilDefeat=ul && order!="agm",isolatedVigilCombat=ul && order=="agm",syntheticQB61Result=ul,syntheticQB60Result=ul,riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul && order!="agm",isolatedTitanCombat=ul && order=="agm",banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul && order!="agm",isolatedBrayCombat=ul && order=="agm",desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul && order!="agm",isolatedManorCombat=ul && order=="agm",lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");

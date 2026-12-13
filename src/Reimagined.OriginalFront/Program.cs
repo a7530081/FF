@@ -2649,12 +2649,13 @@ public sealed class Bridge : IDisposable
             // E25 duty director (original-front-duty-director-sastasha-v1): placements the director spawns later stay out at entry
             fields.HeldPlacements.Remove(dutyTerritory); dutyMobSeen.Clear();
             if (s.Duty.Cfc==11) fields.HeldPlacements[dutyTerritory]=DutyCatalog.VigilHeld();
+            else if (s.Duty.Cfc==57) fields.HeldPlacements[dutyTerritory]=DutyCatalog.TitanHeld();
             else if (s.Duty.Cfc==58) fields.HeldPlacements[dutyTerritory]=DutyCatalog.GarudaHeld();
             else if (s.Duty.Cfc==15) fields.HeldPlacements[dutyTerritory]=[DutyCatalog.CastrumAlternate];
             else if (s.Duty.Cfc==16) fields.HeldPlacements[dutyTerritory]=DutyCatalog.PraetoriumHeld();
             else if (s.Duty.Cfc==830) fields.HeldPlacements[dutyTerritory]=[4305719];
             else if (DirectorHeld(s.Duty.Cfc) is { Count: > 0 } held) { fields.HeldPlacements[dutyTerritory] = held; Console.WriteLine($"DUTY DIRECTOR held {held.Count} placements (cfc {s.Duty.Cfc})"); }
-            if (!fields.ArriveByClient(Career(), dutyTerritory, feet, rot, tick, deferDutyParty:s.Duty.Cfc is 11 or 15 or 16 or 58 or 830)) { Say($"duty combat world: {dutyTerritory} not entered"); return; }
+            if (!fields.ArriveByClient(Career(), dutyTerritory, feet, rot, tick, deferDutyParty:s.Duty.Cfc is 6 or 8 or 11 or 15 or 16 or 57 or 58 or 830)) { Say($"duty combat world: {dutyTerritory} not entered"); return; }
         }
         catch (RuleException error) { Say($"duty combat world refused: {error.Code} {error.Message}"); Console.WriteLine($"DUTY WORLD refused {error.Code} {error.Message}"); return; }
         territory = dutyTerritory;
@@ -2780,7 +2781,7 @@ public sealed class Bridge : IDisposable
         switch (op)
         {
             case "release":
-                if (dutyHost?.Active?.Duty.Cfc is 11 or 58 or 830) return;
+                if (dutyHost?.Active?.Duty.Cfc is 11 or 57 or 58 or 830) return;
                 var ids = (m["layouts"] as JsonArray ?? []).Select(x => (long)x!).ToArray();
                 var n = fields.ReleasePlacements(CharacterId, ids, tick);
                 Console.WriteLine($"DUTY DIRECTOR release [{string.Join(",", ids)}] -> {n} spawned (tick {tick})");

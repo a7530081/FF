@@ -68,6 +68,7 @@ public sealed class DutyCatalog
     // placement and require both mid bosses as well. No native final-death binding is claimed.
     // Keep the rank-zero same-name actors out of the adapted single-boss trials.
     public static HashSet<long> VigilHeld() => [4270034,4240177,4240179,4240180];
+    public static HashSet<long> TitanHeld() => [4145900];
     public static HashSet<long> GarudaHeld() => [4246419];
     public const long CastrumAlternate=4249676;
     // Exclude duplicate actors and later duties from the shared legacy w1d5 layout.
@@ -96,6 +97,8 @@ public sealed class DutyCatalog
                 throw new InvalidDataException($"CFC {cfc} placement changed: {site}");
             return new DutyBoss(role,nameId,text){RequiredSpawn=(site,baseId)};
         }
+        if(cfc==6) return [Target(3632938,255,422,2,"LVD_BNPC_BossBattle","final")];
+        if(cfc==8) return [Target(3977791,428,1279,2,"LVD_BNPC_02","final")];
         if(cfc==11) return [Target(4001014,1455,1680,2,"LVD_boss","final")];
         if(cfc==830)
             return [Target(4305689,1974,2137,2,"LVD_bnpc_boss_01","phase"),
@@ -159,6 +162,8 @@ public sealed class DutyCatalog
             if (brayTrial && file=="cfc-8.json" && (def is not {Cfc:8,Territory:1041,UnlockQuest:66368,TotalPlayers:4,LevelRequired:32}
                 || def.Bosses is not [{Role:"final",BNpcNameId:1279}] || def.Entrance is not {Length:3}))
                 throw new InvalidDataException("CFC 8 trial data changed");
+            if (manorTrial && file=="cfc-6.json") def=def with {Bosses=TrialTargets(dir,6,1040,"f1d2")};
+            if (brayTrial && file=="cfc-8.json") def=def with {Bosses=TrialTargets(dir,8,1041,"s1d2")};
             if (titanTrial!=null && file=="cfc-57.json")
             {
                 if (def is not {Cfc:57,Territory:1046,UnlockQuest:66393,TotalPlayers:4,LevelRequired:34,LevelSync:36}
@@ -297,6 +302,9 @@ public sealed class DutySession
         if (Duty.Cfc==15) return "castrum-result-required";
         if (Duty.Cfc is 16 or 830) return "director-result-required";
         if (Duty.Bosses.All(b => b.BNpcNameId != bnpcNameId)) return "not-a-boss";
+        if (Duty.Cfc is 6 or 8 && (Duty.Bosses is not [{RequiredSpawn:{} required}] ||
+            required!=(placement,baseId) || (Duty.Cfc,Duty.Territory,placement,baseId) is not
+                ((6,1040,3632938L,255) or (8,1041,3977791L,428)))) return "boss-placement-required";
         if (Duty.Cfc==11 && (Duty.Territory!=1042 || Duty.Bosses is not [{RequiredSpawn:{} vigil}] ||
             vigil!=(placement,baseId) || vigil!=(4001014L,1455))) return "vigil-placement-required";
         if (Duty.Cfc==57 && (Duty.Territory!=1046 || Duty.Bosses is not [{RequiredSpawn:{} spawn}] ||
