@@ -96,6 +96,24 @@ baseDoc["quests"]!.AsArray().Add(stone);
 var stonePath=Path.Combine(sandbox,"stone-catalog.json");
 File.WriteAllText(stonePath,baseDoc.ToJsonString());
 var stoneTrial=QuestCatalog.LoadTrial(stonePath,original);
+var recoveryDoc=JsonNode.Parse(File.ReadAllBytes(original))!.AsObject();
+var recoveryRow=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/quests/e27-gap-cap-4/66154.json")))!;
+var recoveryStep=recoveryRow["steps"]![1]!;
+Need((string)recoveryStep["type"]! == "kill" && (int)recoveryStep["seq"]! == 1,"review recovery source");
+var sites=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/npcs/145.json")))!["npcs"]!.AsArray();
+for(int i=0;i<3;i++)
+{
+    var site=sites.Single(x=>(int)x!["instanceId"]! == 3975199+i)!;
+    Need((int)site["enpcBaseId"]! == 1003942+i && site["spawn"]!["questIds"]!.AsArray().Any(q=>(int)q! == 66154)
+        && site["handlers"]!.AsArray().Any(h=>(int?)h!["questId"] == 66154),"recovery site binding");
+}
+recoveryStep["type"]="station-proof";
+recoveryStep["kills"]=new JsonArray();
+recoveryDoc["quests"]!.AsArray().Add(recoveryRow);
+var recoveryPath=Path.Combine(sandbox,"recovery-catalog.json");
+File.WriteAllText(recoveryPath,recoveryDoc.ToJsonString());
+var recoveryTrial=QuestCatalog.LoadTrial(recoveryPath,original);
+Need(plain.Find(66154)==null && recoveryTrial.Find(66154)?.Vars!=null,"isolated recovery catalog");
 Need(cookieTrial.Find(66039)==null && stoneTrial.Find(66039)?.Vars!=null,"isolated malachite catalog");
 
 var baronPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"baron"),[69389],Console.WriteLine);
@@ -477,6 +495,71 @@ void CheckBaron(string job)
     Yes(s.QuestComplete(Op(),65870,1002068,0),"65870 report");
     var done=Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op());
     Need(done.Active.Count==0 && new[]{id,65868,65869,65870}.All(done.Completed.Contains),"baron chain persisted");
+}
+
+void CheckRecovery(string job,string order)
+{
+    const int id=66154, npc=1003929;
+    var s=Fresh(job,recoveryTrial,oldTable,true);
+    No(s.QuestAccept(Op(),id,npc),"recovery host required");
+    RunService.StationReceipt? receipt=null;
+    void Attach()=>s.AttachStationReceipts((op,qid)=>receipt,true);
+    Attach();
+    var accept=Op();
+    Yes(s.QuestAccept(accept,id,npc),"recovery offer after 66046");
+    No(s.QuestEventEnemyKill(Op(),id,4100865,1177),"defeat alone cannot recover");
+    No(s.QuestAccept(Op(),66155,npc),"letter locked");
+    var stage=new Stage(1,3,id,1,145);
+    QuestOutcome Send(Proof p)
+    {
+        receipt=new(accept.OwnerId,accept.CharacterId,accept.Id,p);
+        return s.QuestStationReceipt(Op(),id);
+    }
+    int n=0;
+    foreach(char member in order)
+    {
+        int i="agm".IndexOf(member);
+        var item=new Proof(stage,++n,true,ActionKind.Recover,i,1003942+i,3975199+i,Item:2000399);
+        No(s.QuestTalk(Op(),id,item.Target),"talk alone cannot recover");
+        No(Send(item with {Instance=3975203}),"search area");
+        No(Send(item with {Instance=3975199+(i+1)%3}),"mismatched placement");
+        No(Send(item with {Context=stage with {Zone=140}}),"outside area");
+        No(Send(item with {Confirmed=false}),"unconfirmed recovery");
+        No(Send(item with {Item=2000369}),"wrong item");
+        No(Send(item with {Ordinal=n+1}),"out of order");
+        var result=Send(item);
+        Yes(result,"confirmed recovery");
+        s=Fresh(job,recoveryTrial,oldTable,true);
+        Attach();
+        No(Send(item with {Ordinal=n+1}),"repeated site after reload");
+        var entry=result.Entry!;
+        if(n<3)
+        {
+            Need(entry.Seq==1 && entry.Counters["UI8AH"]==n && entry.Counters["UI8CH"]==n &&
+                entry.Counters[new[]{"UI8BL","UI8AL","UI8BH"}[i]]==1,"partial recovery");
+            No(s.QuestHandOver(Op(),id,npc),"early trade");
+        }
+        else Need(entry.Seq==255 && entry.Counters["UI8BH"]==3,"three recoveries for report");
+    }
+    No(s.QuestComplete(Op(),id,npc,-1),"trade required");
+    Yes(s.QuestHandOver(Op(),id,npc),"three recovered items");
+    Yes(s.QuestComplete(Op(),id,npc,-1),"recovery report");
+    s=Fresh(job,plain,oldTable,true);
+    Yes(s.QuestAccept(Op(),66155,npc),"letter offer");
+    Yes(s.QuestHandOver(Op(),66155,1003964),"letter delivery");
+    int count=0;
+    foreach(char member in order)
+    {
+        int actor=1003965+"agm".IndexOf(member);
+        var talk=s.QuestTalk(Op(),66155,actor);
+        Yes(talk,"interview");
+        s=Fresh(job,plain,oldTable,true);
+        No(s.QuestTalk(Op(),66155,actor),"duplicate interview after reload");
+        if(++count<3) Need(talk.Entry!.Seq==2 && talk.Entry.Counters["UI8AL"]==count,"shared interview count");
+        else Need(talk.Entry!.Seq==3,"all interviews");
+    }
+    Yes(s.QuestTalk(Op(),66155,1003964),"return after interviews");
+    Yes(s.QuestComplete(Op(),66155,npc,0),"letter report");
 }
 
 void CheckStone(string job,string order)
@@ -880,9 +963,10 @@ try
             CheckBanquet(job,banquetTrial);
             CheckEnvoy(job);
             CheckDuties(job,bindings);
+            CheckRecovery(job,order);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66046:0,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66155:0,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==36,"case count");

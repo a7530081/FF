@@ -71,6 +71,10 @@ public static class StationObjectives
             int flag = 0;
             switch (stage.Quest, stage.Sequence, stage.Zone, p.Kind, p.Slot, p.Target, p.Instance, p.Name, p.Item)
             {
+                // 66154 trial counts confirmed recoveries only. The area marker is not a placement.
+                case (66154, 1, 145, ActionKind.Recover, 0, 1003942, 3975199, 0, 2000399): bl++; flag = 1; break;
+                case (66154, 1, 145, ActionKind.Recover, 1, 1003943, 3975200, 0, 2000399): al++; flag = 2; break;
+                case (66154, 1, 145, ActionKind.Recover, 2, 1003944, 3975201, 0, 2000399): bh++; flag = 4; break;
                 case (65711, 1, 148, ActionKind.Search, 0, 2000141, 2538891, 0, 0): al++; flag = 1; break;
                 case (65711, 1, 148, ActionKind.Search, 1, 2000147, 2648853, 0, 0): bh++; flag = 2; break;
                 case (65711, 1, 148, ActionKind.Search, 2, 2000148, 2648854, 0, 0): bh++; flag = 4; break;
@@ -99,6 +103,7 @@ public static class StationObjectives
         }
         bool reached = (stage.Quest, stage.Sequence) switch
         {
+            (66154, 1) => al == 1 && bh == 1 && bl == 1,
             (65711, 1) => al == 1 && bh == 2 && bl == 1,
             (69391, 1) => al == 1 && bh == 3,
             (66002, 2) => al == 3,
