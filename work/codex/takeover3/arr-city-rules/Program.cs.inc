@@ -546,6 +546,31 @@ Need(beaconStep["targetEobj"]!.AsArray().Select(x=>((int)x!["eobjId"]!,(int)x["l
 beaconStep["type"]="station-proof";
 beaconStep["kills"]=new JsonArray();
 sylphDoc["quests"]!.AsArray().Add(beaconRow);
+foreach(var (quest,seq,zone,actor,site,scene) in new[]{(66311,3,153,1006679,4255747,3),(66314,1,146,1006228,4253223,2)})
+{
+    var row=companyDefs.Single(x=>(int)x!["questId"]! ==quest)!.DeepClone();
+    var lua=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,$"data/story/scenes/{quest}.json")))!;
+    var npcs=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,$"data/original-client/npcs/{zone}.json")))!["npcs"]!.AsArray();
+    var npc=npcs.Single(x=>(int)x!["enpcBaseId"]! ==actor && (int)x["instanceId"]! ==site)!;
+    var step=row["steps"]![seq]!;
+    Need((string)step["type"]! =="kill" && (int)step["interactions"]![0]!["headScene"]! ==scene &&
+        lua["scenes"]!.AsArray().Single(x=>(int)x!["scene"]! ==scene)!["steps"]!.AsArray()
+            .Any(x=>(string?)x!["method"]=="ScenarioMessage"),"ambush cue");
+    var expected=quest==66311?new[]{(4278416,1909,2001)}:new[]{(4279871,2257,1984),(4279874,2258,1984)};
+    Need(step["kills"]!.AsArray().Count==expected.Length,"ambush size");
+    for(int i=0;i<expected.Length;i++)
+    {
+        var k=step["kills"]![i]!;
+        var placement=k["eventEnemy"]!["placement"]!;
+        Need(((int)placement["levelId"]!,(int)placement["object"]!,(int)k["bnpcNameId"]!)==expected[i] &&
+            (int)placement["territoryId"]! ==zone && (int)lua["defines"]!["ENEMY"+i]!["value"]! ==expected[i].Item1 &&
+            Enumerable.Range(0,3).Sum(j=>Math.Pow((double)npc["position"]![j]!-(double)placement["position"]![j]!,2))<100,
+            "nearby ambush placement");
+    }
+    step["type"]="station-proof";
+    step["kills"]=new JsonArray();
+    sylphDoc["quests"]!.AsArray().Add(row);
+}
 var sylphPath=Path.Combine(sandbox,"sylph.json");
 File.WriteAllText(sylphPath,sylphDoc.ToJsonString());
 var sylphTrial=QuestCatalog.LoadTrial(sylphPath,original);
@@ -677,6 +702,69 @@ void CheckSurvey(string job,string order)
     }
     Yes(s.QuestComplete(Op(),id,npc,0),"survey report");
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"survey reload");
+}
+
+void CheckAmbushes(string job,string order)
+{
+    var s=Fresh(job,sylphTrial,oldTable,true);
+    var accept=Op();
+    RunService.StationReceipt? receipt=null;
+    void Attach()=>s.AttachStationReceipts((op,qid)=>receipt,true);
+    Attach();
+    QuestOutcome Send(Proof p)
+    {
+        receipt=new(accept.OwnerId,accept.CharacterId,accept.Id,p);
+        return s.QuestStationReceipt(Op(),p.Context.Quest);
+    }
+    Yes(s.QuestAccept(accept,66311,1000332),"missing friend");
+    Yes(s.QuestTalk(Op(),66311,1006219),"Albreda");
+    Yes(s.QuestTalk(Op(),66311,1000332),"search assignment");
+    var rescue=new Stage(1,13,66311,3,153);
+    var goblin=new Proof(rescue,2,true,ActionKind.Defeat,1,1909,4278416,2001,Life:101);
+    No(Send(goblin with {Ordinal=1}),"before contact");
+    Yes(Send(new Proof(rescue,1,true,ActionKind.Talk,0,1006679,4255747)),"find the missing man");
+    No(s.QuestTalk(Op(),66311,1006679),"cannot talk past goblin");
+    No(Send(goblin with {Instance=4255747}),"not a monster placement");
+    Yes(Send(goblin),"goblin defeated");
+    No(s.QuestComplete(Op(),66311,1000332,0),"speak after rescue");
+    Yes(s.QuestTalk(Op(),66311,1006679),"rescued friend");
+    Yes(s.QuestComplete(Op(),66311,1000332,0),"rescue report");
+    Yes(s.QuestAccept(Op(),66312,1000332),"return");
+    No(s.QuestComplete(Op(),66312,1006215,-1),"letter required");
+    Yes(s.QuestHandOver(Op(),66312,1006215),"letter");
+    Yes(s.QuestComplete(Op(),66312,1006215,-1),"return report");
+    Yes(s.QuestAccept(Op(),66313,1006215),"youths");
+    var youths=order.Select(c=>1006221+"agm".IndexOf(c)).ToList();
+    youths.Insert((Array.IndexOf(orders,order)+Array.IndexOf(new[]{"PGL","GLA","THM"},job))%4,1006224);
+    int n=0;
+    foreach(int youth in youths)
+    {
+        var talk=s.QuestTalk(Op(),66313,youth);
+        Yes(talk,"youth");
+        Need(talk.Entry!.Seq==(++n==4?255:1),"four interviews");
+        No(s.QuestTalk(Op(),66313,youth),"duplicate youth");
+    }
+    Yes(s.QuestComplete(Op(),66313,1006215,0),"interviews report");
+    accept=Op();
+    Yes(s.QuestAccept(accept,66314,1006226),"Wilred offer");
+    var stage=new Stage(1,14,66314,1,146);
+    var meet=new Proof(stage,1,true,ActionKind.Talk,0,1006228,4253223);
+    No(Send(meet with {Confirmed=false}),"unfinished talk");
+    Yes(Send(meet),"Wilred ambush");
+    var a=new Proof(stage,2,true,ActionKind.Defeat,1,2257,4279871,1984,Life:102);
+    var b=new Proof(stage,2,true,ActionKind.Defeat,2,2258,4279874,1984,Life:103);
+    if(order[0]>order[1]) (a,b)=(b,a);
+    No(Send(a with {Instance=b.Instance}),"same name does not prove identity");
+    Yes(Send(a),"first attacker");
+    s=Fresh(job,sylphTrial,oldTable,true);
+    Attach();
+    No(s.QuestTalk(Op(),66314,1006228),"second attacker still present");
+    No(Send(a with {Ordinal=3,Life=104}),"same placement again");
+    No(Send(b with {Ordinal=3,Life=a.Life}),"reused life");
+    Yes(Send(b with {Ordinal=3}),"second attacker");
+    Yes(s.QuestTalk(Op(),66314,1006228),"Wilred after ambush");
+    Yes(s.QuestComplete(Op(),66314,1006215,0),"Wilred report");
+    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(66314),"ambush reload");
 }
 
 void CheckBeacon(string job,string order)
@@ -2400,9 +2488,10 @@ try
             CheckToto(job);
             CheckForestReturn(job,order);
             CheckBeacon(job,order);
+            CheckAmbushes(job,order);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66310:0,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66314:0,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");

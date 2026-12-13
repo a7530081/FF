@@ -153,13 +153,31 @@ public static class StationObjectives
                 (log.Count==2 && log[1]!=new Proof(stage,2,true,ActionKind.SceneFinished,3,5020000,96))) return default;
             return new(true,log.Count==2,0,0,0,1,false);
         }
-        if (stage.Quest == 69398)
+        if (stage.Quest is 69398 or 66311)
         {
-            if (stage is not {Sequence:2,Zone:153} || log.Count>2 ||
-                log[0]!=new Proof(stage,1,true,ActionKind.Talk,0,1006201,4250811)) return default;
+            bool rescue=stage.Quest==66311;
+            if (stage.Zone!=153 || stage.Sequence!=(rescue?3:2) || log.Count>2 ||
+                log[0]!=new Proof(stage,1,true,ActionKind.Talk,0,rescue?1006679:1006201,rescue?4255747:4250811))
+                return default;
             if (log.Count==2 && (log[1].Life<=0 ||
-                log[1]!=new Proof(stage,2,true,ActionKind.Defeat,1,62,4293402,59,Life:log[1].Life))) return default;
+                log[1]!=new Proof(stage,2,true,ActionKind.Defeat,1,rescue?1909:62,rescue?4278416:4293402,
+                    rescue?2001:59,Life:log[1].Life))) return default;
             return new(true,log.Count==2,0,0,0,1,false);
+        }
+        if (stage.Quest == 66314)
+        {
+            if (stage is not {Sequence:1,Zone:146} || log.Count>3 ||
+                log[0]!=new Proof(stage,1,true,ActionKind.Talk,0,1006228,4253223)) return default;
+            int attackers=0;
+            for(int i=1;i<log.Count;i++)
+            {
+                var p=log[i];
+                if(p.Slot is not (1 or 2) || p.Life<=0 || (i==2 && p.Life==log[1].Life) ||
+                    (attackers & p.Slot)!=0 || p!=new Proof(stage,i+1,true,ActionKind.Defeat,p.Slot,
+                        2256+p.Slot,p.Slot==1?4279871:4279874,1984,Life:p.Life)) return default;
+                attackers|=p.Slot;
+            }
+            return new(true,attackers==3,0,0,0,attackers,false);
         }
         if (stage.Quest == 66274) return ForestSurvey(stage,log);
         if (stage.Quest == 69395)
