@@ -9,10 +9,27 @@ ENTER = re.compile(r'QB enter QB37 territory 270 cfc 335\b')
 READY = re.compile(r'QB FinishZoning in QB37 territory 270\b')
 
 
-def _attempts(lines):
+ABORT = re.compile(r'return status 0x[0-9a-f]+ for handler 0x10226 scene 2: client aborted\b')
+UPDATE = re.compile(r'QUESTVARS slot \d+ quest (66207|66086) seq (0|1|255) vars ([0-9a-f]{12}) named ')
+SCENE = re.compile(r'\bquest (66207|66086) seq (0|1|255): SceneRun over interaction actor ')
+
+
+def _attempts(lines, timeline=None):
     attempt = None
     slot = None
     for n, line in enumerate(lines, 1):
+        if timeline is not None:
+            update = UPDATE.search(line)
+            scene = SCENE.search(line)
+            if update or scene:
+                match = update or scene
+                timeline.append(dict(line=n, quest=int(match[1]), seq=int(match[2]),
+                                     event='update' if update else 'interaction'))
+        if ABORT.search(line):
+            if attempt and 'entry' not in attempt:
+                attempt['client_abort'] = n
+                attempt = None
+            continue
         if 'QB ' not in line:
             continue
         if 'QB PROMPT CT 9003 slot ' in line and ' again for session ' not in line:
@@ -26,7 +43,7 @@ def _attempts(lines):
                 yield {'unmatched_request': n}
         elif 'QB enter ' in line:
             if not ENTER.search(line):
-                if attempt and 'QB enter failed' in line:
+                if attempt and ('QB enter failed' in line or 'QB enter not zoned' in line):
                     attempt['entry_error'] = n
                 attempt = None
                 continue
@@ -63,5 +80,11 @@ def observe(lines):
     return list(_attempts(lines))
 
 
+def session(lines):
+    timeline = []
+    attempts = list(_attempts(lines, timeline))
+    return dict(quest=66086, live='OPEN', observations=attempts, timeline=timeline)
+
+
 if __name__ == '__main__':
-    print(json.dumps({'quest': 66086, 'live': 'OPEN', 'observations': observe(sys.stdin)}))
+    print(json.dumps(session(sys.stdin)))

@@ -34,7 +34,7 @@ Launcher: Play-Trial.cmd (sets the trial defaults). Earlier sessions only establ
 
 ## qb-entry-ct9003 (build-2, spec work/e28/specs/qb-entry-ct9003.md; switches OF_QB_PROMPT=1 OF_QUEST_BATTLE=instance OF_DUTY=1 OF_DUTY_WIRE=spawnid,acs-late in Play-Trial.cmd)
 
-- Q1 66086 大霸王樹下 (Ul'dah Lv4; needs 66207 done, test: `questgrant 66207`, OF_QUEST_TEST_AID=1): 帕帕夏恩 offers it; at seq 1 talk to 穿袍子的少女 (Central Thanalan, Level 3970361) -> her lines (scene 2), then the Yes/No window 「要開始「…」的戰鬥嗎？」 after the system text. Front log `QB PROMPT CT 9003 slot 0 kind 10 qb 37` then `QB PROMPT reply acs925 ...`. If no window: `set OF_QB_PROMPT_WIRE=reply=ipc748` (then ipc206, ipc845, ac921). INFERRED carrier; scene 2 on the NPC (not EObj 2001853) is INFERRED too (gap-data-1 HOOKS 2).
+- Q1 66086 大霸王樹下 (Ul'dah Lv4; needs 66207 done, single-session settings in Q10): 帕帕夏恩 offers it; at seq 1 talk to 穿袍子的少女 (Central Thanalan, Level 3970361) -> her lines (scene 2), then the Yes/No window 「要開始「…」的戰鬥嗎？」 after the system text. Front log `QB PROMPT CT 9003 slot 0 kind 10 qb 37` then `QB PROMPT reply acs925 ...`. If no window: `set OF_QB_PROMPT_WIRE=reply=ipc748` (then ipc206, ipc845, ac921). INFERRED carrier; scene 2 on the NPC (not EObj 2001853) is INFERRED too (gap-data-1 HOOKS 2).
 - Q2 dialog flag 1 (INFERRED): the window looks normal; note whether CT 823 appears in the front log. Alternative: `set OF_QB_PROMPT_WIRE=dialog=0`.
 - Q3 Yes = EventReturn [1] (INFERRED): press 是; the front log shows `battle-enter` for QB37 and the zone-in to territory 270 follows. Record the raw op 710/486 params and any CT 823. If 是 is not recognised: `set OF_QB_PROMPT_WIRE=yes=ct823`.
 - Q4 QB37 enemies (data-level binding, nameplate check OPEN): the nameplates read 布蘭伽 (boss) and 布蘭伽的隨從 (six). If a nameplate differs, note it and `set OF_QB_BIND=strict` (the battle is then closed again until the binding is fixed). INFERRED.
@@ -43,7 +43,7 @@ Launcher: Play-Trial.cmd (sets the trial defaults). Earlier sessions only establ
 - Q7 refusal (INFERRED refuse=dialog): with the battle not served (e.g. `set OF_QB_BIND=strict` after accepting), press 是 -> the window closes, one system line, the player can move. Alternatives: `OF_QB_PROMPT_WIRE=refuse=ff` or `refuse=finish`.
 - Q8 unlock (MEASURED-live recipe L5; EventFinish first INFERRED): a zone change while the window is open (TEST AID travel) leaves the player free. Alternative: `OF_QB_PROMPT_WIRE=unlock=recipe`.
 - Q9 OF_DUTY=1 + OF_DUTY_WIRE=spawnid,acs-late are now on in every trial session (live3 B ran OF_DUTY=1 with spawnid,finder-log; acs-late is the documented instance-mode order and was not run live): watch the first normal dungeon entry for a changed InitDirector timing. Alternative: `set OF_DUTY_WIRE=spawnid` before the launcher.
-- Q10 66086 needs `questgrant 66207` (TEST AID) in Play-Trial: 66207 is not installed there (no OF_QUEST_TRIAL / OF_QUEST_TRADE_MULTI), so the normal flow cannot reach 66086 yet. With only `set OF_QB_PROMPT=1` REMed, talking to 穿袍子的少女 on an accepted 66086 ends at once (no prompt scene, no lock) — check the player can move.
+- Q10 單場測試由工程端在啟動 Play-Trial.cmd 前設定 OF_ARR_LIVE_ULDAH=1，載入 66207 與多目標交付。依現有進度走到 66086，不使用任務跳關指令。未啟用此設定時，啟動器不會自動加入 66207。
 
 ## event-abort-cleanup (build-3, spec work/e28/specs/event-abort-cleanup.md; switch `set OF_EVENT_ABORT=late,pre,reopen,retry=10,death,prompt=15,cmd` in Play-Trial.cmd, off = `set OF_EVENT_ABORT=0`)
 
