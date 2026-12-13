@@ -61,6 +61,8 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
             || session.BossesDown.Contains(nameId) || !session.Duty.Bosses.Any(b => b.BNpcNameId == nameId)) return null;
         // The trial uses the installed legacy placement. No base substitution from other builds.
         if (session.Duty.Cfc==6 && (territory!=1040 || nameId!=422 || placement!=3632938 || baseId!=255)) return null;
+        // Three placements share the same name. Only the upper chamber is a trial clear.
+        if (session.Duty.Cfc==8 && (territory!=1041 || nameId!=1279 || placement!=3977791 || baseId!=428)) return null;
         return HandleCore(new JsonObject { ["type"] = "duty-op", ["ctx"] = 0L, ["op"] = "event",
             ["kind"] = "boss-down", ["bnpcName"] = nameId }, tick, false, true);
     }
@@ -73,6 +75,7 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
             65781 => a.Seq is 4 or 255,
             66213 => a.Seq is 2 or 255,
             66196 => a.Seq is 3 or 4 or 5 or 255,
+            66368 => a.Seq is 3 or 4 or 255,
             66337 => a.Seq is 2 or 3 or 4 or 255,
             66050 => a.Seq is 2 or 3 or 255,
             65879 => a.Seq is 4 or 5 or 255,
@@ -155,6 +158,7 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
                 case "event" when (string?)m["kind"] == "boss-down":
                 {
                     if (Active is not { } s) return Result(ctx, name, false, "not-in-duty");
+                    if (s.Duty.Cfc==8 && !fieldDeath) return Result(ctx,name,false,"bray-placement-required");
                     if (s.Duty.Cfc==6 && !fieldDeath) return Result(ctx,name,false,"manor-placement-required");
                     if (s.BossDown((int?)m["bnpcName"] ?? 0) is { } why) return Result(ctx, name, false, why);
                     if (s.Phase != DutyPhase.Cleared) return Result(ctx, name, true, null, "state");

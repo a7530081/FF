@@ -23,12 +23,13 @@ public sealed class DutyCatalog
 
     public static DutyCatalog Load(string dir) => Load(dir,false);
 
-    public static DutyCatalog Load(string dir, bool manorTrial)
+    public static DutyCatalog Load(string dir, bool manorTrial, bool brayTrial=false)
     {
         var res = new Dictionary<int, DutyDef>();
         using var index = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(dir, "index.json")));
         var files = index.RootElement.GetProperty("duties").EnumerateArray().Select(e=>e.GetProperty("file").GetString()!).ToList();
         if (manorTrial && !files.Contains("cfc-6.json")) files.Add("cfc-6.json");
+        if (brayTrial && !files.Contains("cfc-8.json")) files.Add("cfc-8.json");
         foreach (var file in files)
         {
             using var doc = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(dir,file)));
@@ -52,6 +53,9 @@ public sealed class DutyCatalog
             if (manorTrial && file=="cfc-6.json" && (def is not {Cfc:6,Territory:1040,UnlockQuest:66337,TotalPlayers:4,LevelRequired:28}
                 || def.Bosses is not [{ Role:"final", BNpcNameId:422 }] || def.Entrance is not {Length:3}))
                 throw new InvalidDataException("CFC 6 trial data changed");
+            if (brayTrial && file=="cfc-8.json" && (def is not {Cfc:8,Territory:1041,UnlockQuest:66368,TotalPlayers:4,LevelRequired:32}
+                || def.Bosses is not [{Role:"final",BNpcNameId:1279}] || def.Entrance is not {Length:3}))
+                throw new InvalidDataException("CFC 8 trial data changed");
             res[def.Cfc] = def;
         }
         return new DutyCatalog(res);

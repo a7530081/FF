@@ -440,6 +440,9 @@ def scene_interaction(docs, qid, st, base=None):
             continue
         if stn is not None and stn.instance_prompt(qid, st, it):   # E27 quest-battle (OF_QUEST_BATTLE=instance only): the battle prompt of an instance battle
             return it
+        if (qid == 66368 and st['seq'] == 3 and b == 1006268 and it.get('headScene') == 4
+                and not it.get('completesStep') and os.environ.get('OF_DUTY_BRAY_TRIAL') == '1'):
+            return it  # Reminder only. The field clear advances the quest.
         if st['seq'] != 0 and not it.get('completesStep'):
             continue
         # unmeasured scene kinds stay on the E15 path: a fade-out without fade-in needs a zone move whose target is not in the scene data

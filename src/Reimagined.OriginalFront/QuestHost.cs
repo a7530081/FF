@@ -84,7 +84,12 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     }
 
     /// <summary>Handles quest-op, shop-op, aetheryte-op and quest-grant. Returns the answer message, or null for an unknown type.</summary>
-    public object? Handle(JsonObject m)
+    public object? Handle(JsonObject m) => HandleCore(m,null);
+
+    internal object? OnDutyAward(int cfc,DutySession? session) => HandleCore(new JsonObject
+        {["type"]="quest-op",["ctx"]=0L,["op"]="duty-cleared",["cfcId"]=cfc},session);
+
+    private object? HandleCore(JsonObject m,DutySession? session)
     {
         var type = (string?)m["type"] ?? "";
         long ctx = 0; var name = "";
@@ -115,6 +120,9 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         "interact" => runs.QuestInteract(op("quest-interact"), q, I("eobj"), I("instance"), I("action"), I("eventItem")),   // E24: EObj / location objectives (front routing: OPEN); E25-B instance/action
                         "emote" => runs.QuestEmote(op("quest-emote"), q, npc, I("emote")),                                  // E25-B use-emote (front routing: work/e25b/for-A.md)
                         "battle-result" => runs.QuestBattleResult(op("quest-battle-result"), q, I("questBattleId"), (bool?)m["won"] ?? false),   // E25-B
+                        "duty-cleared" when I("cfcId")==8 &&
+                            (session is not { Phase:DutyPhase.Cleared,Duty.Cfc:8,Duty.Territory:1041 } || !session.BossesDown.Contains(1279))
+                            => new QuestOutcome(name,q,false,"bray-clear-required",null,false,false,null,[]),
                         "duty-cleared" => runs.QuestDutyCleared(op("quest-duty-cleared"), I("cfcId")),                     // E25-B instance-entry steps
                         "complete" => runs.QuestComplete(op("quest-complete"), q, npc, I("choice")),
                         // E27-handover: a per-npc trade quest (trade-multi.json) is never served by the legacy hand-over, whatever the accept path

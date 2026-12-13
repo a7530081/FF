@@ -31,7 +31,7 @@ def check(name, ok, info=''):
     print(('PASS ' if ok else 'FAIL ') + name + ((' :: ' + str(info)) if info and not ok else ''))
 
 
-LANE = ('OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB35', 'OF_QB39', 'OF_QB44', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
+LANE = ('OF_DUTY_BRAY_TRIAL', 'OF_DUTY_COMBAT', 'OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB35', 'OF_QB39', 'OF_QB44', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
         'OF_QUEST_EVENT_ENEMIES', 'OF_QUEST_EMOTE', 'OF_QUEST_TRIAL', 'OF_SCENES_NEW', 'OF_QUEST_ALLOW_HANDOVER',
         'OF_QB_PROMPT', 'OF_QB_PROMPT_WIRE', 'OF_DUTY', 'OF_QB_WIRE', 'OF_QB_BIND', 'OF_DUTY_WIRE',
         'OF_OPENING', 'OF_QUEST_INTRO', 'OF_QUEST_SCENE_FLAGS', 'OF_QUEST_VARS', 'OF_QUEST_CUTSCENE_FLAGS')
@@ -666,6 +666,30 @@ for qid, site, base, prev, reward in [(66345,4286266,2002033,66052,4), (66346,42
     b = bridge(135, active=[(qid,255)], completed=[prev], level=30)
     talk(b, obj(4259850), qid)
     check('windmill reward %d' % qid, plays(b) == [reward], b.logs[-4:])
+
+bray = dict(TRIAL, QUEST_TRIAL='66368', DUTY_BRAY_TRIAL='1', QUEST_REPORT_TRADE='1')
+for off in ('DUTY','DUTY_BRAY_TRIAL','DUTY_COMBAT','QUEST_REPORT_TRADE'):
+    env(**dict(bray, **{off:'0'}))
+    b = bridge(137, completed=[66367], level=32)
+    check('Bray closed without '+off, 66368 not in b.evflow.plans.quests)
+env(**bray)
+b = bridge(137, completed=[66367], level=32)
+check('Bray offer',available(66368), b.build_logs[-4:])
+for seq, site, scene in [(1,4258438,2),(2,4258449,3),(3,4258449,4),(4,4258449,5)]:
+    b = bridge(137,active=[(66368,seq)],completed=[66367],level=32)
+    talk(b,obj(site),66368)
+    check('Bray scene %d' % scene,plays(b)==[scene],b.logs[-4:])
+    ret(b,66368,scene,[0,0])
+    check('Bray talk %d' % scene,[m['op'] for m in ops(b)]==([] if seq==3 else ['talk']),b.logs[-4:])
+b = bridge(137,active=[(66368,255)],completed=[66367],level=32)
+talk(b,obj(4258355),66368)
+ret(b,66368,6,[0,0])
+check('Bray cancelled trade',not ops(b) and not b.evflow.open)
+talk(b,obj(4258355),66368)
+ret(b,66368,6,[1,0,0])
+check('Bray cheese', [m['op'] for m in ops(b)]==['hand-over'],b.logs[-4:])
+answer(b,entry=entry(66368,255))
+check('Bray reward',plays(b)[-1:]==[7],b.logs[-4:])
 
 egg = dict(TRIAL, QUEST_TRIAL='69401', QUEST_EOBJ='1', QUEST_EVENT_ENEMIES='1', QUEST_EOBJ_SPAWN='1')
 env(**dict(egg, QUEST_EOBJ_SPAWN='0'))

@@ -81,6 +81,12 @@ public static class QuestTrial
         var added = new List<int>();
         foreach (var id in ids)
         {
+            if (id==66368 && (Environment.GetEnvironmentVariable("OF_DUTY")!="1" ||
+                Environment.GetEnvironmentVariable("OF_DUTY_BRAY_TRIAL")!="1" || Environment.GetEnvironmentVariable("OF_DUTY_COMBAT")=="0"))
+            {
+                say("QUEST TRIAL: 66368 needs the Brayflox duty trial and combat");
+                continue;
+            }
             if (id==69401 && (new[]{"OF_QUEST_EOBJ_SPAWN","OF_QUEST_ALLOW_HANDOVER","OF_QUEST_VARS"}
                 .Any(k=>Environment.GetEnvironmentVariable(k)!="1") || Environment.GetEnvironmentVariable("OF_QUEST_VARS_SEED")=="off"))
             {
@@ -94,7 +100,7 @@ public static class QuestTrial
                 say($"QUEST TRIAL: {id} needs search objects, event enemies and new scenes");
                 continue;
             }
-            if (id is 66336 or 66348 or 66357 or 66358 && (new[]{"OF_QUEST_REPORT_TRADE","OF_QUEST_ALLOW_HANDOVER","OF_SCENES_NEW","OF_QUEST_VARS"}
+            if (id is 66336 or 66348 or 66357 or 66358 or 66368 && (new[]{"OF_QUEST_REPORT_TRADE","OF_QUEST_ALLOW_HANDOVER","OF_SCENES_NEW","OF_QUEST_VARS"}
                 .Any(k=>Environment.GetEnvironmentVariable(k)!="1") || Environment.GetEnvironmentVariable("OF_QUEST_VARS_SEED")=="off" ||
                 !File.Exists(Path.Combine(projectRoot,"data/original-client/quests/scenes",id+".json"))))
             {

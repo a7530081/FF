@@ -227,3 +227,8 @@ OF_QUEST_TRIAL 清單含 66088、OF_SCENES_NEW=1。工程端查 66177 發獎與�
 ## 66357、66358（已有進度才順路觀察）
 
 沿用 66348 設定，雙端 OF_QUEST_TRIAL 加入 66357、66358。正常放置、等待、擊倒並交付。工程端比對場景 2、6、8、9，66358 先打怪後 UI8BH 應保留一件，放置後歸零，事件擊殺後再變一件。毋須單獨測練等。
+
+
+## 66368 布雷福洛克斯的乳酪（有現成進度才觀察）
+
+雙端 OF_QUEST_TRIAL 含 66368，OF_DUTY、OF_DUTY_BRAY_TRIAL、OF_DUTY_COMBAT、OF_SCENES_NEW、OF_QUEST_REPORT_TRADE、OF_QUEST_ALLOW_HANDOVER、OF_QUEST_VARS 皆為 1，啟用原始生成資料。正常進場、戰鬥、返回與交件。工程端核對同名敵人、1041 上層死亡與 3→4 是否一致，以及回到 137 後場景 5、6、7。無須特地撤退或重打。

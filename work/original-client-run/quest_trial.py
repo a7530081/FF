@@ -66,6 +66,10 @@ def apply(plans, log=None, root=None):
         log('TRIAL %s=%s ignored: trial quests need OF_SCENES_NEW=1 (SceneRun path); nothing added' % (SWITCH, ','.join(map(str, want))))
         return added
     for qid in want:
+        if qid == 66368 and (os.environ.get('OF_DUTY') != '1' or os.environ.get('OF_DUTY_BRAY_TRIAL') != '1'
+                             or os.environ.get('OF_DUTY_COMBAT') == '0'):
+            log('TRIAL 66368 requires the Brayflox duty trial and combat')
+            continue
         if qid == 69401 and (any(os.environ.get(k) != '1' for k in
                                  ('OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_ALLOW_HANDOVER', 'OF_QUEST_VARS')) or
                              os.environ.get('OF_QUEST_VARS_SEED') == 'off'):
@@ -76,7 +80,7 @@ def apply(plans, log=None, root=None):
                                       not os.path.isfile(os.path.join(root or TRIAL_DIR, '..', 'scenes', '%d.json' % qid))):
             log('TRIAL %d needs quest objects and event enemies' % qid)
             continue
-        if qid in (66336, 66348, 66357, 66358) and (any(os.environ.get(k) != '1' for k in
+        if qid in (66336, 66348, 66357, 66358, 66368) and (any(os.environ.get(k) != '1' for k in
                                  ('OF_QUEST_REPORT_TRADE', 'OF_QUEST_ALLOW_HANDOVER', 'OF_QUEST_VARS')) or
                              os.environ.get('OF_QUEST_VARS_SEED') == 'off' or
                              not os.path.isfile(os.path.join(root or TRIAL_DIR, '..', 'scenes', '%d.json' % qid))):

@@ -498,6 +498,19 @@ Need(!dutyData.Duties.ContainsKey(6) && manorContract["finalDeathBinding"]==null
 var manorCatalog=DutyCatalog.Load(dutyRoot,true);
 var manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
 Need(manorMaps.RegisterInstance(1040,"f1d2","Haukke Manor"),"manor collision");
+Need(manorMaps.RegisterInstance(1041,"s1d2","Brayflox"),"Bray collision");
+var brayCatalog=DutyCatalog.Load(dutyRoot,false,true);
+var brayField=Reimagined.Server.FieldTerritory.Load(manorMaps.FieldMaps[1041],root,[],
+    datasetPath:Path.Combine(root,"data/original-client/spawns/encounters/1041.json"));
+var brayBosses=brayField.Spawns.Where(x=>x.BNpcNameId==1279).OrderBy(x=>x.InstanceId).ToArray();
+Need(!dutyData.Duties.ContainsKey(8) && !brayCatalog.Duties.ContainsKey(6) &&
+    brayBosses.Select(x=>(x.InstanceId,x.BNpcBaseId)).SequenceEqual([(3977791L,428),(3977798L,429),(3992822L,989)]),
+    "three Bray placements");
+var brayExit=brayCatalog.Duties[8].Exit!;
+double ExitDistance(Reimagined.Server.FieldSpawn x)=>System.Numerics.Vector3.Distance(x.Home,
+    new((float)brayExit[0],(float)brayExit[1],(float)brayExit[2]));
+Need(ExitDistance(brayBosses[0])<20 && brayBosses.Skip(1).All(x=>ExitDistance(x)>200),"upper chamber");
+Console.WriteLine($"Bray field {brayField.Spawns.Count} exit distances {string.Join(",",brayBosses.Select(ExitDistance))}");
 var manorField=Reimagined.Server.FieldTerritory.Load(manorMaps.FieldMaps[1040],root,[],
     datasetPath:Path.Combine(root,"data/original-client/spawns/encounters/1040.json"));
 var manorBoss=manorField.Spawns.Single(x=>x.BNpcNameId==422);
@@ -818,6 +831,58 @@ void CheckClueOrders()
     }
     Visit(0);
     Need(tested==120,"clue orders");
+}
+
+void CheckBray(string job,QuestCatalog trial)
+{
+    const int id=66368,bray=1006268,npc=1006266;
+    var s=Fresh(job,trial,oldTable,true);
+    var host=new DutyHost(brayCatalog,s,_=>Op(),_=>{},()=>
+    {
+        var snap=s.GetQuestSnapshot(Op());
+        return (job,job=="GLA"?"tank":"damage",snap.Level,DutyHost.UnlockQuests(snap).ToList(),
+            (137,-334.596,69.696,153.814,0.0));
+    });
+    long tick=0;
+    JsonNode Duty(string op)=>JsonSerializer.SerializeToNode(host.Handle(new JsonObject
+        {["type"]="duty-op",["op"]=op,["cfc"]=8},++tick))!;
+    var quests=new QuestHost(s,_=>Op(),_=>{});
+    bool Credit()=> (bool)JsonSerializer.SerializeToNode(quests.OnDutyAward(8,host.Active))!["accepted"]!;
+    int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id).Seq;
+    Yes(s.QuestAccept(Op(),id,npc),"cheese offer");
+    Need((string?)Duty("register")["reason"]=="duty-locked","before cheese briefing");
+    Yes(s.QuestTalk(Op(),id,1006267),"cheese directions");
+    Need(!host.Unlocked().Contains(8),"before content open");
+    Yes(s.QuestTalk(Op(),id,bray),"content open");
+    No(s.QuestTalk(Op(),id,bray),"reminder cannot clear");
+    No(s.QuestDutyCleared(Op(),6),"wrong duty");
+    Need((string?)Duty("register")["action"]=="ready","Bray ready");
+    var enter=Duty("commence");
+    Need((int)enter["territory"]! ==1041 && enter["party"]!.AsArray().Count==4,"Bray party");
+    Need(!Credit() && Seq()==3,"no premature credit");
+    var raw=JsonSerializer.SerializeToNode(host.Handle(new JsonObject {["type"]="duty-op",["op"]="event",
+        ["kind"]="boss-down",["bnpcName"]=1279},++tick))!;
+    Need((string?)raw["reason"]=="bray-placement-required","no raw boss credit");
+    foreach(var other in brayBosses.Skip(1))
+        Need(host.OnInstanceDefeat(1041,1279,false,++tick,other.InstanceId,other.BNpcBaseId)==null,"same name in lower area");
+    var final=brayBosses[0];
+    Need(host.OnInstanceDefeat(1041,1279,true,++tick,final.InstanceId,428)==null &&
+        host.OnInstanceDefeat(1040,1279,false,++tick,final.InstanceId,428)==null &&
+        host.OnInstanceDefeat(1041,1279,false,++tick,final.InstanceId,14533)==null &&
+        host.OnInstanceDefeat(1041,1279,false,++tick)==null && Seq()==3,"wrong Bray identity");
+    var award=JsonSerializer.SerializeToNode(host.OnInstanceDefeat(1041,final.BNpcNameId,false,++tick,final.InstanceId,final.BNpcBaseId))!;
+    Need((string?)award["action"]=="award" && (int)award["cfc"]! ==8 && Credit() && !Credit() && Seq()==4 &&
+        host.OnInstanceDefeat(1041,1279,false,++tick,final.InstanceId,428)==null,"one Bray award");
+    var exit=Duty("leave");
+    Need((int)exit["returnTerritory"]! ==137 && (double)exit["x"]! ==-334.596 && !Credit(),"Bray return");
+    s=Fresh(job,trial,oldTable,true);
+    No(s.QuestHandOver(Op(),id,npc),"debrief first");
+    Yes(s.QuestTalk(Op(),id,bray),"get cheese");
+    Need(Seq()==255 && s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id).Counters["UI8BH"]==1,"one cheese");
+    No(s.QuestComplete(Op(),id,npc,0),"cheese trade first");
+    Yes(s.QuestHandOver(Op(),id,npc),"cheese delivery");
+    Yes(s.QuestComplete(Op(),id,npc,0),"cheese report");
+    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"cheese persisted");
 }
 
 void CheckDesert(string job,string order,QuestCatalog trial)
@@ -2821,7 +2886,7 @@ void CheckOre(string job,string order)
     No(restored.QuestComplete(Op(),id,issuer,3),"ore duplicate reward");
 }
 
-var flags = new[]{"OF_QUEST_EOBJ_SPAWN","OF_QUEST_EOBJ","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EMOTE","OF_QB44","OF_QB39",TradeMulti.Switch,TradeMulti.HandOverSwitch,QuestVars.Switch,
+var flags = new[]{"OF_DUTY_BRAY_TRIAL","OF_DUTY_COMBAT","OF_QUEST_EOBJ_SPAWN","OF_QUEST_EOBJ","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EMOTE","OF_QB44","OF_QB39",TradeMulti.Switch,TradeMulti.HandOverSwitch,QuestVars.Switch,
     "OF_QB_PROMPT","OF_DUTY","OF_QUEST_BATTLE","OF_QB_WIRE","OF_QB_BIND","OF_SCENES_NEW","OF_QUEST_REPORT_TRADE"};
 var before = flags.ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
 int cases=0;
@@ -2852,6 +2917,12 @@ try
     var eggPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"egg"),[69401],Console.WriteLine);
     var eggTrial=QuestCatalog.LoadTrial(eggPath,original);
     Need(plain.Find(69401)==null && eggTrial.Find(69401)?.EggTrial==true,"opt-in egg");
+    Environment.SetEnvironmentVariable("OF_DUTY_BRAY_TRIAL","0");
+    Need(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"bray-off"),[66368],Console.WriteLine)==original,"Bray off");
+    Environment.SetEnvironmentVariable("OF_DUTY_BRAY_TRIAL","1");
+    var brayPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"bray"),[66368],Console.WriteLine);
+    var brayTrial=QuestCatalog.LoadTrial(brayPath,original);
+    Need(plain.Find(66368)==null && brayTrial.Find(66368)?.Step(3)?.DutyClearCfcId==8,"opt-in Bray");
     var desertPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"desert"),[66357,66358],Console.WriteLine);
     var desertTrial=QuestCatalog.LoadTrial(desertPath,original);
     Need(new[]{66357,66358}.All(id=>plain.Find(id)==null && desertTrial.Find(id)?.Bait!=null),"desert trials");
@@ -3070,9 +3141,10 @@ try
             CheckCoast(job,coastTrial);
             CheckEgg(job,eggTrial);
             CheckDesert(job,order,desertTrial);
+            CheckBray(job,brayTrial);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66367:0,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66368:0,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");
