@@ -230,7 +230,7 @@ def apply(plans, supported, log=None, path=None):
         log('STATION switches ignored: the trial routes need OF_SCENES_NEW=1 (SceneRun path); nothing waived')
         return changed
     entries = dict(allow_list(path))
-    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66517, 66518, 69401, 69406):
+    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66517, 66518, 66522, 69401, 69406):
         pilot = encounter_entry(plans, qid)
         if pilot:
             entries[qid] = pilot
@@ -439,11 +439,15 @@ def encounter_entry(plans, qid):
             return None
         return dict(questId=qid, listed=False, eventObjects=[
             dict(seq=3, eobjBaseId=2002189, placements=[dict(territoryId=138, instanceId=4300218)])])
-    if qid not in (*SEARCH_SITES, *BAIT, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66517, 66518, 69401, 69406) or not on('eobj') or (qid not in (66384, 66447, 66476, 66492, 66517) and not on('event-enemies')):
+    if qid not in (*SEARCH_SITES, *BAIT, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66517, 66518, 66522, 69401, 69406) or not on('eobj') or (qid not in (66384, 66447, 66476, 66492, 66517) and not on('event-enemies')):
         return None
     q = plans.get(qid)
     if not q or not q.get('trial'):
         return None
+    if qid == 66522:
+        return dict(questId=qid, listed=False, eventObjects=[
+            dict(seq=seq, eobjBaseId=obj, placements=[dict(territoryId=156, instanceId=site)])
+            for seq,obj,site in ((1,2002201,4301936),(2,2002202,4301946))])
     if qid == 66518:
         return dict(questId=qid, listed=False, eventObjects=[
             dict(seq=2, eobjBaseId=2002265, placements=[dict(territoryId=155, instanceId=4301773)])])
@@ -662,6 +666,13 @@ def route_quest_eobj(flow, s, step, entry):
         if (not encounter_entry(flow.plans,qid) or (flow.table.territory,seq,base,inst)!=(138,3,2002189,4300218)
                 or [sc.get('scene') for sc in scenes]!=[9] or not instance_prompt(qid,st,it)):
             return stop('wrong campfire or unavailable battle')
+    elif qid == 66522:
+        if (not encounter_entry(flow.plans,qid) or flow.table.territory!=156 or len(scenes)!=1 or
+                (seq,base,inst,scenes[0]['scene']) not in ((1,2002201,4301936,3),(2,2002202,4301946,5))):
+            return stop('wrong marsh site')
+        # Trial: both sites and the next NPC are in 156. Scene 5 ends in a fade;
+        # no destination is specified. Do not invent a zone transfer.
+        it = dict(it, completesStep=True, scenes=[dict(scenes[0], fadeOutWithoutFadeIn=False)])
     elif any(sc.get('fadeOutWithoutFadeIn') for sc in scenes):
         return stop('fade-out without fade-in (zone move not in the scene data, M3) is not served')
     if prompt and battle_mode() == 'instance' and not instance_prompt(qid, st, it):

@@ -1481,6 +1481,46 @@ for zone,seq,site in [(155,1,4301773),(155,2,4301774),(155,255,4301773),(154,2,4
     talk(b,obj(site),66518)
     check('cave reject %d/%d/%d'%(zone,seq,site),not plays(b) and not ops(b),b.logs[-4:])
 
+marsh = dict(TRIAL, QUEST_TRIAL='66522', QUEST_EOBJ='1', QUEST_EVENT_ENEMIES='1')
+for off in ('QUEST_EOBJ','QUEST_EVENT_ENEMIES','SCENES_NEW'):
+    env(**dict(marsh, **{off:'0'}))
+    b=bridge(156,completed=[66520],level=44)
+    check('marsh closed '+off,not available(66522))
+env(**marsh)
+for qid,prev,zone,site in [(66520,66519,155,4274605),(66522,66520,156,4264515)]:
+    b=bridge(zone,completed=[prev],level=44)
+    check('marsh offer %d'%qid,available(qid),b.build_logs[-4:])
+    talk(b,obj(site),qid)
+    ret(b,qid,0,[1,0,0])
+    check('marsh accept %d'%qid,[o['op'] for o in ops(b)]==['accept'],b.logs[-4:])
+    if ops(b):
+        answer(b,entry=entry(qid,1))
+        ret(b,qid,1,[0,0])
+        check('marsh intro %d'%qid,plays(b)==[0,1] and not b.evflow.open,b.logs[-4:])
+for qid,seq,site,scene,op in [(66520,1,4264514,2,'talk'),(66520,255,4264515,3,'complete'),
+        (66522,1,4301936,3,'interact'),(66522,2,4301946,5,'interact'),
+        (66522,3,4277015,6,'talk'),(66522,255,4277017,7,'complete')]:
+    b=bridge(156,active=[(qid,seq)],level=44)
+    talk(b,obj(site),qid)
+    ret(b,qid,scene,[0,0],status=0x32)
+    check('marsh cancel %d/%d'%(qid,seq),plays(b)==[scene] and not ops(b) and not b.evflow.open,b.logs[-4:])
+    talk(b,obj(site),qid)
+    ret(b,qid,scene,[1,0,0] if seq==255 else [0,0])
+    check('marsh %d/%d'%(qid,seq),[o['op'] for o in ops(b)]==[op],b.logs[-4:])
+    if ops(b):
+        if op=='interact':
+            check('marsh site %d'%seq,(ops(b)[0]['eobj'],ops(b)[0]['instance'])==(2002200+seq,site))
+        if seq==255:
+            answer(b,cleared=True,completeFlag=True)
+        else:
+            answer(b,entry=entry(qid,255 if op=='talk' else (1 if seq==1 else 3)))
+        check('marsh close %d/%d'%(qid,seq),not b.evflow.open and not any(
+              m.get('type')=='travel-op' for m in b.link.msgs),b.logs[-4:])
+for zone,seq,site in [(156,1,4301946),(156,2,4301936),(155,1,4301936),(155,2,4301946)]:
+    b=bridge(zone,active=[(66522,seq)],level=44)
+    talk(b,obj(site),66522)
+    check('marsh reject %d/%d/%d'%(zone,seq,site),not plays(b) and not ops(b),b.logs[-4:])
+
 wind58 = dict(TRIAL, QUEST_TRIAL='66055', DUTY_GARUDA_TRIAL='1')
 for off in ('DUTY','DUTY_GARUDA_TRIAL','DUTY_COMBAT','SCENES_NEW'):
     env(**dict(wind58, **{off:'0'}))

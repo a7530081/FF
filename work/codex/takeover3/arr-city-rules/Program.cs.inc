@@ -1864,6 +1864,52 @@ void CheckCrystals(string job,string order,QuestCatalog trial)
     Need(new[]{66489,66491,66492,66495,66496,66497,66498,66499}.All(done.Contains),"crystal chain saved");
 }
 
+void CheckMarsh(string job,string order,QuestCatalog trial)
+{
+    const int id=66522;
+    var s=Fresh(job,plain,oldTable,true);
+    Yes(s.QuestAccept(Op(),66520,1006528),"fort offer");
+    No(s.QuestComplete(Op(),66520,1006531,-1),"fort briefing first");
+    Yes(s.QuestTalk(Op(),66520,1006530),"fort briefing");
+    Yes(s.QuestComplete(Op(),66520,1006531,-1),"fort report");
+    s=Fresh(job,trial,oldTable,true);
+    QuestHost Host()=>new(s,_=>Op(),_=>{}){StationEventEnemies=true,CurrentTerritory=()=>156};
+    var host=Host();
+    QuestEntry Active()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
+    Yes(s.QuestAccept(Op(),id,1006531),"marsh offer");
+    No(s.QuestInteract(Op(),id,2002201,4301946),"marsh swapped placement");
+    No(s.QuestInteract(Op(),id,2002202,4301936),"marsh swapped object");
+    No(s.QuestEventEnemyKill(Op(),id,4301976,43),"marsh before search");
+    Need(!s.QuestFieldSpawns(Op()).Any(x=>x.QuestId==id),"marsh dormant");
+    Yes(s.QuestInteract(Op(),id,2002201,4301936),"marsh search");
+    No(s.QuestInteract(Op(),id,2002201,4301936),"marsh repeat");
+    var mobs=s.QuestFieldSpawns(Op()).Where(x=>x.QuestId==id).OrderBy(x=>x.LayoutInstanceId).ToArray();
+    Need(mobs.Length==4 && mobs[0].LayoutInstanceId==4301976 && mobs[1].LayoutInstanceId==4301980 &&
+        mobs[2].LayoutInstanceId==4301981 && mobs[3].LayoutInstanceId==4301983 &&
+        mobs.All(x=>x.BNpcBaseId==43),"marsh distinct spawns");
+    No(s.QuestEventEnemyKill(Op(),id,4301982,43),"marsh unrelated");
+    No(s.QuestEventEnemyKill(Op(),id,4301976,0),"marsh name required");
+    int count=0;
+    foreach(char ch in order.Insert(job=="GLA"?0:job=="PGL"?2:3,"x"))
+    {
+        No(s.QuestInteract(Op(),id,2002202,4301946),"marsh guarded");
+        var key="q"+mobs["agmx".IndexOf(ch)].Key+".1";
+        Need(host.OnEnemyDefeated(43,"ambient"+ch).Count==0 && host.OnEnemyDefeated(42,"wrong"+ch,key).Count==0 &&
+            host.OnEnemyDefeated(43,"marsh"+ch,key).Count==1 && host.OnEnemyDefeated(43,"dup"+ch,key).Count==0,"marsh credit");
+        s=Fresh(job,trial,oldTable,true);
+        host=Host();
+        count++;
+        Need(Active().Seq==(count==4?2:1) && s.QuestFieldSpawns(Op()).Count(x=>x.QuestId==id)==4-count,"marsh retained");
+    }
+    No(s.QuestInteract(Op(),id,2002201,4301936),"marsh cleared");
+    No(s.QuestTalk(Op(),id,1006534),"marsh listen first");
+    Yes(s.QuestInteract(Op(),id,2002202,4301946),"marsh listen");
+    No(s.QuestInteract(Op(),id,2002202,4301946),"marsh only once");
+    Yes(s.QuestTalk(Op(),id,1006534),"marsh Alphinaud");
+    Yes(s.QuestComplete(Op(),id,1006535,-1),"marsh Cid");
+    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"marsh saved");
+}
+
 void CheckCave(string job,string order,QuestCatalog trial)
 {
     const int id=66518,site=4301773,obj=2002265;
@@ -4145,6 +4191,9 @@ try
     Environment.SetEnvironmentVariable("OF_QUEST_EVENT_ENEMIES","0");
     Need(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"cave-off"),[66518],Console.WriteLine)==original,"cave off");
     Environment.SetEnvironmentVariable("OF_QUEST_EVENT_ENEMIES","1");
+    var marshPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"marsh"),[66522],Console.WriteLine);
+    var marshTrial=QuestCatalog.LoadTrial(marshPath,original);
+    Need(plain.Find(66522)==null && marshTrial.Find(66522)?.IsTrial==true,"marsh trial");
     var cavePath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"cave"),[66518],Console.WriteLine);
     var caveTrial=QuestCatalog.LoadTrial(cavePath,original);
     Need(plain.Find(66518)==null && caveTrial.Find(66518)?.IsTrial==true,"cave trial");
@@ -4502,9 +4551,10 @@ try
             CheckFootprints(job,order,footprintTrial);
             CheckCave(job,order,caveTrial);
             CheckRescue62Trial(job,rescue62Trial,bindings);
+            CheckMarsh(job,order,marshTrial);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66519:0,syntheticQB62Result=ul,syntheticGarudaDefeat=ul,syntheticQB86Result=ul,syntheticVigilDefeat=ul,syntheticQB61Result=ul,syntheticQB60Result=ul,riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66522:0,syntheticQB62Result=ul,syntheticGarudaDefeat=ul,syntheticQB86Result=ul,syntheticVigilDefeat=ul,syntheticQB61Result=ul,syntheticQB60Result=ul,riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");
