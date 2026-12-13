@@ -31,7 +31,7 @@ def check(name, ok, info=''):
     print(('PASS ' if ok else 'FAIL ') + name + ((' :: ' + str(info)) if info and not ok else ''))
 
 
-LANE = ('OF_QB35', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
+LANE = ('OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB35', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
         'OF_QUEST_EVENT_ENEMIES', 'OF_QUEST_EMOTE', 'OF_QUEST_TRIAL', 'OF_SCENES_NEW', 'OF_QUEST_ALLOW_HANDOVER',
         'OF_QB_PROMPT', 'OF_QB_PROMPT_WIRE', 'OF_DUTY', 'OF_QB_WIRE', 'OF_QB_BIND', 'OF_DUTY_WIRE',
         'OF_OPENING', 'OF_QUEST_INTRO', 'OF_QUEST_SCENE_FLAGS', 'OF_QUEST_VARS', 'OF_QUEST_CUTSCENE_FLAGS')
@@ -85,7 +85,7 @@ def bridge(territory, active=(), completed=(), level=10):
 
 
 def entry(quest, seq, slot=0, counters=None):
-    return dict(slot=slot, quest=quest, seq=seq, flags=0, acceptJob=3, vars=[0] * 6, counters=counters or {})
+    return dict(slot=slot, quest=quest, seq=seq, flags=0, acceptJob=3, vars=list(evf.quest_vars(counters)) if counters else [0] * 6, counters=counters or {})
 
 
 def names(b):
@@ -474,14 +474,14 @@ GIRL, PAPA = kit_npc = (3970361, 3970164)
 for settings in (dict(QB35='1'), dict(QUEST_EOBJ='1'), dict(QB35='1', QUEST_EOBJ='1', QB_BIND='strict')):
     env(**dict(TRIAL, **settings))
     check('QB35 stays gated: %s' % settings, 66079 not in qbp.served_quests())
-for answer in (0, 1):
+for selection in (0, 1):
     b = prompt_bridge(**dict(TRIAL, QB35='1', QUEST_EOBJ='1'))
     check('trial QB35: installed with real stele prompt', 66079 in qbp.served_quests() and plays(b) == [3])
     client_ct(b, LIVE_CT)
     check('trial QB35: check precedes entry', len(qops(b, 'battle-check')) == 1 and not qops(b, 'battle-enter'))
     check_answer(b, True)
-    ret(b, 66079, 3, [answer])
-    check('trial QB35: entry follows choice %d' % answer, len(qops(b, 'battle-enter')) == answer)
+    ret(b, 66079, 3, [selection])
+    check('trial QB35: entry follows choice %d' % selection, len(qops(b, 'battle-enter')) == selection)
 env(**TRIAL)
 b = bridge(134, active=[(66079, 1)], completed=[65999])
 talk(b, obj(TABLET), 66079)
@@ -545,6 +545,69 @@ ret(b, 66086, 2, [1])
 o = qops(b, 'battle-enter')
 check('Yes -> battle-enter {66086, QB37, seq 1, npc 1003996}; the EventFinish waits for the rules', len(o) == 1
       and (o[0]['questId'], o[0]['questBattleId'], o[0]['seq'], o[0]['npc']) == (66086, 37, 1, 1003996) and 'EventFinish' not in names(b), o)
+env()
+
+# One front session. Synthetic host replies, no direct completion of either prerequisite during the replay.
+profile = cmd.split('if "%OF_ARR_LIVE_ULDAH%"=="1" (', 1)[1].split(')', 1)[0]
+overrides = dict(line.strip()[8:-1].split('=', 1) for line in profile.splitlines() if line.strip().startswith('set "OF_'))
+check('combined: trial profile opt-in, no quest grants', 'setlocal' in profile and
+      overrides.get('QUEST_TRIAL') == '66207' and overrides.get('QUEST_TRADE_MULTI') == '1'
+      and 'QUEST_TEST_AID' not in overrides)
+abort_mode = next(line.split('=',1)[1] for line in cmd.splitlines() if line.startswith('set OF_EVENT_ABORT='))
+env(**dict(TRIAL, EVENT_ABORT=abort_mode, **{k: v or None for k, v in overrides.items()}))
+b = bridge(141, completed=[66131], level=4)
+actors = {n['enpcBaseId']: obj(n['instanceId']) for n in evf.load_json(os.path.join(bf.DATA, 'npcs', '141.json'))['npcs']}
+def available(qid):
+    return evf._available(b.evflow.plans, b.evmirror, qid)
+
+
+def take(qid, counters):
+    talk(b, obj(PAPA), qid)
+    check('combined offer %d' % qid, plays(b)[-1:] == [0])
+    ret(b, qid, 0, [1, 0, 0])
+    check('combined accept %d' % qid, ops(b)[-1]['op'] == 'accept' and ops(b)[-1]['questId'] == qid)
+    answer(b, entry=entry(qid, 1, counters=counters))
+    if qid in b.evflow.open and plays(b)[-1:] == [1]:
+        ret(b, qid, 1, [0, 0])
+    check('combined offer ends %d' % qid, not b.evflow.open and qid in b.evmirror.active)
+
+
+check('combined: only delivery is available initially', available(66207) and not available(66086))
+take(66207, {'UI8CH': 3})
+done, flags = [], {}
+for npc, scene, flag in [(1004600, 4, 'UI8BH'), (1004599, 1, 'UI8AL'), (1004601, 7, 'UI8BL')]:
+    talk(b, actors[npc], 66207)
+    if not done:
+        ret(b, 66207, scene, [0, 0])
+        check('combined: cancel first trade', not b.evflow.open and len(ops(b)) == 1)
+        talk(b, actors[npc], 66207)
+    ret(b, 66207, scene, [1, 0, 0])
+    check('combined: deliver %d' % npc, ops(b)[-1]['op'] == 'hand-over' and ops(b)[-1]['npc'] == npc)
+    done.append(npc)
+    flags[flag] = 1
+    left = 3 - len(done)
+    state = entry(66207, 1, counters=dict(flags, UI8AH=len(done), UI8CH=left)) if left else entry(66207, 255)
+    answer(b, entry=state, tradeDone=list(done) if left else [])
+    ret(b, 66207, scene + 1, [0, 0])
+    check('combined: no early unlock %d' % npc, not b.evflow.open and not available(66086))
+    if left:
+        talk(b, actors[npc], 66207)
+        check('combined: credited guard repeats %d' % npc, plays(b)[-1:] == [scene+2])
+        ret(b, 66207, scene + 2, [0, 0])
+talk(b, obj(PAPA), 66207)
+ret(b, 66207, 10, [1, 0, 0])
+check('combined: exactly three deliveries', [m['op'] for m in ops(b)] == ['accept'] + ['hand-over'] * 3 + ['complete'])
+answer(b, cleared=True, completeFlag=True)
+check('combined: unlock 66086 without rebuilding flow', not b.evflow.open and not available(66207) and available(66086))
+take(66086, {})
+for choice in (0, 1):
+    talk(b, obj(GIRL), 66086)
+    check('combined: prompt ready %d' % choice, plays(b)[-1:] == [2])
+    client_ct(b, ct(qb=37))
+    check_answer(b, True)
+    ret(b, 66086, 2, [choice])
+    check('combined: decline then retry %d' % choice, len(qops(b, 'battle-enter')) == choice and
+          len(qops(b, 'battle-check')) == choice + 1 and (choice or not b.evflow.open))
 env()
 
 src = open(os.path.join(HERE, 'bridge_front.py'), encoding='utf-8').read()

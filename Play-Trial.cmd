@@ -28,4 +28,18 @@ rem without an answer, /unstick). The recovery sequence of `reopen`/`cmd` is MEA
 rem INFERRED (work/e28/live-checklist.md A1-A6). One line turns it off: set OF_EVENT_ABORT=0 (or REM the line). Variants: drop tokens, late=once,
 rem late-any, reopen=all, prompt=0; OF_EVENT_ABORT_REOPEN_TARGET=orig, OF_EVENT_ABORT_REOPEN_SCENE=<n>.
 set OF_EVENT_ABORT=late,pre,reopen,retry=10,death,prompt=15,cmd
+rem Optional single-session Ul'dah check. Keep the trial local to this invocation.
+if "%OF_ARR_LIVE_ULDAH%"=="1" (
+    setlocal
+    set "OF_QUEST_TRIAL=66207"
+    set "OF_QUEST_TRADE_MULTI=1"
+    set "OF_QUEST_VARS_RETALK="
+    set "OF_QUEST_VARS_COMPLETE="
+    set "OF_QUEST_VARS_SEED="
+    set "OF_QUEST_VARS_ADVANCE="
+    set "OF_QB_PROMPT_WIRE="
+    set "OF_QB_BIND="
+    set "OF_QB_WIRE="
+    set "OF_DUTY_WIRE=spawnid,acs-late"
+)
 call "%~dp0Play-Original.cmd" %*
