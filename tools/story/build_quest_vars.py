@@ -497,7 +497,11 @@ def build_quest(qid, srcs, trade, intro):
                     want = 'eobj' if st.get('type') == 'interact-eobj' else 'enpc'
                     if t['kind'] not in ('enpc', 'eobj'):
                         reasons.append('%s is a %s target (credited outside Credit)' % (t['define'], t['kind']))
-                    elif t['kind'] != want:
+                    elif t['kind'] != want and not (qid == 66047 and seq == 2 and want == 'eobj' and
+                            t['kind'] == 'enpc' and t['id'] == 1001029 and t['var'] == 'UI8AL' and
+                            {z['id']: (z['var'], z['threshold']) for z in targets} ==
+                            {1001029: ('UI8AL', 1), 2001690: ('UI8BH', 1), 2001691: ('UI8BL', 1)} and
+                            all(z.get('announceOffWhenSet') and z.get('acceptOffWhenSet') for z in targets)):
                         reasons.append('%s is an %s target, but a %s step credits only %s targets' % (t['define'], t['kind'], st.get('type'), want))
                     elif t['id'] not in ids:
                         reasons.append('%s %s is not a target of the definition step' % (t['define'], t['id']))

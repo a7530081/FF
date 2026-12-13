@@ -228,6 +228,66 @@ var ifritTrial=QuestCatalog.LoadTrial(ifritPath,original);
 var ambushBindings=QuestBattleInstanceDef.Load(Path.Combine(root,"work/codex/takeover3/arr-city-rules/qb45-trial.json"));
 Need(plain.Find(65879)==null && ambushBindings.Count==1 && dutyData.Duties[56].UnlockQuest==65879,"isolated Ifrit trial");
 
+var speechDoc=JsonNode.Parse(File.ReadAllBytes(original))!.AsObject();
+var speechRow=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/quests/e27-gap-data-4/66047.json")))!;
+var speechStep=speechRow["steps"]![2]!;
+Need(speechStep["targetEnpc"]!.AsArray().Single()!["levelRow"]!.GetValue<int>()==4054953 &&
+    speechStep["targetEobj"]!.AsArray().Select(x=>((int)x!["territoryId"]!,(int)x["levelRow"]!))
+        .Order().SequenceEqual([(131,4106943),(133,4106969)]),"speech placements");
+speechDoc["quests"]!.AsArray().Add(speechRow.DeepClone());
+var speechPath=Path.Combine(sandbox,"speeches.json");
+File.WriteAllText(speechPath,speechDoc.ToJsonString());
+var speechTrial=QuestCatalog.LoadTrial(speechPath,original);
+Need(plain.Find(66047)==null && speechTrial.Find(66047)?.Vars!=null,"isolated speeches");
+
+void CheckSpeeches(string job,string order)
+{
+    const int id=66047;
+    var s=Fresh(job,speechTrial,oldTable,true);
+    Yes(s.QuestAccept(Op(),id,1005116),"speech offer");
+    No(s.QuestTalk(Op(),id,1001029),"Tataru first");
+    Yes(s.QuestTalk(Op(),id,1003785),"Tataru");
+    No(s.QuestInteract(Op(),id,2001690,4106943),"wrong city");
+    No(s.QuestInteract(Op(),id,2001691),"missing city placement");
+    No(s.QuestTalk(Op(),id,1004885),"company representative is not a speech");
+    var prior=Environment.GetEnvironmentVariable(QuestVars.CompleteSwitch);
+    try
+    {
+        Environment.SetEnvironmentVariable(QuestVars.CompleteSwitch,"first");
+        No(s.QuestTalk(Op(),id,1001029),"no single-target shortcut via NPC");
+        No(s.QuestInteract(Op(),id,2001690,4106969),"no single-target shortcut via object");
+    }
+    finally { Environment.SetEnvironmentVariable(QuestVars.CompleteSwitch,prior); }
+    QuestOutcome Hear(char c)=>c switch
+    {
+        'a'=>s.QuestTalk(Op(),id,1001029),
+        'g'=>s.QuestInteract(Op(),id,2001690,4106969),
+        'm'=>s.QuestInteract(Op(),id,2001691,4106943),
+        _=>throw new InvalidDataException("order")
+    };
+    var heard=new HashSet<char>();
+    foreach(char c in order)
+    {
+        var result=Hear(c);
+        Yes(result,"speech "+c);
+        heard.Add(c);
+        s=Fresh(job,speechTrial,oldTable,true);
+        No(Hear(c),"repeat speech");
+        var entry=s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
+        if(heard.Count<3)
+        {
+            Need(entry.Seq==2 && entry.Counters.GetValueOrDefault("UI8AL")== (heard.Contains('a')?1:0)
+                && entry.Counters.GetValueOrDefault("UI8BH")== (heard.Contains('g')?1:0)
+                && entry.Counters.GetValueOrDefault("UI8BL")== (heard.Contains('m')?1:0),"independent speech flags");
+            No(s.QuestComplete(Op(),id,1005122,-1),"missing speech");
+        }
+        else Need(entry.Seq==255,"all speeches");
+    }
+    No(s.QuestComplete(Op(),id,1005116,-1),"different receiver");
+    Yes(s.QuestComplete(Op(),id,1005122,-1),"speech report");
+    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"speech persistence");
+}
+
 void CheckIfrit(string job)
 {
     const int id=65879, obj=2001592, site=4092602;
@@ -1274,9 +1334,10 @@ try
             CheckDisguise(job,order);
             CheckExchange(Fresh(job,plain,oldTable,true),65808,1005116,1001425,1005116,-1);
             CheckIfrit(job);
+            CheckSpeeches(job,order);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?65879:0,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66047:0,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==36,"case count");

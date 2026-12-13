@@ -481,6 +481,11 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (!st.TargetEobjs.Contains(eobj)) return (false, "wrong-eobj", null);
         // E25-B: use-action-at-location also names the action (records actionIds, client-lua-static); no ids in the data = refused, not guessed
         if (st.Type == "use-action-at-location" && !st.ActionIds.Contains(action)) return (false, st.ActionIds.Count == 0 ? "no-action-data" : "wrong-action", null);
+        if (q.Id == 66047 && p.Seq == 2)
+        {
+            if (!SpeechTargets(q,st)) return (false, "speech-targets-unavailable", null);
+            if (!st.TargetEobjPlacements.Contains((eobj,instance))) return (false, "wrong-eobj-instance", null);
+        }
         // The leaflet is bound by its quest layer's layout ID, with no sheet Level row.
         if (q.Id == 66158 && p.Seq == 2 && (eobj != 2001410 || instance != 3975264))
             return (false, "wrong-eobj-instance", null);
@@ -657,11 +662,27 @@ public sealed class QuestRules(QuestCatalog catalog)
         return (true, null, View(q.Id, p));
     }
 
+    // The Limsa speech is addressed to an NPC. The other two use event objects.
+    // Reject missing or disabled rule 8 data instead of treating the first speech as all three.
+    private static bool SpeechTargets(QuestDef q, QuestStepDef st) =>
+        st.Type == "interact-eobj" && st.TargetNpcs.SequenceEqual([1001029]) &&
+        st.TargetEobjPlacements.SetEquals([(2001690,4106969),(2001691,4106943)]) &&
+        st.TargetEobjs.Order().SequenceEqual([2001690,2001691]) &&
+        QuestVars.Rule8(q,2) is { Kind: "per-target", Targets.Count: 3 } row &&
+        row.Target(1001029) is { Var: "UI8AL", Threshold: 1 } &&
+        row.Target(2001690) is { Var: "UI8BH", Threshold: 1 } &&
+        row.Target(2001691) is { Var: "UI8BL", Threshold: 1 };
+
     /// <summary>Talk objective: the NPC must be a target of the current talk step. Advances to the next sequence.</summary>
     public (bool Ok, string? Reason, QuestEntry? Entry) Talk(ClientQuestLog log, QuestDef q, int npc)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         var st = q.Step(p.Seq);
+        if (q.Id == 66047 && p.Seq == 2 && npc == 1001029)
+        {
+            if (st is null || !SpeechTargets(q,st)) return (false, "speech-targets-unavailable", null);
+            return Credit(q,p,st,npc,1);
+        }
         // E25-B: the attune-aetheryte step (冒險者入門 variants) ends with a talk; it needs an attunement first (log.Attuned non-empty: which
         // aetheryte is not in the step data, INFERRED: the city aetheryte of the quest's start area)
         if (st is { Type: "attune-aetheryte" } && st.TargetNpcs.Contains(npc) && log.Attuned.Count == 0) return (false, "attune-first", null);
