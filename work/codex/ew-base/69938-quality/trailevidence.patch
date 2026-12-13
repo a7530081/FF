@@ -1,0 +1,88 @@
+diff --git a/src/Reimagined.Runs/EventTrailEvidence.cs b/src/Reimagined.Runs/EventTrailEvidence.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventTrailEvidence.cs
+@@ -0,0 +1,83 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    private bool trailevidenceEnabled;
++    public void AttachTrailEvidence(bool enabled=false)=>trailevidenceEnabled=enabled;
++    private bool TrailEvidenceManaged(int id)=>trailevidenceEnabled && id is 69938 or 69939 or 69940;
++    public sealed record TrailEvidenceRow(int Id,int Stage,int Slot,int Kind,int Actor,int Level,int Marker,int Bit,int Scene,int Territory);
++    private static readonly TrailEvidenceRow[] TrailEvidenceRows=[
++        new(69938,1,4,1,1038908,8949659,8949659,0,0,959),
++        new(69938,2,10,1,2012178,8949781,8949781,0,0,959),
++        new(69938,3,13,1,1038912,8949663,8949663,0,0,959),
++        new(69938,4,16,8,5010000,8949675,8949676,1,0,959),
++        new(69938,255,19,1,1038912,8949663,8949663,0,23,959),
++        new(69939,1,4,1,1038919,8949707,8949707,0,0,959),
++        new(69939,2,9,1,1038923,8949716,8949716,0,0,959),
++        new(69939,3,11,1,1038924,8949717,8949717,0,0,959),
++        new(69939,4,14,1,1038919,8949707,8949707,0,0,959),
++        new(69939,5,17,1,1038925,8949719,8949719,0,0,959),
++        new(69939,6,18,1,1038926,8949722,8949722,0,0,959),
++        new(69939,255,19,1,1038927,8949726,8949726,0,27,959),
++        new(69940,1,0,1,1038928,8949852,8949852,0,0,959),
++        new(69940,2,1,1,1038929,8949853,8949853,0,0,959),
++        new(69940,3,3,2,1038929,8949853,8949853,0,0,959),
++        new(69940,4,4,1,1038929,8949853,8949853,0,0,959),
++        new(69940,5,6,10,5000000,8949896,8949899,0,0,959),
++        new(69940,6,11,10,5000000,8949902,8949905,0,0,959),
++        new(69940,7,16,10,5000000,8949907,8949909,0,0,959),
++        new(69940,8,21,10,5000000,8949911,8949913,0,0,959),
++        new(69940,9,26,10,5000000,8949927,8949929,0,0,959),
++        new(69940,255,30,1,1038932,8949951,8949951,0,34,959),
++    ];
++    public sealed record Meal69938(FixedQualityReview.Context Context,FixedQualityReview.Delta Inventory,
++        bool? Settled,bool? Cancelled,bool? Isolated);
++    public sealed record TrailEvidenceReceipt(RouteKey Key,string Event,TrailEvidenceRow Row,int Area,int Count,bool? Prior,
++        bool? Confirmed,bool? Cancelled,bool? StageComplete=null,int? Item=null,int? Qty=null,bool? Used=null,int? Emote=null,int? First=null,int? Second=null,bool? Escort=null,int? Film=null,int? Choice=null,Meal69938? Quality=null);
++    public QuestOutcome VisitTrailEvidence(Operation op,TrailEvidenceReceipt e,Func<RouteKey,TrailEvidenceReceipt?>? current,bool enabled=false)
++    {
++        var k=e.Key;var x=e.Row;
++        QuestOutcome No()=>Refuse("trailevidence",k.Quest,"missing-proof");
++        bool claim=x.Stage==255;
++        if((claim && x.Id==69938)!=(e.Quality!=null))return No();
++        bool trade=x.Id==69938 && x.Stage is 3 or 4;
++        int? film=claim && x.Id==69939?2649:null;
++        if((trade?e.Item!=2003236 || e.Qty!=1:e.Item!=null || e.Qty!=null) ||
++           (x.Kind==8?e.Used!=true:e.Used!=null) ||
++           (x.Kind==2?e.Emote!=37:e.Emote!=null) ||
++           (x.Kind==10?e.Escort!=true:e.Escort!=null) ||
++           (claim?e.First is not (>=1 and <=5) || (x.Id!=69938 && e.First>3):e.First!=null) ||
++           (claim && x.Id!=69940?e.Second is not (>=1 and <=3):e.Second!=null))return No();
++        if(!enabled || !TrailEvidenceManaged(k.Quest) || op.OwnerId!=k.Owner || op.CharacterId!=k.Actor ||
++           string.IsNullOrWhiteSpace(k.Actor) || string.IsNullOrWhiteSpace(k.Owner) || k.Attempt<=0 ||
++           op.Id!=e.Event || string.IsNullOrWhiteSpace(op.Id) || e.Confirmed!=true || e.Cancelled!=false ||
++           e.Area!=x.Territory || x.Id!=k.Quest || !TrailEvidenceRows.Contains(x) ||
++           (x.Bit==0?e.Prior!=null:e.Prior!=false) || (claim?e.Choice==null:e.Choice!=null) ||
++           e.Film!=film || e.StageComplete!=true || e.Count!=0)return No();
++        return store.Mutate(op,new{kind="trailevidence",e},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(log.Completed.Contains(k.Quest) || !log.Active.TryGetValue(k.Quest,out var p) ||
++               p.Seq!=x.Stage || QRules().Catalog.Find(k.Quest) is not {} q ||
++               q.Step(p.Seq) is not {} step || current?.Invoke(k)!=e)return No();
++            var seen=p.Credited??[];
++            if((x.Stage!=1 || seen.Count!=0) && !seen.Contains(-k.Attempt))return No();
++            if(claim){
++                if(e.Count!=0 || !seen.SetEquals([-k.Attempt]))return No();
++                bool high=false;
++                if(x.Id==69938){
++                    if(e.Quality is not {} proof)return No();
++                    var key=new FixedQualityReview.Context(k.Quest,k.Attempt,k.Actor,op.Id,e.Choice!.Value);
++                    var obs=new FixedQualityReview.Observation(proof.Context,proof.Settled,proof.Cancelled,proof.Isolated,[proof.Inventory]);
++                    if(FixedQualityReview.Match(key,obs,true) is not [{Item:27854,Count:2,Quality:bool quality}])return No();
++                    high=quality;
++                }
++                return PayTrailEvidence(c,k.Quest,x.Actor,e.Choice!.Value,high,true);
++            }
++            QuestRules.Advance(q,p);
++            p.Credited=[-k.Attempt];
++
++            return new QuestOutcome("trailevidence",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}
