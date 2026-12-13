@@ -69,7 +69,15 @@ public sealed partial class FieldTerritory
                 var respawn = point.GetProperty("popIntervalRaw").GetInt32();
                 var wander = point.GetProperty("wanderingRangeRaw").GetDouble();
                 var id = $"m{map.TerritoryId}.{instance}";
-                var home = Stand(map.Collision, new Vector3(pos[0], pos[1], pos[2]), 1.5f, 6f);
+                // The legacy parade ground is 1.65 m below the reachable remake surface.
+                // Use the remake PopRange height only for the adapted Castrum final actor.
+                bool parade=map is {TerritoryId:1043,Kind:"instance",BgName:"w1d4"} &&
+                    (instance,nameId,baseId)==(4302710L,2118,1438);
+                var home = parade
+                    ? map.Pops.TryGetValue(9090008,out var arrival)
+                        ? Stand(map.Collision,new Vector3(pos[0],arrival.Position.Y,pos[2]),.25f,.25f)
+                        : null
+                    : Stand(map.Collision, new Vector3(pos[0], pos[1], pos[2]), 1.5f, 6f);
                 if (home is null) { issues.Add($"{id} {nameId} {name}: no standable floor near ({pos[0]:F1},{pos[1]:F1},{pos[2]:F1}); placement skipped"); continue; }
                 // E19: with the v2 table every placement (reviewed definitions included) takes its max HP; the observed value stays
                 // in the record. Without the table: observed, else v1 (the E5 rule).
@@ -105,7 +113,7 @@ public sealed partial class FieldTerritory
                         string.Join(",", kit.Select(k => k.ActionId)) + "." };
                 spawns.Add(new FieldSpawn(id, instance, groupKey, nameId, name, baseId, level, home.Value, point.GetProperty("rotationRad").GetDouble(),
                     aggro, SenseRange(1), SenseRange(2), leash, Math.Max(5, respawn), Math.Max(0, wander), known?.NativeModelPath, known?.NativeMaterialVariant ?? 1,
-                    known?.ModelScale ?? 1, template, $"{DatasetStatRule}: {groupKey} legacy_layout_candidate; {hpSource}; respawn/wander/aggro implementation_choice"));
+                    known?.ModelScale ?? 1, template, $"{DatasetStatRule}: {groupKey} legacy_layout_candidate; {hpSource}; respawn/wander/aggro implementation_choice" + (parade ? "; adapted floor from PopRange 9090008" : "")));
             }
         }
         return spawns;

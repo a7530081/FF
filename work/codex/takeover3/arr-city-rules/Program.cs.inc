@@ -1870,6 +1870,40 @@ void CheckCrystals(string job,string order,QuestCatalog trial)
     Need(new[]{66489,66491,66492,66495,66496,66497,66498,66499}.All(done.Contains),"crystal chain saved");
 }
 
+// Geometry replay only. Use one directed graph for the detour around the second arena.
+// Carry forward the mover result, including on descents. Never snap to a waypoint.
+static void WalkCastrum(Reimagined.Combat.TerritoryCollision terrain,System.Numerics.Vector3[] stops)
+{
+    var graph=Reimagined.Geometry.PcbDerivedWalkGraph.Flood(terrain.Mover,
+        stops.Select(p=>p+System.Numerics.Vector3.UnitY*.5f).ToArray(),out var starts,maxRadius:145,workers:4);
+    var path=new List<int>();
+    var feet=stops[0];
+    for(int leg=1;leg<stops.Length;leg++)
+    {
+        if(!graph.TryFindPath(starts[leg-1],starts[leg],new(),path,graph.NodeCount))
+            throw new InvalidDataException($"Castrum route missing at leg {leg}");
+        foreach(var n in path)
+        {
+            var dest=graph.NodePosition(n);
+            for(int j=0;j<25;j++)
+            {
+                var delta=dest-feet;
+                delta.Y=0;
+                var length=delta.Length();
+                if(length<.005f) break;
+                feet=terrain.Mover.Move(feet,delta*(Math.Min(length,.05f)/length)).Position;
+            }
+            for(int k=0;k<30 && feet.Y>dest.Y+.01f;k++)
+                feet=terrain.Mover.Settle(feet,.05f).Position;
+            if(System.Numerics.Vector3.Distance(feet,dest)>.15f)
+                throw new InvalidDataException($"Castrum blocked at {feet}, expected {dest}");
+        }
+        if(System.Numerics.Vector3.Distance(feet,stops[leg])>.5f)
+            throw new InvalidDataException($"Castrum missed endpoint {leg}");
+        Console.WriteLine($"IC15 walk leg={leg} nodes={path.Count} end={feet}");
+    }
+}
+
 void CheckUniform(string job,string order,QuestCatalog trial,IReadOnlyDictionary<int,QuestBattleInstanceDef> table)
 {
     const int salute=66538,uniform=69407,giver=1006552,smith=1006988;
@@ -2333,35 +2367,14 @@ void CheckUniform(string job,string order,QuestCatalog trial,IReadOnlyDictionary
         var actual15=world15.View(Fighter15(),clock15)!.Companions.Select(x=>x.JobId).Order().ToArray();
         Need(actual15.SequenceEqual(allies15.Split(',').Order()),"Castrum party mismatch "+string.Join(",",actual15));
         Console.WriteLine($"IC15 actual party {job} {string.Join(",",actual15)}");
+        var stops15=targets15.Select(t=>spawns15.Single(x=>x.InstanceId==t.Item1).Home).Prepend(from15).ToArray();
+        Need(Math.Abs(stops15[^1].Y-72)<.01,"Castrum final must be on the remake floor");
+        if(job=="GLA" && Environment.GetEnvironmentVariable("ARR_CAS_WALK")=="1")
+            WalkCastrum(manorMaps.FieldMaps[1043].Collision,stops15);
         foreach(var (site,nameId,baseId) in targets15)
         {
             var mob=spawns15.Single(x=>x.InstanceId==site);
-            if(job=="GLA" && Environment.GetEnvironmentVariable("ARR_CAS_WALK")=="1")
-            {
-                var waypoints=new List<System.Numerics.Vector3>();
-                var current=from15;
-                var goals=new List<System.Numerics.Vector3>();
-                if(site==4302710)
-                {
-                    // LVD_gimmick_03_remake event object 9279677 and zone PopRange 11438283.
-                    goals.Add(new(-54.1603f,68.5802f,-18.4524f));
-                    goals.Add(manorMaps.FieldMaps[1043].Pops[11438283].Position);
-                }
-                goals.Add(mob.Home);
-                foreach(var goal in goals)
-                for(int hop=0;hop<8;hop++)
-                {
-                    world15.PrewarmWalk(actor15,current);
-                    world15.Territories[1043].Regions.WaitIdle(TimeSpan.FromSeconds(45));
-                    var route=world15.FindWalkPathToward(actor15,current,goal,waypoints);
-                    var end=waypoints.Count==0?current:waypoints[^1];
-                    Console.WriteLine($"IC15 walk {site} hop={hop} {route} via={waypoints.Count} end={end}");
-                    var moved=System.Numerics.Vector3.Distance(end,current);
-                    current=end;
-                    if(route!=Reimagined.Combat.PcbCombatGeometry.TowardResult.Partial || moved<1) break;
-                }
-                from15=mob.Home;
-            }
+
             world15.Relocate(actor15,mob.Home,0,++clock15);
             world15.Tick(++clock15);
             Need(world15.Command(Fighter15(),Op(),"field-engage",JsonSerializer.SerializeToElement(new {targetId=mob.Id}),clock15,out _),"Castrum engage");

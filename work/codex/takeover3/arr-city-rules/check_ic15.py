@@ -56,6 +56,15 @@ def appearance(base):
 assert appearance(14542)==appearance(1438)==(293,595,2)
 assert appearance(2027)==(293,725,6)
 assert [bases[k]['ModelChara'] for k in (14542,1438,2027)]==[3592,545,0]
+# Local LGB markers, not Level rows. The old Y is on the lower collision surface.
+scene = read('state/conversion-cache/territories/w1d4/scene/markers.json')['markers']
+for kind,site in [('popRanges',9090008),('eventObjects',9088365),('eventRanges',9090011)]:
+    marker, = [x for x in scene[kind] if x['InstanceId']==site]
+    assert marker['layer']=='LVD_zone_01_remake'
+    x,y,z = marker['position']
+    assert abs(y-72)<.01 and -110<x<-80 and -38<z<-29
+assert 1.5 < 72-legacy[4302710][1][1] < 2
+print('IC15 parade floor: three remake markers Y=72, legacy Y=',legacy[4302710][1][1])
 contract = read(data/'duties/result-contracts/15.json')
 assert (contract['quest'],contract['territory'],contract['clearSequence'])==(69409,1043,[2])
 assert contract['finalDeathBinding'] is None
