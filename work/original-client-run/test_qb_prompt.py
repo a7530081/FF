@@ -759,6 +759,38 @@ for seq,site,scene,after in [(1,8371789,2,2),(2,4248257,4,255),(255,4100772,7,25
         ret(b,69403,scene+1,[0,0])
     check('watch closed %d' % seq,not b.evflow.open,b.logs[-4:])
 
+clues = dict(TRIAL, QUEST_TRIAL='66447', QUEST_EOBJ='1', QUEST_REPORT_TRADE='1')
+for key in ('QUEST_EOBJ','QUEST_VARS','QUEST_REPORT_TRADE','QUEST_ALLOW_HANDOVER'):
+    env(**dict(clues, **{key:'0'}))
+    b = bridge(155,completed=[66446],level=38)
+    check('clues closed '+key,66447 not in b.evflow.plans.quests)
+env(**clues)
+b = bridge(155,completed=[66446],level=38)
+check('clues offer',available(66447),b.build_logs[-4:])
+for seq,site,scene in [(1,4261440,2),(2,4261496,3),(3,4293141,10),(3,4293142,14),(3,4293143,12)]:
+    b = bridge(155,active=[(66447,seq)],level=38)
+    talk(b,obj(site),66447)
+    check('clues scene %d'%scene,plays(b)==[scene],b.logs[-4:])
+    ret(b,66447,scene,[0,0],status=0x32)
+    check('clues cancel %d'%scene,not ops(b) and not b.evflow.open)
+    talk(b,obj(site),66447)
+    ret(b,66447,scene,[0,0])
+    check('clues credit %d'%scene,[(m['op'],m.get('instance')) for m in ops(b)]==
+          ([('interact',site)] if seq==3 else [('talk',None)]),b.logs[-4:])
+for seq,site,head in [(4,4261496,27),(255,4261335,40)]:
+    b = bridge(155,active=[(66447,seq)],level=38)
+    b.r_quest_update(dict(type='quest-update',entry=entry(66447,seq,counters={'UI8BH':2})))
+    talk(b,obj(site),66447)
+    ret(b,66447,head,[0,0,0])
+    check('clues trade back %d'%seq,not ops(b) and not b.evflow.open,b.logs[-4:])
+    talk(b,obj(site),66447)
+    ret(b,66447,head,[1,0,0])
+    check('clues trade %d'%seq,[m['op'] for m in ops(b)]==['hand-over'],b.logs[-4:])
+    answer(b,entry=entry(66447,255,counters={'UI8BH':2}))
+    check('clues continuation %d'%seq,plays(b)==[head,head,head+1],b.logs[-4:])
+    ret(b,66447,head+1,[1,0,0] if seq==255 else [0,0])
+    check('clues finish %d'%seq,[m['op'] for m in ops(b)]==(['hand-over','complete'] if seq==255 else ['hand-over']),b.logs[-4:])
+
 vigil = dict(TRIAL, QUEST_TRIAL='66446', QUEST_EVENT_ENEMIES='1')
 for key,value in [('QUEST_VARS','0'),('QUEST_VARS_COMPLETE','first'),('QUEST_EVENT_ENEMIES','0')]:
     env(**dict(vigil, **{key:value}))

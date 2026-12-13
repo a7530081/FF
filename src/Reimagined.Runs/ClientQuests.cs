@@ -524,6 +524,18 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         var st = q.Step(p.Seq);
+        if (q.IsTrial && q.Id==66447)
+        {
+            if (p.Seq!=3 || st==null || !ReportTrades || !QuestVars.SeedOn || eobj is <2002139 or >2002141 ||
+                instance!=4293141+(eobj-2002139) || !st.TargetEobjPlacements.Contains((eobj,instance)) ||
+                QuestVars.Rule8(q,3) is not {Kind:"per-target",Targets.Count:3} crates || crates.Target(eobj)==null)
+                return (false,"wrong-rosary-crate",null);
+            var result=Credit(q,p,st,eobj,3);
+            if (!result.Ok || p.Seq!=3) return result;
+            // Count both Haillenarte crates. The Dzemael crate counts only for the search.
+            p.Counters["UI8CH"]=p.Credited!.Count(k=>k is 2002139 or 2002140);
+            return (true,null,View(q.Id,p));
+        }
         if (q.IsTrial && q.Id==66425)
         {
             if (st==null || !CargoAmbush(q,st) || !st.TargetEobjPlacements.Contains((eobj,instance)) ||
@@ -958,6 +970,9 @@ public sealed class QuestRules(QuestCatalog catalog)
         var st = q.Step(p.Seq);
         if (st is null || st.Type is not ("deliver-item" or "report")) return (false, "not-a-hand-over-step", null);
         if (!st.TargetNpcs.Contains(npc)) return (false, "wrong-npc", null);
+        if (q.IsTrial && q.Id==66447 && (!ReportTrades || !QuestVars.On || !QuestVars.SeedOn ||
+            p.Counters.GetValueOrDefault("UI8BH")!=2 || (p.Seq,npc) is not ((4,1006413) or (255,1006384)) ||
+            (p.Seq==255 && st.ReportTradeNpc!=npc))) return (false,"two-rosaries-required",null);
         if (q.IsTrial && q.Id==66412 && (npc!=1006362 || !QuestVars.On || !QuestVars.SeedOn ||
             (p.Seq,p.Counters.GetValueOrDefault("UI8BH"),p.Counters.GetValueOrDefault("UI8BL")) is not ((3,4,0) or (5,1,3))))
             return (false,"funeral-items-required",null);
@@ -1026,7 +1041,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (st is null || st.Type != "report") return "not-ready";
         if (!st.TargetNpcs.Contains(npc)) return "wrong-npc";
         if (q.Trade is not null && TradeMulti.On) return TradeMulti.CompleteBlock(q, p);   // E27-handover: a single report trade comes first
-        if ((q.Id==66336 || q.VineyardTrial || q.Bait!=null || (q.Id is 66054 or 66368 && q.IsTrial)) && (!ReportTrades || st.ReportTradeNpc!=npc)) return "trade-not-configured";
+        if ((q.Id==66336 || q.VineyardTrial || q.Bait!=null || (q.Id is 66054 or 66368 or 66447 && q.IsTrial)) && (!ReportTrades || st.ReportTradeNpc!=npc)) return "trade-not-configured";
         if (q.Id==69399 && !p.ReportEmoteConfirmed) return "soothe-first";
         if (q.Id is 66280 or 66292 or 66323 or 66335 && q.Step(1)?.Type=="station-proof" && !ReportTrades) return "trade-not-configured";
         if ((p.EnvoyAcceptance is not null || (ReportTrades && st.ReportTradeNpc > 0)) && p.ReportTradeConfirmed != npc) return "trade-first";

@@ -89,6 +89,13 @@ public static class QuestTrial
                 say($"QUEST TRIAL: {id} needs range positions, event enemies and ambush scenes");
                 continue;
             }
+            if (id==66447 && (Environment.GetEnvironmentVariable("OF_QUEST_EOBJ")!="1"
+                || Environment.GetEnvironmentVariable("OF_QUEST_VARS_COMPLETE")=="first"
+                || !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66447.json"))))
+            {
+                say("QUEST TRIAL: 66447 needs three crates and the trial scene map");
+                continue;
+            }
             if (id==66446 && (new[]{"OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_EVENT_ENEMIES"}.Any(k=>Environment.GetEnvironmentVariable(k)!="1")
                 || Environment.GetEnvironmentVariable("OF_QUEST_VARS_COMPLETE")=="first"
                 || !File.Exists(Path.Combine(projectRoot,"data/original-client/quests/scenes/66446.json"))))
@@ -155,7 +162,7 @@ public static class QuestTrial
                 say($"QUEST TRIAL: {id} needs search objects, event enemies and new scenes");
                 continue;
             }
-            if (id is 66054 or 66336 or 66348 or 66357 or 66358 or 66368 or 66384 or 66386 or 66425 && (new[]{"OF_QUEST_REPORT_TRADE","OF_QUEST_ALLOW_HANDOVER","OF_SCENES_NEW","OF_QUEST_VARS"}
+            if (id is 66054 or 66336 or 66348 or 66357 or 66358 or 66368 or 66384 or 66386 or 66425 or 66447 && (new[]{"OF_QUEST_REPORT_TRADE","OF_QUEST_ALLOW_HANDOVER","OF_SCENES_NEW","OF_QUEST_VARS"}
                 .Any(k=>Environment.GetEnvironmentVariable(k)!="1") || Environment.GetEnvironmentVariable("OF_QUEST_VARS_SEED")=="off" ||
                 !File.Exists(Path.Combine(projectRoot,"data/original-client/quests/scenes",id+".json"))))
             {

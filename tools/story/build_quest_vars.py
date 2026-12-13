@@ -369,6 +369,19 @@ def milkroot_items(qid, lua, definition, event_vars, interactions):
     return result
 
 
+def rosary_items(qid, lua, ev):
+    if qid != 66447:
+        return {}
+    trades = [x for x in lua['hooks']['GetNpcTradeItemInfo']['steps'] if x['args']]
+    for row, suffix in zip(trades, ('SEQ_4 and p3 == ACTOR2', 'SEQ_FINISH and p3 == ACTOR0'), strict=True):
+        if not row['condition'].endswith(suffix) or not row['args'][0]['expr'].startswith('{1={1=ITEM0, 2=2,'):
+            raise ValueError('review rosary trades')
+    for seq, var in ((3,'UI8CH'),(4,'UI8BH'),(255,'UI8BH')):
+        if [(x['eventItemId'],x['var']) for x in ev[seq]] != [(2000711,var)]:
+            raise ValueError('review rosary variables')
+    return {(3,2000711):0,(4,2000711):2,(255,2000711):2}
+
+
 def letter_items(qid, lua, ev):
     if qid != 66426:
         return {}
@@ -583,6 +596,7 @@ def build_quest(qid, srcs, trade, intro):
             ev.setdefault(e['sequence'], [])
             if (it['eventItemId'], it['var']) not in [(x['eventItemId'], x['var']) for x in ev[e['sequence']]]:
                 ev[e['sequence']].append(dict(it))
+    rosary = rosary_items(qid, lua, ev)
     letter = letter_items(qid, lua, ev)
     investigation = investigation_items(qid, lua, ev)
     funeral = funeral_items(qid, lua, ev)
@@ -740,6 +754,11 @@ def build_quest(qid, srcs, trade, intro):
             if (seq, x['eventItemId']) in milkroot:
                 r.update(seed=milkroot[seq, x['eventItemId']],
                          seedBasis='ITEM0 usable at seq 2, ITEM1 x1 at report only (held counts INFERRED)')
+                item_rows.append(r)
+                continue
+            if (seq, x['eventItemId']) in rosary:
+                r.update(seed=rosary[seq, x['eventItemId']],
+                         seedBasis='Two ITEM0 at both trades, only Haillenarte crates yield one each (INFERRED)')
                 item_rows.append(r)
                 continue
             if (seq, x['eventItemId']) in letter:

@@ -257,3 +257,8 @@ OF_QUEST_TRIAL 清單含 66088、OF_SCENES_NEW=1。工程端查 66177 發獎與�
 ### 66446（已有進度才順路觀察）
 
 雙端 OF_QUEST_TRIAL 含 66446，OF_SCENES_NEW、OF_QUEST_VARS、OF_QUEST_EVENT_ENEMIES 設 1，保留完整計數。工程端核對到場是否出現巨型龍鳥、擊敗後三人是否各救一次並離場、能否最後救弗朗塞爾。不要求重跑其他順序。
+
+
+### 66447（已有進度才順路觀察）
+
+雙端 OF_QUEST_TRIAL 含 66447，OF_SCENES_NEW、OF_QUEST_EOBJ、OF_QUEST_VARS、OF_QUEST_REPORT_TRADE、OF_QUEST_ALLOW_HANDOVER 設 1，保留完整計數與物品初值。工程端核對三處貨物、兩次取得提示、送貨員與奧爾什方各顯示兩個念鎖。無須改順序或重做。
