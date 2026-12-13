@@ -4412,6 +4412,26 @@ try
     var guardianPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"guardian"),[69406],Console.WriteLine);
     var guardianTrial=QuestCatalog.LoadTrial(guardianPath,original);
     Need(plain.Find(69406)==null && guardianTrial.Find(69406)?.IsTrial==true,"guardian trial");
+    var roomFlags=new[]{"OF_ROOM_WARP","OF_WORKSHOP_TRIAL"}.ToDictionary(k=>k,Environment.GetEnvironmentVariable);
+    try
+    {
+        Environment.SetEnvironmentVariable("OF_ROOM_WARP","1");
+        Environment.SetEnvironmentVariable("OF_WORKSHOP_TRIAL","0");
+        Need(RoomWarpHost.Load(root).Find(131137,4321649)==null,"workshop off");
+        Environment.SetEnvironmentVariable("OF_WORKSHOP_TRIAL","1");
+        var workshop=RoomWarpHost.Load(root);
+        var door=workshop.Find(131137,4321649)!;
+        var map=manorMaps.FieldMaps[156];
+        Need(door.BaseId==2002502 && door.SameTerritory && door.DestTerritory==156 && door.PopRange==4321669 &&
+            System.Numerics.Vector3.Distance(door.Dest,map.Pops[4321669].Position)<0.01,"workshop exit marker");
+        Need(Reimagined.Server.FieldTerritory.Stand(map.Collision,map.Pops[4321644].Position)!=null,"workshop interior floor");
+        var atDoor=new RoomWarpState(156,door.Position,false,false,false,false,false,new HashSet<int>());
+        Need(workshop.Resolve(atDoor,131137,4321649,manorMaps).Ok,"workshop exit floor");
+        Need(!workshop.Resolve(atDoor with {Feet=door.Dest},131137,4321649,manorMaps).Ok,"workshop too far");
+        Need(!workshop.Resolve(atDoor with {InCombat=true},131137,4321649,manorMaps).Ok,"workshop combat");
+        Need(!workshop.Resolve(atDoor,131137,4321644,manorMaps).Ok,"workshop wrong instance");
+    }
+    finally { foreach(var flag in roomFlags) Environment.SetEnvironmentVariable(flag.Key,flag.Value); }
     var def63=bindings[66540];
     var floor63=manorMaps.FieldMaps[def63.HostTerritoryId].Collision;
     Need(Reimagined.Server.FieldTerritory.Stand(floor63,new((float)def63.StartX,(float)def63.StartY,(float)def63.StartZ))!=null,"QB63 entry ground");

@@ -55,11 +55,12 @@ public sealed class RoomWarpHost
         var path = Path.Combine(projectRoot, RelativePath);
         var issues = new List<string>();
         var list = new List<RoomWarpRecord>();
-        if (!File.Exists(path)) issues.Add($"{RelativePath} missing (run tools/original-client/travel/build_room_warps.py)");
-        else
+        void LoadRecords(string source)
+        {
+            var before = list.Count;
             try
             {
-                using var doc = JsonDocument.Parse(File.ReadAllBytes(path));
+                using var doc = JsonDocument.Parse(File.ReadAllBytes(source));
                 foreach (var r in doc.RootElement.GetProperty("records").EnumerateArray())
                 {
                     Vector3 V(string name) { var a = r.GetProperty(name).EnumerateArray().Select(v => v.GetSingle()).ToArray(); return new Vector3(a[0], a[1], a[2]); }
@@ -71,8 +72,19 @@ public sealed class RoomWarpHost
                         L("requiredQuests"), L("requiredQuestsEnforced")));
                 }
             }
-            catch (Exception e) when (e is JsonException or KeyNotFoundException or InvalidOperationException or FormatException or IndexOutOfRangeException)
-            { issues.Add($"{RelativePath}: {e.Message}"); list.Clear(); }
+            catch (Exception e) when (e is IOException or JsonException or KeyNotFoundException or InvalidOperationException or FormatException or IndexOutOfRangeException)
+            {
+                issues.Add($"{Path.GetFileName(source)}: {e.Message}");
+                list.RemoveRange(before, list.Count - before);
+            }
+        }
+        if (!File.Exists(path)) issues.Add($"{RelativePath} missing (run tools/original-client/travel/build_room_warps.py)");
+        else
+        {
+            LoadRecords(path);
+            if (SwitchOn && Environment.GetEnvironmentVariable("OF_WORKSHOP_TRIAL") == "1")
+                LoadRecords(Path.Combine(projectRoot, "data/original-client/travel/workshop-trial.json"));
+        }
         var host = new RoomWarpHost(list, enforceConditions);
         host.Issues.AddRange(issues);
         return host;

@@ -21,7 +21,7 @@ import types
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
-SWITCHES = ('OF_ROOM_WARP', 'OF_ROOM_WARP_SPAWN', 'OF_ROOM_WARP_SPAWN_HANDLER', 'OF_NPC_EOBJ_BYTE2', 'OF_NPC_SPAWN', 'OF_NPC_EOBJ', 'OF_NPC_AETHERYTE', 'OF_QUEST_RANGE',
+SWITCHES = ('OF_WORKSHOP_TRIAL', 'OF_ROOM_WARP', 'OF_ROOM_WARP_SPAWN', 'OF_ROOM_WARP_SPAWN_HANDLER', 'OF_NPC_EOBJ_BYTE2', 'OF_NPC_SPAWN', 'OF_NPC_EOBJ', 'OF_NPC_AETHERYTE', 'OF_QUEST_RANGE',
             'OF_QUEST_RANGE_FALLBACK', 'OF_OPENING_EXIT', 'OF_OPENING', 'OF_QUEST_INTRO', 'OF_SCENES_NEW', 'OF_QUEST_SCENE_FLAGS', 'OF_QUEST_CUTSCENE_FLAGS', 'OF_QUEST_TRIAL',
             'OF_SCENE_PROBE', 'OF_DUTY', 'OF_NPC_BUDGET', 'OF_NPC_RADIUS')
 for k in SWITCHES:
@@ -174,7 +174,15 @@ off = replay(140, T1(4148333), 0x20010)
 off_array = replay(140, T1(4148333), 0xD0095)
 
 # ============================================================================================== 5. on
+env(OF_WORKSHOP_TRIAL=1)
+check('workshop alone stays off', not any(r['instanceId']==4321649 for r in rwp.RoomTable.load().records))
+env(OF_ROOM_WARP=1, OF_WORKSHOP_TRIAL=1)
+workshop = bridge(156)
+talk(workshop, T1(4321649), 131137)
+check('workshop exit only on matching door', warps(workshop) == [
+    dict(type='room-warp', warpRow=131137, instance=4321649, handler=131137, targetType=1)], warps(workshop))
 env(OF_ROOM_WARP=1)
+check('workshop table does not leak across switches', not any(r['instanceId']==4321649 for r in rwp.RoomTable.load().records))
 b = bridge(140)
 check('on: the flow build logs one rooms line naming the doors of the territory', sum('rooms: OF_ROOM_WARP=1, 16 door records (1 in territory 140: 2001711->212); door spawn off' in x for x in b.build_logs) == 1, b.build_logs)
 talk(b, T1(4148333), 0x20010)

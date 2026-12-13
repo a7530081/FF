@@ -60,14 +60,24 @@ class RoomTable:
     def load(cls, path=None):
         """The table of `path` (cached per path). A missing or unreadable file gives an empty table."""
         path = path or DATA_PATH
-        t = _TABLES.get(path)
+        workshop = path == DATA_PATH and on() and os.environ.get('OF_WORKSHOP_TRIAL') == '1'
+        key = (path, workshop)
+        t = _TABLES.get(key)
         if t is None:
             try:
                 with open(path, encoding='utf-8') as f:
-                    t = cls(json.load(f))
+                    doc = json.load(f)
+                if workshop:
+                    try:
+                        with open(os.path.join(os.path.dirname(path), 'workshop-trial.json'), encoding='utf-8') as f:
+                            extra = cls(json.load(f))
+                        doc['records'].extend(extra.records)
+                    except (OSError, ValueError, KeyError, TypeError):
+                        pass  # Keep the original doors available.
+                t = cls(doc)
             except (OSError, ValueError, KeyError, TypeError):
                 t = cls({})
-            _TABLES[path] = t
+            _TABLES[key] = t
         return t
 
 

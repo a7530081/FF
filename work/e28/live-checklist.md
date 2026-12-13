@@ -352,3 +352,8 @@ OF_QUEST_TRIAL=66538,69407、OF_SCENES_NEW=1、OF_QUEST_EOBJ=1、OF_QUEST_EVENT_
 ### 66540（自然到站再驗）
 
 保留 66538 軍禮解鎖，將 66540 加入 OF_QUEST_TRIAL，開 OF_QB63、OF_SCENES_NEW、OF_QUEST_EMOTE、OF_QUEST_EOBJ、OF_QUEST_VARS、OF_QB_PROMPT、OF_DUTY，OF_QUEST_BATTLE=instance，保留物品初值與預設名稱綁定。觀察軍裝敬禮、指定點道具選擇後有無進場提示及工坊通行。場景 11 靜態回傳空，實際選擇格式 OPEN。
+
+
+### 秘密工坊出口（自然到站再驗）
+
+同時開 OF_ROOM_WARP=1、OF_WORKSHOP_TRIAL=1。觀察工坊內門是否可點，出口應回到摩杜納 4321669。待接入口，未實機。
