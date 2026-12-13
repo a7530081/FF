@@ -171,6 +171,29 @@ var burialPath=Path.Combine(sandbox,"burial.json");
 File.WriteAllText(burialPath,burialDoc.ToJsonString());
 var burialTrial=QuestCatalog.LoadTrial(burialPath,original);
 Need(plain.Find(66156)==null && burialTrial.Find(66156)?.Vars!=null,"isolated burial trial");
+var rescueDoc=JsonNode.Parse(File.ReadAllBytes(original))!.AsObject();
+var rescueRows=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/quests/definitions-e25d.json")))!
+    ["quests"]!.AsArray().Where(x=>(int)x!["questId"]! is 66157 or 66158).ToArray();
+var rescueStep=rescueRows.Single(x=>(int)x!["questId"]! == 66157)!["steps"]![2]!;
+Need((string)rescueStep["type"]! == "kill" && rescueStep["kills"]!.AsArray().Select(x=>
+    ((int)x!["eventEnemy"]!["levelRow"]!, (int)x["bnpcBaseId"]!, (int)x["bnpcNameId"]!))
+    .Order().SequenceEqual([(4102012,18,1218),(4102013,19,1219)]),"rescue pair");
+var trigger=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/quests/range-triggers.json")))!
+    ["rows"]!.AsArray().Single(x=>(int)x!["questId"]! == 66157)!;
+Need((int)trigger["seq"]! == 2 && (int)trigger["territory"]! == 145 && (int)trigger["levelRow"]! == 4102016,
+    "rescue trigger");
+var ourcen=sites.Single(x=>(int)x!["enpcBaseId"]! == 1003975)!;
+Need((int)ourcen["instanceId"]! == 4102002 && ourcen["spawn"]!["questIds"]!.AsArray().Any(x=>(int)x! == 66157),
+    "rescue actor");
+var leaflet=sites.Parent!["eobjs"]!.AsArray().Single(x=>(int)x!["eobjBaseId"]! == 2001410)!;
+Need((int)leaflet["instanceId"]! == 3975264 && (string)leaflet["layer"]! == "QST_SUBWIL_114","leaflet layout");
+rescueStep["type"]="station-proof";
+rescueStep["kills"]=new JsonArray();
+foreach(var row in rescueRows) rescueDoc["quests"]!.AsArray().Add(row!.DeepClone());
+var rescuePath=Path.Combine(sandbox,"rescue.json");
+File.WriteAllText(rescuePath,rescueDoc.ToJsonString());
+var rescueTrial=QuestCatalog.LoadTrial(rescuePath,original);
+Need(plain.Find(66157)==null && plain.Find(66158)==null && rescueTrial.Find(66158)?.Vars!=null,"rescue trial only");
 var dutyRows=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/quests/definitions-e25d.json")))!
     ["quests"]!.AsArray().Where(x=>(int)x!["questId"]! is 65781 or 66213 or 66196).ToArray();
 Need(dutyRows.Length==3,"three opening duties");
@@ -503,6 +526,68 @@ void CheckBaron(string job)
     Yes(s.QuestComplete(Op(),65870,1002068,0),"65870 report");
     var done=Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op());
     Need(done.Active.Count==0 && new[]{id,65868,65869,65870}.All(done.Completed.Contains),"baron chain persisted");
+}
+
+void CheckRescue(string job,string order)
+{
+    const int id=66157, giver=1003929;
+    var s=Fresh(job,rescueTrial,oldTable,true);
+    No(s.QuestAccept(Op(),id,giver),"host required for rescue");
+    RunService.StationReceipt? receipt=null;
+    void Attach()=>s.AttachStationReceipts((op,qid)=>receipt,true);
+    Attach();
+    var accept=Op();
+    Yes(s.QuestAccept(accept,id,giver),"rescue offer");
+    var stage=new Stage(1,4,id,2,145);
+    QuestOutcome Send(Proof p)
+    {
+        receipt=new(accept.OwnerId,accept.CharacterId,accept.Id,p);
+        return s.QuestStationReceipt(Op(),id);
+    }
+    var enter=new Proof(stage,1,true,ActionKind.EnterRange,0,0,4102016);
+    var rescue=new Proof(stage,4,true,ActionKind.Rescue,3,1003975,4102002);
+    No(Send(enter),"child not yet heard");
+    Yes(s.QuestTalk(Op(),id,1003976),"child asks for help");
+    No(Send(enter with {Instance=4102002}),"npc is not trigger");
+    No(s.QuestEventEnemyKill(Op(),id,4102012,1218),"no bypass by event kill");
+    Proof Enemy(int i,int n)=>new(stage,n,true,ActionKind.Defeat,1+i,18+i,4102012+i,1218+i,Life:100+i);
+    int first=order.IndexOf('a')<order.IndexOf('g') ? 0 : 1;
+    No(Send(Enemy(first,1)),"before entering");
+    Yes(Send(enter),"rescue range");
+    No(Send(Enemy(first,2) with {Name=0}),"missing enemy name");
+    Yes(Send(Enemy(first,2)),"first defeat");
+    s=Fresh(job,rescueTrial,oldTable,true);
+    Attach();
+    No(Send(rescue with {Ordinal=3}),"one defeat");
+    No(Send(Enemy(first,3) with {Life=999}),"duplicate placement");
+    No(Send(Enemy(1-first,3) with {Life=100+first}),"duplicate life");
+    Yes(Send(Enemy(1-first,3)),"second defeat");
+    No(s.QuestTalk(Op(),id,1003975),"talk alone cannot credit rescue");
+    No(s.QuestComplete(Op(),id,giver,0),"no report before rescue");
+    No(Send(rescue with {Confirmed=false}),"unconfirmed rescue");
+    No(Send(rescue with {Instance=4102016}),"wrong rescue site");
+    Yes(Send(rescue),"confirmed rescue");
+    No(Send(rescue),"already rescued");
+    Yes(s.QuestComplete(Op(),id,giver,0),"rescue reward");
+    const int next=66158;
+    Yes(s.QuestAccept(Op(),next,giver),"leaflet offer");
+    Yes(s.QuestTalk(Op(),next,1003977),"leaflet briefing");
+    No(s.QuestInteract(Op(),next,2001410),"no leaflet instance");
+    No(s.QuestInteract(Op(),next,2001410,4101645),"wrong leaflet site");
+    var paper=s.QuestInteract(Op(),next,2001410,3975264);
+    Yes(paper,"leaflet found");
+    Need(paper.Entry!.Seq==3 && paper.Entry.Counters["UI8BH"]==1,"one leaflet");
+    No(s.QuestHandOver(Op(),next,1004323),"wrong trade order");
+    var show=s.QuestHandOver(Op(),next,1003977);
+    Yes(show,"first leaflet trade");
+    Need(show.Entry!.Seq==4 && show.Entry.Counters["UI8BH"]==1,"one leaflet to pass on");
+    s=Fresh(job,rescueTrial,oldTable,true);
+    No(s.QuestHandOver(Op(),next,1003977),"repeated first trade");
+    Yes(s.QuestHandOver(Op(),next,1004323),"second leaflet trade");
+    Yes(s.QuestTalk(Op(),next,1003978),"leaflet debrief");
+    Yes(s.QuestComplete(Op(),next,giver,0),"leaflet report");
+    var saved=Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op());
+    Need(saved.Completed.Contains(id) && saved.Completed.Contains(next) && saved.Active.Count==0,"rescue persisted");
 }
 
 void CheckBurial(string job)
@@ -1002,9 +1087,10 @@ try
             CheckDuties(job,bindings);
             CheckRecovery(job,order);
             CheckBurial(job);
+            CheckRescue(job,order);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66156:0,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66158:0,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==36,"case count");

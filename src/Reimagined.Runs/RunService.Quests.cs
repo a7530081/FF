@@ -73,7 +73,8 @@ public sealed partial class RunService
         if (rules.AcceptBlock(log, q, career.SelectedJobId, Level(career, career.SelectedJobId), OriginalClassJobId(career)) is { } why) return Refuse("accept", questId, why);
         bool envoy = q.Steps.Any(step => step.Type == "envoy-flight");
         if (envoy && (envoyRead is null || !EnvoyDefinition(q))) return Refuse("accept",questId,"envoy-not-configured");
-        bool station = q.Step(q.NextSeq(0) ?? 255)?.Type == "station-proof";
+        bool station = q.Step(q.NextSeq(0) ?? 255)?.Type == "station-proof" ||
+            (q.Id == 66157 && q.Step(2)?.Type == "station-proof");
         if (station && (stationRead is null || !IsReceiptStation(q))) return Refuse("accept",questId,"station-not-configured");
         var (p, entry) = rules.Accept(log, q, QuestCatalog.ClassJobIds.GetValueOrDefault(career.SelectedJobId, 0));
         if (envoy) p.EnvoyAcceptance = operation.Id;

@@ -481,6 +481,9 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (!st.TargetEobjs.Contains(eobj)) return (false, "wrong-eobj", null);
         // E25-B: use-action-at-location also names the action (records actionIds, client-lua-static); no ids in the data = refused, not guessed
         if (st.Type == "use-action-at-location" && !st.ActionIds.Contains(action)) return (false, st.ActionIds.Count == 0 ? "no-action-data" : "wrong-action", null);
+        // The leaflet is bound by its quest layer's layout ID, with no sheet Level row.
+        if (q.Id == 66158 && p.Seq == 2 && (eobj != 2001410 || instance != 3975264))
+            return (false, "wrong-eobj-instance", null);
         // Two overlapping burial objects represent different stages. Require the matching placement.
         if (q.Id == 66156 && p.Seq is 2 or 3 && !st.TargetEobjPlacements.Contains((eobj, instance)))
             return (false, "wrong-eobj-instance", null);
@@ -541,7 +544,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         var before = QuestVars.Keep ? new Dictionary<string, int>(p.Counters) : null;
         p.Seq = q.NextSeq(p.Seq) ?? 255;
         p.Credited = null;
-        p.Station = null;
+        // Keep the original acceptance through the child dialogue, then clear on rescue.
+        if (q.Id != 66157 || p.Seq != 2 || q.Step(2)?.Type != "station-proof") p.Station = null;
         p.ReportTradeConfirmed = 0;
         InitCounters(q, p);
         if (q.Trade is not null && TradeMulti.On) TradeMulti.Seed(q, p);   // E27-handover (off: unchanged)

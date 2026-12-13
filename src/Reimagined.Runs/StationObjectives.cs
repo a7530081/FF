@@ -5,7 +5,7 @@ namespace Reimagined.Runs;
 public static class StationObjectives
 {
     public readonly record struct Stage(long Owner, long Attempt, int Quest, int Sequence, int Zone);
-    public enum ActionKind { Search, CollectEgg, Defeat, Rescue, PlaceOre, Recover }
+    public enum ActionKind { Search, CollectEgg, Defeat, Rescue, PlaceOre, Recover, EnterRange }
     // Instance is a placement id, not necessarily a Level row. Life is unique per confirmed defeat and ties its recovery to it.
     public readonly record struct Proof(Stage Context, int Ordinal, bool Confirmed, ActionKind Kind,
         int Slot, int Target, int Instance, int Name = 0, int Item = 0, long Life = 0);
@@ -71,6 +71,11 @@ public static class StationObjectives
             int flag = 0;
             switch (stage.Quest, stage.Sequence, stage.Zone, p.Kind, p.Slot, p.Target, p.Instance, p.Name, p.Item)
             {
+                // Ourcen trial: entering the trigger and two distinct deaths do not prove a rescue.
+                case (66157, 2, 145, ActionKind.EnterRange, 0, 0, 4102016, 0, 0) when seen == 0: flag = 1; break;
+                case (66157, 2, 145, ActionKind.Defeat, 1, 18, 4102012, 1218, 0) when (seen & 1) != 0: flag = 2; break;
+                case (66157, 2, 145, ActionKind.Defeat, 2, 19, 4102013, 1219, 0) when (seen & 1) != 0: flag = 4; break;
+                case (66157, 2, 145, ActionKind.Rescue, 3, 1003975, 4102002, 0, 0) when seen == 7: flag = 8; break;
                 // 66154 trial counts confirmed recoveries only. The area marker is not a placement.
                 case (66154, 1, 145, ActionKind.Recover, 0, 1003942, 3975199, 0, 2000399): bl++; flag = 1; break;
                 case (66154, 1, 145, ActionKind.Recover, 1, 1003943, 3975200, 0, 2000399): al++; flag = 2; break;
@@ -103,6 +108,7 @@ public static class StationObjectives
         }
         bool reached = (stage.Quest, stage.Sequence) switch
         {
+            (66157, 2) => seen == 15,
             (66154, 1) => al == 1 && bh == 1 && bl == 1,
             (65711, 1) => al == 1 && bh == 2 && bl == 1,
             (69391, 1) => al == 1 && bh == 3,
