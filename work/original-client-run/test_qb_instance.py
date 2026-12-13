@@ -263,8 +263,24 @@ check('scene_interaction, instance: the QB15 prompt of NPC 1000740 (65665 seq 3,
       and evf.scene_interaction(docs, 65665, step(65665, 3))['actor']['id'] == 1000740)
 check('scene_interaction, instance: the QB37 prompt of 66086 seq 1 is served on 穿袍子的少女 1003996 (E28 build-2: gap-data-1 HOOKS 2 moved scene 2 '
       'from EObj 2001853, which has no interaction now)', served(66086, 1, 1003996) and served(66086, 1) and not served(66086, 1, 2001853))
-check('scene_interaction, instance: QB18 prompt NPC 1002952 (65856 seq 4) served when asked; the step target 1002955 is not a prompt', served(65856, 4, 1002952)
+check('QB18 legacy map still carries the prompt, but waive:false blocks it',
+      docs.interaction(65856, 4, actor_id=1002952)['headScene'] == 16 and not served(65856, 4, 1002952)
       and not served(65856, 4))
+candidate_dir = os.path.join(HERE, '..', '..', 'data', 'original-client', 'quests', 'e27-gap-data-5')
+candidate_docs = evf.sf.SceneDocs(os.path.join(candidate_dir, 'scenes'))
+with open(os.path.join(candidate_dir, '65856.json'), encoding='utf-8') as f:
+    candidate_steps = {s['seq']:s for s in json.load(f)['steps']}
+repeat = candidate_docs.interaction(65856, 2, actor_id=1002947)
+handoff = evf.scene_interaction(candidate_docs, 65856, candidate_steps[3], 1002947)
+prompt = candidate_docs.interaction(65856, 4, actor_id=1002955)
+check('65856 isolated map: reminder 15 cannot advance; after deliveries the talk is 16',
+      repeat['headScene'] == 15 and not repeat['completesStep'] and handoff and handoff['headScene'] == 16)
+check('65856 isolated map: scene 17 belongs to QB18, guard 18 is not a battle',
+      prompt['headScene'] == 17 and prompt['scenes'][0]['startsQuestBattle']['questBattleId'] == 18 and
+      candidate_docs.interaction(65856, 4, actor_id=1002952)['headScene'] == 18)
+check('QB18 cannot be prompted through either map while disabled',
+      not stn.instance_prompt(65856, candidate_steps[4], prompt) and
+      evf.scene_interaction(candidate_docs, 65856, candidate_steps[4], 1002955) is None)
 check('scene_interaction, instance: QB29 is NOT served (scene map has the prompt at sequence 3 / NPC 1002648, the step table at seq 4: OPEN)',
       not served(66005, 4) and not served(66005, 4, 1002648))
 src = open(os.path.join(HERE, 'event_flow.py'), encoding='utf-8').read()

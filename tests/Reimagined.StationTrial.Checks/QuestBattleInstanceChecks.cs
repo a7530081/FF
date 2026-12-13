@@ -248,6 +248,20 @@ static class QuestBattleInstanceChecks
                 && !QuestBattleInstanceHost.PromptPassable(St("talk"), 0, 0), "anything else is refused before the battle (S1)");
             var host = File.ReadAllText(Path.Combine(project, "src/Reimagined.OriginalFront/QuestBattleInstanceHost.cs"));
             True(host.Contains("return (\"prompt-step-not-passable\", null, \"\")"), "S1: Gate refuses an unpassable prompt step");
+            // A closed entry must refuse both direct operations, even for a character already at the prompt.
+            var disabled = table.ToDictionary(x=>x.Key,x=>x.Value);
+            disabled[66086] = table[66086] with { Waive = false };
+            var pending = Fresh(66086);
+            var previous = Log(pending);
+            foreach (var wire in new[]{"", "names=candidate", "noenemies"})
+            {
+                var (front, instance, _, world) = Make(pending,wire,tbl:disabled);
+                var ask = J(front.Handle(new JsonObject { ["type"]="quest-op",["ctx"]=5L,["op"]="battle-check",
+                    ["questId"]=66086,["questBattleId"]=37,["npc"]=1003996,["kind"]=10 })!);
+                Eq("quest-battle-disabled",(string)ask["reason"]!,"check refused");
+                Eq("quest-battle-disabled",(string)Enter(front,66086,37,1003996)["reason"]!,"entry refused");
+                True(world.Count==0 && instance.TakePendingEnter()==null && Log(pending)==previous,"no entry or mutation");
+            }
             // S7: waive:false read by both loaders; never served even with the candidate test token
             var raw = JsonNode.Parse(File.ReadAllBytes(Path.Combine(qbDir, "instance-bindings.json")))!.AsObject();
             foreach (var b in raw["battles"]!.AsArray()) if ((int)b!["questId"]! == 65856) b["waive"] = false;

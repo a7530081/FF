@@ -610,6 +610,61 @@ for choice in (0, 1):
           len(qops(b, 'battle-check')) == choice + 1 and (choice or not b.evflow.open))
 env()
 
+# Isolated post-65843 candidate: the scene map and the definition must be paired.
+env(**dict(TRIAL, QUEST_TRIAL='65856', QUEST_TRADE_MULTI='1', QUEST_EOBJ='1'))
+b = bridge(141, active=[(65856, 2)], completed=[65843], level=9)
+gap = os.path.join(bf.DATA, 'quests', 'e27-gap-data-5')
+b.evflow.plans.quests[65856] = evf.load_json(os.path.join(gap, '65856.json'))
+b.evflow.scene_docs = b.evflow.plans.scene_docs = evf.sf.SceneDocs(os.path.join(gap, 'scenes'))
+delivered, marks = [], {}
+for child, head, nibble in [(1002948, 3, 'UI8AL'), (1002949, 6, 'UI8BH'), (1002950, 9, 'UI8BL'), (1002951, 12, 'UI8CH')]:
+    talk(b, actors[child], 65856)
+    check('QB18: actual child trade scene %d' % head, plays(b)[-1:] == [head])
+    if not delivered:
+        ret(b, 65856, head, [0, 0])
+        check('QB18: cancelled trade closes', not ops(b) and not b.evflow.open)
+        talk(b, actors[child], 65856)
+    ret(b, 65856, head, [1, 0, 0])
+    hand = ops(b)[-1]
+    check('QB18: one cookie for %d' % child, hand['op'] == 'hand-over' and hand['npc'] == child and
+          hand['items'][0]['eventItemId'] == 2000239)
+    delivered.append(child)
+    marks[nibble] = 1
+    left = 4 - len(delivered)
+    state = entry(65856, 2, counters=dict(marks, UI8AH=len(delivered), UI8CL=left)) if left else entry(65856, 3)
+    answer(b, entry=state, tradeDone=list(delivered) if left else [])
+    check('QB18: thanks after trade %d' % head, plays(b)[-1:] == [head+1])
+    ret(b, 65856, head+1, [0, 0])
+    check('QB18: delivery state %d' % left, not b.evflow.open and b.evmirror.active[65856]['seq'] == (2 if left else 3))
+talk(b, actors[1002947], 65856)
+check('QB18: after all four only Wystan scene 16, no extra delivery', plays(b)[-1:] == [16] and len(ops(b)) == 4)
+ret(b, 65856, 16, [0, 0])
+check('QB18: confirm candidate talk', ops(b)[-1]['op'] == 'talk' and ops(b)[-1]['npc'] == 1002947)
+answer(b, entry=entry(65856, 4))
+for npc in (1002952, 1002955):
+    b.c.sent.clear()
+    talk(b, actors[npc], 65856)
+    check('QB18: disabled prompt cannot trap active player at %d' % npc,
+          not b.evflow.open and 17 not in plays(b) and len(ops(b)) == 5 and b.evmirror.active[65856]['seq'] == 4, names(b))
+# No production waiver. Test the proposed prompt independently of the disabled configuration.
+from unittest.mock import patch
+candidate = dict(stn.instance_quests())
+candidate[65856] = dict(candidate[65856], waive=True)
+with patch.object(stn, 'instance_quests', return_value=candidate):
+    for choose in (0, 1):
+        b.c.sent.clear()
+        talk(b, actors[1002955], 65856)
+        check('QB18 candidate Wystan scene 17', plays(b) == [17])
+        client_ct(b, ct(qb=18))
+        query = qops(b, 'battle-check')[-1]
+        check('QB18 prompt target', (query['questId'], query['seq'], query['npc'], query['questBattleId']) == (65856, 4, 1002955, 18))
+        check_answer(b, True)
+        ret(b, 65856, 17, [choose])
+        check('QB18 candidate choice %d' % choose, len(qops(b, 'battle-enter')) == choose and
+              (choose or not b.evflow.open) and b.evmirror.active[65856]['seq'] == 4)
+check('QB18 remains closed after isolated branch', not qbp.quest_served(65856))
+env()
+
 src = open(os.path.join(HERE, 'bridge_front.py'), encoding='utf-8').read()
 check('bridge_front hooks are single guarded lines', src.count('qbp.on_client_trigger(self, p)') == 1 and src.count('qbp.on_rules(self, m)') == 1
       and src.count('qbp.before_zone(self') == 1 and src.count('qbp.tap(self, op, p)') == 1 and src.count('qbp.tick(self)') == 1)

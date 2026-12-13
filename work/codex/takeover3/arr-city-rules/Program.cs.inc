@@ -75,6 +75,67 @@ File.WriteAllText(orePath,baseDoc.ToJsonString());
 var oreTrial=QuestCatalog.LoadTrial(orePath,original);
 Need(trial.Find(65843)==null && oreTrial.Find(65843)!=null,"isolated ore catalog");
 
+var cookie=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/quests/e27-gap-data-5/65856.json")))!;
+baseDoc["quests"]!.AsArray().Add(cookie);
+var cookiePath=Path.Combine(sandbox,"cookie-catalog.json");
+File.WriteAllText(cookiePath,baseDoc.ToJsonString());
+var cookieTrial=QuestCatalog.LoadTrial(cookiePath,original);
+Need(cookieTrial.Find(65856)?.Trade!=null && !cookieTrial.Battles.ByQuest[65856].Waive,"QB18 candidate only");
+
+void CheckCookie(string job)
+{
+    const int id=65856;
+    var s=Fresh(job,cookieTrial,oldTable,true);
+    // Synthetic XP isolates the scene/quest chain. Do not mark natural leveling as tested.
+    s.GrantCareerExperience(Op(),job,Enumerable.Range(1,9).Sum(RunService.CareerExperienceToNext));
+    Yes(s.QuestAccept(Op(),id,1001578),"cookie acceptance");
+    Yes(s.QuestTalk(Op(),id,1002947),"meet Wystan");
+    foreach(var child in new[]{1002949,1002951,1002948,1002950})
+    {
+        Yes(s.QuestHandOver(Op(),id,child),"cookie trade");
+        No(s.QuestHandOver(Op(),id,child),"no duplicate child");
+    }
+    s=Fresh(job,cookieTrial,oldTable,true);
+    int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id).Seq;
+    Need(Seq()==3,"cookie stage after reload");
+    No(s.QuestTalk(Op(),id,1002955),"wrong Wystan");
+    Yes(s.QuestTalk(Op(),id,1002947),"after cookie delivery");
+    Need(Seq()==4,"QB18 prompt stage");
+    var defs=QuestBattleInstanceDef.Load(QuestBattlePrompt.Discover(original)!).ToDictionary(x=>x.Key,x=>x.Value);
+    var q=cookieTrial.Find(id)!;
+    var step=q.Step(4)!;
+    var pending=s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
+    var battle=new QuestBattleInstanceHost(defs,cookieTrial,s,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(""))
+    {
+        DutyOn=()=>true,
+        EnterWorld=(def,story,comp)=>
+        {
+            Need(def.TerritoryTypeId==248 && def.Cfc==312 && story.Enemies.Count()==1,"QB18 world");
+            return (null,new QuestBattleSpot(def.HostTerritoryId,1,2,3,0.5));
+        }
+    };
+    Need(battle.Check(q,pending,step,false,18,1002955,0).Reason=="quest-battle-disabled","real waiver");
+    // Override only this local dictionary, after checking the actual disabled entry.
+    defs[id]=defs[id] with { Waive=true, PromptActors=[("npc",1002955)] };
+    No(battle.Enter(q,pending,step,false,18,1002952,0,0),"guard is not Wystan");
+    foreach(var outcome in new[]{"lost","won"})
+    {
+        Yes(battle.Enter(q,pending,step,false,18,1002955,0,0),"QB18 in isolated table");
+        Need(battle.TakePendingEnter()!=null,"QB18 entry");
+        var result=battle.Result(outcome)!.Value;
+        Need(result.Quest.Count==(outcome=="won"?2:0) && result.Quest.All(x=>x.Accepted),"QB18 result");
+        Need(battle.Return()!=null && Seq()==(outcome=="won"?6:4),"QB18 return");
+    }
+    No(s.QuestComplete(Op(),id,1001353,-1),"post-battle stage required");
+    Yes(s.QuestTalk(Op(),id,1002947),"post-battle candidate talk");
+    Yes(s.QuestComplete(Op(),id,1001353,-1),"report cookie quest");
+    s=Fresh(job,cookieTrial,oldTable,true);
+    No(s.QuestComplete(Op(),id,1001353,-1),"duplicate report after reload");
+    Yes(s.QuestAccept(Op(),66159,1001353),"Horizon unlock");
+    Yes(s.QuestComplete(Op(),66159,1002065,2),"Horizon report");
+    Console.WriteLine($"PASS {job} isolated QB18 loss, retry, return, 66159 report (synthetic XP and outcome)");
+}
+
 void CheckOre(string job,string order)
 {
     var service=Fresh(job,oreTrial,oldTable,true);
@@ -315,6 +376,7 @@ try
                  done.Concat(new[]{66086,65839,69388}).Order()),"post-battle reload");
             No(saved.QuestComplete(Op(),69388,1001447,0),"double claim after reload");
             CheckOre(job,order);
+            if(order=="agm") CheckCookie(job);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
             starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul}));

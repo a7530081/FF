@@ -142,6 +142,7 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
         var id = q.Id;
         if (!DutyOn()) return ("quest-battle-needs-duty", null, "");                       // the director code of the front is guarded by OF_DUTY=1
         if (!table.TryGetValue(id, out var def) || def.QuestBattleId != questBattleId) return ("not-in-allow-list", null, "");
+        if (!def.Waive) return ("quest-battle-disabled", null, "");
         if (InOpening()) return ("opening-territory", null, "");
         if (Busy() || Current is not null) return ("quest-battle-busy", null, "");
         if (!atBattle && (entry.Seq != def.PromptSeq || q.NextSeq(entry.Seq) != def.BattleSeq)) return ("not-a-battle-prompt-step", null, "");

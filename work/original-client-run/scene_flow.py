@@ -227,7 +227,7 @@ class SceneRun:
                                    'items': self.it.get('tradeItems', []), 'raw': params})
             else:
                 stop = True          # cancelled window: no follow-up scene, interaction ends without progress
-        elif role == 'reward' or sd['reward']:
+        elif role == 'reward' or sd.get('reward', False):
             taken = bool(params) and params[0] == 1
             self.outcome['rewardTaken'] = taken
             if taken:

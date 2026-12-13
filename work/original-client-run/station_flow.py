@@ -195,7 +195,7 @@ def instance_prompt(qid, st, it):
     if b is None or st is None or int(st.get('seq', -1)) != int(b['promptSeq']):
         return False
     import qb_prompt as _qbp     # E28 build-2: no prompt scene without the CT 9003 answer (OF_QB_PROMPT=1 + instance + OF_DUTY=1), else live3 item 3 lock
-    if not _qbp.capability_on():
+    if not _qbp.capability_on() or not _qbp.battle_entry_served(b):
         return False
     return any((sc.get('startsQuestBattle') or {}).get('questBattleId') == b['questBattleId'] for sc in it.get('scenes', []))
 
@@ -545,6 +545,8 @@ def route_quest_eobj(flow, s, step, entry):
         return stop('hand-over interaction needs OF_QUEST_ALLOW_HANDOVER=1')
     if any(sc.get('fadeOutWithoutFadeIn') for sc in scenes):
         return stop('fade-out without fade-in (zone move not in the scene data, M3) is not served')
+    if prompt and battle_mode() == 'instance' and not instance_prompt(qid, st, it):
+        return stop('unavailable instance prompt')
     if prompt and not (on('battle') and battle_quest(qid)):
         return stop('quest-battle prompt needs %s=prompt|aid-win and an allow-listed quest' % SWITCH['battle'])
     s.ctx.update(quest=qid, seq=seq, eobj=base, eobjInstance=inst, base=None)
