@@ -208,6 +208,13 @@ class SceneRun:
         step.outcome = self.outcome
         stop = False
         declined = False
+        if role == 'select-event-item':
+            # Trial shape only. A generic success, missing return or another item cannot confirm selection.
+            if not sd.get('requiredItem') or params != [sd['requiredItem']]:
+                step.notes.append('event item selection unconfirmed at scene %s' % scene)
+                self._finish(step, FINISH_OK)
+                return step
+            self.outcome['selectedEventItem'] = params[0]
         if role == 'confirm' and params[:1] != [1]:
             # Explicit opt-in confirmation. A missing answer is not a successful check-in.
             self._finish(step, FINISH_OK)

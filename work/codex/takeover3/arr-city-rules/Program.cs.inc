@@ -820,6 +820,52 @@ void CheckClueOrders()
     Need(tested==120,"clue orders");
 }
 
+void CheckCoast(string job,QuestCatalog trial)
+{
+    const int id=66348,npc=1006266;
+    var s=Fresh(job,trial,oldTable,true);
+    List<StoryQuestSpawn> group=[];
+    QuestHost Host()=>new QuestHost(s,_=>Op(),_=>{},list=>group=list.Where(x=>x.QuestId==id).ToList()){StationEventEnemies=true};
+    var host=Host();
+    void Reload(){s=Fresh(job,trial,oldTable,true);host=Host();host.RefreshSpawns();}
+    void Slot(int seq,int qty)
+    {
+        var e=s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
+        Need(e.Seq==seq && e.Counters["UI8BH"]==qty,"coast slot "+seq);
+    }
+    bool Click(int obj,int site,int item=0)=> (bool)JsonSerializer.SerializeToNode(host.Handle(new JsonObject
+        {["type"]="quest-op",["ctx"]=0L,["op"]="interact",["questId"]=id,
+         ["eobj"]=obj,["instance"]=site,["eventItem"]=item}))!["accepted"]!;
+    Yes(s.QuestAccept(Op(),id,npc),"coast offer");
+    Slot(1,1);
+    Need(!Click(2002035,4291559) && !Click(2002035,4291559,2000637) &&
+        !Click(2002035,4334884,2000636) && !Click(2002639,4334884),"wrong coast item or site");
+    Need(Click(2002035,4291559,2000636),"place bait");
+    Reload();
+    Slot(2,0);
+    Need(group.Count==0 && !Click(2002638,4334883) && !Click(2002035,4291559,2000636),"wait before spawn");
+    No(s.QuestEventEnemyKill(Op(),id,4292674,1976),"premature kill");
+    Need(Click(2002639,4334884) && !Click(2002639,4334884),"wait once");
+    Reload();
+    Slot(2,0);
+    Need(group is [{LayoutInstanceId:4292674,TerritoryId:137,BNpcNameId:1976,BNpcBaseId:1887}],"toad placement");
+    var actor="q"+group.Single().Key+".1";
+    No(s.QuestHandOver(Op(),id,npc),"no early trade");
+    Need(host.OnEnemyDefeated(1976,"ambient").Count==0 &&
+        host.OnEnemyDefeated(1976,"wrong-site","qq66348.2.4292675.1").Count==0 &&
+        host.OnEnemyDefeated(1976,"toad",actor).Count==1 && group.Count==0,"toad defeat");
+    Reload();
+    Slot(255,1);
+    No(s.QuestComplete(Op(),id,npc,-1),"trade before reward");
+    Yes(s.QuestHandOver(Op(),id,npc),"toad trade");
+    Reload();
+    Yes(s.QuestComplete(Op(),id,npc,-1),"coast report");
+    s=Fresh(job,plain,oldTable,true);
+    Yes(s.QuestAccept(Op(),66350,npc),"delicacies");
+    Yes(s.QuestComplete(Op(),66350,1006279,-1),"delicacies report");
+    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(66350),"coast persisted");
+}
+
 void CheckWindmill(string job,string order,QuestCatalog trial)
 {
     var s=Fresh(job,trial,oldTable,true);
@@ -2704,6 +2750,9 @@ try
     Environment.SetEnvironmentVariable("OF_QUEST_EVENT_ENEMIES","0");
     Need(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"windmill-off"),[66345,66346],Console.WriteLine)==original,"search requires event enemies");
     Environment.SetEnvironmentVariable("OF_QUEST_EVENT_ENEMIES","1");
+    var coastPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"coast"),[66348],Console.WriteLine);
+    var coastTrial=QuestCatalog.LoadTrial(coastPath,original);
+    Need(plain.Find(66348)==null && coastTrial.Find(66348)?.CoastTrial==true,"opt-in coast");
     var windPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"windmill"),[66345,66346],Console.WriteLine);
     var windTrial=QuestCatalog.LoadTrial(windPath,original);
     Need(plain.Find(66345)==null && plain.Find(66346)==null && windTrial.Find(66345)?.Step(1)?.Kills.Count==5 &&
@@ -2913,9 +2962,10 @@ try
             CheckLily(job,lilyTrial);
             CheckForestDuty(job,true);
             CheckWindmill(job,order,windTrial);
+            CheckCoast(job,coastTrial);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66347:0,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66350:0,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");

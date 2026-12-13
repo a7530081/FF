@@ -112,7 +112,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         "talk" => runs.QuestTalk(op("quest-talk"), q, npc),
                         // E26-ranges (host switch OF_QUEST_RANGE=1 attaches the table; without it RangeAttached is false and the op stays "unknown-op" as before)
                         "range" when runs.RangeAttached => runs.QuestRange(op("quest-range"), q, I("levelRow")),
-                        "interact" => runs.QuestInteract(op("quest-interact"), q, I("eobj"), I("instance"), I("action")),   // E24: EObj / location objectives (front routing: OPEN); E25-B instance/action
+                        "interact" => runs.QuestInteract(op("quest-interact"), q, I("eobj"), I("instance"), I("action"), I("eventItem")),   // E24: EObj / location objectives (front routing: OPEN); E25-B instance/action
                         "emote" => runs.QuestEmote(op("quest-emote"), q, npc, I("emote")),                                  // E25-B use-emote (front routing: work/e25b/for-A.md)
                         "battle-result" => runs.QuestBattleResult(op("quest-battle-result"), q, I("questBattleId"), (bool?)m["won"] ?? false),   // E25-B
                         "duty-cleared" => runs.QuestDutyCleared(op("quest-duty-cleared"), I("cfcId")),                     // E25-B instance-entry steps

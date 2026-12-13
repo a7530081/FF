@@ -75,7 +75,9 @@ public sealed record QuestDef(int Id, string Name, int Level, string CategoryNam
     /// <summary>E24 playable.json capabilities (cutscene, attune, eobj-interact, emote, quest-battle, hand-over, guild-join, scene-zone-move).</summary>
     public IReadOnlyList<string> Capabilities { get; init; } = [];
     // The original E25-D extract collapses four members to a single row. Only the corrected trials carry this route.
-    public bool WindmillTrial { get; init; }
+    public bool IsTrial { get; init; }
+    public bool WindmillTrial => IsTrial && Id is 66345 or 66346;
+    public bool CoastTrial => IsTrial && Id==66348;
 
     /// <summary>E25-B: ContentFinderCondition ids of the quest's instance-entry duties and its QuestBattle ids (records "instances" / "questBattles").</summary>
     public IReadOnlyList<int> InstanceCfcIds { get; init; } = [];
@@ -334,8 +336,7 @@ public sealed class QuestCatalog
                 new QuestRewardDef(rw.GetProperty("gil").GetInt64(), rw.GetProperty("expFactor").GetInt32(), Items("items"), Items("optionalItems")))
             {
                 ClassJobUnlock = req.TryGetProperty("classJobUnlock", out var cu) && cu.ValueKind == JsonValueKind.Number ? cu.GetInt32() : 0,
-                WindmillTrial = q.GetProperty("questId").GetInt32() is 66345 or 66346 &&
-                    q.TryGetProperty("trial",out var pilot) && pilot.ValueKind==JsonValueKind.Object,
+                IsTrial = q.TryGetProperty("trial",out var pilot) && pilot.ValueKind==JsonValueKind.Object,
                 Capabilities = q.TryGetProperty("capabilities", out var cp) && cp.ValueKind == JsonValueKind.Array ? cp.EnumerateArray().Select(x => x.GetString() ?? "").ToArray() : [],
                 InstanceCfcIds = QInts("instances", "cfcId"), QuestBattleIds = QInts("questBattles", "questBattleId"),
                 IssuerTerritory = NpcTerritory(q.GetProperty("issuer")), ReceiverTerritory = NpcTerritory(q.GetProperty("receiver")),
@@ -503,10 +504,26 @@ public sealed class QuestRules(QuestCatalog catalog)
     /// <summary>E24 EObj / location objective (interact-eobj, wait-at-location, investigate, enter-area): the EObj must be a target of the current
     /// step. Advances to the next sequence. The front decides when the objective happened (client EventStart on the EObj, or the server-side
     /// arrival rule IC-QAREA-1 for wait/enter steps); the rules only check the step and the target.</summary>
-    public (bool Ok, string? Reason, QuestEntry? Entry) Interact(ClientQuestLog log, QuestDef q, int eobj, int instance = 0, int action = 0)
+    public (bool Ok, string? Reason, QuestEntry? Entry) Interact(ClientQuestLog log, QuestDef q, int eobj, int instance = 0, int action = 0, int eventItem = 0)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         var st = q.Step(p.Seq);
+        if (q.CoastTrial)
+        {
+            if (st==null || !st.TargetEobjPlacements.Contains((eobj,instance)) || !ReportTrades || !QuestVars.On || !QuestVars.SeedOn)
+                return (false,"coast-site-unavailable",null);
+            if (p.Seq==1 && (eobj,instance,eventItem)==(2002035,4291559,2000636) &&
+                p.Counters.GetValueOrDefault("UI8BH")==1)
+                Advance(q,p);
+            else if (p.Seq==2 && (eobj,instance,eventItem)==(2002639,4334884,0) &&
+                st.Kills is [{EventLevelRow:4292674, BNpcNameId:1976, Placement:{TerritoryId:137,BNpcBaseId:1887}}])
+            {
+                p.Credited ??= [];
+                if (!p.Credited.Add(eobj)) return (false,"already-waited",null);
+            }
+            else return (false,"wrong-coast-interaction",null);
+            return (true,null,View(q.Id,p));
+        }
         if (q.WindmillTrial && p.Seq==1)
         {
             var site=WindmillSite(q.Id);
@@ -719,6 +736,7 @@ public sealed class QuestRules(QuestCatalog catalog)
     }
 
     private static bool SearchReady(QuestDef q,QuestStepDef st,QuestProgress p) =>
+        q.CoastTrial ? p.Seq==2 && p.Credited?.Contains(2002639)==true :
         !q.WindmillTrial || (p.Credited?.Contains(WindmillSite(q.Id).Item1)==true && WindmillGroup(q.Id,st));
 
     private static bool K1Done(QuestStepDef st, QuestProgress p) => IsK1Step(st)
@@ -746,7 +764,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         var member = st?.Kills.FirstOrDefault(k => k.IsEventEnemy && k.EventLevelRow == levelRow);
         if (st is null || member is null) return (false, "not-an-event-enemy", null);
         if (!SearchReady(q,st,p)) return (false,"search-first",null);
-        if ((bnpcNameId != 0 || q.WindmillTrial) && member.BNpcNameId != bnpcNameId) return (false, "wrong-bnpcname", null);
+        if ((bnpcNameId != 0 || q.WindmillTrial || q.CoastTrial) && member.BNpcNameId != bnpcNameId) return (false, "wrong-bnpcname", null);
         p.Credited ??= [];
         if (!p.Credited.Add(levelRow)) return (false, "already-credited", null);
         if (st.TodoCounter is { } c) p.Counters[c] = Math.Min(15, st.Kills.Count(k => k.IsEventEnemy && p.Credited.Contains(k.EventLevelRow)));
@@ -809,6 +827,8 @@ public sealed class QuestRules(QuestCatalog catalog)
             QuestVars.TakeItems(row, p, npc);
             if (!QuestVars.StepDone(row, p)) return (true, null, View(q.Id, p));
         }
+        if (q.CoastTrial && (!ReportTrades || p.Counters.GetValueOrDefault("UI8BH")!=1))
+            return (false,"coast-item-required",null);
         // Reopening after a cancelled reward acknowledges the same trade without a second debit.
         if ((ReportTrades && st.ReportTradeNpc == npc && npc > 0) ||
             (p.EnvoyAcceptance is not null && st.Type == "report")) p.ReportTradeConfirmed = npc;
@@ -856,7 +876,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (st is null || st.Type != "report") return "not-ready";
         if (!st.TargetNpcs.Contains(npc)) return "wrong-npc";
         if (q.Trade is not null && TradeMulti.On) return TradeMulti.CompleteBlock(q, p);   // E27-handover: a single report trade comes first
-        if (q.Id==66336 && (!ReportTrades || st.ReportTradeNpc!=npc)) return "trade-not-configured";
+        if ((q.Id==66336 || q.CoastTrial) && (!ReportTrades || st.ReportTradeNpc!=npc)) return "trade-not-configured";
         if (q.Id==69399 && !p.ReportEmoteConfirmed) return "soothe-first";
         if (q.Id is 66280 or 66292 or 66323 or 66335 && q.Step(1)?.Type=="station-proof" && !ReportTrades) return "trade-not-configured";
         if ((p.EnvoyAcceptance is not null || (ReportTrades && st.ReportTradeNpc > 0)) && p.ReportTradeConfirmed != npc) return "trade-first";

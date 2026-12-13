@@ -135,15 +135,16 @@ public sealed partial class RunService
     });
 
     /// <summary>E24: EObj / location objective (QuestRules.Interact). Receipted like every other quest op.</summary>
-    public QuestOutcome QuestInteract(Operation operation, int questId, int eobj, int instance = 0, int action = 0) => store.Mutate(operation,
-        new { kind = "quest-interact", operation.CharacterId, questId, eobj, instance, action }, state =>
+    public QuestOutcome QuestInteract(Operation operation, int questId, int eobj, int instance = 0, int action = 0, int eventItem = 0) => store.Mutate(operation,
+        eventItem==0 ? (object)new { kind = "quest-interact", operation.CharacterId, questId, eobj, instance, action }
+                     : new { kind = "quest-interact", operation.CharacterId, questId, eobj, instance, action, eventItem }, state =>
     {
         var career = Own(state, operation);
         RequireOutsideRunOrField(state, career);
         var rules = QRules();
         if (rules.Catalog.Find(questId) is not { } q) return Refuse("interact", questId, "unknown-quest");
         if(stationField!=null && questId==65939)return Refuse("interact",questId,"station-proof-required");
-        var (ok, reason, entry) = rules.Interact(LogOf(career), q, eobj, instance, action);
+        var (ok, reason, entry) = rules.Interact(LogOf(career), q, eobj, instance, action, eventItem);
         return ok ? new QuestOutcome("interact", questId, true, null, entry, false, false, null, [], entry!.Slot) : Refuse("interact", questId, reason ?? "refused");
     });
 

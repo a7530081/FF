@@ -212,3 +212,8 @@ OF_QUEST_TRIAL 清單含 66088、OF_SCENES_NEW=1。工程端查 66177 發獎與�
 ## 66345、66346 灰艦風車群（已有進度才順帶觀察）
 
 雙端 OF_QUEST_TRIAL 含 66345、66346，OF_SCENES_NEW=1、OF_QUEST_EVENT_ENEMIES=1、OF_QUEST_EOBJ=1。正常調查巢穴及第二處目標，工程端核對場景 3、第一場四隻小鼠與鼠王、第二場單一敵人及獎勵場景 4、14。不安排額外重登。
+
+
+## 66348 維斯凱特的考驗（已有進度才順帶觀察）
+
+雙端 OF_QUEST_TRIAL 含 66348，OF_SCENES_NEW、OF_QUEST_VARS、OF_QUEST_EOBJ、OF_QUEST_EVENT_ENEMIES、OF_QUEST_ALLOW_HANDOVER、OF_QUEST_REPORT_TRADE 皆為 1，保留道具初值。正常放置、等待、擊殺及交付即可。工程端核對場景 2 選取結果、場景 6 等待、敵人 4292674、UI8BH 1→0→1 和場景 8、9。未確認時不用重試。

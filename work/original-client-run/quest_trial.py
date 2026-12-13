@@ -66,16 +66,16 @@ def apply(plans, log=None, root=None):
         log('TRIAL %s=%s ignored: trial quests need OF_SCENES_NEW=1 (SceneRun path); nothing added' % (SWITCH, ','.join(map(str, want))))
         return added
     for qid in want:
-        if qid in (66345, 66346) and (os.environ.get('OF_QUEST_EOBJ') != '1' or
+        if qid in (66345, 66346, 66348) and (os.environ.get('OF_QUEST_EOBJ') != '1' or
                                       os.environ.get('OF_QUEST_EVENT_ENEMIES') != '1' or
                                       not os.path.isfile(os.path.join(root or TRIAL_DIR, '..', 'scenes', '%d.json' % qid))):
-            log('TRIAL %d needs windmill objects and event enemies' % qid)
+            log('TRIAL %d needs quest objects and event enemies' % qid)
             continue
-        if qid == 66336 and (any(os.environ.get(k) != '1' for k in
+        if qid in (66336, 66348) and (any(os.environ.get(k) != '1' for k in
                                  ('OF_QUEST_REPORT_TRADE', 'OF_QUEST_ALLOW_HANDOVER', 'OF_QUEST_VARS')) or
                              os.environ.get('OF_QUEST_VARS_SEED') == 'off' or
-                             not os.path.isfile(os.path.join(root or TRIAL_DIR, '..', 'scenes', '66336.json'))):
-            log('TRIAL 66336 requires report trades, handovers and seeded quest variables')
+                             not os.path.isfile(os.path.join(root or TRIAL_DIR, '..', 'scenes', '%d.json' % qid))):
+            log('TRIAL %d requires report trades, handovers and seeded quest variables' % qid)
             continue
         if qid == 69399 and (os.environ.get('OF_QUEST_EMOTE') != '1' or
                              not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes', '69399.json'))):

@@ -369,6 +369,26 @@ def milkroot_items(qid, lua, definition, event_vars, interactions):
     return result
 
 
+def coast_items(qid, lua, definition, event_vars, interactions):
+    """One shared slot changes meaning from bait to the recovered quest item."""
+    if qid != 66348:
+        return {}
+    use = [(x.get('condition'), x['args']) for x in lua['hooks']['IsEventItemUsable']['steps'] if x['args']]
+    if use != [('p1:GetQuestSequence(p0:GetQuestId()) == SEQ_1 and p2:GetBaseId() == EOBJECT0 and p3 == ITEM0', [True]),
+               (None, [False])] or set(eobj_ids(step_of(definition, 1))) != {2002035}:
+        raise ValueError('review coast bait placement')
+    trade = [x for x in interactions if x.get('sequence') == 255 and x.get('handsOverItems')]
+    if (len(trade) != 1 or trade[0]['actor']['id'] != 1006266 or
+            finish_trade_count(lua, trade, dict(define='ITEM1', eventItemId=2000637)) != 1):
+        raise ValueError('review coast report')
+    result = {}
+    for seq, token, item, held in [(1, 'ITEM0', 2000636, 1), (2, 'ITEM1', 2000637, 0), (255, 'ITEM1', 2000637, 1)]:
+        if [(x['define'], x['eventItemId'], x['var']) for x in event_vars[seq]] != [(token, item, 'UI8BH')]:
+            raise ValueError('review coast slot')
+        result[seq, item] = held
+    return result
+
+
 def rock_items(qid, lua, definition, event_vars, interactions):
     """Distinguish the item used on the rock from the five pieces recovered."""
     if qid != 66323:
@@ -446,6 +466,7 @@ def build_quest(qid, srcs, trade, intro):
     seqs = sorted({r[0] for r in ann + acc if r[0] is not None} | set(ev))
     letters = envoy_letters(qid, lua, defn, ev)
     milkroot = milkroot_items(qid, lua, defn, ev, inter)
+    coast = coast_items(qid, lua, defn, ev, inter)
     rocks = rock_items(qid, lua, defn, ev, inter)
     burial = burial_item(qid, lua, defn, ev)
     exchange = exchange_pair(qid, lua, defn, ev, inter)
@@ -593,6 +614,11 @@ def build_quest(qid, srcs, trade, intro):
             if (seq, x['eventItemId']) in milkroot:
                 r.update(seed=milkroot[seq, x['eventItemId']],
                          seedBasis='ITEM0 usable at seq 2, ITEM1 x1 at report only (held counts INFERRED)')
+                item_rows.append(r)
+                continue
+            if (seq, x['eventItemId']) in coast:
+                r.update(seed=coast[seq, x['eventItemId']],
+                         seedBasis='UI8BH changes from ITEM0 to ITEM1 at seq 2, trade x1 at report (held counts INFERRED)')
                 item_rows.append(r)
                 continue
             if (seq, x['eventItemId']) in rocks:
