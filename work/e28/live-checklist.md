@@ -109,3 +109,6 @@ OF_SCENES_NEW=1、OF_QUEST_TRIAL=65949，僅隔離試玩。先確認 65951 前�
 
 ## 職業規則第 78–84 步
 分開試 OF_MRD_CLASS_SPEC、OF_GLA_SPEC_OVERLAY、OF_ARC_SPEC_OVERLAY、OF_THM_SPEC_OVERLAY、OF_CNJ_SPEC_OVERLAY，各為 1 時開，OF_SPEC_ROTATION 勿設 0。觀察斧術士低級連擊、劍術士雙目標、弓術士範圍選擇、咒術士 35–51 級是否空轉、幻術士持續傷害時機。BRD 舊路徑、THM 0002 仍保留。
+
+## 槍術士
+無開關。觀察龍劍後顯示狀態 116 或 2175、穿插動作是否接受。爆擊與回血仍 OPEN。

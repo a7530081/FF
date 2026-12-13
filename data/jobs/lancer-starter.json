@@ -19,6 +19,7 @@
    "allowedSkillIds": [
     "lnc.true_thrust",
     "lnc.vorpal_thrust",
+    "lnc.life_surge",
     "lnc.disembowel",
     "lnc.full_thrust",
     "lnc.chaos_thrust",
@@ -46,6 +47,7 @@
    "allowedSkillIds": [
     "lnc.true_thrust",
     "lnc.vorpal_thrust",
+    "lnc.life_surge",
     "lnc.disembowel",
     "lnc.full_thrust",
     "lnc.chaos_thrust",
@@ -119,6 +121,38 @@
     "filler": true,
     "comboAfter": "lnc.true_thrust",
     "comboPotency": 250
+   }
+  },
+  {
+   "id": "lnc.life_surge",
+   "name": "龍劍",
+   "sourceActionIds": [
+    83
+   ],
+   "sourceUnlockLevel": 6,
+   "iconId": 304,
+   "minPermanentLevel": 6,
+   "category": "active",
+   "jobIds": [
+    "LNC"
+   ],
+   "familyId": "lance.life_surge",
+   "tags": [
+    "physical",
+    "buff"
+   ],
+   "gameplay": {
+    "ogcd": true,
+    "cooldownSeconds": 40.0,
+    "castSeconds": 0.0,
+    "applyStatus": {
+     "sourceStatusId": 116,
+     "id": "life_surge",
+     "name": "龍劍",
+     "target": "self",
+     "seconds": 5,
+     "consumedBy": "weaponskill"
+    }
    }
   },
   {
@@ -225,6 +259,8 @@
     "rangeMeters": 3,
     "castSeconds": 0.0,
     "filler": true,
+    "positional": "rear",
+    "positionalPotency": 140,
     "comboAfter": "lnc.disembowel",
     "comboPotency": 220,
     "comboApplyStatus": {
