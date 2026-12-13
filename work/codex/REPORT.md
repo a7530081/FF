@@ -1691,3 +1691,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [討伐戰終局來源](expansion-handoff/trial-completion-sources/STATUS.md)　101 筆兩欄均零，16 個場景物件均 Type 6，三場維持 OPEN。
 
 [70000 返區至交件](ew-base/70000-reunion/STATUS.md)　八人 40,320 種順序、兩條重載路徑。第 5 段勝利 OPEN。
+
+[67176 兩種派送](hw-base/67176-service/STATUS.md)　170 項檢查，實際場景仍 OPEN。

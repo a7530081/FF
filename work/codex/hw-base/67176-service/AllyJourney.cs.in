@@ -1,0 +1,96 @@
+using S=Reimagined.Runs.StoryDuty;
+using P=Reimagined.Runs.PhysicalDuty;
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    public QuestOutcome TakeAlly(Operation op,RouteKey k,OpeningVisit? e,bool? eligible,bool enabled=false)
+    {
+        if(!enabled || k?.Quest is not (67176 or 67177) || !SameRoute(op,k,0) || eligible!=true ||
+           e is not {Visit.SeqZero:0,AL:0,Flag:false,OfferScene:0,Offered:true,Accepted:true,Prompt:null})
+            return Refuse("accept",k?.Quest??0,"ally-offer");
+        bool first=k.Quest==67176;
+        var who=first?new SceneActor(1012780,5864734,418,null):new SceneActor(1013227,5865011,419,null);
+        SceneActor[] bound=first?[new(1012776,5864726,418,0),new(1012777,5864729,418,1),
+            new(1012778,5864731,418,2),new(1012779,5864732,418,3),new(1012781,5864735,418,4),
+            new(1012782,5864736,418,5)]:[new(1012580,5852706,419,0)];
+        if(!SeenAt(e.Visit,k,who,new(1,bound,[],[])) || QRules().Catalog.Find(k.Quest) is not {} q ||
+           q.IssuerNpc!=who.Npc || q.IssuerTerritory!=who.Area || !q.Previous.SequenceEqual([k.Quest-1]) ||
+           q.NextSeq(0)!=(first?1:255))return Refuse("accept",k.Quest,"ally-wrong-offer");
+        return QuestAccept(op,k.Quest,who.Npc);
+    }
+
+    // The host lookup must be independent of the interaction request.
+    public sealed record AllyDispatch(RouteKey Key,string Operation,int Stage,int Next,SceneActor Target,
+        int Scene,long Interaction,long Dispatched,long Finished,long Changed,bool? Accepted,bool? Successful);
+    public sealed record AllyTalk(SceneVisit Visit,int? AL,bool? Flag,P.Display? Notice,SceneVisit? Follow,bool? Ordered);
+    public QuestOutcome AllyContact(Operation op,RouteKey k,int stage,AllyTalk? e,
+        Func<RouteKey,string,AllyDispatch?>? lookup,bool enabled=false)
+    {
+        if(!enabled || k?.Quest!=67176 || stage is not (1 or 2 or 5 or 6) || !SameRoute(op,k,stage) ||
+           e is not {Visit.SeqZero:0,AL:0,Flag:false} || lookup?.Invoke(k,op.Id) is not
+             {Accepted:true,Successful:true,Interaction:>0} d || d.Key!=k || d.Operation!=op.Id ||
+           d.Stage!=stage || d.Next!=(stage==6?255:stage+1) || d.Target!=e.Visit.Target ||
+           d.Scene!=e.Visit.Cast?.Scene || d.Interaction>=d.Dispatched || d.Dispatched>=d.Finished ||
+           d.Finished>=d.Changed)return Refuse("talk",67176,"ally-dispatch");
+        bool ok=stage switch
+        {
+            1=>SeenAt(e.Visit,k,new(1012778,5864731,418,6),new(8,
+                [new(1012776,5864726,418,7),new(1012777,5864729,418,8),new(1012779,5864732,418,9),
+                 new(1012780,5864734,418,10),new(1012781,5864735,418,11),new(1012782,5864736,418,12)],[],[])),
+            2=>SeenAt(e.Visit,k,new(1012212,5841298,419,13),new(15,[],[],[])),
+            5=>d.Scene is 21 or 24 && SeenAt(e.Visit,k,new(1012212,5841298,419,20),new(d.Scene,[],[],[])),
+            6=>SeenAt(e.Visit,k,new(1013101,5858369,419,21),new(22,[],[],[])) && e.Ordered==true &&
+                e.Follow is {SeqZero:0} && SeenAt(e.Follow,k,e.Visit.Target,new(23,[],[],[857])),
+            _=>false
+        };
+        if(!ok || (stage!=6 && (e.Follow!=null || e.Ordered!=null)) ||
+           e.Notice!=(stage==2?new P.Display(k.Owner,k.Actor,k.Attempt,67176,3,new(15,"LogMessageContentOpen",34,305),true):null))
+            return Refuse("talk",67176,"ally-scene");
+        return store.Mutate(op,new {kind="ally-contact",op.CharacterId,k,stage,e,d},state=>
+        {
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var rules=QRules();
+            if(rules.Catalog.Find(67176) is not {} q || c.ClientQuests is not {} log ||
+               log.Completed.Contains(67176) || !log.Active.TryGetValue(67176,out var p) || p.Seq!=stage ||
+               p.Credited!=null || p.Counters.Count!=0 || q.NextSeq(stage)!=d.Next ||
+               q.Step(stage) is not {Qty:<=1,Kills.Count:0,QuestBattleId:0,TargetNpcs.Count:1} step ||
+               step.TargetNpcs[0]!=d.Target.Npc || step.Type!=(stage==6?"unresolved":"talk"))
+                return Refuse("talk",67176,"ally-stage");
+            if(stage==6)QuestRules.Advance(q,p);
+            else
+            {
+                var result=rules.Talk(log,q,d.Target.Npc);
+                if(!result.Ok)return Refuse("talk",67176,result.Reason??"failed");
+            }
+            return new QuestOutcome("talk",67176,true,null,QuestRules.View(67176,p),false,false,null,[],p.Slot);
+        });
+    }
+
+    public S.Ack AllyWon(Operation op,RouteKey k,P.Entry? entry,S.Result? verdict,AllyTalk? e,AllyDispatch? d,bool enabled=false)
+    {
+        if(!enabled || k?.Quest!=67176 || entry?.Registered is not {Stage:3} t || !SameRoute(op,k,3,t) ||
+           !P.SameVictory(t.Session,3,entry,verdict,true) || P.MatchesDisplay(t.Session,3,e?.Notice,true)!=true ||
+           d is not {Stage:2,Next:3} || d.Key!=k || string.IsNullOrWhiteSpace(d.Operation) ||
+           !store.Read(state=>AfterContactRecord<QuestOutcome>(state,op,d.Operation,
+               new {kind="ally-contact",op.CharacterId,k,stage=2,e,d}) is {Accepted:true,Entry:{Quest:67176,Seq:3}}))
+            return S.Refused("ally-admission");
+        return StoryDutyWon(op,t.Session,verdict,true);
+    }
+    public S.Ack AllyReturn(Operation op,RouteKey k,DirectBack? back,int? range,bool enabled=false)
+    {
+        if(!enabled || k?.Quest!=67176 || range!=10181226 ||
+           back is not {Victory:{ArriveAt:4,Evidence.Registered:{Stage:3,Cfc:34,Content:34,Zone:1066} t},
+             Arrival:{Stage:4,Slot:18,SeqZero:0},BeforeScene:19,Movies:[856],MovieEnded:true} ||
+           back.Arrival.Session!=t.Session || !SameRoute(op,k,4,t,back.Victory))return S.Refused("ally-return");
+        return StoryDutyReturned(op,t.Session,back.Victory,back.Arrival,true);
+    }
+    public QuestOutcome AllyReport(Operation op,RouteKey k,SceneVisit? visit,bool? reward,bool? completed,bool enabled=false)
+    {
+        if(!enabled || k?.Quest!=67176 || !SameRoute(op,k,255) || reward!=true || completed!=true ||
+           visit?.SeqZero!=0 || !SeenAt(visit,k,new(1013227,5865011,419,23),new(25,[],[],[])) ||
+           QRules().Catalog.Find(67176) is not {ReceiverNpc:1013227} q || q.Rewards.Gil!=5000 ||
+           q.Rewards.Items.Any() || q.Rewards.OptionalItems.Any())return Refuse("complete",67176,"ally-report");
+        return QuestComplete(op,67176,1013227,-1);
+    }
+}
