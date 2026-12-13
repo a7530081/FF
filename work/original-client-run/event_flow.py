@@ -1362,6 +1362,15 @@ class EventFlow:
             s.ctx.update(quest=qid, seq=1)
             self._scene_begin(s, step, it, 'talk')
             return
+        if (qid==65920 and act['seq']==255 and base==1002932 and self.scene_docs is not None
+                and (self.plans.get(65917) or {}).get('trial')):
+            # Leonnie is still a listener, but only the other actor may pay the reward.
+            reminder=self.scene_docs.interaction(qid,255,actor_id=base,trigger='talk')
+            if (reminder and reminder.get('completesStep') is False and reminder.get('headScene')==3
+                    and [(sc['scene'],sc['role']) for sc in reminder['scenes']]==[(3,'talk')]):
+                s.ctx.update(quest=qid,seq=255)
+                self._scene_begin(s,step,reminder,'talk')
+                return
         who = {n['enpcBaseId'] for n in (st or {}).get('targetEnpc', [])}
         it = scene_interaction(self.scene_docs, qid, st, base) if self.scene_docs is not None and base in who else None
         if it is not None:

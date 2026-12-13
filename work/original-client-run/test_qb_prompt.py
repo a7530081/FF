@@ -1614,6 +1614,29 @@ for pick in (3539,3538,5824):
     ret(b,65917,2,[1,pick,0,0])
     check('65917 reward %d'%pick,plays(b)==[2] and [o['choice'] for o in qops(b,'complete')]==[pick],b.logs[-5:])
 
+env(**bird_env)
+b=bridge(148,completed=[65917],level=10)
+talk(b,obj(1146409),65920)
+ret(b,65920,0,[1,0,0])
+check('65920 offer',plays(b)==[0] and len(qops(b,'accept'))==1,b.logs[-4:])
+for stage,scene in ((1,1),(255,3)):
+    b=bridge(148,active=[(65920,stage)],level=10)
+    talk(b,obj(3746516),65920)
+    ret(b,65920,scene,[0,0])
+    check('65920 talk %d'%stage,plays(b)==[scene] and
+          [o['op'] for o in ops(b)]==(['talk'] if stage==1 else []),b.logs[-5:])
+env(**pouch_env)
+b=bridge(148,active=[(65920,255)],level=10)
+talk(b,obj(3746516),65920)
+check('65920 baseline reminder off',not plays(b) and not ops(b),b.logs[-4:])
+env(**bird_env)
+for pick in (0,1823,1894,1960,5824):
+    b=bridge(148,active=[(65920,255)],level=10)
+    talk(b,obj(1146423),65920)
+    ret(b,65920,2,[int(bool(pick)),pick,0,0])
+    check('65920 reward %d'%pick,plays(b)==[2] and
+          [o['choice'] for o in qops(b,'complete')]==([pick] if pick else []),b.logs[-4:])
+
 song86 = dict(TRIAL, QUEST_TRIAL='66503', QB86='1', QUEST_EOBJ='1', QUEST_REPORT_TRADE='1')
 for key,value in [('QB86','0'),('QB_BIND','strict'),('DUTY','0'),('QB_PROMPT','0'),('QUEST_BATTLE','prompt'),
                   ('QUEST_EOBJ','0'),('QUEST_REPORT_TRADE','0'),('QUEST_VARS_SEED','off')]:
