@@ -125,7 +125,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         "range" when q is 66422 or 66425 or 66475 or 66538 && runs.RangeAttached && EventEnemiesOn =>
                             runs.QuestRange(op("quest-range"),q,I("levelRow"),CurrentTerritory?.Invoke() ?? 0,FieldPosition?.Invoke()),
                         "range" when runs.RangeAttached => runs.QuestRange(op("quest-range"), q, I("levelRow")),
-                        "interact" when q==65711 && CurrentTerritory?.Invoke()!=148 =>
+                        "interact" when q is 65711 or 69391 && CurrentTerritory?.Invoke()!=148 =>
                             new QuestOutcome(name,q,false,"wrong-survey-zone",null,false,false,null,[]),
                         "interact" when q==65981 && (CurrentTerritory?.Invoke()!=148 || I("eobj")!=2001194 || I("instance")!=4202446) =>
                             new QuestOutcome(name,q,false,"wrong-qb11-phase",null,false,false,null,[]),

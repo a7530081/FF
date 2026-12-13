@@ -1416,6 +1416,51 @@ for accepted,pick in ((0,0),(1,3008),(1,3000),(1,5824)):
     check('65711 report %d'%accepted,plays(b)==[5]+[92]*accepted and
           [o['choice'] for o in qops(b,'complete')]==[pick]*accepted,b.logs[-5:])
 
+nest69391=dict(forest11,QUEST_TRIAL='65981,65711,69391')
+for key in ('QUEST_EOBJ','QUEST_EOBJ_SPAWN','QUEST_VARS','QUEST_REPORT_TRADE','QUEST_ALLOW_HANDOVER'):
+    env(**dict(nest69391,**{key:'0'}))
+    b=bridge(148,completed=[65711],level=5)
+    check('69391 closed '+key,69391 not in b.evflow.plans.quests)
+env(**nest69391)
+b=bridge(148,completed=[65711],level=5)
+check('69391 available',available(69391),b.build_logs[-5:])
+talk(b,obj(1161162),69391)
+ret(b,69391,0,[1,0,0])
+if qops(b,'accept'): answer(b,entry=entry(69391,1))
+if plays(b)==[0,1]: ret(b,69391,1,[0,0])
+check('69391 accepted',plays(b)==[0,1] and not b.evflow.open and 69391 in b.evmirror.active,b.logs[-4:])
+for before in range(4):
+    b=bridge(148,active=[(69391,1)],level=5)
+    b.evmirror.active[69391]=entry(69391,1,counters={'UI8BH':before})
+    stn.spawn_objects(b)
+    aid=b.evflow.table.entity_of.get(('eobj',1450121))
+    check('69391 spawn',aid and not stn.spawn_objects(b),b.logs[-4:])
+    if aid:
+        talk(b,aid,69391)
+        ret(b,69391,3,[0,0])
+        check('69391 pickup after %d'%before,plays(b)==[3] and
+              [(x['eobj'],x['instance']) for x in qops(b,'interact')]==[(2000010,1450121)],b.logs[-5:])
+b=bridge(148,level=5)
+b.evmirror.active[69391]=entry(69391,1,counters={'UI8AL':1,'UI8BL':1})
+check('69391 no respawn',not stn.spawn_objects(b))
+talk(b,obj(1450121),69391)
+check('69391 duplicate ignored',not plays(b) and not ops(b))
+b=bridge(148,active=[(69391,2)],level=5)
+talk(b,obj(1161162),69391)
+ret(b,69391,4,[0,0])
+check('69391 return',plays(b)==[4] and len(qops(b,'talk'))==1,b.logs[-5:])
+for accepted in (0,1):
+    b=bridge(148,active=[(69391,255)],level=5)
+    b.evmirror.active[69391]=entry(69391,255,counters={'UI8BH':1})
+    talk(b,obj(1145490),69391)
+    ret(b,69391,5,[accepted,0,0])
+    trade=qops(b,'hand-over')
+    check('69391 trade',len(trade)==accepted and (not trade or trade[0]['items'][0]['eventItemId']==2003026),b.logs[-4:])
+    if trade:
+        answer(b,entry=entry(69391,255,counters={'UI8BH':1}))
+        ret(b,69391,6,[1,5824,0,0])
+    check('69391 reward',plays(b)==[5]+[6]*accepted and [o['choice'] for o in qops(b,'complete')]==[5824]*accepted,b.logs[-4:])
+
 song86 = dict(TRIAL, QUEST_TRIAL='66503', QB86='1', QUEST_EOBJ='1', QUEST_REPORT_TRADE='1')
 for key,value in [('QB86','0'),('QB_BIND','strict'),('DUTY','0'),('QB_PROMPT','0'),('QUEST_BATTLE','prompt'),
                   ('QUEST_EOBJ','0'),('QUEST_REPORT_TRADE','0'),('QUEST_VARS_SEED','off')]:

@@ -169,10 +169,10 @@ def apply(plans, log=None, root=None):
                     or not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes', '66540.json'))):
                 log('TRIAL 66540 needs QB63 patrol, targeted emote and seeded item')
                 continue
-        if qid == 65711 and (any(os.environ.get(k)!='1' for k in ('OF_SCENES_NEW','OF_QUEST_EOBJ','OF_QUEST_EOBJ_SPAWN',
+        if qid in (65711,69391) and (any(os.environ.get(k)!='1' for k in ('OF_SCENES_NEW','OF_QUEST_EOBJ','OF_QUEST_EOBJ_SPAWN',
                 'OF_QUEST_VARS','OF_QUEST_REPORT_TRADE','OF_QUEST_ALLOW_HANDOVER')) or
-                not os.path.isfile(os.path.join(root or TRIAL_DIR,'scenes','65711.json'))):
-            log('TRIAL 65711 needs survey placements, counters and report trade')
+                not os.path.isfile(os.path.join(root or TRIAL_DIR, '.' if qid==65711 else '..','scenes',f'{qid}.json'))):
+            log(f'TRIAL {qid} needs forest placements, counters and report trade')
             continue
         if qid == 65981:
             import qb_prompt
@@ -339,6 +339,8 @@ def apply(plans, log=None, root=None):
             q['banquetIssuer'] = nodes[0]
             q['capabilities'] = [c for c in q['capabilities'] if c != 'event-npc']
         for st in q['steps']:
+            if qid == 69391 and st['seq']==1:
+                continue  # Object plus ambient kills, not an NPC interaction.
             if qid == 65981 and st['seq']==2:
                 continue  # The instance host owns the result, no NPC scene.
             if qid == 69409 and st['seq'] == 2:

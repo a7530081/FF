@@ -171,8 +171,8 @@ check('installSets equals the pilot entries: front switches = OF_SCENES_NEW + OF
       all(SETS[s]['front'] == ['OF_SCENES_NEW=1', 'OF_QUEST_TRIAL=' + SETS[s]['questTrial']] + ['%s=1' % x for x in sorted({y for q in SETS[s]['quests'] for y in PILOT[q]['switches']})]
           and SETS[s]['previous'] == {str(q): PILOT[q]['previous'] for q in SETS[s]['quests']} for s in ('S1', 'S2'))
       and SETS['S1']['host'] == ['OF_QUEST_TRIAL=65913,66003'] and SETS['S2']['host'] == ['OF_QUEST_TRIAL=65913,66003,65938', 'OF_QUEST_EVENT_ENEMIES=1'])
-check('S3 stays outside the station allow-list. Only the separate survey trial has a quest file',
-      SETS['S3']['status'].startswith('deferred') and all(q in {n['questId'] for n in LIST['notListed']} and os.path.isfile(os.path.join(QDIR, 'trial', '%d.json' % q)) == (q==65711)
+check('S3 stays outside the station allow-list. Survey and nest have separate trial files',
+      SETS['S3']['status'].startswith('deferred') and all(q in {n['questId'] for n in LIST['notListed']} and os.path.isfile(os.path.join(QDIR, 'trial', '%d.json' % q)) == (q in (65711,69391))
                                                           for q in SETS['S3']['quests']))
 check('no pilot placement needed the definition Level-row fallback (every placement is a client-layout row today)',
       all('evidence' not in p for e in PILOT.values() for o in e['eventObjects'] for p in o['placements']))

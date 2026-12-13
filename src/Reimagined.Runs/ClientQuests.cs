@@ -524,6 +524,16 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         var st = q.Step(p.Seq);
+        if (q.IsTrial && q.Id==69391)
+        {
+            // The planner instance has no TC Level row.
+            if (st is not {Seq:1,Type:"kill",TargetEobjs:[2000010]} || (eobj,instance)!=(2000010,1450121) ||
+                eventItem!=0 || !QuestVars.On || !ReportTrades) return (false,"wrong-egg-site",null);
+            if (p.Counters.GetValueOrDefault("UI8AL")!=0) return (false,"already-credited",null);
+            p.Counters["UI8AL"]=p.Counters["UI8BL"]=1;
+            if (KillStepDone(q,st,p)) Advance(q,p);
+            return (true,null,View(q.Id,p));
+        }
         if (q.IsTrial && q.Id==65711)
         {
             if (p.Seq!=1 || st==null || !st.TargetEobjPlacements.Contains((eobj,instance)) ||
@@ -832,6 +842,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (q.Trade is not null && TradeMulti.On) TradeMulti.Seed(q, p);   // E27-handover (off: unchanged)
         QuestVars.Seed(q, p);                                                // E28 quest-var-sync (off: unchanged)
         if (before is not null) QuestVars.KeepAfterAdvance(q, p, before);    // E28 OF_QUEST_VARS_ADVANCE=keep variant only
+        // GetEventItems switches from BL to BH after both objectives. BH was the defeat count.
+        if (q.IsTrial && q.Id==69391 && p.Seq is 2 or 255) p.Counters["UI8BH"]=1;
     }
 
     /// <summary>E25-B use-emote step (14 steps in the 2.0 records): the NPC must be a target of the step and the emote one of the step's emote ids
@@ -931,7 +943,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         st.Kills.Any(k => k is { BNpcNameId:2157, Counter:"UI8BH", Qty:1 });
 
     private static bool KillStepDone(QuestDef q, QuestStepDef st, QuestProgress p) =>
-        (q.Id != 69394 || p.Seq != 2 || (MushroomStage(st) && st.TargetEobjs.All(t => p.Credited?.Contains(t) == true)))
+        (!q.IsTrial || q.Id!=69391 || (p.Counters.GetValueOrDefault("UI8AL")==1 && p.Counters.GetValueOrDefault("UI8BL")==1))
+        && (q.Id != 69394 || p.Seq != 2 || (MushroomStage(st) && st.TargetEobjs.All(t => p.Credited?.Contains(t) == true)))
         && st.Kills.Count > 0 && !st.Kills.Any(k => k.IsEventEnemy)
         && st.Kills.All(k => p.Counters.GetValueOrDefault(k.Counter) >= k.Qty);
 
@@ -1171,6 +1184,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         var st = q.Step(p.Seq);
         if (st is null || st.Type is not ("deliver-item" or "report")) return (false, "not-a-hand-over-step", null);
         if (!st.TargetNpcs.Contains(npc)) return (false, "wrong-npc", null);
+        if (q.IsTrial && q.Id==69391 && (!ReportTrades || p.Seq!=255 || st.ReportTradeNpc!=npc ||
+            p.Counters.GetValueOrDefault("UI8BH")!=1)) return (false,"egg-required",null);
         if (q.IsTrial && q.Id==65711 && (!ReportTrades || p.Seq!=255 || st.ReportTradeNpc!=npc ||
             p.Counters.GetValueOrDefault("UI8BH")!=1 || p.Counters.GetValueOrDefault("UI8BL")!=2 ||
             p.Counters.GetValueOrDefault("UI8CH")!=1)) return (false,"survey-items-required",null);
@@ -1285,7 +1300,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (st is null || st.Type != "report") return "not-ready";
         if (!st.TargetNpcs.Contains(npc)) return "wrong-npc";
         if (q.Trade is not null && TradeMulti.On) return TradeMulti.CompleteBlock(q, p);   // E27-handover: a single report trade comes first
-        if ((q.Id==66336 || q.VineyardTrial || q.Bait!=null || (q.Id is 65711 or 65981 or 66054 or 66368 or 66447 or 66463 or 66475 or 66476 or 66492 or 66503 or 66537 or 69406 or 69407 && q.IsTrial)) && (!ReportTrades || st.ReportTradeNpc!=npc)) return "trade-not-configured";
+        if ((q.Id==66336 || q.VineyardTrial || q.Bait!=null || (q.Id is 69391 or 65711 or 65981 or 66054 or 66368 or 66447 or 66463 or 66475 or 66476 or 66492 or 66503 or 66537 or 69406 or 69407 && q.IsTrial)) && (!ReportTrades || st.ReportTradeNpc!=npc)) return "trade-not-configured";
         if (q.Id==69399 && !p.ReportEmoteConfirmed) return "soothe-first";
         if (q.Id is 66280 or 66292 or 66323 or 66335 && q.Step(1)?.Type=="station-proof" && !ReportTrades) return "trade-not-configured";
         if ((p.EnvoyAcceptance is not null || (ReportTrades && st.ReportTradeNpc > 0)) && p.ReportTradeConfirmed != npc) return "trade-first";

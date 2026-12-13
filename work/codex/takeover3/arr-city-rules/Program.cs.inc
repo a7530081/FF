@@ -5379,7 +5379,7 @@ try
     Environment.SetEnvironmentVariable("OF_QB11","1");
     var forest=QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"forest"),[65981],Console.WriteLine),original);
     Need(plain.Find(65981)==null && forest.Find(65981)?.IsTrial==true,"QB11 trial");
-    var surveyTrial=QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"survey65711"),[65981,65711],Console.WriteLine),original);
+    var surveyTrial=QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"survey65711"),[65981,65711,69391],Console.WriteLine),original);
     Need(surveyTrial.Find(65711)?.IsTrial==true && plain.Find(65711)==null,"survey trial");
     var def11=bindings[65981];
     Need(def11.QuestBattleId==11 && def11.TerritoryTypeId==233 && def11.HostTerritoryId==148 &&
@@ -5718,6 +5718,43 @@ try
             Need(paid.Reward is {Gil:179} && paid.Reward.Items.Single().ItemId==new[]{3008,3000,5824}[choice],"survey selected gear");
             No(Fresh(job,plain,oldTable,true).QuestComplete(Op(),65711,1000685,choice),"duplicate survey");
             Console.WriteLine($"PASS 65711 survey {job} {order}");
+            var nest=Fresh(job,surveyTrial,oldTable,true);
+            const int eggQuest=69391;
+            Yes(nest.QuestAccept(Op(),eggQuest,1000685),"nest accept");
+            int insertion=Array.IndexOf(orders,order)%4;
+            No(nest.QuestInteract(Op(),eggQuest,2000010,1450122),"wrong nest");
+            Need(!nest.QuestKill(Op(),142).Any(x=>x.Quest==eggQuest),"base is not name");
+            int nestKills=0;
+            for(int i=0;i<4;i++)
+            {
+                No(nest.QuestTalk(Op(),eggQuest,1000685),"both forest objectives required");
+                if(i==insertion)
+                {
+                    Yes(nest.QuestInteract(Op(),eggQuest,2000010,1450121),"egg collection");
+                    No(nest.QuestInteract(Op(),eggQuest,2000010,1450121),"duplicate egg");
+                }
+                else
+                {
+                    Need(nest.QuestKill(Op(),120).Single().Quest==eggQuest,"forest defeat");
+                    nestKills++;
+                }
+                nest=Fresh(job,surveyTrial,oldTable,true);
+                var stepEgg=nest.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==eggQuest);
+                int egg=i>=insertion?1:0;
+                Need(i==3 ? stepEgg.Seq==2 && stepEgg.Counters["UI8BH"]==1 :
+                    stepEgg.Seq==1 && stepEgg.Counters.GetValueOrDefault("UI8AL")==egg &&
+                    stepEgg.Counters.GetValueOrDefault("UI8BL")==egg &&
+                    stepEgg.Counters.GetValueOrDefault("UI8BH")==nestKills,"nest progress");
+                if(nestKills==3) Need(!nest.QuestKill(Op(),120).Any(),"extra defeat");
+            }
+            Yes(nest.QuestTalk(Op(),eggQuest,1000685),"return to surveyor");
+            No(nest.QuestComplete(Op(),eggQuest,1000408,3),"egg trade first");
+            Yes(nest.QuestHandOver(Op(),eggQuest,1000408),"egg delivered");
+            var nestReward=nest.QuestComplete(Op(),eggQuest,1000408,3);
+            Yes(nestReward,"egg reward");
+            Need(nestReward.Reward is {Gil:186,Items:[{ItemId:5824,Count:2}]},"egg reward amount");
+            Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(eggQuest),"egg saved");
+            Console.WriteLine($"PASS 69391 {job} egg after {insertion} defeats");
         }
         if (ul)
         {

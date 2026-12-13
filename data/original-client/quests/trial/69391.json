@@ -1,0 +1,400 @@
+{
+ "questId": 69391,
+ "name": "森林面對的威脅",
+ "nativeId": "XxaFst031_03855",
+ "level": 4,
+ "genre": "新生艾奧傑亞",
+ "groups": [
+  "msq:gridania"
+ ],
+ "requirements": {
+  "categoryName": "所有（除設限特職）",
+  "categoryId": 130,
+  "startClassJobId": null,
+  "previous": [
+   65711
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1000685,
+  "name": "波莉娜",
+  "territoryId": 148,
+  "levelRow": 1161162,
+  "position": [
+   287.953,
+   -3.343,
+   -32.609
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1000408,
+  "name": "茨布・卡瑪佐姆",
+  "territoryId": 148,
+  "levelRow": 1145490,
+  "position": [
+   106.859,
+   -8.0,
+   -75.67
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1000685,
+     "name": "波莉娜",
+     "territoryId": 148,
+     "levelRow": 1161162,
+     "position": [
+      287.953,
+      -3.343,
+      -32.609
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 1,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1000685,
+     "actorName": "波莉娜",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "加比諾老爹的小屋的魔道士波莉娜希望冒險者去除掉一些安樂蜥，並帶回一些安樂蜥蛋。"
+  },
+  {
+   "seq": 1,
+   "type": "kill",
+   "targetEnpc": [],
+   "todos": [
+    {
+     "index": 0,
+     "text": "獲取安樂蜥蛋",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    },
+    {
+     "index": 1,
+     "text": "討伐安樂蜥",
+     "qty": 3,
+     "counter": "UI8BH",
+     "counterMax": 3
+    }
+   ],
+   "kills": [
+    {
+     "bnpcNameId": 120,
+     "name": "安樂蜥",
+     "qty": 3,
+     "qtySource": "sheet ToDoQty",
+     "todoIndex": 1,
+     "counter": "UI8BH",
+     "bnpcBaseId": 142,
+     "nameEvidence": "INFERRED",
+     "spawnTerritories": [
+      148
+     ]
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 3,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 2000010,
+     "actorName": "安樂蜥蛋",
+     "trigger": "interact-eobj",
+     "headScene": 3,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 3,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [
+    {
+     "eobjId": 2000010,
+     "name": "安樂蜥蛋",
+     "territoryId": 148,
+     "levelRow": null,
+     "position": [
+      480.8982849121094,
+      30.767539978027344,
+      -49.71588897705078
+     ],
+     "radius": null,
+     "evidence": "TC planner.lgb offset 27712 (no Level row)",
+     "layoutInstanceId": 1450121,
+     "yaw": -1.3535840511322021,
+     "layer": 73747
+    }
+   ],
+   "areaRows": [],
+   "journalText": "因為安樂蜥大量繁殖，並從山丘上下來，從而妨礙到了魔道士與聖靈的對話。討伐3隻裸岩丘的安樂蜥，並帶回1個安樂蜥蛋。"
+  },
+  {
+   "seq": 2,
+   "type": "talk",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1000685,
+     "name": "波莉娜",
+     "territoryId": 148,
+     "levelRow": 1161162,
+     "position": [
+      287.953,
+      -3.343,
+      -32.609
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 2,
+     "text": "回到加比諾老爹的小屋 向波莉娜報告",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 4,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1000685,
+     "actorName": "波莉娜",
+     "trigger": "talk",
+     "headScene": 4,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 4,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "除掉了一些安樂蜥，並籌備完了安樂蜥蛋。回到加比諾老爹的小屋，向波莉娜報告。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1000408,
+     "name": "茨布・卡瑪佐姆",
+     "territoryId": 148,
+     "levelRow": 1145490,
+     "position": [
+      106.859,
+      -8.0,
+      -75.67
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 3,
+     "text": "將安樂蜥蛋交給練兵所的茨布・卡瑪佐姆",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 5,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 6,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1000408,
+     "actorName": "茨布・卡瑪佐姆",
+     "trigger": "talk",
+     "headScene": 5,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 6,
+       "playAfter": 5,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2003026,
+       "name": "安樂蜥蛋"
+      }
+     ],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "安樂蜥蛋又大又有營養，據說最適合士兵食用。將安樂蜥蛋交給烤餅練兵所的茨布・卡瑪佐姆。"
+  }
+ ],
+ "rewards": {
+  "gil": 186,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 1821,
+    "name": "青銅長槍",
+    "count": 1
+   },
+   {
+    "itemId": 1892,
+    "name": "楓木長弓",
+    "count": 1
+   },
+   {
+    "itemId": 1959,
+    "name": "低語楓木幻杖",
+    "count": 1
+   },
+   {
+    "itemId": 5824,
+    "name": "亞拉戈銅幣",
+    "count": 2
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "sceneDispatch": "incomplete",
+ "clientEvidenceComplete": false,
+ "routeOrder": 9,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [
+  "eobj-interact"
+ ],
+ "tier": "A",
+ "sceneMapFile": "scenes/69391.json",
+ "sceneSchema": 2,
+ "gates": [
+  "steps [2] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "trial": {
+  "order": "INFERRED",
+  "source": "TC planner.lgb, definitions-e25d.json and scenes/69391.json",
+  "unverified": [
+   "pickup scene 3",
+   "mixed objective order",
+   "scene 4"
+  ]
+ }
+}
