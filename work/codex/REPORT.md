@@ -1687,3 +1687,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [70272 全段](ew-base/70272-combined/STATUS.md)　四種選獎，804 項檢查。五版副本 47／4／11。
 
 [69931 兩種等待路徑](ew-base/69931-combined/STATUS.md)　250 項檢查。五版副本 48／3／11。
+
+[討伐戰終局來源](expansion-handoff/trial-completion-sources/STATUS.md)　101 筆兩欄均零，16 個場景物件均 Type 6，三場維持 OPEN。
