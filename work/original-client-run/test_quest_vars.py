@@ -261,6 +261,17 @@ check('5 report counts use the matching final trade and preserve prior collectio
           65991: [(2000796, 2)], 66310: [(2000612, 1), (2000613, 1)]}.items()))
 
 
+for envoy, first, second in ((66043,2000456,2000457), (66064,2000445,2000446), (66082,2000458,2000459)):
+    for phase in TABLE[envoy]['seqs']:
+        if not phase['seq']:
+            continue
+        pair = [(first, 'UI8BH', 1), (second, 'UI8BL', 1)]
+        if phase['seq'] > 5:
+            pair = [(first, 'UI8BH', 0), (second, 'UI8BL', 1)] if envoy == 66064 else [(second, 'UI8BH', 1)]
+        check('envoy letters %d seq %d' % (envoy, phase['seq']),
+              [(x['eventItemId'], x['var'], x['seed']) for x in phase['items']] == pair)
+
+
 def literal_trade(actor=9, item=7, qty=3, seq='SEQ_FINISH', copies=1):
     expr = '{1={1=ITEM0, 2=%d, 3=false, 4=0, 5=0, 6=0, 7=0, 8=0}}[p1]' % qty
     step = dict(condition='p2 == %s and p3 == ACTOR1' % seq, args=[dict(expr=expr)])

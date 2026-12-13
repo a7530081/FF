@@ -256,6 +256,40 @@ def finish_trade_count(lua, interactions, item):
     return matches[0] if len(matches) == 1 else None
 
 
+def envoy_letters(qid, lua, definition, event_vars):
+    """Validate the two single-letter trades before inferring which letters are still held."""
+    if qid not in (66043, 66064, 66082):
+        return {}
+    defs = lua['defines']
+    trades = {}
+    for step in lua['hooks']['GetNpcTradeItemInfo']['steps']:
+        if not step.get('condition'):
+            continue
+        gate = re.fullmatch(r'(?:not \(p2 == SEQ_\d+\) and )*p2 == SEQ_(5|FINISH) and p3 == (ACTOR\d+)', step['condition'])
+        if not gate:
+            raise ValueError('unexpected envoy trade condition')
+        seq = 5 if gate[1] == '5' else 255
+        actor = defs[gate[2]]['value']
+        token = 'ITEM0' if seq == 5 else 'ITEM1'
+        literal = '{1={1=%s, 2=1, 3=false, 4=0, 5=0, 6=0, 7=0, 8=0}}[p1]' % token
+        if (seq in trades or step['args'] != [dict(expr=literal)] or
+                [x['enpcBaseId'] for x in step_of(definition, seq)['targetEnpc']] != [actor]):
+            raise ValueError('unexpected envoy recipient or amount')
+        trades[seq] = defs[token]['value']
+    if set(trades) != {5, 255} or trades[5] == trades[255]:
+        raise ValueError('incomplete envoy trade pair')
+    seeds = {}
+    for seq in (*range(1, 9), 255):
+        # Do not move ITEM1 to BH on the Ul'dah route: the script still reads BL.
+        visible = {x['eventItemId']: x['var'] for x in event_vars[seq]}
+        expected = {trades[5]: 'UI8BH', trades[255]: 'UI8BL'} if seq <= 5 or qid == 66064 else {trades[255]: 'UI8BH'}
+        if visible != expected:
+            raise ValueError('unexpected envoy item variables')
+        for item in visible:
+            seeds[seq, item] = int(seq <= 5 or item == trades[255])
+    return seeds
+
+
 def record_items(qid):
     """(eventItemIds of the quest record's itemsUsed (local-sheet ITEM# -> EventItem), record path) or (set(), None)."""
     for d in RECORD_DIRS:
@@ -285,6 +319,7 @@ def build_quest(qid, srcs, trade, intro):
             if (it['eventItemId'], it['var']) not in [(x['eventItemId'], x['var']) for x in ev[e['sequence']]]:
                 ev[e['sequence']].append(dict(it))
     seqs = sorted({r[0] for r in ann + acc if r[0] is not None} | set(ev))
+    letters = envoy_letters(qid, lua, defn, ev)
     trow = trade.get(qid)
     used, rec_p = record_items(qid)
     out_seqs, refused = [], []
@@ -415,6 +450,11 @@ def build_quest(qid, srcs, trade, intro):
             clash = x['var'] in st_owned or x['var'] in lua_todo_vars or x['var'] in gate_vars
             if clash:
                 r.update(seed=None, seedBasis='refused: nibble %s also used by a counter or target gate of the seq' % x['var'])
+                item_rows.append(r)
+                continue
+            if (seq, x['eventItemId']) in letters:
+                r.update(seed=letters[seq, x['eventItemId']],
+                         seedBasis='GetNpcTradeItemInfo: one letter at SEQ_5 and one at SEQ_FINISH; held until shown (INFERRED)')
                 item_rows.append(r)
                 continue
             tr = [it for it in inter if it.get('sequence') == seq and it.get('handsOverItems')]
