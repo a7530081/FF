@@ -1,0 +1,65 @@
+diff --git a/src/Reimagined.Runs/DoorCompletion.cs b/src/Reimagined.Runs/DoorCompletion.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/DoorCompletion.cs
+@@ -0,0 +1,60 @@
++using S=Reimagined.Runs.StoryDuty;
++using P=Reimagined.Runs.PhysicalDuty;
++using E=Reimagined.Runs.DutyObjective;
++using T=Reimagined.Runs.DutyTurnIn;
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public S.Ack DoorWon(Operation op,RouteKey k,P.Entry? entry,E.Evidence? evidence,DoorReceipt? last,string id,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=70272 || string.IsNullOrWhiteSpace(id) || entry?.Registered is not {Stage:7} t ||
++           !SameRoute(op,k,7,t) || last is not {From:6,To:7} || last.Key!=k ||
++           !P.SameVictory(t.Session,7,entry,evidence?.Verdict,true) ||
++           P.MatchesDisplay(t.Session,7,last.Notice,true)!=true)
++            return S.Refused("door-admission");
++        if(!store.Read(state=>AfterContactRecord<QuestOutcome>(state,op,id,
++            new {kind="door-contact",op.CharacterId,k,e=last}) is {Accepted:true,Entry:{Quest:70272,Seq:7}}))
++            return S.Refused("door-missing-contact");
++        return StoryDutyVerified(op,t.Session,evidence,true);
++    }
++
++    private bool DoorHistory(Operation op,RouteKey k,DirectBack? back,string? id)=>
++        k?.Quest==70272 && back is {Victory:{ArriveAt:8,Evidence.Registered:{Stage:7,Cfc:822,Content:90,Zone:1126} t},
++            Arrival:{Stage:8,Slot:34,SeqZero:0},BeforeScene:38,Movies:[3053],MovieEnded:true} &&
++        back.Arrival.Session==t.Session && SameRoute(op,k,id==null?8:255,t,back.Victory,id);
++
++    public S.Ack DoorReturned(Operation op,RouteKey k,DirectBack? back,bool enabled=false)
++    {
++        if(!enabled || !DoorHistory(op,k,back,null))return S.Refused("door-return");
++        return StoryDutyReturned(op,back!.Arrival.Session,back.Victory,back.Arrival,true);
++    }
++
++    public QuestOutcome DeliverDoor(Operation op,RouteKey k,DirectBack? back,string id,SceneVisit? visit,T.Proof? proof,bool enabled=false)
++    {
++        if(!enabled || string.IsNullOrWhiteSpace(id) || !DoorHistory(op,k,back,id) ||
++           proof?.Last!=back!.Victory.Evidence.Registered || !T.Allows(op,back.Arrival.Session,QRules().Catalog.Find(70272)!,proof,true) ||
++           visit?.SeqZero!=0 || proof!.SeqZero!=0 ||
++           !SeenAt(visit,k,new(1045420,9837549,962,35),new(39,[new(1045418,9837547,962,36),
++             new(1045419,9837548,962,37),new(1045421,9837550,962,38)],[],[])))
++            return Refuse("complete",70272,"door-report");
++        return store.Mutate(op,new {kind="door-report",op.CharacterId,k,id,back,proof},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(!CommittedArrival(state,op,back.Arrival.Session,id,back.Victory,back.Arrival,255))
++                return Refuse("complete",70272,"door-arrival");
++            return PayObservedDuty(c,70272,proof.Npc,proof.Choice);
++        });
++    }
++
++    public QuestOutcome AfterDoor(Operation op,RouteKey k,OpeningVisit? e,bool? eligible,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=70273 || !SameRoute(op,k,0) || eligible!=true ||
++           e is not {Visit.SeqZero:0,AL:0,Flag:false,OfferScene:0,Offered:true,Accepted:true,Prompt:null} ||
++           !SeenAt(e.Visit,k,new(1045420,9837549,962,null),new(1,[new(1045418,9837547,962,0),new(1045419,9837548,962,1)],[],[])) ||
++           QRules().Catalog.Find(70273) is not {IssuerNpc:1045420,IssuerTerritory:962} q ||
++           !q.Previous.SequenceEqual([70272]) || q.NextSeq(0)!=1)
++            return Refuse("accept",70273,"door-next");
++        return QuestAccept(op,70273,1045420);
++    }
++}

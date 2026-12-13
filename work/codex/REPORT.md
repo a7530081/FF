@@ -1683,3 +1683,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [69931 前段觀察](expansion-handoff/69931-observation/STATUS.md)　425 項合成核對，實際切段 OPEN。
 
 [70272 入口](ew-base/70272-service/STATUS.md)　接取到 7，169 項含 150 拒絕。
+
+[70272 全段](ew-base/70272-combined/STATUS.md)　四種選獎，804 項檢查。五版副本 47／4／11。
