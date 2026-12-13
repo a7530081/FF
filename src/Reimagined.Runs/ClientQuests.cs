@@ -807,7 +807,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (st is null || st.Type != "report") return "not-ready";
         if (!st.TargetNpcs.Contains(npc)) return "wrong-npc";
         if (q.Trade is not null && TradeMulti.On) return TradeMulti.CompleteBlock(q, p);   // E27-handover: a single report trade comes first
-        if (q.Id==66280 && q.Step(1)?.Type=="station-proof" && !ReportTrades) return "trade-not-configured";
+        if (q.Id is 66280 or 66292 && q.Step(1)?.Type=="station-proof" && !ReportTrades) return "trade-not-configured";
         if ((p.EnvoyAcceptance is not null || (ReportTrades && st.ReportTradeNpc > 0)) && p.ReportTradeConfirmed != npc) return "trade-first";
         return null;
     }

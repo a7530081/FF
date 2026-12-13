@@ -5,7 +5,7 @@ namespace Reimagined.Runs;
 public static class StationObjectives
 {
     public readonly record struct Stage(long Owner, long Attempt, int Quest, int Sequence, int Zone);
-    public enum ActionKind { Search, CollectEgg, Defeat, Rescue, PlaceOre, Recover, EnterRange, ApplyLiquid, UseOnNpc, Talk, SceneFinished, EmoteInRange, EnterTerritory }
+    public enum ActionKind { Search, CollectEgg, Defeat, Rescue, PlaceOre, Recover, EnterRange, ApplyLiquid, UseOnNpc, Talk, SceneFinished, EmoteInRange, EnterTerritory, Ignite }
     // Instance is a placement id, not necessarily a Level row. Life is unique per confirmed defeat and ties its recovery to it.
     public readonly record struct Proof(Stage Context, int Ordinal, bool Confirmed, ActionKind Kind,
         int Slot, int Target, int Instance, int Name = 0, int Item = 0, long Life = 0);
@@ -106,22 +106,25 @@ public static class StationObjectives
         return new(true,log.Count==6,0,0,0,seen,false);
     }
 
-    private static Projection Milkroot(Stage stage, IReadOnlyList<Proof> log)
+    // Confirm the item use, one defeat and a recovery from that same life.
+    private static Projection EncounterDrop(Stage stage, IReadOnlyList<Proof> log)
     {
-        if (stage is not {Sequence:2, Zone:152} || log.Count>3) return default;
-        for(int i=0;i<log.Count;i++)
+        if (log.Count>3) return default;
+        (Proof Start, int Base, int Placement, int Name, int Item) route;
+        switch (stage)
         {
-            var p=log[i];
-            if(p.Context!=stage || !p.Confirmed || p.Ordinal!=i+1) return default;
-            bool valid=i switch
-            {
-                0 => p == new Proof(stage,1,true,ActionKind.ApplyLiquid,0,2001902,4268415,Item:2000571),
-                1 => p.Life>0 && p == new Proof(stage,2,true,ActionKind.Defeat,1,33,4277224,33,Life:p.Life),
-                2 => p == new Proof(stage,3,true,ActionKind.Recover,1,33,4277224,33,2000831,log[1].Life),
-                _ => false
-            };
-            if(!valid) return default;
+            case {Quest:66246,Sequence:2,Zone:152}:
+                route=(new(stage,1,true,ActionKind.ApplyLiquid,0,2001902,4268415,Item:2000571),33,4277224,33,2000831);
+                break;
+            case {Quest:66292,Sequence:1,Zone:145}:
+                route=(new(stage,1,true,ActionKind.Ignite,0,2001965,4269998,Item:2000604),363,4279981,1997,2000935);
+                break;
+            default: return default;
         }
+        if(log[0]!=route.Start) return default;
+        if(log.Count>=2 && (log[1].Life<=0 || log[1]!=new Proof(stage,2,true,ActionKind.Defeat,1,
+            route.Base,route.Placement,route.Name,Life:log[1].Life))) return default;
+        if(log.Count==3 && log[2]!=(log[1] with {Ordinal=3,Kind=ActionKind.Recover,Item=route.Item})) return default;
         return new(true,log.Count==3,0,0,log.Count==3?1:0,(1<<log.Count)-1,false);
     }
 
@@ -166,7 +169,7 @@ public static class StationObjectives
             return new(true,true,1,0,0,1,false);
         }
         if (stage.Quest == 66255) return SupplyList(stage,log);
-        if (stage.Quest == 66246) return Milkroot(stage,log);
+        if (stage.Quest is 66246 or 66292) return EncounterDrop(stage,log);
         if (stage.Quest == 66039) return Malachite(stage, log);
         if (log.Count > 4)
             return default;

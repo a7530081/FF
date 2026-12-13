@@ -25,6 +25,7 @@ public sealed partial class RunService
         66154 => (1,145,3),
         66157 => (2,145,4),
         66246 => (2,152,3),
+        66292 => (1,145,3),
         66255 => (3,152,6),
         69395 => (1,153,1),
         66274 => (1,153,8),
@@ -64,6 +65,9 @@ public sealed partial class RunService
                 QuestVars.Rule8(q,1) is {Kind:"shared", Targets.Count:4} interview &&
                 interview.Targets.All(x=>x.Var=="UI8AL" && x.Threshold==4) &&
                 q.Step(2)!.TargetNpcs.SequenceEqual([1000580]) && step.TargetEobjs.Order().SequenceEqual([2001918,2002280]),
+            66292 => q.IssuerNpc==1006196 && q.ReceiverNpc==1006196 && q.Previous.SequenceEqual([66284]) &&
+                QuestRules.ReportTrades && q.Step(255)?.ReportTradeNpc==1006196 &&
+                step.TargetEobjPlacements.SetEquals([(2001965,4269998)]),
             66246 => q.IssuerNpc==1000540 && q.ReceiverNpc==1000540 && q.Previous.SequenceEqual([66245]) &&
                 q.Step(1)!.TargetNpcs.SequenceEqual([1000766]) && step.TargetEobjPlacements.SetEquals([(2001902,4268415)]),
             66157 => q.IssuerNpc==1003929 && q.ReceiverNpc==1003929 && q.Previous.SequenceEqual([66156]) &&
