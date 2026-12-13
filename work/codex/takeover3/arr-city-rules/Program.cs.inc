@@ -988,6 +988,14 @@ void CheckInquest(string job,QuestCatalog trial,IReadOnlyDictionary<int,QuestBat
         WavesOf=qb=>QuestBattleInstanceHost.FileWaves(dir,qb),
         EnterWorld=(def,story,comp)=>
         {
+            var pickup=new Reimagined.Server.InquestPickup();
+            var p=Reimagined.Server.InquestPickup.Position;
+            bool Take(System.Numerics.Vector3 at)=>pickup.Take(2002279,4285063,at);
+            Need(!Take(p) && !pickup.AfterWave(story,3,_=>true) && !pickup.AfterWave(story,4,_=>false),"QB60 early pickup");
+            Need(pickup.AfterWave(story,4,x=>x=="INIT_POP_ALDLEC") && pickup.Ready,"QB60 after last wave");
+            Need(!pickup.Take(2002279,4285064,p) && !pickup.Take(2002278,4285063,p) &&
+                 !Take(p+new System.Numerics.Vector3(0,6,0)) && !Take(new(float.NaN,0,0)),"QB60 reject wrong pickup");
+            Need(Take(p) && !Take(p) && !pickup.AfterWave(story,4,_=>true),"QB60 pickup once");
             Need(def.TerritoryTypeId==301 && def.HostTerritoryId==155 && def.Cfc==343 && def.LevelSync==42 &&
                 def.PromptScene==4 && story.Enemies.Count()==10 &&
                 story.Enemies.GroupBy(x=>x.Wave).OrderBy(g=>g.Key).Select(g=>g.Count()).SequenceEqual(new[]{4,2,3,1}),"QB60 adapted waves");
@@ -3506,6 +3514,15 @@ try
     Environment.SetEnvironmentVariable("OF_DUTY_TITAN_TRIAL","0");
     Need(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"titan-off"),[66393],Console.WriteLine)==original,"Titan off");
     Environment.SetEnvironmentVariable("OF_DUTY_TITAN_TRIAL","1");
+    var def60=bindings[66448];
+    var floor60=manorMaps.FieldMaps[def60.HostTerritoryId].Collision;
+    var p60=Reimagined.Server.InquestPickup.Position;
+    var reach60=Reimagined.Server.FieldTerritory.Stand(floor60,p60);
+    Need(reach60 is {} spot60 && System.Numerics.Vector3.DistanceSquared(spot60,p60)<=25,"QB60 rosary ground "+reach60);
+    Need(Reimagined.Server.FieldTerritory.Stand(floor60,new((float)def60.StartX,(float)def60.StartY,(float)def60.StartZ))!=null,"QB60 entry ground");
+    foreach(var e in def60.Enemies)
+        Need(Reimagined.Server.FieldTerritory.Stand(floor60,new((float)e.X,(float)e.Y,(float)e.Z),1.5f,6f)!=null,"QB60 enemy floor "+e.Param);
+    Console.WriteLine($"PASS QB60 entry, {def60.Enemies.Count} enemy floors, pickup at {reach60}");
     var inquestPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"inquest"),[66448],Console.WriteLine);
     var inquestTrial=QuestCatalog.LoadTrial(inquestPath,original);
     Need(plain.Find(66448)==null && inquestTrial.Find(66448)?.IsTrial==true,"inquest trial");

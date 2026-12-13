@@ -1,6 +1,6 @@
 ## 任務 27 接手（2026-12-13）
 
-Codex 為主樹寫入者。甲類 4 件已推送 19e082b2，乙類 184 件因 fast 失敗已完整保存於本機 stash 65fa3355。見 [當日交接](../../docs/claude/handover-2026-12-13.md)、[第 0 步](takeover3/baseline.md)及[逐檔清單](takeover3/inventory.md)。先處理第三場實機 12 項缺陷，2.0 優先。003510-fast 50/50，18 條模擬路線到 66460。下一項 QB60 拾取念鎖，TC Level 4285063 / EObjName 2002279，補場內互動與通關條件，再接 66463 炊事前線。任務 25 原續點保留於下。
+Codex 為主樹寫入者。甲類 4 件已推送 19e082b2，乙類 184 件因 fast 失敗已完整保存於本機 stash 65fa3355。見 [當日交接](../../docs/claude/handover-2026-12-13.md)、[第 0 步](takeover3/baseline.md)及[逐檔清單](takeover3/inventory.md)。先處理第三場實機 12 項缺陷，2.0 優先。003900-fast 50/50，004138-fast ArrCities 地面檢查通過。下一項 66463 炊事前線，另安排 QB60 FieldWorlds 完整波次回放，拾取時機、5 單位半徑與實機互動 OPEN。任務 25 原續點保留於下。
 
 # 任務 25 進度
 

@@ -940,7 +940,14 @@ public sealed class Bridge : IDisposable
                 DutyDirectorOp(m);
                 break;
             case "quest-battle-op" when qbInstance is not null:     // E27 quest-battle: the client's leave (CT 808) relayed by the front
-                QuestBattleLeave((string?)m["op"] ?? "", (string?)m["mode"] ?? "");
+                if ((string?)m["op"]=="rosary")
+                {
+                    var accepted=qbInstance.Current is {Phase:"running",Def.QuestBattleId:60,PickupSent:true} active
+                        && active.Nonce==(string?)m["battle"] && qbInstance.Due()==null
+                        && fields.TakeInquestPickup(CharacterId,(int?)m["eobj"]??0,(int?)m["layout"]??0,tick);
+                    Console.WriteLine($"QB60 rosary accepted={accepted} tick={tick}");
+                }
+                else QuestBattleLeave((string?)m["op"] ?? "", (string?)m["mode"] ?? "");
                 break;
             case "duty-sync" or "duty-op":
                 if (dutyHost is null) { Emit(new { type = "duty-result", ctx = (long?)m["ctx"] ?? 0, op = (string?)m["op"] ?? type, accepted = false, reason = "duty-disabled", action = "none" }); break; }
@@ -2403,6 +2410,13 @@ public sealed class Bridge : IDisposable
             if (outcome is null && qbInstance.Due() is { } due && fields.EndQuestBattle(CharacterId, due, tick)) outcome = due;
             if (outcome is null && !fields.InQuestBattle(CharacterId)) outcome = "abandoned";      // the session is gone (left by another path)
             if (outcome is not null) QuestBattleEnded(outcome);
+            else if (cur.Def.QuestBattleId==60 && !cur.PickupSent && fields.InquestReady(CharacterId))
+            {
+                var p=InquestPickup.Position;
+                Emit(new {type="quest-battle-state",phase="pickup",questBattleId=60,battle=cur.Nonce,
+                    eobj=InquestPickup.BaseId,layout=InquestPickup.Layout,position=new[]{p.X,p.Y,p.Z}});
+                cur.PickupSent=true;
+            }
         }
         foreach (var done in fields.TakeFinishedQuestBattles(tick))
             if (done.CharacterId == CharacterId) { QuestBattleReturn(done.Launch, done.Outcome); return; }

@@ -767,6 +767,21 @@ for key,value in [('QB60','0'),('QB_BIND','strict'),('DUTY','0'),('QB_PROMPT','0
 env(**inquest)
 b = bridge(155,completed=[66447],level=38)
 check('QB60 offer',available(66448),b.build_logs[-4:])
+b = bridge(155,active=[(66448,3)],level=38)
+st = b.duty_director = bf.qbf.state_for(b,dict(_qb=60,territory=301,_duty=343))
+pickup = dict(phase='pickup',questBattleId=60,battle='trial-60',layout=4285063,eobj=2002279,position=[458.884,304.806,-279.591])
+b.r_quest_battle_state(dict(pickup,layout=4285064))
+check('QB60 reject wrong pickup',not getattr(st,'rosary',None))
+b.r_quest_battle_state(pickup)
+b.r_quest_battle_state(pickup)
+check('QB60 spawn once',names(b).count('ObjectSpawn')==1)
+aid = st.rosary[0]
+def click_rosary():
+    return b._duty_event(766,struct.pack('<QII',aid,st.handler,0))
+check('QB60 pickup talk',click_rosary() and names(b)[-2:]==['EventStart','EventFinish'])
+check('QB60 pickup request',b.link.msgs[-1]==dict(type='quest-battle-op',ctx=0,op='rosary',battle='trial-60',eobj=2002279,layout=4285063))
+b.r_quest_battle_state(dict(phase='won',questBattleId=60))
+check('QB60 pickup cleared',st.rosary is None and st.completed)
 for seq,site,scene in [(1,4261384,2),(2,4261335,3)]:
     b = bridge(155,active=[(66448,seq)],level=38)
     talk(b,obj(site),66448)

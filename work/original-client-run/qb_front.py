@@ -162,6 +162,15 @@ def on_event(b, d, st):
     if not is_qb(st):
         return None
     import event_packets as ep
+    rosary = getattr(st, 'rosary', None)
+    if rosary and d.get('kind') == 'Talk' and d.get('object_id') == rosary[0]:
+        o1, s1 = ep.event_start(d['target'], d['handler'], ep.EVENT_TYPE['Talk'])
+        o2, s2 = ep.event_finish(d['handler'], ep.EVENT_TYPE['Talk'])
+        b.c.ipc('EventStart', s1, opcode=o1)
+        b.c.ipc('EventFinish', s2, opcode=o2)
+        if not st.completed and b.link is not None:
+            b.link.send(type='quest-battle-op', ctx=0, op='rosary', battle=rosary[1], eobj=2002279, layout=4285063)
+        return True
     mode = intro_mode()
     me = ep.game_object_id(b.player) if hasattr(ep, 'game_object_id') else b.player
     arg = b._duty_enter_arg()
@@ -201,6 +210,10 @@ def on_state(b, m):
     _log(b, 'state %s outcome %s quest seq %s (director %s)' % (m.get('phase'), m.get('outcome'), m.get('questSeq'), '%#x' % st.handler if is_qb(st) else 'none'))
     if not is_qb(st):
         return True
+    if m.get('phase') == 'pickup':
+        b._qb60_pickup(st, m)
+        return True
+    st.rosary = None
     if m.get('phase') == 'lost':
         b._dsend(st.fail(), 'quest battle %s: failure signal (DirectorVars 0xFE, INFERRED)' % m.get('outcome'))
     elif m.get('phase') == 'won':

@@ -2610,6 +2610,24 @@ class BridgeConn(e3.E3):
                        % ('missing' if qbf is None else 'off'))
                 self.link.send(type='quest-battle-op', ctx=0, op='leave', mode='front-off')
 
+    def _qb60_pickup(self, st, m):
+        import event_packets as ep
+        if (st.qb != 60 or st.territory != 301 or st.completed or getattr(st, 'rosary', None)
+                or m.get('questBattleId') != 60 or m.get('layout') != 4285063
+                or m.get('eobj') != 2002279 or not m.get('battle')):
+            return
+        used = {e['index'] for e in (self.__dict__.get('duty_eobjs') or {}).values()}
+        idx = next((i for i in range(39, self.DUTY_EOBJ_LOWEST-1, -1) if i not in used), None)
+        if idx is None:
+            self.L('QB60 no object slot for rosary')
+            return
+        aid = _SpawnAlloc(self).take_id()
+        op, pl = ep.object_spawn(idx, ep.OBJECT_KIND['EventObj'], m['eobj'], aid, tuple(m['position']),
+                                 rotation=e3.quant_rot(0.0), layout_id=m['layout'], event_id=0, targetable=0)
+        self.c.ipc('ObjectSpawn', pl, opcode=op)
+        st.rosary = (aid, m['battle'])
+        self.L('QB60 rosary 4285063 entity %#x' % aid)
+
     def r_quest_battle_state(self, m):     # E27 quest-battle
         if qbf is None or not qbf.on_state(self, m): return self.r_unknown(m)
 

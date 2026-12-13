@@ -3,6 +3,29 @@ using Reimagined.Runs;
 
 namespace Reimagined.Server;
 
+/// <summary>QB60 trial. TC QIB_TODO002 and the only type 45 in 301. Timing and reach inferred.</summary>
+public sealed class InquestPickup
+{
+    public const int BaseId=2002279, Layout=4285063;
+    public static readonly Vector3 Position=new(458.884f,304.806f,-279.591f);
+    public bool Ready { get; private set; }
+    private bool collected;
+    public bool AfterWave(StoryQuestBattle def,int wave,Func<string,bool> dead)
+    {
+        if (!collected && def is {QuestBattleId:60,QuestId:66448,TerritoryTypeId:301,Waves.Count:4,Enemies.Count:10}
+            && wave==def.Waves[^1].Wave && def.Waves[^1].Members is ["INIT_POP_ALDLEC"] && dead("INIT_POP_ALDLEC"))
+            Ready=true;
+        return Ready;
+    }
+    public bool Take(int obj,int layout,Vector3 feet)
+    {
+        if (!Ready || obj!=BaseId || layout!=Layout || !(Vector3.DistanceSquared(feet,Position)<=25f)) return false;
+        collected=true;
+        Ready=false;
+        return true;
+    }
+}
+
 /// <summary>
 /// E27 quest-battle (OF_QUEST_BATTLE=instance on the original-client host, default off; work/e26/specs/wp-quest-battle.md section 4.5): the solo
 /// instanced quest battle runs on the existing quest-battle machinery of FieldWorld.QuestBattle.cs (battle map of Kind "quest-battle" over the
@@ -22,6 +45,7 @@ public sealed partial class FieldWorlds
             ?? throw new RuleException("quest-battle-no-floor", $"QuestBattle {def.QuestBattleId}: no standable floor at the start point.");
         PrepareBattleRoutes(field, def, feet);
         var battle = new QuestBattleRun { Def = def, TodoIndex = 0, Launch = launch, StartedAt = tick, Instance = true };
+        if (def is {QuestBattleId:60,QuestId:66448,TerritoryTypeId:301}) battle.Pickup=new InquestPickup();
         Start(career, field, feet, def.StartYaw, tick, null, null, companions: companions, battle: battle);
     }
 
@@ -35,6 +59,18 @@ public sealed partial class FieldWorlds
         if (!sessions.TryGetValue(characterId, out var s) || s.Battle is not { Outcome: null } b) return false;
         Finish(s, b, outcome, tick);
         if (outcome == "abandoned") b.EndsAt = tick;
+        return true;
+    }
+
+    public bool InquestReady(string characterId) =>
+        sessions.TryGetValue(characterId,out var s) && s.Battle is {Instance:true,Outcome:null,Pickup.Ready:true};
+
+    public bool TakeInquestPickup(string characterId,int obj,int layout,long tick)
+    {
+        if (!sessions.TryGetValue(characterId,out var s) ||
+            s.Battle is not {Instance:true,Outcome:null,Pickup:{} pickup} b ||
+            !s.World.TryGetActor(s.Id,out var at,out var hp,out _) || hp<=0 || !pickup.Take(obj,layout,ToWorld(at))) return false;
+        Finish(s,b,"won",tick);
         return true;
     }
 

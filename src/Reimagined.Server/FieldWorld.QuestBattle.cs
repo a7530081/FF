@@ -50,6 +50,7 @@ public sealed partial class FieldWorlds
         public required int TodoIndex;
         public required TownLocation Launch;
         public int Wave;
+        public InquestPickup? Pickup;
         public bool Instance;      // E27 quest-battle: set only by StartQuestBattleInstance (FieldWorld.QuestBattleInstance.cs)
         public string? Outcome, OutcomeReason;
         public long EndsAt = -1, StartedAt;
@@ -257,7 +258,12 @@ public sealed partial class FieldWorlds
             if (parts[0] == "hp" && parts.Length == 3 && BattleMonster(s, parts[1]) is { State: MonsterState.Engaged } m &&
                 m.Health <= m.Spawn.Template.MaxHealth * double.Parse(parts[2], System.Globalization.CultureInfo.InvariantCulture)) Say(b, line, tick);
         }
-        if (def.WinParams.All(p => BattleMonster(s, p) is { State: MonsterState.Dead })) { Finish(s, b, "won", tick); return; }
+        if (b.Pickup is { } pickup)
+        {
+            // Keep KO, abandon and the host time limit active while the player searches.
+            if (pickup.Ready || pickup.AfterWave(def,b.Wave,p=>BattleMonster(s,p) is {State:MonsterState.Dead})) return;
+        }
+        else if (def.WinParams.All(p => BattleMonster(s, p) is { State: MonsterState.Dead })) { Finish(s, b, "won", tick); return; }
         var current = def.Waves.First(w => w.Wave == b.Wave);
         if (current.Members.All(p => BattleMonster(s, p) is null or { State: MonsterState.Dead }) && def.Waves.FirstOrDefault(w => w.Wave > b.Wave) is { } next)
             SpawnWave(s, b, next, tick);

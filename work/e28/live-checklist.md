@@ -267,3 +267,8 @@ OF_QUEST_TRIAL 清單含 66088、OF_SCENES_NEW=1。工程端查 66177 發獎與�
 ### 66448（已有進度才觀察）
 
 雙端 OF_QUEST_TRIAL 含 66448，OF_QB60、OF_QB_PROMPT、OF_SCENES_NEW、OF_DUTY 設 1，OF_QUEST_BATTLE=instance，嚴格名稱模式不開。工程端核對烏爾利內提示、區域 301、回程 155。改編勝利不證明原版念鎖拾取。69404 與 66460 保留 OF_QUEST_VARS、OF_QUEST_ALLOW_HANDOVER、OF_QUEST_REPORT_TRADE 與物品初值。
+
+
+### QB60 拾取補充（取代上節的清敵直接勝利）
+
+原試驗開關不變。清完最後一波後，走近並點龍眼念鎖。工程端對照 QB60 rosary 4285063 和 accepted，再查勝利、回到 155 與第 255 段。若看不見或點不到，記第一個異常時間即可。

@@ -99,6 +99,7 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
 
     public sealed class Battle
     {
+        public bool PickupSent { get; set; }
         public required QuestBattleInstanceDef Def { get; init; }
         public required int Npc, Eobj, Instance;
         public required QuestBattleSpot Launch { get; init; }
@@ -324,7 +325,7 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
         return new StoryQuestBattle(def.QuestId, def.QuestName, def.QuestBattleId, def.TerritoryTypeId, def.TerritoryName, def.HostBg, 0, 0, 0, null,
             def.QuestLevel, "quest level (adapted stats rule)", label, def.StartX, def.StartY, def.StartZ, def.StartYaw, "first PopRange of the battle territory (INFERRED)",
             groups.Select((w, i) => new StoryBattleWave(i + 1, i == 0 ? "battle-start" : "previous-wave-defeated", w, "改編")).ToArray(),
-            list, groups.Count > 0 ? groups[^1] : [], "defeat the last wave", "改編", "player-ko; retry: talk to the prompt actor again",
+            list, groups.Count > 0 ? groups[^1] : [], def.QuestBattleId==60 ? "defeat the guards and pick up the rosary" : "defeat the last wave", "改編", "player-ko; retry: talk to the prompt actor again",
             $"QuestBattle.TimeLimit {def.TimeLimitMin} (minutes INFERRED), enforced by the host", [], [], [], [], ["data/original-client/quest-battles/instance-bindings.json"]);
     }
 
