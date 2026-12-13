@@ -1,0 +1,3259 @@
+{
+ "schemaVersion": 1,
+ "tool": "e28-arr-d4/2026-12-12.1",
+ "lane": "enc-arr-d4",
+ "registered": false,
+ "enabled": false,
+ "status": "default-off encounter data; engineering only; nothing seen in the client; names verbatim from the installed TC sheets",
+ "duty": {
+  "cfc": 27,
+  "tcName": "凜冽洞天披雪大冰壁",
+  "territoryType": 1062,
+  "placeName": "披雪大冰壁",
+  "dutyClass": "dungeon",
+  "totalPlayers": 4,
+  "levelRequired": 50,
+  "levelSync": 50,
+  "timeLimitMin": 90,
+  "unlock": {
+   "msqQuest": {
+    "id": 65611,
+    "tcName": "別有洞天",
+    "param": "INSTANCEDUNGEON0",
+    "order": 264
+   },
+   "cfcUnlockQuest": null,
+   "note": "the MSQ quest has an INSTANCEDUNGEON# parameter naming this duty (parameter meaning INFERRED); CFC.UnlockQuest is empty for this row"
+  },
+  "evidence": "MEASURED"
+ },
+ "bosses": [
+  {
+   "order": 1,
+   "role": "mid",
+   "bnpcNameId": 3038,
+   "tcName": "冰錐萬迪爾",
+   "creditBases": [
+    {
+     "bnpcBase": 3335,
+     "modelChara": 825,
+     "rank": 6,
+     "evidence": "MEASURED sheet row; role INFERRED (blk-duty-bosses / duty-1..3 bindings)"
+    }
+   ],
+   "phaseBodies": null,
+   "placements": [],
+   "hp": {
+    "status": "OPEN",
+    "recordedMaxHp": null,
+    "checked": [
+     "work/world-evidence-pack/v5-runtime/live_logs/normalized/npc_hp_position_observations (only territory 293, CFC 60 hard, appears; not this duty)",
+     "tables/mappy_actor_observations (no row for this name id)",
+     "data/original-client/spawns/encounters/*.hp.json (1036 only)"
+    ],
+    "web": [],
+    "fallback": {
+     "label": "改編 fallback",
+     "rule": "monster-hp-v3 baseObserved at the boss level for an ordinary actor; a boss multiplier has no source and stays OPEN",
+     "level": 50,
+     "levelBasis": "duty levelSync",
+     "baseObserved": 2589,
+     "maxHpOrdinary": 2589,
+     "bossMultiplier": null,
+     "evidence": "INFERRED"
+    }
+   },
+   "abilities": [
+    {
+     "actionId": 872,
+     "bossModSymbol": "Attack",
+     "module": "D261Wandil",
+     "tc": {
+      "actionId": 872,
+      "tcRow": true,
+      "tcName": "攻擊",
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 1,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "D20/D1B/D1D/D23/D19/D24/D07/D1F/3977",
+     "casterOids": [
+      3360,
+      3355,
+      3357,
+      3363,
+      3353,
+      3364,
+      3335,
+      3359,
+      14711
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "player",
+     "use": "auto-attack",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "D20/D1B/D1D/D23/D19/D24/D07/D1F/3977->player, no cast, single-target",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D26Snowcloak/D261Wandil.cs#L13"
+    },
+    {
+     "actionId": 510,
+     "bossModSymbol": "FoulBite",
+     "module": "D261Wandil",
+     "tc": {
+      "actionId": 510,
+      "tcRow": true,
+      "tcName": "糾纏咬",
+      "castSec": 0.0,
+      "recastSec": 6.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "D23",
+     "casterOids": [
+      3363
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": false,
+     "targetKind": "player",
+     "use": "no-cast",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "D23->player, no cast, single-target",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D26Snowcloak/D261Wandil.cs#L14"
+    },
+    {
+     "actionId": 3080,
+     "bossModSymbol": "SnowDrift",
+     "module": "D261Wandil",
+     "tc": {
+      "actionId": 3080,
+      "tcRow": true,
+      "tcName": "風雪",
+      "castSec": 5.0,
+      "recastSec": 1.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "D07",
+     "casterOids": [
+      3335
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 5.0,
+     "castMatchesTc": true,
+     "bossModComment": "D07->self, 5.0s cast, single-target",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D26Snowcloak/D261Wandil.cs#L15"
+    },
+    {
+     "actionId": 3079,
+     "bossModSymbol": "SnowDrift1",
+     "module": "D261Wandil",
+     "tc": {
+      "actionId": 3079,
+      "tcRow": true,
+      "tcName": "風雪",
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 80,
+      "castType": 5,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "D2E",
+     "casterOids": [
+      3374
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "no-cast",
+     "flags": [],
+     "shape": {
+      "kind": "circle",
+      "radius": 80.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "D2E->self, no cast, range 80+R circle",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D26Snowcloak/D261Wandil.cs#L16"
+    },
+    {
+     "actionId": 3084,
+     "bossModSymbol": "IceGuillotine",
+     "module": "D261Wandil",
+     "tc": {
+      "actionId": 3084,
+      "tcRow": true,
+      "tcName": "斷頭冰台",
+      "castSec": 0.0,
+      "recastSec": 3.0,
+      "effectRange": 8,
+      "castType": 3,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "D07",
+     "casterOids": [
+      3335
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "player",
+     "use": "no-cast",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "D07->player, no cast, range 8+R ?-degree cone",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D26Snowcloak/D261Wandil.cs#L17"
+    },
+    {
+     "actionId": 3083,
+     "bossModSymbol": "ColdWave",
+     "module": "D261Wandil",
+     "tc": {
+      "actionId": 3083,
+      "tcRow": true,
+      "tcName": "寒潮",
+      "castSec": 3.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 0,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "D07",
+     "casterOids": [
+      3335
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 3.0,
+     "castMatchesTc": true,
+     "bossModComment": "D07->self, 3.0s cast, ???",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D26Snowcloak/D261Wandil.cs#L18"
+    },
+    {
+     "actionId": 3111,
+     "bossModSymbol": "ColdWave1",
+     "module": "D261Wandil",
+     "tc": {
+      "actionId": 3111,
+      "tcRow": true,
+      "tcName": "寒潮",
+      "castSec": 4.0,
+      "recastSec": 0.0,
+      "effectRange": 8,
+      "castType": 2,
+      "omen": 1,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "D2E",
+     "casterOids": [
+      3374
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": false,
+     "targetKind": "location",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "circle",
+      "radius": 8.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 4.0,
+     "castMatchesTc": true,
+     "bossModComment": "D2E->location, 4.0s cast, range 8 circle",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D26Snowcloak/D261Wandil.cs#L19"
+    },
+    {
+     "actionId": 3082,
+     "bossModSymbol": "Tundra",
+     "module": "D261Wandil",
+     "tc": {
+      "actionId": 3082,
+      "tcRow": true,
+      "tcName": "凍原",
+      "castSec": 3.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 1,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "D07",
+     "casterOids": [
+      3335
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 3.0,
+     "castMatchesTc": true,
+     "bossModComment": "D07->self, 3.0s cast, single-target",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D26Snowcloak/D261Wandil.cs#L20"
+    },
+    {
+     "actionId": 3085,
+     "bossModSymbol": "HypothermalCombustion",
+     "module": "D261Wandil",
+     "tc": {
+      "actionId": 3085,
+      "tcRow": true,
+      "tcName": "冰碎",
+      "castSec": 3.0,
+      "recastSec": 6.0,
+      "effectRange": 80,
+      "castType": 5,
+      "omen": 1,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "D09",
+     "casterOids": [
+      3337
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "circle",
+      "radius": 80.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 3.0,
+     "castMatchesTc": true,
+     "bossModComment": "D09->self, 3.0s cast, range 80+R circle",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D26Snowcloak/D261Wandil.cs#L21"
+    }
+   ],
+   "actors": [
+    {
+     "symbol": "Wandil",
+     "module": "D261Wandil",
+     "bnpcBase": 3374,
+     "comment": "R0.500, x?",
+     "helper": false,
+     "bnpcNameIds": [
+      {
+       "id": 3038,
+       "tcName": "冰錐萬迪爾"
+      }
+     ],
+     "nameEvidence": "MEASURED (observed base in this territory -> TC BNpcName)"
+    },
+    {
+     "symbol": "FrostBomb",
+     "module": "D261Wandil",
+     "bnpcBase": 3337,
+     "comment": "",
+     "helper": false,
+     "bnpcNameIds": [
+      {
+       "id": 3039,
+       "tcName": "寒霜炸彈"
+      }
+     ],
+     "nameEvidence": "MEASURED (observed base in this territory -> TC BNpcName)"
+    },
+    {
+     "symbol": "Helper",
+     "module": "D261Wandil",
+     "bnpcBase": 9020,
+     "comment": "",
+     "helper": true,
+     "bnpcNameIds": [],
+     "nameEvidence": "helper: ModelChara 480 actors carry the boss name but are never credited"
+    }
+   ],
+   "adds": {
+    "note": null,
+    "evidence": "OPEN",
+    "spawnTrigger": "OPEN"
+   },
+   "timeline": [],
+   "timelineStatus": {
+    "level": "OPEN",
+    "note": "TrivialPhase in BossMod: no order, no timers; no TC source"
+   },
+   "phases": [],
+   "phasesNote": "no phase source; fallback only",
+   "web": [],
+   "fallback": {
+    "label": "改編 fallback",
+    "status": "proposal only, not a recreation of the original encounter script",
+    "rules": [
+     "auto-attack with the first id of autoAttackActionIds at implementation_choice 3.0 s",
+     "entries (boss casts and boss no-cast cleaves only) fire in listed order, each when off its own interval (max of TC Recast and 8.0 s); first use 8.0 s after combat starts (implementation_choice, no source)",
+     "resolvesWith lists the helper or other-actor rows that belong to the entry (stem rule plus the explicit FALLBACK_LINKS map); their delay after the parent is OPEN",
+     "phaseEntries run only after their phase trigger; a trigger without a percent is OPEN and the fallback never enters that phase",
+     "conditionalEntries (enrage, wipe, one-shot, summon, suicide rows) are never part of the rotation: trigger OPEN, an integrator decides how and whether to fire them",
+     "actorCasts are casts of other actors (adds, phase actors): listed for completeness, no timing",
+     "bodies: one per BossMod module; CFC 830 has a phase-1 body and a phase-2 body that must not share one rotation"
+    ],
+    "firstUseSec": 8.0,
+    "spacingSec": 8.0,
+    "bodies": [
+     {
+      "module": "D261Wandil",
+      "bnpcBase": 3335,
+      "autoAttackActionIds": [
+       872
+      ],
+      "entries": [
+       {
+        "actionId": 3080,
+        "tcName": "風雪",
+        "bossModSymbol": "SnowDrift",
+        "module": "D261Wandil",
+        "castSec": 5.0,
+        "recastSecTc": 1.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [
+         "SnowDrift1"
+        ],
+        "flags": [],
+        "shape": null,
+        "targetKind": "self",
+        "caster": "D07"
+       },
+       {
+        "actionId": 3084,
+        "tcName": "斷頭冰台",
+        "bossModSymbol": "IceGuillotine",
+        "module": "D261Wandil",
+        "castSec": 0.0,
+        "recastSecTc": 3.0,
+        "intervalSec": 8.0,
+        "noCast": true,
+        "resolvesWith": [],
+        "flags": [],
+        "shape": null,
+        "targetKind": "player",
+        "caster": "D07"
+       },
+       {
+        "actionId": 3083,
+        "tcName": "寒潮",
+        "bossModSymbol": "ColdWave",
+        "module": "D261Wandil",
+        "castSec": 3.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [
+         "ColdWave1"
+        ],
+        "flags": [],
+        "shape": null,
+        "targetKind": "self",
+        "caster": "D07"
+       },
+       {
+        "actionId": 3082,
+        "tcName": "凍原",
+        "bossModSymbol": "Tundra",
+        "module": "D261Wandil",
+        "castSec": 3.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [],
+        "shape": null,
+        "targetKind": "self",
+        "caster": "D07"
+       }
+      ],
+      "phaseEntries": [],
+      "conditionalEntries": [],
+      "actorCasts": [
+       {
+        "actionId": 3085,
+        "tcName": "冰碎",
+        "bossModSymbol": "HypothermalCombustion",
+        "caster": "D09",
+        "castSec": 3.0,
+        "flags": [],
+        "shape": {
+         "kind": "circle",
+         "radius": 80.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "note": "cast by an actor other than the boss; fired by that actor's own script, not by the boss rotation"
+       }
+      ]
+     }
+    ]
+   },
+   "winCondition": {
+    "kind": "boss-death",
+    "bnpcNameId": 3038,
+    "creditBases": [
+     3335
+    ],
+    "helpersNeverCredit": "ModelChara 480 actors (BNpcBase 9020 and the BossMod Helper OIDs)",
+    "evidence": "OPEN",
+    "note": "no local director script ties a death to the clear; the proposal for the integrator is credit by base id (改編)"
+   }
+  },
+  {
+   "order": 2,
+   "role": "mid",
+   "bnpcNameId": 3040,
+   "tcName": "雪人",
+   "creditBases": [
+    {
+     "bnpcBase": 14711,
+     "modelChara": 767,
+     "rank": 6,
+     "evidence": "MEASURED sheet row; role INFERRED (blk-duty-bosses / duty-1..3 bindings)"
+    }
+   ],
+   "phaseBodies": null,
+   "placements": [],
+   "hp": {
+    "status": "OPEN",
+    "recordedMaxHp": null,
+    "checked": [
+     "work/world-evidence-pack/v5-runtime/live_logs/normalized/npc_hp_position_observations (only territory 293, CFC 60 hard, appears; not this duty)",
+     "tables/mappy_actor_observations (no row for this name id)",
+     "data/original-client/spawns/encounters/*.hp.json (1036 only)"
+    ],
+    "web": [],
+    "fallback": {
+     "label": "改編 fallback",
+     "rule": "monster-hp-v3 baseObserved at the boss level for an ordinary actor; a boss multiplier has no source and stays OPEN",
+     "level": 50,
+     "levelBasis": "duty levelSync",
+     "baseObserved": 2589,
+     "maxHpOrdinary": 2589,
+     "bossMultiplier": null,
+     "evidence": "INFERRED"
+    }
+   },
+   "abilities": [
+    {
+     "actionId": 872,
+     "bossModSymbol": "Attack",
+     "module": "D262Yeti",
+     "tc": {
+      "actionId": 872,
+      "tcRow": true,
+      "tcName": "攻擊",
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 1,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "D20/D1B/D1D/D23/D19/D24/D07/D1F/3977",
+     "casterOids": [
+      3360,
+      3355,
+      3357,
+      3363,
+      3353,
+      3364,
+      3335,
+      3359,
+      14711
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "player",
+     "use": "auto-attack",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "D20/D1B/D1D/D23/D19/D24/D07/D1F/3977->player, no cast, single-target",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D26Snowcloak/D262Yeti.cs#L11"
+    },
+    {
+     "actionId": 29585,
+     "bossModSymbol": "Buffet",
+     "module": "D262Yeti",
+     "tc": {
+      "actionId": 29585,
+      "tcRow": true,
+      "tcName": "毆打",
+      "castSec": 3.0,
+      "recastSec": 0.0,
+      "effectRange": 12,
+      "castType": 13,
+      "omen": 5,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "3977",
+     "casterOids": [
+      14711
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "cone",
+      "radius": 12.0,
+      "angleDeg": 120.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 3.0,
+     "castMatchesTc": true,
+     "bossModComment": "3977->self, 3.0s cast, range 12 120-degree cone",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D26Snowcloak/D262Yeti.cs#L12"
+    },
+    {
+     "actionId": 29582,
+     "bossModSymbol": "Northerlies",
+     "module": "D262Yeti",
+     "tc": {
+      "actionId": 29582,
+      "tcRow": true,
+      "tcName": "狂風暴雪",
+      "castSec": 5.0,
+      "recastSec": 0.0,
+      "effectRange": 80,
+      "castType": 2,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "3977",
+     "casterOids": [
+      14711
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "circle",
+      "radius": 80.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 5.0,
+     "castMatchesTc": true,
+     "bossModComment": "3977->self, 5.0s cast, range 80 circle",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D26Snowcloak/D262Yeti.cs#L13"
+    },
+    {
+     "actionId": 29583,
+     "bossModSymbol": "FrozenMist",
+     "module": "D262Yeti",
+     "tc": {
+      "actionId": 29583,
+      "tcRow": true,
+      "tcName": "凍霧",
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "3977",
+     "casterOids": [
+      14711
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "no-cast",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "3977->self, no cast, single-target",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D26Snowcloak/D262Yeti.cs#L14"
+    },
+    {
+     "actionId": 29584,
+     "bossModSymbol": "Updrift",
+     "module": "D262Yeti",
+     "tc": {
+      "actionId": 29584,
+      "tcRow": true,
+      "tcName": "震飛",
+      "castSec": 4.0,
+      "recastSec": 0.0,
+      "effectRange": 80,
+      "castType": 2,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "3977",
+     "casterOids": [
+      14711
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "circle",
+      "radius": 80.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 4.0,
+     "castMatchesTc": true,
+     "bossModComment": "3977->self, 4.0s cast, range 80 circle",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D26Snowcloak/D262Yeti.cs#L15"
+    },
+    {
+     "actionId": 29588,
+     "bossModSymbol": "A",
+     "module": "D262Yeti",
+     "tc": {
+      "actionId": 29588,
+      "tcRow": true,
+      "tcName": null,
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "3978",
+     "casterOids": [
+      14712
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "no-cast",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "3978->self, no cast, single-target",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D26Snowcloak/D262Yeti.cs#L16"
+    },
+    {
+     "actionId": 29587,
+     "bossModSymbol": "B",
+     "module": "D262Yeti",
+     "tc": {
+      "actionId": 29587,
+      "tcRow": true,
+      "tcName": null,
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "3978",
+     "casterOids": [
+      14712
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "no-cast",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "3978->self, no cast, single-targe",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D26Snowcloak/D262Yeti.cs#L17"
+    },
+    {
+     "actionId": 29586,
+     "bossModSymbol": "Spin",
+     "module": "D262Yeti",
+     "tc": {
+      "actionId": 29586,
+      "tcRow": true,
+      "tcName": "迴轉",
+      "castSec": 5.0,
+      "recastSec": 0.0,
+      "effectRange": 11,
+      "castType": 2,
+      "omen": 1,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "3977",
+     "casterOids": [
+      14711
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "circle",
+      "radius": 11.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 5.0,
+     "castMatchesTc": true,
+     "bossModComment": "3977->self, 5.0s cast, range 11 circle",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D26Snowcloak/D262Yeti.cs#L18"
+    },
+    {
+     "actionId": 25583,
+     "bossModSymbol": "FrozenSpike",
+     "module": "D262Yeti",
+     "tc": {
+      "actionId": 25583,
+      "tcRow": true,
+      "tcName": "凍刺",
+      "castSec": 4.5,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "3977",
+     "casterOids": [
+      14711
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 4.5,
+     "castMatchesTc": true,
+     "bossModComment": "3977->self, 4.5+0.5s cast, single-target",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D26Snowcloak/D262Yeti.cs#L19"
+    },
+    {
+     "actionId": 29592,
+     "bossModSymbol": "FrozenSpike1",
+     "module": "D262Yeti",
+     "tc": {
+      "actionId": 29592,
+      "tcRow": true,
+      "tcName": "凍刺",
+      "castSec": 5.0,
+      "recastSec": 0.0,
+      "effectRange": 6,
+      "castType": 2,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 2,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "233C",
+     "casterOids": [
+      9020
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": true,
+     "targetKind": "player",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "circle",
+      "radius": 6.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 5.0,
+     "castMatchesTc": true,
+     "bossModComment": "233C->player, 5.0s cast, range 6 circle",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D26Snowcloak/D262Yeti.cs#L20"
+    },
+    {
+     "actionId": 29591,
+     "bossModSymbol": "FrozenCircle",
+     "module": "D262Yeti",
+     "tc": {
+      "actionId": 29591,
+      "tcRow": true,
+      "tcName": "凍環",
+      "castSec": 5.0,
+      "recastSec": 0.0,
+      "effectRange": 40,
+      "castType": 10,
+      "omen": 408,
+      "xAxisModifier": 0,
+      "actionCategory": 2,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "233C",
+     "casterOids": [
+      9020
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": true,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 5.0,
+     "castMatchesTc": true,
+     "bossModComment": "233C->self, 5.0s cast, range ?-40 donut",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D26Snowcloak/D262Yeti.cs#L21"
+    },
+    {
+     "actionId": 29589,
+     "bossModSymbol": "HeavySnow",
+     "module": "D262Yeti",
+     "tc": {
+      "actionId": 29589,
+      "tcRow": true,
+      "tcName": "大雪球",
+      "castSec": 6.5,
+      "recastSec": 0.0,
+      "effectRange": 15,
+      "castType": 2,
+      "omen": 1,
+      "xAxisModifier": 0,
+      "actionCategory": 2,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "233C",
+     "casterOids": [
+      9020
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": true,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "circle",
+      "radius": 15.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 6.5,
+     "castMatchesTc": true,
+     "bossModComment": "233C->self, 6.5s cast, range 15 circle",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D26Snowcloak/D262Yeti.cs#L22"
+    },
+    {
+     "actionId": 29590,
+     "bossModSymbol": "LightSnow",
+     "module": "D262Yeti",
+     "tc": {
+      "actionId": 29590,
+      "tcRow": true,
+      "tcName": "小雪球",
+      "castSec": 7.0,
+      "recastSec": 0.0,
+      "effectRange": 2,
+      "castType": 2,
+      "omen": 1,
+      "xAxisModifier": 0,
+      "actionCategory": 2,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "233C",
+     "casterOids": [
+      9020
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": true,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "circle",
+      "radius": 2.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 7.0,
+     "castMatchesTc": true,
+     "bossModComment": "233C->self, 7.0s cast, range 2 circle",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D26Snowcloak/D262Yeti.cs#L23"
+    }
+   ],
+   "actors": [
+    {
+     "symbol": "Snowball1",
+     "module": "D262Yeti",
+     "bnpcBase": 9020,
+     "comment": "R0.500, x?, Helper type",
+     "helper": false,
+     "bnpcNameIds": [
+      {
+       "id": 3040,
+       "tcName": "雪人"
+      },
+      {
+       "id": 3042,
+       "tcName": "雪球"
+      },
+      {
+       "id": 3044,
+       "tcName": "芬里爾"
+      }
+     ],
+     "nameEvidence": "MEASURED (observed base in this territory -> TC BNpcName)"
+    },
+    {
+     "symbol": "Snowball2",
+     "module": "D262Yeti",
+     "bnpcBase": 14712,
+     "comment": "R1.000-4.000, x?",
+     "helper": false,
+     "bnpcNameIds": [
+      {
+       "id": 3042,
+       "tcName": "雪球"
+      }
+     ],
+     "nameEvidence": "MEASURED (observed base in this territory -> TC BNpcName)"
+    }
+   ],
+   "adds": {
+    "note": null,
+    "evidence": "OPEN",
+    "spawnTrigger": "OPEN"
+   },
+   "timeline": [],
+   "timelineStatus": {
+    "level": "OPEN",
+    "note": "TrivialPhase in BossMod: no order, no timers; no TC source"
+   },
+   "phases": [],
+   "phasesNote": "no phase source; fallback only",
+   "web": [],
+   "fallback": {
+    "label": "改編 fallback",
+    "status": "proposal only, not a recreation of the original encounter script",
+    "rules": [
+     "auto-attack with the first id of autoAttackActionIds at implementation_choice 3.0 s",
+     "entries (boss casts and boss no-cast cleaves only) fire in listed order, each when off its own interval (max of TC Recast and 8.0 s); first use 8.0 s after combat starts (implementation_choice, no source)",
+     "resolvesWith lists the helper or other-actor rows that belong to the entry (stem rule plus the explicit FALLBACK_LINKS map); their delay after the parent is OPEN",
+     "phaseEntries run only after their phase trigger; a trigger without a percent is OPEN and the fallback never enters that phase",
+     "conditionalEntries (enrage, wipe, one-shot, summon, suicide rows) are never part of the rotation: trigger OPEN, an integrator decides how and whether to fire them",
+     "actorCasts are casts of other actors (adds, phase actors): listed for completeness, no timing",
+     "bodies: one per BossMod module; CFC 830 has a phase-1 body and a phase-2 body that must not share one rotation"
+    ],
+    "firstUseSec": 8.0,
+    "spacingSec": 8.0,
+    "bodies": [
+     {
+      "module": "D262Yeti",
+      "bnpcBase": 14711,
+      "autoAttackActionIds": [
+       872
+      ],
+      "entries": [
+       {
+        "actionId": 29585,
+        "tcName": "毆打",
+        "bossModSymbol": "Buffet",
+        "module": "D262Yeti",
+        "castSec": 3.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [],
+        "shape": {
+         "kind": "cone",
+         "radius": 12.0,
+         "angleDeg": 120.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "targetKind": "self",
+        "caster": "3977"
+       },
+       {
+        "actionId": 29582,
+        "tcName": "狂風暴雪",
+        "bossModSymbol": "Northerlies",
+        "module": "D262Yeti",
+        "castSec": 5.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [],
+        "shape": {
+         "kind": "circle",
+         "radius": 80.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "targetKind": "self",
+        "caster": "3977"
+       },
+       {
+        "actionId": 29584,
+        "tcName": "震飛",
+        "bossModSymbol": "Updrift",
+        "module": "D262Yeti",
+        "castSec": 4.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [],
+        "shape": {
+         "kind": "circle",
+         "radius": 80.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "targetKind": "self",
+        "caster": "3977"
+       },
+       {
+        "actionId": 29586,
+        "tcName": "迴轉",
+        "bossModSymbol": "Spin",
+        "module": "D262Yeti",
+        "castSec": 5.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [],
+        "shape": {
+         "kind": "circle",
+         "radius": 11.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "targetKind": "self",
+        "caster": "3977"
+       },
+       {
+        "actionId": 25583,
+        "tcName": "凍刺",
+        "bossModSymbol": "FrozenSpike",
+        "module": "D262Yeti",
+        "castSec": 4.5,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [
+         "FrozenSpike1"
+        ],
+        "flags": [],
+        "shape": null,
+        "targetKind": "self",
+        "caster": "3977"
+       }
+      ],
+      "phaseEntries": [],
+      "conditionalEntries": [],
+      "actorCasts": []
+     }
+    ]
+   },
+   "winCondition": {
+    "kind": "boss-death",
+    "bnpcNameId": 3040,
+    "creditBases": [
+     14711
+    ],
+    "helpersNeverCredit": "ModelChara 480 actors (BNpcBase 9020 and the BossMod Helper OIDs)",
+    "evidence": "OPEN",
+    "note": "no local director script ties a death to the clear; the proposal for the integrator is credit by base id (改編)"
+   }
+  },
+  {
+   "order": 3,
+   "role": "final",
+   "bnpcNameId": 3044,
+   "tcName": "芬里爾",
+   "creditBases": [
+    {
+     "bnpcBase": 14713,
+     "modelChara": 248,
+     "rank": 2,
+     "evidence": "MEASURED sheet row; role INFERRED (blk-duty-bosses / duty-1..3 bindings)"
+    }
+   ],
+   "phaseBodies": null,
+   "placements": [],
+   "hp": {
+    "status": "OPEN",
+    "recordedMaxHp": null,
+    "checked": [
+     "work/world-evidence-pack/v5-runtime/live_logs/normalized/npc_hp_position_observations (only territory 293, CFC 60 hard, appears; not this duty)",
+     "tables/mappy_actor_observations (no row for this name id)",
+     "data/original-client/spawns/encounters/*.hp.json (1036 only)"
+    ],
+    "web": [],
+    "fallback": {
+     "label": "改編 fallback",
+     "rule": "monster-hp-v3 baseObserved at the boss level for an ordinary actor; a boss multiplier has no source and stays OPEN",
+     "level": 50,
+     "levelBasis": "duty levelSync",
+     "baseObserved": 2589,
+     "maxHpOrdinary": 2589,
+     "bossMultiplier": null,
+     "evidence": "INFERRED"
+    }
+   },
+   "abilities": [
+    {
+     "actionId": 872,
+     "bossModSymbol": "Attack",
+     "module": "D263Fenrir",
+     "tc": {
+      "actionId": 872,
+      "tcRow": true,
+      "tcName": "攻擊",
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 1,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "D20/D1B/D23/D1D/D19/D24/D07/D1F/3977/D30/D1C/D22/3979",
+     "casterOids": [
+      3360,
+      3355,
+      3363,
+      3357,
+      3353,
+      3364,
+      3335,
+      3359,
+      14711,
+      3376,
+      3356,
+      3362,
+      14713
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "player",
+     "use": "auto-attack",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "D20/D1B/D23/D1D/D19/D24/D07/D1F/3977/D30/D1C/D22/3979->player, no cast, single-target",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D26Snowcloak/D263Fenrir.cs#L11"
+    },
+    {
+     "actionId": 29594,
+     "bossModSymbol": "ThousandYearStorm",
+     "module": "D263Fenrir",
+     "tc": {
+      "actionId": 29594,
+      "tcRow": true,
+      "tcName": "千年風雪",
+      "castSec": 5.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "3979",
+     "casterOids": [
+      14713
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 5.0,
+     "castMatchesTc": true,
+     "bossModComment": "3979->self, 5.0s cast, single-target",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D26Snowcloak/D263Fenrir.cs#L12"
+    },
+    {
+     "actionId": 29595,
+     "bossModSymbol": "ThousandYearStorm1",
+     "module": "D263Fenrir",
+     "tc": {
+      "actionId": 29595,
+      "tcRow": true,
+      "tcName": "千年風雪",
+      "castSec": 5.0,
+      "recastSec": 0.0,
+      "effectRange": 100,
+      "castType": 2,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "233C",
+     "casterOids": [
+      9020
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": true,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "circle",
+      "radius": 100.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 5.0,
+     "castMatchesTc": true,
+     "bossModComment": "233C->self, 5.0s cast, range 100 circle",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D26Snowcloak/D263Fenrir.cs#L13"
+    },
+    {
+     "actionId": 29598,
+     "bossModSymbol": "HowlingMoon",
+     "module": "D263Fenrir",
+     "tc": {
+      "actionId": 29598,
+      "tcRow": true,
+      "tcName": "月夜狼嚎",
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 0,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 4,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "3979",
+     "casterOids": [
+      14713
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "no-cast",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "3979->self, no cast, ???",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D26Snowcloak/D263Fenrir.cs#L14"
+    },
+    {
+     "actionId": 29596,
+     "bossModSymbol": "EclipticBite",
+     "module": "D263Fenrir",
+     "tc": {
+      "actionId": 29596,
+      "tcRow": true,
+      "tcName": "冰狼蝕日",
+      "castSec": 5.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "3979",
+     "casterOids": [
+      14713
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "player",
+     "use": "cast",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 5.0,
+     "castMatchesTc": true,
+     "bossModComment": "3979->player, 5.0s cast, single-target",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D26Snowcloak/D263Fenrir.cs#L15"
+    },
+    {
+     "actionId": 29600,
+     "bossModSymbol": "PillarImpact",
+     "module": "D263Fenrir",
+     "tc": {
+      "actionId": 29600,
+      "tcRow": true,
+      "tcName": "崩落",
+      "castSec": 2.5,
+      "recastSec": 0.0,
+      "effectRange": 4,
+      "castType": 2,
+      "omen": 1,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "397A/player",
+     "casterOids": [
+      14714,
+      null
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "circle",
+      "radius": 4.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 2.5,
+     "castMatchesTc": true,
+     "bossModComment": "397A/player->self, 2.5s cast, range 4 circle",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D26Snowcloak/D263Fenrir.cs#L16"
+    },
+    {
+     "actionId": 29593,
+     "bossModSymbol": "HeavenswardRoar",
+     "module": "D263Fenrir",
+     "tc": {
+      "actionId": 29593,
+      "tcRow": true,
+      "tcName": "蒼天咆哮",
+      "castSec": 5.0,
+      "recastSec": 0.0,
+      "effectRange": 50,
+      "castType": 13,
+      "omen": 3,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "3979",
+     "casterOids": [
+      14713
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "cone",
+      "radius": 50.0,
+      "angleDeg": 60.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 5.0,
+     "castMatchesTc": true,
+     "bossModComment": "3979->self, 5.0s cast, range 50 60-degree cone",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D26Snowcloak/D263Fenrir.cs#L17"
+    },
+    {
+     "actionId": 29648,
+     "bossModSymbol": "PillarShatterEarly",
+     "module": "D263Fenrir",
+     "tc": {
+      "actionId": 29648,
+      "tcRow": true,
+      "tcName": "飛散",
+      "castSec": 6.0,
+      "recastSec": 0.0,
+      "effectRange": 8,
+      "castType": 2,
+      "omen": 1,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "397A/player",
+     "casterOids": [
+      14714,
+      null
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "circle",
+      "radius": 8.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 6.0,
+     "castMatchesTc": true,
+     "bossModComment": "397A/player->self, 6.0s cast, range 8 circle",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D26Snowcloak/D263Fenrir.cs#L18"
+    },
+    {
+     "actionId": 29601,
+     "bossModSymbol": "PillarShatterLate",
+     "module": "D263Fenrir",
+     "tc": {
+      "actionId": 29601,
+      "tcRow": true,
+      "tcName": "飛散",
+      "castSec": 2.0,
+      "recastSec": 0.0,
+      "effectRange": 8,
+      "castType": 2,
+      "omen": 1,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "397A",
+     "casterOids": [
+      14714
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "circle",
+      "radius": 8.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 2.0,
+     "castMatchesTc": true,
+     "bossModComment": "397A->self, 2.0s cast, range 8 circle",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D26Snowcloak/D263Fenrir.cs#L19"
+    },
+    {
+     "actionId": 29599,
+     "bossModSymbol": "LunarCry",
+     "module": "D263Fenrir",
+     "tc": {
+      "actionId": 29599,
+      "tcRow": true,
+      "tcName": "月下咆哮",
+      "castSec": 8.0,
+      "recastSec": 0.0,
+      "effectRange": 80,
+      "castType": 2,
+      "omen": 1,
+      "xAxisModifier": 0,
+      "actionCategory": 4,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "3979",
+     "casterOids": [
+      14713
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "circle",
+      "radius": 80.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 8.0,
+     "castMatchesTc": true,
+     "bossModComment": "3979->self, 8.0s cast, range 80 circle",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D26Snowcloak/D263Fenrir.cs#L20"
+    },
+    {
+     "actionId": 29597,
+     "bossModSymbol": "A",
+     "module": "D263Fenrir",
+     "tc": {
+      "actionId": 29597,
+      "tcRow": true,
+      "tcName": null,
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 7,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "3979",
+     "casterOids": [
+      14713
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "location",
+     "use": "no-cast",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "3979->location, no cast, ???",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D26Snowcloak/D263Fenrir.cs#L22"
+    }
+   ],
+   "actors": [
+    {
+     "symbol": "Icicle",
+     "module": "D263Fenrir",
+     "bnpcBase": 14714,
+     "comment": "R2.500, x?",
+     "helper": false,
+     "bnpcNameIds": [
+      {
+       "id": 3045,
+       "tcName": "冰柱"
+      }
+     ],
+     "nameEvidence": "MEASURED (observed base in this territory -> TC BNpcName)"
+    },
+    {
+     "symbol": "Helper",
+     "module": "D263Fenrir",
+     "bnpcBase": 9020,
+     "comment": "R0.500, x?, Helper type",
+     "helper": true,
+     "bnpcNameIds": [],
+     "nameEvidence": "helper: ModelChara 480 actors carry the boss name but are never credited"
+    }
+   ],
+   "adds": {
+    "note": null,
+    "evidence": "OPEN",
+    "spawnTrigger": "OPEN"
+   },
+   "timeline": [],
+   "timelineStatus": {
+    "level": "OPEN",
+    "note": "TrivialPhase in BossMod: no order, no timers; no TC source"
+   },
+   "phases": [],
+   "phasesNote": "no phase source; fallback only",
+   "web": [],
+   "fallback": {
+    "label": "改編 fallback",
+    "status": "proposal only, not a recreation of the original encounter script",
+    "rules": [
+     "auto-attack with the first id of autoAttackActionIds at implementation_choice 3.0 s",
+     "entries (boss casts and boss no-cast cleaves only) fire in listed order, each when off its own interval (max of TC Recast and 8.0 s); first use 8.0 s after combat starts (implementation_choice, no source)",
+     "resolvesWith lists the helper or other-actor rows that belong to the entry (stem rule plus the explicit FALLBACK_LINKS map); their delay after the parent is OPEN",
+     "phaseEntries run only after their phase trigger; a trigger without a percent is OPEN and the fallback never enters that phase",
+     "conditionalEntries (enrage, wipe, one-shot, summon, suicide rows) are never part of the rotation: trigger OPEN, an integrator decides how and whether to fire them",
+     "actorCasts are casts of other actors (adds, phase actors): listed for completeness, no timing",
+     "bodies: one per BossMod module; CFC 830 has a phase-1 body and a phase-2 body that must not share one rotation"
+    ],
+    "firstUseSec": 8.0,
+    "spacingSec": 8.0,
+    "bodies": [
+     {
+      "module": "D263Fenrir",
+      "bnpcBase": 14713,
+      "autoAttackActionIds": [
+       872
+      ],
+      "entries": [
+       {
+        "actionId": 29594,
+        "tcName": "千年風雪",
+        "bossModSymbol": "ThousandYearStorm",
+        "module": "D263Fenrir",
+        "castSec": 5.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [
+         "ThousandYearStorm1"
+        ],
+        "flags": [],
+        "shape": null,
+        "targetKind": "self",
+        "caster": "3979"
+       },
+       {
+        "actionId": 29596,
+        "tcName": "冰狼蝕日",
+        "bossModSymbol": "EclipticBite",
+        "module": "D263Fenrir",
+        "castSec": 5.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [],
+        "shape": null,
+        "targetKind": "player",
+        "caster": "3979"
+       },
+       {
+        "actionId": 29593,
+        "tcName": "蒼天咆哮",
+        "bossModSymbol": "HeavenswardRoar",
+        "module": "D263Fenrir",
+        "castSec": 5.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [],
+        "shape": {
+         "kind": "cone",
+         "radius": 50.0,
+         "angleDeg": 60.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "targetKind": "self",
+        "caster": "3979"
+       },
+       {
+        "actionId": 29599,
+        "tcName": "月下咆哮",
+        "bossModSymbol": "LunarCry",
+        "module": "D263Fenrir",
+        "castSec": 8.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [],
+        "shape": {
+         "kind": "circle",
+         "radius": 80.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "targetKind": "self",
+        "caster": "3979"
+       }
+      ],
+      "phaseEntries": [],
+      "conditionalEntries": [],
+      "actorCasts": [
+       {
+        "actionId": 29600,
+        "tcName": "崩落",
+        "bossModSymbol": "PillarImpact",
+        "caster": "397A/player",
+        "castSec": 2.5,
+        "flags": [],
+        "shape": {
+         "kind": "circle",
+         "radius": 4.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "note": "cast by an actor other than the boss; fired by that actor's own script, not by the boss rotation"
+       },
+       {
+        "actionId": 29648,
+        "tcName": "飛散",
+        "bossModSymbol": "PillarShatterEarly",
+        "caster": "397A/player",
+        "castSec": 6.0,
+        "flags": [],
+        "shape": {
+         "kind": "circle",
+         "radius": 8.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "note": "cast by an actor other than the boss; fired by that actor's own script, not by the boss rotation"
+       },
+       {
+        "actionId": 29601,
+        "tcName": "飛散",
+        "bossModSymbol": "PillarShatterLate",
+        "caster": "397A",
+        "castSec": 2.0,
+        "flags": [],
+        "shape": {
+         "kind": "circle",
+         "radius": 8.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "note": "cast by an actor other than the boss; fired by that actor's own script, not by the boss rotation"
+       }
+      ]
+     }
+    ]
+   },
+   "winCondition": {
+    "kind": "boss-death",
+    "bnpcNameId": 3044,
+    "creditBases": [
+     14713
+    ],
+    "helpersNeverCredit": "ModelChara 480 actors (BNpcBase 9020 and the BossMod Helper OIDs)",
+    "evidence": "OPEN",
+    "note": "no local director script ties a death to the clear; the proposal for the integrator is credit by base id (改編)"
+   }
+  }
+ ],
+ "trashPacks": [],
+ "addPlacements": [],
+ "observedOnly": [
+  {
+   "bnpcNameId": 114,
+   "tcName": "冰元精",
+   "bnpcBase": 3358,
+   "rows": 42,
+   "centroid": [
+    -28.442,
+    -6.52,
+    -140.544
+   ],
+   "bbox": [
+    [
+     -62.737,
+     -11.141,
+     -167.103
+    ],
+    [
+     2.689,
+     5.303,
+     -107.634
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3026,
+   "tcName": "冰川元精",
+   "bnpcBase": 3385,
+   "rows": 40,
+   "centroid": [
+    -88.546,
+    18.116,
+    -58.203
+   ],
+   "bbox": [
+    [
+     -125.949,
+     12.629,
+     -72.174
+    ],
+    [
+     -54.58,
+     28.057,
+     -23.941
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3027,
+   "tcName": "羱羊",
+   "bnpcBase": 3360,
+   "rows": 16,
+   "centroid": [
+    69.003,
+    -3.598,
+    44.874
+   ],
+   "bbox": [
+    [
+     57.062,
+     -5.953,
+     21.578
+    ],
+    [
+     75.759,
+     2.009,
+     66.725
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3028,
+   "tcName": "白熊",
+   "bnpcBase": 3353,
+   "rows": 11,
+   "centroid": [
+    70.28,
+    5.359,
+    -44.971
+   ],
+   "bbox": [
+    [
+     59.71,
+     4.671,
+     -48.075
+    ],
+    [
+     78.749,
+     5.755,
+     -41.801
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3029,
+   "tcName": "寒冰炸彈",
+   "bnpcBase": 3364,
+   "rows": 47,
+   "centroid": [
+    -47.556,
+    26.457,
+    -9.697
+   ],
+   "bbox": [
+    [
+     -89.897,
+     1.837,
+     -53.443
+    ],
+    [
+     46.082,
+     39.0,
+     16.888
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3030,
+   "tcName": "披雪古卜",
+   "bnpcBase": 3355,
+   "rows": 67,
+   "centroid": [
+    33.606,
+    -2.648,
+    -41.323
+   ],
+   "bbox": [
+    [
+     -58.396,
+     -20.0,
+     -146.014
+    ],
+    [
+     219.768,
+     7.795,
+     216.6
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3031,
+   "tcName": "霜巨怪",
+   "bnpcBase": 3359,
+   "rows": 43,
+   "centroid": [
+    -69.359,
+    15.124,
+    -60.603
+   ],
+   "bbox": [
+    [
+     -105.73,
+     -11.182,
+     -165.048
+    ],
+    [
+     -22.162,
+     29.176,
+     5.814
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3032,
+   "tcName": "獨眼雪巨人",
+   "bnpcBase": 3356,
+   "rows": 13,
+   "centroid": [
+    -47.59,
+    28.4,
+    -5.84
+   ],
+   "bbox": [
+    [
+     -67.801,
+     28.4,
+     -9.065
+    ],
+    [
+     -28.688,
+     28.401,
+     -1.946
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3033,
+   "tcName": "混血巨鱷",
+   "bnpcBase": 3376,
+   "rows": 16,
+   "centroid": [
+    -66.165,
+    28.42,
+    4.358
+   ],
+   "bbox": [
+    [
+     -75.348,
+     28.4,
+     -15.213
+    ],
+    [
+     -53.031,
+     28.562,
+     17.26
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3034,
+   "tcName": "謹慎異端者",
+   "bnpcBase": 3361,
+   "rows": 4,
+   "centroid": [
+    -83.09,
+    37.716,
+    49.572
+   ],
+   "bbox": [
+    [
+     -89.869,
+     34.983,
+     34.95
+    ],
+    [
+     -76.31,
+     40.45,
+     64.195
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3035,
+   "tcName": "巨鴿龍鳥",
+   "bnpcBase": 3362,
+   "rows": 36,
+   "centroid": [
+    -74.036,
+    37.483,
+    48.209
+   ],
+   "bbox": [
+    [
+     -95.122,
+     33.093,
+     21.602
+    ],
+    [
+     -54.673,
+     41.013,
+     70.259
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3037,
+   "tcName": "翻滾魔石精",
+   "bnpcBase": 3357,
+   "rows": 56,
+   "centroid": [
+    -26.036,
+    22.337,
+    2.131
+   ],
+   "bbox": [
+    [
+     -95.97,
+     -3.194,
+     -19.687
+    ],
+    [
+     87.522,
+     39.397,
+     39.772
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3039,
+   "tcName": "寒霜炸彈",
+   "bnpcBase": 3337,
+   "rows": 7,
+   "centroid": [
+    55.416,
+    -2.5,
+    -90.206
+   ],
+   "bbox": [
+    [
+     53.2,
+     -2.5,
+     -101.857
+    ],
+    [
+     57.535,
+     -2.5,
+     -82.118
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3042,
+   "tcName": "雪球",
+   "bnpcBase": 9020,
+   "rows": 12,
+   "centroid": [
+    -98.5,
+    10.494,
+    -115.5
+   ],
+   "bbox": [
+    [
+     -106.0,
+     10.473,
+     -128.0
+    ],
+    [
+     -91.0,
+     10.5,
+     -103.0
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3042,
+   "tcName": "雪球",
+   "bnpcBase": 14712,
+   "rows": 12,
+   "centroid": [
+    -98.5,
+    10.494,
+    -115.5
+   ],
+   "bbox": [
+    [
+     -106.0,
+     10.473,
+     -128.0
+    ],
+    [
+     -91.0,
+     10.5,
+     -103.0
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3045,
+   "tcName": "冰柱",
+   "bnpcBase": 3397,
+   "rows": 8,
+   "centroid": [
+    -1.667,
+    14.079,
+    12.556
+   ],
+   "bbox": [
+    [
+     -69.307,
+     -3.104,
+     -8.161
+    ],
+    [
+     64.552,
+     28.4,
+     39.794
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3045,
+   "tcName": "冰柱",
+   "bnpcBase": 14714,
+   "rows": 12,
+   "centroid": [
+    1.0,
+    40.068,
+    66.417
+   ],
+   "bbox": [
+    [
+     -11.0,
+     40.068,
+     53.0
+    ],
+    [
+     13.0,
+     40.068,
+     77.0
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3219,
+   "tcName": "披雪白狼",
+   "bnpcBase": 3363,
+   "rows": 33,
+   "centroid": [
+    82.244,
+    5.883,
+    -32.707
+   ],
+   "bbox": [
+    [
+     33.013,
+     2.342,
+     -47.473
+    ],
+    [
+     109.622,
+     7.582,
+     -9.891
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3220,
+   "tcName": "北境短尾雕",
+   "bnpcBase": 3377,
+   "rows": 45,
+   "centroid": [
+    -37.355,
+    -4.403,
+    -141.834
+   ],
+   "bbox": [
+    [
+     -56.675,
+     -10.764,
+     -180.361
+    ],
+    [
+     -13.121,
+     4.12,
+     -104.326
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  }
+ ],
+ "excludedActors": [],
+ "trashNote": "dungeon trash: positions are the Sapphire 3.3 legacy layout joined to the 7.3 observed bases of the same name; 'placeable' false = the name was never observed in this territory",
+ "speech": {
+  "rows": [
+   {
+    "id": 6800,
+    "text": "獲得小鑰匙",
+    "linkedAs": [
+     "ObjectiveStart"
+    ]
+   },
+   {
+    "id": 6801,
+    "text": "突破寧靜冰洞",
+    "linkedAs": []
+   },
+   {
+    "id": 6802,
+    "text": "突破風雪斷崖",
+    "linkedAs": []
+   },
+   {
+    "id": 6803,
+    "text": "獲得異端者的鑰匙",
+    "linkedAs": []
+   },
+   {
+    "id": 6804,
+    "text": "打倒芬里爾",
+    "linkedAs": [
+     "ObjectiveEnd"
+    ]
+   }
+  ],
+  "evidence": "MEASURED (TC InstanceContentTextData)"
+ },
+ "coffers": {
+  "markers": [
+   {
+    "instanceId": 5032231,
+    "layer": "LVD_treasure_01",
+    "position": [
+     27.1918,
+     1.7413,
+     -49.2949
+    ],
+    "treasureRow": 388,
+    "baseIdField": 388,
+    "tier": "client_layout",
+    "note": "treasure row = BaseId",
+    "observed": "layout-only",
+    "layoutOnlyNote": "layout-only, may belong to the sibling territory (the bg is shared with other territory ids) or to an inactive layer set; no AkuTrack Treasure observation with this row in this territory"
+   },
+   {
+    "instanceId": 5032232,
+    "layer": "LVD_treasure_01",
+    "position": [
+     -43.319,
+     4.0269,
+     -93.8915
+    ],
+    "treasureRow": 389,
+    "baseIdField": 389,
+    "tier": "client_layout",
+    "note": "treasure row = BaseId",
+    "observed": "layout-only",
+    "layoutOnlyNote": "layout-only, may belong to the sibling territory (the bg is shared with other territory ids) or to an inactive layer set; no AkuTrack Treasure observation with this row in this territory"
+   },
+   {
+    "instanceId": 5032236,
+    "layer": "LVD_treasure_01",
+    "position": [
+     -58.5308,
+     28.4,
+     7.2278
+    ],
+    "treasureRow": 390,
+    "baseIdField": 390,
+    "tier": "client_layout",
+    "note": "treasure row = BaseId",
+    "observed": "layout-only",
+    "layoutOnlyNote": "layout-only, may belong to the sibling territory (the bg is shared with other territory ids) or to an inactive layer set; no AkuTrack Treasure observation with this row in this territory"
+   },
+   {
+    "instanceId": 5032237,
+    "layer": "LVD_treasure_01",
+    "position": [
+     -95.7973,
+     34.6787,
+     25.7685
+    ],
+    "treasureRow": 391,
+    "baseIdField": 391,
+    "tier": "client_layout",
+    "note": "treasure row = BaseId",
+    "observed": "layout-only",
+    "layoutOnlyNote": "layout-only, may belong to the sibling territory (the bg is shared with other territory ids) or to an inactive layer set; no AkuTrack Treasure observation with this row in this territory"
+   },
+   {
+    "instanceId": 5032240,
+    "layer": "LVD_treasure_01",
+    "position": [
+     59.8481,
+     -2.5,
+     -103.6399
+    ],
+    "treasureRow": 392,
+    "baseIdField": 392,
+    "tier": "client_layout",
+    "note": "treasure row = BaseId",
+    "observed": "matched"
+   },
+   {
+    "instanceId": 5032241,
+    "layer": "LVD_treasure_01",
+    "position": [
+     -106.2962,
+     10.4657,
+     -99.7004
+    ],
+    "treasureRow": 393,
+    "baseIdField": 393,
+    "tier": "client_layout",
+    "note": "treasure row = BaseId",
+    "observed": "matched"
+   },
+   {
+    "instanceId": 5032242,
+    "layer": "LVD_treasure_01",
+    "position": [
+     -108.7061,
+     10.4377,
+     -100.919
+    ],
+    "treasureRow": 394,
+    "baseIdField": 394,
+    "tier": "client_layout",
+    "note": "treasure row = BaseId",
+    "observed": "matched"
+   },
+   {
+    "instanceId": 5032265,
+    "layer": "LVD_treasure_01",
+    "position": [
+     14.4628,
+     40.0677,
+     66.827
+    ],
+    "treasureRow": 395,
+    "baseIdField": 395,
+    "tier": "client_layout",
+    "note": "treasure row = BaseId",
+    "observed": "matched"
+   }
+  ],
+  "pools": "OPEN",
+  "note": "no chest rows for this duty in data/original-client/items/loot.json (its level filter 1..50 includes this duty); DutyCatalog loads observedLootTables only, which is empty here",
+  "bossDropRows": [
+   {
+    "item": 14195,
+    "cfc": 27,
+    "qty": 1,
+    "fight": 2,
+    "src": "LuminaSupplemental.DungeonBossDrop",
+    "itemTc": "九宮幻卡：芬里爾",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50,
+    "evidence": "community merged (Lumina supplemental, Global data, not TC-verified)"
+   },
+   {
+    "item": 15813,
+    "cfc": 27,
+    "qty": 1,
+    "fight": 2,
+    "src": "LuminaSupplemental.DungeonBossDrop",
+    "itemTc": "管弦樂琴樂譜：密道",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50,
+    "evidence": "community merged (Lumina supplemental, Global data, not TC-verified)"
+   }
+  ],
+  "otherLootRows": [
+   {
+    "item": 6252,
+    "cfc": 27,
+    "qty": 1,
+    "fight": 0,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "禦敵英雄指環",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 6253,
+    "cfc": 27,
+    "qty": 1,
+    "fight": 0,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "制敵英雄指環",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 6254,
+    "cfc": 27,
+    "qty": 1,
+    "fight": 0,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "精準英雄指環",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 6255,
+    "cfc": 27,
+    "qty": 1,
+    "fight": 0,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "詠咒英雄指環",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 6256,
+    "cfc": 27,
+    "qty": 1,
+    "fight": 0,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "治癒英雄指環",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9391,
+    "cfc": 27,
+    "qty": 1,
+    "fight": 0,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "古董鎖甲靴",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 6247,
+    "cfc": 27,
+    "qty": 1,
+    "fight": 1,
+    "coffer": 1,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "禦敵英雄手鐲",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 6248,
+    "cfc": 27,
+    "qty": 1,
+    "fight": 1,
+    "coffer": 1,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "制敵英雄手鐲",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 6249,
+    "cfc": 27,
+    "qty": 1,
+    "fight": 1,
+    "coffer": 1,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "精準英雄手鐲",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 6250,
+    "cfc": 27,
+    "qty": 1,
+    "fight": 1,
+    "coffer": 1,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "詠咒英雄手鐲",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 6251,
+    "cfc": 27,
+    "qty": 1,
+    "fight": 1,
+    "coffer": 1,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "治癒英雄手鐲",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9389,
+    "cfc": 27,
+    "qty": 1,
+    "fight": 1,
+    "coffer": 1,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "古董手鎧",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 6237,
+    "cfc": 27,
+    "qty": 1,
+    "fight": 1,
+    "coffer": 2,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "禦敵英雄耳墜",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 6238,
+    "cfc": 27,
+    "qty": 1,
+    "fight": 1,
+    "coffer": 2,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "制敵英雄耳墜",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 6239,
+    "cfc": 27,
+    "qty": 1,
+    "fight": 1,
+    "coffer": 2,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "精準英雄耳墜",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 6240,
+    "cfc": 27,
+    "qty": 1,
+    "fight": 1,
+    "coffer": 2,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "詠咒英雄耳墜",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 6241,
+    "cfc": 27,
+    "qty": 1,
+    "fight": 1,
+    "coffer": 2,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "治癒英雄耳墜",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9387,
+    "cfc": 27,
+    "qty": 1,
+    "fight": 1,
+    "coffer": 2,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "古董頭盔",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 6242,
+    "cfc": 27,
+    "qty": 1,
+    "fight": 2,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "禦敵英雄項環",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 6243,
+    "cfc": 27,
+    "qty": 1,
+    "fight": 2,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "制敵英雄項環",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 6244,
+    "cfc": 27,
+    "qty": 1,
+    "fight": 2,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "精準英雄項環",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 6245,
+    "cfc": 27,
+    "qty": 1,
+    "fight": 2,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "詠咒英雄項環",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 6246,
+    "cfc": 27,
+    "qty": 1,
+    "fight": 2,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "治癒英雄項環",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9388,
+    "cfc": 27,
+    "qty": 1,
+    "fight": 2,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "古董鎧甲",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9390,
+    "cfc": 27,
+    "qty": 1,
+    "fight": 2,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "古董馬褲",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9391,
+    "chestRow": 169,
+    "cfc": 27,
+    "territory": 1062,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 50.72,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "古董鎖甲靴",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 6253,
+    "chestRow": 169,
+    "cfc": 27,
+    "territory": 1062,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 9.98,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "制敵英雄指環",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 6254,
+    "chestRow": 169,
+    "cfc": 27,
+    "territory": 1062,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 10.11,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "精準英雄指環",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 6255,
+    "chestRow": 169,
+    "cfc": 27,
+    "territory": 1062,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 9.96,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "詠咒英雄指環",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 6252,
+    "chestRow": 169,
+    "cfc": 27,
+    "territory": 1062,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 9.53,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "禦敵英雄指環",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 6256,
+    "chestRow": 169,
+    "cfc": 27,
+    "territory": 1062,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 9.7,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "治癒英雄指環",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9389,
+    "chestRow": 170,
+    "cfc": 27,
+    "territory": 1062,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 49.39,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "古董手鎧",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 6247,
+    "chestRow": 170,
+    "cfc": 27,
+    "territory": 1062,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 10.11,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "禦敵英雄手鐲",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 6248,
+    "chestRow": 170,
+    "cfc": 27,
+    "territory": 1062,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 11.03,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "制敵英雄手鐲",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 6251,
+    "chestRow": 170,
+    "cfc": 27,
+    "territory": 1062,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 9.87,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "治癒英雄手鐲",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 6250,
+    "chestRow": 170,
+    "cfc": 27,
+    "territory": 1062,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 10.01,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "詠咒英雄手鐲",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 6249,
+    "chestRow": 170,
+    "cfc": 27,
+    "territory": 1062,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 9.6,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "精準英雄手鐲",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9387,
+    "chestRow": 171,
+    "cfc": 27,
+    "territory": 1062,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 48.98,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "古董頭盔",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 6240,
+    "chestRow": 171,
+    "cfc": 27,
+    "territory": 1062,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 10.25,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "詠咒英雄耳墜",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 6238,
+    "chestRow": 171,
+    "cfc": 27,
+    "territory": 1062,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 9.55,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "制敵英雄耳墜",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 6241,
+    "chestRow": 171,
+    "cfc": 27,
+    "territory": 1062,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 9.92,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "治癒英雄耳墜",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 6239,
+    "chestRow": 171,
+    "cfc": 27,
+    "territory": 1062,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 11.05,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "精準英雄耳墜",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 6237,
+    "chestRow": 171,
+    "cfc": 27,
+    "territory": 1062,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 10.25,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "禦敵英雄耳墜",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 6246,
+    "chestRow": 172,
+    "cfc": 27,
+    "territory": 1062,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 10.0,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "治癒英雄項環",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 6244,
+    "chestRow": 172,
+    "cfc": 27,
+    "territory": 1062,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 9.01,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "精準英雄項環",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9388,
+    "chestRow": 172,
+    "cfc": 27,
+    "territory": 1062,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 25.74,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "古董鎧甲",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9390,
+    "chestRow": 172,
+    "cfc": 27,
+    "territory": 1062,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 25.74,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "古董馬褲",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 6245,
+    "chestRow": 172,
+    "cfc": 27,
+    "territory": 1062,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 10.0,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "詠咒英雄項環",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 6242,
+    "chestRow": 172,
+    "cfc": 27,
+    "territory": 1062,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 9.37,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "禦敵英雄項環",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 6243,
+    "chestRow": 172,
+    "cfc": 27,
+    "territory": 1062,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 10.13,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "制敵英雄項環",
+    "cfcName": "凜冽洞天披雪大冰壁",
+    "cfcLevelReq": 50
+   }
+  ],
+  "evidence": "MEASURED (markers) / OPEN (pools)"
+ },
+ "clear": {
+  "sequence": [
+   4
+  ],
+  "quest": 65611,
+  "trigger": "OPEN",
+  "finalDeathBinding": null,
+  "exp_gil": {
+   "FinalBossExp": 36690,
+   "BossExp[0]": 16310,
+   "BossExp[1]": 28540,
+   "InstanceClearExp": 135900,
+   "InstanceClearGil": 3000
+  },
+  "rewardsNote": "client_sheet values, INFERRED column meaning",
+  "evidence": "MEASURED"
+ },
+ "open": [
+  "death -> duty clear trigger (no local director script)",
+  "boss HP (no recorded value for this duty; fallback only)",
+  "timeline / phase order for every boss except where a cactbot timeline is listed",
+  "delay between a boss visual cast and its helper AOE casts",
+  "chest loot pools and the exit/return flow in the client",
+  "name-plate text of every placed actor in the client"
+ ],
+ "counts": {
+  "bosses": 3,
+  "abilities": 33,
+  "timelineEntries": 0,
+  "trashPacks": 0,
+  "addPlacements": 0,
+  "placeable": 0,
+  "observedOnly": 19
+ }
+}

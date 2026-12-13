@@ -1,0 +1,460 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-1",
+ "questId": 65697,
+ "name": "蕾亞的遺物",
+ "level": 14,
+ "order": 57,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": false,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   65923
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 14
+ },
+ "issuer": {
+  "npcId": 1000471,
+  "name": "呂凱洛",
+  "territoryId": 148,
+  "position": [
+   -60.461,
+   0.2,
+   6.332
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1000471,
+  "name": "呂凱洛",
+  "territoryId": 148,
+  "position": [
+   -60.461,
+   0.2,
+   6.332
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "彎枝牧場的呂凱洛，希望冒險者去尋找消失的陸行鳥蛋。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1000471,
+     "name": "呂凱洛",
+     "scenes": [
+      0
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "journalText": "消失的陸行鳥蛋對呂凱洛來說十分重要。為了尋找線索，詢問一下彎枝牧場的人。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和彎枝牧場的人對話",
+     "qty": 3
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1000476,
+     "name": "萊奧代爾",
+     "scenes": [
+      1
+     ],
+     "headScene": 1,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1000483,
+     "name": "伯納德",
+     "scenes": [
+      2
+     ],
+     "headScene": 2,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    },
+    {
+     "op": "talk",
+     "npcId": 1000484,
+     "name": "尤蒙德",
+     "scenes": [
+      3
+     ],
+     "headScene": 3,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 2
+    }
+   ],
+   "seqAfter": 2,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 2,
+   "type": "talk",
+   "journalText": "詢問完了牧場的人。向呂凱洛報告。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "和呂凱洛對話",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1000471,
+     "name": "呂凱洛",
+     "scenes": [
+      4,
+      5
+     ],
+     "headScene": 4,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "startsQuestBattle": {
+      "define": "QUESTBATTLE0",
+      "questBattleId": 14,
+      "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+     },
+     "n": 0
+    }
+   ],
+   "seqAfter": 3,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 3,
+   "type": "talk",
+   "journalText": "偷走蛋的人可能來自呂凱洛的故鄉——伊修加爾德。據說犯人往塔姆・塔拉墓園方向逃去了。追蹤犯人，並奪回蕾亞的蛋。",
+   "todos": [
+    {
+     "index": 2,
+     "text": "奪回蕾亞的蛋",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "interact-eobj",
+     "eobjId": 2000053,
+     "name": "蕾亞的蛋",
+     "scenes": [
+      6
+     ],
+     "headScene": 6,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 0
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2001837,
+     "name": null,
+     "scenes": [
+      10
+     ],
+     "headScene": 10,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 1
+    }
+   ],
+   "seqAfter": 4,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 4,
+   "type": "talk",
+   "journalText": "擊退了偷蛋的犯人。保護被盜的蕾亞的蛋。",
+   "todos": [
+    {
+     "index": 3,
+     "text": "保護蕾亞的蛋",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1003002,
+     "name": "庫普魯・叩波",
+     "scenes": [
+      11
+     ],
+     "headScene": 11,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2000053,
+     "name": "蕾亞的蛋",
+     "scenes": [
+      14
+     ],
+     "headScene": 14,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 1
+    }
+   ],
+   "seqAfter": 5,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 5,
+   "type": "deliver-item",
+   "journalText": "將奪回的蕾亞的蛋，交給在彎枝牧場等待的飼養員呂凱洛。",
+   "todos": [
+    {
+     "index": 4,
+     "text": "將蕾亞的蛋交給呂凱洛",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "handover",
+     "npcId": 1000471,
+     "name": "呂凱洛",
+     "scenes": [
+      15,
+      16
+     ],
+     "headScene": 15,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "items": [
+      {
+       "eventItemId": 2000096,
+       "name": "蕾亞的蛋",
+       "define": "ITEM0"
+      }
+     ],
+     "n": 0
+    },
+    {
+     "op": "quest-battle",
+     "questBattleId": 14,
+     "completesStep": false,
+     "label": "INFERRED (placementCandidate afterSeq 5; not verified)",
+     "n": 1
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "追回了蕾亞的蛋，呂凱洛和凱夏也放下了心。凱夏說報酬由呂凱洛支付。去和呂凱洛談談。",
+   "todos": [
+    {
+     "index": 5,
+     "text": "和呂凱洛對話",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1000471,
+     "name": "呂凱洛",
+     "scenes": [
+      18
+     ],
+     "headScene": 18,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 1,
+   "n": 1,
+   "op": "talk"
+  },
+  {
+   "seq": 1,
+   "n": 2,
+   "op": "talk"
+  },
+  {
+   "seq": 2,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 4,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 5,
+   "n": 0,
+   "op": "handover"
+  },
+  {
+   "seq": 5,
+   "n": 1,
+   "op": "quest-battle"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 101,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 4564,
+    "name": "解毒藥",
+    "count": 5
+   }
+  ],
+  "optionalItems": [
+   {
+    "itemId": 2229,
+    "name": "鞣革皮盾",
+    "count": 1
+   },
+   {
+    "itemId": 5824,
+    "name": "亞拉戈銅幣",
+    "count": 2
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [
+  14
+ ],
+ "duties": [],
+ "capabilities": [
+  "hand-over",
+  "quest-battle"
+ ],
+ "gates": [
+  "quest battle 14: entry only at order-dp (owner check)",
+  "steps [3] have no scene mapping",
+  "steps [1, 2, 4] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "open": [
+  "quest battle 14: entry only at order-dp (owner check)",
+  "steps [3] have no scene mapping",
+  "steps [1, 2, 4] are mapped by order alone (order-dp): measure in the client first",
+  "OPEN seq 3: no projected progression action"
+ ],
+ "ops": [
+  "handover",
+  "interact-eobj",
+  "quest-battle",
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": "Gridania start",
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   65923
+  ],
+  "previousJoin": "all",
+  "level": 14,
+  "questHandlerId": "0x100a1",
+  "startTerritoryId": 148,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": null,
+ "status": "steps-listed",
+ "replayStatus": "OPEN"
+}

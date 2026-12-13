@@ -1,0 +1,342 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-gap",
+ "questId": 66488,
+ "name": "石衛塔霸主",
+ "level": 41,
+ "order": 186,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": false,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66477
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 41
+ },
+ "issuer": {
+  "npcId": 1006467,
+  "name": "阿爾菲諾",
+  "territoryId": 155,
+  "position": [
+   -437.949,
+   211.17,
+   -245.777
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1006491,
+  "name": "阿爾菲諾",
+  "territoryId": 132,
+  "position": [
+   7.267,
+   -21.971,
+   119.758
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "阿爾菲諾想要與德里耶蒙談談。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1006467,
+     "name": "阿爾菲諾",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "journalText": "從德里耶蒙那裡打聽出墜落的企業號的情報。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和德里耶蒙對話",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006444,
+     "name": "德里耶蒙",
+     "scenes": [
+      2
+     ],
+     "headScene": 2,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    }
+   ],
+   "seqAfter": 2,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 2,
+   "type": "talk",
+   "journalText": "飛空艇企業號只能靠自力奪回。前往石衛塔，和納特朗對話。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "和納特朗對話",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006490,
+     "name": "納特朗",
+     "scenes": [
+      3
+     ],
+     "headScene": 3,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    }
+   ],
+   "seqAfter": 3,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 3,
+   "type": "instance-entry",
+   "journalText": "突破石衛塔，奪回企業號。\n\n※調查進入點選擇「和NPC同伴進入」，或選擇設定選單裡的「劇情輔助器」，可以和NPC同伴一同進入副本。\n※和玩家一同進入時請透過任務搜尋器參加。",
+   "todos": [
+    {
+     "index": 2,
+     "text": "突破石衛塔",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "interact-eobj",
+     "eobjId": 2002481,
+     "name": null,
+     "scenes": [
+      6
+     ],
+     "headScene": 6,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1006490,
+     "name": "納特朗",
+     "scenes": [
+      7
+     ],
+     "headScene": 7,
+     "completesStep": false,
+     "hasCutscene": true,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    },
+    {
+     "op": "duty",
+     "cfcId": 11,
+     "name": "對龍城塞石衛塔",
+     "territoryId": 1042,
+     "levelRequired": 41,
+     "completesStep": true,
+     "label": "INFERRED (instance row of the quest; step-to-duty pairing by type)",
+     "n": 2
+    }
+   ],
+   "seqAfter": 4,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 4,
+   "type": "instance-entry",
+   "journalText": "雖然拉哈布雷亞現身攪局，但冒險者還是順利奪回了飛空艇企業號。",
+   "todos": [
+    {
+     "index": 3,
+     "text": "和阿爾菲諾對話",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "duty",
+     "cfcId": 11,
+     "name": "對龍城塞石衛塔",
+     "territoryId": 1042,
+     "levelRequired": 41,
+     "completesStep": true,
+     "label": "INFERRED (instance row of the quest; step-to-duty pairing by type)",
+     "n": 0
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "向格里達尼亞飛艇坪的阿爾菲諾報告。",
+   "todos": [
+    {
+     "index": 4,
+     "text": "和阿爾菲諾對話",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006491,
+     "name": "阿爾菲諾",
+     "scenes": [
+      8
+     ],
+     "headScene": 8,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1000106,
+     "name": "利翁內萊",
+     "scenes": [
+      9
+     ],
+     "headScene": 9,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 2,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 3,
+   "n": 2,
+   "op": "duty"
+  },
+  {
+   "seq": 4,
+   "n": 0,
+   "op": "duty"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 4616,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [
+  {
+   "cfcId": 11,
+   "name": "對龍城塞石衛塔",
+   "territoryId": 1042,
+   "levelRequired": 41
+  }
+ ],
+ "capabilities": [
+  "instance-duty"
+ ],
+ "gates": [
+  "steps [1, 2] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "open": [
+  "steps [1, 2] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "ops": [
+  "duty",
+  "interact-eobj",
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": null,
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   66477
+  ],
+  "previousJoin": "all",
+  "level": 41,
+  "questHandlerId": "0x103b8",
+  "startTerritoryId": 155,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": null,
+ "status": "steps-listed",
+ "replayStatus": "OPEN"
+}

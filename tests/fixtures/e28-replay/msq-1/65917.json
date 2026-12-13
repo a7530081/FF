@@ -1,0 +1,222 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-1",
+ "questId": 65917,
+ "name": "調查飛行的魔物",
+ "level": 10,
+ "order": 48,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": false,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   65916
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 10
+ },
+ "issuer": {
+  "npcId": 1000741,
+  "name": "艾爾格",
+  "territoryId": 148,
+  "position": [
+   -66.732,
+   0.2,
+   11.397
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1000491,
+  "name": "洛泰爾",
+  "territoryId": 148,
+  "position": [
+   47.989,
+   -24.029,
+   228.552
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "鬼哭隊的艾爾格，正在尋找能夠幫忙調查魔物的人。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1000741,
+     "name": "艾爾格",
+     "scenes": [
+      0
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "kill",
+   "journalText": "接受了艾爾格的委託，調查出現於道路上的不明魔物。尋找指定地點，調查魔物的痕跡。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "尋找魔物的痕跡",
+     "qty": 2
+    }
+   ],
+   "actions": [
+    {
+     "op": "interact-eobj",
+     "eobjId": 2001006,
+     "name": "猛禽的蛋",
+     "scenes": [
+      1
+     ],
+     "headScene": 1,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 0
+    },
+    {
+     "op": "kill",
+     "bnpcNameId": 590,
+     "name": "北方兀鷲",
+     "bnpcBaseId": 12,
+     "nameEvidence": "pack-reference",
+     "listedCount": 2,
+     "todoQty": 2,
+     "eventEnemyPlacement": null,
+     "spawnTerritories": [
+      148
+     ],
+     "completesStep": false,
+     "n": 1
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "調查產在路邊的蛋後，遭到了北方兀鷲的襲擊。向加爾梵斯哨塔的洛泰爾報告。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "向洛泰爾報告",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1000491,
+     "name": "洛泰爾",
+     "scenes": [
+      2
+     ],
+     "headScene": 2,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 1,
+   "op": "kill"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 189,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 3539,
+    "name": "草布弓術手套",
+    "count": 1
+   },
+   {
+    "itemId": 3538,
+    "name": "草布禮服手套",
+    "count": 1
+   },
+   {
+    "itemId": 5824,
+    "name": "亞拉戈銅幣",
+    "count": 2
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "event-enemies"
+ ],
+ "gates": [],
+ "open": [],
+ "ops": [
+  "interact-eobj",
+  "kill",
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": "Gridania start",
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   65916
+  ],
+  "previousJoin": "all",
+  "level": 10,
+  "questHandlerId": "0x1017d",
+  "startTerritoryId": 148,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": null,
+ "status": "steps-listed",
+ "replayStatus": "OPEN"
+}

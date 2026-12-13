@@ -1,0 +1,831 @@
+{
+ "schemaVersion": 1,
+ "tool": "e28-arr-qb-encounters/2026-12-12.1",
+ "generated": "2026-12-12",
+ "lane": "enc-arr-qb",
+ "territory": {
+  "territoryType": 252,
+  "bg": "s1f1",
+  "placeNameId": 30,
+  "placeName": "中拉諾西亞",
+  "source": "MEASURED (TC TerritoryType 252 + PlaceName)"
+ },
+ "status": "encounter-script candidate data; default-off; nothing reads this folder; runtime_ready=false; not verified in the client",
+ "labels": {
+  "MEASURED": "read from an installed TC sheet (row given) or a project/lane data file (path given)",
+  "REF": "reference-tier source (Sapphire 3.3 layout/script, AkuTrack, Mappy, community join); not TC 7.3 evidence",
+  "INFERRED": "derived by the rule written next to the value",
+  "OPEN": "no local or web evidence; needs the client or a better source",
+  "改編": "adapted project rule, not original behaviour",
+  "web-sourced, to verify": "identification from a public web page; never adopted unless local data agrees"
+ },
+ "sources": {
+  "bindings": {
+   "path": "data/original-client/quest-battles/blk-qb-enemies/enemy-bindings.json",
+   "sha256": "bdf6cf8964d43bd9859f0303784f9586b4b7d3c9c48436d014ca6e30b6ddebd0"
+  },
+  "projectQuestBattle": "data/original-client/quest-battles/35.json",
+  "sheets": "named_tables/exd",
+  "sapphireLayouts": "work/world-evidence-pack/FFXIV_TW_7_3_World_Evidence/tables/sapphire_legacy_layouts.jsonl.gz",
+  "monsterSkills": "data/original-client/monster-skills.json",
+  "hpTable": "data/original-client/monster-hp-v3.json",
+  "sapphireScript": "work/world-evidence-pack/v2/research_completion/rewards_scripts/sources/Sapphire/src/scripts/instances/questbattles/LurkersintheGrotto.cpp"
+ },
+ "ambient": [
+  {
+   "groupKey": "252.qb35.941.902",
+   "bnpcBase": {
+    "value": 902,
+    "source": "tc_sheet:Level.Object",
+    "tier": "client_sheet",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 941,
+     "source": "blk-qb-enemies (position)",
+     "tier": "REF-observation + client_sheet"
+    },
+    "tcName": {
+     "value": "狂暴的苔背古卜",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     12,
+     12
+    ],
+    "source": "see points[].level",
+    "tier": "mixed"
+   },
+   "count": 1,
+   "layers": [
+    "QuestBattle 35"
+   ],
+   "points": [
+    {
+     "instanceId": 4083604,
+     "position": [
+      -58.016,
+      26.679,
+      -122.702
+     ],
+     "rotationRad": -3.1209,
+     "level": 12,
+     "levelSource": "REF Sapphire 3.3 layout level_raw (layout 4083604)",
+     "layer": "QuestBattle 35 INIT_POP_BOSS",
+     "param": "INIT_POP_BOSS",
+     "wave": "boss",
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       60,
+       10
+      ],
+      "senseRangeRate": 0.009999999776482582,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "REF Sapphire 3.3 raw sense fields (kept as is)",
+     "loaderAggroReading": "passive (loader maps only sense 1/2)",
+     "sourceRow": "TC Level 4083604"
+    }
+   ],
+   "hp": {
+    "value": null,
+    "source": "see x_encounter",
+    "tier": "OPEN",
+    "note": "no HP observation row is shaped for the loader here; HP per placement is in x_encounter (loader falls back to its level rule)"
+   },
+   "x_qb": {
+    "questBattleId": 35,
+    "evidenceTier": "MEASURED-local TC Level + TC BNpcName text; name REF-observation AkuTrack (position); Sapphire 3.3 REF agrees",
+    "nameplateCheck": "OPEN"
+   }
+  },
+  {
+   "groupKey": "252.qb35.404.905",
+   "bnpcBase": {
+    "value": 905,
+    "source": "tc_sheet:Level.Object",
+    "tier": "client_sheet",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 404,
+     "source": "blk-qb-enemies (territory-base)",
+     "tier": "REF-observation + client_sheet"
+    },
+    "tcName": {
+     "value": "妖魂",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     5,
+     5
+    ],
+    "source": "see points[].level",
+    "tier": "mixed"
+   },
+   "count": 4,
+   "layers": [
+    "QuestBattle 35"
+   ],
+   "points": [
+    {
+     "instanceId": 4083606,
+     "position": [
+      -55.436,
+      29.994,
+      -99.303
+     ],
+     "rotationRad": -3.0837,
+     "level": 5,
+     "levelSource": "REF Sapphire 3.3 layout level_raw (layout 4083606)",
+     "layer": "QuestBattle 35 INIT_POP_01_01",
+     "param": "INIT_POP_01_01",
+     "wave": 1,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       60,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "REF Sapphire 3.3 raw sense fields (kept as is)",
+     "loaderAggroReading": "passive (loader maps only sense 1/2)",
+     "sourceRow": "TC Level 4083606"
+    },
+    {
+     "instanceId": 4083607,
+     "position": [
+      -60.502,
+      30.071,
+      -98.452
+     ],
+     "rotationRad": 3.038,
+     "level": 5,
+     "levelSource": "REF Sapphire 3.3 layout level_raw (layout 4083607)",
+     "layer": "QuestBattle 35 INIT_POP_01_02",
+     "param": "INIT_POP_01_02",
+     "wave": 1,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       60,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "REF Sapphire 3.3 raw sense fields (kept as is)",
+     "loaderAggroReading": "passive (loader maps only sense 1/2)",
+     "sourceRow": "TC Level 4083607"
+    },
+    {
+     "instanceId": 4083610,
+     "position": [
+      -57.42,
+      29.807,
+      -99.821
+     ],
+     "rotationRad": 3.087,
+     "level": 5,
+     "levelSource": "REF Sapphire 3.3 layout level_raw (layout 4083610)",
+     "layer": "QuestBattle 35 INIT_POP_02_03",
+     "param": "INIT_POP_02_03",
+     "wave": 2,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       60,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "REF Sapphire 3.3 raw sense fields (kept as is)",
+     "loaderAggroReading": "passive (loader maps only sense 1/2)",
+     "sourceRow": "TC Level 4083610"
+    },
+    {
+     "instanceId": 4083611,
+     "position": [
+      -59.342,
+      30.015,
+      -98.766
+     ],
+     "rotationRad": -3.0407,
+     "level": 5,
+     "levelSource": "REF Sapphire 3.3 layout level_raw (layout 4083611)",
+     "layer": "QuestBattle 35 INIT_POP_02_04",
+     "param": "INIT_POP_02_04",
+     "wave": 2,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       60,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "REF Sapphire 3.3 raw sense fields (kept as is)",
+     "loaderAggroReading": "passive (loader maps only sense 1/2)",
+     "sourceRow": "TC Level 4083611"
+    }
+   ],
+   "hp": {
+    "value": null,
+    "source": "see x_encounter",
+    "tier": "OPEN",
+    "note": "no HP observation row is shaped for the loader here; HP per placement is in x_encounter (loader falls back to its level rule)"
+   },
+   "x_qb": {
+    "questBattleId": 35,
+    "evidenceTier": "MEASURED-local TC Level + TC BNpcName text; name REF-observation AkuTrack (territory-base); Sapphire 3.3 REF agrees",
+    "nameplateCheck": "OPEN"
+   }
+  },
+  {
+   "groupKey": "252.qb35.940.903",
+   "bnpcBase": {
+    "value": 903,
+    "source": "tc_sheet:Level.Object",
+    "tier": "client_sheet",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 940,
+     "source": "blk-qb-enemies (position)",
+     "tier": "REF-observation + client_sheet"
+    },
+    "tcName": {
+     "value": "狂暴的古卜",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     6,
+     6
+    ],
+    "source": "see points[].level",
+    "tier": "mixed"
+   },
+   "count": 2,
+   "layers": [
+    "QuestBattle 35"
+   ],
+   "points": [
+    {
+     "instanceId": 4083608,
+     "position": [
+      -55.802,
+      29.883,
+      -99.705
+     ],
+     "rotationRad": -3.0358,
+     "level": 6,
+     "levelSource": "REF Sapphire 3.3 layout level_raw (layout 4083608)",
+     "layer": "QuestBattle 35 INIT_POP_02_01",
+     "param": "INIT_POP_02_01",
+     "wave": 2,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       60,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "REF Sapphire 3.3 raw sense fields (kept as is)",
+     "loaderAggroReading": "passive (loader maps only sense 1/2)",
+     "sourceRow": "TC Level 4083608"
+    },
+    {
+     "instanceId": 4083609,
+     "position": [
+      -59.831,
+      29.844,
+      -99.469
+     ],
+     "rotationRad": 3.1126,
+     "level": 6,
+     "levelSource": "REF Sapphire 3.3 layout level_raw (layout 4083609)",
+     "layer": "QuestBattle 35 INIT_POP_02_02",
+     "param": "INIT_POP_02_02",
+     "wave": 2,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       60,
+       10
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "REF Sapphire 3.3 raw sense fields (kept as is)",
+     "loaderAggroReading": "passive (loader maps only sense 1/2)",
+     "sourceRow": "TC Level 4083609"
+    }
+   ],
+   "hp": {
+    "value": null,
+    "source": "see x_encounter",
+    "tier": "OPEN",
+    "note": "no HP observation row is shaped for the loader here; HP per placement is in x_encounter (loader falls back to its level rule)"
+   },
+   "x_qb": {
+    "questBattleId": 35,
+    "evidenceTier": "MEASURED-local TC Level + TC BNpcName text; name REF-observation AkuTrack (position); Sapphire 3.3 REF agrees",
+    "nameplateCheck": "OPEN"
+   }
+  }
+ ],
+ "separate": {
+  "unboundEnemies": [],
+  "helpers": [],
+  "duplicateLevelRows": [],
+  "allies": [
+   {
+    "param": "INIT_P_POP_01",
+    "levelRow": 4083622,
+    "role": "ally",
+    "bnpcBaseId": 904,
+    "status": "bound",
+    "bnpcNameId": 1374,
+    "name": "神秘的幻術士",
+    "position": [
+     -58.305,
+     25.545,
+     -133.107
+    ]
+   }
+  ]
+ },
+ "x_encounter": {
+  "questBattleId": 35,
+  "quest": {
+   "id": 66079,
+   "name": "海詞石窟的潛伏者",
+   "level": 5,
+   "nativeId": "ManSea005_00543",
+   "groups": [
+    "msq:limsa"
+   ]
+  },
+  "levelSync": {
+   "value": 9,
+   "source": "MEASURED TC QuestBattle 35 LevelSync"
+  },
+  "timeLimit": {
+   "value": 30,
+   "unit": "minutes (INFERRED)",
+   "source": "MEASURED TC QuestBattle 35 TimeLimit"
+  },
+  "loaderNotes": [
+   "FieldWorld.OriginalSpawns spawns every ambient point at once; the wavePlan needs a wave gate (HOOKS.md)",
+   "the loader respawns placements (Math.Max(5, popIntervalRaw)); quest-battle enemies must not respawn (HOOKS.md)",
+   "aggro: the loader maps only sense 1/2; points marked loaderAggroReading=passive stay passive unless the wave gate aggroes them"
+  ],
+  "wavePlan": [
+   {
+    "order": 1,
+    "waveKey": "sapphire.start",
+    "trigger": "duty start",
+    "triggerStructured": {
+     "kind": "dutyStart"
+    },
+    "triggerRaw": null,
+    "triggerEvidence": "REF Sapphire work/world-evidence-pack/v2/research_completion/rewards_scripts/sources/Sapphire/src/scripts/instances/questbattles/LurkersintheGrotto.cpp:239 (onDutyCommence)",
+    "members": [
+     "m252.4083604"
+    ]
+   },
+   {
+    "order": 2,
+    "waveKey": "sapphire.L173",
+    "trigger": "boss HP <= 75%",
+    "triggerStructured": {
+     "kind": "bossHpPercentAtOrBelow",
+     "value": 75
+    },
+    "triggerRaw": "!set1Spawned && bossHp <= 75",
+    "triggerEvidence": "REF Sapphire work/world-evidence-pack/v2/research_completion/rewards_scripts/sources/Sapphire/src/scripts/instances/questbattles/LurkersintheGrotto.cpp:173 (onUpdate condition)",
+    "members": [
+     "m252.4083606",
+     "m252.4083607"
+    ]
+   },
+   {
+    "order": 3,
+    "waveKey": "sapphire.L187",
+    "trigger": "boss HP <= 25%",
+    "triggerStructured": {
+     "kind": "bossHpPercentAtOrBelow",
+     "value": 25
+    },
+    "triggerRaw": "!set2Spawned && bossHp <= 25",
+    "triggerEvidence": "REF Sapphire work/world-evidence-pack/v2/research_completion/rewards_scripts/sources/Sapphire/src/scripts/instances/questbattles/LurkersintheGrotto.cpp:187 (onUpdate condition)",
+    "members": [
+     "m252.4083610",
+     "m252.4083611",
+     "m252.4083608",
+     "m252.4083609"
+    ]
+   }
+  ],
+  "trashPacks": [
+   {
+    "packId": "qb35.wave.sapphire.L173",
+    "waveKey": "sapphire.L173",
+    "centroid": [
+     -57.969,
+     30.032,
+     -98.877
+    ],
+    "radiusM": 2.57,
+    "members": [
+     {
+      "spawnId": "m252.4083606",
+      "param": "INIT_POP_01_01",
+      "levelRow": 4083606,
+      "bnpcNameId": 404,
+      "name": "妖魂",
+      "position": [
+       -55.436,
+       29.994,
+       -99.303
+      ],
+      "level": 5
+     },
+     {
+      "spawnId": "m252.4083607",
+      "param": "INIT_POP_01_02",
+      "levelRow": 4083607,
+      "bnpcNameId": 404,
+      "name": "妖魂",
+      "position": [
+       -60.502,
+       30.071,
+       -98.452
+      ],
+      "level": 5
+     }
+    ],
+    "evidence": "positions MEASURED (TC Level rows); grouping REF Sapphire spawn site"
+   },
+   {
+    "packId": "qb35.wave.sapphire.L187",
+    "waveKey": "sapphire.L187",
+    "centroid": [
+     -58.099,
+     29.887,
+     -99.44
+    ],
+    "radiusM": 2.31,
+    "members": [
+     {
+      "spawnId": "m252.4083610",
+      "param": "INIT_POP_02_03",
+      "levelRow": 4083610,
+      "bnpcNameId": 404,
+      "name": "妖魂",
+      "position": [
+       -57.42,
+       29.807,
+       -99.821
+      ],
+      "level": 5
+     },
+     {
+      "spawnId": "m252.4083611",
+      "param": "INIT_POP_02_04",
+      "levelRow": 4083611,
+      "bnpcNameId": 404,
+      "name": "妖魂",
+      "position": [
+       -59.342,
+       30.015,
+       -98.766
+      ],
+      "level": 5
+     },
+     {
+      "spawnId": "m252.4083608",
+      "param": "INIT_POP_02_01",
+      "levelRow": 4083608,
+      "bnpcNameId": 940,
+      "name": "狂暴的古卜",
+      "position": [
+       -55.802,
+       29.883,
+       -99.705
+      ],
+      "level": 6
+     },
+     {
+      "spawnId": "m252.4083609",
+      "param": "INIT_POP_02_02",
+      "levelRow": 4083609,
+      "bnpcNameId": 940,
+      "name": "狂暴的古卜",
+      "position": [
+       -59.831,
+       29.844,
+       -99.469
+      ],
+      "level": 6
+     }
+    ],
+    "evidence": "positions MEASURED (TC Level rows); grouping REF Sapphire spawn site"
+   }
+  ],
+  "bosses": [
+   {
+    "param": "INIT_POP_BOSS",
+    "bossRule": "INFERRED: TC param name contains BOSS / blk-qb-enemies wave boss",
+    "levelRow": 4083604,
+    "spawnId": "m252.4083604",
+    "bnpcBaseId": 902,
+    "bnpcNameId": 941,
+    "tcName": "狂暴的苔背古卜",
+    "bindingStatus": "bound",
+    "candidateName": null,
+    "nameplateCheck": "OPEN",
+    "position": [
+     -58.016,
+     26.679,
+     -122.702
+    ],
+    "level": 12,
+    "levelSource": "REF Sapphire 3.3 layout level_raw (layout 4083604)",
+    "hp": {
+     "value": null,
+     "evidence": "OPEN",
+     "checked": [
+      "mappy_actor_observations.jsonl.gz (territory 252, base 902, name 941): 0 rows",
+      "stats_monster_hp_observations_community.jsonl.gz: same Mappy snapshot, 0 rows for QB territories",
+      "Sapphire script hpLiteral values: comments say \"find real val\" -> not an HP source"
+     ],
+     "fallback": {
+      "value": 243,
+      "rule": "改編 fallback: data/original-client/monster-hp-v3.json maxHpByLevel[12] (field observation_cluster table, rank x1); boss rank OPEN"
+     }
+    },
+    "abilities": [],
+    "abilitiesNote": "ability list = community join by BNpcName (INFERRED) + DEF_ACTION params (MEASURED param, owner OPEN); empty means nothing local",
+    "timeline": [
+     {
+      "kind": "spawnAdds",
+      "when": {
+       "kind": "bossHpPercentAtOrBelow",
+       "value": 75
+      },
+      "whenRaw": "!set1Spawned && bossHp <= 75",
+      "param": "INIT_POP_01_01",
+      "levelRow": 4083606,
+      "evidence": "REF",
+      "source": "work/world-evidence-pack/v2/research_completion/rewards_scripts/sources/Sapphire/src/scripts/instances/questbattles/LurkersintheGrotto.cpp:175 (condition line 173)"
+     },
+     {
+      "kind": "spawnAdds",
+      "when": {
+       "kind": "bossHpPercentAtOrBelow",
+       "value": 75
+      },
+      "whenRaw": "!set1Spawned && bossHp <= 75",
+      "param": "INIT_POP_01_02",
+      "levelRow": 4083607,
+      "evidence": "REF",
+      "source": "work/world-evidence-pack/v2/research_completion/rewards_scripts/sources/Sapphire/src/scripts/instances/questbattles/LurkersintheGrotto.cpp:176 (condition line 173)"
+     },
+     {
+      "kind": "spawnAdds",
+      "when": {
+       "kind": "bossHpPercentAtOrBelow",
+       "value": 25
+      },
+      "whenRaw": "!set2Spawned && bossHp <= 25",
+      "param": "INIT_POP_02_01",
+      "levelRow": 4083608,
+      "evidence": "REF",
+      "source": "work/world-evidence-pack/v2/research_completion/rewards_scripts/sources/Sapphire/src/scripts/instances/questbattles/LurkersintheGrotto.cpp:189 (condition line 187)"
+     },
+     {
+      "kind": "spawnAdds",
+      "when": {
+       "kind": "bossHpPercentAtOrBelow",
+       "value": 25
+      },
+      "whenRaw": "!set2Spawned && bossHp <= 25",
+      "param": "INIT_POP_02_02",
+      "levelRow": 4083609,
+      "evidence": "REF",
+      "source": "work/world-evidence-pack/v2/research_completion/rewards_scripts/sources/Sapphire/src/scripts/instances/questbattles/LurkersintheGrotto.cpp:190 (condition line 187)"
+     },
+     {
+      "kind": "spawnAdds",
+      "when": {
+       "kind": "bossHpPercentAtOrBelow",
+       "value": 25
+      },
+      "whenRaw": "!set2Spawned && bossHp <= 25",
+      "param": "INIT_POP_02_03",
+      "levelRow": 4083610,
+      "evidence": "REF",
+      "source": "work/world-evidence-pack/v2/research_completion/rewards_scripts/sources/Sapphire/src/scripts/instances/questbattles/LurkersintheGrotto.cpp:191 (condition line 187)"
+     },
+     {
+      "kind": "spawnAdds",
+      "when": {
+       "kind": "bossHpPercentAtOrBelow",
+       "value": 25
+      },
+      "whenRaw": "!set2Spawned && bossHp <= 25",
+      "param": "INIT_POP_02_04",
+      "levelRow": 4083611,
+      "evidence": "REF",
+      "source": "work/world-evidence-pack/v2/research_completion/rewards_scripts/sources/Sapphire/src/scripts/instances/questbattles/LurkersintheGrotto.cpp:192 (condition line 187)"
+     }
+    ],
+    "timelineEvidence": "REF (Sapphire scripted triggers)",
+    "fallback": {
+     "label": "改編 fallback",
+     "rule": "auto-attack on the current target + the hostile-targetable listed abilities whenever their TC recast allows (no original order)",
+     "usesActionIds": [],
+     "notUsed": [],
+     "autoAttack": null,
+     "autoAttackRule": "改編: the server's generic monster strike (FieldMonsterRules.OriginalFrontStrikeV2 when hp-v3 is on); no original id"
+    }
+   }
+  ],
+  "adds": [
+   {
+    "param": "INIT_POP_01_01",
+    "levelRow": 4083606,
+    "when": {
+     "kind": "bossHpPercentAtOrBelow",
+     "value": 75
+    },
+    "whenRaw": "!set1Spawned && bossHp <= 75",
+    "bnpcType": "Enemy",
+    "spawnId": "m252.4083606",
+    "source": "work/world-evidence-pack/v2/research_completion/rewards_scripts/sources/Sapphire/src/scripts/instances/questbattles/LurkersintheGrotto.cpp:175",
+    "evidence": "REF"
+   },
+   {
+    "param": "INIT_POP_01_02",
+    "levelRow": 4083607,
+    "when": {
+     "kind": "bossHpPercentAtOrBelow",
+     "value": 75
+    },
+    "whenRaw": "!set1Spawned && bossHp <= 75",
+    "bnpcType": "Enemy",
+    "spawnId": "m252.4083607",
+    "source": "work/world-evidence-pack/v2/research_completion/rewards_scripts/sources/Sapphire/src/scripts/instances/questbattles/LurkersintheGrotto.cpp:176",
+    "evidence": "REF"
+   },
+   {
+    "param": "INIT_POP_02_01",
+    "levelRow": 4083608,
+    "when": {
+     "kind": "bossHpPercentAtOrBelow",
+     "value": 25
+    },
+    "whenRaw": "!set2Spawned && bossHp <= 25",
+    "bnpcType": "Enemy",
+    "spawnId": "m252.4083608",
+    "source": "work/world-evidence-pack/v2/research_completion/rewards_scripts/sources/Sapphire/src/scripts/instances/questbattles/LurkersintheGrotto.cpp:189",
+    "evidence": "REF"
+   },
+   {
+    "param": "INIT_POP_02_02",
+    "levelRow": 4083609,
+    "when": {
+     "kind": "bossHpPercentAtOrBelow",
+     "value": 25
+    },
+    "whenRaw": "!set2Spawned && bossHp <= 25",
+    "bnpcType": "Enemy",
+    "spawnId": "m252.4083609",
+    "source": "work/world-evidence-pack/v2/research_completion/rewards_scripts/sources/Sapphire/src/scripts/instances/questbattles/LurkersintheGrotto.cpp:190",
+    "evidence": "REF"
+   },
+   {
+    "param": "INIT_POP_02_03",
+    "levelRow": 4083610,
+    "when": {
+     "kind": "bossHpPercentAtOrBelow",
+     "value": 25
+    },
+    "whenRaw": "!set2Spawned && bossHp <= 25",
+    "bnpcType": "Enemy",
+    "spawnId": "m252.4083610",
+    "source": "work/world-evidence-pack/v2/research_completion/rewards_scripts/sources/Sapphire/src/scripts/instances/questbattles/LurkersintheGrotto.cpp:191",
+    "evidence": "REF"
+   },
+   {
+    "param": "INIT_POP_02_04",
+    "levelRow": 4083611,
+    "when": {
+     "kind": "bossHpPercentAtOrBelow",
+     "value": 25
+    },
+    "whenRaw": "!set2Spawned && bossHp <= 25",
+    "bnpcType": "Enemy",
+    "spawnId": "m252.4083611",
+    "source": "work/world-evidence-pack/v2/research_completion/rewards_scripts/sources/Sapphire/src/scripts/instances/questbattles/LurkersintheGrotto.cpp:192",
+    "evidence": "REF"
+   }
+  ],
+  "addsEvidence": "REF Sapphire scripted HP-threshold spawns",
+  "actionParams": [],
+  "winCondition": {
+   "original": "REF: work/world-evidence-pack/v2/research_completion/rewards_scripts/sources/Sapphire/src/scripts/instances/questbattles/LurkersintheGrotto.cpp:210 instance.success() when all spawned enemies are defeated (after the last scripted spawn)",
+   "originalStructured": {
+    "kind": "allEnemiesDefeated",
+    "afterLastScriptedSpawn": true
+   },
+   "adapted": "改編: every ambient enemy of every wave defeated (boss wave last); zero spawned enemies never counts as a win; helpers and unbound rows excluded",
+   "objectiveText": {
+    "text": "將用舊的匕首交給修太爾威爾恩",
+    "label": "client-sheet (TODO text; macros unresolved)"
+   },
+   "defeat": "改編: player KO or time limit -> fail; the quest log does not change"
+  },
+  "lootCoffers": {
+   "rows": [],
+   "evidence": "OPEN: no coffer row found locally (quest-battle rewards come from the Quest row, INFERRED)",
+   "checked": [
+    "stats_instance_item_edges_community.jsonl.gz (9152 rows scanned): 0 rows for territory 252",
+    "stats_duty_chest_boss_reward_details_community.jsonl.gz (15885 rows scanned): 0 rows for territory 252",
+    "TC QuestBattle row 35: columns are params, Quest, TimeLimit, LevelSync, QuestBattleScene (no treasure column)",
+    "data/original-client/quest-battles/35.json: no coffer field"
+   ]
+  },
+  "counts": {
+   "ambientGroups": 3,
+   "ambientPoints": 7,
+   "unbound": 0,
+   "helpers": 0,
+   "duplicateLevelRows": 0,
+   "bosses": 1,
+   "waves": 3
+  }
+ }
+}

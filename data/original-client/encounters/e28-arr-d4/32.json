@@ -1,0 +1,5831 @@
+{
+ "schemaVersion": 1,
+ "tool": "e28-arr-d4/2026-12-12.1",
+ "lane": "enc-arr-d4",
+ "registered": false,
+ "enabled": false,
+ "status": "default-off encounter data; engineering only; nothing seen in the client; names verbatim from the installed TC sheets",
+ "duty": {
+  "cfc": 32,
+  "tcName": "幻龍殘骸密約之塔",
+  "territoryType": 1063,
+  "placeName": "密約之塔",
+  "dutyClass": "dungeon",
+  "totalPlayers": 4,
+  "levelRequired": 50,
+  "levelSync": 50,
+  "timeLimitMin": 90,
+  "unlock": {
+   "msqQuest": {
+    "id": 65902,
+    "tcName": "前往密約之塔",
+    "param": "INSTANCEDUNGEON0",
+    "order": 278
+   },
+   "cfcUnlockQuest": null,
+   "note": "the MSQ quest has an INSTANCEDUNGEON# parameter naming this duty (parameter meaning INFERRED); CFC.UnlockQuest is empty for this row"
+  },
+  "evidence": "MEASURED"
+ },
+ "bosses": [
+  {
+   "order": 1,
+   "role": "mid",
+   "bnpcNameId": 3369,
+   "tcName": "獨爪妖禽",
+   "creditBases": [
+    {
+     "bnpcBase": 14631,
+     "modelChara": 974,
+     "rank": 6,
+     "evidence": "MEASURED sheet row; role INFERRED (blk-duty-bosses / duty-1..3 bindings)"
+    }
+   ],
+   "phaseBodies": null,
+   "placements": [],
+   "hp": {
+    "status": "OPEN",
+    "recordedMaxHp": null,
+    "checked": [
+     "work/world-evidence-pack/v5-runtime/live_logs/normalized/npc_hp_position_observations (only territory 293, CFC 60 hard, appears; not this duty)",
+     "tables/mappy_actor_observations (no row for this name id)",
+     "data/original-client/spawns/encounters/*.hp.json (1036 only)"
+    ],
+    "web": [],
+    "fallback": {
+     "label": "改編 fallback",
+     "rule": "monster-hp-v3 baseObserved at the boss level for an ordinary actor; a boss multiplier has no source and stays OPEN",
+     "level": 50,
+     "levelBasis": "duty levelSync",
+     "baseObserved": 2589,
+     "maxHpOrdinary": 2589,
+     "bossMultiplier": null,
+     "evidence": "INFERRED"
+    }
+   },
+   "abilities": [
+    {
+     "actionId": 29273,
+     "bossModSymbol": "AeroBlast",
+     "module": "D291Einhander",
+     "tc": {
+      "actionId": 29273,
+      "tcRow": true,
+      "tcName": "勁風爆發",
+      "castSec": 4.0,
+      "recastSec": 0.0,
+      "effectRange": 40,
+      "castType": 2,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14631
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "circle",
+      "radius": 40.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 4.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 4.0s cast, range 40 circle, done?",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D29TheKeeperoftheLake/D291Einhander.cs#L24"
+    },
+    {
+     "actionId": 870,
+     "bossModSymbol": "AutoAttack",
+     "module": "D291Einhander",
+     "tc": {
+      "actionId": 870,
+      "tcRow": true,
+      "tcName": "攻擊",
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 1,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14631
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "player",
+     "use": "auto-attack",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->player, no cast, single-target",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D29TheKeeperoftheLake/D291Einhander.cs#L25"
+    },
+    {
+     "actionId": 29275,
+     "bossModSymbol": "CeruleumExplosion",
+     "module": "D291Einhander",
+     "tc": {
+      "actionId": 29275,
+      "tcRow": true,
+      "tcName": "青磷爆炸",
+      "castSec": 8.0,
+      "recastSec": 0.0,
+      "effectRange": 12,
+      "castType": 2,
+      "omen": 1,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "3929",
+     "casterOids": [
+      14633
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "circle",
+      "radius": 12.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 8.0,
+     "castMatchesTc": true,
+     "bossModComment": "3929->self, 8.0s cast, range 12 circle",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D29TheKeeperoftheLake/D291Einhander.cs#L26"
+    },
+    {
+     "actionId": 29620,
+     "bossModSymbol": "HeavySwing",
+     "module": "D291Einhander",
+     "tc": {
+      "actionId": 29620,
+      "tcRow": true,
+      "tcName": "加重擊",
+      "castSec": 5.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14631
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "player",
+     "use": "cast",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 5.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->player, 5.0s cast, single-target",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D29TheKeeperoftheLake/D291Einhander.cs#L27"
+    },
+    {
+     "actionId": 29272,
+     "bossModSymbol": "MarkXLIIIMiniCannon",
+     "module": "D291Einhander",
+     "tc": {
+      "actionId": 29272,
+      "tcRow": true,
+      "tcName": "43式小迫擊砲",
+      "castSec": 5.0,
+      "recastSec": 0.0,
+      "effectRange": 31,
+      "castType": 2,
+      "omen": 152,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14631
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "location",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "circle",
+      "radius": 31.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 5.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->location, 5.0s cast, range 31 circle",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D29TheKeeperoftheLake/D291Einhander.cs#L28"
+    },
+    {
+     "actionId": 29271,
+     "bossModSymbol": "MarkXLIQuickFiringCannon",
+     "module": "D291Einhander",
+     "tc": {
+      "actionId": 29271,
+      "tcRow": true,
+      "tcName": "41式聯砲",
+      "castSec": 5.0,
+      "recastSec": 0.0,
+      "effectRange": 40,
+      "castType": 12,
+      "omen": 2,
+      "xAxisModifier": 4,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14631
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "rect",
+      "length": 40.0,
+      "width": 4.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 5.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 5.0s cast, range 40 width 4 rect, done?",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D29TheKeeperoftheLake/D291Einhander.cs#L29"
+    },
+    {
+     "actionId": 29270,
+     "bossModSymbol": "ResoundingScreech",
+     "module": "D291Einhander",
+     "tc": {
+      "actionId": 29270,
+      "tcRow": true,
+      "tcName": "呼喚之聲",
+      "castSec": 3.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 4,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14631
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [
+      "summon"
+     ],
+     "shape": null,
+     "castSecBossMod": 3.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 3.0s cast, single-target, not necessary to input, summon's tanks around the arena",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D29TheKeeperoftheLake/D291Einhander.cs#L30"
+    },
+    {
+     "actionId": 29646,
+     "bossModSymbol": "UnknownAbility",
+     "module": "D291Einhander",
+     "tc": {
+      "actionId": 29646,
+      "tcRow": true,
+      "tcName": null,
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 4,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14631
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "location",
+     "use": "no-cast",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->location, no cast, single-target",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D29TheKeeperoftheLake/D291Einhander.cs#L31"
+    }
+   ],
+   "actors": [
+    {
+     "symbol": "Astraea",
+     "module": "D291Einhander",
+     "bnpcBase": 14632,
+     "comment": "R2.000, x6",
+     "helper": false,
+     "bnpcNameIds": [
+      {
+       "id": 3370,
+       "tcName": "阿斯特萊亞"
+      }
+     ],
+     "nameEvidence": "MEASURED (observed base in this territory -> TC BNpcName)"
+    },
+    {
+     "symbol": "AuxiliaryCeruleumTank",
+     "module": "D291Einhander",
+     "bnpcBase": 14633,
+     "comment": "R1.500, x6",
+     "helper": false,
+     "bnpcNameIds": [
+      {
+       "id": 3371,
+       "tcName": "青磷水罐"
+      }
+     ],
+     "nameEvidence": "MEASURED (observed base in this territory -> TC BNpcName)"
+    },
+    {
+     "symbol": "LoyalBiast",
+     "module": "D291Einhander",
+     "bnpcBase": 3670,
+     "comment": "R2.700, x1",
+     "helper": false,
+     "bnpcNameIds": [
+      {
+       "id": 3367,
+       "tcName": "忠誠雷蛟"
+      }
+     ],
+     "nameEvidence": "MEASURED (observed base in this territory -> TC BNpcName)"
+    },
+    {
+     "symbol": "LoyalDragonfly",
+     "module": "D291Einhander",
+     "bnpcBase": 3669,
+     "comment": "R0.800, x2",
+     "helper": false,
+     "bnpcNameIds": [
+      {
+       "id": 3368,
+       "tcName": "忠誠蜻蜓飛蜥"
+      }
+     ],
+     "nameEvidence": "MEASURED (observed base in this territory -> TC BNpcName)"
+    },
+    {
+     "symbol": "Actor1e9768",
+     "module": "D291Einhander",
+     "bnpcBase": 2004840,
+     "comment": "R2.000, x1, EventObj type",
+     "helper": false,
+     "bnpcNameIds": [],
+     "nameEvidence": "OPEN"
+    },
+    {
+     "symbol": "Actor1e8fb8",
+     "module": "D291Einhander",
+     "bnpcBase": 2002872,
+     "comment": "R2.000, x2, EventObj type",
+     "helper": false,
+     "bnpcNameIds": [],
+     "nameEvidence": "OPEN"
+    },
+    {
+     "symbol": "Actor1e8f2f",
+     "module": "D291Einhander",
+     "bnpcBase": 2002735,
+     "comment": "R0.500, x2, EventObj type",
+     "helper": false,
+     "bnpcNameIds": [],
+     "nameEvidence": "OPEN"
+    },
+    {
+     "symbol": "Actor1e975b",
+     "module": "D291Einhander",
+     "bnpcBase": 2004827,
+     "comment": "R2.000, x1, EventObj type",
+     "helper": false,
+     "bnpcNameIds": [],
+     "nameEvidence": "OPEN"
+    },
+    {
+     "symbol": "Actor1e976a",
+     "module": "D291Einhander",
+     "bnpcBase": 2004842,
+     "comment": "R2.000, x1, EventObj type",
+     "helper": false,
+     "bnpcNameIds": [],
+     "nameEvidence": "OPEN"
+    },
+    {
+     "symbol": "Actor1e975e",
+     "module": "D291Einhander",
+     "bnpcBase": 2004830,
+     "comment": "R2.000, x0 (spawn during fight), EventObj type",
+     "helper": false,
+     "bnpcNameIds": [],
+     "nameEvidence": "OPEN"
+    },
+    {
+     "symbol": "Actor1e975a",
+     "module": "D291Einhander",
+     "bnpcBase": 2004826,
+     "comment": "R2.000, x0 (spawn during fight), EventObj type",
+     "helper": false,
+     "bnpcNameIds": [],
+     "nameEvidence": "OPEN"
+    },
+    {
+     "symbol": "Actor1e9767",
+     "module": "D291Einhander",
+     "bnpcBase": 2004839,
+     "comment": "R2.000, x0 (spawn during fight), EventObj type",
+     "helper": false,
+     "bnpcNameIds": [],
+     "nameEvidence": "OPEN"
+    }
+   ],
+   "adds": {
+    "note": null,
+    "evidence": "OPEN",
+    "spawnTrigger": "OPEN"
+   },
+   "timeline": [],
+   "timelineStatus": {
+    "level": "OPEN",
+    "note": "TrivialPhase in BossMod: no order, no timers; no TC source"
+   },
+   "phases": [],
+   "phasesNote": "no phase source; fallback only",
+   "web": [],
+   "fallback": {
+    "label": "改編 fallback",
+    "status": "proposal only, not a recreation of the original encounter script",
+    "rules": [
+     "auto-attack with the first id of autoAttackActionIds at implementation_choice 3.0 s",
+     "entries (boss casts and boss no-cast cleaves only) fire in listed order, each when off its own interval (max of TC Recast and 8.0 s); first use 8.0 s after combat starts (implementation_choice, no source)",
+     "resolvesWith lists the helper or other-actor rows that belong to the entry (stem rule plus the explicit FALLBACK_LINKS map); their delay after the parent is OPEN",
+     "phaseEntries run only after their phase trigger; a trigger without a percent is OPEN and the fallback never enters that phase",
+     "conditionalEntries (enrage, wipe, one-shot, summon, suicide rows) are never part of the rotation: trigger OPEN, an integrator decides how and whether to fire them",
+     "actorCasts are casts of other actors (adds, phase actors): listed for completeness, no timing",
+     "bodies: one per BossMod module; CFC 830 has a phase-1 body and a phase-2 body that must not share one rotation"
+    ],
+    "firstUseSec": 8.0,
+    "spacingSec": 8.0,
+    "bodies": [
+     {
+      "module": "D291Einhander",
+      "bnpcBase": 14631,
+      "autoAttackActionIds": [
+       870
+      ],
+      "entries": [
+       {
+        "actionId": 29273,
+        "tcName": "勁風爆發",
+        "bossModSymbol": "AeroBlast",
+        "module": "D291Einhander",
+        "castSec": 4.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [],
+        "shape": {
+         "kind": "circle",
+         "radius": 40.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "targetKind": "self",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 29620,
+        "tcName": "加重擊",
+        "bossModSymbol": "HeavySwing",
+        "module": "D291Einhander",
+        "castSec": 5.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [],
+        "shape": null,
+        "targetKind": "player",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 29272,
+        "tcName": "43式小迫擊砲",
+        "bossModSymbol": "MarkXLIIIMiniCannon",
+        "module": "D291Einhander",
+        "castSec": 5.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [],
+        "shape": {
+         "kind": "circle",
+         "radius": 31.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "targetKind": "location",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 29271,
+        "tcName": "41式聯砲",
+        "bossModSymbol": "MarkXLIQuickFiringCannon",
+        "module": "D291Einhander",
+        "castSec": 5.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [],
+        "shape": {
+         "kind": "rect",
+         "length": 40.0,
+         "width": 4.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "targetKind": "self",
+        "caster": "Boss"
+       }
+      ],
+      "phaseEntries": [],
+      "conditionalEntries": [
+       {
+        "actionId": 29270,
+        "tcName": "呼喚之聲",
+        "bossModSymbol": "ResoundingScreech",
+        "module": "D291Einhander",
+        "castSec": 3.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [
+         "summon"
+        ],
+        "shape": null,
+        "targetKind": "self",
+        "caster": "Boss",
+        "trigger": "OPEN",
+        "reason": [
+         "summon"
+        ]
+       }
+      ],
+      "actorCasts": [
+       {
+        "actionId": 29275,
+        "tcName": "青磷爆炸",
+        "bossModSymbol": "CeruleumExplosion",
+        "caster": "3929",
+        "castSec": 8.0,
+        "flags": [],
+        "shape": {
+         "kind": "circle",
+         "radius": 12.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "note": "cast by an actor other than the boss; fired by that actor's own script, not by the boss rotation"
+       }
+      ]
+     }
+    ]
+   },
+   "winCondition": {
+    "kind": "boss-death",
+    "bnpcNameId": 3369,
+    "creditBases": [
+     14631
+    ],
+    "helpersNeverCredit": "ModelChara 480 actors (BNpcBase 9020 and the BossMod Helper OIDs)",
+    "evidence": "OPEN",
+    "note": "no local director script ties a death to the clear; the proposal for the integrator is credit by base id (改編)"
+   }
+  },
+  {
+   "order": 2,
+   "role": "mid",
+   "bnpcNameId": 3373,
+   "tcName": "魔導砲艇",
+   "creditBases": [
+    {
+     "bnpcBase": 3688,
+     "modelChara": 930,
+     "rank": 6,
+     "evidence": "MEASURED sheet row; role INFERRED (blk-duty-bosses / duty-1..3 bindings)"
+    }
+   ],
+   "phaseBodies": null,
+   "placements": [],
+   "hp": {
+    "status": "OPEN",
+    "recordedMaxHp": null,
+    "checked": [
+     "work/world-evidence-pack/v5-runtime/live_logs/normalized/npc_hp_position_observations (only territory 293, CFC 60 hard, appears; not this duty)",
+     "tables/mappy_actor_observations (no row for this name id)",
+     "data/original-client/spawns/encounters/*.hp.json (1036 only)"
+    ],
+    "web": [],
+    "fallback": {
+     "label": "改編 fallback",
+     "rule": "monster-hp-v3 baseObserved at the boss level for an ordinary actor; a boss multiplier has no source and stays OPEN",
+     "level": 50,
+     "levelBasis": "duty levelSync",
+     "baseObserved": 2589,
+     "maxHpOrdinary": 2589,
+     "bossMultiplier": null,
+     "evidence": "INFERRED"
+    }
+   },
+   "abilities": [
+    {
+     "actionId": 870,
+     "bossModSymbol": "AutoAttack",
+     "module": "D292MagitekGunship",
+     "tc": {
+      "actionId": 870,
+      "tcRow": true,
+      "tcName": "攻擊",
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 1,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss/ThCohortLaquearius/ThCohortVanguard",
+     "casterOids": [
+      3688,
+      null,
+      null
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "player",
+     "use": "auto-attack",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss/ThCohortLaquearius/ThCohortVanguard->player, no cast, single-target",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D29TheKeeperoftheLake/D292MagitekGunship.cs#L17"
+    },
+    {
+     "actionId": 3391,
+     "bossModSymbol": "CarpetBombCast",
+     "module": "D292MagitekGunship",
+     "tc": {
+      "actionId": 3391,
+      "tcRow": true,
+      "tcName": "地毯式轟炸",
+      "castSec": 1.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 4,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      3688
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "location",
+     "use": "cast",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 1.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->location, 1.0s cast, single-target // Done",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D29TheKeeperoftheLake/D292MagitekGunship.cs#L18"
+    },
+    {
+     "actionId": 3392,
+     "bossModSymbol": "CarpetBombLinger",
+     "module": "D292MagitekGunship",
+     "tc": {
+      "actionId": 3392,
+      "tcRow": true,
+      "tcName": "地毯式轟炸",
+      "castSec": 3.0,
+      "recastSec": 0.0,
+      "effectRange": 5,
+      "castType": 2,
+      "omen": 1,
+      "xAxisModifier": 0,
+      "actionCategory": 4,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "MagitekGunshipAlt",
+     "casterOids": [
+      3707
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": false,
+     "targetKind": "location",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "circle",
+      "radius": 5.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 3.0,
+     "castMatchesTc": true,
+     "bossModComment": "MagitekGunshipAlt->location, 3.0s cast, range 5 circle // Done",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D29TheKeeperoftheLake/D292MagitekGunship.cs#L19"
+    },
+    {
+     "actionId": 3389,
+     "bossModSymbol": "FlameThrower",
+     "module": "D292MagitekGunship",
+     "tc": {
+      "actionId": 3389,
+      "tcRow": true,
+      "tcName": "火炎放射",
+      "castSec": 3.5,
+      "recastSec": 0.0,
+      "effectRange": 12,
+      "castType": 3,
+      "omen": 5,
+      "xAxisModifier": 0,
+      "actionCategory": 4,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      3688
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "cone",
+      "radius": 12.0,
+      "angleDeg": 120.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 3.5,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 3.5s cast, range 12+R 120-degree cone, cast to start flamethrower // Needs to be looked at",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D29TheKeeperoftheLake/D292MagitekGunship.cs#L20"
+    },
+    {
+     "actionId": 3390,
+     "bossModSymbol": "FlameThrowerLinger",
+     "module": "D292MagitekGunship",
+     "tc": {
+      "actionId": 3390,
+      "tcRow": true,
+      "tcName": "火炎放射",
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 17,
+      "castType": 3,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 4,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "MagitekGunshipAlt",
+     "casterOids": [
+      3707
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "no-cast",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "MagitekGunshipAlt->self, no cast, range 17+R ?-degree cone, persistant void cone aoe // Needs to be looked at pt. 2",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D29TheKeeperoftheLake/D292MagitekGunship.cs#L21"
+    },
+    {
+     "actionId": 3411,
+     "bossModSymbol": "GarleanFire",
+     "module": "D292MagitekGunship",
+     "tc": {
+      "actionId": 3411,
+      "tcRow": true,
+      "tcName": "汽油彈燃燒",
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 8,
+      "castType": 2,
+      "omen": 1,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "MagitekGunshipAlt",
+     "casterOids": [
+      3707
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": false,
+     "targetKind": "location",
+     "use": "no-cast",
+     "flags": [],
+     "shape": {
+      "kind": "circle",
+      "radius": 8.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "MagitekGunshipAlt->location, no cast, range 8 circle, LocationTargetAOE // Done",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D29TheKeeperoftheLake/D292MagitekGunship.cs#L22"
+    },
+    {
+     "actionId": 871,
+     "bossModSymbol": "AutoAttackAdd1",
+     "module": "D292MagitekGunship",
+     "tc": {
+      "actionId": 871,
+      "tcRow": true,
+      "tcName": "攻擊",
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 1,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "CohortEques",
+     "casterOids": [
+      3696
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": false,
+     "targetKind": "player",
+     "use": "auto-attack",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "CohortEques->player, no cast, single-target // N/A",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D29TheKeeperoftheLake/D292MagitekGunship.cs#L25"
+    },
+    {
+     "actionId": 872,
+     "bossModSymbol": "AutoAttackAdd2",
+     "module": "D292MagitekGunship",
+     "tc": {
+      "actionId": 872,
+      "tcRow": true,
+      "tcName": "攻擊",
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 1,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "CohortSecutor",
+     "casterOids": [
+      3697
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": false,
+     "targetKind": "player",
+     "use": "auto-attack",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "CohortSecutor->player, no cast, single-target // N/a",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D29TheKeeperoftheLake/D292MagitekGunship.cs#L26"
+    },
+    {
+     "actionId": 1433,
+     "bossModSymbol": "DrillCannons",
+     "module": "D292MagitekGunship",
+     "tc": {
+      "actionId": 1433,
+      "tcRow": true,
+      "tcName": "鑽頭砲",
+      "castSec": 2.5,
+      "recastSec": 20.0,
+      "effectRange": 30,
+      "castType": 4,
+      "omen": 2,
+      "xAxisModifier": 5,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "CohortVanguard",
+     "casterOids": [
+      3689
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "rect",
+      "length": 30.0,
+      "width": 5.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 2.5,
+     "castMatchesTc": true,
+     "bossModComment": "CohortVanguard->self, 2.5s cast, range 30+R width 5 rect // done",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D29TheKeeperoftheLake/D292MagitekGunship.cs#L27"
+    },
+    {
+     "actionId": 1435,
+     "bossModSymbol": "Overcharge",
+     "module": "D292MagitekGunship",
+     "tc": {
+      "actionId": 1435,
+      "tcRow": true,
+      "tcName": "超載",
+      "castSec": 2.5,
+      "recastSec": 20.0,
+      "effectRange": 8,
+      "castType": 3,
+      "omen": 5,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "CohortVanguard",
+     "casterOids": [
+      3689
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "cone",
+      "radius": 8.0,
+      "angleDeg": 120.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 2.5,
+     "castMatchesTc": true,
+     "bossModComment": "CohortVanguard->self, 2.5s cast, range 8+R 120-degree cone // done",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D29TheKeeperoftheLake/D292MagitekGunship.cs#L28"
+    },
+    {
+     "actionId": 968,
+     "bossModSymbol": "Thunder",
+     "module": "D292MagitekGunship",
+     "tc": {
+      "actionId": 968,
+      "tcRow": true,
+      "tcName": "雷電",
+      "castSec": 1.0,
+      "recastSec": 3.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 2,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "CohortSignifer",
+     "casterOids": [
+      3698
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": false,
+     "targetKind": "player",
+     "use": "cast",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 1.0,
+     "castMatchesTc": true,
+     "bossModComment": "CohortSignifer->player, 1.0s cast, single-target // N/A",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D29TheKeeperoftheLake/D292MagitekGunship.cs#L29"
+    }
+   ],
+   "actors": [
+    {
+     "symbol": "CohortEques",
+     "module": "D292MagitekGunship",
+     "bnpcBase": 3696,
+     "comment": "R0.500, x0 (spawn during fight)",
+     "helper": false,
+     "bnpcNameIds": [
+      {
+       "id": 3361,
+       "tcName": "第六大隊騎士"
+      }
+     ],
+     "nameEvidence": "MEASURED (observed base in this territory -> TC BNpcName)"
+    },
+    {
+     "symbol": "CohortLaquearius",
+     "module": "D292MagitekGunship",
+     "bnpcBase": 3695,
+     "comment": "R0.500, x0 (spawn during fight)",
+     "helper": false,
+     "bnpcNameIds": [
+      {
+       "id": 3362,
+       "tcName": "第六大隊繩鬥士"
+      }
+     ],
+     "nameEvidence": "MEASURED (observed base in this territory -> TC BNpcName)"
+    },
+    {
+     "symbol": "CohortSecutor",
+     "module": "D292MagitekGunship",
+     "bnpcBase": 3697,
+     "comment": "R0.500, x0 (spawn during fight)",
+     "helper": false,
+     "bnpcNameIds": [
+      {
+       "id": 3360,
+       "tcName": "第六大隊拳鬥士"
+      }
+     ],
+     "nameEvidence": "MEASURED (observed base in this territory -> TC BNpcName)"
+    },
+    {
+     "symbol": "CohortSignifer",
+     "module": "D292MagitekGunship",
+     "bnpcBase": 3698,
+     "comment": "R0.500, x0 (spawn during fight)",
+     "helper": false,
+     "bnpcNameIds": [
+      {
+       "id": 3359,
+       "tcName": "第六大隊旗手"
+      }
+     ],
+     "nameEvidence": "MEASURED (observed base in this territory -> TC BNpcName)"
+    },
+    {
+     "symbol": "CohortVanguard",
+     "module": "D292MagitekGunship",
+     "bnpcBase": 3689,
+     "comment": "R2.800, x0 (spawn during fight)",
+     "helper": false,
+     "bnpcNameIds": [
+      {
+       "id": 3357,
+       "tcName": "第六大隊魔導先鋒"
+      }
+     ],
+     "nameEvidence": "MEASURED (observed base in this territory -> TC BNpcName)"
+    },
+    {
+     "symbol": "GarleanFireLinger",
+     "module": "D292MagitekGunship",
+     "bnpcBase": 2005194,
+     "comment": "R0.500, x0 (spawn during fight), EventObj type",
+     "helper": false,
+     "bnpcNameIds": [],
+     "nameEvidence": "OPEN"
+    },
+    {
+     "symbol": "MagitekGunshipAlt",
+     "module": "D292MagitekGunship",
+     "bnpcBase": 3707,
+     "comment": "R0.500, x1",
+     "helper": false,
+     "bnpcNameIds": [
+      {
+       "id": 3373,
+       "tcName": "魔導砲艇"
+      },
+      {
+       "id": 3387,
+       "tcName": "殘骸"
+      }
+     ],
+     "nameEvidence": "MEASURED (observed base in this territory -> TC BNpcName)"
+    }
+   ],
+   "adds": {
+    "note": null,
+    "evidence": "OPEN",
+    "spawnTrigger": "OPEN"
+   },
+   "timeline": [],
+   "timelineStatus": {
+    "level": "OPEN",
+    "note": "TrivialPhase in BossMod: no order, no timers; no TC source"
+   },
+   "phases": [],
+   "phasesNote": "no phase source; fallback only",
+   "web": [],
+   "fallback": {
+    "label": "改編 fallback",
+    "status": "proposal only, not a recreation of the original encounter script",
+    "rules": [
+     "auto-attack with the first id of autoAttackActionIds at implementation_choice 3.0 s",
+     "entries (boss casts and boss no-cast cleaves only) fire in listed order, each when off its own interval (max of TC Recast and 8.0 s); first use 8.0 s after combat starts (implementation_choice, no source)",
+     "resolvesWith lists the helper or other-actor rows that belong to the entry (stem rule plus the explicit FALLBACK_LINKS map); their delay after the parent is OPEN",
+     "phaseEntries run only after their phase trigger; a trigger without a percent is OPEN and the fallback never enters that phase",
+     "conditionalEntries (enrage, wipe, one-shot, summon, suicide rows) are never part of the rotation: trigger OPEN, an integrator decides how and whether to fire them",
+     "actorCasts are casts of other actors (adds, phase actors): listed for completeness, no timing",
+     "bodies: one per BossMod module; CFC 830 has a phase-1 body and a phase-2 body that must not share one rotation"
+    ],
+    "firstUseSec": 8.0,
+    "spacingSec": 8.0,
+    "bodies": [
+     {
+      "module": "D292MagitekGunship",
+      "bnpcBase": 3688,
+      "autoAttackActionIds": [
+       870,
+       871,
+       872
+      ],
+      "entries": [
+       {
+        "actionId": 3391,
+        "tcName": "地毯式轟炸",
+        "bossModSymbol": "CarpetBombCast",
+        "module": "D292MagitekGunship",
+        "castSec": 1.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [
+         "CarpetBombLinger"
+        ],
+        "flags": [],
+        "shape": null,
+        "targetKind": "location",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 3389,
+        "tcName": "火炎放射",
+        "bossModSymbol": "FlameThrower",
+        "module": "D292MagitekGunship",
+        "castSec": 3.5,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [
+         "FlameThrowerLinger"
+        ],
+        "flags": [],
+        "shape": {
+         "kind": "cone",
+         "radius": 12.0,
+         "angleDeg": 120.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "targetKind": "self",
+        "caster": "Boss"
+       }
+      ],
+      "phaseEntries": [],
+      "conditionalEntries": [],
+      "actorCasts": [
+       {
+        "actionId": 3411,
+        "tcName": "汽油彈燃燒",
+        "bossModSymbol": "GarleanFire",
+        "caster": "MagitekGunshipAlt",
+        "castSec": 0.0,
+        "flags": [],
+        "shape": {
+         "kind": "circle",
+         "radius": 8.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "note": "cast by an actor other than the boss; fired by that actor's own script, not by the boss rotation"
+       },
+       {
+        "actionId": 1433,
+        "tcName": "鑽頭砲",
+        "bossModSymbol": "DrillCannons",
+        "caster": "CohortVanguard",
+        "castSec": 2.5,
+        "flags": [],
+        "shape": {
+         "kind": "rect",
+         "length": 30.0,
+         "width": 5.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "note": "cast by an actor other than the boss; fired by that actor's own script, not by the boss rotation"
+       },
+       {
+        "actionId": 1435,
+        "tcName": "超載",
+        "bossModSymbol": "Overcharge",
+        "caster": "CohortVanguard",
+        "castSec": 2.5,
+        "flags": [],
+        "shape": {
+         "kind": "cone",
+         "radius": 8.0,
+         "angleDeg": 120.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "note": "cast by an actor other than the boss; fired by that actor's own script, not by the boss rotation"
+       },
+       {
+        "actionId": 968,
+        "tcName": "雷電",
+        "bossModSymbol": "Thunder",
+        "caster": "CohortSignifer",
+        "castSec": 1.0,
+        "flags": [],
+        "shape": null,
+        "note": "cast by an actor other than the boss; fired by that actor's own script, not by the boss rotation"
+       }
+      ]
+     }
+    ]
+   },
+   "winCondition": {
+    "kind": "boss-death",
+    "bnpcNameId": 3373,
+    "creditBases": [
+     3688
+    ],
+    "helpersNeverCredit": "ModelChara 480 actors (BNpcBase 9020 and the BossMod Helper OIDs)",
+    "evidence": "OPEN",
+    "note": "no local director script ties a death to the clear; the proposal for the integrator is credit by base id (改編)"
+   }
+  },
+  {
+   "order": 3,
+   "role": "final",
+   "bnpcNameId": 3374,
+   "tcName": "幻龍米德加爾特",
+   "creditBases": [
+    {
+     "bnpcBase": 14634,
+     "modelChara": 1020,
+     "rank": 2,
+     "evidence": "MEASURED sheet row; role INFERRED (blk-duty-bosses / duty-1..3 bindings)"
+    }
+   ],
+   "phaseBodies": null,
+   "placements": [],
+   "hp": {
+    "status": "OPEN",
+    "recordedMaxHp": null,
+    "checked": [
+     "work/world-evidence-pack/v5-runtime/live_logs/normalized/npc_hp_position_observations (only territory 293, CFC 60 hard, appears; not this duty)",
+     "tables/mappy_actor_observations (no row for this name id)",
+     "data/original-client/spawns/encounters/*.hp.json (1036 only)"
+    ],
+    "web": [],
+    "fallback": {
+     "label": "改編 fallback",
+     "rule": "monster-hp-v3 baseObserved at the boss level for an ordinary actor; a boss multiplier has no source and stays OPEN",
+     "level": 50,
+     "levelBasis": "duty levelSync",
+     "baseObserved": 2589,
+     "maxHpOrdinary": 2589,
+     "bossMultiplier": null,
+     "evidence": "INFERRED"
+    }
+   },
+   "abilities": [
+    {
+     "actionId": 29889,
+     "bossModSymbol": "Admonishment",
+     "module": "D293Midgardsormr",
+     "tc": {
+      "actionId": 29889,
+      "tcRow": true,
+      "tcName": "訓誡",
+      "castSec": 4.0,
+      "recastSec": 0.0,
+      "effectRange": 40,
+      "castType": 12,
+      "omen": 2,
+      "xAxisModifier": 12,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14634
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "rect",
+      "length": 40.0,
+      "width": 12.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 4.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 4.0s cast, range 40 width 12 rect // done",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D29TheKeeperoftheLake/D293Midgardsormr.cs#L21"
+    },
+    {
+     "actionId": 29283,
+     "bossModSymbol": "AkhMornCast",
+     "module": "D293Midgardsormr",
+     "tc": {
+      "actionId": 29283,
+      "tcRow": true,
+      "tcName": "死亡輪迴",
+      "castSec": 5.0,
+      "recastSec": 0.0,
+      "effectRange": 6,
+      "castType": 2,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14634
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "players",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "circle",
+      "radius": 6.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 5.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->players, 5.0s cast, range 6 circle",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D29TheKeeperoftheLake/D293Midgardsormr.cs#L22"
+    },
+    {
+     "actionId": 29284,
+     "bossModSymbol": "AkhMornFollowup",
+     "module": "D293Midgardsormr",
+     "tc": {
+      "actionId": 29284,
+      "tcRow": true,
+      "tcName": "死亡輪迴",
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 6,
+      "castType": 2,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14634
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "players",
+     "use": "no-cast",
+     "flags": [],
+     "shape": {
+      "kind": "circle",
+      "radius": 6.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->players, no cast, range 6 circle",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D29TheKeeperoftheLake/D293Midgardsormr.cs#L23"
+    },
+    {
+     "actionId": 29281,
+     "bossModSymbol": "Animadversion",
+     "module": "D293Midgardsormr",
+     "tc": {
+      "actionId": 29281,
+      "tcRow": true,
+      "tcName": "β射線",
+      "castSec": 7.0,
+      "recastSec": 0.0,
+      "effectRange": 50,
+      "castType": 2,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14634
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "circle",
+      "radius": 50.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 7.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 7.0s cast, range 50 circle // done",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D29TheKeeperoftheLake/D293Midgardsormr.cs#L24"
+    },
+    {
+     "actionId": 29285,
+     "bossModSymbol": "AntipathyBoss",
+     "module": "D293Midgardsormr",
+     "tc": {
+      "actionId": 29285,
+      "tcRow": true,
+      "tcName": "反感",
+      "castSec": 4.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 4,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14634
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 4.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 4.0s cast, single-target",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D29TheKeeperoftheLake/D293Midgardsormr.cs#L25"
+    },
+    {
+     "actionId": 29286,
+     "bossModSymbol": "AntipathyCast1",
+     "module": "D293Midgardsormr",
+     "tc": {
+      "actionId": 29286,
+      "tcRow": true,
+      "tcName": "反感",
+      "castSec": 4.0,
+      "recastSec": 0.0,
+      "effectRange": 6,
+      "castType": 2,
+      "omen": 67,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Helper",
+     "casterOids": [
+      9020
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": true,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "circle",
+      "radius": 6.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 4.0,
+     "castMatchesTc": true,
+     "bossModComment": "Helper->self, 4.0s cast, range 6 circle // done",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D29TheKeeperoftheLake/D293Midgardsormr.cs#L26"
+    },
+    {
+     "actionId": 29287,
+     "bossModSymbol": "AntipathyCast2",
+     "module": "D293Midgardsormr",
+     "tc": {
+      "actionId": 29287,
+      "tcRow": true,
+      "tcName": "反感",
+      "castSec": 4.0,
+      "recastSec": 0.0,
+      "effectRange": 12,
+      "castType": 10,
+      "omen": 68,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Helper",
+     "casterOids": [
+      9020
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": true,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 4.0,
+     "castMatchesTc": true,
+     "bossModComment": "Helper->self, 4.0s cast, range -12 donut // done",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D29TheKeeperoftheLake/D293Midgardsormr.cs#L27"
+    },
+    {
+     "actionId": 29288,
+     "bossModSymbol": "AntipathyCast3",
+     "module": "D293Midgardsormr",
+     "tc": {
+      "actionId": 29288,
+      "tcRow": true,
+      "tcName": "反感",
+      "castSec": 4.0,
+      "recastSec": 0.0,
+      "effectRange": 20,
+      "castType": 10,
+      "omen": 404,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Helper",
+     "casterOids": [
+      9020
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": true,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 4.0,
+     "castMatchesTc": true,
+     "bossModComment": "Helper->self, 4.0s cast, range -20 donut // done",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D29TheKeeperoftheLake/D293Midgardsormr.cs#L28"
+    },
+    {
+     "actionId": 870,
+     "bossModSymbol": "AutoAttack",
+     "module": "D293Midgardsormr",
+     "tc": {
+      "actionId": 870,
+      "tcRow": true,
+      "tcName": "攻擊",
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 1,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "392D/392E",
+     "casterOids": [
+      14637,
+      14638
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": false,
+     "targetKind": "player",
+     "use": "auto-attack",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "392D/392E->player, no cast, single-target",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D29TheKeeperoftheLake/D293Midgardsormr.cs#L29"
+    },
+    {
+     "actionId": 29602,
+     "bossModSymbol": "Condescension",
+     "module": "D293Midgardsormr",
+     "tc": {
+      "actionId": 29602,
+      "tcRow": true,
+      "tcName": "居高臨下",
+      "castSec": 5.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14634
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "player",
+     "use": "cast",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 5.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->player, 5.0s cast, single-target // done",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D29TheKeeperoftheLake/D293Midgardsormr.cs#L30"
+    },
+    {
+     "actionId": 29891,
+     "bossModSymbol": "Disgust",
+     "module": "D293Midgardsormr",
+     "tc": {
+      "actionId": 29891,
+      "tcRow": true,
+      "tcName": "厭惡",
+      "castSec": 4.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 4,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14634
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 4.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 4.0s cast, single-target // done",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D29TheKeeperoftheLake/D293Midgardsormr.cs#L31"
+    },
+    {
+     "actionId": 29892,
+     "bossModSymbol": "DisgustAttack",
+     "module": "D293Midgardsormr",
+     "tc": {
+      "actionId": 29892,
+      "tcRow": true,
+      "tcName": "厭惡",
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 20,
+      "castType": 2,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Helper",
+     "casterOids": [
+      9020
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": true,
+     "targetKind": "self",
+     "use": "no-cast",
+     "flags": [],
+     "shape": {
+      "kind": "circle",
+      "radius": 20.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "Helper->self, no cast, range 20 circle //done",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D29TheKeeperoftheLake/D293Midgardsormr.cs#L32"
+    },
+    {
+     "actionId": 29888,
+     "bossModSymbol": "InnerTurmoil",
+     "module": "D293Midgardsormr",
+     "tc": {
+      "actionId": 29888,
+      "tcRow": true,
+      "tcName": "內部騷動",
+      "castSec": 4.0,
+      "recastSec": 0.0,
+      "effectRange": 22,
+      "castType": 2,
+      "omen": 71,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14634
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "circle",
+      "radius": 22.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 4.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 4.0s cast, range 22 circle // done",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D29TheKeeperoftheLake/D293Midgardsormr.cs#L33"
+    },
+    {
+     "actionId": 29290,
+     "bossModSymbol": "MirageAdmonishment",
+     "module": "D293Midgardsormr",
+     "tc": {
+      "actionId": 29290,
+      "tcRow": true,
+      "tcName": "訓誡",
+      "castSec": 2.0,
+      "recastSec": 0.0,
+      "effectRange": 40,
+      "castType": 12,
+      "omen": 2,
+      "xAxisModifier": 12,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "MirageDragonB/MirageDragonA",
+     "casterOids": [
+      14635,
+      14636
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "rect",
+      "length": 40.0,
+      "width": 12.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 2.0,
+     "castMatchesTc": true,
+     "bossModComment": "MirageDragonB/MirageDragonA->self, 2.0s cast, range 40 width 12 rect // done",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D29TheKeeperoftheLake/D293Midgardsormr.cs#L34"
+    },
+    {
+     "actionId": 29280,
+     "bossModSymbol": "PhantomAdmonishment",
+     "module": "D293Midgardsormr",
+     "tc": {
+      "actionId": 29280,
+      "tcRow": true,
+      "tcName": "幻影訓誡",
+      "castSec": 7.0,
+      "recastSec": 0.0,
+      "effectRange": 40,
+      "castType": 12,
+      "omen": 2,
+      "xAxisModifier": 12,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14634
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "rect",
+      "length": 40.0,
+      "width": 12.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 7.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 7.0s cast, range 40 width 12 rect // done",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D29TheKeeperoftheLake/D293Midgardsormr.cs#L35"
+    },
+    {
+     "actionId": 29278,
+     "bossModSymbol": "PhantomInnerTurmoil",
+     "module": "D293Midgardsormr",
+     "tc": {
+      "actionId": 29278,
+      "tcRow": true,
+      "tcName": "幻影內部騷動",
+      "castSec": 7.0,
+      "recastSec": 0.0,
+      "effectRange": 22,
+      "castType": 2,
+      "omen": 71,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14634
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "circle",
+      "radius": 22.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 7.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 7.0s cast, range 22 circle // done",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D29TheKeeperoftheLake/D293Midgardsormr.cs#L36"
+    },
+    {
+     "actionId": 29277,
+     "bossModSymbol": "PhantomKin",
+     "module": "D293Midgardsormr",
+     "tc": {
+      "actionId": 29277,
+      "tcRow": true,
+      "tcName": "召喚幻影",
+      "castSec": 4.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 4,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14634
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [
+      "summon"
+     ],
+     "shape": null,
+     "castSecBossMod": 4.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 4.0s cast, single-target // summons the clones on the side for phantom attacks",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D29TheKeeperoftheLake/D293Midgardsormr.cs#L37"
+    },
+    {
+     "actionId": 29279,
+     "bossModSymbol": "PhantomOuterTurmoil",
+     "module": "D293Midgardsormr",
+     "tc": {
+      "actionId": 29279,
+      "tcRow": true,
+      "tcName": "幻影外部騷動",
+      "castSec": 7.0,
+      "recastSec": 0.0,
+      "effectRange": 39,
+      "castType": 13,
+      "omen": 70,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14634
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 7.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 7.0s cast, range 39 ?-degree cone",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D29TheKeeperoftheLake/D293Midgardsormr.cs#L38"
+    },
+    {
+     "actionId": 30226,
+     "bossModSymbol": "UnknownAbility",
+     "module": "D293Midgardsormr",
+     "tc": {
+      "actionId": 30226,
+      "tcRow": true,
+      "tcName": null,
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 4,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "392D/392E",
+     "casterOids": [
+      14637,
+      14638
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "no-cast",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "392D/392E->self, no cast, single-target",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D29TheKeeperoftheLake/D293Midgardsormr.cs#L39"
+    }
+   ],
+   "actors": [
+    {
+     "symbol": "Helper",
+     "module": "D293Midgardsormr",
+     "bnpcBase": 9020,
+     "comment": "",
+     "helper": true,
+     "bnpcNameIds": [],
+     "nameEvidence": "helper: ModelChara 480 actors carry the boss name but are never credited"
+    },
+    {
+     "symbol": "MirageDragonA",
+     "module": "D293Midgardsormr",
+     "bnpcBase": 14636,
+     "comment": "R5.000, x1",
+     "helper": false,
+     "bnpcNameIds": [
+      {
+       "id": 3375,
+       "tcName": "龍之幻象"
+      }
+     ],
+     "nameEvidence": "MEASURED (observed base in this territory -> TC BNpcName)"
+    },
+    {
+     "symbol": "MirageDragonB",
+     "module": "D293Midgardsormr",
+     "bnpcBase": 14635,
+     "comment": "R5.000, x1",
+     "helper": false,
+     "bnpcNameIds": [
+      {
+       "id": 3375,
+       "tcName": "龍之幻象"
+      }
+     ],
+     "nameEvidence": "MEASURED (observed base in this territory -> TC BNpcName)"
+    },
+    {
+     "symbol": "MirageDragonC",
+     "module": "D293Midgardsormr",
+     "bnpcBase": 14637,
+     "comment": "R5.000, x1",
+     "helper": false,
+     "bnpcNameIds": [
+      {
+       "id": 3375,
+       "tcName": "龍之幻象"
+      }
+     ],
+     "nameEvidence": "MEASURED (observed base in this territory -> TC BNpcName)"
+    },
+    {
+     "symbol": "MirageDragonD",
+     "module": "D293Midgardsormr",
+     "bnpcBase": 14638,
+     "comment": "R5.000, x1",
+     "helper": false,
+     "bnpcNameIds": [
+      {
+       "id": 3375,
+       "tcName": "龍之幻象"
+      }
+     ],
+     "nameEvidence": "MEASURED (observed base in this territory -> TC BNpcName)"
+    }
+   ],
+   "adds": {
+    "note": null,
+    "evidence": "OPEN",
+    "spawnTrigger": "OPEN"
+   },
+   "timeline": [],
+   "timelineStatus": {
+    "level": "OPEN",
+    "note": "TrivialPhase in BossMod: no order, no timers; no TC source"
+   },
+   "phases": [],
+   "phasesNote": "no phase source; fallback only",
+   "web": [],
+   "fallback": {
+    "label": "改編 fallback",
+    "status": "proposal only, not a recreation of the original encounter script",
+    "rules": [
+     "auto-attack with the first id of autoAttackActionIds at implementation_choice 3.0 s",
+     "entries (boss casts and boss no-cast cleaves only) fire in listed order, each when off its own interval (max of TC Recast and 8.0 s); first use 8.0 s after combat starts (implementation_choice, no source)",
+     "resolvesWith lists the helper or other-actor rows that belong to the entry (stem rule plus the explicit FALLBACK_LINKS map); their delay after the parent is OPEN",
+     "phaseEntries run only after their phase trigger; a trigger without a percent is OPEN and the fallback never enters that phase",
+     "conditionalEntries (enrage, wipe, one-shot, summon, suicide rows) are never part of the rotation: trigger OPEN, an integrator decides how and whether to fire them",
+     "actorCasts are casts of other actors (adds, phase actors): listed for completeness, no timing",
+     "bodies: one per BossMod module; CFC 830 has a phase-1 body and a phase-2 body that must not share one rotation"
+    ],
+    "firstUseSec": 8.0,
+    "spacingSec": 8.0,
+    "bodies": [
+     {
+      "module": "D293Midgardsormr",
+      "bnpcBase": 14634,
+      "autoAttackActionIds": [
+       870
+      ],
+      "entries": [
+       {
+        "actionId": 29889,
+        "tcName": "訓誡",
+        "bossModSymbol": "Admonishment",
+        "module": "D293Midgardsormr",
+        "castSec": 4.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [],
+        "shape": {
+         "kind": "rect",
+         "length": 40.0,
+         "width": 12.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "targetKind": "self",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 29283,
+        "tcName": "死亡輪迴",
+        "bossModSymbol": "AkhMornCast",
+        "module": "D293Midgardsormr",
+        "castSec": 5.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [
+         "AkhMornFollowup"
+        ],
+        "flags": [],
+        "shape": {
+         "kind": "circle",
+         "radius": 6.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "targetKind": "players",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 29281,
+        "tcName": "β射線",
+        "bossModSymbol": "Animadversion",
+        "module": "D293Midgardsormr",
+        "castSec": 7.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [],
+        "shape": {
+         "kind": "circle",
+         "radius": 50.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "targetKind": "self",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 29285,
+        "tcName": "反感",
+        "bossModSymbol": "AntipathyBoss",
+        "module": "D293Midgardsormr",
+        "castSec": 4.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [
+         "AntipathyCast1",
+         "AntipathyCast2",
+         "AntipathyCast3"
+        ],
+        "flags": [],
+        "shape": null,
+        "targetKind": "self",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 29602,
+        "tcName": "居高臨下",
+        "bossModSymbol": "Condescension",
+        "module": "D293Midgardsormr",
+        "castSec": 5.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [],
+        "shape": null,
+        "targetKind": "player",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 29891,
+        "tcName": "厭惡",
+        "bossModSymbol": "Disgust",
+        "module": "D293Midgardsormr",
+        "castSec": 4.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [
+         "DisgustAttack"
+        ],
+        "flags": [],
+        "shape": null,
+        "targetKind": "self",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 29888,
+        "tcName": "內部騷動",
+        "bossModSymbol": "InnerTurmoil",
+        "module": "D293Midgardsormr",
+        "castSec": 4.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [],
+        "shape": {
+         "kind": "circle",
+         "radius": 22.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "targetKind": "self",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 29280,
+        "tcName": "幻影訓誡",
+        "bossModSymbol": "PhantomAdmonishment",
+        "module": "D293Midgardsormr",
+        "castSec": 7.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [],
+        "shape": {
+         "kind": "rect",
+         "length": 40.0,
+         "width": 12.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "targetKind": "self",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 29278,
+        "tcName": "幻影內部騷動",
+        "bossModSymbol": "PhantomInnerTurmoil",
+        "module": "D293Midgardsormr",
+        "castSec": 7.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [],
+        "shape": {
+         "kind": "circle",
+         "radius": 22.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "targetKind": "self",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 29279,
+        "tcName": "幻影外部騷動",
+        "bossModSymbol": "PhantomOuterTurmoil",
+        "module": "D293Midgardsormr",
+        "castSec": 7.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [],
+        "shape": null,
+        "targetKind": "self",
+        "caster": "Boss"
+       }
+      ],
+      "phaseEntries": [],
+      "conditionalEntries": [
+       {
+        "actionId": 29277,
+        "tcName": "召喚幻影",
+        "bossModSymbol": "PhantomKin",
+        "module": "D293Midgardsormr",
+        "castSec": 4.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [
+         "summon"
+        ],
+        "shape": null,
+        "targetKind": "self",
+        "caster": "Boss",
+        "trigger": "OPEN",
+        "reason": [
+         "summon"
+        ]
+       }
+      ],
+      "actorCasts": [
+       {
+        "actionId": 29290,
+        "tcName": "訓誡",
+        "bossModSymbol": "MirageAdmonishment",
+        "caster": "MirageDragonB/MirageDragonA",
+        "castSec": 2.0,
+        "flags": [],
+        "shape": {
+         "kind": "rect",
+         "length": 40.0,
+         "width": 12.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "note": "cast by an actor other than the boss; fired by that actor's own script, not by the boss rotation"
+       }
+      ]
+     }
+    ]
+   },
+   "winCondition": {
+    "kind": "boss-death",
+    "bnpcNameId": 3374,
+    "creditBases": [
+     14634
+    ],
+    "helpersNeverCredit": "ModelChara 480 actors (BNpcBase 9020 and the BossMod Helper OIDs)",
+    "evidence": "OPEN",
+    "note": "no local director script ties a death to the clear; the proposal for the integrator is credit by base id (改編)"
+   }
+  }
+ ],
+ "trashPacks": [],
+ "addPlacements": [],
+ "observedOnly": [
+  {
+   "bnpcNameId": 3349,
+   "tcName": "幻龍子嗣",
+   "bnpcBase": 3685,
+   "rows": 29,
+   "centroid": [
+    161.715,
+    4.975,
+    -31.086
+   ],
+   "bbox": [
+    [
+     144.988,
+     4.348,
+     -51.499
+    ],
+    [
+     176.097,
+     5.971,
+     -16.987
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3350,
+   "tcName": "陶瓷合金礦爬蟲",
+   "bnpcBase": 3684,
+   "rows": 44,
+   "centroid": [
+    118.101,
+    9.117,
+    -54.893
+   ],
+   "bbox": [
+    [
+     58.384,
+     3.738,
+     -69.11
+    ],
+    [
+     175.424,
+     17.656,
+     -40.455
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3351,
+   "tcName": "戰艦夜蟾蜍",
+   "bnpcBase": 3683,
+   "rows": 15,
+   "centroid": [
+    79.29,
+    13.411,
+    -53.997
+   ],
+   "bbox": [
+    [
+     67.351,
+     10.927,
+     -65.619
+    ],
+    [
+     90.769,
+     15.932,
+     -44.88
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3352,
+   "tcName": "湖畔南加",
+   "bnpcBase": 3682,
+   "rows": 24,
+   "centroid": [
+    150.183,
+    4.786,
+    -36.188
+   ],
+   "bbox": [
+    [
+     133.667,
+     4.13,
+     -49.844
+    ],
+    [
+     168.337,
+     5.385,
+     -24.969
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3353,
+   "tcName": "披甲利螯陸蟹",
+   "bnpcBase": 3668,
+   "rows": 12,
+   "centroid": [
+    210.056,
+    0.953,
+    -97.825
+   ],
+   "bbox": [
+    [
+     200.58,
+     -0.199,
+     -106.89
+    ],
+    [
+     219.477,
+     2.651,
+     -88.32
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3354,
+   "tcName": "褶皺鋒螯陸蟹",
+   "bnpcBase": 3667,
+   "rows": 24,
+   "centroid": [
+    208.489,
+    1.201,
+    -98.974
+   ],
+   "bbox": [
+    [
+     193.667,
+     -0.023,
+     -115.251
+    ],
+    [
+     220.077,
+     3.348,
+     -84.516
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3355,
+   "tcName": "湖畔陸魚",
+   "bnpcBase": 3666,
+   "rows": 33,
+   "centroid": [
+    154.93,
+    4.7,
+    -43.147
+   ],
+   "bbox": [
+    [
+     134.019,
+     3.729,
+     -56.998
+    ],
+    [
+     176.26,
+     5.569,
+     -31.967
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3357,
+   "tcName": "第六大隊魔導先鋒",
+   "bnpcBase": 3674,
+   "rows": 5,
+   "centroid": [
+    -98.017,
+    329.077,
+    -122.803
+   ],
+   "bbox": [
+    [
+     -101.976,
+     328.821,
+     -127.459
+    ],
+    [
+     -96.635,
+     329.378,
+     -114.218
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3357,
+   "tcName": "第六大隊魔導先鋒",
+   "bnpcBase": 3689,
+   "rows": 7,
+   "centroid": [
+    10.059,
+    346.024,
+    -145.168
+   ],
+   "bbox": [
+    [
+     0.381,
+     346.024,
+     -148.241
+    ],
+    [
+     15.451,
+     346.024,
+     -141.711
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3358,
+   "tcName": "第六大隊魔導巨兵",
+   "bnpcBase": 3673,
+   "rows": 15,
+   "centroid": [
+    -75.92,
+    338.595,
+    -201.626
+   ],
+   "bbox": [
+    [
+     -107.469,
+     338.225,
+     -227.388
+    ],
+    [
+     -44.205,
+     339.379,
+     -176.602
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3359,
+   "tcName": "第六大隊旗手",
+   "bnpcBase": 3680,
+   "rows": 14,
+   "centroid": [
+    -53.535,
+    338.348,
+    -212.489
+   ],
+   "bbox": [
+    [
+     -65.11,
+     338.259,
+     -220.966
+    ],
+    [
+     -42.526,
+     338.416,
+     -201.789
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3359,
+   "tcName": "第六大隊旗手",
+   "bnpcBase": 3698,
+   "rows": 9,
+   "centroid": [
+    6.144,
+    346.024,
+    -148.835
+   ],
+   "bbox": [
+    [
+     -0.523,
+     346.024,
+     -155.339
+    ],
+    [
+     17.368,
+     346.024,
+     -142.341
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3360,
+   "tcName": "第六大隊拳鬥士",
+   "bnpcBase": 3679,
+   "rows": 4,
+   "centroid": [
+    -98.619,
+    329.089,
+    -121.89
+   ],
+   "bbox": [
+    [
+     -99.535,
+     328.577,
+     -126.188
+    ],
+    [
+     -97.625,
+     329.502,
+     -114.268
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3360,
+   "tcName": "第六大隊拳鬥士",
+   "bnpcBase": 3697,
+   "rows": 9,
+   "centroid": [
+    9.01,
+    346.024,
+    -147.154
+   ],
+   "bbox": [
+    [
+     -1.907,
+     346.024,
+     -159.849
+    ],
+    [
+     17.404,
+     346.024,
+     -140.909
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3361,
+   "tcName": "第六大隊騎士",
+   "bnpcBase": 3678,
+   "rows": 24,
+   "centroid": [
+    -96.547,
+    338.713,
+    -172.524
+   ],
+   "bbox": [
+    [
+     -115.98,
+     338.555,
+     -186.442
+    ],
+    [
+     -76.039,
+     339.35,
+     -154.995
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3361,
+   "tcName": "第六大隊騎士",
+   "bnpcBase": 3696,
+   "rows": 9,
+   "centroid": [
+    9.362,
+    346.024,
+    -146.78
+   ],
+   "bbox": [
+    [
+     -1.532,
+     346.024,
+     -156.324
+    ],
+    [
+     17.36,
+     346.024,
+     -139.731
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3362,
+   "tcName": "第六大隊繩鬥士",
+   "bnpcBase": 3677,
+   "rows": 29,
+   "centroid": [
+    -67.67,
+    336.133,
+    -189.806
+   ],
+   "bbox": [
+    [
+     -96.708,
+     328.891,
+     -227.588
+    ],
+    [
+     -43.685,
+     338.459,
+     -112.697
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3362,
+   "tcName": "第六大隊繩鬥士",
+   "bnpcBase": 3695,
+   "rows": 8,
+   "centroid": [
+    3.397,
+    346.024,
+    -149.217
+   ],
+   "bbox": [
+    [
+     -3.899,
+     346.024,
+     -155.507
+    ],
+    [
+     9.694,
+     346.024,
+     -143.621
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3363,
+   "tcName": "第六大隊百夫長",
+   "bnpcBase": 3676,
+   "rows": 34,
+   "centroid": [
+    -77.212,
+    338.517,
+    -196.122
+   ],
+   "bbox": [
+    [
+     -108.243,
+     338.211,
+     -228.748
+    ],
+    [
+     -52.203,
+     339.122,
+     -160.707
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3365,
+   "tcName": "銀隼",
+   "bnpcBase": 3672,
+   "rows": 22,
+   "centroid": [
+    75.596,
+    604.511,
+    -73.624
+   ],
+   "bbox": [
+    [
+     63.43,
+     597.35,
+     -99.245
+    ],
+    [
+     89.494,
+     610.147,
+     -54.605
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3366,
+   "tcName": "忠誠雙足飛龍",
+   "bnpcBase": 3671,
+   "rows": 14,
+   "centroid": [
+    -35.384,
+    637.009,
+    -6.989
+   ],
+   "bbox": [
+    [
+     -47.349,
+     631.855,
+     -16.371
+    ],
+    [
+     -21.457,
+     638.914,
+     1.33
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3367,
+   "tcName": "忠誠雷蛟",
+   "bnpcBase": 3670,
+   "rows": 24,
+   "centroid": [
+    37.73,
+    617.069,
+    -43.374
+   ],
+   "bbox": [
+    [
+     3.628,
+     601.969,
+     -81.185
+    ],
+    [
+     75.188,
+     627.671,
+     -7.341
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3368,
+   "tcName": "忠誠蜻蜓飛蜥",
+   "bnpcBase": 3669,
+   "rows": 51,
+   "centroid": [
+    7.127,
+    626.277,
+    -24.173
+   ],
+   "bbox": [
+    [
+     -45.06,
+     599.913,
+     -90.343
+    ],
+    [
+     86.04,
+     638.381,
+     1.393
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3370,
+   "tcName": "阿斯特萊亞",
+   "bnpcBase": 14632,
+   "rows": 12,
+   "centroid": [
+    18.822,
+    26.603,
+    -16.949
+   ],
+   "bbox": [
+    [
+     7.822,
+     26.58,
+     -26.474
+    ],
+    [
+     29.822,
+     26.647,
+     -7.422
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3371,
+   "tcName": "青磷水罐",
+   "bnpcBase": 14633,
+   "rows": 12,
+   "centroid": [
+    18.822,
+    26.603,
+    -16.949
+   ],
+   "bbox": [
+    [
+     7.822,
+     26.58,
+     -26.474
+    ],
+    [
+     29.822,
+     26.647,
+     -7.422
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3375,
+   "tcName": "龍之幻象",
+   "bnpcBase": 14635,
+   "rows": 8,
+   "centroid": [
+    -49.319,
+    640.881,
+    -75.969
+   ],
+   "bbox": [
+    [
+     -60.784,
+     640.213,
+     -92.257
+    ],
+    [
+     -20.781,
+     641.112,
+     -64.108
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3375,
+   "tcName": "龍之幻象",
+   "bnpcBase": 14636,
+   "rows": 9,
+   "centroid": [
+    -30.976,
+    640.885,
+    -70.335
+   ],
+   "bbox": [
+    [
+     -60.788,
+     640.148,
+     -83.257
+    ],
+    [
+     -20.781,
+     641.112,
+     -64.108
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3375,
+   "tcName": "龍之幻象",
+   "bnpcBase": 14637,
+   "rows": 3,
+   "centroid": [
+    -45.062,
+    641.057,
+    -79.706
+   ],
+   "bbox": [
+    [
+     -46.786,
+     641.057,
+     -82.62
+    ],
+    [
+     -41.613,
+     641.057,
+     -78.25
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3375,
+   "tcName": "龍之幻象",
+   "bnpcBase": 14638,
+   "rows": 4,
+   "centroid": [
+    -35.65,
+    641.057,
+    -78.951
+   ],
+   "bbox": [
+    [
+     -37.949,
+     641.054,
+     -80.827
+    ],
+    [
+     -34.786,
+     641.06,
+     -78.25
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3379,
+   "tcName": "魔導結界變壓器",
+   "bnpcBase": 2928,
+   "rows": 4,
+   "centroid": [
+    -74.847,
+    339.491,
+    -212.702
+   ],
+   "bbox": [
+    [
+     -91.983,
+     338.623,
+     -233.142
+    ],
+    [
+     -57.71,
+     340.359,
+     -192.262
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 3387,
+   "tcName": "殘骸",
+   "bnpcBase": 3707,
+   "rows": 4,
+   "centroid": [
+    9.352,
+    623.289,
+    -41.988
+   ],
+   "bbox": [
+    [
+     -39.133,
+     609.095,
+     -69.091
+    ],
+    [
+     57.836,
+     637.483,
+     -14.884
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  }
+ ],
+ "excludedActors": [
+  {
+   "bnpcNameId": 108,
+   "bnpcBase": 3707,
+   "rows": 51,
+   "reason": "TC BNpcName text is empty: never placed (names are verbatim)"
+  },
+  {
+   "bnpcNameId": 108,
+   "bnpcBase": 3711,
+   "rows": 61,
+   "reason": "TC BNpcName text is empty: never placed (names are verbatim)"
+  }
+ ],
+ "trashNote": "dungeon trash: positions are the Sapphire 3.3 legacy layout joined to the 7.3 observed bases of the same name; 'placeable' false = the name was never observed in this territory",
+ "speech": {
+  "rows": [
+   {
+    "id": 7500,
+    "text": "突破旗艦船體",
+    "linkedAs": [
+     "ObjectiveStart"
+    ]
+   },
+   {
+    "id": 7501,
+    "text": "解除封鎖",
+    "linkedAs": []
+   },
+   {
+    "id": 7502,
+    "text": "突破漂浮氣體填充區",
+    "linkedAs": []
+   },
+   {
+    "id": 7503,
+    "text": "打倒???",
+    "linkedAs": []
+   },
+   {
+    "id": 7504,
+    "text": "渺小之人啊，環繞在你靈魂上的光芒究竟為何……\n就讓我的幻體看個透徹吧！",
+    "linkedAs": []
+   },
+   {
+    "id": 7505,
+    "text": "沉眠於死亡深處的孩子，\n你可體驗短暫的生命幻象……",
+    "linkedAs": []
+   },
+   {
+    "id": 7506,
+    "text": "哦？人類竟能做到這種地步……\n那麼讓別的孩子也體驗一次幻象吧……",
+    "linkedAs": []
+   },
+   {
+    "id": 7507,
+    "text": "飛舞吧，我的眷屬……\n化作白風在天空中起舞吧！",
+    "linkedAs": []
+   },
+   {
+    "id": 7508,
+    "text": "見識我真正力量的一部分吧！",
+    "linkedAs": []
+   },
+   {
+    "id": 7509,
+    "text": "不愧是被行星選中之人……\n面對我的幻體竟然沒有分毫退縮……",
+    "linkedAs": []
+   },
+   {
+    "id": 7510,
+    "text": "渺小之人啊，環繞在你靈魂上的光芒究竟為何……\n就讓我的幻體看個透徹吧！",
+    "linkedAs": []
+   },
+   {
+    "id": 7511,
+    "text": "幻象化龍，展翼翱翔……",
+    "linkedAs": []
+   },
+   {
+    "id": 7512,
+    "text": "甦醒吧，我的孩子們。\n向人類展示翱翔天際之龍的吐息！",
+    "linkedAs": []
+   },
+   {
+    "id": 7513,
+    "text": "哦？人類竟能做到這種地步……",
+    "linkedAs": []
+   },
+   {
+    "id": 7514,
+    "text": "見識我真正力量的一部分吧！",
+    "linkedAs": []
+   },
+   {
+    "id": 7515,
+    "text": "不愧是被行星選中之人……\n面對我的幻體竟然沒有分毫退縮……",
+    "linkedAs": []
+   },
+   {
+    "id": 7516,
+    "text": "領教始祖幻龍的吐息吧！",
+    "linkedAs": [
+     "ObjectiveEnd"
+    ]
+   }
+  ],
+  "evidence": "MEASURED (TC InstanceContentTextData)"
+ },
+ "coffers": {
+  "markers": [
+   {
+    "instanceId": 5687806,
+    "layer": "LVD_treasure",
+    "position": [
+     179.4704,
+     7.0796,
+     -13.4738
+    ],
+    "treasureRow": 413,
+    "baseIdField": 413,
+    "tier": "client_layout",
+    "note": "treasure row = BaseId",
+    "observed": "matched"
+   },
+   {
+    "instanceId": 5688102,
+    "layer": "LVD_treasure",
+    "position": [
+     -84.1536,
+     338.7045,
+     -192.8283
+    ],
+    "treasureRow": 414,
+    "baseIdField": 414,
+    "tier": "client_layout",
+    "note": "treasure row = BaseId",
+    "observed": "matched"
+   },
+   {
+    "instanceId": 5688106,
+    "layer": "LVD_treasure",
+    "position": [
+     -69.986,
+     338.4503,
+     -233.9784
+    ],
+    "treasureRow": 415,
+    "baseIdField": 415,
+    "tier": "client_layout",
+    "note": "treasure row = BaseId",
+    "observed": "matched"
+   },
+   {
+    "instanceId": 5688112,
+    "layer": "LVD_treasure",
+    "position": [
+     45.4066,
+     620.1223,
+     -21.2507
+    ],
+    "treasureRow": 416,
+    "baseIdField": 416,
+    "tier": "client_layout",
+    "note": "treasure row = BaseId",
+    "observed": "matched"
+   },
+   {
+    "instanceId": 5688139,
+    "layer": "LVD_treasure",
+    "position": [
+     5.3547,
+     26.475,
+     -10.461
+    ],
+    "treasureRow": 417,
+    "baseIdField": 417,
+    "tier": "client_layout",
+    "note": "treasure row = BaseId",
+    "observed": "matched"
+   },
+   {
+    "instanceId": 5688166,
+    "layer": "LVD_treasure",
+    "position": [
+     10.3312,
+     346.0237,
+     -135.0618
+    ],
+    "treasureRow": 418,
+    "baseIdField": 418,
+    "tier": "client_layout",
+    "note": "treasure row = BaseId",
+    "observed": "matched"
+   },
+   {
+    "instanceId": 5688167,
+    "layer": "LVD_treasure",
+    "position": [
+     5.9357,
+     345.9983,
+     -135.0881
+    ],
+    "treasureRow": 419,
+    "baseIdField": 419,
+    "tier": "client_layout",
+    "note": "treasure row = BaseId",
+    "observed": "layout-only",
+    "layoutOnlyNote": "layout-only, may belong to the sibling territory (the bg is shared with other territory ids) or to an inactive layer set; no AkuTrack Treasure observation with this row in this territory"
+   },
+   {
+    "instanceId": 5688215,
+    "layer": "LVD_treasure",
+    "position": [
+     -40.7714,
+     641.0297,
+     -90.9262
+    ],
+    "treasureRow": 420,
+    "baseIdField": 420,
+    "tier": "client_layout",
+    "note": "treasure row = BaseId",
+    "observed": "matched"
+   }
+  ],
+  "pools": "OPEN",
+  "note": "no chest rows for this duty in data/original-client/items/loot.json (its level filter 1..50 includes this duty); DutyCatalog loads observedLootTables only, which is empty here",
+  "bossDropRows": [
+   {
+    "item": 16817,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 2,
+    "src": "LuminaSupplemental.DungeonBossDrop",
+    "itemTc": "管弦樂琴樂譜：銀淚",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50,
+    "evidence": "community merged (Lumina supplemental, Global data, not TC-verified)"
+   }
+  ],
+  "otherLootRows": [
+   {
+    "item": 9947,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 0,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "惡棍鎧靴",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9953,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 0,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "歹徒制敵護腿",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9959,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 0,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "歹徒強襲護腿",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9971,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 0,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "歹徒游擊護腿",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9965,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 0,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "騎俠精準長靴",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9983,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 0,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "騎俠詠咒長靴",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9977,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 0,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "騎俠治癒長靴",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9987,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 0,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "惡棍腕環",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9991,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 0,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "歹徒強攻腕環",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9995,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 0,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "騎俠精準腕環",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 10003,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 0,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "騎俠詠咒腕環",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9999,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 0,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "騎俠治癒腕環",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9988,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 0,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "惡棍戒指",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9992,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 0,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "歹徒強攻戒指",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9996,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 0,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "騎俠精準戒指",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 10004,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 0,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "騎俠詠咒戒指",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 10000,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 0,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "騎俠治癒戒指",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9943,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 1,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "惡棍頭盔",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9949,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 1,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "歹徒制敵頭甲",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9955,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 1,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "歹徒強襲眼罩",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9967,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 1,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "歹徒游擊面罩",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9961,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 1,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "騎俠精準無簷帽",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9979,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 1,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "騎俠詠咒眼罩",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9973,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 1,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "騎俠治癒頭飾",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9945,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 1,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "惡棍手鎧",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9951,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 1,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "歹徒制敵護臂",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9957,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 1,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "歹徒強襲護臂",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9969,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 1,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "歹徒游擊護臂",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9963,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 1,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "騎俠精準手套",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9981,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 1,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "騎俠詠咒手套",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9975,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 1,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "騎俠治癒手套",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9986,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 1,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "惡棍耳墜",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9990,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 1,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "歹徒強攻耳墜",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9994,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 1,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "騎俠精準耳墜",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 10002,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 1,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "騎俠詠咒耳墜",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9998,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 1,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "騎俠治癒耳墜",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9985,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 1,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "惡棍項鍊",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9989,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 1,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "歹徒強攻項鍊",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9993,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 1,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "騎俠精準項鍊",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 10001,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 1,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "騎俠詠咒項鍊",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9997,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 1,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "騎俠治癒項鍊",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9944,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 2,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "惡棍鎖子鎧",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9950,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 2,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "歹徒制敵短衣",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9956,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 2,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "歹徒強襲短衣",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9968,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 2,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "歹徒游擊短衣",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9962,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 2,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "騎俠精準作戰服",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9980,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 2,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "騎俠詠咒作戰服",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9974,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 2,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "騎俠治癒作戰服",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9946,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 2,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "惡棍馬褲",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9952,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 2,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "歹徒制敵軟甲褲",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9958,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 2,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "歹徒強襲軟甲褲",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9970,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 2,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "歹徒游擊軟甲褲",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9964,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 2,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "騎俠精準長褲",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9982,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 2,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "騎俠詠咒長褲",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9976,
+    "cfc": 32,
+    "qty": 1,
+    "fight": 2,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "騎俠治癒長褲",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 10004,
+    "chestRow": 181,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 10.19,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠詠咒戒指",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9991,
+    "chestRow": 181,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 8.89,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "歹徒強攻腕環",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9965,
+    "chestRow": 181,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 3.76,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠精準長靴",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9987,
+    "chestRow": 181,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 11.2,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "惡棍腕環",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9971,
+    "chestRow": 181,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 3.54,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "歹徒游擊護腿",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 10000,
+    "chestRow": 181,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 9.97,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠治癒戒指",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9996,
+    "chestRow": 181,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 9.68,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠精準戒指",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9988,
+    "chestRow": 181,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 9.9,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "惡棍戒指",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9992,
+    "chestRow": 181,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 9.1,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "歹徒強攻戒指",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9995,
+    "chestRow": 181,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 10.91,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠精準腕環",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9983,
+    "chestRow": 181,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 2.96,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠詠咒長靴",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9959,
+    "chestRow": 181,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 4.34,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "歹徒強襲護腿",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9977,
+    "chestRow": 181,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 4.41,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠治癒長靴",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 10003,
+    "chestRow": 181,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 9.61,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠詠咒腕環",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9947,
+    "chestRow": 181,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 3.83,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "惡棍鎧靴",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9953,
+    "chestRow": 181,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 2.89,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "歹徒制敵護腿",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9999,
+    "chestRow": 181,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 10.55,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠治癒腕環",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9953,
+    "chestRow": 182,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 7.03,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "歹徒制敵護腿",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9991,
+    "chestRow": 182,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 10.41,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "歹徒強攻腕環",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9995,
+    "chestRow": 182,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 10.29,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠精準腕環",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9965,
+    "chestRow": 182,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 7.64,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠精準長靴",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 10004,
+    "chestRow": 182,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 10.2,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠詠咒戒指",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9999,
+    "chestRow": 182,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 9.63,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠治癒腕環",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9947,
+    "chestRow": 182,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 7.29,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "惡棍鎧靴",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 10003,
+    "chestRow": 182,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 10.82,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠詠咒腕環",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9983,
+    "chestRow": 182,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 7.56,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠詠咒長靴",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9992,
+    "chestRow": 182,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 10.18,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "歹徒強攻戒指",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9988,
+    "chestRow": 182,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 9.34,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "惡棍戒指",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9971,
+    "chestRow": 182,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 6.76,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "歹徒游擊護腿",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 10000,
+    "chestRow": 182,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 9.4,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠治癒戒指",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9977,
+    "chestRow": 182,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 6.62,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠治癒長靴",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9959,
+    "chestRow": 182,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 6.86,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "歹徒強襲護腿",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9987,
+    "chestRow": 182,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 9.81,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "惡棍腕環",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9996,
+    "chestRow": 182,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 9.92,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠精準戒指",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9998,
+    "chestRow": 183,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 10.18,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠治癒耳墜",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9943,
+    "chestRow": 183,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 4.17,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "惡棍頭盔",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 10001,
+    "chestRow": 183,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 9.35,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠詠咒項鍊",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 10002,
+    "chestRow": 183,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 10.02,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠詠咒耳墜",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9951,
+    "chestRow": 183,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 3.61,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "歹徒制敵護臂",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9979,
+    "chestRow": 183,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 3.42,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠詠咒眼罩",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9997,
+    "chestRow": 183,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 9.91,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠治癒項鍊",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9981,
+    "chestRow": 183,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 3.63,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠詠咒手套",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9994,
+    "chestRow": 183,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 9.48,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠精準耳墜",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9993,
+    "chestRow": 183,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 10.52,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠精準項鍊",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9957,
+    "chestRow": 183,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 3.45,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "歹徒強襲護臂",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9989,
+    "chestRow": 183,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 10.28,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "歹徒強攻項鍊",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9963,
+    "chestRow": 183,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 3.9,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠精準手套",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9945,
+    "chestRow": 183,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 3.63,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "惡棍手鎧",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9986,
+    "chestRow": 183,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 9.75,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "惡棍耳墜",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9985,
+    "chestRow": 183,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 10.2,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "惡棍項鍊",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9990,
+    "chestRow": 183,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 10.31,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "歹徒強攻耳墜",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9949,
+    "chestRow": 183,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 3.42,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "歹徒制敵頭甲",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9961,
+    "chestRow": 183,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 3.26,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠精準無簷帽",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9975,
+    "chestRow": 183,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 3.55,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠治癒手套",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9969,
+    "chestRow": 183,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 3.61,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "歹徒游擊護臂",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9967,
+    "chestRow": 183,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 3.93,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "歹徒游擊面罩",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9973,
+    "chestRow": 183,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 3.37,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠治癒頭飾",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9955,
+    "chestRow": 183,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 3.15,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "歹徒強襲眼罩",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9991,
+    "chestRow": 184,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 10.01,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "歹徒強攻腕環",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9992,
+    "chestRow": 184,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 9.83,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "歹徒強攻戒指",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9962,
+    "chestRow": 184,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 3.5,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠精準作戰服",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9988,
+    "chestRow": 184,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 10.18,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "惡棍戒指",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 10003,
+    "chestRow": 184,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 9.26,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠詠咒腕環",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9944,
+    "chestRow": 184,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 3.47,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "惡棍鎖子鎧",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9995,
+    "chestRow": 184,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 10.08,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠精準腕環",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9976,
+    "chestRow": 184,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 3.68,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠治癒長褲",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 10004,
+    "chestRow": 184,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 9.97,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠詠咒戒指",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9982,
+    "chestRow": 184,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 3.75,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠詠咒長褲",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9974,
+    "chestRow": 184,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 3.36,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠治癒作戰服",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9968,
+    "chestRow": 184,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 4.07,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "歹徒游擊短衣",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9996,
+    "chestRow": 184,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 10.18,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠精準戒指",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9946,
+    "chestRow": 184,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 4.31,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "惡棍馬褲",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9980,
+    "chestRow": 184,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 3.5,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠詠咒作戰服",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9999,
+    "chestRow": 184,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 10.11,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠治癒腕環",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9987,
+    "chestRow": 184,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 9.9,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "惡棍腕環",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9958,
+    "chestRow": 184,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 4.03,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "歹徒強襲軟甲褲",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9970,
+    "chestRow": 184,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 3.82,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "歹徒游擊軟甲褲",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9952,
+    "chestRow": 184,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 3.68,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "歹徒制敵軟甲褲",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 10000,
+    "chestRow": 184,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 10.47,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠治癒戒指",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9950,
+    "chestRow": 184,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 4.35,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "歹徒制敵短衣",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9956,
+    "chestRow": 184,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 3.25,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "歹徒強襲短衣",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9964,
+    "chestRow": 184,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 2.86,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠精準長褲",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9975,
+    "chestRow": 185,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 7.22,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠治癒手套",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9989,
+    "chestRow": 185,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 10.58,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "歹徒強攻項鍊",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9973,
+    "chestRow": 185,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 7.07,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠治癒頭飾",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9969,
+    "chestRow": 185,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 7.44,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "歹徒游擊護臂",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9998,
+    "chestRow": 185,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 9.67,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠治癒耳墜",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9945,
+    "chestRow": 185,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 7.73,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "惡棍手鎧",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9986,
+    "chestRow": 185,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 9.59,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "惡棍耳墜",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9957,
+    "chestRow": 185,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 6.99,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "歹徒強襲護臂",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9997,
+    "chestRow": 185,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 9.96,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠治癒項鍊",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9961,
+    "chestRow": 185,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 7.16,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠精準無簷帽",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 10002,
+    "chestRow": 185,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 9.75,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠詠咒耳墜",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9981,
+    "chestRow": 185,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 6.95,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠詠咒手套",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9985,
+    "chestRow": 185,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 10.35,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "惡棍項鍊",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9943,
+    "chestRow": 185,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 6.74,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "惡棍頭盔",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9990,
+    "chestRow": 185,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 10.5,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "歹徒強攻耳墜",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9967,
+    "chestRow": 185,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 7.73,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "歹徒游擊面罩",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 10001,
+    "chestRow": 185,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 9.65,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠詠咒項鍊",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9951,
+    "chestRow": 185,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 7.05,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "歹徒制敵護臂",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9979,
+    "chestRow": 185,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 6.68,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠詠咒眼罩",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9993,
+    "chestRow": 185,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 9.82,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠精準項鍊",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9955,
+    "chestRow": 185,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 7.55,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "歹徒強襲眼罩",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9994,
+    "chestRow": 185,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 10.13,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠精準耳墜",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9949,
+    "chestRow": 185,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 7.14,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "歹徒制敵頭甲",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9963,
+    "chestRow": 185,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 6.56,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠精準手套",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 10001,
+    "chestRow": 186,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 9.95,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠詠咒項鍊",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9989,
+    "chestRow": 186,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 9.6,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "歹徒強攻項鍊",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9985,
+    "chestRow": 186,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 9.55,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "惡棍項鍊",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9990,
+    "chestRow": 186,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 10.16,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "歹徒強攻耳墜",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9993,
+    "chestRow": 186,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 10.21,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠精準項鍊",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9986,
+    "chestRow": 186,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 10.41,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "惡棍耳墜",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9997,
+    "chestRow": 186,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 10.81,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠治癒項鍊",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9998,
+    "chestRow": 186,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 9.95,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠治癒耳墜",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9994,
+    "chestRow": 186,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 9.45,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠精準耳墜",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 10002,
+    "chestRow": 186,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 9.9,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠詠咒耳墜",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9980,
+    "chestRow": 187,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 7.05,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠詠咒作戰服",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9968,
+    "chestRow": 187,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 7.24,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "歹徒游擊短衣",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9964,
+    "chestRow": 187,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 6.97,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠精準長褲",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9962,
+    "chestRow": 187,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 6.88,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠精準作戰服",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9982,
+    "chestRow": 187,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 6.65,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠詠咒長褲",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9956,
+    "chestRow": 187,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 7.28,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "歹徒強襲短衣",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9958,
+    "chestRow": 187,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 7.28,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "歹徒強襲軟甲褲",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9974,
+    "chestRow": 187,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 7.24,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠治癒作戰服",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9976,
+    "chestRow": 187,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 7.71,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "騎俠治癒長褲",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9946,
+    "chestRow": 187,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 7.26,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "惡棍馬褲",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9952,
+    "chestRow": 187,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 6.95,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "歹徒制敵軟甲褲",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9950,
+    "chestRow": 187,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 6.69,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "歹徒制敵短衣",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9944,
+    "chestRow": 187,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 7.73,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "惡棍鎖子鎧",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9970,
+    "chestRow": 187,
+    "cfc": 32,
+    "territory": 1063,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 7.07,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "歹徒游擊軟甲褲",
+    "cfcName": "幻龍殘骸密約之塔",
+    "cfcLevelReq": 50
+   }
+  ],
+  "evidence": "MEASURED (markers) / OPEN (pools)"
+ },
+ "clear": {
+  "sequence": [
+   3
+  ],
+  "quest": 65902,
+  "trigger": "OPEN",
+  "finalDeathBinding": null,
+  "exp_gil": {
+   "FinalBossExp": 39750,
+   "BossExp[0]": 17670,
+   "BossExp[1]": 30920,
+   "InstanceClearExp": 135900,
+   "InstanceClearGil": 3000
+  },
+  "rewardsNote": "client_sheet values, INFERRED column meaning",
+  "evidence": "MEASURED"
+ },
+ "open": [
+  "death -> duty clear trigger (no local director script)",
+  "boss HP (no recorded value for this duty; fallback only)",
+  "timeline / phase order for every boss except where a cactbot timeline is listed",
+  "delay between a boss visual cast and its helper AOE casts",
+  "chest loot pools and the exit/return flow in the client",
+  "name-plate text of every placed actor in the client"
+ ],
+ "counts": {
+  "bosses": 3,
+  "abilities": 38,
+  "timelineEntries": 0,
+  "trashPacks": 0,
+  "addPlacements": 0,
+  "placeable": 0,
+  "observedOnly": 31
+ }
+}

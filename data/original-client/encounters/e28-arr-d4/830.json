@@ -1,0 +1,2801 @@
+{
+ "schemaVersion": 1,
+ "tool": "e28-arr-d4/2026-12-12.1",
+ "lane": "enc-arr-d4",
+ "registered": false,
+ "enabled": false,
+ "status": "default-off encounter data; engineering only; nothing seen in the client; names verbatim from the installed TC sheets",
+ "duty": {
+  "cfc": 830,
+  "tcName": "究極武器破壞作戰",
+  "territoryType": 1048,
+  "placeName": "後營門",
+  "dutyClass": "trial",
+  "totalPlayers": 4,
+  "levelRequired": 50,
+  "levelSync": 50,
+  "timeLimitMin": 60,
+  "unlock": {
+   "msqQuest": {
+    "id": 70058,
+    "tcName": "超越幻想，究極武器",
+    "param": "INSTANCEDUNGEON1",
+    "order": 218
+   },
+   "cfcUnlockQuest": null,
+   "note": "the MSQ quest has an INSTANCEDUNGEON# parameter naming this duty (parameter meaning INFERRED); CFC.UnlockQuest is empty for this row"
+  },
+  "evidence": "MEASURED"
+ },
+ "bosses": [
+  {
+   "order": 1,
+   "role": "final",
+   "bnpcNameId": 2137,
+   "tcName": "究極武器",
+   "creditBases": [
+    {
+     "bnpcBase": 14592,
+     "modelChara": 307,
+     "rank": 2,
+     "evidence": "MEASURED sheet row; role INFERRED (blk-duty-bosses / duty-1..3 bindings)"
+    }
+   ],
+   "phaseBodies": {
+    "T04PortaDecumana1": 14587,
+    "T04PortaDecumana2": 14592
+   },
+   "placements": [],
+   "hp": {
+    "status": "OPEN",
+    "recordedMaxHp": null,
+    "checked": [
+     "work/world-evidence-pack/v5-runtime/live_logs/normalized/npc_hp_position_observations (only territory 293, CFC 60 hard, appears; not this duty)",
+     "tables/mappy_actor_observations (no row for this name id)",
+     "data/original-client/spawns/encounters/*.hp.json (1036 only)"
+    ],
+    "web": [],
+    "fallback": {
+     "label": "改編 fallback",
+     "rule": "monster-hp-v3 baseObserved at the boss level for an ordinary actor; a boss multiplier has no source and stays OPEN",
+     "level": 50,
+     "levelBasis": "duty levelSync",
+     "baseObserved": 2589,
+     "maxHpOrdinary": 2589,
+     "bossMultiplier": null,
+     "evidence": "INFERRED"
+    }
+   },
+   "abilities": [
+    {
+     "actionId": 29004,
+     "bossModSymbol": "AutoAttack",
+     "module": "T04PortaDecumana1",
+     "tc": {
+      "actionId": 29004,
+      "tcRow": true,
+      "tcName": null,
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 1,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14592
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "player",
+     "use": "auto-attack",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->player, no cast, single-target",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana1.cs#L15"
+    },
+    {
+     "actionId": 28628,
+     "bossModSymbol": "Teleport",
+     "module": "T04PortaDecumana1",
+     "tc": {
+      "actionId": 28628,
+      "tcRow": true,
+      "tcName": null,
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14592
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "location",
+     "use": "no-cast",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->location, no cast, single-target",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana1.cs#L16"
+    },
+    {
+     "actionId": 28977,
+     "bossModSymbol": "EarthenFury",
+     "module": "T04PortaDecumana1",
+     "tc": {
+      "actionId": 28977,
+      "tcRow": true,
+      "tcName": "大地之怒",
+      "castSec": 5.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14592
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "visual-parent",
+     "flags": [
+      "visual"
+     ],
+     "shape": null,
+     "castSecBossMod": 5.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 5.0s cast, single-target, visual",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana1.cs#L18"
+    },
+    {
+     "actionId": 28998,
+     "bossModSymbol": "EarthenFuryAOE",
+     "module": "T04PortaDecumana1",
+     "tc": {
+      "actionId": 28998,
+      "tcRow": true,
+      "tcName": "大地之怒",
+      "castSec": 5.0,
+      "recastSec": 0.0,
+      "effectRange": 100,
+      "castType": 2,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "UltimaTitan",
+     "casterOids": [
+      14589
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [
+      "raidwide"
+     ],
+     "shape": null,
+     "castSecBossMod": 5.0,
+     "castMatchesTc": true,
+     "bossModComment": "UltimaTitan->self, 5.0s cast, raidwide",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana1.cs#L19"
+    },
+    {
+     "actionId": 28999,
+     "bossModSymbol": "Geocrush",
+     "module": "T04PortaDecumana1",
+     "tc": {
+      "actionId": 28999,
+      "tcRow": true,
+      "tcName": "大地撞擊",
+      "castSec": 5.0,
+      "recastSec": 0.0,
+      "effectRange": 40,
+      "castType": 2,
+      "omen": 27,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "UltimaTitan",
+     "casterOids": [
+      14589
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [
+      "raidwide"
+     ],
+     "shape": null,
+     "castSecBossMod": 5.0,
+     "castMatchesTc": true,
+     "bossModComment": "UltimaTitan->self, 5.0s cast, raidwide with ? falloff",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana1.cs#L20"
+    },
+    {
+     "actionId": 29000,
+     "bossModSymbol": "Landslide1",
+     "module": "T04PortaDecumana1",
+     "tc": {
+      "actionId": 29000,
+      "tcRow": true,
+      "tcName": "地裂",
+      "castSec": 3.0,
+      "recastSec": 0.0,
+      "effectRange": 40,
+      "castType": 12,
+      "omen": 9,
+      "xAxisModifier": 6,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "UltimaTitan",
+     "casterOids": [
+      14589
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [
+      "knockback"
+     ],
+     "shape": {
+      "kind": "rect",
+      "length": 40.0,
+      "width": 6.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 3.0,
+     "castMatchesTc": true,
+     "bossModComment": "UltimaTitan->self, 3.0s cast, range 40 width 6 rect aoe with knockback 15",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana1.cs#L21"
+    },
+    {
+     "actionId": 28981,
+     "bossModSymbol": "Landslide2",
+     "module": "T04PortaDecumana1",
+     "tc": {
+      "actionId": 28981,
+      "tcRow": true,
+      "tcName": "地裂",
+      "castSec": 3.0,
+      "recastSec": 0.0,
+      "effectRange": 40,
+      "castType": 12,
+      "omen": 9,
+      "xAxisModifier": 6,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14592
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [
+      "knockback"
+     ],
+     "shape": {
+      "kind": "rect",
+      "length": 40.0,
+      "width": 6.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 3.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 3.0s cast, range 40 width 6 rect aoe with knockback 15",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana1.cs#L22"
+    },
+    {
+     "actionId": 29001,
+     "bossModSymbol": "WeightOfTheLand",
+     "module": "T04PortaDecumana1",
+     "tc": {
+      "actionId": 29001,
+      "tcRow": true,
+      "tcName": "大地重壓",
+      "castSec": 3.0,
+      "recastSec": 0.0,
+      "effectRange": 6,
+      "castType": 2,
+      "omen": 8,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Helper",
+     "casterOids": [
+      9020
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": true,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "circle",
+      "radius": 6.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 3.0,
+     "castMatchesTc": true,
+     "bossModComment": "Helper->self, 3.0s cast, range 6 circle aoe (10x at the same time)",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana1.cs#L23"
+    },
+    {
+     "actionId": 28987,
+     "bossModSymbol": "GraniteInterment",
+     "module": "T04PortaDecumana1",
+     "tc": {
+      "actionId": 28987,
+      "tcRow": true,
+      "tcName": "花崗岩送葬",
+      "castSec": 4.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14592
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "visual-parent",
+     "flags": [
+      "visual"
+     ],
+     "shape": null,
+     "castSecBossMod": 4.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 4.0s cast, single-target, visual",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana1.cs#L24"
+    },
+    {
+     "actionId": 28976,
+     "bossModSymbol": "AerialBlast",
+     "module": "T04PortaDecumana1",
+     "tc": {
+      "actionId": 28976,
+      "tcRow": true,
+      "tcName": "大氣爆發",
+      "castSec": 5.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14592
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "visual-parent",
+     "flags": [
+      "visual"
+     ],
+     "shape": null,
+     "castSecBossMod": 5.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 5.0s cast, single-target, visual",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana1.cs#L26"
+    },
+    {
+     "actionId": 28996,
+     "bossModSymbol": "AerialBlastAOE",
+     "module": "T04PortaDecumana1",
+     "tc": {
+      "actionId": 28996,
+      "tcRow": true,
+      "tcName": "大氣爆發",
+      "castSec": 5.0,
+      "recastSec": 0.0,
+      "effectRange": 30,
+      "castType": 5,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "UltimaGaruda",
+     "casterOids": [
+      14588
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [
+      "raidwide"
+     ],
+     "shape": null,
+     "castSecBossMod": 5.0,
+     "castMatchesTc": true,
+     "bossModComment": "UltimaGaruda->self, 5.0s cast, raidwide",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana1.cs#L27"
+    },
+    {
+     "actionId": 28979,
+     "bossModSymbol": "EyeOfTheStorm",
+     "module": "T04PortaDecumana1",
+     "tc": {
+      "actionId": 28979,
+      "tcRow": true,
+      "tcName": "颱風眼",
+      "castSec": 3.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14592
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "visual-parent",
+     "flags": [
+      "visual"
+     ],
+     "shape": null,
+     "castSecBossMod": 3.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 3.0s cast, single-target, visual",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana1.cs#L28"
+    },
+    {
+     "actionId": 28980,
+     "bossModSymbol": "EyeOfTheStormAOE",
+     "module": "T04PortaDecumana1",
+     "tc": {
+      "actionId": 28980,
+      "tcRow": true,
+      "tcName": "颱風眼",
+      "castSec": 3.0,
+      "recastSec": 0.0,
+      "effectRange": 25,
+      "castType": 2,
+      "omen": 22,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Helper",
+     "casterOids": [
+      9020
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": true,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "donut",
+      "radius": 12.5,
+      "outerRadius": 25.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 3.0,
+     "castMatchesTc": true,
+     "bossModComment": "Helper->self, 3.0s cast, range 12.5-25 donut aoe",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana1.cs#L29"
+    },
+    {
+     "actionId": 28997,
+     "bossModSymbol": "MistralShriek",
+     "module": "T04PortaDecumana1",
+     "tc": {
+      "actionId": 28997,
+      "tcRow": true,
+      "tcName": "寒風之嘯",
+      "castSec": 5.0,
+      "recastSec": 0.0,
+      "effectRange": 23,
+      "castType": 2,
+      "omen": 1,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "UltimaGaruda",
+     "casterOids": [
+      14588
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "circle",
+      "radius": 23.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 5.0,
+     "castMatchesTc": true,
+     "bossModComment": "UltimaGaruda->self, 5.0s cast, range 23 circle aoe",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana1.cs#L30"
+    },
+    {
+     "actionId": 28984,
+     "bossModSymbol": "VortexBarrier",
+     "module": "T04PortaDecumana1",
+     "tc": {
+      "actionId": 28984,
+      "tcRow": true,
+      "tcName": "風神障壁",
+      "castSec": 4.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14592
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "visual-parent",
+     "flags": [
+      "visual"
+     ],
+     "shape": null,
+     "castSecBossMod": 4.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 4.0s cast, single-target, visual (applies invuln to self)",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana1.cs#L31"
+    },
+    {
+     "actionId": 28978,
+     "bossModSymbol": "Hellfire",
+     "module": "T04PortaDecumana1",
+     "tc": {
+      "actionId": 28978,
+      "tcRow": true,
+      "tcName": "地獄火焰",
+      "castSec": 5.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14592
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "visual-parent",
+     "flags": [
+      "visual"
+     ],
+     "shape": null,
+     "castSecBossMod": 5.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 5.0s cast, single-target, visual",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana1.cs#L33"
+    },
+    {
+     "actionId": 29002,
+     "bossModSymbol": "HellfireAOE",
+     "module": "T04PortaDecumana1",
+     "tc": {
+      "actionId": 29002,
+      "tcRow": true,
+      "tcName": "地獄火焰",
+      "castSec": 5.0,
+      "recastSec": 0.0,
+      "effectRange": 30,
+      "castType": 5,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "UltimaIfrit",
+     "casterOids": [
+      14591
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [
+      "raidwide"
+     ],
+     "shape": null,
+     "castSecBossMod": 5.0,
+     "castMatchesTc": true,
+     "bossModComment": "UltimaIfrit->self, 5.0s cast, raidwide",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana1.cs#L34"
+    },
+    {
+     "actionId": 28982,
+     "bossModSymbol": "RadiantPlume",
+     "module": "T04PortaDecumana1",
+     "tc": {
+      "actionId": 28982,
+      "tcRow": true,
+      "tcName": "光輝炎柱",
+      "castSec": 2.2,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14592
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "visual-parent",
+     "flags": [
+      "visual"
+     ],
+     "shape": null,
+     "castSecBossMod": 2.2,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 2.2s cast, single-target, visual",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana1.cs#L35"
+    },
+    {
+     "actionId": 28983,
+     "bossModSymbol": "RadiantPlumeAOE",
+     "module": "T04PortaDecumana1",
+     "tc": {
+      "actionId": 28983,
+      "tcRow": true,
+      "tcName": "光輝炎柱",
+      "castSec": 3.0,
+      "recastSec": 0.0,
+      "effectRange": 8,
+      "castType": 2,
+      "omen": 7,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Helper",
+     "casterOids": [
+      9020
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": true,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "circle",
+      "radius": 8.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 3.0,
+     "castMatchesTc": true,
+     "bossModComment": "Helper->self, 3.0s cast, range 8 circle aoe",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana1.cs#L36"
+    },
+    {
+     "actionId": 29003,
+     "bossModSymbol": "VulcanBurst",
+     "module": "T04PortaDecumana1",
+     "tc": {
+      "actionId": 29003,
+      "tcRow": true,
+      "tcName": "火神爆裂",
+      "castSec": 4.0,
+      "recastSec": 0.0,
+      "effectRange": 20,
+      "castType": 2,
+      "omen": 397,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "UltimaIfrit",
+     "casterOids": [
+      14591
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [
+      "raidwide",
+      "knockback"
+     ],
+     "shape": null,
+     "castSecBossMod": 4.0,
+     "castMatchesTc": true,
+     "bossModComment": "UltimaIfrit->self, 4.0s cast, raidwide knockback 15",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana1.cs#L37"
+    },
+    {
+     "actionId": 28994,
+     "bossModSymbol": "TransitionFinish1",
+     "module": "T04PortaDecumana1",
+     "tc": {
+      "actionId": 28994,
+      "tcRow": true,
+      "tcName": null,
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 4,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14592
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "no-cast",
+     "flags": [
+      "visual",
+      "buff"
+     ],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, no cast, single-target, visual (lose buff)",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana1.cs#L42"
+    },
+    {
+     "actionId": 28993,
+     "bossModSymbol": "TransitionFinish2",
+     "module": "T04PortaDecumana1",
+     "tc": {
+      "actionId": 28993,
+      "tcRow": true,
+      "tcName": null,
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 4,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14592
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "no-cast",
+     "flags": [
+      "visual",
+      "buff"
+     ],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, no cast, single-target, visual (lose buff)",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana1.cs#L43"
+    },
+    {
+     "actionId": 28995,
+     "bossModSymbol": "TransitionFinish3",
+     "module": "T04PortaDecumana1",
+     "tc": {
+      "actionId": 28995,
+      "tcRow": true,
+      "tcName": null,
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 4,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14592
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "no-cast",
+     "flags": [
+      "visual",
+      "buff"
+     ],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, no cast, single-target, visual (lose buff)",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana1.cs#L44"
+    },
+    {
+     "actionId": 29004,
+     "bossModSymbol": "AutoAttack",
+     "module": "T04PortaDecumana2",
+     "tc": {
+      "actionId": 29004,
+      "tcRow": true,
+      "tcName": null,
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 1,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14592
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "player",
+     "use": "auto-attack",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->player, no cast, single-target",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana2.cs#L13"
+    },
+    {
+     "actionId": 28628,
+     "bossModSymbol": "Teleport",
+     "module": "T04PortaDecumana2",
+     "tc": {
+      "actionId": 28628,
+      "tcRow": true,
+      "tcName": null,
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14592
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "location",
+     "use": "no-cast",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->location, no cast, single-target",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana2.cs#L14"
+    },
+    {
+     "actionId": 29022,
+     "bossModSymbol": "TankPurge",
+     "module": "T04PortaDecumana2",
+     "tc": {
+      "actionId": 29022,
+      "tcRow": true,
+      "tcName": "魔導火光",
+      "castSec": 5.0,
+      "recastSec": 0.0,
+      "effectRange": 40,
+      "castType": 2,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14592
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [
+      "raidwide"
+     ],
+     "shape": null,
+     "castSecBossMod": 5.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 5.0s cast, raidwide",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana2.cs#L15"
+    },
+    {
+     "actionId": 29023,
+     "bossModSymbol": "HomingLasers",
+     "module": "T04PortaDecumana2",
+     "tc": {
+      "actionId": 29023,
+      "tcRow": true,
+      "tcName": "誘導射線",
+      "castSec": 5.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14592
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "player",
+     "use": "cast",
+     "flags": [
+      "tankbuster"
+     ],
+     "shape": null,
+     "castSecBossMod": 5.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->player, 5.0s cast, single-target, tankbuster",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana2.cs#L16"
+    },
+    {
+     "actionId": 29005,
+     "bossModSymbol": "MagitekRayForward",
+     "module": "T04PortaDecumana2",
+     "tc": {
+      "actionId": 29005,
+      "tcRow": true,
+      "tcName": "魔導雷射",
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14592
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "no-cast",
+     "flags": [
+      "visual"
+     ],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, no cast, single-target, visual",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana2.cs#L18"
+    },
+    {
+     "actionId": 29006,
+     "bossModSymbol": "MagitekRayRight",
+     "module": "T04PortaDecumana2",
+     "tc": {
+      "actionId": 29006,
+      "tcRow": true,
+      "tcName": "魔導雷射",
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14592
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "no-cast",
+     "flags": [
+      "visual"
+     ],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, no cast, single-target, visual",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana2.cs#L19"
+    },
+    {
+     "actionId": 29007,
+     "bossModSymbol": "MagitekRayLeft",
+     "module": "T04PortaDecumana2",
+     "tc": {
+      "actionId": 29007,
+      "tcRow": true,
+      "tcName": "魔導雷射",
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14592
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "no-cast",
+     "flags": [
+      "visual"
+     ],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, no cast, single-target, visual",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana2.cs#L20"
+    },
+    {
+     "actionId": 29008,
+     "bossModSymbol": "MagitekRayAOEForward",
+     "module": "T04PortaDecumana2",
+     "tc": {
+      "actionId": 29008,
+      "tcRow": true,
+      "tcName": "魔導雷射",
+      "castSec": 2.2,
+      "recastSec": 0.0,
+      "effectRange": 40,
+      "castType": 12,
+      "omen": 26,
+      "xAxisModifier": 6,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Helper",
+     "casterOids": [
+      9020
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": true,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "rect",
+      "length": 40.0,
+      "width": 6.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 2.2,
+     "castMatchesTc": true,
+     "bossModComment": "Helper->self, 2.2s cast, range 40 width 6 rect aoe",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana2.cs#L21"
+    },
+    {
+     "actionId": 29009,
+     "bossModSymbol": "MagitekRayAOERight",
+     "module": "T04PortaDecumana2",
+     "tc": {
+      "actionId": 29009,
+      "tcRow": true,
+      "tcName": "魔導雷射",
+      "castSec": 2.2,
+      "recastSec": 0.0,
+      "effectRange": 40,
+      "castType": 12,
+      "omen": 26,
+      "xAxisModifier": 6,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Helper",
+     "casterOids": [
+      9020
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": true,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "rect",
+      "length": 40.0,
+      "width": 6.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 2.2,
+     "castMatchesTc": true,
+     "bossModComment": "Helper->self, 2.2s cast, range 40 width 6 rect aoe",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana2.cs#L22"
+    },
+    {
+     "actionId": 29010,
+     "bossModSymbol": "MagitekRayAOELeft",
+     "module": "T04PortaDecumana2",
+     "tc": {
+      "actionId": 29010,
+      "tcRow": true,
+      "tcName": "魔導雷射",
+      "castSec": 2.2,
+      "recastSec": 0.0,
+      "effectRange": 40,
+      "castType": 12,
+      "omen": 26,
+      "xAxisModifier": 6,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Helper",
+     "casterOids": [
+      9020
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": true,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "rect",
+      "length": 40.0,
+      "width": 6.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 2.2,
+     "castMatchesTc": true,
+     "bossModComment": "Helper->self, 2.2s cast, range 40 width 6 rect aoe",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana2.cs#L23"
+    },
+    {
+     "actionId": 29011,
+     "bossModSymbol": "HomingRay",
+     "module": "T04PortaDecumana2",
+     "tc": {
+      "actionId": 29011,
+      "tcRow": true,
+      "tcName": "追蹤雷射",
+      "castSec": 4.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14592
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "visual-parent",
+     "flags": [
+      "visual"
+     ],
+     "shape": null,
+     "castSecBossMod": 4.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 4.0s cast, single-target, visual",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana2.cs#L25"
+    },
+    {
+     "actionId": 29012,
+     "bossModSymbol": "HomingRayAOE",
+     "module": "T04PortaDecumana2",
+     "tc": {
+      "actionId": 29012,
+      "tcRow": true,
+      "tcName": "追蹤雷射",
+      "castSec": 5.0,
+      "recastSec": 0.0,
+      "effectRange": 6,
+      "castType": 2,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Helper",
+     "casterOids": [
+      9020
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": true,
+     "targetKind": "player",
+     "use": "cast",
+     "flags": [
+      "spread"
+     ],
+     "shape": {
+      "kind": "circle",
+      "radius": 6.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 5.0,
+     "castMatchesTc": true,
+     "bossModComment": "Helper->player, 5.0s cast, range 6 circle spread",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana2.cs#L26"
+    },
+    {
+     "actionId": 29013,
+     "bossModSymbol": "LaserFocus",
+     "module": "T04PortaDecumana2",
+     "tc": {
+      "actionId": 29013,
+      "tcRow": true,
+      "tcName": "集束雷射",
+      "castSec": 4.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14592
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "visual-parent",
+     "flags": [
+      "visual"
+     ],
+     "shape": null,
+     "castSecBossMod": 4.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 4.0s cast, single-target, visual",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana2.cs#L27"
+    },
+    {
+     "actionId": 29014,
+     "bossModSymbol": "LaserFocusAOE",
+     "module": "T04PortaDecumana2",
+     "tc": {
+      "actionId": 29014,
+      "tcRow": true,
+      "tcName": "集束雷射",
+      "castSec": 5.0,
+      "recastSec": 0.0,
+      "effectRange": 6,
+      "castType": 2,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Helper",
+     "casterOids": [
+      9020
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": true,
+     "targetKind": "player",
+     "use": "cast",
+     "flags": [
+      "stack"
+     ],
+     "shape": {
+      "kind": "circle",
+      "radius": 6.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 5.0,
+     "castMatchesTc": true,
+     "bossModComment": "Helper->player, 5.0s cast, range 6 circle stack",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana2.cs#L28"
+    },
+    {
+     "actionId": 29015,
+     "bossModSymbol": "AethericBoom",
+     "module": "T04PortaDecumana2",
+     "tc": {
+      "actionId": 29015,
+      "tcRow": true,
+      "tcName": "乙太波動",
+      "castSec": 4.0,
+      "recastSec": 0.0,
+      "effectRange": 40,
+      "castType": 2,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14592
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [
+      "knockback"
+     ],
+     "shape": null,
+     "castSecBossMod": 4.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 4.0s cast, knockback 30",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana2.cs#L30"
+    },
+    {
+     "actionId": 29016,
+     "bossModSymbol": "AetheroplasmSoak",
+     "module": "T04PortaDecumana2",
+     "tc": {
+      "actionId": 29016,
+      "tcRow": true,
+      "tcName": "乙太炸彈",
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 8,
+      "castType": 2,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Aetheroplasm",
+     "casterOids": [
+      14594
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "no-cast",
+     "flags": [],
+     "shape": {
+      "kind": "circle",
+      "radius": 8.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "Aetheroplasm->self, no cast, range 8 circle aoe",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana2.cs#L31"
+    },
+    {
+     "actionId": 29017,
+     "bossModSymbol": "AetheroplasmCollide",
+     "module": "T04PortaDecumana2",
+     "tc": {
+      "actionId": 29017,
+      "tcRow": true,
+      "tcName": "炸彈爆炸",
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 40,
+      "castType": 2,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Aetheroplasm",
+     "casterOids": [
+      14594
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "no-cast",
+     "flags": [
+      "raidwide"
+     ],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "Aetheroplasm->self, no cast, raidwide",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana2.cs#L32"
+    },
+    {
+     "actionId": 29018,
+     "bossModSymbol": "BitTeleport",
+     "module": "T04PortaDecumana2",
+     "tc": {
+      "actionId": 29018,
+      "tcRow": true,
+      "tcName": null,
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 4,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "MagitekBit",
+     "casterOids": [
+      14593
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": false,
+     "targetKind": "location",
+     "use": "no-cast",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "MagitekBit->location, no cast, single-target",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana2.cs#L34"
+    },
+    {
+     "actionId": 29019,
+     "bossModSymbol": "AssaultCannon",
+     "module": "T04PortaDecumana2",
+     "tc": {
+      "actionId": 29019,
+      "tcRow": true,
+      "tcName": "突擊加農砲",
+      "castSec": 4.0,
+      "recastSec": 0.0,
+      "effectRange": 40,
+      "castType": 12,
+      "omen": 2,
+      "xAxisModifier": 4,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "MagitekBit",
+     "casterOids": [
+      14593
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "rect",
+      "length": 40.0,
+      "width": 4.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 4.0,
+     "castMatchesTc": true,
+     "bossModComment": "MagitekBit->self, 4.0s cast, range 40 width 4 rect",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana2.cs#L35"
+    },
+    {
+     "actionId": 29020,
+     "bossModSymbol": "CitadelBuster",
+     "module": "T04PortaDecumana2",
+     "tc": {
+      "actionId": 29020,
+      "tcRow": true,
+      "tcName": "攻城砲",
+      "castSec": 5.0,
+      "recastSec": 0.0,
+      "effectRange": 40,
+      "castType": 12,
+      "omen": 0,
+      "xAxisModifier": 12,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14592
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "rect",
+      "length": 40.0,
+      "width": 12.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 5.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 5.0s cast, range 40 width 12 rect aoe",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana2.cs#L37"
+    },
+    {
+     "actionId": 29021,
+     "bossModSymbol": "Explosion",
+     "module": "T04PortaDecumana2",
+     "tc": {
+      "actionId": 29021,
+      "tcRow": true,
+      "tcName": "爆炸",
+      "castSec": 7.0,
+      "recastSec": 0.0,
+      "effectRange": 40,
+      "castType": 2,
+      "omen": 27,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Helper",
+     "casterOids": [
+      9020
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": true,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [
+      "raidwide"
+     ],
+     "shape": null,
+     "castSecBossMod": 7.0,
+     "castMatchesTc": true,
+     "bossModComment": "Helper->self, 7.0s cast, raidwide with ? falloff",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana2.cs#L38"
+    },
+    {
+     "actionId": 28542,
+     "bossModSymbol": "LimitBreakRefill",
+     "module": "T04PortaDecumana2",
+     "tc": {
+      "actionId": 28542,
+      "tcRow": true,
+      "tcName": null,
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 40,
+      "castType": 2,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Helper",
+     "casterOids": [
+      9020
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": true,
+     "targetKind": "self",
+     "use": "no-cast",
+     "flags": [],
+     "shape": {
+      "kind": "circle",
+      "radius": 40.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "Helper->self, no cast, range 40 circle - probably limit break refill",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana2.cs#L40"
+    },
+    {
+     "actionId": 29024,
+     "bossModSymbol": "Ultima",
+     "module": "T04PortaDecumana2",
+     "tc": {
+      "actionId": 29024,
+      "tcRow": true,
+      "tcName": "最終究極",
+      "castSec": 71.0,
+      "recastSec": 0.0,
+      "effectRange": 20,
+      "castType": 2,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14592
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [
+      "enrage"
+     ],
+     "shape": null,
+     "castSecBossMod": 71.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 71.0s cast, enrage",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T04PortaDecumana/T04PortaDecumana2.cs#L41"
+    }
+   ],
+   "actors": [
+    {
+     "symbol": "UltimaGaruda",
+     "module": "T04PortaDecumana1",
+     "bnpcBase": 14588,
+     "comment": "x1",
+     "helper": false,
+     "bnpcNameIds": [
+      {
+       "id": 2141,
+       "tcName": "究極迦樓羅"
+      }
+     ],
+     "nameEvidence": "MEASURED (observed base in this territory -> TC BNpcName)"
+    },
+    {
+     "symbol": "UltimaTitan",
+     "module": "T04PortaDecumana1",
+     "bnpcBase": 14589,
+     "comment": "x1",
+     "helper": false,
+     "bnpcNameIds": [
+      {
+       "id": 2140,
+       "tcName": "究極泰坦"
+      }
+     ],
+     "nameEvidence": "MEASURED (observed base in this territory -> TC BNpcName)"
+    },
+    {
+     "symbol": "UltimaIfrit",
+     "module": "T04PortaDecumana1",
+     "bnpcBase": 14591,
+     "comment": "x1",
+     "helper": false,
+     "bnpcNameIds": [
+      {
+       "id": 2139,
+       "tcName": "究極伊弗利特"
+      }
+     ],
+     "nameEvidence": "MEASURED (observed base in this territory -> TC BNpcName)"
+    },
+    {
+     "symbol": "GraniteGaol",
+     "module": "T04PortaDecumana1",
+     "bnpcBase": 14590,
+     "comment": "spawn during fight",
+     "helper": false,
+     "bnpcNameIds": [
+      {
+       "id": 1804,
+       "tcName": "花崗石牢"
+      }
+     ],
+     "nameEvidence": "MEASURED (observed base in this territory -> TC BNpcName)"
+    },
+    {
+     "symbol": "Helper",
+     "module": "T04PortaDecumana1",
+     "bnpcBase": 9020,
+     "comment": "x15",
+     "helper": true,
+     "bnpcNameIds": [],
+     "nameEvidence": "helper: ModelChara 480 actors carry the boss name but are never credited"
+    },
+    {
+     "symbol": "Helper",
+     "module": "T04PortaDecumana2",
+     "bnpcBase": 9020,
+     "comment": "x10",
+     "helper": true,
+     "bnpcNameIds": [],
+     "nameEvidence": "helper: ModelChara 480 actors carry the boss name but are never credited"
+    },
+    {
+     "symbol": "Aetheroplasm",
+     "module": "T04PortaDecumana2",
+     "bnpcBase": 14594,
+     "comment": "spawn during fight",
+     "helper": false,
+     "bnpcNameIds": [
+      {
+       "id": 2138,
+       "tcName": "乙太爆雷"
+      }
+     ],
+     "nameEvidence": "MEASURED (observed base in this territory -> TC BNpcName)"
+    },
+    {
+     "symbol": "MagitekBit",
+     "module": "T04PortaDecumana2",
+     "bnpcBase": 14593,
+     "comment": "spawn during fight",
+     "helper": false,
+     "bnpcNameIds": [
+      {
+       "id": 2142,
+       "tcName": "魔導浮游砲"
+      }
+     ],
+     "nameEvidence": "MEASURED (observed base in this territory -> TC BNpcName)"
+    }
+   ],
+   "adds": {
+    "note": "BossMod T04PortaDecumana1/2.cs: phase 1 body and phase 2 body are different actors with the same BNpcName 2137.",
+    "evidence": "INFERRED",
+    "spawnTrigger": "OPEN"
+   },
+   "timeline": [],
+   "timelineStatus": {
+    "level": "OPEN",
+    "note": "TrivialPhase in BossMod: no order, no timers; no TC source"
+   },
+   "phases": [],
+   "phasesNote": "no phase source; fallback only",
+   "web": [],
+   "fallback": {
+    "label": "改編 fallback",
+    "status": "proposal only, not a recreation of the original encounter script",
+    "rules": [
+     "auto-attack with the first id of autoAttackActionIds at implementation_choice 3.0 s",
+     "entries (boss casts and boss no-cast cleaves only) fire in listed order, each when off its own interval (max of TC Recast and 8.0 s); first use 8.0 s after combat starts (implementation_choice, no source)",
+     "resolvesWith lists the helper or other-actor rows that belong to the entry (stem rule plus the explicit FALLBACK_LINKS map); their delay after the parent is OPEN",
+     "phaseEntries run only after their phase trigger; a trigger without a percent is OPEN and the fallback never enters that phase",
+     "conditionalEntries (enrage, wipe, one-shot, summon, suicide rows) are never part of the rotation: trigger OPEN, an integrator decides how and whether to fire them",
+     "actorCasts are casts of other actors (adds, phase actors): listed for completeness, no timing",
+     "bodies: one per BossMod module; CFC 830 has a phase-1 body and a phase-2 body that must not share one rotation"
+    ],
+    "firstUseSec": 8.0,
+    "spacingSec": 8.0,
+    "bodies": [
+     {
+      "module": "T04PortaDecumana1",
+      "bnpcBase": 14587,
+      "autoAttackActionIds": [
+       29004
+      ],
+      "entries": [
+       {
+        "actionId": 28977,
+        "tcName": "大地之怒",
+        "bossModSymbol": "EarthenFury",
+        "module": "T04PortaDecumana1",
+        "castSec": 5.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [
+         "EarthenFuryAOE"
+        ],
+        "flags": [
+         "visual"
+        ],
+        "shape": null,
+        "targetKind": "self",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 28981,
+        "tcName": "地裂",
+        "bossModSymbol": "Landslide2",
+        "module": "T04PortaDecumana1",
+        "castSec": 3.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [
+         "knockback"
+        ],
+        "shape": {
+         "kind": "rect",
+         "length": 40.0,
+         "width": 6.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "targetKind": "self",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 28987,
+        "tcName": "花崗岩送葬",
+        "bossModSymbol": "GraniteInterment",
+        "module": "T04PortaDecumana1",
+        "castSec": 4.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [
+         "visual"
+        ],
+        "shape": null,
+        "targetKind": "self",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 28976,
+        "tcName": "大氣爆發",
+        "bossModSymbol": "AerialBlast",
+        "module": "T04PortaDecumana1",
+        "castSec": 5.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [
+         "AerialBlastAOE"
+        ],
+        "flags": [
+         "visual"
+        ],
+        "shape": null,
+        "targetKind": "self",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 28979,
+        "tcName": "颱風眼",
+        "bossModSymbol": "EyeOfTheStorm",
+        "module": "T04PortaDecumana1",
+        "castSec": 3.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [
+         "EyeOfTheStormAOE"
+        ],
+        "flags": [
+         "visual"
+        ],
+        "shape": null,
+        "targetKind": "self",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 28984,
+        "tcName": "風神障壁",
+        "bossModSymbol": "VortexBarrier",
+        "module": "T04PortaDecumana1",
+        "castSec": 4.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [
+         "visual"
+        ],
+        "shape": null,
+        "targetKind": "self",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 28978,
+        "tcName": "地獄火焰",
+        "bossModSymbol": "Hellfire",
+        "module": "T04PortaDecumana1",
+        "castSec": 5.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [
+         "HellfireAOE"
+        ],
+        "flags": [
+         "visual"
+        ],
+        "shape": null,
+        "targetKind": "self",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 28982,
+        "tcName": "光輝炎柱",
+        "bossModSymbol": "RadiantPlume",
+        "module": "T04PortaDecumana1",
+        "castSec": 2.2,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [
+         "RadiantPlumeAOE"
+        ],
+        "flags": [
+         "visual"
+        ],
+        "shape": null,
+        "targetKind": "self",
+        "caster": "Boss"
+       }
+      ],
+      "phaseEntries": [],
+      "conditionalEntries": [],
+      "actorCasts": [
+       {
+        "actionId": 28999,
+        "tcName": "大地撞擊",
+        "bossModSymbol": "Geocrush",
+        "caster": "UltimaTitan",
+        "castSec": 5.0,
+        "flags": [
+         "raidwide"
+        ],
+        "shape": null,
+        "note": "cast by an actor other than the boss; fired by that actor's own script, not by the boss rotation"
+       },
+       {
+        "actionId": 29000,
+        "tcName": "地裂",
+        "bossModSymbol": "Landslide1",
+        "caster": "UltimaTitan",
+        "castSec": 3.0,
+        "flags": [
+         "knockback"
+        ],
+        "shape": {
+         "kind": "rect",
+         "length": 40.0,
+         "width": 6.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "note": "cast by an actor other than the boss; fired by that actor's own script, not by the boss rotation"
+       },
+       {
+        "actionId": 28997,
+        "tcName": "寒風之嘯",
+        "bossModSymbol": "MistralShriek",
+        "caster": "UltimaGaruda",
+        "castSec": 5.0,
+        "flags": [],
+        "shape": {
+         "kind": "circle",
+         "radius": 23.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "note": "cast by an actor other than the boss; fired by that actor's own script, not by the boss rotation"
+       },
+       {
+        "actionId": 29003,
+        "tcName": "火神爆裂",
+        "bossModSymbol": "VulcanBurst",
+        "caster": "UltimaIfrit",
+        "castSec": 4.0,
+        "flags": [
+         "raidwide",
+         "knockback"
+        ],
+        "shape": null,
+        "note": "cast by an actor other than the boss; fired by that actor's own script, not by the boss rotation"
+       }
+      ]
+     },
+     {
+      "module": "T04PortaDecumana2",
+      "bnpcBase": 14592,
+      "autoAttackActionIds": [
+       29004
+      ],
+      "entries": [
+       {
+        "actionId": 29022,
+        "tcName": "魔導火光",
+        "bossModSymbol": "TankPurge",
+        "module": "T04PortaDecumana2",
+        "castSec": 5.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [
+         "raidwide"
+        ],
+        "shape": null,
+        "targetKind": "self",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 29023,
+        "tcName": "誘導射線",
+        "bossModSymbol": "HomingLasers",
+        "module": "T04PortaDecumana2",
+        "castSec": 5.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [
+         "tankbuster"
+        ],
+        "shape": null,
+        "targetKind": "player",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 29011,
+        "tcName": "追蹤雷射",
+        "bossModSymbol": "HomingRay",
+        "module": "T04PortaDecumana2",
+        "castSec": 4.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [
+         "HomingRayAOE"
+        ],
+        "flags": [
+         "visual"
+        ],
+        "shape": null,
+        "targetKind": "self",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 29013,
+        "tcName": "集束雷射",
+        "bossModSymbol": "LaserFocus",
+        "module": "T04PortaDecumana2",
+        "castSec": 4.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [
+         "LaserFocusAOE"
+        ],
+        "flags": [
+         "visual"
+        ],
+        "shape": null,
+        "targetKind": "self",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 29015,
+        "tcName": "乙太波動",
+        "bossModSymbol": "AethericBoom",
+        "module": "T04PortaDecumana2",
+        "castSec": 4.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [
+         "knockback"
+        ],
+        "shape": null,
+        "targetKind": "self",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 29020,
+        "tcName": "攻城砲",
+        "bossModSymbol": "CitadelBuster",
+        "module": "T04PortaDecumana2",
+        "castSec": 5.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [],
+        "shape": {
+         "kind": "rect",
+         "length": 40.0,
+         "width": 12.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "targetKind": "self",
+        "caster": "Boss"
+       }
+      ],
+      "phaseEntries": [],
+      "conditionalEntries": [
+       {
+        "actionId": 29024,
+        "tcName": "最終究極",
+        "bossModSymbol": "Ultima",
+        "module": "T04PortaDecumana2",
+        "castSec": 71.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [
+         "enrage"
+        ],
+        "shape": null,
+        "targetKind": "self",
+        "caster": "Boss",
+        "trigger": "OPEN",
+        "reason": [
+         "enrage"
+        ]
+       }
+      ],
+      "actorCasts": [
+       {
+        "actionId": 29016,
+        "tcName": "乙太炸彈",
+        "bossModSymbol": "AetheroplasmSoak",
+        "caster": "Aetheroplasm",
+        "castSec": 0.0,
+        "flags": [],
+        "shape": {
+         "kind": "circle",
+         "radius": 8.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "note": "cast by an actor other than the boss; fired by that actor's own script, not by the boss rotation"
+       },
+       {
+        "actionId": 29017,
+        "tcName": "炸彈爆炸",
+        "bossModSymbol": "AetheroplasmCollide",
+        "caster": "Aetheroplasm",
+        "castSec": 0.0,
+        "flags": [
+         "raidwide"
+        ],
+        "shape": null,
+        "note": "cast by an actor other than the boss; fired by that actor's own script, not by the boss rotation"
+       },
+       {
+        "actionId": 29019,
+        "tcName": "突擊加農砲",
+        "bossModSymbol": "AssaultCannon",
+        "caster": "MagitekBit",
+        "castSec": 4.0,
+        "flags": [],
+        "shape": {
+         "kind": "rect",
+         "length": 40.0,
+         "width": 4.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "note": "cast by an actor other than the boss; fired by that actor's own script, not by the boss rotation"
+       }
+      ]
+     }
+    ]
+   },
+   "winCondition": {
+    "kind": "boss-death",
+    "bnpcNameId": 2137,
+    "creditBases": [
+     14592
+    ],
+    "helpersNeverCredit": "ModelChara 480 actors (BNpcBase 9020 and the BossMod Helper OIDs)",
+    "evidence": "OPEN",
+    "note": "no local director script ties a death to the clear; the proposal for the integrator is credit by base id (改編)"
+   }
+  }
+ ],
+ "trashPacks": [],
+ "addPlacements": [],
+ "observedOnly": [
+  {
+   "bnpcNameId": 1804,
+   "tcName": "花崗石牢",
+   "bnpcBase": 14590,
+   "rows": 32,
+   "centroid": [
+    -773.263,
+    -399.978,
+    -600.014
+   ],
+   "bbox": [
+    [
+     -790.955,
+     -400.138,
+     -617.482
+    ],
+    [
+     -753.182,
+     -399.932,
+     -583.175
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 2138,
+   "tcName": "乙太爆雷",
+   "bnpcBase": 14594,
+   "rows": 20,
+   "centroid": [
+    -704.285,
+    -185.532,
+    479.985
+   ],
+   "bbox": [
+    [
+     -718.142,
+     -185.532,
+     465.858
+    ],
+    [
+     -689.858,
+     -185.532,
+     494.142
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 2139,
+   "tcName": "究極伊弗利特",
+   "bnpcBase": 14591,
+   "rows": 6,
+   "centroid": [
+    -778.015,
+    -400.043,
+    -600.0
+   ],
+   "bbox": [
+    [
+     -784.0,
+     -400.071,
+     -600.0
+    ],
+    [
+     -772.03,
+     -400.015,
+     -600.0
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 2140,
+   "tcName": "究極泰坦",
+   "bnpcBase": 14589,
+   "rows": 14,
+   "centroid": [
+    -774.58,
+    -400.096,
+    -600.001
+   ],
+   "bbox": [
+    [
+     -787.0,
+     -400.138,
+     -615.0
+    ],
+    [
+     -757.0,
+     -400.015,
+     -585.0
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 2141,
+   "tcName": "究極迦樓羅",
+   "bnpcBase": 14588,
+   "rows": 16,
+   "centroid": [
+    -774.256,
+    -400.1,
+    -600.0
+   ],
+   "bbox": [
+    [
+     -787.0,
+     -400.138,
+     -615.0
+    ],
+    [
+     -757.0,
+     -400.015,
+     -585.0
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 2142,
+   "tcName": "魔導浮游砲",
+   "bnpcBase": 14593,
+   "rows": 49,
+   "centroid": [
+    -704.201,
+    -185.6,
+    480.319
+   ],
+   "bbox": [
+    [
+     -723.812,
+     -185.759,
+     460.197
+    ],
+    [
+     -686.03,
+     -185.532,
+     499.779
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  }
+ ],
+ "excludedActors": [],
+ "trashNote": "trial: no trash; addPlacements are legacy-layout placements of non-boss names (adds)",
+ "speech": {
+  "rows": [
+   {
+    "id": 33200,
+    "text": "蠻神的力量……究極的力量……\n我已經無人能及！",
+    "linkedAs": [
+     "ObjectiveStart"
+    ]
+   },
+   {
+    "id": 33201,
+    "text": "迦樓羅的「大氣爆發」！",
+    "linkedAs": []
+   },
+   {
+    "id": 33202,
+    "text": "司掌風暴的蠻神之力將為我所用！",
+    "linkedAs": []
+   },
+   {
+    "id": 33203,
+    "text": "任何攻擊都無法傷及分毫！\n這才是不辱究極幻想之名的力量！",
+    "linkedAs": []
+   },
+   {
+    "id": 33204,
+    "text": "想要打倒機械的神明，就向光之水晶祈願吧。\n用光之力來打碎暗之力！",
+    "linkedAs": []
+   },
+   {
+    "id": 33205,
+    "text": "什麼？竟然從外部將泰坦剝離了出去！",
+    "linkedAs": []
+   },
+   {
+    "id": 33206,
+    "text": "不過究極武器吸收的蠻神可不止這一個！",
+    "linkedAs": []
+   },
+   {
+    "id": 33207,
+    "text": "泰坦的「大地之怒」！",
+    "linkedAs": []
+   },
+   {
+    "id": 33208,
+    "text": "感受土神那堅不可摧的力量吧！",
+    "linkedAs": []
+   },
+   {
+    "id": 33209,
+    "text": "就這樣被碾碎吧！",
+    "linkedAs": []
+   },
+   {
+    "id": 33210,
+    "text": "擁有光之水晶之人啊！\n再次祈願吧！用光之力粉碎黑暗！",
+    "linkedAs": []
+   },
+   {
+    "id": 33211,
+    "text": "可惡！\n居然連迦樓羅也被剝離了！",
+    "linkedAs": []
+   },
+   {
+    "id": 33212,
+    "text": "那接下來就只好用下一個蠻神的力量了！",
+    "linkedAs": []
+   },
+   {
+    "id": 33213,
+    "text": "伊弗利特的「地獄火焰」！",
+    "linkedAs": []
+   },
+   {
+    "id": 33214,
+    "text": "這就是艾奧傑亞狩神英雄的力量嗎……",
+    "linkedAs": []
+   },
+   {
+    "id": 33215,
+    "text": "但我不能敗在這裡！\n解除限制，進一步提升動力！",
+    "linkedAs": []
+   },
+   {
+    "id": 33216,
+    "text": "究極武器啊，燒盡萬物吧！",
+    "linkedAs": []
+   },
+   {
+    "id": 33217,
+    "text": "擁有光之意志之人啊，決不能屈服於黑暗！\n向光之水晶強烈祈願吧！",
+    "linkedAs": []
+   },
+   {
+    "id": 33218,
+    "text": "什麼？這種力量……\n居然連伊弗利特都被剝離了？！",
+    "linkedAs": []
+   },
+   {
+    "id": 33219,
+    "text": "冒險者，這是我們的最後決戰！",
+    "linkedAs": []
+   },
+   {
+    "id": 33220,
+    "text": "這是究極武器的真正威力！\n就算沒有蠻神之力，霸道仍與我同在！",
+    "linkedAs": []
+   },
+   {
+    "id": 33221,
+    "text": "實在出人意料，竟能擁有如此力量……\n我承認你是一位強者。",
+    "linkedAs": []
+   },
+   {
+    "id": 33222,
+    "text": "但是，你仍然沒有資格成為統治者。\n這就是你與我最大的區別！",
+    "linkedAs": []
+   },
+   {
+    "id": 33223,
+    "text": "究極魔法？\n難道說被拉哈布雷亞奪走了控制權嗎！",
+    "linkedAs": []
+   },
+   {
+    "id": 33224,
+    "text": "你還要造成更多的破壞嗎？！",
+    "linkedAs": []
+   },
+   {
+    "id": 33225,
+    "text": "我已經沒有足夠的力量承受接下來的攻擊了……",
+    "linkedAs": []
+   },
+   {
+    "id": 33226,
+    "text": "光之戰士啊，你一定要阻止那毀滅一切的黑暗……",
+    "linkedAs": []
+   },
+   {
+    "id": 33227,
+    "text": "距究極魔法發動還有 20 秒！",
+    "linkedAs": []
+   },
+   {
+    "id": 33228,
+    "text": "距究極魔法發動還有 10 秒！",
+    "linkedAs": []
+   },
+   {
+    "id": 33229,
+    "text": "距究極魔法發動還有 5 秒……",
+    "linkedAs": []
+   },
+   {
+    "id": 33230,
+    "text": "4……",
+    "linkedAs": []
+   },
+   {
+    "id": 33231,
+    "text": "3……",
+    "linkedAs": []
+   },
+   {
+    "id": 33232,
+    "text": "2……",
+    "linkedAs": []
+   },
+   {
+    "id": 33233,
+    "text": "1！",
+    "linkedAs": []
+   },
+   {
+    "id": 33234,
+    "text": "哈哈哈哈哈哈！\n海德林！你也到此為止了！",
+    "linkedAs": []
+   },
+   {
+    "id": 33235,
+    "text": "傾聽……感受……思考……",
+    "linkedAs": [
+     "ObjectiveEnd"
+    ]
+   }
+  ],
+  "evidence": "MEASURED (TC InstanceContentTextData)"
+ },
+ "coffers": {
+  "markers": [
+   {
+    "instanceId": 4326416,
+    "layer": "LVD_tresure_01",
+    "position": [
+     198.5177,
+     119.9511,
+     -57.6883
+    ],
+    "treasureRow": 197,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "layout-only",
+    "layoutOnlyNote": "layout-only, may belong to the sibling territory (the bg is shared with other territory ids) or to an inactive layer set; no AkuTrack Treasure observation with this row in this territory"
+   },
+   {
+    "instanceId": 4326446,
+    "layer": "LVD_tresure_01",
+    "position": [
+     204.577,
+     46.1303,
+     9.0341
+    ],
+    "treasureRow": 199,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "layout-only",
+    "layoutOnlyNote": "layout-only, may belong to the sibling territory (the bg is shared with other territory ids) or to an inactive layer set; no AkuTrack Treasure observation with this row in this territory"
+   },
+   {
+    "instanceId": 4326447,
+    "layer": "LVD_tresure_01",
+    "position": [
+     148.3838,
+     48.0,
+     -72.7642
+    ],
+    "treasureRow": 200,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "layout-only",
+    "layoutOnlyNote": "layout-only, may belong to the sibling territory (the bg is shared with other territory ids) or to an inactive layer set; no AkuTrack Treasure observation with this row in this territory"
+   }
+  ],
+  "pools": "OPEN",
+  "note": "no chest rows for this duty in data/original-client/items/loot.json (its level filter 1..50 includes this duty); DutyCatalog loads observedLootTables only, which is empty here",
+  "bossDropRows": [],
+  "otherLootRows": [],
+  "evidence": "MEASURED (markers) / OPEN (pools)"
+ },
+ "clear": {
+  "sequence": [
+   4
+  ],
+  "quest": 70058,
+  "trigger": "OPEN",
+  "finalDeathBinding": null,
+  "exp_gil": {
+   "FinalBossExp": 172593,
+   "InstanceClearExp": 135900,
+   "InstanceClearGil": 3000
+  },
+  "rewardsNote": "client_sheet values, INFERRED column meaning",
+  "evidence": "MEASURED"
+ },
+ "open": [
+  "death -> duty clear trigger (no local director script)",
+  "boss HP (no recorded value for this duty; fallback only)",
+  "timeline / phase order for every boss except where a cactbot timeline is listed",
+  "delay between a boss visual cast and its helper AOE casts",
+  "chest loot pools and the exit/return flow in the client",
+  "name-plate text of every placed actor in the client"
+ ],
+ "counts": {
+  "bosses": 1,
+  "abilities": 46,
+  "timelineEntries": 0,
+  "trashPacks": 0,
+  "addPlacements": 0,
+  "placeable": 0,
+  "observedOnly": 6
+ }
+}

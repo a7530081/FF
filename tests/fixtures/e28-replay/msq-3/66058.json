@@ -1,0 +1,338 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-3",
+ "questId": 66058,
+ "name": "王狼的最後通牒",
+ "level": 46,
+ "order": 213,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/e27-c/66058.json",
+ "playableListed": false,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66057
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 46
+ },
+ "issuer": {
+  "npcId": 1006573,
+  "name": "敏菲利亞",
+  "territoryId": 130,
+  "position": [
+   -43.712,
+   84.0,
+   2.175
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1006690,
+  "name": "敏菲利亞",
+  "territoryId": 212,
+  "position": [
+   39.292,
+   1.205,
+   0.809
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "敏菲利亞對三國首領會議的動向感到擔心。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1006573,
+     "name": "敏菲利亞",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "journalText": "敏菲利亞想要在三國首領會議上發表意見。和御道的巴薩羅繆對話，進入會議場地。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和御道的巴薩羅繆對話",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1001821,
+     "name": "巴薩羅繆",
+     "scenes": [
+      3,
+      4
+     ],
+     "headScene": 3,
+     "completesStep": true,
+     "hasCutscene": true,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "會議向積極的方向進行了。回到黃昏灣的砂之家，和敏菲利亞談談。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "和砂之家的敏菲利亞對話",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006690,
+     "name": "敏菲利亞",
+     "scenes": [
+      5,
+      6
+     ],
+     "headScene": 5,
+     "completesStep": true,
+     "hasCutscene": true,
+     "sceneBinding": "reference",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 1808,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 30362,
+    "name": "黃昏灣傳送網使用券",
+    "count": 26
+   }
+  ],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "cutscene"
+ ],
+ "gates": [],
+ "open": [],
+ "ops": [
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": null,
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   66057
+  ],
+  "previousJoin": "all",
+  "level": 46,
+  "questHandlerId": "0x1020a",
+  "startTerritoryId": 130,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": null,
+ "status": "steps-listed",
+ "laneEvidence": {
+  "note": "Archive only. Completion candidates are not credit or executable actions.",
+  "source": {
+   "definitions": "lane msq-c (msq-c/FINAL/msq-c-e27c-definitions.patch)",
+   "story": "data/story/msq/quests/66058.json",
+   "catalogue": "data/original-client/catalogue/msq.json order 213",
+   "label": "decoded sheets and scripts; nothing here is client behaviour",
+   "alsoDefinedByLanes": []
+  },
+  "walkability": {
+   "stepsTotal": 3,
+   "gaps": [],
+   "inferredBindingSteps": [],
+   "verdict": "complete"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1006573,
+       "npcName": "敏菲利亞",
+       "trigger": "talk-issuer",
+       "headScene": 0,
+       "scenes": [
+        0,
+        1
+       ],
+       "chainConditions": [
+        {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       ],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=structure",
+       "where": [
+        {
+         "territoryId": 130,
+         "position": [
+          -43.712,
+          84.0,
+          2.175
+         ],
+         "levelId": 4264487
+        }
+       ],
+       "role": "issuer",
+       "acceptOffer": true
+      }
+     ]
+    }
+   },
+   {
+    "seq": 1,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1001821,
+       "npcName": "巴薩羅繆",
+       "trigger": "talk",
+       "headScene": 3,
+       "scenes": [
+        3,
+        4
+       ],
+       "chainConditions": [
+        {
+         "returnIndex": null,
+         "op": "any",
+         "value": null,
+         "meaning": "after the previous scene returns"
+        }
+       ],
+       "hasCutscene": true,
+       "evidence": "definitions-e25d interaction confidence=join",
+       "where": [
+        {
+         "territoryId": 131,
+         "position": [
+          -24.123,
+          38.001,
+          85.313
+         ],
+         "levelId": 2621121
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "seq": 255,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1006690,
+       "npcName": "敏菲利亞",
+       "trigger": "talk",
+       "headScene": 5,
+       "scenes": [
+        5,
+        6
+       ],
+       "chainConditions": [
+        {
+         "returnIndex": null,
+         "op": "any",
+         "value": null,
+         "meaning": "after the previous scene returns"
+        }
+       ],
+       "hasCutscene": true,
+       "evidence": "definitions-e25d interaction confidence=reference",
+       "where": [
+        {
+         "territoryId": 212,
+         "position": [
+          39.292,
+          1.205,
+          0.809
+         ],
+         "levelId": 4259225
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "replayStatus": "OPEN"
+}

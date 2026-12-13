@@ -1,0 +1,287 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-1",
+ "questId": 65981,
+ "name": "追蹤可疑者",
+ "level": 5,
+ "order": 18,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": false,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   65737
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 5
+ },
+ "issuer": {
+  "npcId": 1000421,
+  "name": "加爾弗里德",
+  "territoryId": 148,
+  "position": [
+   98.253,
+   -8.0,
+   -78.447
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1000421,
+  "name": "加爾弗里德",
+  "territoryId": 148,
+  "position": [
+   98.253,
+   -8.0,
+   -78.447
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "烤餅練兵所的教官加爾弗里德，希望冒險者能夠協助調查「可疑分子」。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1000421,
+     "name": "加爾弗里德",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "interact-eobj",
+   "journalText": "最近，「可疑分子」經常在黑衣森林出沒，同時，鳥人族也開始頻繁活動。前往烤餅練兵所東北方，調查再生的殘樁。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "調查再生的殘樁",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "interact-eobj",
+     "eobjId": 2000953,
+     "name": "插在殘樁上的劍",
+     "scenes": [
+      3
+     ],
+     "headScene": 3,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "startsQuestBattle": {
+      "define": "QUESTBATTLE0",
+      "questBattleId": 11,
+      "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+     },
+     "placement": {
+      "territoryId": 148,
+      "position": [
+       323.626,
+       0.371,
+       -309.542
+      ],
+      "radius": 1.0,
+      "evidence": "client-sheet"
+     },
+     "n": 0
+    }
+   ],
+   "seqAfter": 2,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 2,
+   "type": "quest-battle",
+   "journalText": "發現了插在再生的殘樁上的劍和鳥人族的遺體。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "拔出插在再生的殘樁上的劍",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "quest-battle",
+     "questBattleId": 11,
+     "completesStep": true,
+     "n": 0
+    }
+   ],
+   "seqAfter": 3,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 3,
+   "type": "interact-eobj",
+   "journalText": "不過,戴著古怪器械的二人組，和剛才看見的景象又是怎麼一回事……總之，先拔出插在殘樁上的劍。",
+   "todos": [
+    {
+     "index": 2,
+     "text": "拔出插在再生的殘樁上的劍",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "interact-eobj",
+     "eobjId": 2001194,
+     "name": "插在殘樁上的劍",
+     "scenes": [
+      5
+     ],
+     "headScene": 5,
+     "completesStep": true,
+     "hasCutscene": true,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": 148,
+      "position": [
+       323.627,
+       0.317,
+       -309.541
+      ],
+      "radius": 1.0,
+      "evidence": "client-sheet"
+     },
+     "n": 0
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "拔出了插在殘樁上的劍。將這把劍交給烤餅練兵所的加爾弗里德。",
+   "todos": [
+    {
+     "index": 3,
+     "text": "將含有魔力的劍交給加爾弗里德",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "handover",
+     "npcId": 1000421,
+     "name": "加爾弗里德",
+     "scenes": [
+      9,
+      10
+     ],
+     "headScene": 9,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "items": [
+      {
+       "eventItemId": 2000229,
+       "name": "含有魔力的劍",
+       "define": "ITEM0"
+      }
+     ],
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "interact-eobj"
+  },
+  {
+   "seq": 2,
+   "n": 0,
+   "op": "quest-battle"
+  },
+  {
+   "seq": 3,
+   "n": 0,
+   "op": "interact-eobj"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "handover"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 132,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "cutscene",
+  "eobj-interact",
+  "quest-battle"
+ ],
+ "gates": [
+  "steps [3] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "open": [
+  "steps [3] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "ops": [
+  "handover",
+  "interact-eobj",
+  "quest-battle",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": "Gridania start",
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   65737
+  ],
+  "previousJoin": "all",
+  "level": 5,
+  "questHandlerId": "0x101bd",
+  "startTerritoryId": 148,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": null,
+ "status": "steps-listed",
+ "replayStatus": "OPEN"
+}

@@ -1,0 +1,1040 @@
+{
+ "schemaVersion": 1,
+ "tool": "enc-arr-d2/2026-12-12.1",
+ "cfc": 1,
+ "territoryType": 1039,
+ "bg": "f1r1",
+ "registered": false,
+ "enabled": false,
+ "status": "candidate-data; engineering only; nothing seen in the client; inert (nothing reads this folder)",
+ "placementSource": "data/original-client/spawns/encounters/1039.json (schema original-client-spawns-arr/2026-12-06.1)",
+ "bosses": [
+  {
+   "order": 1,
+   "key": "coeurl1",
+   "role": "boss",
+   "bnpcName": 442,
+   "tcName": "豹尾花",
+   "nameSource": "tc_sheet:BNpcName column 0 (MEASURED-static)",
+   "creditBases": [
+    270
+   ],
+   "creditBasesTier": "INFERRED",
+   "creditBaseSheet": {
+    "modelChara": 34,
+    "rank": 6
+   },
+   "rejectedForDeathCredit": [],
+   "placement": {
+    "file": "data/original-client/spawns/encounters/1039.json",
+    "group": "1039.ambient.442.270",
+    "layers": [
+     "LVD_BNPC_boss_01"
+    ],
+    "count": 2,
+    "instanceIds": [
+     3642541,
+     3642543
+    ],
+    "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
+   },
+   "hp": {
+    "value": null,
+    "label": "OPEN",
+    "note": "no HP observation for this territory/name in the pack (hp tables cover field maps only) and no Kawari planmap drop-in for f1r1/f1d2/w1r1/s1fa; never derived. Server falls back to its level-scaled boss HP (implementation_choice, not set here)."
+   },
+   "abilities": [],
+   "supersededAbilities": [],
+   "adds": [],
+   "timeline": {
+    "mode": "fallback",
+    "label": "改編 fallback",
+    "rule": "auto-attack (id 870/872 row if listed, else generic) + every listed non-auto ability on its sheet recast, floor 10 s between skills (implementation_choice, mirrors MonsterSkillTable.MinimumSkillRecast)",
+    "order": "OPEN: no local timeline; BossMod modules carry components only (state order is not runtime order)"
+   },
+   "note": "first of two 豹尾花 fights; the layout has one boss-layer group of 2 points (2 fights), which point belongs to which fight is OPEN",
+   "thresholdNote": "OPEN: Graffias add/tail thresholds conflict (docs/totorak-reference.md: 70/40 vs 80/50 vs 50%). web-sourced, to verify (consolegameswiki): 50% HP, 4 Comesmite adds, tail targetable, tail break = Vulnerability Up 60 s.",
+   "abilityNote": "OPEN: no local action evidence for 442 (not in mob-action-join, no BossMod module). web-sourced, to verify (consolegameswiki Toto-Rak): Acid Mist poisons nearby players. No Action id; fight uses auto-attack only (改編 fallback)."
+  },
+  {
+   "order": 2,
+   "key": "coeurl2",
+   "role": "boss",
+   "bnpcName": 442,
+   "tcName": "豹尾花",
+   "nameSource": "tc_sheet:BNpcName column 0 (MEASURED-static)",
+   "creditBases": [
+    270
+   ],
+   "creditBasesTier": "INFERRED",
+   "creditBaseSheet": {
+    "modelChara": 34,
+    "rank": 6
+   },
+   "rejectedForDeathCredit": [],
+   "placement": {
+    "file": "data/original-client/spawns/encounters/1039.json",
+    "group": "1039.ambient.442.270",
+    "layers": [
+     "LVD_BNPC_boss_01"
+    ],
+    "count": 2,
+    "instanceIds": [
+     3642541,
+     3642543
+    ],
+    "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
+   },
+   "hp": {
+    "value": null,
+    "label": "OPEN",
+    "note": "no HP observation for this territory/name in the pack (hp tables cover field maps only) and no Kawari planmap drop-in for f1r1/f1d2/w1r1/s1fa; never derived. Server falls back to its level-scaled boss HP (implementation_choice, not set here)."
+   },
+   "abilities": [],
+   "supersededAbilities": [],
+   "adds": [
+    {
+     "bnpcName": 441,
+     "tcName": "守衛鞭",
+     "base": 271,
+     "baseSheet": {
+      "modelChara": 35,
+      "rank": 0
+     },
+     "mayRaiseBossDown": false,
+     "placement": {
+      "file": "data/original-client/spawns/encounters/1039.json",
+      "group": "1039.ambient.441.271",
+      "layers": [
+       "LVD_BNPC_boss_01"
+      ],
+      "count": 1,
+      "instanceIds": [
+       3656529
+      ],
+      "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
+     },
+     "trigger": "web-sourced, to verify: second 豹尾花 fight summons two 守衛鞭"
+    }
+   ],
+   "timeline": {
+    "mode": "fallback",
+    "label": "改編 fallback",
+    "rule": "auto-attack (id 870/872 row if listed, else generic) + every listed non-auto ability on its sheet recast, floor 10 s between skills (implementation_choice, mirrors MonsterSkillTable.MinimumSkillRecast)",
+    "order": "OPEN: no local timeline; BossMod modules carry components only (state order is not runtime order)"
+   },
+   "note": "second 豹尾花 fight",
+   "thresholdNote": "OPEN: Graffias add/tail thresholds conflict (docs/totorak-reference.md: 70/40 vs 80/50 vs 50%). web-sourced, to verify (consolegameswiki): 50% HP, 4 Comesmite adds, tail targetable, tail break = Vulnerability Up 60 s.",
+   "abilityNote": "OPEN: no local action evidence for 442 (not in mob-action-join, no BossMod module). web-sourced, to verify (consolegameswiki Toto-Rak): Acid Mist poisons nearby players. No Action id; fight uses auto-attack only (改編 fallback)."
+  },
+  {
+   "order": 3,
+   "key": "graffias",
+   "role": "final",
+   "bnpcName": 444,
+   "tcName": "霸星蛛蠍",
+   "nameSource": "tc_sheet:BNpcName column 0 (MEASURED-static)",
+   "creditBases": [
+    259
+   ],
+   "creditBasesTier": "INFERRED",
+   "creditBaseSheet": {
+    "modelChara": 23,
+    "rank": 2
+   },
+   "rejectedForDeathCredit": [],
+   "placement": {
+    "file": "data/original-client/spawns/encounters/1039.json",
+    "group": "1039.ambient.444.259",
+    "layers": [
+     "LVD_BNPC_boss_01"
+    ],
+    "count": 1,
+    "instanceIds": [
+     3446839
+    ],
+    "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
+   },
+   "hp": {
+    "value": null,
+    "label": "OPEN",
+    "note": "no HP observation for this territory/name in the pack (hp tables cover field maps only) and no Kawari planmap drop-in for f1r1/f1d2/w1r1/s1fa; never derived. Server falls back to its level-scaled boss HP (implementation_choice, not set here)."
+   },
+   "abilities": [
+    {
+     "actionId": 697,
+     "name": "震撼領域",
+     "sourceSymbol": "RealmShaker",
+     "caster": "Boss",
+     "castSeconds": 0.0,
+     "recastSeconds": 20.0,
+     "castType": 5,
+     "rangeRaw": 0,
+     "effectRange": 6,
+     "xAxisModifier": 0,
+     "omenPath": null,
+     "isAuto": false,
+     "evidence": {
+      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
+      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D05Totorak/D053Graffias.cs:15 RealmShaker (commit 30dea8fa25)",
+      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
+     },
+     "shape": "circle",
+     "radius": 6.0,
+     "origin": "self",
+     "hitboxAdd": true
+    },
+    {
+     "actionId": 698,
+     "name": "黏網",
+     "sourceSymbol": "StickyWeb",
+     "caster": "Boss",
+     "castSeconds": 1.5,
+     "recastSeconds": 0.0,
+     "castType": 1,
+     "rangeRaw": 30,
+     "effectRange": 0,
+     "xAxisModifier": 0,
+     "omenPath": null,
+     "isAuto": false,
+     "evidence": {
+      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
+      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D05Totorak/D053Graffias.cs:17 StickyWeb (commit 30dea8fa25)",
+      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
+     },
+     "shape": "single",
+     "radius": 30.0,
+     "origin": "target"
+    },
+    {
+     "actionId": 701,
+     "name": "蛛網幕",
+     "sourceSymbol": "Silkscreen",
+     "caster": "Boss",
+     "castSeconds": 2.5,
+     "recastSeconds": 30.0,
+     "castType": 4,
+     "rangeRaw": 0,
+     "effectRange": 15,
+     "xAxisModifier": 4,
+     "omenPath": "general02f",
+     "isAuto": false,
+     "evidence": {
+      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
+      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D05Totorak/D053Graffias.cs:16 Silkscreen (commit 30dea8fa25)",
+      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
+     },
+     "shape": "line",
+     "radius": 15.0,
+     "width": 4.0,
+     "origin": "self"
+    },
+    {
+     "actionId": 702,
+     "name": "致命尾刺",
+     "sourceSymbol": "DeadlyThrust",
+     "caster": "Boss",
+     "castSeconds": 2.0,
+     "recastSeconds": 20.0,
+     "castType": 2,
+     "rangeRaw": 0,
+     "effectRange": 60,
+     "xAxisModifier": 0,
+     "omenPath": null,
+     "isAuto": false,
+     "evidence": {
+      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
+      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D05Totorak/D053Graffias.cs:20 DeadlyThrust (commit 30dea8fa25)",
+      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
+     },
+     "shape": "circle",
+     "radius": 60.0,
+     "origin": "self"
+    },
+    {
+     "actionId": 704,
+     "name": "毒尾脫皮",
+     "sourceSymbol": "TailMolt",
+     "caster": "Boss",
+     "castSeconds": 0.0,
+     "recastSeconds": 0.0,
+     "castType": 1,
+     "rangeRaw": 0,
+     "effectRange": 0,
+     "xAxisModifier": 0,
+     "omenPath": null,
+     "isAuto": false,
+     "evidence": {
+      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
+      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D05Totorak/D053Graffias.cs:19 TailMolt (commit 30dea8fa25)",
+      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
+     },
+     "shape": "single",
+     "radius": 3.0,
+     "origin": "target"
+    },
+    {
+     "actionId": 730,
+     "name": "毒液飛散",
+     "sourceSymbol": "PodBurst",
+     "caster": "FleshyPod",
+     "castSeconds": 3.0,
+     "recastSeconds": 0.0,
+     "castType": 5,
+     "rangeRaw": 0,
+     "effectRange": 6,
+     "xAxisModifier": 0,
+     "omenPath": "general_1bf",
+     "isAuto": false,
+     "evidence": {
+      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
+      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D05Totorak/D053Graffias.cs:18 PodBurst (commit 30dea8fa25)",
+      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
+     },
+     "shape": "circle",
+     "radius": 6.0,
+     "origin": "self",
+     "hitboxAdd": true
+    },
+    {
+     "actionId": 870,
+     "name": "攻擊",
+     "sourceSymbol": "AutoAttack",
+     "caster": "Boss",
+     "castSeconds": 0.0,
+     "recastSeconds": 0.0,
+     "castType": 1,
+     "rangeRaw": 3,
+     "effectRange": 0,
+     "xAxisModifier": 0,
+     "omenPath": null,
+     "isAuto": true,
+     "evidence": {
+      "sheetValues": "MEASURED-static (TC Action sheet row; Cast100ms/Recast100ms/CastType/Range/EffectRange/XAxisModifier/Omen)",
+      "membership": "INFERRED: bossmodreborn BossMod/Modules/RealmReborn/Dungeon/D05Totorak/D053Graffias.cs:14 AutoAttack (commit 30dea8fa25)",
+      "shape": "INFERRED (CastType mapping as build_mob_skills.py)"
+     },
+     "shape": "single",
+     "radius": 3.0,
+     "origin": "target"
+    }
+   ],
+   "supersededAbilities": [],
+   "adds": [
+    {
+     "bnpcName": 443,
+     "tcName": "伴星蛛蠍",
+     "base": 260,
+     "baseSheet": {
+      "modelChara": 22,
+      "rank": 0
+     },
+     "mayRaiseBossDown": false,
+     "placement": {
+      "file": "data/original-client/spawns/encounters/1039.json",
+      "group": "1039.ambient.443.260",
+      "layers": [
+       "LVD_BNPC_boss_01"
+      ],
+      "count": 1,
+      "instanceIds": [
+       3862492
+      ],
+      "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
+     },
+     "trigger": "OPEN: trigger/threshold not evidenced locally"
+    },
+    {
+     "bnpcName": 440,
+     "tcName": "霸星蛛蠍的毒尾",
+     "base": 266,
+     "baseSheet": {
+      "modelChara": 482,
+      "rank": 2
+     },
+     "mayRaiseBossDown": false,
+     "placement": {
+      "file": "data/original-client/spawns/encounters/1039.json",
+      "observedClusters": [
+       {
+        "groupKey": "obs:1039:440:266",
+        "centroids": [
+         [
+          212.9887,
+          -39.3644,
+          -142.7315
+         ],
+         [
+          229.6508,
+          -39.2259,
+          -144.5034
+         ],
+         [
+          226.9822,
+          -39.2918,
+          -157.3515
+         ]
+        ],
+        "tier": "observation_cluster"
+       }
+      ]
+     },
+     "trigger": "OPEN: trigger/threshold not evidenced locally"
+    },
+    {
+     "bnpcName": 437,
+     "tcName": "小食腐獸苞",
+     "base": 572,
+     "baseSheet": {
+      "modelChara": 486,
+      "rank": 0
+     },
+     "mayRaiseBossDown": false,
+     "placement": {
+      "file": "data/original-client/spawns/encounters/1039.json",
+      "group": "1039.ambient.437.572",
+      "layers": [
+       "LVD_BNPC_boss_01"
+      ],
+      "count": 14,
+      "instanceIds": [
+       3656521,
+       3853665,
+       3853667,
+       3853673,
+       3853675,
+       3853678,
+       3853684,
+       3853686,
+       3853694,
+       3853697,
+       3853698,
+       3853699,
+       3853700,
+       3925378
+      ],
+      "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
+     },
+     "trigger": "OPEN: trigger/threshold not evidenced locally"
+    }
+   ],
+   "timeline": {
+    "mode": "fallback",
+    "label": "改編 fallback",
+    "rule": "auto-attack (id 870/872 row if listed, else generic) + every listed non-auto ability on its sheet recast, floor 10 s between skills (implementation_choice, mirrors MonsterSkillTable.MinimumSkillRecast)",
+    "order": "OPEN: no local timeline; BossMod modules carry components only (state order is not runtime order)"
+   },
+   "note": null,
+   "thresholdNote": "OPEN: Graffias add/tail thresholds conflict (docs/totorak-reference.md: 70/40 vs 80/50 vs 50%). web-sourced, to verify (consolegameswiki): 50% HP, 4 Comesmite adds, tail targetable, tail break = Vulnerability Up 60 s."
+  }
+ ],
+ "trash": [
+  {
+   "group": "1039.ambient.438.1357",
+   "bnpcName": 438,
+   "tcName": "囚人笑菌",
+   "bnpcBase": 1357,
+   "baseSheet": null,
+   "level": [
+    24,
+    24
+   ],
+   "count": 4,
+   "layers": [
+    "LVD_BNPC_02"
+   ],
+   "instanceIds": [
+    3908842,
+    3910755,
+    3910801,
+    3921258
+   ],
+   "monsterSkillsRow": false,
+   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
+  },
+  {
+   "group": "1039.ambient.154.1359",
+   "bnpcName": 154,
+   "tcName": "姆恩・圖伊紅花苗",
+   "bnpcBase": 1359,
+   "baseSheet": null,
+   "level": [
+    24,
+    24
+   ],
+   "count": 4,
+   "layers": [
+    "LVD_BNPC_01",
+    "LVD_BNPC_02"
+   ],
+   "instanceIds": [
+    1513570,
+    1513584,
+    1513689,
+    3908734
+   ],
+   "monsterSkillsRow": false,
+   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
+  },
+  {
+   "group": "1039.ambient.441.1355",
+   "bnpcName": 441,
+   "tcName": "守衛鞭",
+   "bnpcBase": 1355,
+   "baseSheet": null,
+   "level": [
+    24,
+    24
+   ],
+   "count": 8,
+   "layers": [
+    "LVD_BNPC_02"
+   ],
+   "instanceIds": [
+    3641660,
+    3641683,
+    3641690,
+    3641691,
+    3641692,
+    3641701,
+    3641702,
+    3641706
+   ],
+   "monsterSkillsRow": false,
+   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
+  },
+  {
+   "group": "1039.ambient.157.1361",
+   "bnpcName": 157,
+   "tcName": "小蛛蠍",
+   "bnpcBase": 1361,
+   "baseSheet": null,
+   "level": [
+    24,
+    24
+   ],
+   "count": 15,
+   "layers": [
+    "LVD_BNPC_01",
+    "LVD_BNPC_02",
+    "LVD_BNPC_03"
+   ],
+   "instanceIds": [
+    1513624,
+    1513625,
+    1513629,
+    1513630,
+    1513631,
+    3642507,
+    3642508,
+    3642509,
+    3642517,
+    3642518,
+    3642519,
+    3642524,
+    3642525,
+    3642527,
+    3908202
+   ],
+   "monsterSkillsRow": false,
+   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
+  },
+  {
+   "group": "1039.ambient.92.102",
+   "bnpcName": 92,
+   "tcName": "心火蛛蠍",
+   "bnpcBase": 102,
+   "baseSheet": null,
+   "level": [
+    24,
+    24
+   ],
+   "count": 1,
+   "layers": [
+    "LVD_BNPC_boss_01"
+   ],
+   "instanceIds": [
+    1513724
+   ],
+   "monsterSkillsRow": false,
+   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
+  },
+  {
+   "group": "1039.ambient.151.1353",
+   "bnpcName": 151,
+   "tcName": "污染血虱",
+   "bnpcBase": 1353,
+   "baseSheet": null,
+   "level": [
+    24,
+    24
+   ],
+   "count": 8,
+   "layers": [
+    "LVD_BNPC_01"
+   ],
+   "instanceIds": [
+    1513707,
+    1513708,
+    1513709,
+    1513711,
+    3910781,
+    3910782,
+    3910784,
+    3910785
+   ],
+   "monsterSkillsRow": false,
+   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
+  },
+  {
+   "group": "1039.ambient.158.1356",
+   "bnpcName": 158,
+   "tcName": "獄門布丁",
+   "bnpcBase": 1356,
+   "baseSheet": null,
+   "level": [
+    24,
+    24
+   ],
+   "count": 4,
+   "layers": [
+    "LVD_BNPC_02"
+   ],
+   "instanceIds": [
+    1513563,
+    3909167,
+    3909168,
+    3910749
+   ],
+   "monsterSkillsRow": false,
+   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
+  },
+  {
+   "group": "1039.ambient.153.1354",
+   "bnpcName": 153,
+   "tcName": "獄門翼蜥",
+   "bnpcBase": 1354,
+   "baseSheet": null,
+   "level": [
+    24,
+    24
+   ],
+   "count": 11,
+   "layers": [
+    "LVD_BNPC_01",
+    "LVD_BNPC_02"
+   ],
+   "instanceIds": [
+    1513273,
+    1513274,
+    1513276,
+    1513280,
+    1513281,
+    1513288,
+    1513293,
+    3908742,
+    3908753,
+    3910779,
+    3910780
+   ],
+   "monsterSkillsRow": false,
+   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
+  },
+  {
+   "group": "1039.ambient.155.1360",
+   "bnpcName": 155,
+   "tcName": "蛛蠍陷阱草",
+   "bnpcBase": 1360,
+   "baseSheet": null,
+   "level": [
+    24,
+    24
+   ],
+   "count": 3,
+   "layers": [
+    "LVD_BNPC_02",
+    "LVD_BNPC_03"
+   ],
+   "instanceIds": [
+    1513285,
+    1513702,
+    3910790
+   ],
+   "monsterSkillsRow": false,
+   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
+  },
+  {
+   "group": "1039.ambient.117.1358",
+   "bnpcName": 117,
+   "tcName": "雷元精",
+   "bnpcBase": 1358,
+   "baseSheet": null,
+   "level": [
+    24,
+    24
+   ],
+   "count": 3,
+   "layers": [
+    "LVD_BNPC_03"
+   ],
+   "instanceIds": [
+    1513616,
+    1513617,
+    1513620
+   ],
+   "monsterSkillsRow": true,
+   "tier": "legacy_layout_candidate (Sapphire 3.3), INFERRED for 7.3"
+  }
+ ],
+ "winCondition": {
+  "clear": "boss-down of every creditBases entry of the bosses with role final (here: 霸星蛛蠍)",
+  "midBosses": [
+   "豹尾花",
+   "豹尾花"
+  ],
+  "deathToClearTrigger": "OPEN (no local source; see blk-duty-bosses / duty-1..3)",
+  "registered": false
+ },
+ "loot": {
+  "bossCoffers": [
+   {
+    "fightIndex": 0,
+    "bossNamesEn": [
+     "Coeurl O' Nine Tails"
+    ],
+    "items": [
+     {
+      "itemId": 2749,
+      "itemNameTc": "獄卒開面盔",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 2747,
+      "itemNameTc": "夜鷹面罩",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 2748,
+      "itemNameTc": "酷刑單片眼鏡",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 3585,
+      "itemNameTc": "獄卒連指手鎧",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 3584,
+      "itemNameTc": "劫道護手",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 31448,
+      "itemNameTc": "苦行者半手套",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     }
+    ]
+   },
+   {
+    "fightIndex": 1,
+    "bossNamesEn": [
+     "Coeurl O' Nine Tails"
+    ],
+    "items": [
+     {
+      "itemId": 3093,
+      "itemNameTc": "永暗",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 3094,
+      "itemNameTc": "劫道棉甲",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 3095,
+      "itemNameTc": "苦行者短袍",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 31442,
+      "itemNameTc": "獄卒軟甲褲",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 31445,
+      "itemNameTc": "劫道馬褲",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 3364,
+      "itemNameTc": "苦行者緊身褲",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     }
+    ]
+   },
+   {
+    "fightIndex": 2,
+    "bossNamesEn": [
+     "Graffias"
+    ],
+    "items": [
+     {
+      "itemId": 1768,
+      "itemNameTc": "榆王牙",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 1835,
+      "itemNameTc": "赤潮",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 1696,
+      "itemNameTc": "咆哮之爪",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 9195,
+      "itemNameTc": "蠍尾針",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 1907,
+      "itemNameTc": "夜梟之弓",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 2117,
+      "itemNameTc": "金羊長杖",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 2159,
+      "itemNameTc": "學生用黃銅之書",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 2013,
+      "itemNameTc": "假面太陽",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 2245,
+      "itemNameTc": "淺海皮盾",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 31443,
+      "itemNameTc": "獄卒護腿",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 31446,
+      "itemNameTc": "劫道護腿",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 3824,
+      "itemNameTc": "酷刑官鴨嘴靴",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 38470,
+      "itemNameTc": "霜咬劍術士武具（24級）",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 38652,
+      "itemNameTc": "管弦樂琴樂譜：千聲悲鳴",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     }
+    ]
+   }
+  ],
+  "mapCoffers": [
+   {
+    "treasureIndex": 0,
+    "mapXY": [
+     "10.3",
+     "13.3"
+    ],
+    "items": [
+     {
+      "itemId": 31443,
+      "itemNameTc": "獄卒護腿",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 31446,
+      "itemNameTc": "劫道護腿",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 3824,
+      "itemNameTc": "酷刑官鴨嘴靴",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 7035,
+      "itemNameTc": "千獄幼苗",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     }
+    ]
+   },
+   {
+    "treasureIndex": 1,
+    "mapXY": [
+     "12.2",
+     "12.4"
+    ],
+    "items": [
+     {
+      "itemId": 2749,
+      "itemNameTc": "獄卒開面盔",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 2747,
+      "itemNameTc": "夜鷹面罩",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 2748,
+      "itemNameTc": "酷刑單片眼鏡",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 3585,
+      "itemNameTc": "獄卒連指手鎧",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 3584,
+      "itemNameTc": "劫道護手",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 31448,
+      "itemNameTc": "苦行者半手套",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     }
+    ]
+   },
+   {
+    "treasureIndex": 2,
+    "mapXY": [
+     "11.4",
+     "10.3"
+    ],
+    "items": [
+     {
+      "itemId": 3093,
+      "itemNameTc": "永暗",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 3094,
+      "itemNameTc": "劫道棉甲",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 3095,
+      "itemNameTc": "苦行者短袍",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 31442,
+      "itemNameTc": "獄卒軟甲褲",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 31445,
+      "itemNameTc": "劫道馬褲",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 3364,
+      "itemNameTc": "苦行者緊身褲",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     }
+    ]
+   },
+   {
+    "treasureIndex": 3,
+    "mapXY": [
+     "12.3",
+     "9.2"
+    ],
+    "items": [
+     {
+      "itemId": 1768,
+      "itemNameTc": "榆王牙",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 1835,
+      "itemNameTc": "赤潮",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 1696,
+      "itemNameTc": "咆哮之爪",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 9195,
+      "itemNameTc": "蠍尾針",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 1907,
+      "itemNameTc": "夜梟之弓",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 2117,
+      "itemNameTc": "金羊長杖",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 2159,
+      "itemNameTc": "學生用黃銅之書",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 2013,
+      "itemNameTc": "假面太陽",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     },
+     {
+      "itemId": 38470,
+      "itemNameTc": "霜咬劍術士武具（24級）",
+      "source": "Garland Tools duty reward details via evidence pack (community, global edition; rates/quantities absent)"
+     }
+    ]
+   }
+  ],
+  "bossCofferNote": "fightIndex order vs boss order is INFERRED (Garland fight order); the item pools are community data, not TC-verified; per-item probability OPEN",
+  "rewardParameters": {
+   "finalBossExp": 18230,
+   "bossExp": [
+    8100,
+    14180,
+    0,
+    0,
+    0
+   ],
+   "clearExp": 40500,
+   "clearGil": 550,
+   "label": "pack row of the TC InstanceContent sheet (MEASURED-static value, column meaning INFERRED)"
+  }
+ },
+ "open": [
+  "arrival PopRange",
+  "HP of every boss (no source)",
+  "death-to-clear trigger and clear banner",
+  "chest distribution and returned reward",
+  "which boss-layer point belongs to which fight"
+ ]
+}

@@ -1,0 +1,215 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-1",
+ "questId": 65839,
+ "name": "預約的禮品",
+ "level": 4,
+ "order": 21,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": true,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66086
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 4
+ },
+ "issuer": {
+  "npcId": 1001500,
+  "name": "希希多亞",
+  "territoryId": 141,
+  "position": [
+   81.792,
+   1.051,
+   311.241
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1001541,
+  "name": "羅傑",
+  "territoryId": 141,
+  "position": [
+   -99.395,
+   -11.381,
+   -41.724
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "烏爾達哈調車庫的調度員希希多亞，想要送給金庫靈柩亭的羅傑一個娜娜莫南瓜。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1001500,
+     "name": "希希多亞",
+     "scenes": [
+      0
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "deliver-item",
+   "journalText": "為了將蔬菜送給金庫靈柩亭的店長羅傑，先將南瓜的兌換憑單交給王立娜娜莫菜園的佳佳莉。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "將南瓜的兌換憑單交給佳佳莉",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "handover",
+     "npcId": 1001455,
+     "name": "佳佳莉",
+     "scenes": [
+      1,
+      2
+     ],
+     "headScene": 1,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "items": [
+      {
+       "eventItemId": 2000199,
+       "name": "南瓜的兌換憑單",
+       "define": "ITEM0"
+      },
+      {
+       "eventItemId": 2000238,
+       "name": "娜娜莫南瓜",
+       "define": "ITEM1"
+      }
+     ],
+     "n": 0
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "順利地在王立娜娜莫菜園得到了娜娜莫南瓜。前往金庫靈柩亭，將它交給店長羅傑。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "將娜娜莫南瓜交給金庫靈柩亭的店長羅傑",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "handover",
+     "npcId": 1001541,
+     "name": "羅傑",
+     "scenes": [
+      4,
+      5
+     ],
+     "headScene": 4,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "items": [
+      {
+       "eventItemId": 2000199,
+       "name": "南瓜的兌換憑單",
+       "define": "ITEM0"
+      },
+      {
+       "eventItemId": 2000238,
+       "name": "娜娜莫南瓜",
+       "define": "ITEM1"
+      }
+     ],
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "handover"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "handover"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 139,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 4639,
+    "name": "栗鼠肉排",
+    "count": 2
+   }
+  ],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "hand-over"
+ ],
+ "gates": [],
+ "open": [],
+ "ops": [
+  "handover",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": "Ul'dah start",
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   66086
+  ],
+  "previousJoin": "all",
+  "level": 4,
+  "questHandlerId": "0x1012f",
+  "startTerritoryId": 141,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": true,
+ "status": "steps-listed",
+ "replayStatus": "OPEN"
+}

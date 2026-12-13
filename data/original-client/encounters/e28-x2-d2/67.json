@@ -1,0 +1,959 @@
+{
+ "schemaVersion": 1,
+ "tool": "e28-enc-x2-d2/2026-12-12.1",
+ "generated": "2026-12-12",
+ "status": "candidate-data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets; inert (enabled=false)",
+ "enabled": false,
+ "registered": false,
+ "runtimeReady": false,
+ "territory": {
+  "territoryType": 364,
+  "bg": "ffxiv/fst_f1/fld/f1fa/level/f1fa",
+  "tier": "client_sheet"
+ },
+ "duty": {
+  "cfc": 67,
+  "tcName": "極王莫古爾・莫古XII世殲滅戰",
+  "kind": "trial",
+  "levelRequired": 50,
+  "levelSync": 50,
+  "itemLevelRequired": 80,
+  "timeLimitMin": 60,
+  "contentMemberTypeId": 3,
+  "players": 8,
+  "patchLabel": "2.4-2.55 INFERRED (no local sheet has a patch column; same basis as duty2x-b/c)",
+  "identityLane": "duty2x-c"
+ },
+ "ambient": [],
+ "x_d2": {
+  "evidenceLabels": "MEASURED = TC sheet row or local file; REF = community source in the pack; INFERRED; OPEN; 改編 = adapted fallback",
+  "bosses": [
+   {
+    "order": 1,
+    "role": "candidate",
+    "bnpcName": 2752,
+    "tcName": "極王莫古爾・莫古XII世",
+    "nameTier": "MEASURED sheet text; row choice from lane duty2x-c",
+    "nameCandidates": [
+     {
+      "row": 2752,
+      "tcName": "極王莫古爾・莫古XII世"
+     }
+    ],
+    "objectiveText": null,
+    "bases": [
+     {
+      "bnpcBase": 236,
+      "rowInTcSheet": true,
+      "modelChara": 8,
+      "rank": 2,
+      "tier": "client_sheet",
+      "laneTier": "duty2x-c candidate",
+      "helper": false
+     }
+    ],
+    "baseVerdict": "candidate",
+    "legacyPlacement": null,
+    "aggro": {
+     "yalmsFromHitRingEdge": 11.0,
+     "tier": "REF community (PunishedPineapple), unverified for TW"
+    },
+    "abilityRefs": [],
+    "fallback": {
+     "label": "改編 fallback (adapted, not original behaviour)",
+     "autoAttackActionId": 870,
+     "autoAttackTcName": "攻擊",
+     "abilitiesOnCooldown": [],
+     "intervalSec": 30.0,
+     "intervalTier": "implementation_choice (the sheet recast is not evidence of a boss cooldown)",
+     "usedWhen": "no timeline entry for this boss",
+     "abilityListTier": "OPEN: no attributed ability, auto-attack only"
+    },
+    "hp": {
+     "value": null,
+     "tier": "OPEN",
+     "note": "no HP observation for this territory in the pack (stats_monster_hp_* has no row; no Kawari drop-in for this map); never invented. The server falls back to its existing level rule."
+    },
+    "levelHint": {
+     "value": 50,
+     "tier": "INFERRED from the CFC level sync; the boss level is not read"
+    },
+    "legacyPlacements": [
+     {
+      "instanceId": 4620982,
+      "layer": "LVD_bnpc_02",
+      "position": [
+       0.0,
+       0.0,
+       -8.0
+      ],
+      "tier": "legacy_layout_candidate (Sapphire 3.3 reference; base id not verified for 7.3); position only, no native placement"
+     }
+    ]
+   }
+  ],
+  "abilities": [],
+  "unattributedAbilityRefs": [],
+  "timeline": {
+   "entries": [],
+   "stateOrder": [],
+   "tier": "OPEN: no local timeline",
+   "mechanicComponents": []
+  },
+  "winCondition": {
+   "rule": "OPEN: no final boss bound",
+   "finalBnpcNames": [],
+   "midBnpcNames": [],
+   "sequence": null,
+   "failure": "party wipe (all members down) ends the instance attempt (standard rule, implementation_choice; no local source)",
+   "deathToClearTrigger": "OPEN (no local source ties an actor death to the clear; duty2x-b/c, blk-duty-bosses)",
+   "timeLimitMin": 60
+  },
+  "loot": {
+   "tier": "REF community (Garland Tools duty export via the pack); item names are TC rows; no probabilities; runtime_ready false",
+   "fights": [
+    {
+     "fightIndex": 0,
+     "meaning": "boss fight (index in the Garland duty export)",
+     "bossNamesEn": [
+      "Good King Moggle Mog XII"
+     ],
+     "boundBnpcName": 2752,
+     "bindingTier": "INFERRED: fight index == boss order, counts equal",
+     "items": [
+      {
+       "context": "fight_chest",
+       "itemId": 7161,
+       "tcName": "極王莫古爾・莫古的魔鬚",
+       "enName": "Kingly Whisker",
+       "quantity": null,
+       "extraDropConditions": false,
+       "treasureIndex": 0,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_chest",
+       "itemId": 7516,
+       "tcName": "禦敵緞帶",
+       "enName": "Ribbon of Fending",
+       "quantity": null,
+       "extraDropConditions": false,
+       "treasureIndex": 0,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_chest",
+       "itemId": 7517,
+       "tcName": "強攻緞帶",
+       "enName": "Ribbon of Slaying",
+       "quantity": null,
+       "extraDropConditions": false,
+       "treasureIndex": 0,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_chest",
+       "itemId": 7518,
+       "tcName": "精準緞帶",
+       "enName": "Ribbon of Aiming",
+       "quantity": null,
+       "extraDropConditions": false,
+       "treasureIndex": 0,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_chest",
+       "itemId": 7519,
+       "tcName": "詠咒緞帶",
+       "enName": "Ribbon of Casting",
+       "quantity": null,
+       "extraDropConditions": false,
+       "treasureIndex": 0,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_chest",
+       "itemId": 7520,
+       "tcName": "治癒緞帶",
+       "enName": "Ribbon of Healing",
+       "quantity": null,
+       "extraDropConditions": false,
+       "treasureIndex": 0,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_chest",
+       "itemId": 15836,
+       "tcName": "陳舊的樂譜：善王莫古爾・莫古XII世",
+       "enName": "Faded Copy of Good King Moggle Mog XII",
+       "quantity": null,
+       "extraDropConditions": false,
+       "treasureIndex": 0,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_drop",
+       "itemId": 9814,
+       "tcName": "九宮幻卡：善王莫古爾・莫古XII世",
+       "enName": "Good King Moggle Mog XII Card",
+       "quantity": null,
+       "extraDropConditions": true,
+       "treasureIndex": null,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_token",
+       "itemId": 28,
+       "tcName": "亞拉戈詩學神典石",
+       "enName": "Allagan Tomestone of Poetics",
+       "quantity": 20,
+       "extraDropConditions": false,
+       "treasureIndex": null,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      }
+     ]
+    }
+   ],
+   "dutyItemEdges": [],
+   "dutyItemEdgesNote": "used only when no fight rows exist: items known to drop somewhere in the duty, no boss or chest binding (OPEN)",
+   "coffersInLayout": "see duty2x-b/c and data/original-client/duties for markers (not repeated here)"
+  },
+  "adds": [
+   {
+    "bnpcName": 724,
+    "tcName": "蓬蓬之障 普庫吶・帕叩",
+    "bnpcBase": 235,
+    "rows": 24,
+    "isBossName": false,
+    "baseRow": {
+     "bnpcBase": 235,
+     "rowInTcSheet": true,
+     "modelChara": 8,
+     "rank": 2,
+     "tier": "client_sheet"
+    },
+    "placedAsAmbient": false,
+    "clusters": [
+     {
+      "centroid": [
+       0.283,
+       0.0,
+       4.089
+      ],
+      "members": 16,
+      "observationIds": [
+       "aku:793781",
+       "aku:1118247",
+       "aku:1118304",
+       "aku:1119040",
+       "aku:13093909",
+       "aku:13093983",
+       "aku:13096890",
+       "aku:13097168",
+       "aku:17957160",
+       "aku:52001129",
+       "aku:52003029",
+       "aku:52008986",
+       "aku:52016056",
+       "aku:52090469",
+       "aku:55194170",
+       "aku:55214259"
+      ]
+     },
+     {
+      "centroid": [
+       14.752,
+       0.0,
+       -3.062
+      ],
+      "members": 3,
+      "observationIds": [
+       "aku:13093092",
+       "aku:13097340",
+       "aku:55198799"
+      ]
+     },
+     {
+      "centroid": [
+       -15.18,
+       0.0,
+       -2.725
+      ],
+      "members": 3,
+      "observationIds": [
+       "aku:15036643",
+       "aku:51999344",
+       "aku:52097636"
+      ]
+     },
+     {
+      "centroid": [
+       0.408,
+       0.0,
+       -16.508
+      ],
+      "members": 2,
+      "observationIds": [
+       "aku:17956627",
+       "aku:55198603"
+      ]
+     }
+    ],
+    "tier": "observation_cluster (AkuTrack API, international, collector patch unknown; not spawn anchors)"
+   },
+   {
+    "bnpcName": 718,
+    "tcName": "絨絨之壁 庫普迪・庫普",
+    "bnpcBase": 229,
+    "rows": 18,
+    "isBossName": false,
+    "baseRow": {
+     "bnpcBase": 229,
+     "rowInTcSheet": true,
+     "modelChara": 8,
+     "rank": 2,
+     "tier": "client_sheet"
+    },
+    "placedAsAmbient": false,
+    "clusters": [
+     {
+      "centroid": [
+       -0.178,
+       0.0,
+       -2.773
+      ],
+      "members": 13,
+      "observationIds": [
+       "aku:793778",
+       "aku:1118921",
+       "aku:3652894",
+       "aku:13093088",
+       "aku:13097261",
+       "aku:13097445",
+       "aku:15036310",
+       "aku:16116077",
+       "aku:17955932",
+       "aku:51999652",
+       "aku:52003888",
+       "aku:52008774",
+       "aku:64278592"
+      ]
+     },
+     {
+      "centroid": [
+       3.901,
+       0.0,
+       -17.319
+      ],
+      "members": 4,
+      "observationIds": [
+       "aku:13093723",
+       "aku:13093908",
+       "aku:13093995",
+       "aku:13097365"
+      ]
+     },
+     {
+      "centroid": [
+       15.813,
+       0.0,
+       -13.769
+      ],
+      "members": 1,
+      "observationIds": [
+       "aku:13097154"
+      ]
+     }
+    ],
+    "tier": "observation_cluster (AkuTrack API, international, collector patch unknown; not spawn anchors)"
+   },
+   {
+    "bnpcName": 719,
+    "tcName": "毛毛之斧 庫普塔・咔帕",
+    "bnpcBase": 230,
+    "rows": 18,
+    "isBossName": false,
+    "baseRow": {
+     "bnpcBase": 230,
+     "rowInTcSheet": true,
+     "modelChara": 8,
+     "rank": 2,
+     "tier": "client_sheet"
+    },
+    "placedAsAmbient": false,
+    "clusters": [
+     {
+      "centroid": [
+       0.042,
+       0.0,
+       1.599
+      ],
+      "members": 16,
+      "observationIds": [
+       "aku:793782",
+       "aku:1118303",
+       "aku:1118920",
+       "aku:3652898",
+       "aku:13093722",
+       "aku:13093907",
+       "aku:13097167",
+       "aku:13097341",
+       "aku:13097449",
+       "aku:17955934",
+       "aku:25768292",
+       "aku:37488085",
+       "aku:52007306",
+       "aku:52008775",
+       "aku:52088008",
+       "aku:64283909"
+      ]
+     },
+     {
+      "centroid": [
+       -1.022,
+       0.0,
+       -15.984
+      ],
+      "members": 2,
+      "observationIds": [
+       "aku:13096891",
+       "aku:27235326"
+      ]
+     }
+    ],
+    "tier": "observation_cluster (AkuTrack API, international, collector patch unknown; not spawn anchors)"
+   },
+   {
+    "bnpcName": 723,
+    "tcName": "綿綿之音 普庫嘻・皮叩",
+    "bnpcBase": 234,
+    "rows": 15,
+    "isBossName": false,
+    "baseRow": {
+     "bnpcBase": 234,
+     "rowInTcSheet": true,
+     "modelChara": 8,
+     "rank": 2,
+     "tier": "client_sheet"
+    },
+    "placedAsAmbient": false,
+    "clusters": [
+     {
+      "centroid": [
+       -0.95,
+       0.0,
+       0.304
+      ],
+      "members": 13,
+      "observationIds": [
+       "aku:793777",
+       "aku:3652934",
+       "aku:10869156",
+       "aku:13093725",
+       "aku:13093911",
+       "aku:13093986",
+       "aku:13096893",
+       "aku:13097166",
+       "aku:27234233",
+       "aku:27235447",
+       "aku:55193141",
+       "aku:55213451",
+       "aku:55213662"
+      ]
+     },
+     {
+      "centroid": [
+       2.806,
+       0.0,
+       -15.151
+      ],
+      "members": 2,
+      "observationIds": [
+       "aku:13097388",
+       "aku:55219220"
+      ]
+     }
+    ],
+    "tier": "observation_cluster (AkuTrack API, international, collector patch unknown; not spawn anchors)"
+   },
+   {
+    "bnpcName": 720,
+    "tcName": "茸茸之癒 庫普洛・奇普",
+    "bnpcBase": 231,
+    "rows": 13,
+    "isBossName": false,
+    "baseRow": {
+     "bnpcBase": 231,
+     "rowInTcSheet": true,
+     "modelChara": 8,
+     "rank": 2,
+     "tier": "client_sheet"
+    },
+    "placedAsAmbient": false,
+    "clusters": [
+     {
+      "centroid": [
+       0.158,
+       0.0,
+       -2.599
+      ],
+      "members": 13,
+      "observationIds": [
+       "aku:793779",
+       "aku:3652951",
+       "aku:13093739",
+       "aku:13093922",
+       "aku:13093988",
+       "aku:13096911",
+       "aku:13097171",
+       "aku:13097385",
+       "aku:13097448",
+       "aku:27235477",
+       "aku:52007292",
+       "aku:52014716",
+       "aku:55192939"
+      ]
+     }
+    ],
+    "tier": "observation_cluster (AkuTrack API, international, collector patch unknown; not spawn anchors)"
+   },
+   {
+    "bnpcName": 722,
+    "tcName": "柔柔之力 普庫啦・普奇",
+    "bnpcBase": 233,
+    "rows": 9,
+    "isBossName": false,
+    "baseRow": {
+     "bnpcBase": 233,
+     "rowInTcSheet": true,
+     "modelChara": 8,
+     "rank": 2,
+     "tier": "client_sheet"
+    },
+    "placedAsAmbient": false,
+    "clusters": [
+     {
+      "centroid": [
+       3.539,
+       0.0,
+       1.967
+      ],
+      "members": 9,
+      "observationIds": [
+       "aku:793780",
+       "aku:1117930",
+       "aku:13093738",
+       "aku:13093917",
+       "aku:13093987",
+       "aku:13096912",
+       "aku:13097172",
+       "aku:13097386",
+       "aku:13097473"
+      ]
+     }
+    ],
+    "tier": "observation_cluster (AkuTrack API, international, collector patch unknown; not spawn anchors)"
+   },
+   {
+    "bnpcName": 721,
+    "tcName": "軟軟之弓 庫普括・叩吉",
+    "bnpcBase": 232,
+    "rows": 8,
+    "isBossName": false,
+    "baseRow": {
+     "bnpcBase": 232,
+     "rowInTcSheet": true,
+     "modelChara": 8,
+     "rank": 2,
+     "tier": "client_sheet"
+    },
+    "placedAsAmbient": false,
+    "clusters": [
+     {
+      "centroid": [
+       -2.601,
+       0.0,
+       0.627
+      ],
+      "members": 4,
+      "observationIds": [
+       "aku:793776",
+       "aku:1117929",
+       "aku:1118922",
+       "aku:13097170"
+      ]
+     },
+     {
+      "centroid": [
+       4.428,
+       0.0,
+       -16.266
+      ],
+      "members": 4,
+      "observationIds": [
+       "aku:13093910",
+       "aku:13093985",
+       "aku:13096897",
+       "aku:13097392"
+      ]
+     }
+    ],
+    "tier": "observation_cluster (AkuTrack API, international, collector patch unknown; not spawn anchors)"
+   },
+   {
+    "bnpcName": 721,
+    "tcName": "軟軟之弓 庫普括・叩吉",
+    "bnpcBase": 2946,
+    "rows": 4,
+    "isBossName": false,
+    "baseRow": {
+     "bnpcBase": 2946,
+     "rowInTcSheet": true,
+     "modelChara": 480,
+     "rank": 0,
+     "tier": "client_sheet"
+    },
+    "placedAsAmbient": false,
+    "clusters": [
+     {
+      "centroid": [
+       4.423,
+       -0.0,
+       -0.394
+      ],
+      "members": 4,
+      "observationIds": [
+       "aku:793766",
+       "aku:1118017",
+       "aku:10868611",
+       "aku:13097160"
+      ]
+     }
+    ],
+    "tier": "observation_cluster (AkuTrack API, international, collector patch unknown; not spawn anchors)"
+   },
+   {
+    "bnpcName": 722,
+    "tcName": "柔柔之力 普庫啦・普奇",
+    "bnpcBase": 2946,
+    "rows": 2,
+    "isBossName": false,
+    "baseRow": {
+     "bnpcBase": 2946,
+     "rowInTcSheet": true,
+     "modelChara": 480,
+     "rank": 0,
+     "tier": "client_sheet"
+    },
+    "placedAsAmbient": false,
+    "clusters": [
+     {
+      "centroid": [
+       8.853,
+       -0.0,
+       2.282
+      ],
+      "members": 2,
+      "observationIds": [
+       "aku:793762",
+       "aku:1118015"
+      ]
+     }
+    ],
+    "tier": "observation_cluster (AkuTrack API, international, collector patch unknown; not spawn anchors)"
+   },
+   {
+    "bnpcName": 720,
+    "tcName": "茸茸之癒 庫普洛・奇普",
+    "bnpcBase": 2946,
+    "rows": 1,
+    "isBossName": false,
+    "baseRow": {
+     "bnpcBase": 2946,
+     "rowInTcSheet": true,
+     "modelChara": 480,
+     "rank": 0,
+     "tier": "client_sheet"
+    },
+    "placedAsAmbient": false,
+    "clusters": [
+     {
+      "centroid": [
+       8.853,
+       0.0,
+       -4.575
+      ],
+      "members": 1,
+      "observationIds": [
+       "aku:793765"
+      ]
+     }
+    ],
+    "tier": "observation_cluster (AkuTrack API, international, collector patch unknown; not spawn anchors)"
+   }
+  ],
+  "trashUnbound": [
+   {
+    "instanceId": 4620975,
+    "layer": "LVD_bnpc_02",
+    "bnpcBase": 229,
+    "position": [
+     -2.0,
+     0.0,
+     -3.0
+    ],
+    "observedNameIds": {
+     "718": 18
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4620976,
+    "layer": "LVD_bnpc_02",
+    "bnpcBase": 230,
+    "position": [
+     2.0,
+     0.0,
+     3.0
+    ],
+    "observedNameIds": {
+     "719": 18
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4620977,
+    "layer": "LVD_bnpc_02",
+    "bnpcBase": 231,
+    "position": [
+     2.0,
+     0.0,
+     -3.0
+    ],
+    "observedNameIds": {
+     "720": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4620978,
+    "layer": "LVD_bnpc_02",
+    "bnpcBase": 232,
+    "position": [
+     -4.0,
+     0.0,
+     0.0
+    ],
+    "observedNameIds": {
+     "721": 8
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4620979,
+    "layer": "LVD_bnpc_02",
+    "bnpcBase": 233,
+    "position": [
+     4.0,
+     0.0,
+     0.0
+    ],
+    "observedNameIds": {
+     "722": 9
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4620980,
+    "layer": "LVD_bnpc_02",
+    "bnpcBase": 234,
+    "position": [
+     -2.0,
+     0.0,
+     3.0
+    ],
+    "observedNameIds": {
+     "723": 15
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4620981,
+    "layer": "LVD_bnpc_02",
+    "bnpcBase": 235,
+    "position": [
+     0.0,
+     0.0,
+     4.0
+    ],
+    "observedNameIds": {
+     "724": 24
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4620983,
+    "layer": "LVD_bnpc_02",
+    "bnpcBase": 2946,
+    "position": [
+     8.8533,
+     0.0,
+     -4.5752
+    ],
+    "observedNameIds": {
+     "722": 2,
+     "720": 1,
+     "721": 4
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4620984,
+    "layer": "LVD_bnpc_02",
+    "bnpcBase": 2946,
+    "position": [
+     8.8533,
+     -0.0,
+     -0.7809
+    ],
+    "observedNameIds": {
+     "722": 2,
+     "720": 1,
+     "721": 4
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4620985,
+    "layer": "LVD_bnpc_02",
+    "bnpcBase": 2946,
+    "position": [
+     8.8533,
+     -0.0,
+     2.2815
+    ],
+    "observedNameIds": {
+     "722": 2,
+     "720": 1,
+     "721": 4
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4660347,
+    "layer": "LVD_bnpc_02",
+    "bnpcBase": 2947,
+    "position": [
+     9.0089,
+     -0.0,
+     4.3499
+    ],
+    "observedNameIds": {
+     "108": 2
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   }
+  ],
+  "trashPacks": [
+   {
+    "centroid": [
+     1.967,
+     0.0,
+     -0.151
+    ],
+    "members": [
+     4620975,
+     4620976,
+     4620977,
+     4620978,
+     4620979,
+     4620980,
+     4620981,
+     4620983,
+     4620984
+    ],
+    "layers": [
+     "LVD_bnpc_02"
+    ],
+    "legacyBases": [
+     229,
+     230,
+     231,
+     232,
+     233,
+     234,
+     235,
+     2946
+    ],
+    "bnpcName": null,
+    "nameTier": "OPEN: legacy base ids are not valid for 7.3 and none is observed here; pick the name from adds[] clusters by distance in the integrator",
+    "tier": "legacy_layout_candidate positions; pack linkage 12 m = implementation_choice"
+   },
+   {
+    "centroid": [
+     8.931,
+     0.0,
+     3.316
+    ],
+    "members": [
+     4620985,
+     4660347
+    ],
+    "layers": [
+     "LVD_bnpc_02"
+    ],
+    "legacyBases": [
+     2946,
+     2947
+    ],
+    "bnpcName": null,
+    "nameTier": "OPEN: legacy base ids are not valid for 7.3 and none is observed here; pick the name from adds[] clusters by distance in the integrator",
+    "tier": "legacy_layout_candidate positions; pack linkage 12 m = implementation_choice"
+   }
+  ],
+  "bossAndGimmickLayoutRows": [],
+  "helperRule": "bases whose ModelChara is 480 are helper actors and must not receive death credit",
+  "fallbackPolicy": {
+   "label": "改編 fallback",
+   "rule": "a boss with no attributed ability or no timeline auto-attacks (Action 870) and uses its listed abilities on a fixed cooldown",
+   "intervalSec": 30.0
+  },
+  "open": [
+   "death -> duty clear trigger",
+   "native placement/BNpcBase of the final actor",
+   "arrival PopRange",
+   "chest/clear image/exit/return reward",
+   "whether Duty Finder lists the duty on the TC client",
+   "ilvl gate behaviour (sheet value only)",
+   "HP of every boss (no source)",
+   "death -> clear trigger",
+   "native BattleNPC placement of bosses",
+   "boss level",
+   "phase thresholds (no source unless a cactbot entry says so)",
+   "which of the listed abilities each add casts"
+  ],
+  "webIdentification": [],
+  "counts": {
+   "bosses": 1,
+   "abilities": 0,
+   "timelineEntries": 0,
+   "stateOrder": 0,
+   "trashPacks": 2,
+   "ambientGroups": 0,
+   "ambientPoints": 0,
+   "trashUnbound": 11,
+   "adds": 10,
+   "lootFights": 1,
+   "lootItems": 9
+  }
+ }
+}

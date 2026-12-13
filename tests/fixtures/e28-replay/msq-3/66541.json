@@ -1,0 +1,1406 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-3",
+ "questId": 66541,
+ "name": "魔導兵器所見之夢",
+ "level": 46,
+ "order": 211,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": false,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66540
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 46
+ },
+ "issuer": {
+  "npcId": 1006555,
+  "name": "希德",
+  "territoryId": 156,
+  "position": [
+   -2.759,
+   -158.587,
+   -1.624
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1006555,
+  "name": "希德",
+  "territoryId": 156,
+  "position": [
+   -2.759,
+   -158.587,
+   -1.624
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "為了修理魔導裝甲，希德有事想要拜託冒險者。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1006555,
+     "name": "希德",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1006530,
+     "name": "斯拉佛伯恩",
+     "scenes": [
+      2
+     ],
+     "headScene": 2,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "journalText": "魔導裝甲的心臟部位魔導核心所受的損傷過大，需要製作一個新的來替換。和威吉談談，了解問題的解決方案。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和威吉對話",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006557,
+     "name": "威吉",
+     "scenes": [
+      3
+     ],
+     "headScene": 3,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1006530,
+     "name": "斯拉佛伯恩",
+     "scenes": [
+      4
+     ],
+     "headScene": 4,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    }
+   ],
+   "seqAfter": 2,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 2,
+   "type": "talk",
+   "journalText": "修復魔導核心需要〔…〕。前往烏爾達哈的金工師行會，和會長賽倫蒂碧提談談。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "和金工師行會的賽倫蒂碧提對話",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1004093,
+     "name": "賽倫蒂碧提",
+     "scenes": [
+      5
+     ],
+     "headScene": 5,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    }
+   ],
+   "seqAfter": 3,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 3,
+   "type": "deliver-item",
+   "journalText": "從賽倫蒂碧提那裡得到了〔…〕。返回喪靈鐘，將其交給秘密工坊的威吉。斯拉佛伯恩可以帶路進入秘密工坊。",
+   "todos": [
+    {
+     "index": 2,
+     "text": "將〔…〕交給秘密工坊的威吉",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "handover",
+     "npcId": 1006557,
+     "name": "威吉",
+     "scenes": [
+      6,
+      7
+     ],
+     "headScene": 6,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "items": [
+      {
+       "eventItemId": 2000772,
+       "name": "魔法人偶核",
+       "define": "ITEM0"
+      }
+     ],
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1006530,
+     "name": "斯拉佛伯恩",
+     "scenes": [
+      8
+     ],
+     "headScene": 8,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    }
+   ],
+   "seqAfter": 4,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 4,
+   "type": "talk",
+   "journalText": "有了冒險者帶來的組件，魔導裝甲的修理終於完成了。和威吉對話後乘坐上魔導裝甲，確認修理是否成功。",
+   "todos": [
+    {
+     "index": 3,
+     "text": "和威吉對話",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006559,
+     "name": "威吉",
+     "scenes": [
+      9
+     ],
+     "headScene": 9,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1006558,
+     "name": "希德",
+     "scenes": [
+      10
+     ],
+     "headScene": 10,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    },
+    {
+     "op": "talk",
+     "npcId": 1006560,
+     "name": "畢格斯",
+     "scenes": [
+      11
+     ],
+     "headScene": 11,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 2
+    },
+    {
+     "op": "talk",
+     "npcId": 1006561,
+     "name": "魔導裝甲",
+     "scenes": [
+      12
+     ],
+     "headScene": 12,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 3
+    }
+   ],
+   "seqAfter": 5,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 5,
+   "type": "talk",
+   "journalText": "魔導裝甲順利地啟動了。先移動到廢棄營地裡的高臺。中途如果離開了魔導裝甲的話，和威吉打聲招呼就可以再次乘坐上裝甲。",
+   "todos": [
+    {
+     "index": 4,
+     "text": "乘坐魔導裝甲移動到廢棄營地裡的高臺",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006558,
+     "name": "希德",
+     "scenes": [
+      16
+     ],
+     "headScene": 16,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1006559,
+     "name": "威吉",
+     "scenes": [
+      17
+     ],
+     "headScene": 17,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    },
+    {
+     "op": "talk",
+     "npcId": 1006560,
+     "name": "畢格斯",
+     "scenes": [
+      18
+     ],
+     "headScene": 18,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 2
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2002523,
+     "name": "指定地點",
+     "scenes": [
+      21
+     ],
+     "headScene": 21,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 3
+    }
+   ],
+   "seqAfter": 6,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 6,
+   "type": "talk",
+   "journalText": "看來腳部的運作沒有問題。接下來再移動到廢棄營地的北端。",
+   "todos": [
+    {
+     "index": 5,
+     "text": "乘坐魔導裝甲移動到廢棄營地的北端",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006558,
+     "name": "希德",
+     "scenes": [
+      22
+     ],
+     "headScene": 22,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1006559,
+     "name": "威吉",
+     "scenes": [
+      23
+     ],
+     "headScene": 23,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    },
+    {
+     "op": "talk",
+     "npcId": 1006560,
+     "name": "畢格斯",
+     "scenes": [
+      24
+     ],
+     "headScene": 24,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 2
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2002524,
+     "name": "指定地點",
+     "scenes": [
+      27
+     ],
+     "headScene": 27,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 3
+    }
+   ],
+   "seqAfter": 7,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 7,
+   "type": "talk",
+   "journalText": "看來膝部也沒有問題。最後再回到威吉身前。",
+   "todos": [
+    {
+     "index": 6,
+     "text": "乘坐魔導裝甲移動到威吉面前",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006558,
+     "name": "希德",
+     "scenes": [
+      29
+     ],
+     "headScene": 29,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1006559,
+     "name": "威吉",
+     "scenes": [
+      30
+     ],
+     "headScene": 30,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    },
+    {
+     "op": "talk",
+     "npcId": 1006560,
+     "name": "畢格斯",
+     "scenes": [
+      31
+     ],
+     "headScene": 31,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 2
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2002525,
+     "name": "指定地點",
+     "scenes": [
+      33
+     ],
+     "headScene": 33,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 3
+    }
+   ],
+   "seqAfter": 8,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 8,
+   "type": "talk",
+   "journalText": "確認了魔導裝甲可以正常運作。向威吉報告。",
+   "todos": [
+    {
+     "index": 7,
+     "text": "和威吉對話",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006559,
+     "name": "威吉",
+     "scenes": [
+      34
+     ],
+     "headScene": 34,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1006558,
+     "name": "希德",
+     "scenes": [
+      35
+     ],
+     "headScene": 35,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    },
+    {
+     "op": "talk",
+     "npcId": 1006560,
+     "name": "畢格斯",
+     "scenes": [
+      36
+     ],
+     "headScene": 36,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 2
+    },
+    {
+     "op": "talk",
+     "npcId": 1006561,
+     "name": "魔導裝甲",
+     "scenes": [
+      37
+     ],
+     "headScene": 37,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 3
+    }
+   ],
+   "seqAfter": 9,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 9,
+   "type": "use-emote",
+   "journalText": "換上的魔導核心好像沒辦法正常運轉。接受威吉的建議，對魔導裝甲做情感動作「歡迎」。",
+   "todos": [
+    {
+     "index": 8,
+     "text": "對魔導裝甲做「歡迎」的情感動作",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006559,
+     "name": "威吉",
+     "scenes": [
+      38
+     ],
+     "headScene": 38,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1006558,
+     "name": "希德",
+     "scenes": [
+      39
+     ],
+     "headScene": 39,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    },
+    {
+     "op": "talk",
+     "npcId": 1006560,
+     "name": "畢格斯",
+     "scenes": [
+      40
+     ],
+     "headScene": 40,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 2
+    },
+    {
+     "op": "talk",
+     "npcId": 1006561,
+     "name": "魔導裝甲",
+     "scenes": [
+      41,
+      42
+     ],
+     "headScene": 41,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "repeatHeadScenes": [
+      42
+     ],
+     "n": 3
+    },
+    {
+     "op": "emote",
+     "emoteId": 41,
+     "target": {
+      "npcId": 1006561,
+      "name": "魔導裝甲",
+      "territoryId": 156,
+      "position": [
+       -59.283,
+       3.331,
+       -637.773
+      ],
+      "placement": "client-sheet"
+     },
+     "completesStep": true,
+     "sceneLabel": "MEASURED-script",
+     "n": 4
+    }
+   ],
+   "seqAfter": 10,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 10,
+   "type": "talk",
+   "journalText": "魔導裝甲好像有一點微弱的反應……不知這到底是否正常。向畢格斯報告。",
+   "todos": [
+    {
+     "index": 9,
+     "text": "和畢格斯對話",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006560,
+     "name": "畢格斯",
+     "scenes": [
+      43,
+      44
+     ],
+     "headScene": 43,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "startsQuestBattle": {
+      "define": "QUESTBATTLE0",
+      "questBattleId": 64,
+      "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+     },
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1006558,
+     "name": "希德",
+     "scenes": [
+      45
+     ],
+     "headScene": 45,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    },
+    {
+     "op": "talk",
+     "npcId": 1006559,
+     "name": "威吉",
+     "scenes": [
+      46
+     ],
+     "headScene": 46,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 2
+    },
+    {
+     "op": "talk",
+     "npcId": 1006561,
+     "name": "魔導裝甲",
+     "scenes": [
+      47
+     ],
+     "headScene": 47,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 3
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2002531,
+     "name": null,
+     "scenes": [
+      49
+     ],
+     "headScene": 49,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 4
+    },
+    {
+     "op": "quest-battle",
+     "questBattleId": 64,
+     "completesStep": false,
+     "label": "INFERRED (placementCandidate afterSeq 10; not verified)",
+     "n": 5
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "從帝國兵的手中守住了魔導裝甲。好像魔導核心也開始正常運轉了……向秘密工坊的希德報告。",
+   "todos": [
+    {
+     "index": 10,
+     "text": "向希德報告",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006555,
+     "name": "希德",
+     "scenes": [
+      50
+     ],
+     "headScene": 50,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1006530,
+     "name": "斯拉佛伯恩",
+     "scenes": [
+      51
+     ],
+     "headScene": 51,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 2,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 3,
+   "n": 0,
+   "op": "handover"
+  },
+  {
+   "seq": 4,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 5,
+   "n": 1,
+   "op": "talk"
+  },
+  {
+   "seq": 6,
+   "n": 1,
+   "op": "talk"
+  },
+  {
+   "seq": 7,
+   "n": 1,
+   "op": "talk"
+  },
+  {
+   "seq": 8,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 9,
+   "n": 4,
+   "op": "emote"
+  },
+  {
+   "seq": 10,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 10,
+   "n": 5,
+   "op": "quest-battle"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 3313,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [
+  64
+ ],
+ "duties": [],
+ "capabilities": [
+  "emote",
+  "hand-over",
+  "quest-battle",
+  "scene-zone-move"
+ ],
+ "gates": [
+  "quest battle 64: entry only at order-dp (owner check)",
+  "steps [10] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "open": [
+  "quest battle 64: entry only at order-dp (owner check)",
+  "steps [10] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "ops": [
+  "emote",
+  "handover",
+  "interact-eobj",
+  "quest-battle",
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": null,
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   66540
+  ],
+  "previousJoin": "all",
+  "level": 46,
+  "questHandlerId": "0x103ed",
+  "startTerritoryId": 156,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": null,
+ "status": "steps-listed",
+ "laneEvidence": {
+  "note": "Archive only. Completion candidates are not credit or executable actions.",
+  "source": {
+   "definitions": "data/original-client/quests/definitions-e25d.json",
+   "story": "data/story/msq/quests/66541.json",
+   "catalogue": "data/original-client/catalogue/msq.json order 211",
+   "label": "decoded sheets and scripts; nothing here is client behaviour",
+   "alsoDefinedByLanes": []
+  },
+  "walkability": {
+   "stepsTotal": 12,
+   "gaps": [],
+   "inferredBindingSteps": [
+    10
+   ],
+   "verdict": "complete"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1006555,
+       "npcName": "希德",
+       "trigger": "talk-issuer",
+       "headScene": 0,
+       "scenes": [
+        0,
+        1
+       ],
+       "chainConditions": [
+        {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       ],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=structure",
+       "where": [
+        {
+         "territoryId": 156,
+         "position": [
+          -2.759,
+          -158.587,
+          -1.624
+         ],
+         "levelId": 4321520
+        }
+       ],
+       "role": "issuer",
+       "acceptOffer": true
+      }
+     ]
+    }
+   },
+   {
+    "seq": 1,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1006557,
+       "npcName": "威吉",
+       "trigger": "talk",
+       "headScene": 3,
+       "scenes": [
+        3
+       ],
+       "chainConditions": [],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=join",
+       "where": [
+        {
+         "territoryId": 156,
+         "position": [
+          1.434,
+          -158.587,
+          1.329
+         ],
+         "levelId": 4321522
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "seq": 2,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1004093,
+       "npcName": "賽倫蒂碧提",
+       "trigger": "talk",
+       "headScene": 5,
+       "scenes": [
+        5
+       ],
+       "chainConditions": [],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=order-exact",
+       "where": [
+        {
+         "territoryId": 131,
+         "position": [
+          -25.159,
+          12.2,
+          110.812
+         ],
+         "levelId": 3985683
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "seq": 3,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "hand-over",
+       "npcId": 1006557,
+       "npcName": "威吉",
+       "trigger": "talk",
+       "headScene": 6,
+       "scenes": [
+        6,
+        7
+       ],
+       "chainConditions": [
+        {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+        }
+       ],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=join",
+       "where": [
+        {
+         "territoryId": 156,
+         "position": [
+          1.434,
+          -158.587,
+          1.329
+         ],
+         "levelId": 4321522
+        }
+       ],
+       "items": [
+        {
+         "eventItemId": 2000772,
+         "name": "魔法人偶核",
+         "define": "ITEM0"
+        }
+       ],
+       "confirmRequired": true
+      }
+     ]
+    }
+   },
+   {
+    "seq": 4,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1006559,
+       "npcName": "威吉",
+       "trigger": "talk",
+       "headScene": 9,
+       "scenes": [
+        9
+       ],
+       "chainConditions": [],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=join",
+       "where": [
+        {
+         "territoryId": 156,
+         "position": [
+          -57.716,
+          3.801,
+          -636.662
+         ],
+         "levelId": 4265704
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "seq": 5,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1006559,
+       "npcName": "威吉",
+       "trigger": "talk",
+       "headScene": 17,
+       "scenes": [
+        17
+       ],
+       "chainConditions": [],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=join",
+       "where": [
+        {
+         "territoryId": 156,
+         "position": [
+          -57.716,
+          3.801,
+          -636.662
+         ],
+         "levelId": 4265704
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "seq": 6,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1006559,
+       "npcName": "威吉",
+       "trigger": "talk",
+       "headScene": 23,
+       "scenes": [
+        23
+       ],
+       "chainConditions": [],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=join",
+       "where": [
+        {
+         "territoryId": 156,
+         "position": [
+          -57.716,
+          3.801,
+          -636.662
+         ],
+         "levelId": 4265704
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "seq": 7,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1006559,
+       "npcName": "威吉",
+       "trigger": "talk",
+       "headScene": 30,
+       "scenes": [
+        30
+       ],
+       "chainConditions": [],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=join",
+       "where": [
+        {
+         "territoryId": 156,
+         "position": [
+          -57.716,
+          3.801,
+          -636.662
+         ],
+         "levelId": 4265704
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "seq": 8,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1006559,
+       "npcName": "威吉",
+       "trigger": "talk",
+       "headScene": 34,
+       "scenes": [
+        34
+       ],
+       "chainConditions": [],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=join",
+       "where": [
+        {
+         "territoryId": 156,
+         "position": [
+          -57.716,
+          3.801,
+          -636.662
+         ],
+         "levelId": 4265704
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "seq": 9,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "one emote at the target (INFERRED)",
+     "count": 1,
+     "ops": [
+      {
+       "op": "emote",
+       "emoteId": 41,
+       "evidence": "definitions-e25d step.emoteIds; target = step.targetEnpc",
+       "targetNpcId": 1006561,
+       "targetNpcName": "魔導裝甲",
+       "where": [
+        {
+         "territoryId": 156,
+         "position": [
+          -59.283,
+          3.331,
+          -637.773
+         ],
+         "levelId": 4265706
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "seq": 10,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1006560,
+       "npcName": "畢格斯",
+       "trigger": "talk",
+       "headScene": 43,
+       "scenes": [
+        43,
+        44
+       ],
+       "chainConditions": [
+        {
+         "returnIndex": null,
+         "op": "any",
+         "value": null,
+         "meaning": "after the previous scene returns"
+        }
+       ],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=order-dp",
+       "where": [
+        {
+         "territoryId": 156,
+         "position": [
+          -60.117,
+          3.081,
+          -641.34
+         ],
+         "levelId": 4265705
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "seq": 255,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1006555,
+       "npcName": "希德",
+       "trigger": "talk",
+       "headScene": 50,
+       "scenes": [
+        50
+       ],
+       "chainConditions": [],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=structure",
+       "where": [
+        {
+         "territoryId": 156,
+         "position": [
+          -2.759,
+          -158.587,
+          -1.624
+         ],
+         "levelId": 4321520
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "replayStatus": "OPEN"
+}

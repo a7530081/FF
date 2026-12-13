@@ -1,0 +1,232 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-1",
+ "questId": 65660,
+ "name": "冒險者入門",
+ "level": 1,
+ "order": 8,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": true,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   65575
+  ],
+  "join": "any",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": 6,
+  "level": 1
+ },
+ "issuer": {
+  "npcId": 1001140,
+  "name": "繆恩",
+  "territoryId": 183,
+  "position": [
+   23.789,
+   -8.0,
+   115.862
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1000100,
+  "name": "繆恩",
+  "territoryId": 132,
+  "position": [
+   23.85,
+   -8.0,
+   115.923
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "魔女咖啡館的繆恩，為了讓〔…〕學會冒險者的基礎知識，將介紹3處設施。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1001140,
+     "name": "繆恩",
+     "scenes": [
+      0
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "attune-aetheryte",
+   "journalText": "繆恩介紹了3處設施。在巡遊格里達尼亞的同時，試著積極地與有困難的市民進行對話。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "接觸城內的乙太之光",
+     "qty": 1
+    },
+    {
+     "index": 1,
+     "text": "拜訪幻術士行會",
+     "qty": 1
+    },
+    {
+     "index": 2,
+     "text": "從帕瑟蒙特雷處聽取商店街的說明",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1000323,
+     "name": "瑪代勒",
+     "scenes": [
+      1
+     ],
+     "headScene": 1,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1000768,
+     "name": "帕瑟蒙特雷",
+     "scenes": [
+      2
+     ],
+     "headScene": 2,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    },
+    {
+     "op": "talk",
+     "npcId": 1001140,
+     "name": "繆恩",
+     "scenes": [
+      50
+     ],
+     "headScene": 50,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 2
+    },
+    {
+     "op": "attune-aetheryte",
+     "aetheryteId": 2,
+     "territoryId": null,
+     "todoIndex": 0,
+     "text": "接觸城內的乙太之光",
+     "completesStep": false,
+     "label": "data/story/msq/quests/65660.json objectives.todos target kind Aetheryte (local sheet); attune result shape MEASURED-live for id 9 in 66105 (replay-real-host R5)",
+     "n": 3
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "拜訪完了3處設施。回到魔女咖啡館，向繆恩報告。",
+   "todos": [
+    {
+     "index": 3,
+     "text": "向魔女咖啡館的繆恩報告",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1000100,
+     "name": "繆恩",
+     "scenes": [
+      5
+     ],
+     "headScene": 5,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 3,
+   "op": "attune-aetheryte"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 107,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "attune"
+ ],
+ "gates": [],
+ "open": [],
+ "ops": [
+  "attune-aetheryte",
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": "Gridania start",
+  "startClassJobId": 6,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   65575
+  ],
+  "previousJoin": "any",
+  "level": 1,
+  "questHandlerId": "0x1007c",
+  "startTerritoryId": 183,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": true,
+ "status": "steps-listed",
+ "replayStatus": "OPEN"
+}

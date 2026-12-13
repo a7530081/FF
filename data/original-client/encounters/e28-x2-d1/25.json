@@ -1,0 +1,1986 @@
+{
+ "schemaVersion": 1,
+ "lane": "enc-x2-d1",
+ "tool": "e28-x2-d1/2026-12-12",
+ "status": "DEFAULT-OFF candidate data; engineering only; nothing verified in the client; fallback parts are 改編",
+ "registered": false,
+ "enabled": false,
+ "cfc": 25,
+ "territoryType": 365,
+ "tcName": "激戰城塞石衛塔",
+ "patch": {
+  "value": "2.3",
+  "english": "The Stone Vigil (Hard)",
+  "tier": "INFERRED: web patch pages (consolegameswiki Patch_2.1/2.2/2.3) match item-level tiers 48/55/70 in the sheet; no patch field exists locally"
+ },
+ "party": {
+  "total": 4,
+  "parties": 1,
+  "rolesPerParty": {
+   "tank": 1,
+   "healer": 1,
+   "melee": 1,
+   "ranged": 1
+  },
+  "tier": "MEASURED (ContentMemberType via catalogue/duties.json); role order INFERRED",
+  "companions": "AI NPC party fills missing slots (private single-player rule), recruited on entry and released after; no Duty Support row exists (dawn: [])",
+  "dutySupportRow": null
+ },
+ "level": {
+  "required": 50,
+  "sync": 50
+ },
+ "evidenceLegend": {
+  "MEASURED": "sheet row / table row read this session",
+  "INFERRED": "community source or derived",
+  "web-sourced, to verify": "consolegameswiki page text, identification only",
+  "OPEN": "no evidence",
+  "改編": "adapted fallback, replace when sourced"
+ },
+ "trashPacks": [],
+ "bosses": [
+  {
+   "order": 0,
+   "role": "mid",
+   "bnpcNameId": 2778,
+   "tcName": "格里尼奇惡龍",
+   "englishNameWeb": "Gorynich",
+   "englishTier": "web-sourced, to verify (consolegameswiki page The_Stone_Vigil_(Hard))",
+   "placement": [],
+   "placementOpen": "no layout rows for territory 365 (world pack has 0 rows)",
+   "adds": [],
+   "hp": {
+    "value": null,
+    "observedSource": "none (monster-hp tables, Mappy and Kawari drop-ins hold no row for this territory: MEASURED absent)",
+    "fallbackValue": 10874,
+    "fallbackRule": "monster-hp-v3 level-50 ordinary 2589 x 4.2 (Sastasha Kawari ratio, INFERRED)",
+    "label": "OPEN (observed HP); fallback = 改編 implementation_choice"
+   },
+   "abilities": [
+    {
+     "nameEnglishWeb": "Swinge",
+     "note": "large frontal cone",
+     "source": "cactbot trigger literal id (community, GLOBAL) 8F7",
+     "tcActionIds": [
+      2295
+     ],
+     "evidence": "INFERRED (community id; Action row MEASURED)",
+     "actions": [
+      {
+       "tcActionId": 2295,
+       "tcRow": true,
+       "tcName": "重擊",
+       "castSec": 3.0,
+       "recastSec": 0.0,
+       "rangeRaw": 0,
+       "castType": 3,
+       "effectRange": 40,
+       "xAxisModifier": 0,
+       "omenPath": null,
+       "shape": "cone",
+       "tier": "MEASURED (TC Action sheet; CastType meaning INFERRED)"
+      }
+     ]
+    },
+    {
+     "nameEnglishWeb": "Rake",
+     "note": "cleaving tankbuster",
+     "source": "cactbot trigger literal id (community, GLOBAL) 8F5",
+     "tcActionIds": [
+      2293
+     ],
+     "evidence": "INFERRED (community id; Action row MEASURED)",
+     "actions": [
+      {
+       "tcActionId": 2293,
+       "tcRow": true,
+       "tcName": "利爪",
+       "castSec": 3.0,
+       "recastSec": 0.0,
+       "rangeRaw": 100,
+       "castType": 1,
+       "effectRange": 0,
+       "xAxisModifier": 0,
+       "omenPath": null,
+       "shape": "single",
+       "tier": "MEASURED (TC Action sheet; CastType meaning INFERRED)"
+      }
+     ]
+    },
+    {
+     "nameEnglishWeb": "Lion's Breath",
+     "note": "frontal cone",
+     "source": "cactbot trigger literal id (community, GLOBAL) 8F6",
+     "tcActionIds": [
+      2294
+     ],
+     "evidence": "INFERRED (community id; Action row MEASURED)",
+     "actions": [
+      {
+       "tcActionId": 2294,
+       "tcRow": true,
+       "tcName": "烈焰吐息",
+       "castSec": 3.0,
+       "recastSec": 0.0,
+       "rangeRaw": 0,
+       "castType": 3,
+       "effectRange": 6,
+       "xAxisModifier": 0,
+       "omenPath": null,
+       "shape": "cone",
+       "tier": "MEASURED (TC Action sheet; CastType meaning INFERRED)"
+      }
+     ]
+    },
+    {
+     "nameEnglishWeb": "Adds on the healer",
+     "note": "death AoE; Haste + Damage Up if the boss is in range",
+     "source": "web-sourced, to verify",
+     "tcActionIds": [],
+     "evidence": "web-sourced, to verify; tcActionId OPEN"
+    }
+   ],
+   "autoAttack": {
+    "tcActionId": 870,
+    "tcRow": true,
+    "tcName": "攻擊",
+    "castSec": 0.0,
+    "recastSec": 0.0,
+    "rangeRaw": 3,
+    "castType": 1,
+    "effectRange": 0,
+    "xAxisModifier": 0,
+    "omenPath": null,
+    "shape": "single",
+    "tier": "MEASURED (TC Action sheet; CastType meaning INFERRED)",
+    "label": "generic TC 攻擊 row, used as the auto-attack fallback (INFERRED; BossMod lists 870/871/872/1482 for some bosses)"
+   },
+   "timeline": [],
+   "timelineOpen": "no local timeline (cactbot/BossMod carry none for this duty); times, order and intervals OPEN",
+   "fallback": {
+    "label": "改編 fallback (adapted, not original)",
+    "mode": "auto-attack + id-bearing abilities on cooldown",
+    "cooldownRule": "recastSec from the Action row, 20 s default when the row has 0 (implementation_choice)",
+    "abilityActionIds": [
+     2293,
+     2294,
+     2295
+    ],
+    "note": "abilities without a tcActionId stay unscripted until a live or sheet source is found"
+   }
+  },
+  {
+   "order": 1,
+   "role": "mid",
+   "bnpcNameId": 2775,
+   "tcName": "庫卡龍龜",
+   "englishNameWeb": "Cuca Fera",
+   "englishTier": "web-sourced, to verify (consolegameswiki page The_Stone_Vigil_(Hard))",
+   "placement": [],
+   "placementOpen": "no layout rows for territory 365 (world pack has 0 rows)",
+   "adds": [],
+   "hp": {
+    "value": null,
+    "observedSource": "none (monster-hp tables, Mappy and Kawari drop-ins hold no row for this territory: MEASURED absent)",
+    "fallbackValue": 10874,
+    "fallbackRule": "monster-hp-v3 level-50 ordinary 2589 x 4.2 (Sastasha Kawari ratio, INFERRED)",
+    "label": "OPEN (observed HP); fallback = 改編 implementation_choice"
+   },
+   "abilities": [
+    {
+     "nameEnglishWeb": "Iron Kiss (cannon)",
+     "note": "player-operated",
+     "source": "web-sourced, to verify",
+     "tcActionIds": [],
+     "evidence": "web-sourced, to verify; tcActionId OPEN"
+    },
+    {
+     "nameEnglishWeb": "Spindly Finger (cannon)",
+     "note": "stun",
+     "source": "web-sourced, to verify",
+     "tcActionIds": [],
+     "evidence": "web-sourced, to verify; tcActionId OPEN"
+    },
+    {
+     "nameEnglishWeb": "Diamondback",
+     "note": "reflects shots",
+     "source": "web-sourced, to verify",
+     "tcActionIds": [],
+     "evidence": "web-sourced, to verify; tcActionId OPEN"
+    },
+    {
+     "nameEnglishWeb": "Hard Stomp",
+     "note": "roomwide, interrupt with Spindly Finger",
+     "source": "web-sourced, to verify",
+     "tcActionIds": [],
+     "evidence": "web-sourced, to verify; tcActionId OPEN"
+    },
+    {
+     "nameEnglishWeb": "Fire spin",
+     "note": "spins toward a cannon",
+     "source": "web-sourced, to verify",
+     "tcActionIds": [],
+     "evidence": "web-sourced, to verify; tcActionId OPEN"
+    }
+   ],
+   "autoAttack": {
+    "tcActionId": 870,
+    "tcRow": true,
+    "tcName": "攻擊",
+    "castSec": 0.0,
+    "recastSec": 0.0,
+    "rangeRaw": 3,
+    "castType": 1,
+    "effectRange": 0,
+    "xAxisModifier": 0,
+    "omenPath": null,
+    "shape": "single",
+    "tier": "MEASURED (TC Action sheet; CastType meaning INFERRED)",
+    "label": "generic TC 攻擊 row, used as the auto-attack fallback (INFERRED; BossMod lists 870/871/872/1482 for some bosses)"
+   },
+   "timeline": [
+    {
+     "seq": 0,
+     "hpPercent": null,
+     "trigger": "start",
+     "text": "four corner cannons are operated by players; NPCs must survive, otherwise unstunnable Hard Stomp",
+     "tSec": null,
+     "evidence": "web-sourced, to verify"
+    }
+   ],
+   "timelineOpen": "no local timeline (cactbot/BossMod carry none for this duty); times, order and intervals OPEN",
+   "fallback": {
+    "label": "改編 fallback (adapted, not original)",
+    "mode": "auto-attack + id-bearing abilities on cooldown",
+    "cooldownRule": "recastSec from the Action row, 20 s default when the row has 0 (implementation_choice)",
+    "abilityActionIds": [],
+    "note": "abilities without a tcActionId stay unscripted until a live or sheet source is found"
+   }
+  },
+  {
+   "order": 2,
+   "role": "final-held",
+   "bnpcNameId": 2774,
+   "tcName": "吉魯維伽諾斯",
+   "englishNameWeb": "Giruveganaus",
+   "englishTier": "web-sourced, to verify (consolegameswiki page The_Stone_Vigil_(Hard))",
+   "placement": [],
+   "placementOpen": "no layout rows for territory 365 (world pack has 0 rows)",
+   "adds": [],
+   "hp": {
+    "value": null,
+    "observedSource": "none (monster-hp tables, Mappy and Kawari drop-ins hold no row for this territory: MEASURED absent)",
+    "fallbackValue": 16828,
+    "fallbackRule": "monster-hp-v3 level-50 ordinary 2589 x 6.5 (Sastasha Kawari ratio, INFERRED)",
+    "label": "OPEN (observed HP); fallback = 改編 implementation_choice"
+   },
+   "abilities": [
+    {
+     "nameEnglishWeb": "Burning shoulder tackle",
+     "note": "charge after a telegraph",
+     "source": "web-sourced, to verify",
+     "tcActionIds": [],
+     "evidence": "web-sourced, to verify; tcActionId OPEN"
+    },
+    {
+     "nameEnglishWeb": "Tail swipe",
+     "note": "rear cone",
+     "source": "web-sourced, to verify",
+     "tcActionIds": [],
+     "evidence": "web-sourced, to verify; tcActionId OPEN"
+    },
+    {
+     "nameEnglishWeb": "Claw swipe",
+     "note": "frontal cleave",
+     "source": "web-sourced, to verify",
+     "tcActionIds": [],
+     "evidence": "web-sourced, to verify; tcActionId OPEN"
+    },
+    {
+     "nameEnglishWeb": "Fireball",
+     "note": "phase 2 circular AoE",
+     "source": "web-sourced, to verify",
+     "tcActionIds": [],
+     "evidence": "web-sourced, to verify; tcActionId OPEN"
+    },
+    {
+     "nameEnglishWeb": "Fire breath",
+     "note": "phase 2 small frontal cone",
+     "source": "web-sourced, to verify",
+     "tcActionIds": [],
+     "evidence": "web-sourced, to verify; tcActionId OPEN"
+    },
+    {
+     "nameEnglishWeb": "Infirmity",
+     "note": "all attacks reduce magical healing",
+     "source": "web-sourced, to verify",
+     "tcActionIds": [],
+     "evidence": "web-sourced, to verify; tcActionId OPEN"
+    }
+   ],
+   "autoAttack": {
+    "tcActionId": 870,
+    "tcRow": true,
+    "tcName": "攻擊",
+    "castSec": 0.0,
+    "recastSec": 0.0,
+    "rangeRaw": 3,
+    "castType": 1,
+    "effectRange": 0,
+    "xAxisModifier": 0,
+    "omenPath": null,
+    "shape": "single",
+    "tier": "MEASURED (TC Action sheet; CastType meaning INFERRED)",
+    "label": "generic TC 攻擊 row, used as the auto-attack fallback (INFERRED; BossMod lists 870/871/872/1482 for some bosses)"
+   },
+   "timeline": [
+    {
+     "seq": 0,
+     "hpPercent": 60,
+     "trigger": "hp",
+     "text": "about 60% HP: a full-HP clone of the boss appears",
+     "tSec": null,
+     "evidence": "web-sourced, to verify"
+    },
+    {
+     "seq": 1,
+     "hpPercent": null,
+     "trigger": "start",
+     "text": "ignores enmity, random attacks",
+     "tSec": null,
+     "evidence": "web-sourced, to verify"
+    }
+   ],
+   "timelineOpen": "no local timeline (cactbot/BossMod carry none for this duty); times, order and intervals OPEN",
+   "fallback": {
+    "label": "改編 fallback (adapted, not original)",
+    "mode": "auto-attack + id-bearing abilities on cooldown",
+    "cooldownRule": "recastSec from the Action row, 20 s default when the row has 0 (implementation_choice)",
+    "abilityActionIds": [],
+    "note": "abilities without a tcActionId stay unscripted until a live or sheet source is found"
+   }
+  }
+ ],
+ "winCondition": {
+  "finalBoss": null,
+  "dutyState": "held",
+  "nameVerdict": "confirmed-name-only",
+  "deathCreditRule": "credit only when BNpcName AND base match the final body; helper (ModelChara 480) and same-group look-alike bases never credit",
+  "deathToClearTrigger": "OPEN (no local source; see duty2x-a)",
+  "midBossRule": "each mid boss: death of its credited body ends its fight; helper bases never credit",
+  "heldReason": "objective text 6103 (打倒吉魯維伽諾斯) equals the unique BNpcName 2774; IC Column38 = 0; the world pack has 0 layout rows for territory 365, so no base or placement exists locally"
+ },
+ "loot": {
+  "rows": [
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 0,
+    "itemId": 8228,
+    "tcItemName": "阿瑞斯鎧靴",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "11.4",
+     "9.0"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 0,
+    "itemId": 8234,
+    "tcItemName": "雅典娜鎧靴",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "11.4",
+     "9.0"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 0,
+    "itemId": 8240,
+    "tcItemName": "海克力斯筒靴",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "11.4",
+     "9.0"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 0,
+    "itemId": 8246,
+    "tcItemName": "阿波羅筒靴",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "11.4",
+     "9.0"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 0,
+    "itemId": 8258,
+    "tcItemName": "黑帝斯法靴",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "11.4",
+     "9.0"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 0,
+    "itemId": 8252,
+    "tcItemName": "狄蜜特法靴",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "11.4",
+     "9.0"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 0,
+    "itemId": 8262,
+    "tcItemName": "阿瑞斯手鐲",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "11.4",
+     "9.0"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 0,
+    "itemId": 8266,
+    "tcItemName": "雅典娜手鐲",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "11.4",
+     "9.0"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 0,
+    "itemId": 8270,
+    "tcItemName": "阿波羅手鐲",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "11.4",
+     "9.0"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 0,
+    "itemId": 8278,
+    "tcItemName": "黑帝斯手鐲",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "11.4",
+     "9.0"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 0,
+    "itemId": 8274,
+    "tcItemName": "狄蜜特手鐲",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "11.4",
+     "9.0"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 0,
+    "itemId": 8263,
+    "tcItemName": "阿瑞斯戒指",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "11.4",
+     "9.0"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 0,
+    "itemId": 8267,
+    "tcItemName": "雅典娜戒指",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "11.4",
+     "9.0"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 0,
+    "itemId": 8271,
+    "tcItemName": "阿波羅戒指",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "11.4",
+     "9.0"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 0,
+    "itemId": 8279,
+    "tcItemName": "黑帝斯戒指",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "11.4",
+     "9.0"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 0,
+    "itemId": 8275,
+    "tcItemName": "狄蜜特戒指",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "11.4",
+     "9.0"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 0,
+    "itemId": 7158,
+    "tcItemName": "對龍城塞的木材",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "11.4",
+     "9.0"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 1,
+    "itemId": 8224,
+    "tcItemName": "阿瑞斯頭盔",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "11.0",
+     "7.6"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 1,
+    "itemId": 8230,
+    "tcItemName": "雅典娜面罩",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "11.0",
+     "7.6"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 1,
+    "itemId": 8236,
+    "tcItemName": "海克力斯眼罩",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "11.0",
+     "7.6"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 1,
+    "itemId": 8242,
+    "tcItemName": "阿波羅狩獵帽",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "11.0",
+     "7.6"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 1,
+    "itemId": 8254,
+    "tcItemName": "黑帝斯單片眼鏡",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "11.0",
+     "7.6"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 1,
+    "itemId": 8248,
+    "tcItemName": "狄蜜特頭冠",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "11.0",
+     "7.6"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 1,
+    "itemId": 8226,
+    "tcItemName": "阿瑞斯臂甲",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "11.0",
+     "7.6"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 1,
+    "itemId": 8232,
+    "tcItemName": "雅典娜臂甲",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "11.0",
+     "7.6"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 1,
+    "itemId": 8238,
+    "tcItemName": "海克力斯護袖",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "11.0",
+     "7.6"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 1,
+    "itemId": 8244,
+    "tcItemName": "阿波羅護袖",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "11.0",
+     "7.6"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 1,
+    "itemId": 8256,
+    "tcItemName": "黑帝斯半手套",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "11.0",
+     "7.6"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 1,
+    "itemId": 8250,
+    "tcItemName": "狄蜜特半手套",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "11.0",
+     "7.6"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 1,
+    "itemId": 8260,
+    "tcItemName": "阿瑞斯耳墜",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "11.0",
+     "7.6"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 1,
+    "itemId": 8264,
+    "tcItemName": "雅典娜耳墜",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "11.0",
+     "7.6"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 1,
+    "itemId": 8268,
+    "tcItemName": "阿波羅耳墜",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "11.0",
+     "7.6"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 1,
+    "itemId": 8276,
+    "tcItemName": "黑帝斯耳墜",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "11.0",
+     "7.6"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 1,
+    "itemId": 8272,
+    "tcItemName": "狄蜜特耳墜",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "11.0",
+     "7.6"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 1,
+    "itemId": 8261,
+    "tcItemName": "阿瑞斯項環",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "11.0",
+     "7.6"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 1,
+    "itemId": 8265,
+    "tcItemName": "雅典娜項環",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "11.0",
+     "7.6"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 1,
+    "itemId": 8269,
+    "tcItemName": "阿波羅項環",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "11.0",
+     "7.6"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 1,
+    "itemId": 8277,
+    "tcItemName": "黑帝斯項環",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "11.0",
+     "7.6"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 1,
+    "itemId": 8273,
+    "tcItemName": "狄蜜特項環",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "11.0",
+     "7.6"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 2,
+    "itemId": 8225,
+    "tcItemName": "阿瑞斯胸甲",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "10.7",
+     "9.1"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 2,
+    "itemId": 8231,
+    "tcItemName": "雅典娜胸甲",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "10.7",
+     "9.1"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 2,
+    "itemId": 8237,
+    "tcItemName": "海克力斯襯衫",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "10.7",
+     "9.1"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 2,
+    "itemId": 8243,
+    "tcItemName": "阿波羅襯衫",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "10.7",
+     "9.1"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 2,
+    "itemId": 8255,
+    "tcItemName": "黑帝斯長袍",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "10.7",
+     "9.1"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 2,
+    "itemId": 8249,
+    "tcItemName": "狄蜜特長袍",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "10.7",
+     "9.1"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 2,
+    "itemId": 8227,
+    "tcItemName": "阿瑞斯馬褲",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "10.7",
+     "9.1"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 2,
+    "itemId": 8233,
+    "tcItemName": "雅典娜馬褲",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "10.7",
+     "9.1"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 2,
+    "itemId": 8239,
+    "tcItemName": "海克力斯垮褲",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "10.7",
+     "9.1"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 2,
+    "itemId": 8245,
+    "tcItemName": "阿波羅垮褲",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "10.7",
+     "9.1"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 2,
+    "itemId": 8257,
+    "tcItemName": "黑帝斯燈籠褲",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "10.7",
+     "9.1"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 2,
+    "itemId": 8251,
+    "tcItemName": "狄蜜特燈籠褲",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "10.7",
+     "9.1"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 2,
+    "itemId": 8262,
+    "tcItemName": "阿瑞斯手鐲",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "10.7",
+     "9.1"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 2,
+    "itemId": 8266,
+    "tcItemName": "雅典娜手鐲",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "10.7",
+     "9.1"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 2,
+    "itemId": 8270,
+    "tcItemName": "阿波羅手鐲",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "10.7",
+     "9.1"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 2,
+    "itemId": 8278,
+    "tcItemName": "黑帝斯手鐲",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "10.7",
+     "9.1"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 2,
+    "itemId": 8274,
+    "tcItemName": "狄蜜特手鐲",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "10.7",
+     "9.1"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 2,
+    "itemId": 8263,
+    "tcItemName": "阿瑞斯戒指",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "10.7",
+     "9.1"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 2,
+    "itemId": 8267,
+    "tcItemName": "雅典娜戒指",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "10.7",
+     "9.1"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 2,
+    "itemId": 8271,
+    "tcItemName": "阿波羅戒指",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "10.7",
+     "9.1"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 2,
+    "itemId": 8279,
+    "tcItemName": "黑帝斯戒指",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "10.7",
+     "9.1"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 2,
+    "itemId": 8275,
+    "tcItemName": "狄蜜特戒指",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "10.7",
+     "9.1"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 3,
+    "itemId": 8260,
+    "tcItemName": "阿瑞斯耳墜",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "10.7",
+     "9.1"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 3,
+    "itemId": 8264,
+    "tcItemName": "雅典娜耳墜",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "10.7",
+     "9.1"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 3,
+    "itemId": 8268,
+    "tcItemName": "阿波羅耳墜",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "10.7",
+     "9.1"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 3,
+    "itemId": 8276,
+    "tcItemName": "黑帝斯耳墜",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "10.7",
+     "9.1"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 3,
+    "itemId": 8272,
+    "tcItemName": "狄蜜特耳墜",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "10.7",
+     "9.1"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 3,
+    "itemId": 8261,
+    "tcItemName": "阿瑞斯項環",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "10.7",
+     "9.1"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 3,
+    "itemId": 8265,
+    "tcItemName": "雅典娜項環",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "10.7",
+     "9.1"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 3,
+    "itemId": 8269,
+    "tcItemName": "阿波羅項環",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "10.7",
+     "9.1"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 3,
+    "itemId": 8277,
+    "tcItemName": "黑帝斯項環",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "10.7",
+     "9.1"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "map_chest",
+    "fightIndex": null,
+    "treasureIndex": 3,
+    "itemId": 8273,
+    "tcItemName": "狄蜜特項環",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": [
+     "10.7",
+     "9.1"
+    ],
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 0,
+    "treasureIndex": 0,
+    "itemId": 8228,
+    "tcItemName": "阿瑞斯鎧靴",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 0,
+    "treasureIndex": 0,
+    "itemId": 8234,
+    "tcItemName": "雅典娜鎧靴",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 0,
+    "treasureIndex": 0,
+    "itemId": 8240,
+    "tcItemName": "海克力斯筒靴",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 0,
+    "treasureIndex": 0,
+    "itemId": 8246,
+    "tcItemName": "阿波羅筒靴",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 0,
+    "treasureIndex": 0,
+    "itemId": 8258,
+    "tcItemName": "黑帝斯法靴",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 0,
+    "treasureIndex": 0,
+    "itemId": 8252,
+    "tcItemName": "狄蜜特法靴",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 0,
+    "treasureIndex": 0,
+    "itemId": 8262,
+    "tcItemName": "阿瑞斯手鐲",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 0,
+    "treasureIndex": 0,
+    "itemId": 8266,
+    "tcItemName": "雅典娜手鐲",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 0,
+    "treasureIndex": 0,
+    "itemId": 8270,
+    "tcItemName": "阿波羅手鐲",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 0,
+    "treasureIndex": 0,
+    "itemId": 8278,
+    "tcItemName": "黑帝斯手鐲",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 0,
+    "treasureIndex": 0,
+    "itemId": 8274,
+    "tcItemName": "狄蜜特手鐲",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 0,
+    "treasureIndex": 0,
+    "itemId": 8263,
+    "tcItemName": "阿瑞斯戒指",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 0,
+    "treasureIndex": 0,
+    "itemId": 8267,
+    "tcItemName": "雅典娜戒指",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 0,
+    "treasureIndex": 0,
+    "itemId": 8271,
+    "tcItemName": "阿波羅戒指",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 0,
+    "treasureIndex": 0,
+    "itemId": 8279,
+    "tcItemName": "黑帝斯戒指",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 0,
+    "treasureIndex": 0,
+    "itemId": 8275,
+    "tcItemName": "狄蜜特戒指",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_token",
+    "fightIndex": 0,
+    "treasureIndex": null,
+    "itemId": 28,
+    "tcItemName": "亞拉戈詩學神典石",
+    "twItemExists": true,
+    "quantity": "10",
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 1,
+    "treasureIndex": 0,
+    "itemId": 8224,
+    "tcItemName": "阿瑞斯頭盔",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 1,
+    "treasureIndex": 0,
+    "itemId": 8230,
+    "tcItemName": "雅典娜面罩",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 1,
+    "treasureIndex": 0,
+    "itemId": 8236,
+    "tcItemName": "海克力斯眼罩",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 1,
+    "treasureIndex": 0,
+    "itemId": 8242,
+    "tcItemName": "阿波羅狩獵帽",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 1,
+    "treasureIndex": 0,
+    "itemId": 8254,
+    "tcItemName": "黑帝斯單片眼鏡",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 1,
+    "treasureIndex": 0,
+    "itemId": 8248,
+    "tcItemName": "狄蜜特頭冠",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 1,
+    "treasureIndex": 0,
+    "itemId": 8226,
+    "tcItemName": "阿瑞斯臂甲",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 1,
+    "treasureIndex": 0,
+    "itemId": 8232,
+    "tcItemName": "雅典娜臂甲",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 1,
+    "treasureIndex": 0,
+    "itemId": 8238,
+    "tcItemName": "海克力斯護袖",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 1,
+    "treasureIndex": 0,
+    "itemId": 8244,
+    "tcItemName": "阿波羅護袖",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 1,
+    "treasureIndex": 0,
+    "itemId": 8256,
+    "tcItemName": "黑帝斯半手套",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 1,
+    "treasureIndex": 0,
+    "itemId": 8250,
+    "tcItemName": "狄蜜特半手套",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 1,
+    "treasureIndex": 0,
+    "itemId": 8260,
+    "tcItemName": "阿瑞斯耳墜",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 1,
+    "treasureIndex": 0,
+    "itemId": 8264,
+    "tcItemName": "雅典娜耳墜",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 1,
+    "treasureIndex": 0,
+    "itemId": 8268,
+    "tcItemName": "阿波羅耳墜",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 1,
+    "treasureIndex": 0,
+    "itemId": 8276,
+    "tcItemName": "黑帝斯耳墜",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 1,
+    "treasureIndex": 0,
+    "itemId": 8272,
+    "tcItemName": "狄蜜特耳墜",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 1,
+    "treasureIndex": 0,
+    "itemId": 8261,
+    "tcItemName": "阿瑞斯項環",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 1,
+    "treasureIndex": 0,
+    "itemId": 8265,
+    "tcItemName": "雅典娜項環",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 1,
+    "treasureIndex": 0,
+    "itemId": 8269,
+    "tcItemName": "阿波羅項環",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 1,
+    "treasureIndex": 0,
+    "itemId": 8277,
+    "tcItemName": "黑帝斯項環",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 1,
+    "treasureIndex": 0,
+    "itemId": 8273,
+    "tcItemName": "狄蜜特項環",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_token",
+    "fightIndex": 1,
+    "treasureIndex": null,
+    "itemId": 28,
+    "tcItemName": "亞拉戈詩學神典石",
+    "twItemExists": true,
+    "quantity": "15",
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 2,
+    "treasureIndex": 0,
+    "itemId": 8225,
+    "tcItemName": "阿瑞斯胸甲",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 2,
+    "treasureIndex": 0,
+    "itemId": 8231,
+    "tcItemName": "雅典娜胸甲",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 2,
+    "treasureIndex": 0,
+    "itemId": 8237,
+    "tcItemName": "海克力斯襯衫",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 2,
+    "treasureIndex": 0,
+    "itemId": 8243,
+    "tcItemName": "阿波羅襯衫",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 2,
+    "treasureIndex": 0,
+    "itemId": 8255,
+    "tcItemName": "黑帝斯長袍",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 2,
+    "treasureIndex": 0,
+    "itemId": 8249,
+    "tcItemName": "狄蜜特長袍",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 2,
+    "treasureIndex": 0,
+    "itemId": 8227,
+    "tcItemName": "阿瑞斯馬褲",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 2,
+    "treasureIndex": 0,
+    "itemId": 8233,
+    "tcItemName": "雅典娜馬褲",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 2,
+    "treasureIndex": 0,
+    "itemId": 8239,
+    "tcItemName": "海克力斯垮褲",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 2,
+    "treasureIndex": 0,
+    "itemId": 8245,
+    "tcItemName": "阿波羅垮褲",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 2,
+    "treasureIndex": 0,
+    "itemId": 8257,
+    "tcItemName": "黑帝斯燈籠褲",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_chest",
+    "fightIndex": 2,
+    "treasureIndex": 0,
+    "itemId": 8251,
+    "tcItemName": "狄蜜特燈籠褲",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": false
+   },
+   {
+    "context": "fight_drop",
+    "fightIndex": 2,
+    "treasureIndex": null,
+    "itemId": 9797,
+    "tcItemName": "九宮幻卡：藍龍",
+    "twItemExists": true,
+    "quantity": null,
+    "mapXY": null,
+    "extraConditions": true
+   },
+   {
+    "context": "fight_token",
+    "fightIndex": 2,
+    "treasureIndex": null,
+    "itemId": 28,
+    "tcItemName": "亞拉戈詩學神典石",
+    "twItemExists": true,
+    "quantity": "25",
+    "mapXY": null,
+    "extraConditions": false
+   }
+  ],
+  "rowCount": 125,
+  "source": "Garland Tools duty reward details via evidence table stats_duty_chest_boss_reward_details_community (community cache, LIVE_AND_TW_PATCH_MATCH_UNVERIFIED)",
+  "fightIndexMeaning": "INFERRED: index into the boss order of the duty (0 = first boss); last index = final-boss coffer",
+  "rewardParameters": {
+   "final_boss_exp_raw": "33640",
+   "boss_exp_raw": "[14950,26160,0,0,0]",
+   "final_boss_currency_abc_raw": "[25,0,0]",
+   "boss_currency_a_raw": "[10,15,0,0,0]",
+   "instance_clear_exp_raw": "135900",
+   "instance_clear_gil_raw": "3000"
+  },
+  "rewardParametersTier": "MEASURED sheet values via pack (columns INFERRED)"
+ },
+ "open": [
+  "boss HP (observed)",
+  "boss timelines and cast intervals",
+  "ability ids without a tcActionId",
+  "native (non-legacy) placements for 7.3",
+  "death -> duty clear trigger",
+  "coffer/exit flow in the client",
+  "territory 365 has no layout rows at all"
+ ]
+}

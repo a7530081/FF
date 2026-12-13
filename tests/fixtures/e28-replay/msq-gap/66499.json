@@ -1,0 +1,220 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-gap",
+ "questId": 66499,
+ "name": "波濤之間",
+ "level": 42,
+ "order": 194,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": true,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66498
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 42
+ },
+ "issuer": {
+  "npcId": 1006503,
+  "name": "大衛",
+  "territoryId": 138,
+  "position": [
+   -266.59,
+   -40.04,
+   461.723
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1006503,
+  "name": "大衛",
+  "territoryId": 138,
+  "position": [
+   -266.59,
+   -40.04,
+   461.723
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "天狼星燈塔的大衛，有事想要委託給冒險者。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1006503,
+     "name": "大衛",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "journalText": "冒險者要著手解決幻影群島中發生的怪事。首先在天狼星燈塔附近收集情報。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和幻影群島的冒險者對話",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006506,
+     "name": "艾拉毗・塔洛毗",
+     "scenes": [
+      2
+     ],
+     "headScene": 2,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1007639,
+     "name": "路易士",
+     "scenes": [
+      3
+     ],
+     "headScene": 3,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    },
+    {
+     "op": "talk",
+     "npcId": 1006505,
+     "name": "阿爾德烏維爾",
+     "scenes": [
+      4
+     ],
+     "headScene": 4,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 2
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "收集到了情報。返回天狼星燈塔，向大衛報告。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "向大衛報告",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006503,
+     "name": "大衛",
+     "scenes": [
+      5
+     ],
+     "headScene": 5,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 1,
+   "n": 1,
+   "op": "talk"
+  },
+  {
+   "seq": 1,
+   "n": 2,
+   "op": "talk"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 1597,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [],
+ "gates": [],
+ "open": [],
+ "ops": [
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": null,
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   66498
+  ],
+  "previousJoin": "all",
+  "level": 42,
+  "questHandlerId": "0x103c3",
+  "startTerritoryId": 138,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": true,
+ "status": "steps-listed",
+ "replayStatus": "OPEN"
+}

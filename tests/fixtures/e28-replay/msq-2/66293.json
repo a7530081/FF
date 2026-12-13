@@ -1,0 +1,188 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-2",
+ "questId": 66293,
+ "name": "向小阿拉米格出發",
+ "level": 25,
+ "order": 123,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": true,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66292
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 25
+ },
+ "issuer": {
+  "npcId": 1006196,
+  "name": "希希巴魯",
+  "territoryId": 145,
+  "position": [
+   -63.951,
+   -20.296,
+   -5.112
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1006215,
+  "name": "古恩德巴爾德",
+  "territoryId": 146,
+  "position": [
+   -227.317,
+   26.168,
+   -352.97
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "跨天橋的商人希希巴魯想向冒險者提一個建議。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1006196,
+     "name": "希希巴魯",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "journalText": "希希巴魯推薦冒險者前往小阿拉米格。前往南薩納蘭的小阿拉米格，和希希巴魯的女兒希希菈對話。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和小阿拉米格的希希菈對話",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006211,
+     "name": "希希菈",
+     "scenes": [
+      2
+     ],
+     "headScene": 2,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "希希菈對面具男毫無印象。經她介紹，和小阿拉米格的首領古恩德巴爾德對話。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "和古恩德巴爾德對話",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006215,
+     "name": "古恩德巴爾德",
+     "scenes": [
+      3
+     ],
+     "headScene": 3,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 1516,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 5744,
+    "name": "日落橙染劑",
+    "count": 3
+   }
+  ],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [],
+ "gates": [],
+ "open": [],
+ "ops": [
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": null,
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   66292
+  ],
+  "previousJoin": "all",
+  "level": 25,
+  "questHandlerId": "0x102f5",
+  "startTerritoryId": 145,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": true,
+ "status": "steps-listed",
+ "replayStatus": "OPEN"
+}

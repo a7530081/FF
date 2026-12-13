@@ -1,0 +1,166 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-1",
+ "questId": 65948,
+ "name": "杳無音訊的造船師",
+ "level": 10,
+ "order": 49,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": true,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   65942
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 10
+ },
+ "issuer": {
+  "npcId": 1002238,
+  "name": "阿特比爾姆",
+  "territoryId": 135,
+  "position": [
+   247.364,
+   14.038,
+   611.932
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1002274,
+  "name": "哈爾德布羅達",
+  "territoryId": 135,
+  "position": [
+   -34.64,
+   8.921,
+   861.475
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "納爾迪克＆威米利工坊的首席造船師阿特比爾姆想確認渡輪是否已平安到達守炬碼頭。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1002238,
+     "name": "阿特比爾姆",
+     "scenes": [
+      0
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "對守炬碼頭的船夫哈爾德布羅達使用情感動作「質疑」，了解一下渡輪的航行狀況。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "對哈爾德布羅達做「質疑」的情感動作",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1002274,
+     "name": "哈爾德布羅達",
+     "scenes": [
+      1,
+      100
+     ],
+     "headScene": 100,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "repeatHeadScenes": [
+      1
+     ],
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 196,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 3539,
+    "name": "草布弓術手套",
+    "count": 1
+   },
+   {
+    "itemId": 3538,
+    "name": "草布禮服手套",
+    "count": 1
+   },
+   {
+    "itemId": 5824,
+    "name": "亞拉戈銅幣",
+    "count": 2
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [],
+ "gates": [],
+ "open": [],
+ "ops": [
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": "Limsa Lominsa start",
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   65942
+  ],
+  "previousJoin": "all",
+  "level": 10,
+  "questHandlerId": "0x1019c",
+  "startTerritoryId": 135,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": true,
+ "status": "steps-listed",
+ "replayStatus": "OPEN"
+}

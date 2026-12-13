@@ -1,0 +1,952 @@
+{
+ "schemaVersion": 1,
+ "tool": "e28-enc-x2-d2/2026-12-12.1",
+ "generated": "2026-12-12",
+ "status": "candidate-data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets; inert (enabled=false)",
+ "enabled": false,
+ "registered": false,
+ "runtimeReady": false,
+ "territory": {
+  "territoryType": 366,
+  "bg": "ffxiv/roc_r1/fld/r1fb/level/r1fb",
+  "tier": "client_sheet"
+ },
+ "duty": {
+  "cfc": 76,
+  "tcName": "吉爾伽美什殲滅戰",
+  "kind": "trial",
+  "levelRequired": 50,
+  "levelSync": 50,
+  "itemLevelRequired": 50,
+  "timeLimitMin": 60,
+  "contentMemberTypeId": 3,
+  "players": 8,
+  "patchLabel": "2.4-2.55 INFERRED (no local sheet has a patch column; same basis as duty2x-b/c)",
+  "identityLane": "duty2x-c"
+ },
+ "ambient": [],
+ "x_d2": {
+  "evidenceLabels": "MEASURED = TC sheet row or local file; REF = community source in the pack; INFERRED; OPEN; 改編 = adapted fallback",
+  "bosses": [
+   {
+    "order": 1,
+    "role": "final",
+    "bnpcName": 2665,
+    "tcName": "吉爾伽美什",
+    "nameTier": "MEASURED sheet text; row choice from lane duty2x-c",
+    "nameCandidates": [
+     {
+      "row": 2665,
+      "tcName": "吉爾伽美什"
+     },
+     {
+      "row": 7573,
+      "tcName": "吉爾伽美什"
+     },
+     {
+      "row": 7577,
+      "tcName": "吉爾伽美什"
+     }
+    ],
+    "objectiveText": null,
+    "bases": [
+     {
+      "bnpcBase": 2823,
+      "rowInTcSheet": true,
+      "modelChara": 636,
+      "rank": 2,
+      "tier": "client_sheet",
+      "laneTier": "duty2x-c candidate",
+      "helper": false
+     },
+     {
+      "bnpcBase": 2930,
+      "rowInTcSheet": true,
+      "modelChara": 681,
+      "rank": 0,
+      "tier": "client_sheet",
+      "laneTier": "duty2x-c candidate",
+      "helper": false
+     },
+     {
+      "bnpcBase": 2931,
+      "rowInTcSheet": true,
+      "modelChara": 480,
+      "rank": 0,
+      "tier": "client_sheet",
+      "laneTier": "duty2x-c candidate",
+      "helper": true
+     }
+    ],
+    "baseVerdict": "candidate",
+    "legacyPlacement": null,
+    "aggro": {
+     "yalmsFromHitRingEdge": 14.0,
+     "tier": "REF community (PunishedPineapple), unverified for TW"
+    },
+    "abilityRefs": [],
+    "fallback": {
+     "label": "改編 fallback (adapted, not original behaviour)",
+     "autoAttackActionId": 870,
+     "autoAttackTcName": "攻擊",
+     "abilitiesOnCooldown": [],
+     "intervalSec": 30.0,
+     "intervalTier": "implementation_choice (the sheet recast is not evidence of a boss cooldown)",
+     "usedWhen": "no timeline entry for this boss",
+     "abilityListTier": "OPEN: no attributed ability, auto-attack only"
+    },
+    "hp": {
+     "value": null,
+     "tier": "OPEN",
+     "note": "no HP observation for this territory in the pack (stats_monster_hp_* has no row; no Kawari drop-in for this map); never invented. The server falls back to its existing level rule."
+    },
+    "levelHint": {
+     "value": 50,
+     "tier": "INFERRED from the CFC level sync; the boss level is not read"
+    },
+    "legacyPlacements": [
+     {
+      "instanceId": 4630943,
+      "layer": "LVD_boss_01",
+      "position": [
+       132.1753,
+       -5.0,
+       -0.4345
+      ],
+      "tier": "legacy_layout_candidate (Sapphire 3.3 reference; base id not verified for 7.3); position only, no native placement"
+     },
+     {
+      "instanceId": 4635054,
+      "layer": "LVD_boss_01",
+      "position": [
+       129.3245,
+       -5.0,
+       3.3983
+      ],
+      "tier": "legacy_layout_candidate (Sapphire 3.3 reference; base id not verified for 7.3); position only, no native placement"
+     },
+     {
+      "instanceId": 4635067,
+      "layer": "LVD_mboss_01",
+      "position": [
+       -49.2436,
+       2.0,
+       -0.1137
+      ],
+      "tier": "legacy_layout_candidate (Sapphire 3.3 reference; base id not verified for 7.3); position only, no native placement"
+     }
+    ]
+   }
+  ],
+  "abilities": [],
+  "unattributedAbilityRefs": [],
+  "timeline": {
+   "entries": [],
+   "stateOrder": [],
+   "tier": "OPEN: no local timeline",
+   "mechanicComponents": []
+  },
+  "winCondition": {
+   "rule": "clear when every boss with role final is down",
+   "finalBnpcNames": [
+    2665
+   ],
+   "midBnpcNames": [],
+   "sequence": null,
+   "failure": "party wipe (all members down) ends the instance attempt (standard rule, implementation_choice; no local source)",
+   "deathToClearTrigger": "OPEN (no local source ties an actor death to the clear; duty2x-b/c, blk-duty-bosses)",
+   "timeLimitMin": 60
+  },
+  "loot": {
+   "tier": "REF community (Garland Tools duty export via the pack); item names are TC rows; no probabilities; runtime_ready false",
+   "fights": [
+    {
+     "fightIndex": 0,
+     "meaning": "boss fight (index in the Garland duty export)",
+     "bossNamesEn": [
+      "Gilgamesh"
+     ],
+     "boundBnpcName": 2665,
+     "bindingTier": "INFERRED: fight index == boss order, counts equal",
+     "items": [
+      {
+       "context": "fight_drop",
+       "itemId": 9810,
+       "tcName": "九宮幻卡：吉爾伽美什&恩奇都",
+       "enName": "Gilgamesh & Enkidu Card",
+       "quantity": null,
+       "extraDropConditions": true,
+       "treasureIndex": null,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_drop",
+       "itemId": 15838,
+       "tcName": "陳舊的樂譜：大橋上的死鬥",
+       "enName": "Faded Copy of Battle on the Big Bridge",
+       "quantity": null,
+       "extraDropConditions": true,
+       "treasureIndex": null,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_token",
+       "itemId": 28,
+       "tcName": "亞拉戈詩學神典石",
+       "enName": "Allagan Tomestone of Poetics",
+       "quantity": 10,
+       "extraDropConditions": false,
+       "treasureIndex": null,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      }
+     ]
+    }
+   ],
+   "dutyItemEdges": [],
+   "dutyItemEdgesNote": "used only when no fight rows exist: items known to drop somewhere in the duty, no boss or chest binding (OPEN)",
+   "coffersInLayout": "see duty2x-b/c and data/original-client/duties for markers (not repeated here)"
+  },
+  "adds": [
+   {
+    "bnpcName": 2666,
+    "tcName": "恩奇都",
+    "bnpcBase": 2824,
+    "rows": 72,
+    "isBossName": false,
+    "baseRow": {
+     "bnpcBase": 2824,
+     "rowInTcSheet": true,
+     "modelChara": 652,
+     "rank": 0,
+     "tier": "client_sheet"
+    },
+    "placedAsAmbient": false,
+    "clusters": [
+     {
+      "centroid": [
+       -55.657,
+       2.012,
+       -1.701
+      ],
+      "members": 14,
+      "observationIds": [
+       "aku:365254",
+       "aku:365261",
+       "aku:365262",
+       "aku:365263",
+       "aku:365264",
+       "aku:365265",
+       "aku:365268",
+       "aku:365269",
+       "aku:365270",
+       "aku:365271",
+       "aku:365284",
+       "aku:1606325",
+       "aku:29585566",
+       "aku:56564794"
+      ]
+     },
+     {
+      "centroid": [
+       -68.23,
+       2.001,
+       4.737
+      ],
+      "members": 2,
+      "observationIds": [
+       "aku:365272",
+       "aku:365273"
+      ]
+     },
+     {
+      "centroid": [
+       -32.728,
+       1.012,
+       2.321
+      ],
+      "members": 4,
+      "observationIds": [
+       "aku:365286",
+       "aku:365288",
+       "aku:365290",
+       "aku:35888306"
+      ]
+     },
+     {
+      "centroid": [
+       -9.863,
+       0.001,
+       -0.474
+      ],
+      "members": 3,
+      "observationIds": [
+       "aku:365293",
+       "aku:365294",
+       "aku:365300"
+      ]
+     },
+     {
+      "centroid": [
+       122.351,
+       -4.997,
+       -0.758
+      ],
+      "members": 30,
+      "observationIds": [
+       "aku:365333",
+       "aku:365334",
+       "aku:365335",
+       "aku:365336",
+       "aku:365340",
+       "aku:365341",
+       "aku:365342",
+       "aku:365343",
+       "aku:365344",
+       "aku:365346",
+       "aku:365347",
+       "aku:365348",
+       "aku:365377",
+       "aku:365380",
+       "aku:365381",
+       "aku:365383",
+       "aku:365384",
+       "aku:365385",
+       "aku:365389",
+       "aku:365398",
+       "aku:365399",
+       "aku:1606389",
+       "aku:1606390",
+       "aku:1606391",
+       "aku:1606392",
+       "aku:2696782",
+       "aku:2696783",
+       "aku:5968373",
+       "aku:8784389",
+       "aku:55087857"
+      ]
+     },
+     {
+      "centroid": [
+       138.435,
+       -5.0,
+       -4.286
+      ],
+      "members": 16,
+      "observationIds": [
+       "aku:365338",
+       "aku:365339",
+       "aku:365345",
+       "aku:365349",
+       "aku:365382",
+       "aku:365393",
+       "aku:365394",
+       "aku:365395",
+       "aku:365396",
+       "aku:365397",
+       "aku:1606394",
+       "aku:1606395",
+       "aku:2187706",
+       "aku:2950532",
+       "aku:29585770",
+       "aku:51563265"
+      ]
+     },
+     {
+      "centroid": [
+       133.43,
+       -5.0,
+       12.925
+      ],
+      "members": 2,
+      "observationIds": [
+       "aku:365372",
+       "aku:365390"
+      ]
+     },
+     {
+      "centroid": [
+       126.149,
+       -5.0,
+       -16.781
+      ],
+      "members": 1,
+      "observationIds": [
+       "aku:365392"
+      ]
+     }
+    ],
+    "tier": "observation_cluster (AkuTrack API, international, collector patch unknown; not spawn anchors)"
+   },
+   {
+    "bnpcName": 2668,
+    "tcName": "大橋短尾雕",
+    "bnpcBase": 2826,
+    "rows": 24,
+    "isBossName": false,
+    "baseRow": {
+     "bnpcBase": 2826,
+     "rowInTcSheet": true,
+     "modelChara": 41,
+     "rank": 0,
+     "tier": "client_sheet"
+    },
+    "placedAsAmbient": false,
+    "clusters": [
+     {
+      "centroid": [
+       -3.365,
+       0.0,
+       -0.281
+      ],
+      "members": 8,
+      "observationIds": [
+       "aku:365279",
+       "aku:365280",
+       "aku:365301",
+       "aku:365302",
+       "aku:365303",
+       "aku:365308",
+       "aku:1606368",
+       "aku:1606369"
+      ]
+     },
+     {
+      "centroid": [
+       37.273,
+       -6.99,
+       0.188
+      ],
+      "members": 7,
+      "observationIds": [
+       "aku:365281",
+       "aku:365306",
+       "aku:365309",
+       "aku:365314",
+       "aku:365320",
+       "aku:1606370",
+       "aku:40902358"
+      ]
+     },
+     {
+      "centroid": [
+       15.23,
+       -2.955,
+       0.107
+      ],
+      "members": 3,
+      "observationIds": [
+       "aku:365305",
+       "aku:365312",
+       "aku:365315"
+      ]
+     },
+     {
+      "centroid": [
+       22.682,
+       -6.511,
+       0.653
+      ],
+      "members": 1,
+      "observationIds": [
+       "aku:365318"
+      ]
+     },
+     {
+      "centroid": [
+       64.829,
+       -7.0,
+       0.16
+      ],
+      "members": 3,
+      "observationIds": [
+       "aku:365322",
+       "aku:365324",
+       "aku:365325"
+      ]
+     },
+     {
+      "centroid": [
+       82.933,
+       -7.0,
+       -0.52
+      ],
+      "members": 2,
+      "observationIds": [
+       "aku:365326",
+       "aku:365329"
+      ]
+     }
+    ],
+    "tier": "observation_cluster (AkuTrack API, international, collector patch unknown; not spawn anchors)"
+   },
+   {
+    "bnpcName": 2669,
+    "tcName": "大橋駿雕",
+    "bnpcBase": 2827,
+    "rows": 23,
+    "isBossName": false,
+    "baseRow": {
+     "bnpcBase": 2827,
+     "rowInTcSheet": true,
+     "modelChara": 133,
+     "rank": 0,
+     "tier": "client_sheet"
+    },
+    "placedAsAmbient": false,
+    "clusters": [
+     {
+      "centroid": [
+       -1.601,
+       -0.028,
+       -0.393
+      ],
+      "members": 7,
+      "observationIds": [
+       "aku:365278",
+       "aku:365292",
+       "aku:365304",
+       "aku:365307",
+       "aku:365311",
+       "aku:1606367",
+       "aku:40902348"
+      ]
+     },
+     {
+      "centroid": [
+       46.081,
+       -7.0,
+       -0.204
+      ],
+      "members": 8,
+      "observationIds": [
+       "aku:365282",
+       "aku:365283",
+       "aku:365310",
+       "aku:365321",
+       "aku:365323",
+       "aku:1606371",
+       "aku:1606372",
+       "aku:40902355"
+      ]
+     },
+     {
+      "centroid": [
+       21.273,
+       -5.26,
+       -0.233
+      ],
+      "members": 3,
+      "observationIds": [
+       "aku:365313",
+       "aku:365317",
+       "aku:365319"
+      ]
+     },
+     {
+      "centroid": [
+       70.316,
+       -7.0,
+       0.356
+      ],
+      "members": 2,
+      "observationIds": [
+       "aku:365327",
+       "aku:365328"
+      ]
+     },
+     {
+      "centroid": [
+       86.294,
+       -7.0,
+       -0.122
+      ],
+      "members": 3,
+      "observationIds": [
+       "aku:365330",
+       "aku:365331",
+       "aku:365332"
+      ]
+     }
+    ],
+    "tier": "observation_cluster (AkuTrack API, international, collector patch unknown; not spawn anchors)"
+   },
+   {
+    "bnpcName": 2667,
+    "tcName": "炸彈",
+    "bnpcBase": 2825,
+    "rows": 9,
+    "isBossName": false,
+    "baseRow": {
+     "bnpcBase": 2825,
+     "rowInTcSheet": true,
+     "modelChara": 670,
+     "rank": 0,
+     "tier": "client_sheet"
+    },
+    "placedAsAmbient": false,
+    "clusters": [
+     {
+      "centroid": [
+       -47.18,
+       2.004,
+       0.095
+      ],
+      "members": 5,
+      "observationIds": [
+       "aku:365276",
+       "aku:2696755",
+       "aku:3872159",
+       "aku:4895122",
+       "aku:5412711"
+      ]
+     },
+     {
+      "centroid": [
+       -57.618,
+       2.0,
+       -0.42
+      ],
+      "members": 4,
+      "observationIds": [
+       "aku:1606366",
+       "aku:7913378",
+       "aku:7957690",
+       "aku:32733625"
+      ]
+     }
+    ],
+    "tier": "observation_cluster (AkuTrack API, international, collector patch unknown; not spawn anchors)"
+   }
+  ],
+  "trashUnbound": [
+   {
+    "instanceId": 4635081,
+    "layer": "LVD_bnpc_01",
+    "bnpcBase": 2826,
+    "position": [
+     -7.7738,
+     0.0,
+     -2.8027
+    ],
+    "observedNameIds": {
+     "2668": 24
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4635082,
+    "layer": "LVD_bnpc_01",
+    "bnpcBase": 2826,
+    "position": [
+     -7.6297,
+     0.0,
+     1.9578
+    ],
+    "observedNameIds": {
+     "2668": 24
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4635083,
+    "layer": "LVD_bnpc_01",
+    "bnpcBase": 2827,
+    "position": [
+     -4.3491,
+     0.0,
+     -0.5378
+    ],
+    "observedNameIds": {
+     "2669": 23
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4635084,
+    "layer": "LVD_bnpc_01",
+    "bnpcBase": 2826,
+    "position": [
+     40.3151,
+     -7.0,
+     0.1575
+    ],
+    "observedNameIds": {
+     "2668": 24
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4635085,
+    "layer": "LVD_bnpc_01",
+    "bnpcBase": 2827,
+    "position": [
+     45.2589,
+     -7.0,
+     -2.6674
+    ],
+    "observedNameIds": {
+     "2669": 23
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4635086,
+    "layer": "LVD_bnpc_01",
+    "bnpcBase": 2827,
+    "position": [
+     44.7286,
+     -7.0,
+     3.7661
+    ],
+    "observedNameIds": {
+     "2669": 23
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4635088,
+    "layer": "LVD_bnpc_01",
+    "bnpcBase": 2826,
+    "position": [
+     86.7526,
+     -7.0,
+     0.3686
+    ],
+    "observedNameIds": {
+     "2668": 24
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4635089,
+    "layer": "LVD_bnpc_01",
+    "bnpcBase": 2827,
+    "position": [
+     81.7149,
+     -7.0,
+     -2.7359
+    ],
+    "observedNameIds": {
+     "2669": 23
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4635090,
+    "layer": "LVD_bnpc_01",
+    "bnpcBase": 2827,
+    "position": [
+     81.7171,
+     -7.0,
+     3.6455
+    ],
+    "observedNameIds": {
+     "2669": 23
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4635053,
+    "layer": "LVD_boss_01",
+    "bnpcBase": 2824,
+    "position": [
+     129.3219,
+     -5.0,
+     -4.2452
+    ],
+    "observedNameIds": {
+     "2666": 72
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4651256,
+    "layer": "LVD_boss_01",
+    "bnpcBase": 2931,
+    "position": [
+     128.2334,
+     -5.0,
+     -4.2608
+    ],
+    "observedNameIds": {},
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4635068,
+    "layer": "LVD_mboss_01",
+    "bnpcBase": 2824,
+    "position": [
+     -52.8403,
+     2.0,
+     -3.9183
+    ],
+    "observedNameIds": {
+     "2666": 72
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4635069,
+    "layer": "LVD_mboss_01",
+    "bnpcBase": 2825,
+    "position": [
+     -55.2864,
+     2.0,
+     -0.1401
+    ],
+    "observedNameIds": {
+     "2667": 9
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   }
+  ],
+  "trashPacks": [
+   {
+    "centroid": [
+     -6.584,
+     0.0,
+     -0.461
+    ],
+    "members": [
+     4635081,
+     4635082,
+     4635083
+    ],
+    "layers": [
+     "LVD_bnpc_01"
+    ],
+    "legacyBases": [
+     2826,
+     2827
+    ],
+    "bnpcName": null,
+    "nameTier": "OPEN: legacy base ids are not valid for 7.3 and none is observed here; pick the name from adds[] clusters by distance in the integrator",
+    "tier": "legacy_layout_candidate positions; pack linkage 12 m = implementation_choice"
+   },
+   {
+    "centroid": [
+     43.434,
+     -7.0,
+     0.419
+    ],
+    "members": [
+     4635084,
+     4635085,
+     4635086
+    ],
+    "layers": [
+     "LVD_bnpc_01"
+    ],
+    "legacyBases": [
+     2826,
+     2827
+    ],
+    "bnpcName": null,
+    "nameTier": "OPEN: legacy base ids are not valid for 7.3 and none is observed here; pick the name from adds[] clusters by distance in the integrator",
+    "tier": "legacy_layout_candidate positions; pack linkage 12 m = implementation_choice"
+   },
+   {
+    "centroid": [
+     83.395,
+     -7.0,
+     0.426
+    ],
+    "members": [
+     4635088,
+     4635089,
+     4635090
+    ],
+    "layers": [
+     "LVD_bnpc_01"
+    ],
+    "legacyBases": [
+     2826,
+     2827
+    ],
+    "bnpcName": null,
+    "nameTier": "OPEN: legacy base ids are not valid for 7.3 and none is observed here; pick the name from adds[] clusters by distance in the integrator",
+    "tier": "legacy_layout_candidate positions; pack linkage 12 m = implementation_choice"
+   },
+   {
+    "centroid": [
+     128.778,
+     -5.0,
+     -4.253
+    ],
+    "members": [
+     4635053,
+     4651256
+    ],
+    "layers": [
+     "LVD_boss_01"
+    ],
+    "legacyBases": [
+     2824,
+     2931
+    ],
+    "bnpcName": null,
+    "nameTier": "OPEN: legacy base ids are not valid for 7.3 and none is observed here; pick the name from adds[] clusters by distance in the integrator",
+    "tier": "legacy_layout_candidate positions; pack linkage 12 m = implementation_choice"
+   },
+   {
+    "centroid": [
+     -54.063,
+     2.0,
+     -2.029
+    ],
+    "members": [
+     4635068,
+     4635069
+    ],
+    "layers": [
+     "LVD_mboss_01"
+    ],
+    "legacyBases": [
+     2824,
+     2825
+    ],
+    "bnpcName": null,
+    "nameTier": "OPEN: legacy base ids are not valid for 7.3 and none is observed here; pick the name from adds[] clusters by distance in the integrator",
+    "tier": "legacy_layout_candidate positions; pack linkage 12 m = implementation_choice"
+   }
+  ],
+  "bossAndGimmickLayoutRows": [],
+  "helperRule": "bases whose ModelChara is 480 are helper actors and must not receive death credit",
+  "fallbackPolicy": {
+   "label": "改編 fallback",
+   "rule": "a boss with no attributed ability or no timeline auto-attacks (Action 870) and uses its listed abilities on a fixed cooldown",
+   "intervalSec": 30.0
+  },
+  "open": [
+   "death -> duty clear trigger",
+   "native placement/BNpcBase of the final actor",
+   "arrival PopRange",
+   "chest/clear image/exit/return reward",
+   "whether Duty Finder lists the duty on the TC client",
+   "ilvl gate behaviour (sheet value only)",
+   "HP of every boss (no source)",
+   "death -> clear trigger",
+   "native BattleNPC placement of bosses",
+   "boss level",
+   "phase thresholds (no source unless a cactbot entry says so)",
+   "which of the listed abilities each add casts"
+  ],
+  "webIdentification": [],
+  "counts": {
+   "bosses": 1,
+   "abilities": 0,
+   "timelineEntries": 0,
+   "stateOrder": 0,
+   "trashPacks": 5,
+   "ambientGroups": 0,
+   "ambientPoints": 0,
+   "trashUnbound": 13,
+   "adds": 4,
+   "lootFights": 1,
+   "lootItems": 3
+  }
+ }
+}

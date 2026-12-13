@@ -1,0 +1,233 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-2",
+ "questId": 66045,
+ "name": "拂曉血盟",
+ "level": 17,
+ "order": 83,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": true,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66196
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 17
+ },
+ "issuer": {
+  "npcId": 1001353,
+  "name": "莫莫蒂",
+  "territoryId": 130,
+  "position": [
+   21.073,
+   7.45,
+   -78.782
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1005012,
+  "name": "拂曉血盟成員",
+  "territoryId": 212,
+  "position": [
+   22.519,
+   1.0,
+   -2.004
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "流沙屋的莫莫蒂，要告訴冒險者有關拂曉血盟的事情。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1001353,
+     "name": "莫莫蒂",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "journalText": "為了解決艾奧傑亞所面臨的問題，拂曉血盟需要夥伴。而〔…〕則被他們看中……前往拂曉血盟的據點，位於西薩納蘭的黃昏灣。和砂之家的接待員對話。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和黃昏灣砂之家的接待員對話",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1004603,
+     "name": "塔塔露",
+     "scenes": [
+      2
+     ],
+     "headScene": 2,
+     "completesStep": true,
+     "hasCutscene": true,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "遇到了砂之家的接待員塔塔露。拂曉血盟的盟主正在砂之家裡面的拂曉之間等著〔…〕。和拂曉之間前面的拂曉血盟成員對話。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "和拂曉血盟成員對話",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1005012,
+     "name": "拂曉血盟成員",
+     "scenes": [
+      3,
+      4
+     ],
+     "headScene": 3,
+     "completesStep": true,
+     "hasCutscene": true,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1004603,
+     "name": "塔塔露",
+     "scenes": [
+      5
+     ],
+     "headScene": 5,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 0,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 30362,
+    "name": "黃昏灣傳送網使用券",
+    "count": 40
+   }
+  ],
+  "optionalItems": [
+   {
+    "itemId": 3550,
+    "name": "強化連指手鎧",
+    "count": 1
+   },
+   {
+    "itemId": 3552,
+    "name": "山羊革連指手套",
+    "count": 1
+   },
+   {
+    "itemId": 3547,
+    "name": "硬革手箍",
+    "count": 1
+   },
+   {
+    "itemId": 5824,
+    "name": "亞拉戈銅幣",
+    "count": 3
+   }
+  ],
+  "systemRewards": [
+   {
+    "questRewardOtherId": 3,
+    "name": "收藏品技能",
+    "icon": 60031,
+    "label": "client-sheet"
+   }
+  ],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "cutscene"
+ ],
+ "gates": [],
+ "open": [],
+ "ops": [
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": null,
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   66196
+  ],
+  "previousJoin": "all",
+  "level": 17,
+  "questHandlerId": "0x101fd",
+  "startTerritoryId": 130,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": true,
+ "status": "steps-listed",
+ "replayStatus": "OPEN"
+}

@@ -1,0 +1,319 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-1",
+ "questId": 66207,
+ "name": "美味的慰勞品",
+ "level": 4,
+ "order": 17,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": false,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66131
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 4
+ },
+ "issuer": {
+  "npcId": 1003995,
+  "name": "帕帕夏恩",
+  "territoryId": 141,
+  "position": [
+   75.338,
+   2.138,
+   316.362
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1003995,
+  "name": "帕帕夏恩",
+  "territoryId": 141,
+  "position": [
+   75.338,
+   2.138,
+   316.362
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "帕帕夏恩所長希望冒險者去做一些簡單的工作。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1003995,
+     "name": "帕帕夏恩",
+     "scenes": [
+      0
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "deliver-item",
+   "journalText": "將黃昏捲餅交給在烏爾達哈調車庫附近巡邏的衛兵。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "將黃昏捲餅交給衛兵",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "handover",
+     "npcId": 1004599,
+     "name": "嚴肅的銀胄團衛兵",
+     "scenes": [
+      1,
+      2
+     ],
+     "headScene": 1,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "items": [
+      {
+       "eventItemId": 2000463,
+       "name": "黃昏捲餅",
+       "define": "ITEM0"
+      }
+     ],
+     "n": 0
+    },
+    {
+     "op": "handover",
+     "npcId": 1004600,
+     "name": "認真的銀胄團衛兵",
+     "scenes": [
+      4,
+      5
+     ],
+     "headScene": 4,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "items": [
+      {
+       "eventItemId": 2000463,
+       "name": "黃昏捲餅",
+       "define": "ITEM0"
+      }
+     ],
+     "n": 1
+    },
+    {
+     "op": "handover",
+     "npcId": 1004601,
+     "name": "忠實的銀胄團衛兵",
+     "scenes": [
+      7,
+      8
+     ],
+     "headScene": 7,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "items": [
+      {
+       "eventItemId": 2000463,
+       "name": "黃昏捲餅",
+       "define": "ITEM0"
+      }
+     ],
+     "n": 2
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "成功將慰問品交給了衛兵們。向帕帕夏恩報告。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "向帕帕夏恩報告",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1003995,
+     "name": "帕帕夏恩",
+     "scenes": [
+      10
+     ],
+     "headScene": 10,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1004599,
+     "name": "嚴肅的銀胄團衛兵",
+     "scenes": [
+      11
+     ],
+     "headScene": 11,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    },
+    {
+     "op": "talk",
+     "npcId": 1004600,
+     "name": "認真的銀胄團衛兵",
+     "scenes": [
+      12
+     ],
+     "headScene": 12,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 2
+    },
+    {
+     "op": "talk",
+     "npcId": 1004601,
+     "name": "忠實的銀胄團衛兵",
+     "scenes": [
+      13
+     ],
+     "headScene": 13,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 3
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "handover"
+  },
+  {
+   "seq": 1,
+   "n": 1,
+   "op": "handover"
+  },
+  {
+   "seq": 1,
+   "n": 2,
+   "op": "handover"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 0,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 4551,
+    "name": "治療劑",
+    "count": 5
+   }
+  ],
+  "optionalItems": [
+   {
+    "itemId": 1602,
+    "name": "變種劍",
+    "count": 1
+   },
+   {
+    "itemId": 1681,
+    "name": "獸骨骨拳",
+    "count": 1
+   },
+   {
+    "itemId": 2106,
+    "name": "獸骨長杖",
+    "count": 1
+   },
+   {
+    "itemId": 5824,
+    "name": "亞拉戈銅幣",
+    "count": 4
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "hand-over"
+ ],
+ "gates": [
+  "steps [1] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "open": [
+  "steps [1] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "ops": [
+  "handover",
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": "Ul'dah start",
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   66131
+  ],
+  "previousJoin": "all",
+  "level": 4,
+  "questHandlerId": "0x1029f",
+  "startTerritoryId": 141,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": null,
+ "status": "steps-listed",
+ "replayStatus": "OPEN"
+}

@@ -1,0 +1,260 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-1",
+ "questId": 66177,
+ "name": "籌備晚餐會",
+ "level": 14,
+ "order": 71,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": true,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66087
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 14
+ },
+ "issuer": {
+  "npcId": 1004002,
+  "name": "歐文",
+  "territoryId": 210,
+  "position": [
+   1.075,
+   0.015,
+   -1.648
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1001353,
+  "name": "莫莫蒂",
+  "territoryId": 130,
+  "position": [
+   21.073,
+   7.45,
+   -78.782
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "銀胄團總部的歐文有事情要告訴冒險者。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1004002,
+     "name": "歐文",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1004005,
+     "name": "銀胄團近衛騎士",
+     "scenes": [
+      2
+     ],
+     "headScene": 2,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "journalText": "娜娜莫女王親自邀請冒險者參加晚會。為了出席晚會，要先準備些物品。去和流沙屋的莫莫蒂談談。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和流沙屋的莫莫蒂對話",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1001353,
+     "name": "莫莫蒂",
+     "scenes": [
+      3
+     ],
+     "headScene": 3,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1004002,
+     "name": "歐文",
+     "scenes": [
+      4
+     ],
+     "headScene": 4,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    }
+   ],
+   "seqAfter": 2,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 2,
+   "type": "talk",
+   "journalText": "據說必須佩戴王室賞賜的裝飾品才能出席晚會。莫莫蒂說，裝飾品由金工師行會負責製作。去金工師行會的賽倫蒂碧提那裡領取裝飾品。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "從賽倫蒂碧提那裡領取晚會所需的物品",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1004093,
+     "name": "賽倫蒂碧提",
+     "scenes": [
+      5
+     ],
+     "headScene": 5,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "從賽倫蒂碧提那裡得到了紫檀木箱。將紫檀木箱交給流沙屋的莫莫蒂看看。",
+   "todos": [
+    {
+     "index": 2,
+     "text": "讓莫莫蒂查看紫檀木箱",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "handover",
+     "npcId": 1001353,
+     "name": "莫莫蒂",
+     "scenes": [
+      6,
+      7
+     ],
+     "headScene": 6,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "items": [
+      {
+       "eventItemId": 2000405,
+       "name": "紫檀木箱",
+       "define": "ITEM0"
+      }
+     ],
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 2,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "handover"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 230,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 4196,
+    "name": "義士的耳飾",
+    "count": 1
+   }
+  ],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [],
+ "gates": [],
+ "open": [],
+ "ops": [
+  "handover",
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": "Ul'dah start",
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   66087
+  ],
+  "previousJoin": "all",
+  "level": 14,
+  "questHandlerId": "0x10281",
+  "startTerritoryId": 210,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": true,
+ "status": "steps-listed",
+ "replayStatus": "OPEN"
+}

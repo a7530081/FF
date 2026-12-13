@@ -1,0 +1,353 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-2",
+ "questId": 66154,
+ "name": "背後的同謀",
+ "level": 17,
+ "order": 85,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": false,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66046
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 17
+ },
+ "issuer": {
+  "npcId": 1003929,
+  "name": "伊桑巴德",
+  "territoryId": 145,
+  "position": [
+   -378.653,
+   -55.772,
+   106.798
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1003929,
+  "name": "伊桑巴德",
+  "territoryId": 145,
+  "position": [
+   -378.653,
+   -55.772,
+   106.798
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "枯骨營地的首領伊桑巴德希望冒險者幫助調查失蹤事件。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1003929,
+     "name": "伊桑巴德",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "kill",
+   "journalText": "伊桑巴德建議冒險者先了解下這附近蜥蜴人造成的危害。據說剛才去掃墓的人被蜥蜴人族殺害了。為了憑弔死者，希望冒險者能去回收他們的悽慘的遺體，但是要注意蜥蜴人族的餘黨可能還在這附近徘徊。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "回收悽慘的遺體",
+     "qty": 3
+    }
+   ],
+   "actions": [
+    {
+     "op": "interact-eobj",
+     "eobjId": 2001663,
+     "name": null,
+     "scenes": [
+      10
+     ],
+     "headScene": 10,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 0
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2001664,
+     "name": null,
+     "scenes": [
+      22
+     ],
+     "headScene": 22,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 1
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2001665,
+     "name": null,
+     "scenes": [
+      23
+     ],
+     "headScene": 23,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 2
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2001866,
+     "name": null,
+     "scenes": [
+      24
+     ],
+     "headScene": 24,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 3
+    },
+    {
+     "op": "kill",
+     "bnpcNameId": 1177,
+     "name": "蜥蜴人破壞者",
+     "bnpcBaseId": 166,
+     "nameEvidence": "pack-reference",
+     "listedCount": 2,
+     "todoQty": 3,
+     "eventEnemyPlacement": {
+      "levelId": 4100865,
+      "territoryId": 145,
+      "mapId": 22,
+      "position": [
+       -332.257,
+       -37.015,
+       242.573
+      ],
+      "yaw": -1.5552,
+      "radius": 6.0,
+      "levelType": 9,
+      "object": 166,
+      "eventId": 0
+     },
+     "spawnTerritories": [
+      145
+     ],
+     "completesStep": false,
+     "n": 4
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "順利回收了悽慘的遺體。回到枯骨營地，將遺體交給伊桑巴德。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "將悽慘的遺體交給伊桑巴德",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "handover",
+     "npcId": 1003929,
+     "name": "伊桑巴德",
+     "scenes": [
+      19,
+      20
+     ],
+     "headScene": 19,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "items": [
+      {
+       "eventItemId": 2000399,
+       "name": "悽慘的遺體",
+       "define": "ITEM0"
+      }
+     ],
+     "n": 0
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2001663,
+     "name": null,
+     "scenes": [
+      25
+     ],
+     "headScene": 25,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 1
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2001664,
+     "name": null,
+     "scenes": [
+      26
+     ],
+     "headScene": 26,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 2
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2001665,
+     "name": null,
+     "scenes": [
+      27
+     ],
+     "headScene": 27,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 3
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 4,
+   "op": "kill"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "handover"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 235,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "event-enemies"
+ ],
+ "gates": [
+  "kill: event enemies + talk target (K2): kill requirement OPEN"
+ ],
+ "open": [
+  "kill: event enemies + talk target (K2): kill requirement OPEN"
+ ],
+ "ops": [
+  "handover",
+  "interact-eobj",
+  "kill",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": null,
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   66046
+  ],
+  "previousJoin": "all",
+  "level": 17,
+  "questHandlerId": "0x1026a",
+  "startTerritoryId": 145,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": null,
+ "status": "steps-listed",
+ "replayStatus": "OPEN"
+}

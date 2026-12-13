@@ -1,0 +1,453 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-3",
+ "questId": 65908,
+ "name": "邪龍狂嘯",
+ "level": 50,
+ "order": 285,
+ "patch": "2.5",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": true,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   65907
+  ],
+  "join": "all",
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "startClassJobId": null,
+  "level": 50
+ },
+ "issuer": {
+  "npcId": 1010951,
+  "name": "阿爾菲諾",
+  "territoryId": 155,
+  "position": [
+   -144.181,
+   304.154,
+   -300.729
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1010953,
+  "name": "阿爾菲諾",
+  "territoryId": 395,
+  "position": [
+   -2.792,
+   0.015,
+   -0.735
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "大審門的阿爾菲諾想要前往巨龍首營地。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1010951,
+     "name": "阿爾菲諾",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "journalText": "為了聽取詳情，阿爾菲諾前往了巨龍首營地。和庫爾札斯中央高地巨龍首營地的奧爾什方談談，請他帶領冒險者等人會見艾默里克。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和奧爾什方對話",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006384,
+     "name": "奧爾什方",
+     "scenes": [
+      2
+     ],
+     "headScene": 2,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1009977,
+     "name": "阿爾菲諾",
+     "scenes": [
+      3
+     ],
+     "headScene": 3,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    }
+   ],
+   "seqAfter": 2,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 2,
+   "type": "talk",
+   "journalText": "艾默里克在接待室裡。前往接待室，和艾默里克對話。巨龍首營地的福爾唐家的衛兵會帶領冒險者等人前往接待室。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "和接待室的艾默里克對話",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1009974,
+     "name": "艾默里克",
+     "scenes": [
+      4
+     ],
+     "headScene": 4,
+     "completesStep": true,
+     "hasCutscene": true,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1007603,
+     "name": "福爾唐家的衛兵",
+     "scenes": [
+      5
+     ],
+     "headScene": 5,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    },
+    {
+     "op": "talk",
+     "npcId": 1010953,
+     "name": "阿爾菲諾",
+     "scenes": [
+      6
+     ],
+     "headScene": 6,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 2
+    },
+    {
+     "op": "talk",
+     "npcId": 1006384,
+     "name": "奧爾什方",
+     "scenes": [
+      7
+     ],
+     "headScene": 7,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 3
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "艾默里克向冒險者介紹了蒼天之龍騎士艾斯蒂尼安。據艾斯蒂尼安所說，龍嘯是邪龍尼德霍格所發出的，意在號令龍族對伊修加爾德皇都展開進攻。而襲擊大審門的冰之巫女伊塞勒則與邪龍尼德霍格聯手，企圖搶奪保存在皇都中的尼德霍格的龍眼。艾默里克希望阿爾菲諾能夠協助保衛伊修加爾德。一旦伊修加爾德毀滅，庫爾札斯地區將難防帝國軍的侵略。為防止此等事態發生，阿爾菲諾答應了艾默里克的請求。和接待室的阿爾菲諾談談。",
+   "todos": [
+    {
+     "index": 2,
+     "text": "和阿爾菲諾對話",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1010953,
+     "name": "阿爾菲諾",
+     "scenes": [
+      8
+     ],
+     "headScene": 8,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1007603,
+     "name": "福爾唐家的衛兵",
+     "scenes": [
+      9
+     ],
+     "headScene": 9,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 2,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 767,
+  "expFactor": 20,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "cutscene"
+ ],
+ "gates": [],
+ "open": [],
+ "ops": [
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": null,
+  "startClassJobId": null,
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "grantCompleted": [
+   65907
+  ],
+  "previousJoin": "all",
+  "level": 50,
+  "questHandlerId": "0x10174",
+  "startTerritoryId": 155,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": true,
+ "status": "steps-listed",
+ "laneEvidence": {
+  "note": "Archive only. Completion candidates are not credit or executable actions.",
+  "source": {
+   "definitions": "data/original-client/quests/definitions-e25d.json",
+   "story": "data/story/msq/quests/65908.json",
+   "catalogue": "data/original-client/catalogue/msq.json order 285",
+   "label": "decoded sheets and scripts; nothing here is client behaviour",
+   "alsoDefinedByLanes": []
+  },
+  "walkability": {
+   "stepsTotal": 4,
+   "gaps": [],
+   "inferredBindingSteps": [],
+   "verdict": "complete"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1010951,
+       "npcName": "阿爾菲諾",
+       "trigger": "talk-issuer",
+       "headScene": 0,
+       "scenes": [
+        0,
+        1
+       ],
+       "chainConditions": [
+        {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       ],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=structure",
+       "where": [
+        {
+         "territoryId": 155,
+         "position": [
+          -144.181,
+          304.154,
+          -300.729
+         ],
+         "levelId": 5581661
+        }
+       ],
+       "role": "issuer",
+       "acceptOffer": true
+      }
+     ]
+    }
+   },
+   {
+    "seq": 1,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1006384,
+       "npcName": "奧爾什方",
+       "trigger": "talk",
+       "headScene": 2,
+       "scenes": [
+        2
+       ],
+       "chainConditions": [],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=join",
+       "where": [
+        {
+         "territoryId": 155,
+         "position": [
+          263.6,
+          303.1,
+          -199.969
+         ],
+         "levelId": 4261335
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "seq": 2,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1009974,
+       "npcName": "艾默里克",
+       "trigger": "talk",
+       "headScene": 4,
+       "scenes": [
+        4
+       ],
+       "chainConditions": [],
+       "hasCutscene": true,
+       "evidence": "definitions-e25d interaction confidence=order-exact",
+       "where": [
+        {
+         "territoryId": 395,
+         "position": [
+          3.885,
+          0.015,
+          -0.006
+         ],
+         "levelId": 5038560
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "seq": 255,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1010953,
+       "npcName": "阿爾菲諾",
+       "trigger": "talk",
+       "headScene": 8,
+       "scenes": [
+        8
+       ],
+       "chainConditions": [],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=structure",
+       "where": [
+        {
+         "territoryId": 395,
+         "position": [
+          -2.792,
+          0.015,
+          -0.735
+         ],
+         "levelId": 5606903
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "replayStatus": "OPEN"
+}

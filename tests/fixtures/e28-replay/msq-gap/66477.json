@@ -1,0 +1,242 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-gap",
+ "questId": 66477,
+ "name": "對抗巨龍的歷史",
+ "level": 40,
+ "order": 185,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": false,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66476
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 40
+ },
+ "issuer": {
+  "npcId": 1006444,
+  "name": "德里耶蒙",
+  "territoryId": 155,
+  "position": [
+   -432.944,
+   233.448,
+   -199.634
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1006467,
+  "name": "阿爾菲諾",
+  "territoryId": 155,
+  "position": [
+   -437.949,
+   211.17,
+   -245.777
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "白雲崖前哨的德里耶蒙想請冒險者協助擒拿冒牌的吉耶姆。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1006444,
+     "name": "德里耶蒙",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "journalText": "吉耶姆為了進行異端審問，離開了前哨。為了擒拿吉耶姆，和披雪大冰壁的狄蘭達爾家的騎兵對話。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和狄蘭達爾家的騎兵對話",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006469,
+     "name": "狄蘭達爾家的騎兵",
+     "scenes": [
+      2
+     ],
+     "headScene": 2,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "startsQuestBattle": {
+      "define": "QUESTBATTLE0",
+      "questBattleId": 61,
+      "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+     },
+     "n": 0
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2002323,
+     "name": null,
+     "scenes": [
+      8
+     ],
+     "headScene": 8,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 1
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2002572,
+     "name": null,
+     "scenes": [
+      9
+     ],
+     "headScene": 9,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "startsQuestBattle": {
+      "define": "QUESTBATTLE0",
+      "questBattleId": 61,
+      "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+     },
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 2
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "成功地打倒了冒牌異端審問官吉耶姆。返回白雲崖前哨，向阿爾菲諾報告。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "向阿爾菲諾報告",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006467,
+     "name": "阿爾菲諾",
+     "scenes": [
+      10
+     ],
+     "headScene": 10,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 2988,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "quest-battle",
+  "scene-zone-move"
+ ],
+ "gates": [
+  "quest battle 61: entry only at order-dp (owner check)",
+  "steps [1] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "open": [
+  "quest battle 61: entry only at order-dp (owner check)",
+  "steps [1] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "ops": [
+  "interact-eobj",
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": null,
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   66476
+  ],
+  "previousJoin": "all",
+  "level": 40,
+  "questHandlerId": "0x103ad",
+  "startTerritoryId": 155,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": null,
+ "status": "steps-listed",
+ "replayStatus": "OPEN"
+}

@@ -1,0 +1,330 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-2",
+ "questId": 66155,
+ "name": "窮人的想法",
+ "level": 18,
+ "order": 86,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": true,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66154
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 18
+ },
+ "issuer": {
+  "npcId": 1003929,
+  "name": "伊桑巴德",
+  "territoryId": 145,
+  "position": [
+   -378.653,
+   -55.772,
+   106.798
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1003929,
+  "name": "伊桑巴德",
+  "territoryId": 145,
+  "position": [
+   -378.653,
+   -55.772,
+   106.798
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "枯骨營地的首領伊桑巴德建議冒險者接下來對貧民們的情況展開調查。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1003929,
+     "name": "伊桑巴德",
+     "scenes": [
+      0
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "deliver-item",
+   "journalText": "伊桑巴德向冒險者介紹了熟悉枯骨營地貧民的人。將伊桑巴德的介紹信交給安古斯特。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "將伊桑巴德的介紹信交給安古斯特",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "handover",
+     "npcId": 1003964,
+     "name": "安古斯特",
+     "scenes": [
+      1,
+      2
+     ],
+     "headScene": 1,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "items": [
+      {
+       "eventItemId": 2000515,
+       "name": "伊桑巴德的介紹信",
+       "define": "ITEM0"
+      }
+     ],
+     "n": 0
+    }
+   ],
+   "seqAfter": 2,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 2,
+   "type": "talk",
+   "journalText": "從安古斯特那裡得知，貧民們的警戒心很強。試著直接跟枯骨營地裡的貧民們談談。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "和貧民談談",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1003965,
+     "name": "害怕的貧民",
+     "scenes": [
+      3
+     ],
+     "headScene": 3,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1003966,
+     "name": "卑屈的貧民",
+     "scenes": [
+      4
+     ],
+     "headScene": 4,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    },
+    {
+     "op": "talk",
+     "npcId": 1003967,
+     "name": "苦惱的貧民",
+     "scenes": [
+      5
+     ],
+     "headScene": 5,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 2
+    },
+    {
+     "op": "talk",
+     "npcId": 1003964,
+     "name": "安古斯特",
+     "scenes": [
+      6
+     ],
+     "headScene": 6,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 3
+    }
+   ],
+   "seqAfter": 3,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 3,
+   "type": "talk",
+   "journalText": "從貧民身上基本得不到什麼情報。回去和安古斯特談談。",
+   "todos": [
+    {
+     "index": 2,
+     "text": "和安古斯特對話",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1003964,
+     "name": "安古斯特",
+     "scenes": [
+      7
+     ],
+     "headScene": 7,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "貧民好像只有面對神明時才會敞開心扉。回去再次和伊桑巴德談談。",
+   "todos": [
+    {
+     "index": 3,
+     "text": "向伊桑巴德報告",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1003929,
+     "name": "伊桑巴德",
+     "scenes": [
+      8
+     ],
+     "headScene": 8,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "handover"
+  },
+  {
+   "seq": 2,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 2,
+   "n": 1,
+   "op": "talk"
+  },
+  {
+   "seq": 2,
+   "n": 2,
+   "op": "talk"
+  },
+  {
+   "seq": 3,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 209,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 2697,
+    "name": "山羊革盔帽",
+    "count": 1
+   },
+   {
+    "itemId": 2685,
+    "name": "黃銅頭冠（日長石）",
+    "count": 1
+   },
+   {
+    "itemId": 5824,
+    "name": "亞拉戈銅幣",
+    "count": 2
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "hand-over"
+ ],
+ "gates": [],
+ "open": [],
+ "ops": [
+  "handover",
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": null,
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   66154
+  ],
+  "previousJoin": "all",
+  "level": 18,
+  "questHandlerId": "0x1026b",
+  "startTerritoryId": 145,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": true,
+ "status": "steps-listed",
+ "replayStatus": "OPEN"
+}

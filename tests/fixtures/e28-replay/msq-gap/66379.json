@@ -1,0 +1,227 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-gap",
+ "questId": 66379,
+ "name": "酒神傳說",
+ "level": 32,
+ "order": 155,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": true,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66376
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 32
+ },
+ "issuer": {
+  "npcId": 1006305,
+  "name": "夏馬尼・洛馬尼",
+  "territoryId": 137,
+  "position": [
+   10.635,
+   71.478,
+   -16.595
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1006305,
+  "name": "夏馬尼・洛馬尼",
+  "territoryId": 137,
+  "position": [
+   10.635,
+   71.478,
+   -16.595
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "葡萄酒港的夏馬尼・洛馬尼，有事想要委託給冒險者。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1006305,
+     "name": "夏馬尼・洛馬尼",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "journalText": "夏馬尼・洛馬尼所尋求的最棒的葡萄酒，是傳說中的〔…〕。和葡萄酒港的釀酒師們交談，收集情報。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和釀酒師交談",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006308,
+     "name": "都利姆・弗利姆",
+     "scenes": [
+      2
+     ],
+     "headScene": 2,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1006309,
+     "name": "雲格巴爾",
+     "scenes": [
+      3
+     ],
+     "headScene": 3,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "看來〔…〕在第七靈災時全數被毀……向葡萄酒港的夏馬尼・洛馬尼報告。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "向夏馬尼・洛馬尼報告",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006305,
+     "name": "夏馬尼・洛馬尼",
+     "scenes": [
+      4
+     ],
+     "headScene": 4,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 1,
+   "n": 1,
+   "op": "talk"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 0,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 4599,
+    "name": "剛力之妙藥",
+    "count": 3
+   },
+   {
+    "itemId": 4600,
+    "name": "巧力之妙藥",
+    "count": 3
+   },
+   {
+    "itemId": 4601,
+    "name": "耐力之妙藥",
+    "count": 3
+   },
+   {
+    "itemId": 4602,
+    "name": "智力之妙藥",
+    "count": 3
+   },
+   {
+    "itemId": 4603,
+    "name": "意力之妙藥",
+    "count": 3
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [],
+ "gates": [],
+ "open": [],
+ "ops": [
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": null,
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   66376
+  ],
+  "previousJoin": "all",
+  "level": 32,
+  "questHandlerId": "0x1034b",
+  "startTerritoryId": 137,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": true,
+ "status": "steps-listed",
+ "replayStatus": "OPEN"
+}

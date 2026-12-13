@@ -1,0 +1,384 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-3",
+ "questId": 66538,
+ "name": "另一類軍禮",
+ "level": 45,
+ "order": 208,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/e27-gap-cap-2/66538.json",
+ "playableListed": false,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66522
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 45
+ },
+ "issuer": {
+  "npcId": 1006531,
+  "name": "格拉烏蒙特",
+  "territoryId": 156,
+  "position": [
+   53.849,
+   25.01,
+   -697.047
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1006531,
+  "name": "格拉烏蒙特",
+  "territoryId": 156,
+  "position": [
+   53.849,
+   25.01,
+   -697.047
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "喪靈鐘的格拉烏蒙特在作戰開始前有事情想要委託給冒險者。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1006531,
+     "name": "格拉烏蒙特",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "kill",
+   "journalText": "為了偽裝成帝國兵，學習他們的軍禮是很重要的一件事情。在帝國中央堡附近的〔…〕觀察帝國兵，學習帝國式軍禮。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "在〔…〕等待",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "interact-eobj",
+     "eobjId": 2002238,
+     "name": "指定地點",
+     "scenes": [
+      2
+     ],
+     "headScene": 2,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": 156,
+      "position": [
+       -505.21,
+       -1.955,
+       -467.44
+      ],
+      "radius": 1.0,
+      "evidence": "client-sheet"
+     },
+     "n": 0
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2002546,
+     "name": "指定地點",
+     "scenes": [
+      4
+     ],
+     "headScene": 4,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 1
+    },
+    {
+     "op": "kill",
+     "bnpcNameId": 1809,
+     "name": "第五大隊劍鬥士",
+     "bnpcBaseId": 55,
+     "nameEvidence": "legacy layout spawn group 156.ambient.1809.55 (data/original-client/spawns/156.json, tier legacy_layout_candidate)",
+     "listedCount": 2,
+     "todoQty": null,
+     "eventEnemyPlacement": {
+      "levelId": 4300144,
+      "territoryId": 156,
+      "mapId": 25,
+      "position": [
+       -505.961,
+       -1.558,
+       -469.245
+      ],
+      "yaw": 1.8769,
+      "radius": 6.0,
+      "levelType": 9,
+      "object": 55,
+      "eventId": 0
+     },
+     "spawnTerritories": [
+      156
+     ],
+     "completesStep": false,
+     "n": 2
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "學會了帝國式軍禮。向喪靈鐘的格拉烏蒙特報告。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "向格拉烏蒙特報告",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006531,
+     "name": "格拉烏蒙特",
+     "scenes": [
+      7
+     ],
+     "headScene": 7,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 2,
+   "op": "kill"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 0,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "eobj-interact",
+  "event-enemies"
+ ],
+ "gates": [],
+ "open": [
+  "e27: {'id': 'spawn-group-missing:4300145', 'text': 'event-enemy member Level row 4300145 (BNpcBase 55, spawn seq 1) is in the Quest sheet but missing from spawn-groups-e25d.json', 'measure': 'data fix: add the member to the spawn-group generator input before opening event-enemies'}",
+  "e27: {'id': 'scene-order:seq1:2002238', 'text': 'seq 1 指定地點 (2002238): scene binding confidence order-dp (order alone)', 'measure': 'play seq 1 once and record which scene the client opens for 指定地點 (2002238)'}",
+  "e27: {'id': 'scene-order:seq1:2002546', 'text': 'seq 1 指定地點 (2002546): scene binding confidence order-dp (order alone)', 'measure': 'play seq 1 once and record which scene the client opens for 指定地點 (2002546)'}",
+  "e27: {'id': 'kill-name:seq1:1809', 'text': \"seq 1 kill '第五大隊劍鬥士': BNpcName 1809 paired with BNpcBase 55 by 'legacy layout spawn group 156.ambient.1809.55 (data/original' (INFERRED; the Level row names only the BNpcBase)\", 'measure': \"read the name tag of the spawned enemy in the client (seq 1) and compare with '第五大隊劍鬥士'\"}"
+ ],
+ "overlayEvidence": {
+  "e27": "closed"
+ },
+ "ops": [
+  "interact-eobj",
+  "kill",
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": null,
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   66522
+  ],
+  "previousJoin": "all",
+  "level": 45,
+  "questHandlerId": "0x103ea",
+  "startTerritoryId": 156,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": null,
+ "status": "steps-listed",
+ "laneEvidence": {
+  "note": "Archive only. Completion candidates are not credit or executable actions.",
+  "source": {
+   "definitions": "lane gap-cap-2 (gap-cap-2/FINAL/gap-cap-2.patch)",
+   "story": "data/story/msq/quests/66538.json",
+   "catalogue": "data/original-client/catalogue/msq.json order 208",
+   "label": "decoded sheets and scripts; nothing here is client behaviour",
+   "alsoDefinedByLanes": []
+  },
+  "walkability": {
+   "stepsTotal": 3,
+   "gaps": [],
+   "inferredBindingSteps": [],
+   "verdict": "complete"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1006531,
+       "npcName": "格拉烏蒙特",
+       "trigger": "talk-issuer",
+       "headScene": 0,
+       "scenes": [
+        0,
+        1
+       ],
+       "chainConditions": [
+        {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       ],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=structure",
+       "where": [
+        {
+         "territoryId": 156,
+         "position": [
+          53.849,
+          25.01,
+          -697.047
+         ],
+         "levelId": 4264515
+        }
+       ],
+       "role": "issuer",
+       "acceptOffer": true
+      }
+     ]
+    }
+   },
+   {
+    "seq": 1,
+    "complete": {
+     "mode": "all",
+     "modeBasis": "every listed enemy row must be killed (INFERRED from the decoded kill list)",
+     "count": 1,
+     "ops": [
+      {
+       "op": "kill",
+       "bnpcNameId": 1809,
+       "bnpcName": "第五大隊劍鬥士",
+       "bnpcBaseId": 55,
+       "qty": 2,
+       "qtyBasis": "count of identical event-enemy rows (sheet qty 0)",
+       "todoIndex": 255,
+       "nameEvidence": "legacy layout spawn group 156.ambient.1809.55 (data/original-client/spawns/156.json, tier legacy_layout_candidate)",
+       "evidence": "definitions-e25d kills row (BNpcName 1809, nameEvidence=legacy layout spawn group 156.ambient.1809.55 (data/original-client/spawns/156.json, tier legacy_layout_candidate)); qty from script counter max (Lua GetTodoArgs)",
+       "spawnTerritories": [
+        156
+       ],
+       "eventEnemy": {
+        "levelId": 4300144,
+        "territoryId": 156,
+        "position": [
+         -505.961,
+         -1.558,
+         -469.245
+        ],
+        "radius": 6.0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "seq": 255,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1006531,
+       "npcName": "格拉烏蒙特",
+       "trigger": "talk",
+       "headScene": 7,
+       "scenes": [
+        7
+       ],
+       "chainConditions": [],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=structure",
+       "where": [
+        {
+         "territoryId": 156,
+         "position": [
+          53.849,
+          25.01,
+          -697.047
+         ],
+         "levelId": 4264515
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "replayStatus": "OPEN"
+}

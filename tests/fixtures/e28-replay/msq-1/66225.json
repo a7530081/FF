@@ -1,0 +1,159 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-1",
+ "questId": 66225,
+ "name": "藍色的刺青",
+ "level": 14,
+ "order": 62,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": true,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   65950
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 14
+ },
+ "issuer": {
+  "npcId": 1002237,
+  "name": "吉姆托塔",
+  "territoryId": 135,
+  "position": [
+   167.559,
+   14.096,
+   683.925
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1000972,
+  "name": "巴德龍",
+  "territoryId": 128,
+  "position": [
+   20.298,
+   40.2,
+   -6.102
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "吉姆托塔有件事想要委託給實力過人的冒險者。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1002237,
+     "name": "吉姆托塔",
+     "scenes": [
+      0
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "從勝利號爆炸未遂事件的主謀阿茶菲因的物品中搜出了奇怪的書信，上面記載著暗號一般的文字。吉姆托塔等人無法解讀這些暗號，因此需要巴德龍的協助。將奇怪的書信交給沉溺海豚亭的巴德龍。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "將奇怪的書信交給利姆薩・羅敏薩的巴德龍",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "handover",
+     "npcId": 1000972,
+     "name": "巴德龍",
+     "scenes": [
+      2,
+      3
+     ],
+     "headScene": 2,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "items": [
+      {
+       "eventItemId": 2000520,
+       "name": "奇怪的書信",
+       "define": "ITEM0"
+      },
+      {
+       "eventItemId": 2000520,
+       "name": "奇怪的書信",
+       "define": "ITEM0"
+      }
+     ],
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "handover"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 239,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [],
+ "gates": [],
+ "open": [],
+ "ops": [
+  "handover",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": "Limsa Lominsa start",
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   65950
+  ],
+  "previousJoin": "all",
+  "level": 14,
+  "questHandlerId": "0x102b1",
+  "startTerritoryId": 135,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": true,
+ "status": "steps-listed",
+ "replayStatus": "OPEN"
+}

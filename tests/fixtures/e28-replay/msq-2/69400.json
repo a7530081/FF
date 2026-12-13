@@ -1,0 +1,184 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-2",
+ "questId": 69400,
+ "name": "席茲之亂",
+ "level": 28,
+ "order": 136,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": true,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   69399
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 28
+ },
+ "issuer": {
+  "npcId": 1006241,
+  "name": "艾蒂恩",
+  "territoryId": 154,
+  "position": [
+   17.369,
+   -44.866,
+   262.75
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1006241,
+  "name": "艾蒂恩",
+  "territoryId": 154,
+  "position": [
+   17.369,
+   -44.866,
+   262.75
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "秋瓜浮村的開山工艾蒂恩想和冒險者談談最近發現的屍體的事情。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1006241,
+     "name": "艾蒂恩",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "kill",
+   "journalText": "艾蒂恩認為受害者們有可能是遭到了〔…〕襲擊。打倒3隻〔…〕，調查是否有怪異事件的線索。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "討伐〔…〕",
+     "qty": 3
+    }
+   ],
+   "actions": [
+    {
+     "op": "kill",
+     "bnpcNameId": 224,
+     "name": "席茲",
+     "bnpcBaseId": 179,
+     "nameEvidence": "INFERRED",
+     "listedCount": 1,
+     "todoQty": 3,
+     "eventEnemyPlacement": null,
+     "spawnTerritories": [
+      154
+     ],
+     "completesStep": false,
+     "n": 0
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "打倒了3隻〔…〕，但是沒發現任何線索。向艾蒂恩報告。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "向艾蒂恩報告",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006241,
+     "name": "艾蒂恩",
+     "scenes": [
+      2
+     ],
+     "headScene": 2,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "kill"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 1544,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [],
+ "gates": [],
+ "open": [],
+ "ops": [
+  "kill",
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": null,
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   69399
+  ],
+  "previousJoin": "all",
+  "level": 28,
+  "questHandlerId": "0x10f18",
+  "startTerritoryId": 154,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": true,
+ "status": "steps-listed",
+ "replayStatus": "OPEN"
+}

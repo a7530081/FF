@@ -1,0 +1,498 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-3",
+ "questId": 69409,
+ "name": "南方堡死戰",
+ "level": 50,
+ "order": 217,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/e27-gap-cap-2/69409.json",
+ "playableListed": false,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   69408
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 50
+ },
+ "issuer": {
+  "npcId": 1006646,
+  "name": "艾德爾斯坦",
+  "territoryId": 147,
+  "position": [
+   -29.937,
+   46.965,
+   32.56
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1006657,
+  "name": "勞班",
+  "territoryId": 147,
+  "position": [
+   -294.79,
+   88.0,
+   -225.148
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "青磷精煉所的艾德爾斯坦希望冒險者出擊。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1006646,
+     "name": "艾德爾斯坦",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "journalText": "艾德爾斯坦讓冒險者前往帝國南方堡。和北薩納蘭帝國南方堡附近的勞班談談。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和勞班對話",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006657,
+     "name": "勞班",
+     "scenes": [
+      2
+     ],
+     "headScene": 2,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1006646,
+     "name": "艾德爾斯坦",
+     "scenes": [
+      3
+     ],
+     "headScene": 3,
+     "completesStep": false,
+     "hasCutscene": true,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    }
+   ],
+   "seqAfter": 2,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 2,
+   "type": "instance-entry",
+   "journalText": "和勞班進行了交談。賢者行軍行動的第3階段開始了。突破帝國南方堡！\n\n※調查進入點選擇「和NPC同伴進入」，或選擇設定選單裡的「劇情輔助器」，可以和NPC同伴一同進入副本。\n※和玩家一同進入時請透過任務搜尋器參加。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "突破神兵要塞帝國南方堡",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006662,
+     "name": null,
+     "scenes": [
+      4
+     ],
+     "headScene": 4,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1007682,
+     "name": "敏菲利亞",
+     "scenes": [
+      10
+     ],
+     "headScene": 10,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    },
+    {
+     "op": "talk",
+     "npcId": 1007683,
+     "name": "阿爾菲諾",
+     "scenes": [
+      11
+     ],
+     "headScene": 11,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 2
+    },
+    {
+     "op": "talk",
+     "npcId": 1006657,
+     "name": "勞班",
+     "scenes": [
+      12
+     ],
+     "headScene": 12,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 3
+    },
+    {
+     "op": "duty",
+     "cfcId": 15,
+     "name": "神兵要塞帝國南方堡",
+     "territoryId": 1043,
+     "levelRequired": 50,
+     "completesStep": true,
+     "label": "INFERRED (instance row of the quest; step-to-duty pairing by type)",
+     "n": 4
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "從地面入侵沉睡著最終究極武器的工坊比較困難。向帝國南方堡前的勞班報告。",
+   "todos": [
+    {
+     "index": 2,
+     "text": "向勞班報告",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006657,
+     "name": "勞班",
+     "scenes": [
+      13
+     ],
+     "headScene": 13,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 2,
+   "n": 4,
+   "op": "duty"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 5368,
+  "expFactor": 20,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 4279,
+    "name": "暗耀精準耳墜",
+    "count": 1
+   },
+   {
+    "itemId": 4280,
+    "name": "暗耀治癒耳墜",
+    "count": 1
+   },
+   {
+    "itemId": 4283,
+    "name": "暗耀詠咒耳墜",
+    "count": 1
+   },
+   {
+    "itemId": 5824,
+    "name": "亞拉戈銅幣",
+    "count": 3
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [
+  {
+   "cfcId": 15,
+   "name": "神兵要塞帝國南方堡",
+   "territoryId": 1043,
+   "levelRequired": 50
+  }
+ ],
+ "capabilities": [
+  "instance-duty"
+ ],
+ "gates": [],
+ "open": [
+  "e27: {'id': 'scene-order:seq1:1006646', 'text': 'seq 1 艾德爾斯坦 (1006646): scene binding confidence order-dp (order alone)', 'measure': 'play seq 1 once and record which scene the client opens for 艾德爾斯坦 (1006646)'}",
+  "e27: {'id': 'scene-order:seq2:1006662', 'text': 'seq 2 unnamed actor (1006662): scene binding confidence order-dp (order alone)', 'measure': 'play seq 2 once and record which scene the client opens for unnamed actor (1006662)'}"
+ ],
+ "overlayEvidence": {
+  "e27": "closed"
+ },
+ "ops": [
+  "duty",
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": null,
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   69408
+  ],
+  "previousJoin": "all",
+  "level": 50,
+  "questHandlerId": "0x10f21",
+  "startTerritoryId": 147,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": null,
+ "status": "steps-listed",
+ "laneEvidence": {
+  "note": "Archive only. Completion candidates are not credit or executable actions.",
+  "source": {
+   "definitions": "lane gap-cap-2 (gap-cap-2/FINAL/gap-cap-2.patch)",
+   "story": "data/story/msq/quests/69409.json",
+   "catalogue": "data/original-client/catalogue/msq.json order 217",
+   "label": "decoded sheets and scripts; nothing here is client behaviour",
+   "alsoDefinedByLanes": []
+  },
+  "walkability": {
+   "stepsTotal": 4,
+   "gaps": [],
+   "inferredBindingSteps": [],
+   "verdict": "complete"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1006646,
+       "npcName": "艾德爾斯坦",
+       "trigger": "talk-issuer",
+       "headScene": 0,
+       "scenes": [
+        0,
+        1
+       ],
+       "chainConditions": [
+        {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       ],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=structure",
+       "where": [
+        {
+         "territoryId": 147,
+         "position": [
+          -29.937,
+          46.965,
+          32.56
+         ],
+         "levelId": 4269938
+        }
+       ],
+       "role": "issuer",
+       "acceptOffer": true
+      }
+     ]
+    }
+   },
+   {
+    "seq": 1,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1006657,
+       "npcName": "勞班",
+       "trigger": "talk",
+       "headScene": 2,
+       "scenes": [
+        2
+       ],
+       "chainConditions": [],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=join",
+       "where": [
+        {
+         "territoryId": 147,
+         "position": [
+          -294.79,
+          88.0,
+          -225.148
+         ],
+         "levelId": 4270118
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "seq": 2,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "duty",
+       "cfcId": 15,
+       "name": "神兵要塞帝國南方堡",
+       "territoryId": 1043,
+       "levelRequired": 50,
+       "entryCandidates": [
+        {
+         "actorId": 1006662,
+         "actorName": null,
+         "scenes": [
+          4
+         ]
+        },
+        {
+         "actorId": 1007682,
+         "actorName": "敏菲利亞",
+         "scenes": [
+          10
+         ]
+        },
+        {
+         "actorId": 1007683,
+         "actorName": "阿爾菲諾",
+         "scenes": [
+          11
+         ]
+        },
+        {
+         "actorId": 1006657,
+         "actorName": "勞班",
+         "scenes": [
+          12
+         ]
+        }
+       ],
+       "evidence": "definitions-e25d instances (client sheet); entry NPC not decoded per instance"
+      }
+     ]
+    }
+   },
+   {
+    "seq": 255,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1006657,
+       "npcName": "勞班",
+       "trigger": "talk",
+       "headScene": 13,
+       "scenes": [
+        13
+       ],
+       "chainConditions": [],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=structure",
+       "where": [
+        {
+         "territoryId": 147,
+         "position": [
+          -294.79,
+          88.0,
+          -225.148
+         ],
+         "levelId": 4270118
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "replayStatus": "OPEN"
+}

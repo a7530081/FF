@@ -1,0 +1,345 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-gap",
+ "questId": 66422,
+ "name": "冰雪大地",
+ "level": 36,
+ "order": 170,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": false,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66420
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 36
+ },
+ "issuer": {
+  "npcId": 1006372,
+  "name": "呂多瓦",
+  "territoryId": 155,
+  "position": [
+   171.536,
+   222.693,
+   355.496
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1006377,
+  "name": "福勒莫爾",
+  "territoryId": 155,
+  "position": [
+   200.984,
+   293.33,
+   420.391
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "阿德內爾占星台的呂多瓦想要委託冒險者找人。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1006372,
+     "name": "呂多瓦",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "kill",
+   "journalText": "呂多瓦的同伴逾時未歸。尋找他的同伴並與其交談。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和負傷的騎兵對話",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006731,
+     "name": "負傷的騎兵",
+     "scenes": [
+      2
+     ],
+     "headScene": 2,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2002503,
+     "name": null,
+     "scenes": [
+      4
+     ],
+     "headScene": 4,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 1
+    },
+    {
+     "op": "kill",
+     "bnpcNameId": 1989,
+     "name": "神秘的襲擊者",
+     "bnpcBaseId": 724,
+     "nameEvidence": "pack-reference",
+     "listedCount": 1,
+     "todoQty": null,
+     "eventEnemyPlacement": {
+      "levelId": 4289901,
+      "territoryId": 155,
+      "mapId": 53,
+      "position": [
+       52.079,
+       234.302,
+       351.4
+      ],
+      "yaw": 2.6346,
+      "radius": 6.0,
+      "levelType": 9,
+      "object": 724,
+      "eventId": 0
+     },
+     "spawnTerritories": [
+      155
+     ],
+     "completesStep": false,
+     "n": 2
+    },
+    {
+     "op": "kill",
+     "bnpcNameId": 1989,
+     "name": "神秘的襲擊者",
+     "bnpcBaseId": 725,
+     "nameEvidence": "pack-reference",
+     "listedCount": 1,
+     "todoQty": null,
+     "eventEnemyPlacement": {
+      "levelId": 4289905,
+      "territoryId": 155,
+      "mapId": 53,
+      "position": [
+       48.538,
+       235.275,
+       346.432
+      ],
+      "yaw": 0.5058,
+      "radius": 6.0,
+      "levelType": 9,
+      "object": 725,
+      "eventId": 0
+     },
+     "spawnTerritories": [
+      155
+     ],
+     "completesStep": false,
+     "n": 3
+    }
+   ],
+   "seqAfter": 2,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 2,
+   "type": "talk",
+   "journalText": "冒險者遇到的襲擊者們好像是背棄了伊修加爾德使命的叛國賊異端者。向阿德內爾占星台的呂多瓦報告。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "向呂多瓦報告",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006372,
+     "name": "呂多瓦",
+     "scenes": [
+      7
+     ],
+     "headScene": 7,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    }
+   ],
+   "seqAfter": 3,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 3,
+   "type": "talk",
+   "journalText": "呂多瓦對冒險者心存感激。他將占星學家艾德梅勒介紹給了冒險者。和艾德梅勒談談。",
+   "todos": [
+    {
+     "index": 2,
+     "text": "和艾德梅勒談談",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006376,
+     "name": "艾德梅勒",
+     "scenes": [
+      8
+     ],
+     "headScene": 8,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "想要獲取情報就要得到台長的允許。和最上層裡的台長福勒莫爾談談。",
+   "todos": [
+    {
+     "index": 3,
+     "text": "和福勒莫爾談談",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006377,
+     "name": "福勒莫爾",
+     "scenes": [
+      9
+     ],
+     "headScene": 9,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 2,
+   "op": "kill"
+  },
+  {
+   "seq": 1,
+   "n": 3,
+   "op": "kill"
+  },
+  {
+   "seq": 2,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 3,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 0,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "event-enemies"
+ ],
+ "gates": [
+  "steps [2, 3] are mapped by order alone (order-dp): measure in the client first",
+  "kill: event enemies + talk target (K2): kill requirement OPEN"
+ ],
+ "open": [
+  "steps [2, 3] are mapped by order alone (order-dp): measure in the client first",
+  "kill: event enemies + talk target (K2): kill requirement OPEN"
+ ],
+ "ops": [
+  "interact-eobj",
+  "kill",
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": null,
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   66420
+  ],
+  "previousJoin": "all",
+  "level": 36,
+  "questHandlerId": "0x10376",
+  "startTerritoryId": 155,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": null,
+ "status": "steps-listed",
+ "replayStatus": "OPEN"
+}

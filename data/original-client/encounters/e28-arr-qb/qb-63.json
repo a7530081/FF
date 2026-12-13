@@ -1,0 +1,839 @@
+{
+ "schemaVersion": 1,
+ "tool": "e28-arr-qb-encounters/2026-12-12.1",
+ "generated": "2026-12-12",
+ "lane": "enc-arr-qb",
+ "territory": {
+  "territoryType": 308,
+  "bg": "l1f1",
+  "placeNameId": 67,
+  "placeName": "摩杜納",
+  "source": "MEASURED (TC TerritoryType 308 + PlaceName)"
+ },
+ "status": "encounter-script candidate data; default-off; nothing reads this folder; runtime_ready=false; not verified in the client",
+ "labels": {
+  "MEASURED": "read from an installed TC sheet (row given) or a project/lane data file (path given)",
+  "REF": "reference-tier source (Sapphire 3.3 layout/script, AkuTrack, Mappy, community join); not TC 7.3 evidence",
+  "INFERRED": "derived by the rule written next to the value",
+  "OPEN": "no local or web evidence; needs the client or a better source",
+  "改編": "adapted project rule, not original behaviour",
+  "web-sourced, to verify": "identification from a public web page; never adopted unless local data agrees"
+ },
+ "sources": {
+  "bindings": {
+   "path": "data/original-client/quest-battles/blk-qb-enemies/enemy-bindings.json",
+   "sha256": "bdf6cf8964d43bd9859f0303784f9586b4b7d3c9c48436d014ca6e30b6ddebd0"
+  },
+  "projectQuestBattle": "data/original-client/quest-battles/63.json",
+  "sheets": "named_tables/exd",
+  "sapphireLayouts": "work/world-evidence-pack/FFXIV_TW_7_3_World_Evidence/tables/sapphire_legacy_layouts.jsonl.gz",
+  "monsterSkills": "data/original-client/monster-skills.json",
+  "hpTable": "data/original-client/monster-hp-v3.json",
+  "sapphireScript": null
+ },
+ "ambient": [
+  {
+   "groupKey": "308.qb63.2088.1989",
+   "bnpcBase": {
+    "value": 1989,
+    "source": "tc_sheet:Level.Object",
+    "tier": "client_sheet",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 2088,
+     "source": "blk-qb-enemies (position)",
+     "tier": "REF-observation + client_sheet"
+    },
+    "tcName": {
+     "value": "第五大隊弓鬥士",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     42,
+     42
+    ],
+    "source": "see points[].level",
+    "tier": "mixed"
+   },
+   "count": 3,
+   "layers": [
+    "QuestBattle 63"
+   ],
+   "points": [
+    {
+     "instanceId": 4270002,
+     "position": [
+      -141.091,
+      -3.012,
+      -618.296
+     ],
+     "rotationRad": 2.4169,
+     "level": 42,
+     "levelSource": "REF Sapphire 3.3 layout level_raw (layout 4270002)",
+     "layer": "QuestBattle 63 INIT_POP_1_ARC_01",
+     "param": "INIT_POP_1_ARC_01",
+     "wave": 1,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "aggroRaw": {
+      "activeType": 3,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       80,
+       10
+      ],
+      "senseRangeRate": 80.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "REF Sapphire 3.3 raw sense fields (kept as is)",
+     "loaderAggroReading": "passive (loader maps only sense 1/2)",
+     "sourceRow": "TC Level 4270002"
+    },
+    {
+     "instanceId": 4270003,
+     "position": [
+      -140.723,
+      -2.949,
+      -620.179
+     ],
+     "rotationRad": 2.4111,
+     "level": 42,
+     "levelSource": "REF Sapphire 3.3 layout level_raw (layout 4270003)",
+     "layer": "QuestBattle 63 INIT_POP_1_ARC_02",
+     "param": "INIT_POP_1_ARC_02",
+     "wave": 1,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "aggroRaw": {
+      "activeType": 3,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       80,
+       10
+      ],
+      "senseRangeRate": 80.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "REF Sapphire 3.3 raw sense fields (kept as is)",
+     "loaderAggroReading": "passive (loader maps only sense 1/2)",
+     "sourceRow": "TC Level 4270003"
+    },
+    {
+     "instanceId": 4270061,
+     "position": [
+      -173.999,
+      -3.521,
+      -593.916
+     ],
+     "rotationRad": 1.7862,
+     "level": 42,
+     "levelSource": "REF Sapphire 3.3 layout level_raw (layout 4270061)",
+     "layer": "QuestBattle 63 INIT_POP_2_ARC_01",
+     "param": "INIT_POP_2_ARC_01",
+     "wave": 2,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "aggroRaw": {
+      "activeType": 3,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       80,
+       10
+      ],
+      "senseRangeRate": 80.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "REF Sapphire 3.3 raw sense fields (kept as is)",
+     "loaderAggroReading": "passive (loader maps only sense 1/2)",
+     "sourceRow": "TC Level 4270061"
+    }
+   ],
+   "hp": {
+    "value": null,
+    "source": "see x_encounter",
+    "tier": "OPEN",
+    "note": "no HP observation row is shaped for the loader here; HP per placement is in x_encounter (loader falls back to its level rule)"
+   },
+   "x_qb": {
+    "questBattleId": 63,
+    "evidenceTier": "MEASURED-local TC Level + TC BNpcName text; name REF-observation AkuTrack (position); Sapphire 3.3 REF agrees",
+    "nameplateCheck": "OPEN"
+   }
+  },
+  {
+   "groupKey": "308.qb63.1811.1990",
+   "bnpcBase": {
+    "value": 1990,
+    "source": "tc_sheet:Level.Object",
+    "tier": "client_sheet",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 1811,
+     "source": "blk-qb-enemies (position)",
+     "tier": "REF-observation + client_sheet"
+    },
+    "tcName": {
+     "value": "第五大隊騎士",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     42,
+     42
+    ],
+    "source": "see points[].level",
+    "tier": "mixed"
+   },
+   "count": 3,
+   "layers": [
+    "QuestBattle 63"
+   ],
+   "points": [
+    {
+     "instanceId": 4270007,
+     "position": [
+      -136.727,
+      -3.033,
+      -619.162
+     ],
+     "rotationRad": 2.7694,
+     "level": 42,
+     "levelSource": "REF Sapphire 3.3 layout level_raw (layout 4270007)",
+     "layer": "QuestBattle 63 INIT_POP_1_LNC_01",
+     "param": "INIT_POP_1_LNC_01",
+     "wave": 1,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "aggroRaw": {
+      "activeType": 3,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       80,
+       10
+      ],
+      "senseRangeRate": 80.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "REF Sapphire 3.3 raw sense fields (kept as is)",
+     "loaderAggroReading": "passive (loader maps only sense 1/2)",
+     "sourceRow": "TC Level 4270007"
+    },
+    {
+     "instanceId": 4270008,
+     "position": [
+      -138.439,
+      -2.958,
+      -620.783
+     ],
+     "rotationRad": 2.5389,
+     "level": 42,
+     "levelSource": "REF Sapphire 3.3 layout level_raw (layout 4270008)",
+     "layer": "QuestBattle 63 INIT_POP_1_LNC_02",
+     "param": "INIT_POP_1_LNC_02",
+     "wave": 1,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "aggroRaw": {
+      "activeType": 3,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       80,
+       10
+      ],
+      "senseRangeRate": 80.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "REF Sapphire 3.3 raw sense fields (kept as is)",
+     "loaderAggroReading": "passive (loader maps only sense 1/2)",
+     "sourceRow": "TC Level 4270008"
+    },
+    {
+     "instanceId": 4270060,
+     "position": [
+      -171.046,
+      -3.494,
+      -592.324
+     ],
+     "rotationRad": 1.73,
+     "level": 42,
+     "levelSource": "REF Sapphire 3.3 layout level_raw (layout 4270060)",
+     "layer": "QuestBattle 63 INIT_POP_2_LNC_01",
+     "param": "INIT_POP_2_LNC_01",
+     "wave": 2,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "aggroRaw": {
+      "activeType": 3,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       80,
+       10
+      ],
+      "senseRangeRate": 80.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "REF Sapphire 3.3 raw sense fields (kept as is)",
+     "loaderAggroReading": "passive (loader maps only sense 1/2)",
+     "sourceRow": "TC Level 4270060"
+    }
+   ],
+   "hp": {
+    "value": null,
+    "source": "see x_encounter",
+    "tier": "OPEN",
+    "note": "no HP observation row is shaped for the loader here; HP per placement is in x_encounter (loader falls back to its level rule)"
+   },
+   "x_qb": {
+    "questBattleId": 63,
+    "evidenceTier": "MEASURED-local TC Level + TC BNpcName text; name REF-observation AkuTrack (position); Sapphire 3.3 REF agrees",
+    "nameplateCheck": "OPEN"
+   }
+  },
+  {
+   "groupKey": "308.qb63.1809.1991",
+   "bnpcBase": {
+    "value": 1991,
+    "source": "tc_sheet:Level.Object",
+    "tier": "client_sheet",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 1809,
+     "source": "blk-qb-enemies (position)",
+     "tier": "REF-observation + client_sheet"
+    },
+    "tcName": {
+     "value": "第五大隊劍鬥士",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     42,
+     42
+    ],
+    "source": "see points[].level",
+    "tier": "mixed"
+   },
+   "count": 1,
+   "layers": [
+    "QuestBattle 63"
+   ],
+   "points": [
+    {
+     "instanceId": 4270011,
+     "position": [
+      -139.454,
+      -3.049,
+      -618.059
+     ],
+     "rotationRad": 2.4637,
+     "level": 42,
+     "levelSource": "REF Sapphire 3.3 layout level_raw (layout 4270011)",
+     "layer": "QuestBattle 63 INIT_POP_1_GLA_01",
+     "param": "INIT_POP_1_GLA_01",
+     "wave": 1,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "aggroRaw": {
+      "activeType": 3,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       80,
+       10
+      ],
+      "senseRangeRate": 80.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "REF Sapphire 3.3 raw sense fields (kept as is)",
+     "loaderAggroReading": "passive (loader maps only sense 1/2)",
+     "sourceRow": "TC Level 4270011"
+    }
+   ],
+   "hp": {
+    "value": null,
+    "source": "see x_encounter",
+    "tier": "OPEN",
+    "note": "no HP observation row is shaped for the loader here; HP per placement is in x_encounter (loader falls back to its level rule)"
+   },
+   "x_qb": {
+    "questBattleId": 63,
+    "evidenceTier": "MEASURED-local TC Level + TC BNpcName text; name REF-observation AkuTrack (position); Sapphire 3.3 REF agrees",
+    "nameplateCheck": "OPEN"
+   }
+  },
+  {
+   "groupKey": "308.qb63.2092.1988",
+   "bnpcBase": {
+    "value": 1988,
+    "source": "tc_sheet:Level.Object",
+    "tier": "client_sheet",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 2092,
+     "source": "blk-qb-enemies (position)",
+     "tier": "REF-observation + client_sheet"
+    },
+    "tcName": {
+     "value": "魔導死神",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     46,
+     46
+    ],
+    "source": "see points[].level",
+    "tier": "mixed"
+   },
+   "count": 1,
+   "layers": [
+    "QuestBattle 63"
+   ],
+   "points": [
+    {
+     "instanceId": 4270036,
+     "position": [
+      -141.706,
+      -3.233,
+      -614.672
+     ],
+     "rotationRad": 2.4179,
+     "level": 46,
+     "levelSource": "REF Sapphire 3.3 layout level_raw (layout 4270036)",
+     "layer": "QuestBattle 63 INIT_POP_1_ARMOR_01",
+     "param": "INIT_POP_1_ARMOR_01",
+     "wave": 1,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "aggroRaw": {
+      "activeType": 3,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       80,
+       10
+      ],
+      "senseRangeRate": 80.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "REF Sapphire 3.3 raw sense fields (kept as is)",
+     "loaderAggroReading": "passive (loader maps only sense 1/2)",
+     "sourceRow": "TC Level 4270036"
+    }
+   ],
+   "hp": {
+    "value": null,
+    "source": "see x_encounter",
+    "tier": "OPEN",
+    "note": "no HP observation row is shaped for the loader here; HP per placement is in x_encounter (loader falls back to its level rule)"
+   },
+   "x_qb": {
+    "questBattleId": 63,
+    "evidenceTier": "MEASURED-local TC Level + TC BNpcName text; name REF-observation AkuTrack (position); Sapphire 3.3 REF agrees",
+    "nameplateCheck": "OPEN"
+   }
+  },
+  {
+   "groupKey": "308.qb63.2090.1992",
+   "bnpcBase": {
+    "value": 1992,
+    "source": "tc_sheet:Level.Object",
+    "tier": "client_sheet",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 2090,
+     "source": "blk-qb-enemies (position)",
+     "tier": "REF-observation + client_sheet"
+    },
+    "tcName": {
+     "value": "第五大隊醫護兵",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     42,
+     42
+    ],
+    "source": "see points[].level",
+    "tier": "mixed"
+   },
+   "count": 1,
+   "layers": [
+    "QuestBattle 63"
+   ],
+   "points": [
+    {
+     "instanceId": 4270059,
+     "position": [
+      -170.006,
+      -3.271,
+      -589.698
+     ],
+     "rotationRad": 1.5696,
+     "level": 42,
+     "levelSource": "REF Sapphire 3.3 layout level_raw (layout 4270059)",
+     "layer": "QuestBattle 63 INIT_POP_2_CNJ_01",
+     "param": "INIT_POP_2_CNJ_01",
+     "wave": 2,
+     "wanderingRangeRaw": 6,
+     "popIntervalRaw": 120,
+     "aggroRaw": {
+      "activeType": 3,
+      "sense": [
+       3,
+       0
+      ],
+      "senseRange": [
+       80,
+       10
+      ],
+      "senseRangeRate": 80.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "REF Sapphire 3.3 raw sense fields (kept as is)",
+     "loaderAggroReading": "passive (loader maps only sense 1/2)",
+     "sourceRow": "TC Level 4270059"
+    }
+   ],
+   "hp": {
+    "value": null,
+    "source": "see x_encounter",
+    "tier": "OPEN",
+    "note": "no HP observation row is shaped for the loader here; HP per placement is in x_encounter (loader falls back to its level rule)"
+   },
+   "x_qb": {
+    "questBattleId": 63,
+    "evidenceTier": "MEASURED-local TC Level + TC BNpcName text; name REF-observation AkuTrack (position); Sapphire 3.3 REF agrees",
+    "nameplateCheck": "OPEN"
+   }
+  }
+ ],
+ "separate": {
+  "unboundEnemies": [],
+  "helpers": [],
+  "duplicateLevelRows": [],
+  "allies": [
+   {
+    "param": "INIT_P_POP_CID",
+    "levelRow": 4270049,
+    "role": "ally",
+    "bnpcBaseId": 1987,
+    "status": "bound",
+    "bnpcNameId": 1486,
+    "name": "希德",
+    "position": [
+     -126.601,
+     -2.749,
+     -628.706
+    ]
+   }
+  ]
+ },
+ "x_encounter": {
+  "questBattleId": 63,
+  "quest": {
+   "id": 66540,
+   "name": "奪取魔導裝甲",
+   "level": 46,
+   "nativeId": "GaiUsc604_01004",
+   "groups": [
+    "msq:uldah",
+    "msq:gridania",
+    "msq:limsa"
+   ]
+  },
+  "levelSync": {
+   "value": 50,
+   "source": "MEASURED TC QuestBattle 63 LevelSync"
+  },
+  "timeLimit": {
+   "value": 30,
+   "unit": "minutes (INFERRED)",
+   "source": "MEASURED TC QuestBattle 63 TimeLimit"
+  },
+  "loaderNotes": [
+   "FieldWorld.OriginalSpawns spawns every ambient point at once; the wavePlan needs a wave gate (HOOKS.md)",
+   "the loader respawns placements (Math.Max(5, popIntervalRaw)); quest-battle enemies must not respawn (HOOKS.md)",
+   "aggro: the loader maps only sense 1/2; points marked loaderAggroReading=passive stay passive unless the wave gate aggroes them"
+  ],
+  "wavePlan": [
+   {
+    "order": 1,
+    "waveKey": "1",
+    "trigger": "duty start",
+    "triggerStructured": {
+     "kind": "dutyStart"
+    },
+    "triggerRaw": null,
+    "triggerEvidence": "改編 (wave key from blk-qb-enemies `wave`, i.e. the param naming; original order and triggers OPEN)",
+    "members": [
+     "m308.4270002",
+     "m308.4270003",
+     "m308.4270007",
+     "m308.4270008",
+     "m308.4270011",
+     "m308.4270036"
+    ]
+   },
+   {
+    "order": 2,
+    "waveKey": "2",
+    "trigger": "previous wave defeated",
+    "triggerStructured": {
+     "kind": "previousWaveDefeated",
+     "afterWave": 1
+    },
+    "triggerRaw": null,
+    "triggerEvidence": "改編 (wave key from blk-qb-enemies `wave`, i.e. the param naming; original order and triggers OPEN)",
+    "members": [
+     "m308.4270061",
+     "m308.4270060",
+     "m308.4270059"
+    ]
+   }
+  ],
+  "trashPacks": [
+   {
+    "packId": "qb63.wave.1",
+    "waveKey": "1",
+    "centroid": [
+     -139.69,
+     -3.039,
+     -618.525
+    ],
+    "radiusM": 4.35,
+    "members": [
+     {
+      "spawnId": "m308.4270002",
+      "param": "INIT_POP_1_ARC_01",
+      "levelRow": 4270002,
+      "bnpcNameId": 2088,
+      "name": "第五大隊弓鬥士",
+      "position": [
+       -141.091,
+       -3.012,
+       -618.296
+      ],
+      "level": 42
+     },
+     {
+      "spawnId": "m308.4270003",
+      "param": "INIT_POP_1_ARC_02",
+      "levelRow": 4270003,
+      "bnpcNameId": 2088,
+      "name": "第五大隊弓鬥士",
+      "position": [
+       -140.723,
+       -2.949,
+       -620.179
+      ],
+      "level": 42
+     },
+     {
+      "spawnId": "m308.4270007",
+      "param": "INIT_POP_1_LNC_01",
+      "levelRow": 4270007,
+      "bnpcNameId": 1811,
+      "name": "第五大隊騎士",
+      "position": [
+       -136.727,
+       -3.033,
+       -619.162
+      ],
+      "level": 42
+     },
+     {
+      "spawnId": "m308.4270008",
+      "param": "INIT_POP_1_LNC_02",
+      "levelRow": 4270008,
+      "bnpcNameId": 1811,
+      "name": "第五大隊騎士",
+      "position": [
+       -138.439,
+       -2.958,
+       -620.783
+      ],
+      "level": 42
+     },
+     {
+      "spawnId": "m308.4270011",
+      "param": "INIT_POP_1_GLA_01",
+      "levelRow": 4270011,
+      "bnpcNameId": 1809,
+      "name": "第五大隊劍鬥士",
+      "position": [
+       -139.454,
+       -3.049,
+       -618.059
+      ],
+      "level": 42
+     },
+     {
+      "spawnId": "m308.4270036",
+      "param": "INIT_POP_1_ARMOR_01",
+      "levelRow": 4270036,
+      "bnpcNameId": 2092,
+      "name": "魔導死神",
+      "position": [
+       -141.706,
+       -3.233,
+       -614.672
+      ],
+      "level": 46
+     }
+    ],
+    "evidence": "positions MEASURED (TC Level rows); grouping by param wave key INFERRED"
+   },
+   {
+    "packId": "qb63.wave.2",
+    "waveKey": "2",
+    "centroid": [
+     -171.684,
+     -3.429,
+     -591.979
+    ],
+    "radiusM": 3.02,
+    "members": [
+     {
+      "spawnId": "m308.4270061",
+      "param": "INIT_POP_2_ARC_01",
+      "levelRow": 4270061,
+      "bnpcNameId": 2088,
+      "name": "第五大隊弓鬥士",
+      "position": [
+       -173.999,
+       -3.521,
+       -593.916
+      ],
+      "level": 42
+     },
+     {
+      "spawnId": "m308.4270060",
+      "param": "INIT_POP_2_LNC_01",
+      "levelRow": 4270060,
+      "bnpcNameId": 1811,
+      "name": "第五大隊騎士",
+      "position": [
+       -171.046,
+       -3.494,
+       -592.324
+      ],
+      "level": 42
+     },
+     {
+      "spawnId": "m308.4270059",
+      "param": "INIT_POP_2_CNJ_01",
+      "levelRow": 4270059,
+      "bnpcNameId": 2090,
+      "name": "第五大隊醫護兵",
+      "position": [
+       -170.006,
+       -3.271,
+       -589.698
+      ],
+      "level": 42
+     }
+    ],
+    "evidence": "positions MEASURED (TC Level rows); grouping by param wave key INFERRED"
+   }
+  ],
+  "bosses": [],
+  "adds": [],
+  "addsEvidence": "OPEN (no local source names adds or their triggers)",
+  "actionParams": [
+   {
+    "slot": 21,
+    "symbol": "LOC_ACTION1",
+    "actionId": 587,
+    "tcName": "滲透",
+    "classification": "not in the v4 candidate CSV",
+    "usableAsEnemyAbility": false,
+    "actionClassJob": -1,
+    "excludedBecause": "script/cutscene/trigger symbol or player-scope CSV flag",
+    "label": "MEASURED (TC QuestBattle 63 param slot 21) + Action row; owner/schedule/probability OPEN in every local source"
+   },
+   {
+    "slot": 23,
+    "symbol": "DEF_ACTION_OVER_BOOST",
+    "actionId": 1286,
+    "tcName": "超頻",
+    "classification": "DEF_ACTION_NAME_CANDIDATE",
+    "usableAsEnemyAbility": true,
+    "actionClassJob": -1,
+    "excludedBecause": null,
+    "label": "MEASURED (TC QuestBattle 63 param slot 23) + Action row; owner/schedule/probability OPEN in every local source"
+   }
+  ],
+  "winCondition": {
+   "original": "OPEN",
+   "originalStructured": {
+    "kind": "OPEN"
+   },
+   "adapted": "改編: every ambient enemy of every wave defeated (boss wave last); zero spawned enemies never counts as a win; helpers and unbound rows excluded",
+   "objectiveText": null,
+   "defeat": "改編: player KO or time limit -> fail; the quest log does not change"
+  },
+  "lootCoffers": {
+   "rows": [],
+   "evidence": "OPEN: no coffer row found locally (quest-battle rewards come from the Quest row, INFERRED)",
+   "checked": [
+    "stats_instance_item_edges_community.jsonl.gz (9152 rows scanned): 0 rows for territory 308",
+    "stats_duty_chest_boss_reward_details_community.jsonl.gz (15885 rows scanned): 0 rows for territory 308",
+    "TC QuestBattle row 63: columns are params, Quest, TimeLimit, LevelSync, QuestBattleScene (no treasure column)",
+    "data/original-client/quest-battles/63.json: no coffer field"
+   ]
+  },
+  "counts": {
+   "ambientGroups": 5,
+   "ambientPoints": 9,
+   "unbound": 0,
+   "helpers": 0,
+   "duplicateLevelRows": 0,
+   "bosses": 0,
+   "waves": 2
+  }
+ }
+}

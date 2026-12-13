@@ -1,0 +1,361 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-1",
+ "questId": 65983,
+ "name": "大樹之蔭下蠢動的黑暗",
+ "level": 14,
+ "order": 63,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": false,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   65982
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 14
+ },
+ "issuer": {
+  "npcId": 1000100,
+  "name": "繆恩",
+  "territoryId": 132,
+  "position": [
+   23.85,
+   -8.0,
+   115.923
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1003061,
+  "name": "盧因",
+  "territoryId": 204,
+  "position": [
+   0.01,
+   0.503,
+   -4.374
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "魔女咖啡館的繆恩，想要將格里達尼亞的未來託付給冒險者……",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1000100,
+     "name": "繆恩",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": true,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "deliver-item",
+   "journalText": "繆恩說，鳥人族很有可能會襲擊格里達尼亞的聖地之一「長老樹」。將繆恩的密函交給神勇隊司令室的盧因。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "將繆恩的密函交給神勇隊司令室的盧因",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "handover",
+     "npcId": 1003061,
+     "name": "盧因",
+     "scenes": [
+      2,
+      3
+     ],
+     "headScene": 2,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "items": [
+      {
+       "eventItemId": 2000249,
+       "name": "繆恩的密函",
+       "define": "ITEM0"
+      }
+     ],
+     "n": 0
+    }
+   ],
+   "seqAfter": 2,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 2,
+   "type": "enter-area",
+   "journalText": "鳥人族果然襲擊了長老樹。迅速前往位於常影區的長老樹。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "前往長老樹",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1000456,
+     "name": "神勇隊師團長",
+     "scenes": [
+      5,
+      6
+     ],
+     "headScene": 5,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "startsQuestBattle": {
+      "define": "QUESTBATTLE0",
+      "questBattleId": 12,
+      "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+     },
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1000457,
+     "name": null,
+     "scenes": [
+      7
+     ],
+     "headScene": 7,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "startsQuestBattle": {
+      "define": "QUESTBATTLE0",
+      "questBattleId": 12,
+      "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+     },
+     "n": 1
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2001836,
+     "name": null,
+     "scenes": [
+      20
+     ],
+     "headScene": 20,
+     "completesStep": false,
+     "hasCutscene": true,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 2
+    },
+    {
+     "op": "enter-area",
+     "todoIndex": 1,
+     "territoryId": 148,
+     "position": [
+      -303.799,
+      10.992,
+      165.186
+     ],
+     "radius": 204.0,
+     "levelId": 3854370,
+     "object": 0,
+     "completesStep": false,
+     "n": 3
+    },
+    {
+     "op": "enter-area",
+     "todoIndex": 1,
+     "territoryId": 148,
+     "position": [
+      -319.895,
+      21.416,
+      180.056
+     ],
+     "radius": 1.0,
+     "levelId": 3803253,
+     "object": 1000719,
+     "completesStep": false,
+     "n": 4
+    }
+   ],
+   "seqAfter": 3,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 3,
+   "type": "quest-battle",
+   "journalText": "成功從鳥人族手上保護了長老樹。據說，鳥人族可能是受那個襲擊冒險者的假面魔道士煽動。",
+   "todos": [
+    {
+     "index": 2,
+     "text": "和神勇隊司令室的盧因對話",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "quest-battle",
+     "questBattleId": 12,
+     "completesStep": true,
+     "n": 0
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "薩雷安出身的二人組，還有那個被打倒的魔道士身上掉落的黑水晶……雖然尚有很多謎團未解，不過盧因還是對冒險者的出色表現表示了感謝。到神勇隊司令室，去見盧因。",
+   "todos": [
+    {
+     "index": 3,
+     "text": "和神勇隊司令室的盧因對話",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1003061,
+     "name": "盧因",
+     "scenes": [
+      21
+     ],
+     "headScene": 21,
+     "completesStep": true,
+     "hasCutscene": true,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1000423,
+     "name": "神勇隊隊員",
+     "scenes": [
+      22
+     ],
+     "headScene": 22,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "handover"
+  },
+  {
+   "seq": 2,
+   "n": 3,
+   "op": "enter-area"
+  },
+  {
+   "seq": 2,
+   "n": 4,
+   "op": "enter-area"
+  },
+  {
+   "seq": 3,
+   "n": 0,
+   "op": "quest-battle"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 0,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 4428,
+    "name": "密林指環",
+    "count": 1
+   }
+  ],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "cutscene",
+  "eobj-interact",
+  "hand-over",
+  "quest-battle"
+ ],
+ "gates": [],
+ "open": [],
+ "ops": [
+  "enter-area",
+  "handover",
+  "interact-eobj",
+  "quest-battle",
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": "Gridania start",
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   65982
+  ],
+  "previousJoin": "all",
+  "level": 14,
+  "questHandlerId": "0x101bf",
+  "startTerritoryId": 132,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": null,
+ "status": "steps-listed",
+ "replayStatus": "OPEN"
+}

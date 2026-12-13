@@ -1,0 +1,209 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-gap",
+ "questId": 66414,
+ "name": "落葉歸根",
+ "level": 35,
+ "order": 166,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": true,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66412
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 35
+ },
+ "issuer": {
+  "npcId": 1003958,
+  "name": "艾莉內德",
+  "territoryId": 145,
+  "position": [
+   -497.674,
+   -19.632,
+   39.995
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1003958,
+  "name": "艾莉內德",
+  "territoryId": 145,
+  "position": [
+   -497.674,
+   -19.632,
+   39.995
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "聖阿達瑪・蘭達瑪教會的艾莉內德，想要搬運風精靈族的遺體。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1003958,
+     "name": "艾莉內德",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "deliver-item",
+   "journalText": "冒險者從沙之家搬運的遺體中也有風精靈族的遺體。將〔…〕交給風精靈暫留地的科姆希奧。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "將〔…〕交給風精靈暫留地的科姆希奧",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "handover",
+     "npcId": 1000580,
+     "name": "科姆希奧",
+     "scenes": [
+      2,
+      3
+     ],
+     "headScene": 2,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "items": [
+      {
+       "eventItemId": 2000966,
+       "name": "諾拉克希亞的遺體",
+       "define": "ITEM0"
+      }
+     ],
+     "n": 0
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "諾拉克希亞會由風精靈族人們安葬。返回聖阿達瑪・蘭達瑪教會，向艾莉內德報告。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "和聖阿達瑪・蘭達瑪教會的艾莉內德對話",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1003958,
+     "name": "艾莉內德",
+     "scenes": [
+      5
+     ],
+     "headScene": 5,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "handover"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 0,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 27639,
+    "name": "亞麻頭巾",
+    "count": 1
+   },
+   {
+    "itemId": 2774,
+    "name": "秘銀眼鏡",
+    "count": 1
+   },
+   {
+    "itemId": 5825,
+    "name": "亞拉戈銀幣",
+    "count": 5
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "hand-over"
+ ],
+ "gates": [],
+ "open": [],
+ "ops": [
+  "handover",
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": null,
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   66412
+  ],
+  "previousJoin": "all",
+  "level": 35,
+  "questHandlerId": "0x1036e",
+  "startTerritoryId": 145,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": true,
+ "status": "steps-listed",
+ "replayStatus": "OPEN"
+}

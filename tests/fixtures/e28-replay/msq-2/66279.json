@@ -1,0 +1,181 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-2",
+ "questId": 66279,
+ "name": "巴斯卡隆的禮物",
+ "level": 24,
+ "order": 117,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": true,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66050
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 24
+ },
+ "issuer": {
+  "npcId": 1000590,
+  "name": "巴斯卡隆",
+  "territoryId": 153,
+  "position": [
+   -165.911,
+   9.869,
+   -81.315
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1000576,
+  "name": "諾蕾克希亞",
+  "territoryId": 152,
+  "position": [
+   21.469,
+   -4.562,
+   221.79
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "巴斯卡隆酒家的巴斯卡隆，想將某樣東西交給風精靈族。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1000590,
+     "name": "巴斯卡隆",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "收下了巴斯卡隆想交給風精靈族的禮物。將〔…〕交給風精靈暫留地的諾蕾克希亞。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "將〔…〕交給風精靈暫留地的諾蕾克希亞",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "handover",
+     "npcId": 1000576,
+     "name": "諾蕾克希亞",
+     "scenes": [
+      2,
+      3
+     ],
+     "headScene": 2,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "items": [
+      {
+       "eventItemId": 2000595,
+       "name": "阿澤瑪玫瑰精油",
+       "define": "ITEM0"
+      },
+      {
+       "eventItemId": 2000595,
+       "name": "阿澤瑪玫瑰精油",
+       "define": "ITEM0"
+      }
+     ],
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "handover"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 1201,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 3804,
+    "name": "黑鐵鱗脛甲",
+    "count": 1
+   },
+   {
+    "itemId": 3802,
+    "name": "黑鐵長筒靴",
+    "count": 1
+   },
+   {
+    "itemId": 3806,
+    "name": "山羊革鴨嘴靴",
+    "count": 1
+   },
+   {
+    "itemId": 5825,
+    "name": "亞拉戈銀幣",
+    "count": 1
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [],
+ "gates": [],
+ "open": [],
+ "ops": [
+  "handover",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": null,
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   66050
+  ],
+  "previousJoin": "all",
+  "level": 24,
+  "questHandlerId": "0x102e7",
+  "startTerritoryId": 153,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": true,
+ "status": "steps-listed",
+ "replayStatus": "OPEN"
+}

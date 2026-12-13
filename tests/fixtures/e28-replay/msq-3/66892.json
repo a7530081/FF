@@ -1,0 +1,384 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-3",
+ "questId": 66892,
+ "name": "兩位領袖",
+ "level": 50,
+ "order": 236,
+ "patch": "2.2",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": true,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   69418
+  ],
+  "join": "all",
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "startClassJobId": null,
+  "level": 50
+ },
+ "issuer": {
+  "npcId": 1008542,
+  "name": "敏菲利亞",
+  "territoryId": 351,
+  "position": [
+   0.818,
+   -1.996,
+   -42.544
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1006614,
+  "name": "法爾克布瑞達",
+  "territoryId": 138,
+  "position": [
+   65.902,
+   -3.125,
+   61.447
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "石之家的敏菲利亞有一個提議。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1008542,
+     "name": "敏菲利亞",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "journalText": "敏菲利亞答應了協助阻止魚人族召喚蠻神利維坦的作戰。前往利姆薩・羅敏薩的提督室，和梅爾維布談談。下層甲板工事大廳的贊特海爾會帶領冒險者前往提督室。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和提督室的梅爾維布對話",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1002694,
+     "name": "梅爾維布",
+     "scenes": [
+      2
+     ],
+     "headScene": 2,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1008542,
+     "name": "敏菲利亞",
+     "scenes": [
+      3
+     ],
+     "headScene": 3,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    },
+    {
+     "op": "talk",
+     "npcId": 1001029,
+     "name": "贊特海爾",
+     "scenes": [
+      4
+     ],
+     "headScene": 4,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 2
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "梅爾維布告訴冒險者，她已經向魚人族的薩普沙產卵地派遣了偵察隊。為了聽取偵察隊的報告，前往西拉諾西亞的骷髏谷營地，和法爾克布瑞達談談。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "和骷髏谷的法爾克布瑞達對話",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006614,
+     "name": "法爾克布瑞達",
+     "scenes": [
+      5
+     ],
+     "headScene": 5,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1002694,
+     "name": "梅爾維布",
+     "scenes": [
+      6
+     ],
+     "headScene": 6,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    },
+    {
+     "op": "talk",
+     "npcId": 1008676,
+     "name": "敏菲利亞",
+     "scenes": [
+      7
+     ],
+     "headScene": 7,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 2
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 1080,
+  "expFactor": 20,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 6245,
+    "name": "詠咒英雄項環",
+    "count": 1
+   },
+   {
+    "itemId": 6246,
+    "name": "治癒英雄項環",
+    "count": 1
+   },
+   {
+    "itemId": 5825,
+    "name": "亞拉戈銀幣",
+    "count": 2
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [],
+ "gates": [],
+ "open": [],
+ "ops": [
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": null,
+  "startClassJobId": null,
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "grantCompleted": [
+   69418
+  ],
+  "previousJoin": "all",
+  "level": 50,
+  "questHandlerId": "0x1054c",
+  "startTerritoryId": 351,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": true,
+ "status": "steps-listed",
+ "laneEvidence": {
+  "note": "Archive only. Completion candidates are not credit or executable actions.",
+  "source": {
+   "definitions": "data/original-client/quests/definitions-e25d.json",
+   "story": "data/story/msq/quests/66892.json",
+   "catalogue": "data/original-client/catalogue/msq.json order 236",
+   "label": "decoded sheets and scripts; nothing here is client behaviour",
+   "alsoDefinedByLanes": []
+  },
+  "walkability": {
+   "stepsTotal": 3,
+   "gaps": [],
+   "inferredBindingSteps": [],
+   "verdict": "complete"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1008542,
+       "npcName": "敏菲利亞",
+       "trigger": "talk-issuer",
+       "headScene": 0,
+       "scenes": [
+        0,
+        1
+       ],
+       "chainConditions": [
+        {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       ],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=structure",
+       "where": [
+        {
+         "territoryId": 351,
+         "position": [
+          0.818,
+          -1.996,
+          -42.544
+         ],
+         "levelId": 4635213
+        }
+       ],
+       "role": "issuer",
+       "acceptOffer": true
+      }
+     ]
+    }
+   },
+   {
+    "seq": 1,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1002694,
+       "npcName": "梅爾維布",
+       "trigger": "talk",
+       "headScene": 2,
+       "scenes": [
+        2
+       ],
+       "chainConditions": [],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=order-exact",
+       "where": [
+        {
+         "territoryId": 198,
+         "position": [
+          -0.042,
+          1.6,
+          -6.98
+         ],
+         "levelId": 4087076
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "seq": 255,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1006614,
+       "npcName": "法爾克布瑞達",
+       "trigger": "talk",
+       "headScene": 5,
+       "scenes": [
+        5
+       ],
+       "chainConditions": [],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=structure",
+       "where": [
+        {
+         "territoryId": 138,
+         "position": [
+          65.902,
+          -3.125,
+          61.447
+         ],
+         "levelId": 4266613
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "replayStatus": "OPEN"
+}

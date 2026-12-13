@@ -1,0 +1,415 @@
+{
+ "schemaVersion": 1,
+ "tool": "e28-arr-qb-encounters/2026-12-12.1",
+ "generated": "2026-12-12",
+ "lane": "enc-arr-qb",
+ "territory": {
+  "territoryType": 368,
+  "bg": "r1f1",
+  "placeNameId": 392,
+  "placeName": "聖人淚",
+  "source": "MEASURED (TC TerritoryType 368 + PlaceName); arena INFERRED (blk-qb-enemies qb8788Arena)"
+ },
+ "status": "encounter-script candidate data; default-off; nothing reads this folder; runtime_ready=false; not verified in the client",
+ "labels": {
+  "MEASURED": "read from an installed TC sheet (row given) or a project/lane data file (path given)",
+  "REF": "reference-tier source (Sapphire 3.3 layout/script, AkuTrack, Mappy, community join); not TC 7.3 evidence",
+  "INFERRED": "derived by the rule written next to the value",
+  "OPEN": "no local or web evidence; needs the client or a better source",
+  "改編": "adapted project rule, not original behaviour",
+  "web-sourced, to verify": "identification from a public web page; never adopted unless local data agrees"
+ },
+ "sources": {
+  "bindings": {
+   "path": "data/original-client/quest-battles/blk-qb-enemies/enemy-bindings.json",
+   "sha256": "bdf6cf8964d43bd9859f0303784f9586b4b7d3c9c48436d014ca6e30b6ddebd0"
+  },
+  "projectQuestBattle": null,
+  "sheets": "named_tables/exd",
+  "sapphireLayouts": "work/world-evidence-pack/FFXIV_TW_7_3_World_Evidence/tables/sapphire_legacy_layouts.jsonl.gz",
+  "monsterSkills": "data/original-client/monster-skills.json",
+  "hpTable": "data/original-client/monster-hp-v3.json",
+  "sapphireScript": null
+ },
+ "ambient": [],
+ "separate": {
+  "unboundEnemies": [
+   {
+    "param": "INIT_POP_1_CHM_01",
+    "levelRow": 4298779,
+    "bnpcBaseId": 1699,
+    "wave": null,
+    "position": [
+     548.516,
+     348.226,
+     -747.616
+    ],
+    "status": "candidate",
+    "nameplateCheck": "OPEN",
+    "candidateNameId": 2162,
+    "candidateName": "死化奇美拉",
+    "rule": "status candidate in blk-qb-enemies (or TC text mismatch): never placed; kept for the binding work"
+   }
+  ],
+  "helpers": [
+   {
+    "param": "INIT_POP_THUNDER_BALL",
+    "levelRow": 4322336,
+    "bnpcBaseId": 1700,
+    "wave": null,
+    "position": [
+     533.305,
+     350.666,
+     -754.287
+    ],
+    "status": "candidate",
+    "nameplateCheck": "OPEN",
+    "bnpcNameId": null,
+    "name": null,
+    "rule": "helperLike in blk-qb-enemies: excluded from ambient[] and from kill counts (no source makes it a target)"
+   },
+   {
+    "param": "INIT_POP_THUNDER_BALL_BIG",
+    "levelRow": 4322337,
+    "bnpcBaseId": 2222,
+    "wave": null,
+    "position": [
+     538.598,
+     350.867,
+     -756.1
+    ],
+    "status": "candidate",
+    "nameplateCheck": "OPEN",
+    "bnpcNameId": null,
+    "name": null,
+    "rule": "helperLike in blk-qb-enemies: excluded from ambient[] and from kill counts (no source makes it a target)"
+   }
+  ],
+  "duplicateLevelRows": [],
+  "allies": []
+ },
+ "x_encounter": {
+  "questBattleId": 87,
+  "quest": {
+   "sheetQuestLink": 852276,
+   "note": "no project file; QuestBattle.Quest may be an ArrayEventHandler (polymorphic)"
+  },
+  "levelSync": {
+   "value": 50,
+   "source": "MEASURED TC QuestBattle 87 LevelSync"
+  },
+  "timeLimit": {
+   "value": 30,
+   "unit": "minutes (INFERRED)",
+   "source": "MEASURED TC QuestBattle 87 TimeLimit"
+  },
+  "loaderNotes": [
+   "FieldWorld.OriginalSpawns spawns every ambient point at once; the wavePlan needs a wave gate (HOOKS.md)",
+   "the loader respawns placements (Math.Max(5, popIntervalRaw)); quest-battle enemies must not respawn (HOOKS.md)",
+   "aggro: the loader maps only sense 1/2; points marked loaderAggroReading=passive stay passive unless the wave gate aggroes them"
+  ],
+  "wavePlan": [],
+  "trashPacks": [],
+  "bosses": [
+   {
+    "param": "INIT_POP_1_CHM_01",
+    "bossRule": "INFERRED: the only non-helper enemy of the battle",
+    "levelRow": 4298779,
+    "spawnId": "m368.4298779",
+    "bnpcBaseId": 1699,
+    "bnpcNameId": null,
+    "tcName": null,
+    "bindingStatus": "candidate",
+    "candidateName": "死化奇美拉",
+    "nameplateCheck": "OPEN",
+    "position": [
+     548.516,
+     348.226,
+     -747.616
+    ],
+    "level": 50,
+    "levelSource": "改編: LevelSync",
+    "hp": {
+     "value": null,
+     "evidence": "OPEN",
+     "checked": [
+      "mappy_actor_observations.jsonl.gz (territory 368, base 1699, name None): 0 rows",
+      "stats_monster_hp_observations_community.jsonl.gz: same Mappy snapshot, 0 rows for QB territories",
+      "Sapphire script hpLiteral values: comments say \"find real val\" -> not an HP source"
+     ],
+     "fallback": {
+      "value": 2589,
+      "rule": "改編 fallback: data/original-client/monster-hp-v3.json maxHpByLevel[50] (field observation_cluster table, rank x1); boss rank OPEN"
+     }
+    },
+    "abilities": [
+     {
+      "actionId": 1106,
+      "tcName": "寒冰眼",
+      "castSeconds": 3.0,
+      "recastSeconds": 6.0,
+      "castType": 2,
+      "range": 50,
+      "effectRange": 6,
+      "xAxisModifier": 0,
+      "omenId": 1,
+      "omenPath": "general_1bf",
+      "shape": "circle",
+      "radius": 6.0,
+      "origin": "target",
+      "canTargetHostile": false,
+      "canTargetSelf": false,
+      "canTargetParty": false,
+      "sheetLabel": "MEASURED (TC Action row 1106 + Omen sheet; target flags MEASURED); shape INFERRED by the build_mob_skills.py CastType rule",
+      "source": "TC QuestBattle 87 param DEF_ACTION_BLIZZARD_CANON (slot 6)",
+      "ownerEvidence": "OPEN (param names no owner); attached to the only boss as 改編",
+      "label": "改編"
+     },
+     {
+      "actionId": 1339,
+      "tcName": "寒冰眼",
+      "castSeconds": 2.5,
+      "recastSeconds": 6.0,
+      "castType": 2,
+      "range": 31,
+      "effectRange": 6,
+      "xAxisModifier": 0,
+      "omenId": 1,
+      "omenPath": "general_1bf",
+      "shape": "circle",
+      "radius": 6.0,
+      "origin": "target",
+      "canTargetHostile": false,
+      "canTargetSelf": false,
+      "canTargetParty": false,
+      "sheetLabel": "MEASURED (TC Action row 1339 + Omen sheet; target flags MEASURED); shape INFERRED by the build_mob_skills.py CastType rule",
+      "source": "TC QuestBattle 87 param DEF_ACTION_BLIZZARD_CANON_ICE_STANCE (slot 7)",
+      "ownerEvidence": "OPEN (param names no owner); attached to the only boss as 改編",
+      "label": "改編"
+     },
+     {
+      "actionId": 1107,
+      "tcName": "嘈雜的噪音",
+      "castSeconds": 0.0,
+      "recastSeconds": 6.0,
+      "castType": 1,
+      "range": 0,
+      "effectRange": 0,
+      "xAxisModifier": 0,
+      "omenId": null,
+      "omenPath": null,
+      "shape": "single",
+      "radius": 3.0,
+      "origin": "target",
+      "canTargetHostile": false,
+      "canTargetSelf": true,
+      "canTargetParty": false,
+      "sheetLabel": "MEASURED (TC Action row 1107 + Omen sheet; target flags MEASURED); shape INFERRED by the build_mob_skills.py CastType rule",
+      "source": "TC QuestBattle 87 param DEF_ACTION_SUMMON_THUNDER_BALL (slot 9)",
+      "ownerEvidence": "OPEN (param names no owner); attached to the only boss as 改編",
+      "label": "改編"
+     },
+     {
+      "actionId": 1340,
+      "tcName": "嘈雜的噪音",
+      "castSeconds": 0.0,
+      "recastSeconds": 6.0,
+      "castType": 1,
+      "range": 0,
+      "effectRange": 0,
+      "xAxisModifier": 0,
+      "omenId": null,
+      "omenPath": null,
+      "shape": "single",
+      "radius": 3.0,
+      "origin": "target",
+      "canTargetHostile": false,
+      "canTargetSelf": true,
+      "canTargetParty": false,
+      "sheetLabel": "MEASURED (TC Action row 1340 + Omen sheet; target flags MEASURED); shape INFERRED by the build_mob_skills.py CastType rule",
+      "source": "TC QuestBattle 87 param DEF_ACTION_SUMMON_THUNDER_BALL_BIG (slot 10)",
+      "ownerEvidence": "OPEN (param names no owner); attached to the only boss as 改編",
+      "label": "改編"
+     },
+     {
+      "actionId": 1283,
+      "tcName": "帶電",
+      "castSeconds": 0.0,
+      "recastSeconds": 6.0,
+      "castType": 1,
+      "range": 0,
+      "effectRange": 0,
+      "xAxisModifier": 0,
+      "omenId": null,
+      "omenPath": null,
+      "shape": "single",
+      "radius": 3.0,
+      "origin": "target",
+      "canTargetHostile": false,
+      "canTargetSelf": true,
+      "canTargetParty": false,
+      "sheetLabel": "MEASURED (TC Action row 1283 + Omen sheet; target flags MEASURED); shape INFERRED by the build_mob_skills.py CastType rule",
+      "source": "TC QuestBattle 87 param DEF_ACTION_STAT_THUNDER (slot 13)",
+      "ownerEvidence": "OPEN (param names no owner); attached to the only boss as 改編",
+      "label": "改編"
+     },
+     {
+      "actionId": 1284,
+      "tcName": "帶冰",
+      "castSeconds": 0.0,
+      "recastSeconds": 6.0,
+      "castType": 1,
+      "range": 0,
+      "effectRange": 0,
+      "xAxisModifier": 0,
+      "omenId": null,
+      "omenPath": null,
+      "shape": "single",
+      "radius": 3.0,
+      "origin": "target",
+      "canTargetHostile": false,
+      "canTargetSelf": true,
+      "canTargetParty": false,
+      "sheetLabel": "MEASURED (TC Action row 1284 + Omen sheet; target flags MEASURED); shape INFERRED by the build_mob_skills.py CastType rule",
+      "source": "TC QuestBattle 87 param DEF_ACTION_STAT_BLIZZARD (slot 14)",
+      "ownerEvidence": "OPEN (param names no owner); attached to the only boss as 改編",
+      "label": "改編"
+     }
+    ],
+    "abilitiesNote": "ability list = community join by BNpcName (INFERRED) + DEF_ACTION params (MEASURED param, owner OPEN); empty means nothing local",
+    "timeline": [],
+    "timelineEvidence": "OPEN (no local timeline: Btl Lua declarations cover QB152+ only; BossMod/cactbot have no ARR quest-battle module)",
+    "fallback": {
+     "label": "改編 fallback",
+     "rule": "auto-attack on the current target + the hostile-targetable listed abilities whenever their TC recast allows (no original order)",
+     "usesActionIds": [
+      1106,
+      1339
+     ],
+     "notUsed": [
+      {
+       "actionId": 1107,
+       "tcName": "嘈雜的噪音",
+       "why": "not hostile-targetable and no area (CanTargetHostile false, CastType 1 or EffectRange 0; MEASURED): buff/summon/self, schedule OPEN"
+      },
+      {
+       "actionId": 1340,
+       "tcName": "嘈雜的噪音",
+       "why": "not hostile-targetable and no area (CanTargetHostile false, CastType 1 or EffectRange 0; MEASURED): buff/summon/self, schedule OPEN"
+      },
+      {
+       "actionId": 1283,
+       "tcName": "帶電",
+       "why": "not hostile-targetable and no area (CanTargetHostile false, CastType 1 or EffectRange 0; MEASURED): buff/summon/self, schedule OPEN"
+      },
+      {
+       "actionId": 1284,
+       "tcName": "帶冰",
+       "why": "not hostile-targetable and no area (CanTargetHostile false, CastType 1 or EffectRange 0; MEASURED): buff/summon/self, schedule OPEN"
+      }
+     ],
+     "autoAttack": null,
+     "autoAttackRule": "改編: the server's generic monster strike (FieldMonsterRules.OriginalFrontStrikeV2 when hp-v3 is on); no original id"
+    }
+   }
+  ],
+  "adds": [],
+  "addsEvidence": "OPEN (no local source names adds or their triggers)",
+  "actionParams": [
+   {
+    "slot": 6,
+    "symbol": "DEF_ACTION_BLIZZARD_CANON",
+    "actionId": 1106,
+    "tcName": "寒冰眼",
+    "classification": "DEF_ACTION_NAME_CANDIDATE",
+    "usableAsEnemyAbility": true,
+    "actionClassJob": -1,
+    "excludedBecause": null,
+    "label": "MEASURED (TC QuestBattle 87 param slot 6) + Action row; owner/schedule/probability OPEN in every local source"
+   },
+   {
+    "slot": 7,
+    "symbol": "DEF_ACTION_BLIZZARD_CANON_ICE_STANCE",
+    "actionId": 1339,
+    "tcName": "寒冰眼",
+    "classification": "DEF_ACTION_NAME_CANDIDATE",
+    "usableAsEnemyAbility": true,
+    "actionClassJob": -1,
+    "excludedBecause": null,
+    "label": "MEASURED (TC QuestBattle 87 param slot 7) + Action row; owner/schedule/probability OPEN in every local source"
+   },
+   {
+    "slot": 9,
+    "symbol": "DEF_ACTION_SUMMON_THUNDER_BALL",
+    "actionId": 1107,
+    "tcName": "嘈雜的噪音",
+    "classification": "DEF_ACTION_NAME_CANDIDATE",
+    "usableAsEnemyAbility": true,
+    "actionClassJob": -1,
+    "excludedBecause": null,
+    "label": "MEASURED (TC QuestBattle 87 param slot 9) + Action row; owner/schedule/probability OPEN in every local source"
+   },
+   {
+    "slot": 10,
+    "symbol": "DEF_ACTION_SUMMON_THUNDER_BALL_BIG",
+    "actionId": 1340,
+    "tcName": "嘈雜的噪音",
+    "classification": "DEF_ACTION_NAME_CANDIDATE",
+    "usableAsEnemyAbility": true,
+    "actionClassJob": -1,
+    "excludedBecause": null,
+    "label": "MEASURED (TC QuestBattle 87 param slot 10) + Action row; owner/schedule/probability OPEN in every local source"
+   },
+   {
+    "slot": 13,
+    "symbol": "DEF_ACTION_STAT_THUNDER",
+    "actionId": 1283,
+    "tcName": "帶電",
+    "classification": "DEF_ACTION_NAME_CANDIDATE",
+    "usableAsEnemyAbility": true,
+    "actionClassJob": -1,
+    "excludedBecause": null,
+    "label": "MEASURED (TC QuestBattle 87 param slot 13) + Action row; owner/schedule/probability OPEN in every local source"
+   },
+   {
+    "slot": 14,
+    "symbol": "DEF_ACTION_STAT_BLIZZARD",
+    "actionId": 1284,
+    "tcName": "帶冰",
+    "classification": "DEF_ACTION_NAME_CANDIDATE",
+    "usableAsEnemyAbility": true,
+    "actionClassJob": -1,
+    "excludedBecause": null,
+    "label": "MEASURED (TC QuestBattle 87 param slot 14) + Action row; owner/schedule/probability OPEN in every local source"
+   }
+  ],
+  "winCondition": {
+   "original": "OPEN",
+   "originalStructured": {
+    "kind": "OPEN"
+   },
+   "adapted": "改編: every ambient enemy of every wave defeated (boss wave last); zero spawned enemies never counts as a win; helpers and unbound rows excluded",
+   "objectiveText": null,
+   "defeat": "改編: player KO or time limit -> fail; the quest log does not change"
+  },
+  "lootCoffers": {
+   "rows": [],
+   "evidence": "OPEN: no coffer row found locally (quest-battle rewards come from the Quest row, INFERRED)",
+   "checked": [
+    "stats_instance_item_edges_community.jsonl.gz (9152 rows scanned): 1 rows for territory 368",
+    "stats_duty_chest_boss_reward_details_community.jsonl.gz (15885 rows scanned): 1 rows for territory 368",
+    "TC QuestBattle row 87: columns are params, Quest, TimeLimit, LevelSync, QuestBattleScene (no treasure column)",
+    "data/original-client/quest-battles/87.json: no coffer field"
+   ]
+  },
+  "counts": {
+   "ambientGroups": 0,
+   "ambientPoints": 0,
+   "unbound": 1,
+   "helpers": 2,
+   "duplicateLevelRows": 0,
+   "bosses": 1,
+   "waves": 0
+  }
+ }
+}

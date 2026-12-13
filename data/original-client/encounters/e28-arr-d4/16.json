@@ -1,0 +1,4714 @@
+{
+ "schemaVersion": 1,
+ "tool": "e28-arr-d4/2026-12-12.1",
+ "lane": "enc-arr-d4",
+ "registered": false,
+ "enabled": false,
+ "status": "default-off encounter data; engineering only; nothing seen in the client; names verbatim from the installed TC sheets",
+ "duty": {
+  "cfc": 16,
+  "tcName": "最終決戰天幕魔導城",
+  "territoryType": 1044,
+  "placeName": "天幕魔導城",
+  "dutyClass": "dungeon",
+  "totalPlayers": 4,
+  "levelRequired": 50,
+  "levelSync": 50,
+  "timeLimitMin": 120,
+  "unlock": {
+   "msqQuest": {
+    "id": 70058,
+    "tcName": "超越幻想，究極武器",
+    "param": "INSTANCEDUNGEON0",
+    "order": 218
+   },
+   "cfcUnlockQuest": null,
+   "note": "the MSQ quest has an INSTANCEDUNGEON# parameter naming this duty (parameter meaning INFERRED); CFC.UnlockQuest is empty for this row"
+  },
+  "evidence": "MEASURED"
+ },
+ "bosses": [
+  {
+   "order": 1,
+   "role": "mid",
+   "bnpcNameId": 2134,
+   "tcName": "魔導巨兵二型",
+   "creditBases": [
+    {
+     "bnpcBase": 14450,
+     "modelChara": 255,
+     "rank": 6,
+     "evidence": "MEASURED sheet row; role INFERRED (blk-duty-bosses / duty-1..3 bindings)"
+    }
+   ],
+   "phaseBodies": null,
+   "placements": [
+    {
+     "groupKey": "1044.ambient.2134.1972",
+     "legacyBnpcBase": 1972,
+     "level": [
+      50,
+      50
+     ],
+     "observedBases": [
+      9020,
+      14450
+     ],
+     "status": "placement legacy; base DIFFERS from observed bases [9020, 14450] (stale legacy base: bind by name)",
+     "points": [
+      {
+       "instanceId": 4304853,
+       "position": [
+        192.035,
+        75.975,
+        -0.076
+       ],
+       "rotationRad": 1.5643
+      },
+      {
+       "instanceId": 4329522,
+       "position": [
+        180.499,
+        76.089,
+        -0.419
+       ],
+       "rotationRad": 1.556
+      }
+     ],
+     "positionTier": "legacy_layout_candidate (Sapphire 3.3 export; not verified for 7.3)",
+     "evidence": "INFERRED"
+    }
+   ],
+   "hp": {
+    "status": "OPEN",
+    "recordedMaxHp": null,
+    "checked": [
+     "work/world-evidence-pack/v5-runtime/live_logs/normalized/npc_hp_position_observations (only territory 293, CFC 60 hard, appears; not this duty)",
+     "tables/mappy_actor_observations (no row for this name id)",
+     "data/original-client/spawns/encounters/*.hp.json (1036 only)"
+    ],
+    "web": [],
+    "fallback": {
+     "label": "改編 fallback",
+     "rule": "monster-hp-v3 baseObserved at the boss level for an ordinary actor; a boss multiplier has no source and stays OPEN",
+     "level": 50,
+     "levelBasis": "placement level",
+     "baseObserved": 2589,
+     "maxHpOrdinary": 2589,
+     "bossMultiplier": null,
+     "evidence": "INFERRED"
+    }
+   },
+   "abilities": [
+    {
+     "actionId": 870,
+     "bossModSymbol": "AutoAttack",
+     "module": "D151Colossus",
+     "tc": {
+      "actionId": 870,
+      "tcRow": true,
+      "tcName": "攻擊",
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 1,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14450
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "player",
+     "use": "auto-attack",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->player, no cast, single-target",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D15Praetorium/D151Colossus.cs#L11"
+    },
+    {
+     "actionId": 28474,
+     "bossModSymbol": "CeruleumVent",
+     "module": "D151Colossus",
+     "tc": {
+      "actionId": 28474,
+      "tcRow": true,
+      "tcName": "青磷放射",
+      "castSec": 5.0,
+      "recastSec": 0.0,
+      "effectRange": 40,
+      "castType": 2,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14450
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [
+      "raidwide"
+     ],
+     "shape": null,
+     "castSecBossMod": 5.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 5.0s cast, raidwide",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D15Praetorium/D151Colossus.cs#L12"
+    },
+    {
+     "actionId": 28467,
+     "bossModSymbol": "Teleport",
+     "module": "D151Colossus",
+     "tc": {
+      "actionId": 28467,
+      "tcRow": true,
+      "tcName": null,
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14450
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "location",
+     "use": "no-cast",
+     "flags": [
+      "teleport"
+     ],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->location, no cast, single-target, teleport",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D15Praetorium/D151Colossus.cs#L13"
+    },
+    {
+     "actionId": 28468,
+     "bossModSymbol": "PrototypeLaserAlpha",
+     "module": "D151Colossus",
+     "tc": {
+      "actionId": 28468,
+      "tcRow": true,
+      "tcName": "試驗型魔導雷射α",
+      "castSec": 5.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14450
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "visual-parent",
+     "flags": [
+      "visual"
+     ],
+     "shape": null,
+     "castSecBossMod": 5.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 5.0s cast, single-target, visual",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D15Praetorium/D151Colossus.cs#L14"
+    },
+    {
+     "actionId": 28469,
+     "bossModSymbol": "IronKissAlpha1",
+     "module": "D151Colossus",
+     "tc": {
+      "actionId": 28469,
+      "tcRow": true,
+      "tcName": "轟擊",
+      "castSec": 7.0,
+      "recastSec": 0.0,
+      "effectRange": 6,
+      "castType": 2,
+      "omen": 1,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Helper",
+     "casterOids": [
+      9020
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": true,
+     "targetKind": "location",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "circle",
+      "radius": 6.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 7.0,
+     "castMatchesTc": true,
+     "bossModComment": "Helper->location, 7.0s cast, range 6 circle aoe (inner set)",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D15Praetorium/D151Colossus.cs#L15"
+    },
+    {
+     "actionId": 28470,
+     "bossModSymbol": "IronKissAlpha2",
+     "module": "D151Colossus",
+     "tc": {
+      "actionId": 28470,
+      "tcRow": true,
+      "tcName": "轟擊",
+      "castSec": 9.0,
+      "recastSec": 0.0,
+      "effectRange": 6,
+      "castType": 2,
+      "omen": 1,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Helper",
+     "casterOids": [
+      9020
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": true,
+     "targetKind": "location",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "circle",
+      "radius": 6.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 9.0,
+     "castMatchesTc": true,
+     "bossModComment": "Helper->location, 9.0s cast, range 6 circle aoe (outer set)",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D15Praetorium/D151Colossus.cs#L16"
+    },
+    {
+     "actionId": 28471,
+     "bossModSymbol": "PrototypeLaserBeta",
+     "module": "D151Colossus",
+     "tc": {
+      "actionId": 28471,
+      "tcRow": true,
+      "tcName": "試驗型魔導雷射β",
+      "castSec": 5.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14450
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "visual-parent",
+     "flags": [
+      "visual"
+     ],
+     "shape": null,
+     "castSecBossMod": 5.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 5.0s cast, single-target, visual",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D15Praetorium/D151Colossus.cs#L17"
+    },
+    {
+     "actionId": 28472,
+     "bossModSymbol": "IronKissBeta",
+     "module": "D151Colossus",
+     "tc": {
+      "actionId": 28472,
+      "tcRow": true,
+      "tcName": "轟擊",
+      "castSec": 5.0,
+      "recastSec": 0.0,
+      "effectRange": 5,
+      "castType": 2,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Helper",
+     "casterOids": [
+      9020
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": true,
+     "targetKind": "player",
+     "use": "cast",
+     "flags": [
+      "spread"
+     ],
+     "shape": {
+      "kind": "circle",
+      "radius": 5.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 5.0,
+     "castMatchesTc": true,
+     "bossModComment": "Helper->player, 5.0s cast, range 5 circle spread",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D15Praetorium/D151Colossus.cs#L18"
+    },
+    {
+     "actionId": 28473,
+     "bossModSymbol": "GrandSword",
+     "module": "D151Colossus",
+     "tc": {
+      "actionId": 28473,
+      "tcRow": true,
+      "tcName": "巨劍攻擊",
+      "castSec": 5.0,
+      "recastSec": 0.0,
+      "effectRange": 25,
+      "castType": 13,
+      "omen": 4,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14450
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "cone",
+      "radius": 25.0,
+      "angleDeg": 90.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 5.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 5.0s cast, range 25 90-degree cone aoe",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D15Praetorium/D151Colossus.cs#L19"
+    }
+   ],
+   "actors": [
+    {
+     "symbol": "Helper",
+     "module": "D151Colossus",
+     "bnpcBase": 9020,
+     "comment": "x8",
+     "helper": true,
+     "bnpcNameIds": [],
+     "nameEvidence": "helper: ModelChara 480 actors carry the boss name but are never credited"
+    }
+   ],
+   "adds": {
+    "note": null,
+    "evidence": "OPEN",
+    "spawnTrigger": "OPEN"
+   },
+   "timeline": [],
+   "timelineStatus": {
+    "level": "OPEN",
+    "note": "TrivialPhase in BossMod: no order, no timers; no TC source"
+   },
+   "phases": [],
+   "phasesNote": "no phase source; fallback only",
+   "web": [],
+   "fallback": {
+    "label": "改編 fallback",
+    "status": "proposal only, not a recreation of the original encounter script",
+    "rules": [
+     "auto-attack with the first id of autoAttackActionIds at implementation_choice 3.0 s",
+     "entries (boss casts and boss no-cast cleaves only) fire in listed order, each when off its own interval (max of TC Recast and 8.0 s); first use 8.0 s after combat starts (implementation_choice, no source)",
+     "resolvesWith lists the helper or other-actor rows that belong to the entry (stem rule plus the explicit FALLBACK_LINKS map); their delay after the parent is OPEN",
+     "phaseEntries run only after their phase trigger; a trigger without a percent is OPEN and the fallback never enters that phase",
+     "conditionalEntries (enrage, wipe, one-shot, summon, suicide rows) are never part of the rotation: trigger OPEN, an integrator decides how and whether to fire them",
+     "actorCasts are casts of other actors (adds, phase actors): listed for completeness, no timing",
+     "bodies: one per BossMod module; CFC 830 has a phase-1 body and a phase-2 body that must not share one rotation"
+    ],
+    "firstUseSec": 8.0,
+    "spacingSec": 8.0,
+    "bodies": [
+     {
+      "module": "D151Colossus",
+      "bnpcBase": 14450,
+      "autoAttackActionIds": [
+       870
+      ],
+      "entries": [
+       {
+        "actionId": 28474,
+        "tcName": "青磷放射",
+        "bossModSymbol": "CeruleumVent",
+        "module": "D151Colossus",
+        "castSec": 5.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [
+         "raidwide"
+        ],
+        "shape": null,
+        "targetKind": "self",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 28468,
+        "tcName": "試驗型魔導雷射α",
+        "bossModSymbol": "PrototypeLaserAlpha",
+        "module": "D151Colossus",
+        "castSec": 5.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [
+         "IronKissAlpha1",
+         "IronKissAlpha2"
+        ],
+        "flags": [
+         "visual"
+        ],
+        "shape": null,
+        "targetKind": "self",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 28471,
+        "tcName": "試驗型魔導雷射β",
+        "bossModSymbol": "PrototypeLaserBeta",
+        "module": "D151Colossus",
+        "castSec": 5.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [
+         "IronKissBeta"
+        ],
+        "flags": [
+         "visual"
+        ],
+        "shape": null,
+        "targetKind": "self",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 28473,
+        "tcName": "巨劍攻擊",
+        "bossModSymbol": "GrandSword",
+        "module": "D151Colossus",
+        "castSec": 5.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [],
+        "shape": {
+         "kind": "cone",
+         "radius": 25.0,
+         "angleDeg": 90.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "targetKind": "self",
+        "caster": "Boss"
+       }
+      ],
+      "phaseEntries": [],
+      "conditionalEntries": [],
+      "actorCasts": []
+     }
+    ]
+   },
+   "winCondition": {
+    "kind": "boss-death",
+    "bnpcNameId": 2134,
+    "creditBases": [
+     14450
+    ],
+    "helpersNeverCredit": "ModelChara 480 actors (BNpcBase 9020 and the BossMod Helper OIDs)",
+    "evidence": "OPEN",
+    "note": "no local director script ties a death to the clear; the proposal for the integrator is credit by base id (改編)"
+   }
+  },
+  {
+   "order": 2,
+   "role": "mid",
+   "bnpcNameId": 2135,
+   "tcName": "尼祿・托爾・斯卡艾瓦",
+   "creditBases": [
+    {
+     "bnpcBase": 14451,
+     "modelChara": 3571,
+     "rank": 6,
+     "evidence": "MEASURED sheet row; role INFERRED (blk-duty-bosses / duty-1..3 bindings)"
+    }
+   ],
+   "phaseBodies": null,
+   "placements": [
+    {
+     "groupKey": "1044.ambient.2135.1437",
+     "legacyBnpcBase": 1437,
+     "level": [
+      50,
+      50
+     ],
+     "observedBases": [
+      9020,
+      14451
+     ],
+     "status": "placement legacy; base DIFFERS from observed bases [9020, 14451] (stale legacy base: bind by name)",
+     "points": [
+      {
+       "instanceId": 4305469,
+       "position": [
+        -168.627,
+        -104.448,
+        -0.198
+       ],
+       "rotationRad": 1.5625
+      }
+     ],
+     "positionTier": "legacy_layout_candidate (Sapphire 3.3 export; not verified for 7.3)",
+     "evidence": "INFERRED"
+    }
+   ],
+   "hp": {
+    "status": "OPEN",
+    "recordedMaxHp": null,
+    "checked": [
+     "work/world-evidence-pack/v5-runtime/live_logs/normalized/npc_hp_position_observations (only territory 293, CFC 60 hard, appears; not this duty)",
+     "tables/mappy_actor_observations (no row for this name id)",
+     "data/original-client/spawns/encounters/*.hp.json (1036 only)"
+    ],
+    "web": [],
+    "fallback": {
+     "label": "改編 fallback",
+     "rule": "monster-hp-v3 baseObserved at the boss level for an ordinary actor; a boss multiplier has no source and stays OPEN",
+     "level": 50,
+     "levelBasis": "placement level",
+     "baseObserved": 2589,
+     "maxHpOrdinary": 2589,
+     "bossMultiplier": null,
+     "evidence": "INFERRED"
+    }
+   },
+   "abilities": [
+    {
+     "actionId": 872,
+     "bossModSymbol": "AutoAttack",
+     "module": "D152Nero",
+     "tc": {
+      "actionId": 872,
+      "tcRow": true,
+      "tcName": "攻擊",
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 1,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14451
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "player",
+     "use": "auto-attack",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->player, no cast, single-target",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D15Praetorium/D152Nero.cs#L12"
+    },
+    {
+     "actionId": 28482,
+     "bossModSymbol": "IronUprising",
+     "module": "D152Nero",
+     "tc": {
+      "actionId": 28482,
+      "tcRow": true,
+      "tcName": "神錘衝天",
+      "castSec": 3.0,
+      "recastSec": 0.0,
+      "effectRange": 7,
+      "castType": 13,
+      "omen": 5,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14451
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [
+      "knockback"
+     ],
+     "shape": {
+      "kind": "cone",
+      "radius": 7.0,
+      "angleDeg": 120.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 3.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 3.0s cast, range 7 120-degree cone aoe (knockback 12)",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D15Praetorium/D152Nero.cs#L13"
+    },
+    {
+     "actionId": 28483,
+     "bossModSymbol": "SpineShatter",
+     "module": "D152Nero",
+     "tc": {
+      "actionId": 28483,
+      "tcRow": true,
+      "tcName": "神錘震碎",
+      "castSec": 5.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14451
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "player",
+     "use": "cast",
+     "flags": [
+      "tankbuster"
+     ],
+     "shape": null,
+     "castSecBossMod": 5.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->player, 5.0s cast, single-target tankbuster",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D15Praetorium/D152Nero.cs#L14"
+    },
+    {
+     "actionId": 28475,
+     "bossModSymbol": "Teleport",
+     "module": "D152Nero",
+     "tc": {
+      "actionId": 28475,
+      "tcRow": true,
+      "tcName": null,
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14451
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "location",
+     "use": "no-cast",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->location, no cast, single-target",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D15Praetorium/D152Nero.cs#L15"
+    },
+    {
+     "actionId": 28476,
+     "bossModSymbol": "AugmentedSuffering",
+     "module": "D152Nero",
+     "tc": {
+      "actionId": 28476,
+      "tcRow": true,
+      "tcName": "增驅",
+      "castSec": 5.0,
+      "recastSec": 0.0,
+      "effectRange": 40,
+      "castType": 2,
+      "omen": 203,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14451
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [
+      "knockback"
+     ],
+     "shape": null,
+     "castSecBossMod": 5.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 5.0s cast, knockback 12",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D15Praetorium/D152Nero.cs#L16"
+    },
+    {
+     "actionId": 28477,
+     "bossModSymbol": "AugmentedShatter",
+     "module": "D152Nero",
+     "tc": {
+      "actionId": 28477,
+      "tcRow": true,
+      "tcName": "超載震碎",
+      "castSec": 5.0,
+      "recastSec": 0.0,
+      "effectRange": 6,
+      "castType": 2,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14451
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "player",
+     "use": "cast",
+     "flags": [
+      "stack"
+     ],
+     "shape": {
+      "kind": "circle",
+      "radius": 6.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 5.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->player, 5.0s cast, range 6 circle stack",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D15Praetorium/D152Nero.cs#L17"
+    },
+    {
+     "actionId": 28478,
+     "bossModSymbol": "AugmentedUprising",
+     "module": "D152Nero",
+     "tc": {
+      "actionId": 28478,
+      "tcRow": true,
+      "tcName": "超載衝天",
+      "castSec": 7.0,
+      "recastSec": 0.0,
+      "effectRange": 45,
+      "castType": 13,
+      "omen": 4,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14451
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "cone",
+      "radius": 45.0,
+      "angleDeg": 90.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 7.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 7.0s cast, range 45 90-degree cone aoe",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D15Praetorium/D152Nero.cs#L18"
+    },
+    {
+     "actionId": 28479,
+     "bossModSymbol": "Activate",
+     "module": "D152Nero",
+     "tc": {
+      "actionId": 28479,
+      "tcRow": true,
+      "tcName": "啟動",
+      "castSec": 3.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14451
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "visual-parent",
+     "flags": [
+      "visual"
+     ],
+     "shape": null,
+     "castSecBossMod": 3.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 3.0s cast, single-target, visual (spawn claw)",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D15Praetorium/D152Nero.cs#L19"
+    },
+    {
+     "actionId": 28480,
+     "bossModSymbol": "TheHand",
+     "module": "D152Nero",
+     "tc": {
+      "actionId": 28480,
+      "tcRow": true,
+      "tcName": "大手",
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "MagitekDeathClaw",
+     "casterOids": [
+      14452
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": false,
+     "targetKind": "player",
+     "use": "no-cast",
+     "flags": [
+      "knockback"
+     ],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "MagitekDeathClaw->player, no cast, single-target (autoattack with knockback 20)",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D15Praetorium/D152Nero.cs#L20"
+    },
+    {
+     "actionId": 28481,
+     "bossModSymbol": "WheelOfSuffering",
+     "module": "D152Nero",
+     "tc": {
+      "actionId": 28481,
+      "tcRow": true,
+      "tcName": "神錘回環",
+      "castSec": 3.5,
+      "recastSec": 0.0,
+      "effectRange": 7,
+      "castType": 2,
+      "omen": 1,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14451
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [
+      "knockback"
+     ],
+     "shape": {
+      "kind": "circle",
+      "radius": 7.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 3.5,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 3.5s cast, range 7 circle aoe (knockback 12)",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D15Praetorium/D152Nero.cs#L21"
+    }
+   ],
+   "actors": [
+    {
+     "symbol": "MagitekDeathClaw",
+     "module": "D152Nero",
+     "bnpcBase": 14452,
+     "comment": "spawn during fight",
+     "helper": false,
+     "bnpcNameIds": [
+      {
+       "id": 2121,
+       "tcName": "魔導死亡厲爪"
+      }
+     ],
+     "nameEvidence": "MEASURED (observed base in this territory -> TC BNpcName)"
+    },
+    {
+     "symbol": "Helper",
+     "module": "D152Nero",
+     "bnpcBase": 9020,
+     "comment": "x8",
+     "helper": true,
+     "bnpcNameIds": [],
+     "nameEvidence": "helper: ModelChara 480 actors carry the boss name but are never credited"
+    }
+   ],
+   "adds": {
+    "note": "BossMod D152Nero.cs: Activate (3.0 s cast) spawns a Magitek Death Claw (OID spawn during fight); the claw is killed first (module target priority claw 2, boss 1).",
+    "evidence": "INFERRED",
+    "spawnTrigger": "OPEN"
+   },
+   "timeline": [],
+   "timelineStatus": {
+    "level": "OPEN",
+    "note": "TrivialPhase in BossMod: no order, no timers; no TC source"
+   },
+   "phases": [],
+   "phasesNote": "no phase source; fallback only",
+   "web": [],
+   "fallback": {
+    "label": "改編 fallback",
+    "status": "proposal only, not a recreation of the original encounter script",
+    "rules": [
+     "auto-attack with the first id of autoAttackActionIds at implementation_choice 3.0 s",
+     "entries (boss casts and boss no-cast cleaves only) fire in listed order, each when off its own interval (max of TC Recast and 8.0 s); first use 8.0 s after combat starts (implementation_choice, no source)",
+     "resolvesWith lists the helper or other-actor rows that belong to the entry (stem rule plus the explicit FALLBACK_LINKS map); their delay after the parent is OPEN",
+     "phaseEntries run only after their phase trigger; a trigger without a percent is OPEN and the fallback never enters that phase",
+     "conditionalEntries (enrage, wipe, one-shot, summon, suicide rows) are never part of the rotation: trigger OPEN, an integrator decides how and whether to fire them",
+     "actorCasts are casts of other actors (adds, phase actors): listed for completeness, no timing",
+     "bodies: one per BossMod module; CFC 830 has a phase-1 body and a phase-2 body that must not share one rotation"
+    ],
+    "firstUseSec": 8.0,
+    "spacingSec": 8.0,
+    "bodies": [
+     {
+      "module": "D152Nero",
+      "bnpcBase": 14451,
+      "autoAttackActionIds": [
+       872
+      ],
+      "entries": [
+       {
+        "actionId": 28482,
+        "tcName": "神錘衝天",
+        "bossModSymbol": "IronUprising",
+        "module": "D152Nero",
+        "castSec": 3.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [
+         "knockback"
+        ],
+        "shape": {
+         "kind": "cone",
+         "radius": 7.0,
+         "angleDeg": 120.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "targetKind": "self",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 28483,
+        "tcName": "神錘震碎",
+        "bossModSymbol": "SpineShatter",
+        "module": "D152Nero",
+        "castSec": 5.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [
+         "tankbuster"
+        ],
+        "shape": null,
+        "targetKind": "player",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 28476,
+        "tcName": "增驅",
+        "bossModSymbol": "AugmentedSuffering",
+        "module": "D152Nero",
+        "castSec": 5.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [
+         "knockback"
+        ],
+        "shape": null,
+        "targetKind": "self",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 28477,
+        "tcName": "超載震碎",
+        "bossModSymbol": "AugmentedShatter",
+        "module": "D152Nero",
+        "castSec": 5.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [
+         "stack"
+        ],
+        "shape": {
+         "kind": "circle",
+         "radius": 6.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "targetKind": "player",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 28478,
+        "tcName": "超載衝天",
+        "bossModSymbol": "AugmentedUprising",
+        "module": "D152Nero",
+        "castSec": 7.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [],
+        "shape": {
+         "kind": "cone",
+         "radius": 45.0,
+         "angleDeg": 90.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "targetKind": "self",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 28479,
+        "tcName": "啟動",
+        "bossModSymbol": "Activate",
+        "module": "D152Nero",
+        "castSec": 3.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [
+         "TheHand"
+        ],
+        "flags": [
+         "visual"
+        ],
+        "shape": null,
+        "targetKind": "self",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 28481,
+        "tcName": "神錘回環",
+        "bossModSymbol": "WheelOfSuffering",
+        "module": "D152Nero",
+        "castSec": 3.5,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [
+         "knockback"
+        ],
+        "shape": {
+         "kind": "circle",
+         "radius": 7.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "targetKind": "self",
+        "caster": "Boss"
+       }
+      ],
+      "phaseEntries": [],
+      "conditionalEntries": [],
+      "actorCasts": []
+     }
+    ]
+   },
+   "winCondition": {
+    "kind": "boss-death",
+    "bnpcNameId": 2135,
+    "creditBases": [
+     14451
+    ],
+    "helpersNeverCredit": "ModelChara 480 actors (BNpcBase 9020 and the BossMod Helper OIDs)",
+    "evidence": "OPEN",
+    "note": "no local director script ties a death to the clear; the proposal for the integrator is credit by base id (改編)"
+   }
+  },
+  {
+   "order": 3,
+   "role": "final",
+   "bnpcNameId": 2136,
+   "tcName": "蓋烏斯・范・巴艾薩",
+   "creditBases": [
+    {
+     "bnpcBase": 14453,
+     "modelChara": 3572,
+     "rank": 2,
+     "evidence": "MEASURED sheet row; role INFERRED (blk-duty-bosses / duty-1..3 bindings)"
+    }
+   ],
+   "phaseBodies": null,
+   "placements": [
+    {
+     "groupKey": "1044.ambient.2136.410",
+     "legacyBnpcBase": 410,
+     "level": [
+      50,
+      50
+     ],
+     "observedBases": [
+      9020,
+      14453
+     ],
+     "status": "placement legacy; base DIFFERS from observed bases [9020, 14453] (stale legacy base: bind by name)",
+     "points": [
+      {
+       "instanceId": 4329501,
+       "position": [
+        -562.247,
+        -268.0,
+        213.465
+       ],
+       "rotationRad": -0.0
+      }
+     ],
+     "positionTier": "legacy_layout_candidate (Sapphire 3.3 export; not verified for 7.3)",
+     "evidence": "INFERRED"
+    },
+    {
+     "groupKey": "1044.ambient.2136.1441",
+     "legacyBnpcBase": 1441,
+     "level": [
+      50,
+      50
+     ],
+     "observedBases": [
+      9020,
+      14453
+     ],
+     "status": "placement legacy; base DIFFERS from observed bases [9020, 14453] (stale legacy base: bind by name)",
+     "points": [
+      {
+       "instanceId": 4305650,
+       "position": [
+        -569.533,
+        -268.0,
+        220.068
+       ],
+       "rotationRad": 1.5105
+      }
+     ],
+     "positionTier": "legacy_layout_candidate (Sapphire 3.3 export; not verified for 7.3)",
+     "evidence": "INFERRED"
+    },
+    {
+     "groupKey": "1044.ambient.2136.2032",
+     "legacyBnpcBase": 2032,
+     "level": [
+      50,
+      50
+     ],
+     "observedBases": [
+      9020,
+      14453
+     ],
+     "status": "placement legacy; base DIFFERS from observed bases [9020, 14453] (stale legacy base: bind by name)",
+     "points": [
+      {
+       "instanceId": 4312515,
+       "position": [
+        -572.021,
+        -268.0,
+        219.393
+       ],
+       "rotationRad": -0.0
+      }
+     ],
+     "positionTier": "legacy_layout_candidate (Sapphire 3.3 export; not verified for 7.3)",
+     "evidence": "INFERRED"
+    }
+   ],
+   "hp": {
+    "status": "OPEN",
+    "recordedMaxHp": null,
+    "checked": [
+     "work/world-evidence-pack/v5-runtime/live_logs/normalized/npc_hp_position_observations (only territory 293, CFC 60 hard, appears; not this duty)",
+     "tables/mappy_actor_observations (no row for this name id)",
+     "data/original-client/spawns/encounters/*.hp.json (1036 only)"
+    ],
+    "web": [],
+    "fallback": {
+     "label": "改編 fallback",
+     "rule": "monster-hp-v3 baseObserved at the boss level for an ordinary actor; a boss multiplier has no source and stays OPEN",
+     "level": 50,
+     "levelBasis": "placement level",
+     "baseObserved": 2589,
+     "maxHpOrdinary": 2589,
+     "bossMultiplier": null,
+     "evidence": "INFERRED"
+    }
+   },
+   "abilities": [
+    {
+     "actionId": 870,
+     "bossModSymbol": "AutoAttack",
+     "module": "D153Gaius",
+     "tc": {
+      "actionId": 870,
+      "tcRow": true,
+      "tcName": "攻擊",
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 1,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14453
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "player",
+     "use": "auto-attack",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->player, no cast, single-target",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D15Praetorium/D153Gaius.cs#L14"
+    },
+    {
+     "actionId": 28484,
+     "bossModSymbol": "Phantasmata",
+     "module": "D153Gaius",
+     "tc": {
+      "actionId": 28484,
+      "tcRow": true,
+      "tcName": "幻象",
+      "castSec": 3.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14453
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "visual-parent",
+     "flags": [
+      "visual"
+     ],
+     "shape": null,
+     "castSecBossMod": 3.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 3.0s cast, single-target, visual (shows 'side' untargetable adds)",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D15Praetorium/D153Gaius.cs#L16"
+    },
+    {
+     "actionId": 28485,
+     "bossModSymbol": "PhantasmataShow",
+     "module": "D153Gaius",
+     "tc": {
+      "actionId": 28485,
+      "tcRow": true,
+      "tcName": null,
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "PhantomGaiusSide/PhantomGaiusAdd",
+     "casterOids": [
+      14454,
+      14455
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": false,
+     "targetKind": "location",
+     "use": "no-cast",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "PhantomGaiusSide/PhantomGaiusAdd->location, no cast, single-target (become visible)",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D15Praetorium/D153Gaius.cs#L17"
+    },
+    {
+     "actionId": 28486,
+     "bossModSymbol": "TerminusEstSummon",
+     "module": "D153Gaius",
+     "tc": {
+      "actionId": 28486,
+      "tcRow": true,
+      "tcName": "恩惠終結",
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss/PhantomGaiusSide",
+     "casterOids": [
+      14453,
+      14454
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "no-cast",
+     "flags": [
+      "visual"
+     ],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss/PhantomGaiusSide->self, no cast, single-target, visual (show 'X' and spawn TerminusEst)",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D15Praetorium/D153Gaius.cs#L18"
+    },
+    {
+     "actionId": 28487,
+     "bossModSymbol": "TerminusEstTriple",
+     "module": "D153Gaius",
+     "tc": {
+      "actionId": 28487,
+      "tcRow": true,
+      "tcName": "恩惠終結",
+      "castSec": 3.0,
+      "recastSec": 0.0,
+      "effectRange": 40,
+      "castType": 12,
+      "omen": 2,
+      "xAxisModifier": 4,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "TerminusEst",
+     "casterOids": [
+      14456
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "rect",
+      "length": 40.0,
+      "width": 4.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 3.0,
+     "castMatchesTc": true,
+     "bossModComment": "TerminusEst->self, 3.0s cast, range 40 width 4 rect, always three neighbouring casters",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D15Praetorium/D153Gaius.cs#L19"
+    },
+    {
+     "actionId": 28488,
+     "bossModSymbol": "TerminusEstQuintuple",
+     "module": "D153Gaius",
+     "tc": {
+      "actionId": 28488,
+      "tcRow": true,
+      "tcName": "恩惠終結",
+      "castSec": 3.0,
+      "recastSec": 0.0,
+      "effectRange": 40,
+      "castType": 12,
+      "omen": 2,
+      "xAxisModifier": 4,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "TerminusEst",
+     "casterOids": [
+      14456
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "rect",
+      "length": 40.0,
+      "width": 4.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 3.0,
+     "castMatchesTc": true,
+     "bossModComment": "TerminusEst->self, 3.0s cast, range 40 width 4 rect, always five casters with gaps between",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D15Praetorium/D153Gaius.cs#L20"
+    },
+    {
+     "actionId": 29779,
+     "bossModSymbol": "TerminusEstVisual",
+     "module": "D153Gaius",
+     "tc": {
+      "actionId": 29779,
+      "tcRow": true,
+      "tcName": null,
+      "castSec": 6.0,
+      "recastSec": 0.0,
+      "effectRange": 40,
+      "castType": 12,
+      "omen": 0,
+      "xAxisModifier": 12,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Helper",
+     "casterOids": [
+      9020
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": true,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "rect",
+      "length": 40.0,
+      "width": 12.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 6.0,
+     "castMatchesTc": true,
+     "bossModComment": "Helper->self, 6.0s cast, range 40 width 12 rect, no effect?..",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D15Praetorium/D153Gaius.cs#L21"
+    },
+    {
+     "actionId": 28491,
+     "bossModSymbol": "HandOfTheEmpire",
+     "module": "D153Gaius",
+     "tc": {
+      "actionId": 28491,
+      "tcRow": true,
+      "tcName": "帝國之手",
+      "castSec": 3.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss/PhantomGaiusAdd",
+     "casterOids": [
+      14453,
+      14455
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "visual-parent",
+     "flags": [
+      "visual"
+     ],
+     "shape": null,
+     "castSecBossMod": 3.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss/PhantomGaiusAdd->self, 3.0s cast, single-target, visual",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D15Praetorium/D153Gaius.cs#L23"
+    },
+    {
+     "actionId": 28492,
+     "bossModSymbol": "HandOfTheEmpireAOE",
+     "module": "D153Gaius",
+     "tc": {
+      "actionId": 28492,
+      "tcRow": true,
+      "tcName": "帝國之手",
+      "castSec": 5.0,
+      "recastSec": 0.0,
+      "effectRange": 5,
+      "castType": 2,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Helper",
+     "casterOids": [
+      9020
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": true,
+     "targetKind": "player",
+     "use": "cast",
+     "flags": [
+      "spread"
+     ],
+     "shape": {
+      "kind": "circle",
+      "radius": 5.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 5.0,
+     "castMatchesTc": true,
+     "bossModComment": "Helper->player, 5.0s cast, range 5 circle spread",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D15Praetorium/D153Gaius.cs#L24"
+    },
+    {
+     "actionId": 28493,
+     "bossModSymbol": "FestinaLente",
+     "module": "D153Gaius",
+     "tc": {
+      "actionId": 28493,
+      "tcRow": true,
+      "tcName": "從容不迫",
+      "castSec": 5.0,
+      "recastSec": 0.0,
+      "effectRange": 6,
+      "castType": 2,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14453
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "player",
+     "use": "cast",
+     "flags": [
+      "stack"
+     ],
+     "shape": {
+      "kind": "circle",
+      "radius": 6.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 5.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->player, 5.0s cast, range 6 circle stack",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D15Praetorium/D153Gaius.cs#L25"
+    },
+    {
+     "actionId": 28494,
+     "bossModSymbol": "Innocence",
+     "module": "D153Gaius",
+     "tc": {
+      "actionId": 28494,
+      "tcRow": true,
+      "tcName": "無罪斬",
+      "castSec": 5.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14453
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "player",
+     "use": "cast",
+     "flags": [
+      "tankbuster"
+     ],
+     "shape": null,
+     "castSecBossMod": 5.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->player, 5.0s cast, single-target tankbuster",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D15Praetorium/D153Gaius.cs#L26"
+    },
+    {
+     "actionId": 28495,
+     "bossModSymbol": "HorridaBella",
+     "module": "D153Gaius",
+     "tc": {
+      "actionId": 28495,
+      "tcRow": true,
+      "tcName": "恐怖戰爭",
+      "castSec": 5.0,
+      "recastSec": 0.0,
+      "effectRange": 40,
+      "castType": 2,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14453
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [
+      "raidwide"
+     ],
+     "shape": null,
+     "castSecBossMod": 5.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 5.0s cast, raidwide",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D15Praetorium/D153Gaius.cs#L27"
+    },
+    {
+     "actionId": 28496,
+     "bossModSymbol": "Teleport",
+     "module": "D153Gaius",
+     "tc": {
+      "actionId": 28496,
+      "tcRow": true,
+      "tcName": null,
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14453
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "location",
+     "use": "no-cast",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->location, no cast, single-target",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D15Praetorium/D153Gaius.cs#L28"
+    },
+    {
+     "actionId": 29051,
+     "bossModSymbol": "Ductus",
+     "module": "D153Gaius",
+     "tc": {
+      "actionId": 29051,
+      "tcRow": true,
+      "tcName": "指引",
+      "castSec": 3.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss/PhantomGaiusAdd",
+     "casterOids": [
+      14453,
+      14455
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "visual-parent",
+     "flags": [
+      "visual"
+     ],
+     "shape": null,
+     "castSecBossMod": 3.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss/PhantomGaiusAdd->self, 3.0s cast, single-target, visual",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D15Praetorium/D153Gaius.cs#L30"
+    },
+    {
+     "actionId": 29052,
+     "bossModSymbol": "DuctusAOE",
+     "module": "D153Gaius",
+     "tc": {
+      "actionId": 29052,
+      "tcRow": true,
+      "tcName": "指引",
+      "castSec": 5.0,
+      "recastSec": 0.0,
+      "effectRange": 8,
+      "castType": 2,
+      "omen": 1,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Helper",
+     "casterOids": [
+      9020
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": true,
+     "targetKind": "location",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "circle",
+      "radius": 8.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 5.0,
+     "castMatchesTc": true,
+     "bossModComment": "Helper->location, 5.0s cast, range 8 circle aoe (pseudo exaflare)",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D15Praetorium/D153Gaius.cs#L31"
+    },
+    {
+     "actionId": 28497,
+     "bossModSymbol": "AddPhaseStart",
+     "module": "D153Gaius",
+     "tc": {
+      "actionId": 28497,
+      "tcRow": true,
+      "tcName": null,
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14453
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "no-cast",
+     "flags": [
+      "visual"
+     ],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, no cast, single-target, visual (enemy 'lb' gauge starts filling over 90 secs)",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D15Praetorium/D153Gaius.cs#L33"
+    },
+    {
+     "actionId": 28498,
+     "bossModSymbol": "Heirsbane",
+     "module": "D153Gaius",
+     "tc": {
+      "actionId": 28498,
+      "tcRow": true,
+      "tcName": "遺禍",
+      "castSec": 5.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "PhantomGaiusAdd",
+     "casterOids": [
+      14455
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": false,
+     "targetKind": "player",
+     "use": "cast",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 5.0,
+     "castMatchesTc": true,
+     "bossModComment": "PhantomGaiusAdd->player, 5.0s cast, single-target damage",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D15Praetorium/D153Gaius.cs#L34"
+    },
+    {
+     "actionId": 28499,
+     "bossModSymbol": "VeniVidiVici",
+     "module": "D153Gaius",
+     "tc": {
+      "actionId": 28499,
+      "tcRow": true,
+      "tcName": "我來，我見，我征服",
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 40,
+      "castType": 2,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14453
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "no-cast",
+     "flags": [
+      "raidwide"
+     ],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, no cast, raidwide on last add death",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D15Praetorium/D153Gaius.cs#L35"
+    },
+    {
+     "actionId": 28500,
+     "bossModSymbol": "VeniVidiViciEnrage",
+     "module": "D153Gaius",
+     "tc": {
+      "actionId": 28500,
+      "tcRow": true,
+      "tcName": "我來，我見，我征服",
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 40,
+      "castType": 2,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      14453
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "no-cast",
+     "flags": [
+      "enrage"
+     ],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, no cast, enrage (if adds aren't killed in 90s)",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Dungeon/D15Praetorium/D153Gaius.cs#L36"
+    }
+   ],
+   "actors": [
+    {
+     "symbol": "Helper",
+     "module": "D153Gaius",
+     "bnpcBase": 9020,
+     "comment": "x16",
+     "helper": true,
+     "bnpcNameIds": [],
+     "nameEvidence": "helper: ModelChara 480 actors carry the boss name but are never credited"
+    },
+    {
+     "symbol": "PhantomGaiusSide",
+     "module": "D153Gaius",
+     "bnpcBase": 14454,
+     "comment": "x5, untargetable",
+     "helper": false,
+     "bnpcNameIds": [
+      {
+       "id": 11285,
+       "tcName": "蓋烏斯的幻影"
+      }
+     ],
+     "nameEvidence": "MEASURED (observed base in this territory -> TC BNpcName)"
+    },
+    {
+     "symbol": "PhantomGaiusAdd",
+     "module": "D153Gaius",
+     "bnpcBase": 14455,
+     "comment": "x4, adds that become targetable on low hp",
+     "helper": false,
+     "bnpcNameIds": [
+      {
+       "id": 11285,
+       "tcName": "蓋烏斯的幻影"
+      }
+     ],
+     "nameEvidence": "MEASURED (observed base in this territory -> TC BNpcName)"
+    },
+    {
+     "symbol": "TerminusEst",
+     "module": "D153Gaius",
+     "bnpcBase": 14456,
+     "comment": "spawn during fight",
+     "helper": false,
+     "bnpcNameIds": [
+      {
+       "id": 9947,
+       "tcName": "恩惠終結"
+      }
+     ],
+     "nameEvidence": "MEASURED (observed base in this territory -> TC BNpcName)"
+    }
+   ],
+   "adds": {
+    "note": "BossMod D153Gaius.cs: PhantomGaiusSide x5 untargetable (shown by Phantasmata), PhantomGaiusAdd x4 become targetable on low HP, TerminusEst spawned by TerminusEstSummon.",
+    "evidence": "INFERRED",
+    "spawnTrigger": "OPEN"
+   },
+   "timeline": [],
+   "timelineStatus": {
+    "level": "OPEN",
+    "note": "TrivialPhase in BossMod: no order, no timers; no TC source"
+   },
+   "phases": [
+    {
+     "id": "p1",
+     "label": "rotation",
+     "hpFromPercent": 100,
+     "hpToPercent": 5,
+     "hpTriggerPercent": null,
+     "abilities": [
+      {
+       "bossModSymbol": "Phantasmata",
+       "actionId": 28484,
+       "tcName": "幻象"
+      },
+      {
+       "bossModSymbol": "TerminusEstTriple",
+       "actionId": 28487,
+       "tcName": "恩惠終結"
+      },
+      {
+       "bossModSymbol": "TerminusEstQuintuple",
+       "actionId": 28488,
+       "tcName": "恩惠終結"
+      },
+      {
+       "bossModSymbol": "HandOfTheEmpireAOE",
+       "actionId": 28492,
+       "tcName": "帝國之手"
+      },
+      {
+       "bossModSymbol": "FestinaLente",
+       "actionId": 28493,
+       "tcName": "從容不迫"
+      },
+      {
+       "bossModSymbol": "Innocence",
+       "actionId": 28494,
+       "tcName": "無罪斬"
+      },
+      {
+       "bossModSymbol": "HorridaBella",
+       "actionId": 28495,
+       "tcName": "恐怖戰爭"
+      },
+      {
+       "bossModSymbol": "DuctusAOE",
+       "actionId": 29052,
+       "tcName": "指引"
+      }
+     ],
+     "evidence": "web-sourced, to verify",
+     "sources": [
+      "https://ffxiv.consolegameswiki.com/wiki/The_Praetorium"
+     ]
+    },
+    {
+     "id": "p2",
+     "label": "four Phantom Gaius adds, Veni Vidi Vici charge (instant wipe if the adds are not dead; 90 s in the BossMod comment), then a stronger Horrida Bella until death",
+     "hpFromPercent": null,
+     "hpToPercent": null,
+     "hpTriggerPercent": 5,
+     "abilities": [
+      {
+       "bossModSymbol": "AddPhaseStart",
+       "actionId": 28497,
+       "tcName": null
+      },
+      {
+       "bossModSymbol": "Heirsbane",
+       "actionId": 28498,
+       "tcName": "遺禍"
+      },
+      {
+       "bossModSymbol": "VeniVidiVici",
+       "actionId": 28499,
+       "tcName": "我來，我見，我征服"
+      },
+      {
+       "bossModSymbol": "VeniVidiViciEnrage",
+       "actionId": 28500,
+       "tcName": "我來，我見，我征服"
+      }
+     ],
+     "evidence": "web-sourced, to verify",
+     "sources": [
+      "https://ffxiv.consolegameswiki.com/wiki/The_Praetorium"
+     ]
+    }
+   ],
+   "phasesNote": "web-sourced thresholds are marked 'web-sourced, to verify'; nothing here is a TC-verified script",
+   "web": [
+    {
+     "url": "https://ffxiv.consolegameswiki.com/wiki/The_Praetorium",
+     "says": "Gaius: at 5% HP four Phantom Gaius adds and a Veni Vidi Vici charge (instant wipe if the adds live); stronger Horrida Bella afterwards. Colossus and Nero: no phases, thresholds, adds or enrage listed (the Death Claw is a cast-summoned add)."
+    }
+   ],
+   "fallback": {
+    "label": "改編 fallback",
+    "status": "proposal only, not a recreation of the original encounter script",
+    "rules": [
+     "auto-attack with the first id of autoAttackActionIds at implementation_choice 3.0 s",
+     "entries (boss casts and boss no-cast cleaves only) fire in listed order, each when off its own interval (max of TC Recast and 8.0 s); first use 8.0 s after combat starts (implementation_choice, no source)",
+     "resolvesWith lists the helper or other-actor rows that belong to the entry (stem rule plus the explicit FALLBACK_LINKS map); their delay after the parent is OPEN",
+     "phaseEntries run only after their phase trigger; a trigger without a percent is OPEN and the fallback never enters that phase",
+     "conditionalEntries (enrage, wipe, one-shot, summon, suicide rows) are never part of the rotation: trigger OPEN, an integrator decides how and whether to fire them",
+     "actorCasts are casts of other actors (adds, phase actors): listed for completeness, no timing",
+     "bodies: one per BossMod module; CFC 830 has a phase-1 body and a phase-2 body that must not share one rotation"
+    ],
+    "firstUseSec": 8.0,
+    "spacingSec": 8.0,
+    "bodies": [
+     {
+      "module": "D153Gaius",
+      "bnpcBase": 14453,
+      "autoAttackActionIds": [
+       870
+      ],
+      "entries": [
+       {
+        "actionId": 28484,
+        "tcName": "幻象",
+        "bossModSymbol": "Phantasmata",
+        "module": "D153Gaius",
+        "castSec": 3.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [
+         "PhantasmataShow",
+         "TerminusEstSummon",
+         "TerminusEstTriple",
+         "TerminusEstQuintuple",
+         "TerminusEstVisual"
+        ],
+        "flags": [
+         "visual"
+        ],
+        "shape": null,
+        "targetKind": "self",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 28491,
+        "tcName": "帝國之手",
+        "bossModSymbol": "HandOfTheEmpire",
+        "module": "D153Gaius",
+        "castSec": 3.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [
+         "HandOfTheEmpireAOE"
+        ],
+        "flags": [
+         "visual"
+        ],
+        "shape": null,
+        "targetKind": "self",
+        "caster": "Boss/PhantomGaiusAdd"
+       },
+       {
+        "actionId": 28493,
+        "tcName": "從容不迫",
+        "bossModSymbol": "FestinaLente",
+        "module": "D153Gaius",
+        "castSec": 5.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [
+         "stack"
+        ],
+        "shape": {
+         "kind": "circle",
+         "radius": 6.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "targetKind": "player",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 28494,
+        "tcName": "無罪斬",
+        "bossModSymbol": "Innocence",
+        "module": "D153Gaius",
+        "castSec": 5.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [
+         "tankbuster"
+        ],
+        "shape": null,
+        "targetKind": "player",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 28495,
+        "tcName": "恐怖戰爭",
+        "bossModSymbol": "HorridaBella",
+        "module": "D153Gaius",
+        "castSec": 5.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [
+         "raidwide"
+        ],
+        "shape": null,
+        "targetKind": "self",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 29051,
+        "tcName": "指引",
+        "bossModSymbol": "Ductus",
+        "module": "D153Gaius",
+        "castSec": 3.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [
+         "DuctusAOE"
+        ],
+        "flags": [
+         "visual"
+        ],
+        "shape": null,
+        "targetKind": "self",
+        "caster": "Boss/PhantomGaiusAdd"
+       }
+      ],
+      "phaseEntries": [
+       {
+        "phaseId": "p2",
+        "hpTriggerPercent": 5,
+        "entries": []
+       }
+      ],
+      "conditionalEntries": [
+       {
+        "actionId": 28499,
+        "tcName": "我來，我見，我征服",
+        "bossModSymbol": "VeniVidiVici",
+        "module": "D153Gaius",
+        "castSec": 0.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": true,
+        "resolvesWith": [
+         "VeniVidiViciEnrage"
+        ],
+        "flags": [
+         "raidwide"
+        ],
+        "shape": null,
+        "targetKind": "self",
+        "caster": "Boss",
+        "trigger": "OPEN",
+        "reason": []
+       },
+       {
+        "actionId": 28500,
+        "tcName": "我來，我見，我征服",
+        "bossModSymbol": "VeniVidiViciEnrage",
+        "module": "D153Gaius",
+        "castSec": 0.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": true,
+        "resolvesWith": [],
+        "flags": [
+         "enrage"
+        ],
+        "shape": null,
+        "targetKind": "self",
+        "caster": "Boss",
+        "trigger": "OPEN",
+        "reason": [
+         "enrage"
+        ]
+       }
+      ],
+      "actorCasts": [
+       {
+        "actionId": 28498,
+        "tcName": "遺禍",
+        "bossModSymbol": "Heirsbane",
+        "caster": "PhantomGaiusAdd",
+        "castSec": 5.0,
+        "flags": [],
+        "shape": null,
+        "note": "cast by an actor other than the boss; fired by that actor's own script, not by the boss rotation"
+       }
+      ]
+     }
+    ]
+   },
+   "winCondition": {
+    "kind": "boss-death",
+    "bnpcNameId": 2136,
+    "creditBases": [
+     14453
+    ],
+    "helpersNeverCredit": "ModelChara 480 actors (BNpcBase 9020 and the BossMod Helper OIDs)",
+    "evidence": "OPEN",
+    "note": "no local director script ties a death to the clear; the proposal for the integrator is credit by base id (改編)"
+   }
+  }
+ ],
+ "trashPacks": [
+  {
+   "groupKey": "1044.ambient.2138.2036",
+   "room": {
+    "roomId": "LVD_bnpc_boss_02",
+    "roomOrder": 2,
+    "placeName": "後營門"
+   },
+   "bnpcNameId": 2138,
+   "tcName": "乙太爆雷",
+   "level": [
+    50,
+    50
+   ],
+   "count": 2,
+   "layers": [
+    "LVD_bnpc_boss_01",
+    "LVD_bnpc_boss_02"
+   ],
+   "legacyBnpcBase": 2036,
+   "observedBases": [],
+   "placeable": false,
+   "status": "legacy-only, unverified for 7.3 (name never observed in this territory): not placed by the runtime builder",
+   "positionTier": "legacy_layout_candidate (Sapphire 3.3 export; not verified for 7.3)",
+   "points": [
+    {
+     "instanceId": 4311172,
+     "position": [
+      -776.93,
+      -399.932,
+      -606.274
+     ],
+     "rotationRad": -0.0,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4311512,
+     "position": [
+      -712.898,
+      -185.532,
+      485.942
+     ],
+     "rotationRad": -0.0,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    }
+   ],
+   "evidence": "INFERRED",
+   "nameEvidence": "MEASURED"
+  },
+  {
+   "groupKey": "1044.ambient.2143.434",
+   "room": {
+    "roomId": "LVD_bnpc_boss_02",
+    "roomOrder": 2,
+    "placeName": "後營門"
+   },
+   "bnpcNameId": 2143,
+   "tcName": "拉哈布雷亞",
+   "level": [
+    50,
+    50
+   ],
+   "count": 1,
+   "layers": [
+    "LVD_bnpc_boss_02"
+   ],
+   "legacyBnpcBase": 434,
+   "observedBases": [],
+   "placeable": false,
+   "status": "legacy-only, unverified for 7.3 (name never observed in this territory): not placed by the runtime builder",
+   "positionTier": "legacy_layout_candidate (Sapphire 3.3 export; not verified for 7.3)",
+   "points": [
+    {
+     "instanceId": 4331588,
+     "position": [
+      -718.236,
+      -185.732,
+      479.262
+     ],
+     "rotationRad": 1.4345,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    }
+   ],
+   "evidence": "INFERRED",
+   "nameEvidence": "MEASURED"
+  },
+  {
+   "groupKey": "1044.ambient.2143.1976",
+   "room": {
+    "roomId": "LVD_bnpc_boss_02",
+    "roomOrder": 2,
+    "placeName": "後營門"
+   },
+   "bnpcNameId": 2143,
+   "tcName": "拉哈布雷亞",
+   "level": [
+    50,
+    50
+   ],
+   "count": 1,
+   "layers": [
+    "LVD_bnpc_boss_02"
+   ],
+   "legacyBnpcBase": 1976,
+   "observedBases": [],
+   "placeable": false,
+   "status": "legacy-only, unverified for 7.3 (name never observed in this territory): not placed by the runtime builder",
+   "positionTier": "legacy_layout_candidate (Sapphire 3.3 export; not verified for 7.3)",
+   "points": [
+    {
+     "instanceId": 4305720,
+     "position": [
+      -703.971,
+      -185.655,
+      479.98
+     ],
+     "rotationRad": 1.5705,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    }
+   ],
+   "evidence": "INFERRED",
+   "nameEvidence": "MEASURED"
+  },
+  {
+   "groupKey": "1044.ambient.2183.2234",
+   "room": {
+    "roomId": "LVD_bnpc_boss_02",
+    "roomOrder": 2,
+    "placeName": "後營門"
+   },
+   "bnpcNameId": 2183,
+   "tcName": "海德林",
+   "level": [
+    50,
+    50
+   ],
+   "count": 2,
+   "layers": [
+    "LVD_bnpc_boss_01",
+    "LVD_bnpc_boss_02"
+   ],
+   "legacyBnpcBase": 2234,
+   "observedBases": [],
+   "placeable": false,
+   "status": "legacy-only, unverified for 7.3 (name never observed in this territory): not placed by the runtime builder",
+   "positionTier": "legacy_layout_candidate (Sapphire 3.3 export; not verified for 7.3)",
+   "points": [
+    {
+     "instanceId": 4325336,
+     "position": [
+      -782.261,
+      -399.932,
+      -589.945
+     ],
+     "rotationRad": -0.0,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4335326,
+     "position": [
+      -703.971,
+      -185.655,
+      479.98
+     ],
+     "rotationRad": 1.5705,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    }
+   ],
+   "evidence": "INFERRED",
+   "nameEvidence": "MEASURED"
+  },
+  {
+   "groupKey": "1044.ambient.2139.2038",
+   "room": {
+    "roomId": "LVD_bnpc_boss_01",
+    "roomOrder": 1,
+    "placeName": "後營門"
+   },
+   "bnpcNameId": 2139,
+   "tcName": "究極伊弗利特",
+   "level": [
+    50,
+    50
+   ],
+   "count": 1,
+   "layers": [
+    "LVD_bnpc_boss_01"
+   ],
+   "legacyBnpcBase": 2038,
+   "observedBases": [],
+   "placeable": false,
+   "status": "legacy-only, unverified for 7.3 (name never observed in this territory): not placed by the runtime builder",
+   "positionTier": "legacy_layout_candidate (Sapphire 3.3 export; not verified for 7.3)",
+   "points": [
+    {
+     "instanceId": 4311176,
+     "position": [
+      -771.906,
+      -400.15,
+      -618.3
+     ],
+     "rotationRad": -0.0,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    }
+   ],
+   "evidence": "INFERRED",
+   "nameEvidence": "MEASURED"
+  },
+  {
+   "groupKey": "1044.ambient.2137.410",
+   "room": {
+    "roomId": "LVD_bnpc_boss_01",
+    "roomOrder": 1,
+    "placeName": "後營門"
+   },
+   "bnpcNameId": 2137,
+   "tcName": "究極武器",
+   "level": [
+    50,
+    50
+   ],
+   "count": 1,
+   "layers": [
+    "LVD_bnpc_boss_01"
+   ],
+   "legacyBnpcBase": 410,
+   "observedBases": [],
+   "placeable": false,
+   "status": "legacy-only, unverified for 7.3 (name never observed in this territory): not placed by the runtime builder",
+   "positionTier": "legacy_layout_candidate (Sapphire 3.3 export; not verified for 7.3)",
+   "points": [
+    {
+     "instanceId": 4323731,
+     "position": [
+      -777.877,
+      -399.932,
+      -592.592
+     ],
+     "rotationRad": -0.0,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    }
+   ],
+   "evidence": "INFERRED",
+   "nameEvidence": "MEASURED"
+  },
+  {
+   "groupKey": "1044.ambient.2137.434",
+   "room": {
+    "roomId": "LVD_bnpc_boss_02",
+    "roomOrder": 2,
+    "placeName": "後營門"
+   },
+   "bnpcNameId": 2137,
+   "tcName": "究極武器",
+   "level": [
+    50,
+    50
+   ],
+   "count": 1,
+   "layers": [
+    "LVD_bnpc_boss_02"
+   ],
+   "legacyBnpcBase": 434,
+   "observedBases": [],
+   "placeable": false,
+   "status": "legacy-only, unverified for 7.3 (name never observed in this territory): not placed by the runtime builder",
+   "positionTier": "legacy_layout_candidate (Sapphire 3.3 export; not verified for 7.3)",
+   "points": [
+    {
+     "instanceId": 4334406,
+     "position": [
+      -716.55,
+      -185.532,
+      477.699
+     ],
+     "rotationRad": -0.0,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    }
+   ],
+   "evidence": "INFERRED",
+   "nameEvidence": "MEASURED"
+  },
+  {
+   "groupKey": "1044.ambient.2137.1974",
+   "room": {
+    "roomId": "LVD_bnpc_boss_01",
+    "roomOrder": 1,
+    "placeName": "後營門"
+   },
+   "bnpcNameId": 2137,
+   "tcName": "究極武器",
+   "level": [
+    50,
+    50
+   ],
+   "count": 1,
+   "layers": [
+    "LVD_bnpc_boss_01"
+   ],
+   "legacyBnpcBase": 1974,
+   "observedBases": [],
+   "placeable": false,
+   "status": "legacy-only, unverified for 7.3 (name never observed in this territory): not placed by the runtime builder",
+   "positionTier": "legacy_layout_candidate (Sapphire 3.3 export; not verified for 7.3)",
+   "points": [
+    {
+     "instanceId": 4305689,
+     "position": [
+      -781.032,
+      -399.932,
+      -599.74
+     ],
+     "rotationRad": 1.5702,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    }
+   ],
+   "evidence": "INFERRED",
+   "nameEvidence": "MEASURED"
+  },
+  {
+   "groupKey": "1044.ambient.2137.1975",
+   "room": {
+    "roomId": "LVD_bnpc_boss_02",
+    "roomOrder": 2,
+    "placeName": "後營門"
+   },
+   "bnpcNameId": 2137,
+   "tcName": "究極武器",
+   "level": [
+    50,
+    50
+   ],
+   "count": 1,
+   "layers": [
+    "LVD_bnpc_boss_02"
+   ],
+   "legacyBnpcBase": 1975,
+   "observedBases": [],
+   "placeable": false,
+   "status": "legacy-only, unverified for 7.3 (name never observed in this territory): not placed by the runtime builder",
+   "positionTier": "legacy_layout_candidate (Sapphire 3.3 export; not verified for 7.3)",
+   "points": [
+    {
+     "instanceId": 4305719,
+     "position": [
+      -719.309,
+      -185.535,
+      478.721
+     ],
+     "rotationRad": 1.5705,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    }
+   ],
+   "evidence": "INFERRED",
+   "nameEvidence": "MEASURED"
+  },
+  {
+   "groupKey": "1044.ambient.2133.1971",
+   "room": {
+    "roomId": "LVD_bnpc_04",
+    "roomOrder": 4,
+    "placeName": "魔導工坊區"
+   },
+   "bnpcNameId": 2133,
+   "tcName": "究極武器原型機械臂",
+   "level": [
+    50,
+    50
+   ],
+   "count": 4,
+   "layers": [
+    "LVD_bnpc_04"
+   ],
+   "legacyBnpcBase": 1971,
+   "observedBases": [
+    14566
+   ],
+   "placeable": true,
+   "status": "placement legacy; base DIFFERS from observed bases [14566] (stale legacy base: bind by name)",
+   "positionTier": "legacy_layout_candidate (Sapphire 3.3 export; not verified for 7.3)",
+   "points": [
+    {
+     "instanceId": 4305246,
+     "position": [
+      83.482,
+      -107.408,
+      -47.715
+     ],
+     "rotationRad": 1.5428,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4305285,
+     "position": [
+      36.048,
+      -107.4,
+      -72.728
+     ],
+     "rotationRad": -0.0,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4305328,
+     "position": [
+      -36.599,
+      -103.41,
+      1.281
+     ],
+     "rotationRad": -0.0528,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4305330,
+     "position": [
+      -36.082,
+      -103.4,
+      -1.023
+     ],
+     "rotationRad": -0.0,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    }
+   ],
+   "evidence": "INFERRED",
+   "nameEvidence": "MEASURED"
+  },
+  {
+   "groupKey": "1044.ambient.2140.2039",
+   "room": {
+    "roomId": "LVD_bnpc_boss_01",
+    "roomOrder": 1,
+    "placeName": "後營門"
+   },
+   "bnpcNameId": 2140,
+   "tcName": "究極泰坦",
+   "level": [
+    50,
+    50
+   ],
+   "count": 1,
+   "layers": [
+    "LVD_bnpc_boss_01"
+   ],
+   "legacyBnpcBase": 2039,
+   "observedBases": [],
+   "placeable": false,
+   "status": "legacy-only, unverified for 7.3 (name never observed in this territory): not placed by the runtime builder",
+   "positionTier": "legacy_layout_candidate (Sapphire 3.3 export; not verified for 7.3)",
+   "points": [
+    {
+     "instanceId": 4311177,
+     "position": [
+      -790.772,
+      -400.132,
+      -600.571
+     ],
+     "rotationRad": 1.5382,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    }
+   ],
+   "evidence": "INFERRED",
+   "nameEvidence": "MEASURED"
+  },
+  {
+   "groupKey": "1044.ambient.2140.2232",
+   "room": {
+    "roomId": "LVD_bnpc_boss_01",
+    "roomOrder": 1,
+    "placeName": "後營門"
+   },
+   "bnpcNameId": 2140,
+   "tcName": "究極泰坦",
+   "level": [
+    50,
+    50
+   ],
+   "count": 1,
+   "layers": [
+    "LVD_bnpc_boss_01"
+   ],
+   "legacyBnpcBase": 2232,
+   "observedBases": [],
+   "placeable": false,
+   "status": "legacy-only, unverified for 7.3 (name never observed in this territory): not placed by the runtime builder",
+   "positionTier": "legacy_layout_candidate (Sapphire 3.3 export; not verified for 7.3)",
+   "points": [
+    {
+     "instanceId": 4323950,
+     "position": [
+      -781.622,
+      -399.932,
+      -612.801
+     ],
+     "rotationRad": -0.0,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    }
+   ],
+   "evidence": "INFERRED",
+   "nameEvidence": "MEASURED"
+  },
+  {
+   "groupKey": "1044.ambient.2140.2233",
+   "room": {
+    "roomId": "LVD_bnpc_boss_01",
+    "roomOrder": 1,
+    "placeName": "後營門"
+   },
+   "bnpcNameId": 2140,
+   "tcName": "究極泰坦",
+   "level": [
+    50,
+    50
+   ],
+   "count": 1,
+   "layers": [
+    "LVD_bnpc_boss_01"
+   ],
+   "legacyBnpcBase": 2233,
+   "observedBases": [],
+   "placeable": false,
+   "status": "legacy-only, unverified for 7.3 (name never observed in this territory): not placed by the runtime builder",
+   "positionTier": "legacy_layout_candidate (Sapphire 3.3 export; not verified for 7.3)",
+   "points": [
+    {
+     "instanceId": 4323708,
+     "position": [
+      -780.555,
+      -399.932,
+      -608.39
+     ],
+     "rotationRad": -0.0,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    }
+   ],
+   "evidence": "INFERRED",
+   "nameEvidence": "MEASURED"
+  },
+  {
+   "groupKey": "1044.ambient.2141.2040",
+   "room": {
+    "roomId": "LVD_bnpc_boss_01",
+    "roomOrder": 1,
+    "placeName": "後營門"
+   },
+   "bnpcNameId": 2141,
+   "tcName": "究極迦樓羅",
+   "level": [
+    50,
+    50
+   ],
+   "count": 1,
+   "layers": [
+    "LVD_bnpc_boss_01"
+   ],
+   "legacyBnpcBase": 2040,
+   "observedBases": [],
+   "placeable": false,
+   "status": "legacy-only, unverified for 7.3 (name never observed in this territory): not placed by the runtime builder",
+   "positionTier": "legacy_layout_candidate (Sapphire 3.3 export; not verified for 7.3)",
+   "points": [
+    {
+     "instanceId": 4311178,
+     "position": [
+      -772.436,
+      -400.151,
+      -581.839
+     ],
+     "rotationRad": 0.0267,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    }
+   ],
+   "evidence": "INFERRED",
+   "nameEvidence": "MEASURED"
+  },
+  {
+   "groupKey": "1044.ambient.2123.1951",
+   "room": {
+    "roomId": "LVD_bnpc_02",
+    "roomOrder": 6,
+    "placeName": null
+   },
+   "bnpcNameId": 2123,
+   "tcName": "第一大隊劍鬥士",
+   "level": [
+    50,
+    50
+   ],
+   "count": 4,
+   "layers": [
+    "LVD_bnpc_01",
+    "LVD_bnpc_02"
+   ],
+   "legacyBnpcBase": 1951,
+   "observedBases": [],
+   "placeable": false,
+   "status": "legacy-only, unverified for 7.3 (name never observed in this territory): not placed by the runtime builder",
+   "positionTier": "legacy_layout_candidate (Sapphire 3.3 export; not verified for 7.3)",
+   "points": [
+    {
+     "instanceId": 4301925,
+     "position": [
+      236.962,
+      155.5,
+      5.643
+     ],
+     "rotationRad": -0.2444,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4303063,
+     "position": [
+      269.622,
+      66.362,
+      -61.925
+     ],
+     "rotationRad": -0.3107,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4325116,
+     "position": [
+      198.715,
+      186.5,
+      -12.124
+     ],
+     "rotationRad": 0.5252,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4333070,
+     "position": [
+      164.586,
+      155.771,
+      -59.472
+     ],
+     "rotationRad": 1.2944,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    }
+   ],
+   "evidence": "INFERRED",
+   "nameEvidence": "MEASURED"
+  },
+  {
+   "groupKey": "1044.ambient.2128.1956",
+   "room": {
+    "roomId": "LVD_bnpc_01",
+    "roomOrder": 5,
+    "placeName": "對空防禦區"
+   },
+   "bnpcNameId": 2128,
+   "tcName": "第一大隊弓鬥士",
+   "level": [
+    50,
+    50
+   ],
+   "count": 2,
+   "layers": [
+    "LVD_bnpc_01"
+   ],
+   "legacyBnpcBase": 1956,
+   "observedBases": [
+    14560
+   ],
+   "placeable": true,
+   "status": "placement legacy; base DIFFERS from observed bases [14560] (stale legacy base: bind by name)",
+   "positionTier": "legacy_layout_candidate (Sapphire 3.3 export; not verified for 7.3)",
+   "points": [
+    {
+     "instanceId": 4373878,
+     "position": [
+      227.727,
+      155.775,
+      -54.87
+     ],
+     "rotationRad": 0.7697,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4373879,
+     "position": [
+      233.705,
+      153.826,
+      -61.168
+     ],
+     "rotationRad": 1.2716,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    }
+   ],
+   "evidence": "INFERRED",
+   "nameEvidence": "MEASURED"
+  },
+  {
+   "groupKey": "1044.ambient.2126.1954",
+   "room": {
+    "roomId": "LVD_bnpc_02",
+    "roomOrder": 6,
+    "placeName": null
+   },
+   "bnpcNameId": 2126,
+   "tcName": "第一大隊拳鬥士",
+   "level": [
+    50,
+    50
+   ],
+   "count": 7,
+   "layers": [
+    "LVD_bnpc_01",
+    "LVD_bnpc_02"
+   ],
+   "legacyBnpcBase": 1954,
+   "observedBases": [
+    14559
+   ],
+   "placeable": true,
+   "status": "placement legacy; base DIFFERS from observed bases [14559] (stale legacy base: bind by name)",
+   "positionTier": "legacy_layout_candidate (Sapphire 3.3 export; not verified for 7.3)",
+   "points": [
+    {
+     "instanceId": 4301926,
+     "position": [
+      222.298,
+      155.5,
+      23.746
+     ],
+     "rotationRad": 0.6803,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4301928,
+     "position": [
+      230.387,
+      155.815,
+      12.075
+     ],
+     "rotationRad": 0.2326,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4303061,
+     "position": [
+      269.6,
+      67.004,
+      -52.883
+     ],
+     "rotationRad": 1.1939,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4325120,
+     "position": [
+      199.982,
+      186.22,
+      -18.555
+     ],
+     "rotationRad": -0.2008,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4325138,
+     "position": [
+      186.991,
+      120.0,
+      -60.49
+     ],
+     "rotationRad": -1.5191,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4333007,
+     "position": [
+      225.635,
+      185.992,
+      -15.122
+     ],
+     "rotationRad": -0.5376,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4373882,
+     "position": [
+      255.18,
+      155.064,
+      -27.091
+     ],
+     "rotationRad": -0.0,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    }
+   ],
+   "evidence": "INFERRED",
+   "nameEvidence": "MEASURED"
+  },
+  {
+   "groupKey": "1044.ambient.2127.1955",
+   "room": {
+    "roomId": "LVD_bnpc_03",
+    "roomOrder": 7,
+    "placeName": null
+   },
+   "bnpcNameId": 2127,
+   "tcName": "第一大隊旗手",
+   "level": [
+    50,
+    50
+   ],
+   "count": 5,
+   "layers": [
+    "LVD_bnpc_01",
+    "LVD_bnpc_02",
+    "LVD_bnpc_03"
+   ],
+   "legacyBnpcBase": 1955,
+   "observedBases": [],
+   "placeable": false,
+   "status": "legacy-only, unverified for 7.3 (name never observed in this territory): not placed by the runtime builder",
+   "positionTier": "legacy_layout_candidate (Sapphire 3.3 export; not verified for 7.3)",
+   "points": [
+    {
+     "instanceId": 4301923,
+     "position": [
+      221.536,
+      155.596,
+      25.141
+     ],
+     "rotationRad": 1.1628,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4303062,
+     "position": [
+      270.998,
+      67.004,
+      -50.51
+     ],
+     "rotationRad": 0.9406,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4325136,
+     "position": [
+      196.304,
+      120.0,
+      -60.022
+     ],
+     "rotationRad": -1.5298,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4331547,
+     "position": [
+      223.949,
+      46.0,
+      15.408
+     ],
+     "rotationRad": 1.0144,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4373887,
+     "position": [
+      233.491,
+      72.0,
+      6.897
+     ],
+     "rotationRad": 0.2399,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    }
+   ],
+   "evidence": "INFERRED",
+   "nameEvidence": "MEASURED"
+  },
+  {
+   "groupKey": "1044.ambient.2130.1967",
+   "room": {
+    "roomId": "LVD_bnpc_03",
+    "roomOrder": 7,
+    "placeName": null
+   },
+   "bnpcNameId": 2130,
+   "tcName": "第一大隊第一百夫長",
+   "level": [
+    50,
+    50
+   ],
+   "count": 2,
+   "layers": [
+    "LVD_bnpc_02",
+    "LVD_bnpc_03"
+   ],
+   "legacyBnpcBase": 1967,
+   "observedBases": [
+    14561
+   ],
+   "placeable": true,
+   "status": "placement legacy; base DIFFERS from observed bases [14561] (stale legacy base: bind by name)",
+   "positionTier": "legacy_layout_candidate (Sapphire 3.3 export; not verified for 7.3)",
+   "points": [
+    {
+     "instanceId": 4303132,
+     "position": [
+      235.168,
+      72.0,
+      -5.436
+     ],
+     "rotationRad": 1.5012,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4304969,
+     "position": [
+      143.877,
+      45.975,
+      -53.697
+     ],
+     "rotationRad": -1.5411,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    }
+   ],
+   "evidence": "INFERRED",
+   "nameEvidence": "MEASURED"
+  },
+  {
+   "groupKey": "1044.ambient.2124.1952",
+   "room": {
+    "roomId": "LVD_bnpc_03",
+    "roomOrder": 7,
+    "placeName": null
+   },
+   "bnpcNameId": 2124,
+   "tcName": "第一大隊繩鬥士",
+   "level": [
+    50,
+    50
+   ],
+   "count": 5,
+   "layers": [
+    "LVD_bnpc_02",
+    "LVD_bnpc_03"
+   ],
+   "legacyBnpcBase": 1952,
+   "observedBases": [
+    14557
+   ],
+   "placeable": true,
+   "status": "placement legacy; base DIFFERS from observed bases [14557] (stale legacy base: bind by name)",
+   "positionTier": "legacy_layout_candidate (Sapphire 3.3 export; not verified for 7.3)",
+   "points": [
+    {
+     "instanceId": 4303059,
+     "position": [
+      269.386,
+      67.004,
+      -51.442
+     ],
+     "rotationRad": -0.0,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4329247,
+     "position": [
+      91.661,
+      66.362,
+      -11.948
+     ],
+     "rotationRad": 0.1265,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4373890,
+     "position": [
+      179.556,
+      46.0,
+      26.914
+     ],
+     "rotationRad": 1.0144,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4373893,
+     "position": [
+      159.716,
+      46.0,
+      -56.776
+     ],
+     "rotationRad": -0.1999,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4373895,
+     "position": [
+      95.333,
+      66.383,
+      -6.397
+     ],
+     "rotationRad": 0.3173,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    }
+   ],
+   "evidence": "INFERRED",
+   "nameEvidence": "MEASURED"
+  },
+  {
+   "groupKey": "1044.ambient.2129.1957",
+   "room": {
+    "roomId": "LVD_bnpc_03",
+    "roomOrder": 7,
+    "placeName": null
+   },
+   "bnpcNameId": 2129,
+   "tcName": "第一大隊醫護兵",
+   "level": [
+    50,
+    50
+   ],
+   "count": 3,
+   "layers": [
+    "LVD_bnpc_01",
+    "LVD_bnpc_02",
+    "LVD_bnpc_03"
+   ],
+   "legacyBnpcBase": 1957,
+   "observedBases": [],
+   "placeable": false,
+   "status": "legacy-only, unverified for 7.3 (name never observed in this territory): not placed by the runtime builder",
+   "positionTier": "legacy_layout_candidate (Sapphire 3.3 export; not verified for 7.3)",
+   "points": [
+    {
+     "instanceId": 4303137,
+     "position": [
+      237.507,
+      71.977,
+      -6.79
+     ],
+     "rotationRad": 1.5067,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4304974,
+     "position": [
+      143.908,
+      45.945,
+      -52.476
+     ],
+     "rotationRad": 1.0338,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4373880,
+     "position": [
+      159.319,
+      155.13,
+      -59.973
+     ],
+     "rotationRad": 0.5823,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    }
+   ],
+   "evidence": "INFERRED",
+   "nameEvidence": "MEASURED"
+  },
+  {
+   "groupKey": "1044.ambient.2125.1953",
+   "room": {
+    "roomId": "LVD_bnpc_03",
+    "roomOrder": 7,
+    "placeName": null
+   },
+   "bnpcNameId": 2125,
+   "tcName": "第一大隊騎士",
+   "level": [
+    50,
+    50
+   ],
+   "count": 7,
+   "layers": [
+    "LVD_bnpc_01",
+    "LVD_bnpc_02",
+    "LVD_bnpc_03"
+   ],
+   "legacyBnpcBase": 1953,
+   "observedBases": [
+    14558
+   ],
+   "placeable": true,
+   "status": "placement legacy; base DIFFERS from observed bases [14558] (stale legacy base: bind by name)",
+   "positionTier": "legacy_layout_candidate (Sapphire 3.3 export; not verified for 7.3)",
+   "points": [
+    {
+     "instanceId": 4303136,
+     "position": [
+      237.635,
+      71.489,
+      -4.406
+     ],
+     "rotationRad": 1.4678,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4325119,
+     "position": [
+      204.59,
+      186.178,
+      -15.992
+     ],
+     "rotationRad": 1.1397,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4333071,
+     "position": [
+      162.219,
+      153.277,
+      -69.566
+     ],
+     "rotationRad": 1.1162,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4373886,
+     "position": [
+      240.319,
+      71.977,
+      -4.574
+     ],
+     "rotationRad": 1.5671,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4373892,
+     "position": [
+      159.329,
+      46.0,
+      -58.13
+     ],
+     "rotationRad": 0.1533,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4373899,
+     "position": [
+      90.745,
+      66.381,
+      1.968
+     ],
+     "rotationRad": -0.0823,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4373900,
+     "position": [
+      98.84,
+      67.004,
+      2.322
+     ],
+     "rotationRad": 0.587,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    }
+   ],
+   "evidence": "INFERRED",
+   "nameEvidence": "MEASURED"
+  },
+  {
+   "groupKey": "1044.ambient.510.434",
+   "room": {
+    "roomId": "LVD_bnpc_boss_02",
+    "roomOrder": 2,
+    "placeName": "後營門"
+   },
+   "bnpcNameId": 510,
+   "tcName": "高速魔導驅逐艇",
+   "level": [
+    50,
+    50
+   ],
+   "count": 3,
+   "layers": [
+    "LVD_bnpc_boss_02"
+   ],
+   "legacyBnpcBase": 434,
+   "observedBases": [
+    6358
+   ],
+   "placeable": true,
+   "status": "placement legacy; base DIFFERS from observed bases [6358] (stale legacy base: bind by name)",
+   "positionTier": "legacy_layout_candidate (Sapphire 3.3 export; not verified for 7.3)",
+   "points": [
+    {
+     "instanceId": 4305727,
+     "position": [
+      -703.997,
+      -185.205,
+      461.344
+     ],
+     "rotationRad": -0.0,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4305728,
+     "position": [
+      -722.866,
+      -185.732,
+      479.696
+     ],
+     "rotationRad": -0.0,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4305730,
+     "position": [
+      -703.996,
+      -185.303,
+      498.473
+     ],
+     "rotationRad": -0.0,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    }
+   ],
+   "evidence": "INFERRED",
+   "nameEvidence": "MEASURED"
+  },
+  {
+   "groupKey": "1044.ambient.2089.1966",
+   "room": {
+    "roomId": "LVD_bnpc_03",
+    "roomOrder": 7,
+    "placeName": null
+   },
+   "bnpcNameId": 2089,
+   "tcName": "魔導先鋒重裝型",
+   "level": [
+    50,
+    50
+   ],
+   "count": 10,
+   "layers": [
+    "LVD_bnpc_02",
+    "LVD_bnpc_03",
+    "LVD_bnpc_04"
+   ],
+   "legacyBnpcBase": 1966,
+   "observedBases": [
+    14564
+   ],
+   "placeable": true,
+   "status": "placement legacy; base DIFFERS from observed bases [14564] (stale legacy base: bind by name)",
+   "positionTier": "legacy_layout_candidate (Sapphire 3.3 export; not verified for 7.3)",
+   "points": [
+    {
+     "instanceId": 4303067,
+     "position": [
+      267.545,
+      66.362,
+      -64.353
+     ],
+     "rotationRad": -0.6579,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4326290,
+     "position": [
+      4.865,
+      -106.03,
+      -26.696
+     ],
+     "rotationRad": 0.0988,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4326296,
+     "position": [
+      18.517,
+      -106.03,
+      -26.435
+     ],
+     "rotationRad": 0.0988,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4329251,
+     "position": [
+      225.96,
+      67.004,
+      86.757
+     ],
+     "rotationRad": -1.554,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4329252,
+     "position": [
+      239.887,
+      66.362,
+      90.654
+     ],
+     "rotationRad": -1.2031,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4373891,
+     "position": [
+      153.982,
+      45.999,
+      -44.741
+     ],
+     "rotationRad": -0.6606,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4373896,
+     "position": [
+      94.548,
+      66.383,
+      5.669
+     ],
+     "rotationRad": 0.211,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4373912,
+     "position": [
+      11.855,
+      -106.03,
+      -24.789
+     ],
+     "rotationRad": 0.0988,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4373913,
+     "position": [
+      15.331,
+      -104.0,
+      -13.823
+     ],
+     "rotationRad": 0.0988,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4373914,
+     "position": [
+      7.509,
+      -103.8,
+      -14.867
+     ],
+     "rotationRad": 0.0988,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    }
+   ],
+   "evidence": "INFERRED",
+   "nameEvidence": "MEASURED"
+  },
+  {
+   "groupKey": "1044.ambient.297.2252",
+   "room": {
+    "roomId": "LVD_bnpc_03",
+    "roomOrder": 7,
+    "placeName": null
+   },
+   "bnpcNameId": 297,
+   "tcName": "魔導巨兵",
+   "level": [
+    50,
+    50
+   ],
+   "count": 7,
+   "layers": [
+    "LVD_bnpc_03",
+    "LVD_bnpc_04"
+   ],
+   "legacyBnpcBase": 2252,
+   "observedBases": [
+    14565
+   ],
+   "placeable": true,
+   "status": "placement legacy; base DIFFERS from observed bases [14565] (stale legacy base: bind by name)",
+   "positionTier": "legacy_layout_candidate (Sapphire 3.3 export; not verified for 7.3)",
+   "points": [
+    {
+     "instanceId": 4323533,
+     "position": [
+      193.804,
+      45.975,
+      -42.184
+     ],
+     "rotationRad": 0.5057,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4326288,
+     "position": [
+      51.88,
+      -107.988,
+      -76.179
+     ],
+     "rotationRad": 1.5195,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4373909,
+     "position": [
+      52.431,
+      -107.987,
+      -68.118
+     ],
+     "rotationRad": 1.5195,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4373915,
+     "position": [
+      11.031,
+      -103.997,
+      -10.226
+     ],
+     "rotationRad": 0.0988,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4373916,
+     "position": [
+      18.017,
+      -103.974,
+      -0.417
+     ],
+     "rotationRad": 0.0988,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4373917,
+     "position": [
+      11.1,
+      -103.816,
+      -0.485
+     ],
+     "rotationRad": 0.0988,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4373918,
+     "position": [
+      4.038,
+      -104.0,
+      -0.468
+     ],
+     "rotationRad": 0.0988,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    }
+   ],
+   "evidence": "INFERRED",
+   "nameEvidence": "MEASURED"
+  },
+  {
+   "groupKey": "1044.ambient.2121.1973",
+   "room": {
+    "roomId": "LVD_bnpc_mboss_01",
+    "roomOrder": 3,
+    "placeName": null
+   },
+   "bnpcNameId": 2121,
+   "tcName": "魔導死亡厲爪",
+   "level": [
+    50,
+    50
+   ],
+   "count": 1,
+   "layers": [
+    "LVD_bnpc_mboss_01"
+   ],
+   "legacyBnpcBase": 1973,
+   "observedBases": [
+    14452,
+    14563
+   ],
+   "placeable": true,
+   "status": "placement legacy; base DIFFERS from observed bases [14452, 14563] (stale legacy base: bind by name)",
+   "positionTier": "legacy_layout_candidate (Sapphire 3.3 export; not verified for 7.3)",
+   "points": [
+    {
+     "instanceId": 4326208,
+     "position": [
+      -169.792,
+      -104.222,
+      3.18
+     ],
+     "rotationRad": 1.4208,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    }
+   ],
+   "evidence": "INFERRED",
+   "nameEvidence": "MEASURED"
+  },
+  {
+   "groupKey": "1044.ambient.2121.2253",
+   "room": {
+    "roomId": "LVD_bnpc_03",
+    "roomOrder": 7,
+    "placeName": null
+   },
+   "bnpcNameId": 2121,
+   "tcName": "魔導死亡厲爪",
+   "level": [
+    50,
+    50
+   ],
+   "count": 10,
+   "layers": [
+    "LVD_bnpc_01",
+    "LVD_bnpc_02",
+    "LVD_bnpc_03",
+    "LVD_bnpc_04"
+   ],
+   "legacyBnpcBase": 2253,
+   "observedBases": [
+    14452,
+    14563
+   ],
+   "placeable": true,
+   "status": "placement legacy; base DIFFERS from observed bases [14452, 14563] (stale legacy base: bind by name)",
+   "positionTier": "legacy_layout_candidate (Sapphire 3.3 export; not verified for 7.3)",
+   "points": [
+    {
+     "instanceId": 4304975,
+     "position": [
+      148.038,
+      45.975,
+      -52.721
+     ],
+     "rotationRad": 1.4157,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4326287,
+     "position": [
+      81.634,
+      -108.0,
+      -39.412
+     ],
+     "rotationRad": -0.0401,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4326293,
+     "position": [
+      54.795,
+      -107.988,
+      -70.604
+     ],
+     "rotationRad": 1.4612,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4326294,
+     "position": [
+      55.368,
+      -107.988,
+      -79.19
+     ],
+     "rotationRad": 1.4304,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4333068,
+     "position": [
+      157.897,
+      153.884,
+      -65.291
+     ],
+     "rotationRad": 0.8098,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4333075,
+     "position": [
+      229.389,
+      154.101,
+      -62.73
+     ],
+     "rotationRad": 0.7593,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4373888,
+     "position": [
+      236.143,
+      71.977,
+      -0.041
+     ],
+     "rotationRad": 1.5486,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4373908,
+     "position": [
+      86.234,
+      -107.994,
+      -39.397
+     ],
+     "rotationRad": -0.1137,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4373910,
+     "position": [
+      54.6,
+      -107.988,
+      -66.261
+     ],
+     "rotationRad": 1.4612,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4373911,
+     "position": [
+      54.746,
+      -107.981,
+      -75.052
+     ],
+     "rotationRad": 1.4612,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    }
+   ],
+   "evidence": "INFERRED",
+   "nameEvidence": "MEASURED"
+  },
+  {
+   "groupKey": "1044.ambient.2092.2251",
+   "room": {
+    "roomId": "LVD_bnpc_02",
+    "roomOrder": 6,
+    "placeName": null
+   },
+   "bnpcNameId": 2092,
+   "tcName": "魔導死神",
+   "level": [
+    50,
+    50
+   ],
+   "count": 11,
+   "layers": [
+    "LVD_bnpc_01",
+    "LVD_bnpc_02"
+   ],
+   "legacyBnpcBase": 2251,
+   "observedBases": [
+    14562
+   ],
+   "placeable": true,
+   "status": "placement legacy; base DIFFERS from observed bases [14562] (stale legacy base: bind by name)",
+   "positionTier": "legacy_layout_candidate (Sapphire 3.3 export; not verified for 7.3)",
+   "points": [
+    {
+     "instanceId": 4301927,
+     "position": [
+      234.212,
+      156.0,
+      5.032
+     ],
+     "rotationRad": -0.0,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4303042,
+     "position": [
+      193.235,
+      70.891,
+      -76.261
+     ],
+     "rotationRad": -0.1554,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4325137,
+     "position": [
+      189.782,
+      120.0,
+      -62.749
+     ],
+     "rotationRad": -1.562,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4329244,
+     "position": [
+      101.121,
+      67.002,
+      -11.795
+     ],
+     "rotationRad": 0.4704,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4329245,
+     "position": [
+      93.614,
+      66.362,
+      -12.375
+     ],
+     "rotationRad": 0.2968,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4373883,
+     "position": [
+      190.179,
+      120.0,
+      -58.537
+     ],
+     "rotationRad": -1.5449,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4373901,
+     "position": [
+      105.782,
+      67.004,
+      32.023
+     ],
+     "rotationRad": 0.0128,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4373902,
+     "position": [
+      98.563,
+      66.382,
+      34.487
+     ],
+     "rotationRad": -0.1142,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4373903,
+     "position": [
+      93.644,
+      66.579,
+      29.648
+     ],
+     "rotationRad": -0.303,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4373904,
+     "position": [
+      207.294,
+      66.362,
+      100.175
+     ],
+     "rotationRad": -1.384,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    },
+    {
+     "instanceId": 4373905,
+     "position": [
+      208.351,
+      67.004,
+      90.155
+     ],
+     "rotationRad": -1.3891,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    }
+   ],
+   "evidence": "INFERRED",
+   "nameEvidence": "MEASURED"
+  },
+  {
+   "groupKey": "1044.ambient.2142.2037",
+   "room": {
+    "roomId": "LVD_bnpc_boss_02",
+    "roomOrder": 2,
+    "placeName": "後營門"
+   },
+   "bnpcNameId": 2142,
+   "tcName": "魔導浮游砲",
+   "level": [
+    50,
+    50
+   ],
+   "count": 1,
+   "layers": [
+    "LVD_bnpc_boss_02"
+   ],
+   "legacyBnpcBase": 2037,
+   "observedBases": [],
+   "placeable": false,
+   "status": "legacy-only, unverified for 7.3 (name never observed in this territory): not placed by the runtime builder",
+   "positionTier": "legacy_layout_candidate (Sapphire 3.3 export; not verified for 7.3)",
+   "points": [
+    {
+     "instanceId": 4311184,
+     "position": [
+      -714.199,
+      -185.532,
+      472.93
+     ],
+     "rotationRad": 1.4957,
+     "wanderRadiusRaw": 6,
+     "respawnRaw": 120
+    }
+   ],
+   "evidence": "INFERRED",
+   "nameEvidence": "MEASURED"
+  }
+ ],
+ "addPlacements": [],
+ "observedOnly": [
+  {
+   "bnpcNameId": 1486,
+   "tcName": "希德",
+   "bnpcBase": 14567,
+   "rows": 33,
+   "centroid": [
+    183.313,
+    136.071,
+    -7.216
+   ],
+   "bbox": [
+    [
+     155.778,
+     76.0,
+     -22.809
+    ],
+    [
+     210.08,
+     186.5,
+     0.107
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 2132,
+   "tcName": "超硬陶瓷合金防爆牆",
+   "bnpcBase": 14616,
+   "rows": 4,
+   "centroid": [
+    -69.886,
+    -103.734,
+    -0.012
+   ],
+   "bbox": [
+    [
+     -72.0,
+     -103.812,
+     -0.015
+    ],
+    [
+     -69.182,
+     -103.5,
+     0.0
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 9947,
+   "tcName": "恩惠終結",
+   "bnpcBase": 14456,
+   "rows": 14,
+   "centroid": [
+    -573.201,
+    -268.0,
+    218.952
+   ],
+   "bbox": [
+    [
+     -577.956,
+     -268.0,
+     201.994
+    ],
+    [
+     -562.0,
+     -268.0,
+     237.994
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 11285,
+   "tcName": "蓋烏斯的幻影",
+   "bnpcBase": 14454,
+   "rows": 28,
+   "centroid": [
+    -571.53,
+    -268.0,
+    219.399
+   ],
+   "bbox": [
+    [
+     -577.966,
+     -268.0,
+     201.984
+    ],
+    [
+     -550.052,
+     -268.0,
+     237.964
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  },
+  {
+   "bnpcNameId": 11285,
+   "tcName": "蓋烏斯的幻影",
+   "bnpcBase": 14455,
+   "rows": 26,
+   "centroid": [
+    -562.755,
+    -268.0,
+    220.209
+   ],
+   "bbox": [
+    [
+     -575.893,
+     -268.0,
+     204.059
+    ],
+    [
+     -549.767,
+     -268.0,
+     235.626
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  }
+ ],
+ "excludedActors": [
+  {
+   "bnpcNameId": 541,
+   "bnpcBase": 11744,
+   "rows": 1,
+   "reason": "training dummy by name"
+  }
+ ],
+ "trashNote": "dungeon trash: positions are the Sapphire 3.3 legacy layout joined to the 7.3 observed bases of the same name; 'placeable' false = the name was never observed in this territory",
+ "speech": {
+  "rows": [
+   {
+    "id": 32900,
+    "text": "我已經為你準備了激動人心的舞台。\n不要讓我失望！",
+    "linkedAs": [
+     "ObjectiveStart"
+    ]
+   },
+   {
+    "id": 32901,
+    "text": "見識見識我發明出來的魔導死亡厲爪吧！\n看你能撐多久！",
+    "linkedAs": []
+   },
+   {
+    "id": 32902,
+    "text": "你將會被我的雷神槍錘徹底摧毀！",
+    "linkedAs": []
+   },
+   {
+    "id": 32903,
+    "text": "該死……我怎麼可以輸給你！",
+    "linkedAs": []
+   },
+   {
+    "id": 32904,
+    "text": "英雄……也只是虛偽的偶像。\n就由我來打破！",
+    "linkedAs": []
+   },
+   {
+    "id": 32905,
+    "text": "身手不錯！現在輪到我了！",
+    "linkedAs": []
+   },
+   {
+    "id": 32906,
+    "text": "不懂何為世界領導者的愚者們！",
+    "linkedAs": []
+   },
+   {
+    "id": 32907,
+    "text": "想要獲得英雄的稱號嗎？\n你認為成為英雄的要素是什麼？",
+    "linkedAs": []
+   },
+   {
+    "id": 32908,
+    "text": "你們的希望將就此終結！",
+    "linkedAs": []
+   },
+   {
+    "id": 32909,
+    "text": "仍然屹立不倒嗎，蠻族的英雄啊！\n既然如此……！",
+    "linkedAs": []
+   },
+   {
+    "id": 32910,
+    "text": "到達軍團長室",
+    "linkedAs": []
+   },
+   {
+    "id": 32911,
+    "text": "突破軍團長室",
+    "linkedAs": []
+   },
+   {
+    "id": 32912,
+    "text": "到達斯卡艾瓦研究室",
+    "linkedAs": []
+   },
+   {
+    "id": 32913,
+    "text": "突破斯卡艾瓦研究室",
+    "linkedAs": []
+   },
+   {
+    "id": 32914,
+    "text": "到達斜行升降機",
+    "linkedAs": []
+   },
+   {
+    "id": 32915,
+    "text": "打倒蓋烏斯・范・巴艾薩",
+    "linkedAs": []
+   },
+   {
+    "id": 32916,
+    "text": "我用這裡的設備試著收集一下要塞內的情報。\n如果有了收穫會通知你們，你們就先繼續前進吧。",
+    "linkedAs": []
+   },
+   {
+    "id": 32917,
+    "text": "哦？這是……有意思！\n這是在救出敏菲利亞的時候虜獲的魔導裝甲！",
+    "linkedAs": []
+   },
+   {
+    "id": 32918,
+    "text": "應該是從帝國中央堡那裡回收以後被運到了這裡。\n既然難得又遇上了，就乘上那傢伙大幹一場吧！",
+    "linkedAs": []
+   },
+   {
+    "id": 32919,
+    "text": "不論如何也要阻擋我的霸道嗎……\n那我就以此劍技來回應吧！",
+    "linkedAs": []
+   },
+   {
+    "id": 32920,
+    "text": "前面應該有一個魔導終端。\n請你們去找找看，只有操作它才能繼續前進。",
+    "linkedAs": []
+   },
+   {
+    "id": 32921,
+    "text": "操作這台魔導終端應該就能繼續前進了。\n你們先走……我調查一下附近再去追你們。",
+    "linkedAs": [
+     "ObjectiveEnd"
+    ]
+   }
+  ],
+  "evidence": "MEASURED (TC InstanceContentTextData)"
+ },
+ "coffers": {
+  "markers": [
+   {
+    "instanceId": 4326416,
+    "layer": "LVD_tresure_01",
+    "position": [
+     198.5177,
+     119.9511,
+     -57.6883
+    ],
+    "treasureRow": 197,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "layout-only",
+    "layoutOnlyNote": "layout-only, may belong to the sibling territory (the bg is shared with other territory ids) or to an inactive layer set; no AkuTrack Treasure observation with this row in this territory"
+   },
+   {
+    "instanceId": 4326446,
+    "layer": "LVD_tresure_01",
+    "position": [
+     204.577,
+     46.1303,
+     9.0341
+    ],
+    "treasureRow": 199,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "layout-only",
+    "layoutOnlyNote": "layout-only, may belong to the sibling territory (the bg is shared with other territory ids) or to an inactive layer set; no AkuTrack Treasure observation with this row in this territory"
+   },
+   {
+    "instanceId": 4326447,
+    "layer": "LVD_tresure_01",
+    "position": [
+     148.3838,
+     48.0,
+     -72.7642
+    ],
+    "treasureRow": 200,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "layout-only",
+    "layoutOnlyNote": "layout-only, may belong to the sibling territory (the bg is shared with other territory ids) or to an inactive layer set; no AkuTrack Treasure observation with this row in this territory"
+   }
+  ],
+  "pools": "OPEN",
+  "note": "no chest rows for this duty in data/original-client/items/loot.json (its level filter 1..50 includes this duty); DutyCatalog loads observedLootTables only, which is empty here",
+  "bossDropRows": [
+   {
+    "item": 9835,
+    "cfc": 16,
+    "qty": 1,
+    "fight": 0,
+    "src": "LuminaSupplemental.DungeonBossDrop",
+    "itemTc": "九宮幻卡：蓋烏斯・范・巴艾薩",
+    "cfcName": "最終決戰天幕魔導城",
+    "cfcLevelReq": 50,
+    "evidence": "community merged (Lumina supplemental, Global data, not TC-verified)"
+   }
+  ],
+  "otherLootRows": [],
+  "evidence": "MEASURED (markers) / OPEN (pools)"
+ },
+ "clear": {
+  "sequence": [
+   2
+  ],
+  "quest": 70058,
+  "trigger": "OPEN",
+  "finalDeathBinding": null,
+  "exp_gil": {
+   "FinalBossExp": 77666,
+   "BossExp[0]": 34518,
+   "BossExp[1]": 60407,
+   "InstanceClearExp": 135900,
+   "InstanceClearGil": 3000
+  },
+  "rewardsNote": "client_sheet values, INFERRED column meaning",
+  "evidence": "MEASURED"
+ },
+ "open": [
+  "death -> duty clear trigger (no local director script)",
+  "boss HP (no recorded value for this duty; fallback only)",
+  "timeline / phase order for every boss except where a cactbot timeline is listed",
+  "delay between a boss visual cast and its helper AOE casts",
+  "chest loot pools and the exit/return flow in the client",
+  "name-plate text of every placed actor in the client"
+ ],
+ "counts": {
+  "bosses": 3,
+  "abilities": 38,
+  "timelineEntries": 0,
+  "trashPacks": 29,
+  "addPlacements": 0,
+  "placeable": 12,
+  "observedOnly": 5
+ }
+}

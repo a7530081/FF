@@ -1,0 +1,269 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-1",
+ "questId": 66079,
+ "name": "海詞石窟的潛伏者",
+ "level": 5,
+ "order": 19,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": true,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   65999
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 5
+ },
+ "issuer": {
+  "npcId": 1002626,
+  "name": "修太爾威爾恩",
+  "territoryId": 134,
+  "position": [
+   207.263,
+   112.84,
+   -222.431
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1002626,
+  "name": "修太爾威爾恩",
+  "territoryId": 134,
+  "position": [
+   207.263,
+   112.84,
+   -222.431
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "盛夏農莊的修太爾威爾恩看好冒險者，有件事想要委託給冒險者。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1002626,
+     "name": "修太爾威爾恩",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "interact-eobj",
+   "journalText": "據修太爾威爾恩所說，最近有一些臉上紋有藍色刺青的男子在監視著農夫們。農夫們擔心那些人就是傳聞中的誘拐犯，從而陷入不安，都沒辦法好好工作了。前往目擊到奇怪身影的海詞石窟，調查情況。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "調查海詞石窟",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "interact-eobj",
+     "eobjId": 2001582,
+     "name": "海詞石碑",
+     "scenes": [
+      3
+     ],
+     "headScene": 3,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "startsQuestBattle": {
+      "define": "QUESTBATTLE0",
+      "questBattleId": 35,
+      "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+     },
+     "placement": {
+      "territoryId": 134,
+      "position": [
+       -58.632,
+       27.154,
+       -141.768
+      ],
+      "radius": 1.0,
+      "evidence": "client-sheet"
+     },
+     "n": 0
+    }
+   ],
+   "seqAfter": 2,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 2,
+   "type": "quest-battle",
+   "journalText": "在海詞石窟遇到了一名攜帶古怪機械的女性，和陷入恐慌狀態的古卜。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "將用舊的匕首交給修太爾威爾恩",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "range-listener",
+     "npcId": 5020000,
+     "name": null,
+     "scenes": [
+      4
+     ],
+     "headScene": 4,
+     "completesStep": false,
+     "hasCutscene": true,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "quest-battle",
+     "questBattleId": 35,
+     "completesStep": true,
+     "n": 1
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "那名女性發現被擊退的古卜的背上插著一把匕首，並說事件可能與海盜有關……讓盛夏農莊的修太爾威爾恩查看這把用舊的匕首。",
+   "todos": [
+    {
+     "index": 2,
+     "text": "將用舊的匕首交給修太爾威爾恩",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "handover",
+     "npcId": 1002626,
+     "name": "修太爾威爾恩",
+     "scenes": [
+      5,
+      6
+     ],
+     "headScene": 5,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "items": [
+      {
+       "eventItemId": 2000522,
+       "name": "用舊的匕首",
+       "define": "ITEM0"
+      }
+     ],
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "interact-eobj"
+  },
+  {
+   "seq": 2,
+   "n": 1,
+   "op": "quest-battle"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "handover"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 128,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 4565,
+    "name": "眼藥",
+    "count": 5
+   }
+  ],
+  "optionalItems": [
+   {
+    "itemId": 4551,
+    "name": "治療劑",
+    "count": 3
+   },
+   {
+    "itemId": 4555,
+    "name": "乙太藥",
+    "count": 3
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "eobj-interact",
+  "quest-battle"
+ ],
+ "gates": [],
+ "open": [],
+ "ops": [
+  "handover",
+  "interact-eobj",
+  "quest-battle",
+  "range-listener",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": "Limsa Lominsa start",
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   65999
+  ],
+  "previousJoin": "all",
+  "level": 5,
+  "questHandlerId": "0x1021f",
+  "startTerritoryId": 134,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": true,
+ "status": "steps-listed",
+ "replayStatus": "OPEN"
+}

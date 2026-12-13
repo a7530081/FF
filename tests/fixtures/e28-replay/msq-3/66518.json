@@ -1,0 +1,428 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-3",
+ "questId": 66518,
+ "name": "尋找畢格斯",
+ "level": 44,
+ "order": 203,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/e27-gap-order-4/66518.json",
+ "playableListed": false,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66517
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 44
+ },
+ "issuer": {
+  "npcId": 1006520,
+  "name": "威吉",
+  "territoryId": 155,
+  "position": [
+   -699.513,
+   242.179,
+   373.519
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1006520,
+  "name": "威吉",
+  "territoryId": 155,
+  "position": [
+   -699.513,
+   242.179,
+   373.519
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "威吉想要委託冒險者找人。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1006520,
+     "name": "威吉",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "journalText": "畢格斯去向不明，威吉想要找到他。秘石塔的阿貝莉說不定會知道些什麼。向她詢問詳情。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和阿貝莉對話",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006521,
+     "name": "阿貝莉",
+     "scenes": [
+      2
+     ],
+     "headScene": 2,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    }
+   ],
+   "seqAfter": 2,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 2,
+   "type": "kill",
+   "journalText": "阿貝莉雖不知道畢格斯的去向，但她告訴了冒險者一個可以藏身的洞窟。調查戰爭神眼的〔…〕。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "調查〔…〕",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "interact-eobj",
+     "eobjId": 2002265,
+     "name": "指定地點",
+     "scenes": [
+      4
+     ],
+     "headScene": 4,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": 155,
+      "position": [
+       -692.998,
+       253.883,
+       507.004
+      ],
+      "radius": 1.0,
+      "evidence": "client-sheet"
+     },
+     "n": 0
+    },
+    {
+     "op": "kill",
+     "bnpcNameId": 236,
+     "name": "亡魂",
+     "bnpcBaseId": 305,
+     "nameEvidence": "pack-reference",
+     "listedCount": 3,
+     "todoQty": null,
+     "eventEnemyPlacement": {
+      "levelId": 4301775,
+      "territoryId": 155,
+      "mapId": 53,
+      "position": [
+       -693.469,
+       253.76,
+       511.292
+      ],
+      "yaw": 0.0,
+      "radius": 6.0,
+      "levelType": 9,
+      "object": 305,
+      "eventId": 0
+     },
+     "spawnTerritories": [
+      148,
+      153,
+      155
+     ],
+     "completesStep": false,
+     "n": 1
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "很遺憾，畢格斯並沒在戰爭神眼。返回秘石塔，向威吉報告。",
+   "todos": [
+    {
+     "index": 2,
+     "text": "向威吉報告",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006520,
+     "name": "威吉",
+     "scenes": [
+      5
+     ],
+     "headScene": 5,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 2,
+   "n": 1,
+   "op": "kill"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 1646,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "event-enemies"
+ ],
+ "gates": [],
+ "open": [],
+ "ops": [
+  "interact-eobj",
+  "kill",
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": null,
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   66517
+  ],
+  "previousJoin": "all",
+  "level": 44,
+  "questHandlerId": "0x103d6",
+  "startTerritoryId": 155,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": null,
+ "status": "steps-listed",
+ "laneEvidence": {
+  "note": "Archive only. Completion candidates are not credit or executable actions.",
+  "source": {
+   "definitions": "lane gap-order-4 (gap-order-4/FINAL/gap-order-4.patch)",
+   "story": "data/story/msq/quests/66518.json",
+   "catalogue": "data/original-client/catalogue/msq.json order 203",
+   "label": "decoded sheets and scripts; nothing here is client behaviour",
+   "alsoDefinedByLanes": []
+  },
+  "walkability": {
+   "stepsTotal": 4,
+   "gaps": [],
+   "inferredBindingSteps": [],
+   "verdict": "complete"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1006520,
+       "npcName": "威吉",
+       "trigger": "talk-issuer",
+       "headScene": 0,
+       "scenes": [
+        0,
+        1
+       ],
+       "chainConditions": [
+        {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       ],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=structure",
+       "where": [
+        {
+         "territoryId": 155,
+         "position": [
+          -699.513,
+          242.179,
+          373.519
+         ],
+         "levelId": 4273899
+        }
+       ],
+       "role": "issuer",
+       "acceptOffer": true
+      }
+     ]
+    }
+   },
+   {
+    "seq": 1,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1006521,
+       "npcName": "阿貝莉",
+       "trigger": "talk",
+       "headScene": 2,
+       "scenes": [
+        2
+       ],
+       "chainConditions": [],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=order-exact",
+       "where": [
+        {
+         "territoryId": 155,
+         "position": [
+          -697.037,
+          242.184,
+          380.657
+         ],
+         "levelId": 4273900
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "seq": 2,
+    "complete": {
+     "mode": "all",
+     "modeBasis": "every listed enemy row must be killed (INFERRED from the decoded kill list)",
+     "count": 1,
+     "ops": [
+      {
+       "op": "kill",
+       "bnpcNameId": 236,
+       "bnpcName": "亡魂",
+       "bnpcBaseId": 305,
+       "qty": 3,
+       "qtyBasis": "count of identical event-enemy rows (sheet qty 0)",
+       "todoIndex": 255,
+       "nameEvidence": "pack-reference",
+       "evidence": "definitions-e25d kills row (BNpcName 236, nameEvidence=pack-reference); qty from script counter max (Lua GetTodoArgs)",
+       "spawnTerritories": [
+        148,
+        153,
+        155
+       ],
+       "eventEnemy": {
+        "levelId": 4301775,
+        "territoryId": 155,
+        "position": [
+         -693.469,
+         253.76,
+         511.292
+        ],
+        "radius": 6.0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "seq": 255,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1006520,
+       "npcName": "威吉",
+       "trigger": "talk",
+       "headScene": 5,
+       "scenes": [
+        5
+       ],
+       "chainConditions": [],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=structure",
+       "where": [
+        {
+         "territoryId": 155,
+         "position": [
+          -699.513,
+          242.179,
+          373.519
+         ],
+         "levelId": 4273899
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "replayStatus": "OPEN"
+}

@@ -1,0 +1,752 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-3",
+ "questId": 65905,
+ "name": "迎戰尊嚴王",
+ "level": 50,
+ "order": 281,
+ "patch": "2.5",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": false,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   65904
+  ],
+  "join": "all",
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "startClassJobId": null,
+  "level": 50
+ },
+ "issuer": {
+  "npcId": 1006646,
+  "name": "艾德爾斯坦",
+  "territoryId": 147,
+  "position": [
+   -29.937,
+   46.965,
+   32.56
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1011000,
+  "name": "敏菲利亞",
+  "territoryId": 351,
+  "position": [
+   -0.046,
+   -1.999,
+   -42.252
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "青磷精煉所的艾德爾斯坦少鬥士有些在意唯一留在現場的拂曉成員。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1006646,
+     "name": "艾德爾斯坦",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "journalText": "穆恩布瑞達還留在北薩納蘭。和衛月爪痕的穆恩布瑞達談談。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和穆恩布瑞達對話",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1010879,
+     "name": "穆恩布瑞達",
+     "scenes": [
+      2
+     ],
+     "headScene": 2,
+     "completesStep": true,
+     "hasCutscene": true,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1006646,
+     "name": "艾德爾斯坦",
+     "scenes": [
+      3
+     ],
+     "headScene": 3,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    }
+   ],
+   "seqAfter": 2,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 2,
+   "type": "instance-entry",
+   "journalText": "在穆恩布瑞達準備使用偏屬性水晶進行實驗時，無影那布里亞勒斯出現了。那布里亞勒斯輕易將穆恩布瑞達擊倒，並察覺到冒險者已經失去了光之加護。想要搶佔先機的那布里亞勒斯消失了蹤影，他的目的是奪取保管在石之家的路易索瓦遺物——天命杖。火速回到喪靈鐘的石之家，保護敏菲利亞和天命杖。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "前往石之家",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1010870,
+     "name": "穆恩布瑞達",
+     "scenes": [
+      4
+     ],
+     "headScene": 4,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "duty",
+     "cfcId": 84,
+     "name": "那布里亞勒斯討伐戰",
+     "territoryId": 426,
+     "levelRequired": 50,
+     "completesStep": true,
+     "label": "INFERRED (instance row of the quest; step-to-duty pairing by type)",
+     "n": 1
+    }
+   ],
+   "seqAfter": 3,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 3,
+   "type": "instance-entry",
+   "journalText": "回到了石之家，看到了護著天命杖與那布里亞勒斯對峙的敏菲利亞。那布里亞勒斯企圖使用隱藏在天命杖中的力量發動新的次元崩壞，故將敏菲利亞和天命杖一起帶到了次元縫隙。追蹤乙太的流動，討伐那布里亞勒斯。\n\n※可以透過任務搜尋器參加。",
+   "todos": [
+    {
+     "index": 2,
+     "text": "討伐那布里亞勒斯",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "range-listener",
+     "npcId": 5010000,
+     "name": null,
+     "scenes": [
+      5
+     ],
+     "headScene": 5,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1006950,
+     "name": "阿莉絲",
+     "scenes": [
+      6
+     ],
+     "headScene": 6,
+     "completesStep": false,
+     "hasCutscene": true,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    },
+    {
+     "op": "duty",
+     "cfcId": 84,
+     "name": "那布里亞勒斯討伐戰",
+     "territoryId": 426,
+     "levelRequired": 50,
+     "completesStep": true,
+     "label": "INFERRED (instance row of the quest; step-to-duty pairing by type)",
+     "n": 2
+    }
+   ],
+   "seqAfter": 4,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 4,
+   "type": "instance-entry",
+   "journalText": "成功討伐了那布里亞勒斯。回到石之家。",
+   "todos": [
+    {
+     "index": 3,
+     "text": "討伐那布里亞勒斯",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "range-listener",
+     "npcId": 5020000,
+     "name": null,
+     "scenes": [
+      7
+     ],
+     "headScene": 7,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1011000,
+     "name": "敏菲利亞",
+     "scenes": [
+      8
+     ],
+     "headScene": 8,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    },
+    {
+     "op": "talk",
+     "npcId": 1010898,
+     "name": "桑克瑞德",
+     "scenes": [
+      9
+     ],
+     "headScene": 9,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 2
+    },
+    {
+     "op": "talk",
+     "npcId": 1010899,
+     "name": "伊達",
+     "scenes": [
+      10
+     ],
+     "headScene": 10,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 3
+    },
+    {
+     "op": "talk",
+     "npcId": 1010900,
+     "name": "帕帕力莫",
+     "scenes": [
+      11
+     ],
+     "headScene": 11,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 4
+    },
+    {
+     "op": "talk",
+     "npcId": 1010901,
+     "name": "雅・修朵拉",
+     "scenes": [
+      12
+     ],
+     "headScene": 12,
+     "completesStep": false,
+     "hasCutscene": true,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 5
+    },
+    {
+     "op": "duty",
+     "cfcId": 84,
+     "name": "那布里亞勒斯討伐戰",
+     "territoryId": 426,
+     "levelRequired": 50,
+     "completesStep": true,
+     "label": "INFERRED (instance row of the quest; step-to-duty pairing by type)",
+     "n": 6
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "回到了石之家，將想要消失於黑暗間的那布里亞勒斯封印在了白聖石中。但是，失去了光之加護的冒險者無法產生足夠的乙太消滅無影。在光明和黑暗相互對峙之時，穆恩布瑞達效仿其師，下定決心要完成自己的使命。為了產生足夠的乙太，穆恩布瑞達將自己的生命轉化為乙太，消滅了那布里亞勒斯。趕來的賢人們聽到穆恩布瑞達的訃聞都悲痛萬分，此時尤里安傑也趕來和大家會合。在得知穆恩布瑞達理解了路易索瓦的決心後，尤里安傑心中的牽掛也消散了幾分。賢人們發誓不會讓穆恩布瑞達白白犧牲。尤里安傑為了以自己的方法悼念穆恩布瑞達，回到了砂之家。和石之家的敏菲利亞談談。",
+   "todos": [
+    {
+     "index": 4,
+     "text": "和敏菲利亞對話",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1011000,
+     "name": "敏菲利亞",
+     "scenes": [
+      18
+     ],
+     "headScene": 18,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1010898,
+     "name": "桑克瑞德",
+     "scenes": [
+      19
+     ],
+     "headScene": 19,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    },
+    {
+     "op": "talk",
+     "npcId": 1010899,
+     "name": "伊達",
+     "scenes": [
+      20
+     ],
+     "headScene": 20,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 2
+    },
+    {
+     "op": "talk",
+     "npcId": 1010900,
+     "name": "帕帕力莫",
+     "scenes": [
+      21
+     ],
+     "headScene": 21,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 3
+    },
+    {
+     "op": "talk",
+     "npcId": 1010901,
+     "name": "雅・修朵拉",
+     "scenes": [
+      22
+     ],
+     "headScene": 22,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 4
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 2,
+   "n": 1,
+   "op": "duty"
+  },
+  {
+   "seq": 3,
+   "n": 2,
+   "op": "duty"
+  },
+  {
+   "seq": 4,
+   "n": 6,
+   "op": "duty"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 2064,
+  "expFactor": 20,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 5667,
+    "name": "神眼魔晶石肆型",
+    "count": 1
+   },
+   {
+    "itemId": 5672,
+    "name": "武略魔晶石肆型",
+    "count": 1
+   },
+   {
+    "itemId": 5677,
+    "name": "雄略魔晶石肆型",
+    "count": 1
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [
+  {
+   "cfcId": 84,
+   "name": "那布里亞勒斯討伐戰",
+   "territoryId": 426,
+   "levelRequired": 50
+  }
+ ],
+ "capabilities": [
+  "cutscene",
+  "instance-duty"
+ ],
+ "gates": [],
+ "open": [],
+ "ops": [
+  "duty",
+  "range-listener",
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": null,
+  "startClassJobId": null,
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "grantCompleted": [
+   65904
+  ],
+  "previousJoin": "all",
+  "level": 50,
+  "questHandlerId": "0x10171",
+  "startTerritoryId": 147,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": null,
+ "status": "steps-listed",
+ "laneEvidence": {
+  "note": "Archive only. Completion candidates are not credit or executable actions.",
+  "source": {
+   "definitions": "data/original-client/quests/definitions-e25d.json",
+   "story": "data/story/msq/quests/65905.json",
+   "catalogue": "data/original-client/catalogue/msq.json order 281",
+   "label": "decoded sheets and scripts; nothing here is client behaviour",
+   "alsoDefinedByLanes": []
+  },
+  "walkability": {
+   "stepsTotal": 6,
+   "gaps": [],
+   "inferredBindingSteps": [],
+   "verdict": "complete"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1006646,
+       "npcName": "艾德爾斯坦",
+       "trigger": "talk-issuer",
+       "headScene": 0,
+       "scenes": [
+        0,
+        1
+       ],
+       "chainConditions": [
+        {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       ],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=structure",
+       "where": [
+        {
+         "territoryId": 147,
+         "position": [
+          -29.937,
+          46.965,
+          32.56
+         ],
+         "levelId": 4269938
+        }
+       ],
+       "role": "issuer",
+       "acceptOffer": true
+      }
+     ]
+    }
+   },
+   {
+    "seq": 1,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1010879,
+       "npcName": "穆恩布瑞達",
+       "trigger": "talk",
+       "headScene": 2,
+       "scenes": [
+        2
+       ],
+       "chainConditions": [],
+       "hasCutscene": true,
+       "evidence": "definitions-e25d interaction confidence=order-exact",
+       "where": [
+        {
+         "territoryId": 147,
+         "position": [
+          136.37,
+          31.995,
+          16.098
+         ],
+         "levelId": 5579267
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "seq": 2,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "duty",
+       "cfcId": 84,
+       "name": "那布里亞勒斯討伐戰",
+       "territoryId": 426,
+       "levelRequired": 50,
+       "entryCandidates": [
+        {
+         "actorId": 1010870,
+         "actorName": "穆恩布瑞達",
+         "scenes": [
+          4
+         ]
+        }
+       ],
+       "evidence": "definitions-e25d instances (client sheet); entry NPC not decoded per instance"
+      }
+     ]
+    }
+   },
+   {
+    "seq": 3,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "duty",
+       "cfcId": 84,
+       "name": "那布里亞勒斯討伐戰",
+       "territoryId": 426,
+       "levelRequired": 50,
+       "entryCandidates": [
+        {
+         "actorId": 5010000,
+         "actorName": null,
+         "scenes": [
+          5
+         ]
+        },
+        {
+         "actorId": 1006950,
+         "actorName": "阿莉絲",
+         "scenes": [
+          6
+         ]
+        }
+       ],
+       "evidence": "definitions-e25d instances (client sheet); entry NPC not decoded per instance"
+      }
+     ]
+    }
+   },
+   {
+    "seq": 4,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "duty",
+       "cfcId": 84,
+       "name": "那布里亞勒斯討伐戰",
+       "territoryId": 426,
+       "levelRequired": 50,
+       "entryCandidates": [
+        {
+         "actorId": 5020000,
+         "actorName": null,
+         "scenes": [
+          7
+         ]
+        },
+        {
+         "actorId": 1011000,
+         "actorName": "敏菲利亞",
+         "scenes": [
+          8
+         ]
+        },
+        {
+         "actorId": 1010898,
+         "actorName": "桑克瑞德",
+         "scenes": [
+          9
+         ]
+        },
+        {
+         "actorId": 1010899,
+         "actorName": "伊達",
+         "scenes": [
+          10
+         ]
+        },
+        {
+         "actorId": 1010900,
+         "actorName": "帕帕力莫",
+         "scenes": [
+          11
+         ]
+        },
+        {
+         "actorId": 1010901,
+         "actorName": "雅・修朵拉",
+         "scenes": [
+          12
+         ]
+        }
+       ],
+       "evidence": "definitions-e25d instances (client sheet); entry NPC not decoded per instance"
+      }
+     ]
+    }
+   },
+   {
+    "seq": 255,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1011000,
+       "npcName": "敏菲利亞",
+       "trigger": "talk",
+       "headScene": 18,
+       "scenes": [
+        18
+       ],
+       "chainConditions": [],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=structure",
+       "where": [
+        {
+         "territoryId": 351,
+         "position": [
+          -0.046,
+          -1.999,
+          -42.252
+         ],
+         "levelId": 5580856
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "replayStatus": "OPEN"
+}

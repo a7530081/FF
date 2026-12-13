@@ -1,0 +1,298 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-3",
+ "questId": 66982,
+ "name": "前線計畫",
+ "level": 50,
+ "order": 247,
+ "patch": "2.3",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": true,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   69420
+  ],
+  "join": "all",
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "startClassJobId": null,
+  "level": 50
+ },
+ "issuer": {
+  "npcId": 1004576,
+  "name": "斯威夫特",
+  "territoryId": 130,
+  "position": [
+   -141.637,
+   4.1,
+   -114.663
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1001821,
+  "name": "巴薩羅繆",
+  "territoryId": 131,
+  "position": [
+   -24.123,
+   38.001,
+   85.313
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "不滅隊的斯威夫特大鬥佐想要答謝幫忙調查的冒險者。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1004576,
+     "name": "斯威夫特",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "冒險者從斯威夫特處得知勞班正在找自己。去芳香堂見勞班。來生回廊御道的巴薩羅繆會帶領冒險者前往芳香堂。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和御道的巴薩羅繆對話",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1001821,
+     "name": "巴薩羅繆",
+     "scenes": [
+      2,
+      3
+     ],
+     "headScene": 2,
+     "completesStep": true,
+     "hasCutscene": true,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1009057,
+     "name": "阿爾菲諾",
+     "scenes": [
+      4
+     ],
+     "headScene": 4,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    },
+    {
+     "op": "talk",
+     "npcId": 1004576,
+     "name": "斯威夫特",
+     "scenes": [
+      5
+     ],
+     "headScene": 5,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 2
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 0,
+  "expFactor": 20,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 7338,
+    "name": "晨光項鍊",
+    "count": 1
+   },
+   {
+    "itemId": 7348,
+    "name": "昏光項鍊",
+    "count": 1
+   },
+   {
+    "itemId": 5825,
+    "name": "亞拉戈銀幣",
+    "count": 2
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "cutscene"
+ ],
+ "gates": [],
+ "open": [],
+ "ops": [
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": null,
+  "startClassJobId": null,
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "grantCompleted": [
+   69420
+  ],
+  "previousJoin": "all",
+  "level": 50,
+  "questHandlerId": "0x105a6",
+  "startTerritoryId": 130,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": true,
+ "status": "steps-listed",
+ "laneEvidence": {
+  "note": "Archive only. Completion candidates are not credit or executable actions.",
+  "source": {
+   "definitions": "data/original-client/quests/definitions-e25d.json",
+   "story": "data/story/msq/quests/66982.json",
+   "catalogue": "data/original-client/catalogue/msq.json order 247",
+   "label": "decoded sheets and scripts; nothing here is client behaviour",
+   "alsoDefinedByLanes": []
+  },
+  "walkability": {
+   "stepsTotal": 2,
+   "gaps": [],
+   "inferredBindingSteps": [],
+   "verdict": "complete"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1004576,
+       "npcName": "斯威夫特",
+       "trigger": "talk-issuer",
+       "headScene": 0,
+       "scenes": [
+        0,
+        1
+       ],
+       "chainConditions": [
+        {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       ],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=structure",
+       "where": [
+        {
+         "territoryId": 130,
+         "position": [
+          -141.637,
+          4.1,
+          -114.663
+         ],
+         "levelId": 4101490
+        }
+       ],
+       "role": "issuer",
+       "acceptOffer": true
+      }
+     ]
+    }
+   },
+   {
+    "seq": 255,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1001821,
+       "npcName": "巴薩羅繆",
+       "trigger": "talk",
+       "headScene": 2,
+       "scenes": [
+        2,
+        3
+       ],
+       "chainConditions": [
+        {
+         "returnIndex": null,
+         "op": "any",
+         "value": null,
+         "meaning": "after the previous scene returns"
+        }
+       ],
+       "hasCutscene": true,
+       "evidence": "definitions-e25d interaction confidence=structure",
+       "where": [
+        {
+         "territoryId": 131,
+         "position": [
+          -24.123,
+          38.001,
+          85.313
+         ],
+         "levelId": 2621121
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "replayStatus": "OPEN"
+}

@@ -1,0 +1,188 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-1",
+ "questId": 65575,
+ "name": "歡迎來到森林之都",
+ "level": 1,
+ "order": 1,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": true,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [],
+  "join": "all",
+  "categoryName": "所有職業",
+  "startClassJobId": null,
+  "level": 1
+ },
+ "issuer": {
+  "npcId": 1001148,
+  "name": "貝爾特南",
+  "territoryId": 183,
+  "position": [
+   117.126,
+   -12.51,
+   143.661
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1001140,
+  "name": "繆恩",
+  "territoryId": 183,
+  "position": [
+   23.789,
+   -8.0,
+   115.862
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "如果想要在森林之都格里達尼亞活動的話，必須在冒險者行會註冊。按照貝爾特南的指示，去註冊成為冒險者。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1001148,
+     "name": "貝爾特南",
+     "scenes": [
+      0,
+      1,
+      2
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "貝爾特南建議去冒險者行會進行註冊。和冒險者行會「魔女咖啡館」的繆恩對話。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和魔女咖啡館的繆恩對話",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1001140,
+     "name": "繆恩",
+     "scenes": [
+      5
+     ],
+     "headScene": 5,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2001659,
+     "name": null,
+     "scenes": [
+      4
+     ],
+     "headScene": 4,
+     "completesStep": false,
+     "hasCutscene": true,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 1
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2001660,
+     "name": null,
+     "scenes": [
+      9
+     ],
+     "headScene": 9,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 2
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 103,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "cutscene",
+  "scene-zone-move"
+ ],
+ "gates": [],
+ "open": [],
+ "ops": [
+  "interact-eobj",
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": "Gridania start",
+  "startClassJobId": null,
+  "categoryName": "所有職業",
+  "grantCompleted": [],
+  "previousJoin": "all",
+  "level": 1,
+  "questHandlerId": "0x10027",
+  "startTerritoryId": 183,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": true,
+ "status": "steps-listed",
+ "replayStatus": "OPEN"
+}

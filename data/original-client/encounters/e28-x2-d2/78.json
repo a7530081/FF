@@ -1,0 +1,782 @@
+{
+ "schemaVersion": 1,
+ "tool": "e28-enc-x2-d2/2026-12-12.1",
+ "generated": "2026-12-12",
+ "status": "candidate-data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets; inert (enabled=false)",
+ "enabled": false,
+ "registered": false,
+ "runtimeReady": false,
+ "territory": {
+  "territoryType": 375,
+  "bg": "ffxiv/fst_f1/fld/f1fb/level/f1fb",
+  "tier": "client_sheet"
+ },
+ "duty": {
+  "cfc": 78,
+  "tcName": "極 拉姆殲滅戰",
+  "kind": "trial",
+  "levelRequired": 50,
+  "levelSync": 50,
+  "itemLevelRequired": 85,
+  "timeLimitMin": 60,
+  "contentMemberTypeId": 3,
+  "players": 8,
+  "patchLabel": "2.4-2.55 INFERRED (no local sheet has a patch column; same basis as duty2x-b/c)",
+  "identityLane": "duty2x-c"
+ },
+ "ambient": [],
+ "x_d2": {
+  "evidenceLabels": "MEASURED = TC sheet row or local file; REF = community source in the pack; INFERRED; OPEN; 改編 = adapted fallback",
+  "bosses": [
+   {
+    "order": 1,
+    "role": "final",
+    "bnpcName": 2832,
+    "tcName": "拉姆",
+    "nameTier": "MEASURED sheet text; row choice from lane duty2x-c",
+    "nameCandidates": [
+     {
+      "row": 2832,
+      "tcName": "拉姆"
+     },
+     {
+      "row": 9281,
+      "tcName": "拉姆"
+     }
+    ],
+    "objectiveText": null,
+    "bases": [
+     {
+      "bnpcBase": 2990,
+      "rowInTcSheet": true,
+      "modelChara": 345,
+      "rank": 2,
+      "tier": "client_sheet",
+      "laneTier": "duty2x-c candidate",
+      "helper": false
+     },
+     {
+      "bnpcBase": 2991,
+      "rowInTcSheet": true,
+      "modelChara": 480,
+      "rank": 0,
+      "tier": "client_sheet",
+      "laneTier": "duty2x-c candidate",
+      "helper": true
+     }
+    ],
+    "baseVerdict": "candidate",
+    "legacyPlacement": null,
+    "aggro": {
+     "yalmsFromHitRingEdge": 5.0,
+     "tier": "REF community (PunishedPineapple), unverified for TW"
+    },
+    "abilityRefs": [],
+    "fallback": {
+     "label": "改編 fallback (adapted, not original behaviour)",
+     "autoAttackActionId": 870,
+     "autoAttackTcName": "攻擊",
+     "abilitiesOnCooldown": [],
+     "intervalSec": 30.0,
+     "intervalTier": "implementation_choice (the sheet recast is not evidence of a boss cooldown)",
+     "usedWhen": "no timeline entry for this boss",
+     "abilityListTier": "OPEN: no attributed ability, auto-attack only"
+    },
+    "hp": {
+     "value": null,
+     "tier": "OPEN",
+     "note": "no HP observation for this territory in the pack (stats_monster_hp_* has no row; no Kawari drop-in for this map); never invented. The server falls back to its existing level rule."
+    },
+    "levelHint": {
+     "value": 50,
+     "tier": "INFERRED from the CFC level sync; the boss level is not read"
+    },
+    "legacyPlacements": [
+     {
+      "instanceId": 4724037,
+      "layer": "LVD_bnpc_02",
+      "position": [
+       0.0,
+       75.0841,
+       0.0
+      ],
+      "tier": "legacy_layout_candidate (Sapphire 3.3 reference; base id not verified for 7.3); position only, no native placement"
+     }
+    ]
+   }
+  ],
+  "abilities": [],
+  "unattributedAbilityRefs": [],
+  "timeline": {
+   "entries": [],
+   "stateOrder": [],
+   "tier": "OPEN: no local timeline",
+   "mechanicComponents": []
+  },
+  "winCondition": {
+   "rule": "clear when every boss with role final is down",
+   "finalBnpcNames": [
+    2832
+   ],
+   "midBnpcNames": [],
+   "sequence": null,
+   "failure": "party wipe (all members down) ends the instance attempt (standard rule, implementation_choice; no local source)",
+   "deathToClearTrigger": "OPEN (no local source ties an actor death to the clear; duty2x-b/c, blk-duty-bosses)",
+   "timeLimitMin": 60
+  },
+  "loot": {
+   "tier": "REF community (Garland Tools duty export via the pack); item names are TC rows; no probabilities; runtime_ready false",
+   "fights": [
+    {
+     "fightIndex": 0,
+     "meaning": "boss fight (index in the Garland duty export)",
+     "bossNamesEn": [
+      "Ramuh"
+     ],
+     "boundBnpcName": 2832,
+     "bindingTier": "INFERRED: fight index == boss order, counts equal",
+     "items": [
+      {
+       "context": "fight_chest",
+       "itemId": 8019,
+       "tcName": "拉姆之珠",
+       "enName": "Levin Orb",
+       "quantity": null,
+       "extraDropConditions": false,
+       "treasureIndex": 0,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_chest",
+       "itemId": 8020,
+       "tcName": "拉姆魔珠",
+       "enName": "Large Levin Orb",
+       "quantity": null,
+       "extraDropConditions": false,
+       "treasureIndex": 0,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_chest",
+       "itemId": 8212,
+       "tcName": "雷妖笛",
+       "enName": "Markab Whistle",
+       "quantity": null,
+       "extraDropConditions": false,
+       "treasureIndex": 0,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_chest",
+       "itemId": 8341,
+       "tcName": "雷神萬鈞",
+       "enName": "Thundercrack",
+       "quantity": null,
+       "extraDropConditions": false,
+       "treasureIndex": 0,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_chest",
+       "itemId": 8342,
+       "tcName": "雷神風暴",
+       "enName": "Thunderstorm",
+       "quantity": null,
+       "extraDropConditions": false,
+       "treasureIndex": 0,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_chest",
+       "itemId": 8343,
+       "tcName": "雷神霹靂",
+       "enName": "Thunderbolt",
+       "quantity": null,
+       "extraDropConditions": false,
+       "treasureIndex": 0,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_chest",
+       "itemId": 8344,
+       "tcName": "雷神風行",
+       "enName": "Thunderdart",
+       "quantity": null,
+       "extraDropConditions": false,
+       "treasureIndex": 0,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_chest",
+       "itemId": 8345,
+       "tcName": "雷神轟鳴",
+       "enName": "Adjudicator's Gavel",
+       "quantity": null,
+       "extraDropConditions": false,
+       "treasureIndex": 0,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_chest",
+       "itemId": 8346,
+       "tcName": "雷神怒震",
+       "enName": "Adjudicator's Staff",
+       "quantity": null,
+       "extraDropConditions": false,
+       "treasureIndex": 0,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_chest",
+       "itemId": 8347,
+       "tcName": "雷神咆哮",
+       "enName": "Ona Ramuhda",
+       "quantity": null,
+       "extraDropConditions": false,
+       "treasureIndex": 0,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_chest",
+       "itemId": 8348,
+       "tcName": "雷神電繞",
+       "enName": "The Law of Levin",
+       "quantity": null,
+       "extraDropConditions": false,
+       "treasureIndex": 0,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_chest",
+       "itemId": 8350,
+       "tcName": "制裁禦敵指環",
+       "enName": "Judgment Ring of Fending",
+       "quantity": null,
+       "extraDropConditions": false,
+       "treasureIndex": 0,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_chest",
+       "itemId": 8351,
+       "tcName": "制裁強攻指環",
+       "enName": "Judgment Ring of Slaying",
+       "quantity": null,
+       "extraDropConditions": false,
+       "treasureIndex": 0,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_chest",
+       "itemId": 8352,
+       "tcName": "制裁精準指環",
+       "enName": "Judgment Ring of Aiming",
+       "quantity": null,
+       "extraDropConditions": false,
+       "treasureIndex": 0,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_chest",
+       "itemId": 8353,
+       "tcName": "制裁治癒指環",
+       "enName": "Judgment Ring of Healing",
+       "quantity": null,
+       "extraDropConditions": false,
+       "treasureIndex": 0,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_chest",
+       "itemId": 8354,
+       "tcName": "制裁詠咒指環",
+       "enName": "Judgment Ring of Casting",
+       "quantity": null,
+       "extraDropConditions": false,
+       "treasureIndex": 0,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_chest",
+       "itemId": 9233,
+       "tcName": "雷神爍光",
+       "enName": "Thundersparks",
+       "quantity": null,
+       "extraDropConditions": false,
+       "treasureIndex": 0,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_chest",
+       "itemId": 10450,
+       "tcName": "雷神驚天",
+       "enName": "Thunderclap",
+       "quantity": null,
+       "extraDropConditions": false,
+       "treasureIndex": 0,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_chest",
+       "itemId": 10512,
+       "tcName": "雷神暴雨",
+       "enName": "Thundershower",
+       "quantity": null,
+       "extraDropConditions": false,
+       "treasureIndex": 0,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_chest",
+       "itemId": 10574,
+       "tcName": "雷神觀天",
+       "enName": "Thunderdome",
+       "quantity": null,
+       "extraDropConditions": false,
+       "treasureIndex": 0,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_chest",
+       "itemId": 16833,
+       "tcName": "陳舊的樂譜：電閃雷鳴",
+       "enName": "Faded Copy of Thunder Rolls",
+       "quantity": null,
+       "extraDropConditions": false,
+       "treasureIndex": 0,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_chest",
+       "itemId": 20376,
+       "tcName": "雷神震霆",
+       "enName": "Thunderstroke",
+       "quantity": null,
+       "extraDropConditions": false,
+       "treasureIndex": 0,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_chest",
+       "itemId": 20377,
+       "tcName": "雷神電掣",
+       "enName": "Thunderstone",
+       "quantity": null,
+       "extraDropConditions": false,
+       "treasureIndex": 0,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_chest",
+       "itemId": 36140,
+       "tcName": "拉姆武器箱（品級100）",
+       "enName": "Levin Weapon Coffer (IL 100)",
+       "quantity": null,
+       "extraDropConditions": false,
+       "treasureIndex": 0,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_chest",
+       "itemId": 38711,
+       "tcName": "雷神騎士武具（品級100級）",
+       "enName": "Paladin's Levin Arms (IL 100)",
+       "quantity": null,
+       "extraDropConditions": false,
+       "treasureIndex": 0,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_drop",
+       "itemId": 9824,
+       "tcName": "九宮幻卡：拉姆",
+       "enName": "Ramuh Card",
+       "quantity": null,
+       "extraDropConditions": true,
+       "treasureIndex": null,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_token",
+       "itemId": 28,
+       "tcName": "亞拉戈詩學神典石",
+       "enName": "Allagan Tomestone of Poetics",
+       "quantity": 20,
+       "extraDropConditions": false,
+       "treasureIndex": null,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      }
+     ]
+    }
+   ],
+   "dutyItemEdges": [],
+   "dutyItemEdgesNote": "used only when no fight rows exist: items known to drop somewhere in the duty, no boss or chest binding (OPEN)",
+   "coffersInLayout": "see duty2x-b/c and data/original-client/duties for markers (not repeated here)"
+  },
+  "adds": [
+   {
+    "bnpcName": 2833,
+    "tcName": "仲裁者之影",
+    "bnpcBase": 2997,
+    "rows": 34,
+    "isBossName": false,
+    "baseRow": {
+     "bnpcBase": 2997,
+     "rowInTcSheet": true,
+     "modelChara": 418,
+     "rank": 0,
+     "tier": "client_sheet"
+    },
+    "placedAsAmbient": false,
+    "clusters": [
+     {
+      "centroid": [
+       25.706,
+       75.0,
+       -6.453
+      ],
+      "members": 6,
+      "observationIds": [
+       "aku:632538",
+       "aku:4653739",
+       "aku:12642432",
+       "aku:26095374",
+       "aku:36240134",
+       "aku:61585177"
+      ]
+     },
+     {
+      "centroid": [
+       -20.946,
+       75.0,
+       -13.9
+      ],
+      "members": 5,
+      "observationIds": [
+       "aku:632539",
+       "aku:4344340",
+       "aku:7406390",
+       "aku:25885450",
+       "aku:36241562"
+      ]
+     },
+     {
+      "centroid": [
+       -5.696,
+       75.0,
+       25.93
+      ],
+      "members": 6,
+      "observationIds": [
+       "aku:632540",
+       "aku:1111962",
+       "aku:4653740",
+       "aku:11790864",
+       "aku:12642433",
+       "aku:26057767"
+      ]
+     },
+     {
+      "centroid": [
+       -4.595,
+       75.0,
+       -26.111
+      ],
+      "members": 5,
+      "observationIds": [
+       "aku:4653741",
+       "aku:12643582",
+       "aku:26057476",
+       "aku:36240372",
+       "aku:36241426"
+      ]
+     },
+     {
+      "centroid": [
+       24.336,
+       75.0,
+       9.562
+      ],
+      "members": 4,
+      "observationIds": [
+       "aku:12643581",
+       "aku:26057369",
+       "aku:36240374",
+       "aku:36241427"
+      ]
+     },
+     {
+      "centroid": [
+       -15.416,
+       75.0,
+       22.034
+      ],
+      "members": 1,
+      "observationIds": [
+       "aku:26057370"
+      ]
+     },
+     {
+      "centroid": [
+       -26.06,
+       75.0,
+       6.425
+      ],
+      "members": 3,
+      "observationIds": [
+       "aku:36240136",
+       "aku:36240373",
+       "aku:36240531"
+      ]
+     },
+     {
+      "centroid": [
+       15.659,
+       75.0,
+       21.733
+      ],
+      "members": 2,
+      "observationIds": [
+       "aku:36241534",
+       "aku:36241963"
+      ]
+     },
+     {
+      "centroid": [
+       10.026,
+       75.0,
+       -24.878
+      ],
+      "members": 2,
+      "observationIds": [
+       "aku:36241535",
+       "aku:36241962"
+      ]
+     }
+    ],
+    "tier": "observation_cluster (AkuTrack API, international, collector patch unknown; not spawn anchors)"
+   },
+   {
+    "bnpcName": 2833,
+    "tcName": "仲裁者之影",
+    "bnpcBase": 2992,
+    "rows": 12,
+    "isBossName": false,
+    "baseRow": {
+     "bnpcBase": 2992,
+     "rowInTcSheet": true,
+     "modelChara": 418,
+     "rank": 0,
+     "tier": "client_sheet"
+    },
+    "placedAsAmbient": false,
+    "clusters": [
+     {
+      "centroid": [
+       14.997,
+       74.7,
+       -7.76
+      ],
+      "members": 2,
+      "observationIds": [
+       "aku:632523",
+       "aku:4344173"
+      ]
+     },
+     {
+      "centroid": [
+       15.013,
+       74.704,
+       9.114
+      ],
+      "members": 2,
+      "observationIds": [
+       "aku:632524",
+       "aku:4344174"
+      ]
+     },
+     {
+      "centroid": [
+       -14.521,
+       74.7,
+       -8.39
+      ],
+      "members": 2,
+      "observationIds": [
+       "aku:632525",
+       "aku:4593551"
+      ]
+     },
+     {
+      "centroid": [
+       -14.612,
+       74.7,
+       8.366
+      ],
+      "members": 2,
+      "observationIds": [
+       "aku:632526",
+       "aku:4593552"
+      ]
+     },
+     {
+      "centroid": [
+       0.3,
+       74.7,
+       -16.301
+      ],
+      "members": 2,
+      "observationIds": [
+       "aku:632527",
+       "aku:4344175"
+      ]
+     },
+     {
+      "centroid": [
+       0.313,
+       74.7,
+       17.63
+      ],
+      "members": 2,
+      "observationIds": [
+       "aku:632528",
+       "aku:4344172"
+      ]
+     }
+    ],
+    "tier": "observation_cluster (AkuTrack API, international, collector patch unknown; not spawn anchors)"
+   }
+  ],
+  "trashUnbound": [
+   {
+    "instanceId": 4724038,
+    "layer": "LVD_bnpc_02",
+    "bnpcBase": 2992,
+    "position": [
+     5.0276,
+     75.0,
+     1.4693
+    ],
+    "observedNameIds": {
+     "2833": 12
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4724039,
+    "layer": "LVD_bnpc_02",
+    "bnpcBase": 2991,
+    "position": [
+     4.951,
+     75.0,
+     3.8337
+    ],
+    "observedNameIds": {
+     "2832": 2
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4725363,
+    "layer": "LVD_bnpc_02",
+    "bnpcBase": 2997,
+    "position": [
+     7.9406,
+     75.0,
+     2.1308
+    ],
+    "observedNameIds": {
+     "2833": 34
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   }
+  ],
+  "trashPacks": [
+   {
+    "centroid": [
+     5.973,
+     75.0,
+     2.478
+    ],
+    "members": [
+     4724038,
+     4724039,
+     4725363
+    ],
+    "layers": [
+     "LVD_bnpc_02"
+    ],
+    "legacyBases": [
+     2991,
+     2992,
+     2997
+    ],
+    "bnpcName": null,
+    "nameTier": "OPEN: legacy base ids are not valid for 7.3 and none is observed here; pick the name from adds[] clusters by distance in the integrator",
+    "tier": "legacy_layout_candidate positions; pack linkage 12 m = implementation_choice"
+   }
+  ],
+  "bossAndGimmickLayoutRows": [],
+  "helperRule": "bases whose ModelChara is 480 are helper actors and must not receive death credit",
+  "fallbackPolicy": {
+   "label": "改編 fallback",
+   "rule": "a boss with no attributed ability or no timeline auto-attacks (Action 870) and uses its listed abilities on a fixed cooldown",
+   "intervalSec": 30.0
+  },
+  "open": [
+   "death -> duty clear trigger",
+   "native placement/BNpcBase of the final actor",
+   "arrival PopRange",
+   "chest/clear image/exit/return reward",
+   "whether Duty Finder lists the duty on the TC client",
+   "ilvl gate behaviour (sheet value only)",
+   "HP of every boss (no source)",
+   "death -> clear trigger",
+   "native BattleNPC placement of bosses",
+   "boss level",
+   "phase thresholds (no source unless a cactbot entry says so)",
+   "which of the listed abilities each add casts"
+  ],
+  "webIdentification": [],
+  "counts": {
+   "bosses": 1,
+   "abilities": 0,
+   "timelineEntries": 0,
+   "stateOrder": 0,
+   "trashPacks": 1,
+   "ambientGroups": 0,
+   "ambientPoints": 0,
+   "trashUnbound": 3,
+   "adds": 2,
+   "lootFights": 1,
+   "lootItems": 27
+  }
+ }
+}

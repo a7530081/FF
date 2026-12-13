@@ -1,0 +1,753 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-3",
+ "questId": 66894,
+ "name": "逝於海中的生命",
+ "level": 50,
+ "order": 237,
+ "patch": "2.2",
+ "definitionSource": "data/original-client/quests/e27-gap-data-3/66894.json",
+ "playableListed": false,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66892
+  ],
+  "join": "all",
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "startClassJobId": null,
+  "level": 50
+ },
+ "issuer": {
+  "npcId": 1006614,
+  "name": "法爾克布瑞達",
+  "territoryId": 138,
+  "position": [
+   65.902,
+   -3.125,
+   61.447
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1006614,
+  "name": "法爾克布瑞達",
+  "territoryId": 138,
+  "position": [
+   65.902,
+   -3.125,
+   61.447
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "骷髏谷營地的法爾克布瑞達好像有心事。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1006614,
+     "name": "法爾克布瑞達",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "journalText": "冒險者接受了委託，去確認還未歸來的偵察隊的消息。在西拉諾西亞的薩普沙產卵地前尋找偵察隊，如果發現了負傷者，就使用〔…〕，採取緊急治療。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "在薩普沙產卵地前尋找偵察隊 對負傷者使用〔…〕",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1008683,
+     "name": "黑渦團二等甲兵",
+     "scenes": [
+      2,
+      3
+     ],
+     "headScene": 2,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "repeatHeadScenes": [
+      3
+     ],
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1006614,
+     "name": "法爾克布瑞達",
+     "scenes": [
+      4
+     ],
+     "headScene": 4,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    }
+   ],
+   "seqAfter": 2,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 2,
+   "type": "kill",
+   "journalText": "救出了一名潛入調查的黑渦團士兵。據說其他士兵都被海蛇之舌帶走了。前往西拉諾西亞的海蛇巢穴，搜索被拐走的士兵。如果遭到海蛇之舌的襲擊，就將其討伐。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "在海蛇巢穴尋找偵察隊 討伐出現的海蛇之舌",
+     "qty": 3
+    }
+   ],
+   "actions": [
+    {
+     "op": "interact-eobj",
+     "eobjId": 2003590,
+     "name": null,
+     "scenes": [
+      9
+     ],
+     "headScene": 9,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "e27-inferred",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1008684,
+     "name": "士兵的遺體",
+     "scenes": [
+      10
+     ],
+     "headScene": 10,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    },
+    {
+     "op": "talk",
+     "npcId": 1008685,
+     "name": "士兵的遺體",
+     "scenes": [
+      11
+     ],
+     "headScene": 11,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 2
+    },
+    {
+     "op": "kill",
+     "bnpcNameId": 2677,
+     "name": "海蛇掠奪者",
+     "bnpcBaseId": 2861,
+     "nameEvidence": "pack-reference",
+     "listedCount": 1,
+     "todoQty": 3,
+     "eventEnemyPlacement": {
+      "levelId": 4628586,
+      "territoryId": 138,
+      "mapId": 18,
+      "position": [
+       -443.122,
+       -40.829,
+       -239.459
+      ],
+      "yaw": -1.3856,
+      "radius": 6.0,
+      "levelType": 9,
+      "object": 2861,
+      "eventId": 0
+     },
+     "spawnTerritories": [
+      138
+     ],
+     "completesStep": false,
+     "n": 3
+    },
+    {
+     "op": "kill",
+     "bnpcNameId": 2677,
+     "name": "海蛇掠奪者",
+     "bnpcBaseId": 2862,
+     "nameEvidence": "pack-reference",
+     "listedCount": 1,
+     "todoQty": 3,
+     "eventEnemyPlacement": {
+      "levelId": 4628587,
+      "territoryId": 138,
+      "mapId": 18,
+      "position": [
+       -440.833,
+       -40.951,
+       -236.402
+      ],
+      "yaw": -2.0706,
+      "radius": 6.0,
+      "levelType": 9,
+      "object": 2862,
+      "eventId": 0
+     },
+     "spawnTerritories": [
+      138
+     ],
+     "completesStep": false,
+     "n": 4
+    },
+    {
+     "op": "kill",
+     "bnpcNameId": 2677,
+     "name": "海蛇掠奪者",
+     "bnpcBaseId": 2863,
+     "nameEvidence": "pack-reference",
+     "listedCount": 1,
+     "todoQty": 3,
+     "eventEnemyPlacement": {
+      "levelId": 4628588,
+      "territoryId": 138,
+      "mapId": 18,
+      "position": [
+       -439.019,
+       -40.425,
+       -242.432
+      ],
+      "yaw": -1.4398,
+      "radius": 6.0,
+      "levelType": 9,
+      "object": 2863,
+      "eventId": 0
+     },
+     "spawnTerritories": [
+      138
+     ],
+     "completesStep": false,
+     "n": 5
+    }
+   ],
+   "seqAfter": 3,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 3,
+   "type": "talk",
+   "journalText": "遭到了海蛇之舌的襲擊，並將其討伐。在海蛇巢穴，回收2名士兵的遺體。",
+   "todos": [
+    {
+     "index": 2,
+     "text": "回收士兵的遺體",
+     "qty": 2
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1008684,
+     "name": "士兵的遺體",
+     "scenes": [],
+     "headScene": null,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "e27-inferred",
+     "sceneLabel": "OPEN",
+     "sceneCandidates": [
+      [
+       12
+      ],
+      [
+       12,
+       13
+      ]
+     ],
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1008685,
+     "name": "士兵的遺體",
+     "scenes": [],
+     "headScene": null,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "e27-inferred",
+     "sceneLabel": "OPEN",
+     "sceneCandidates": [
+      [
+       13
+      ],
+      [
+       14
+      ]
+     ],
+     "n": 1
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "回收了〔…〕。向骷髏谷營地的法爾克布瑞達報告結果，並把〔…〕交給她。",
+   "todos": [
+    {
+     "index": 3,
+     "text": "將〔…〕交給法爾克布瑞達",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "handover",
+     "npcId": 1006614,
+     "name": "法爾克布瑞達",
+     "scenes": [
+      16,
+      17
+     ],
+     "headScene": 16,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "items": [
+      {
+       "eventItemId": 2001215,
+       "name": "士兵的遺體",
+       "define": "ITEM1"
+      }
+     ],
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 2,
+   "n": 3,
+   "op": "kill"
+  },
+  {
+   "seq": 2,
+   "n": 4,
+   "op": "kill"
+  },
+  {
+   "seq": 2,
+   "n": 5,
+   "op": "kill"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "handover"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 1502,
+  "expFactor": 20,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 7059,
+    "name": "精煉藥",
+    "count": 5
+   }
+  ],
+  "optionalItems": [
+   {
+    "itemId": 6247,
+    "name": "禦敵英雄手鐲",
+    "count": 1
+   },
+   {
+    "itemId": 6248,
+    "name": "制敵英雄手鐲",
+    "count": 1
+   },
+   {
+    "itemId": 6249,
+    "name": "精準英雄手鐲",
+    "count": 1
+   },
+   {
+    "itemId": 5825,
+    "name": "亞拉戈銀幣",
+    "count": 2
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "event-enemies"
+ ],
+ "gates": [
+  "steps [3] have no scene mapping",
+  "steps [1] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "open": [
+  "steps [3] have no scene mapping",
+  "steps [1] are mapped by order alone (order-dp): measure in the client first",
+  "e27: {'kind': 'text', 'detail': 'seq 3 corpse scenes: 12/13 or 12-13/14-15 (all empty handlers); headScene left null with sceneCandidates'}",
+  "e27: {'kind': 'text', 'detail': 'event action before the corpse scenes (EVENT_ACTION_PROCESS_MIDDLE=16 / _LONG=17)'}",
+  "OPEN seq 3: actor 1008684 has no confirmed playPlan",
+  "OPEN seq 3: actor 1008685 has no confirmed playPlan",
+  "OPEN seq 3: no projected progression action"
+ ],
+ "overlayEvidence": {
+  "e27": "closed"
+ },
+ "ops": [
+  "handover",
+  "interact-eobj",
+  "kill",
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": null,
+  "startClassJobId": null,
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "grantCompleted": [
+   66892
+  ],
+  "previousJoin": "all",
+  "level": 50,
+  "questHandlerId": "0x1054e",
+  "startTerritoryId": 138,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": null,
+ "status": "steps-listed",
+ "laneEvidence": {
+  "note": "Archive only. Completion candidates are not credit or executable actions.",
+  "source": {
+   "definitions": "lane gap-data-3 (gap-data-3/FINAL/gap-data-3.patch)",
+   "story": "data/story/msq/quests/66894.json",
+   "catalogue": "data/original-client/catalogue/msq.json order 237",
+   "label": "decoded sheets and scripts; nothing here is client behaviour",
+   "alsoDefinedByLanes": []
+  },
+  "walkability": {
+   "stepsTotal": 5,
+   "gaps": [],
+   "inferredBindingSteps": [
+    1
+   ],
+   "verdict": "complete"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1006614,
+       "npcName": "法爾克布瑞達",
+       "trigger": "talk-issuer",
+       "headScene": 0,
+       "scenes": [
+        0,
+        1
+       ],
+       "chainConditions": [
+        {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       ],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=structure",
+       "where": [
+        {
+         "territoryId": 138,
+         "position": [
+          65.902,
+          -3.125,
+          61.447
+         ],
+         "levelId": 4266613
+        }
+       ],
+       "role": "issuer",
+       "acceptOffer": true
+      }
+     ]
+    }
+   },
+   {
+    "seq": 1,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1008683,
+       "npcName": "黑渦團二等甲兵",
+       "trigger": "talk",
+       "headScene": 2,
+       "scenes": [
+        2
+       ],
+       "chainConditions": [],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=order-dp",
+       "where": [
+        {
+         "territoryId": 138,
+         "position": [
+          -208.437,
+          -38.991,
+          -113.297
+         ],
+         "levelId": 4628572
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "seq": 2,
+    "complete": {
+     "mode": "all",
+     "modeBasis": "every listed enemy row must be killed (INFERRED from the decoded kill list)",
+     "count": 3,
+     "ops": [
+      {
+       "op": "kill",
+       "bnpcNameId": 2677,
+       "bnpcName": "海蛇掠奪者",
+       "bnpcBaseId": 2861,
+       "qty": 1,
+       "qtyBasis": "count of identical event-enemy rows (sheet qty 0)",
+       "todoIndex": 255,
+       "nameEvidence": "pack-reference",
+       "evidence": "definitions-e25d kills row (BNpcName 2677, nameEvidence=pack-reference); qty from script counter max (Lua GetTodoArgs)",
+       "spawnTerritories": [
+        138
+       ],
+       "eventEnemy": {
+        "levelId": 4628586,
+        "territoryId": 138,
+        "position": [
+         -443.122,
+         -40.829,
+         -239.459
+        ],
+        "radius": 6.0
+       }
+      },
+      {
+       "op": "kill",
+       "bnpcNameId": 2677,
+       "bnpcName": "海蛇掠奪者",
+       "bnpcBaseId": 2862,
+       "qty": 1,
+       "qtyBasis": "count of identical event-enemy rows (sheet qty 0)",
+       "todoIndex": 255,
+       "nameEvidence": "pack-reference",
+       "evidence": "definitions-e25d kills row (BNpcName 2677, nameEvidence=pack-reference); qty from script counter max (Lua GetTodoArgs)",
+       "spawnTerritories": [
+        138
+       ],
+       "eventEnemy": {
+        "levelId": 4628587,
+        "territoryId": 138,
+        "position": [
+         -440.833,
+         -40.951,
+         -236.402
+        ],
+        "radius": 6.0
+       }
+      },
+      {
+       "op": "kill",
+       "bnpcNameId": 2677,
+       "bnpcName": "海蛇掠奪者",
+       "bnpcBaseId": 2863,
+       "qty": 1,
+       "qtyBasis": "count of identical event-enemy rows (sheet qty 0)",
+       "todoIndex": 255,
+       "nameEvidence": "pack-reference",
+       "evidence": "definitions-e25d kills row (BNpcName 2677, nameEvidence=pack-reference); qty from script counter max (Lua GetTodoArgs)",
+       "spawnTerritories": [
+        138
+       ],
+       "eventEnemy": {
+        "levelId": 4628588,
+        "territoryId": 138,
+        "position": [
+         -439.019,
+         -40.425,
+         -242.432
+        ],
+        "radius": 6.0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "seq": 3,
+    "complete": {
+     "mode": "count",
+     "modeBasis": "single todo with counterMax 2 (MEASURED Quest sheet); distinct targets",
+     "count": 2,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1008684,
+       "npcName": "士兵的遺體",
+       "trigger": "talk",
+       "headScene": null,
+       "scenes": [],
+       "chainConditions": [],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=e27-inferred",
+       "where": [
+        {
+         "territoryId": 138,
+         "position": [
+          -451.753,
+          -41.982,
+          -237.718
+         ],
+         "levelId": 4628578
+        }
+       ]
+      },
+      {
+       "op": "talk",
+       "npcId": 1008685,
+       "npcName": "士兵的遺體",
+       "trigger": "talk",
+       "headScene": null,
+       "scenes": [],
+       "chainConditions": [],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=e27-inferred",
+       "where": [
+        {
+         "territoryId": 138,
+         "position": [
+          -450.32,
+          -41.831,
+          -240.13
+         ],
+         "levelId": 4628579
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "seq": 255,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1006614,
+       "npcName": "法爾克布瑞達",
+       "trigger": "talk",
+       "headScene": 16,
+       "scenes": [
+        16,
+        17
+       ],
+       "chainConditions": [
+        {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+        }
+       ],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=structure",
+       "where": [
+        {
+         "territoryId": 138,
+         "position": [
+          65.902,
+          -3.125,
+          61.447
+         ],
+         "levelId": 4266613
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "replayStatus": "OPEN"
+}

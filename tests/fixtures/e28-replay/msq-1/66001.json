@@ -1,0 +1,257 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-1",
+ "questId": 66001,
+ "name": "海盜登陸",
+ "level": 5,
+ "order": 22,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": true,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66079
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 5
+ },
+ "issuer": {
+  "npcId": 1002626,
+  "name": "修太爾威爾恩",
+  "territoryId": 134,
+  "position": [
+   207.263,
+   112.84,
+   -222.431
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1002626,
+  "name": "修太爾威爾恩",
+  "territoryId": 134,
+  "position": [
+   207.263,
+   112.84,
+   -222.431
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "盛夏農莊的負責人修太爾威爾恩希望冒險者去幫他找找農夫。都已經到了種田的時間了，可農夫們還不露面。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1002626,
+     "name": "修太爾威爾恩",
+     "scenes": [
+      0
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "journalText": "以「賽弗林」為首的5名農夫到了種田時間也不來集合，他們以前都是海盜。去尋找他們，並讓他們去修太爾威爾恩處集合。這5人都在盛夏農莊附近。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和正在偷懶的農夫對話",
+     "qty": 5
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1002635,
+     "name": "賽弗林",
+     "scenes": [
+      1
+     ],
+     "headScene": 1,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1002636,
+     "name": "艾爾默",
+     "scenes": [
+      2
+     ],
+     "headScene": 2,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    },
+    {
+     "op": "talk",
+     "npcId": 1002637,
+     "name": "艾利姆斯",
+     "scenes": [
+      3
+     ],
+     "headScene": 3,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 2
+    },
+    {
+     "op": "talk",
+     "npcId": 1002638,
+     "name": "索扎伊・拉扎伊",
+     "scenes": [
+      4
+     ],
+     "headScene": 4,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 3
+    },
+    {
+     "op": "talk",
+     "npcId": 1002639,
+     "name": "渥特",
+     "scenes": [
+      5
+     ],
+     "headScene": 5,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 4
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "找到了以賽弗林為首的5名偷懶的農夫。向盛夏農莊的修太爾威爾恩報告。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "向修太爾威爾恩報告",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1002626,
+     "name": "修太爾威爾恩",
+     "scenes": [
+      6
+     ],
+     "headScene": 6,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 1,
+   "n": 1,
+   "op": "talk"
+  },
+  {
+   "seq": 1,
+   "n": 2,
+   "op": "talk"
+  },
+  {
+   "seq": 1,
+   "n": 3,
+   "op": "talk"
+  },
+  {
+   "seq": 1,
+   "n": 4,
+   "op": "talk"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 141,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [],
+ "gates": [],
+ "open": [],
+ "ops": [
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": "Limsa Lominsa start",
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   66079
+  ],
+  "previousJoin": "all",
+  "level": 5,
+  "questHandlerId": "0x101d1",
+  "startTerritoryId": 134,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": true,
+ "status": "steps-listed",
+ "replayStatus": "OPEN"
+}

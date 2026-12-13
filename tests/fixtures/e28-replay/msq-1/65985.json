@@ -1,0 +1,214 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-1",
+ "questId": 65985,
+ "name": "大御靈祭典",
+ "level": 14,
+ "order": 69,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": false,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   65984
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 14
+ },
+ "issuer": {
+  "npcId": 1000100,
+  "name": "繆恩",
+  "territoryId": 132,
+  "position": [
+   23.85,
+   -8.0,
+   115.923
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1003027,
+  "name": "嘉恩・艾・神納",
+  "territoryId": 205,
+  "position": [
+   4.899,
+   -1.929,
+   -0.17
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "魔女咖啡館的繆恩有事找身為大御靈祭典主角的冒險者。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1000100,
+     "name": "繆恩",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "journalText": "冒險者作為祭典的主角，只要大大方方地站在那裡就行了。祭典快要開始了。戴上〔…〕，和米・凱特露天劇場的艾斯塔娜對話。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "戴上〔…〕和艾斯塔娜對話",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1000286,
+     "name": "艾斯塔娜",
+     "scenes": [
+      5
+     ],
+     "headScene": 5,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1000153,
+     "name": "貝亞坦",
+     "scenes": [
+      6
+     ],
+     "headScene": 6,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "據說艾奧傑亞曾有過被稱為光之戰士的英雄，他們在加爾提諾戰役中為保衛艾奧傑亞而戰。總覺得曾經親眼見證過那場戰役……嘉恩・艾・神納好像想和〔…〕商量什麼事情。和芙蓉圓桌的嘉恩・艾・神納談談。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "和芙蓉圓桌的嘉恩・艾・神納對話",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1003027,
+     "name": "嘉恩・艾・神納",
+     "scenes": [
+      7
+     ],
+     "headScene": 7,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1000460,
+     "name": "寂靜的魔道士",
+     "scenes": [
+      8
+     ],
+     "headScene": 8,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 319,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [],
+ "gates": [
+  "steps [1] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "open": [
+  "steps [1] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "ops": [
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": "Gridania start",
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   65984
+  ],
+  "previousJoin": "all",
+  "level": 14,
+  "questHandlerId": "0x101c1",
+  "startTerritoryId": 132,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": null,
+ "status": "steps-listed",
+ "replayStatus": "OPEN"
+}

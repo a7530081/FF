@@ -1,0 +1,173 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-2",
+ "questId": 66298,
+ "name": "故鄉之土重於金",
+ "level": 25,
+ "order": 125,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": true,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66297
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 25
+ },
+ "issuer": {
+  "npcId": 1006217,
+  "name": "吉西爾貝爾特",
+  "territoryId": 146,
+  "position": [
+   -181.047,
+   28.186,
+   -402.018
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1006688,
+  "name": "敏菲利亞",
+  "territoryId": 212,
+  "position": [
+   39.315,
+   1.215,
+   0.823
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "不滅隊的吉西爾貝爾特，為正在尋找面具男的冒險者提出建議。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1006217,
+     "name": "吉西爾貝爾特",
+     "scenes": [
+      0
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "吉西爾貝爾特建議冒險者，尋找一位可以充當中間人的阿拉米格人。返回砂之家，和敏菲利亞商談一下。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "向砂之家的敏菲利亞報告",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006688,
+     "name": "敏菲利亞",
+     "scenes": [
+      1
+     ],
+     "headScene": 1,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 0,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 5795,
+    "name": "靛青藍染劑",
+    "count": 3
+   }
+  ],
+  "optionalItems": [
+   {
+    "itemId": 3352,
+    "name": "黑鐵重足鎧",
+    "count": 1
+   },
+   {
+    "itemId": 3349,
+    "name": "棉絨垮褲",
+    "count": 1
+   },
+   {
+    "itemId": 3354,
+    "name": "棉絨條紋工作褲",
+    "count": 1
+   },
+   {
+    "itemId": 5825,
+    "name": "亞拉戈銀幣",
+    "count": 1
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [],
+ "gates": [],
+ "open": [],
+ "ops": [
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": null,
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   66297
+  ],
+  "previousJoin": "all",
+  "level": 25,
+  "questHandlerId": "0x102fa",
+  "startTerritoryId": 146,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": true,
+ "status": "steps-listed",
+ "replayStatus": "OPEN"
+}

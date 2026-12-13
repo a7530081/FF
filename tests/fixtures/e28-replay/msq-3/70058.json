@@ -1,0 +1,1141 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-3",
+ "questId": 70058,
+ "name": "超越幻想，究極武器",
+ "level": 50,
+ "order": 218,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": false,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   69409
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 50
+ },
+ "issuer": {
+  "npcId": 1006657,
+  "name": "勞班",
+  "territoryId": 147,
+  "position": [
+   -294.79,
+   88.0,
+   -225.148
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1006692,
+  "name": "敏菲利亞",
+  "territoryId": 212,
+  "position": [
+   39.292,
+   1.205,
+   0.809
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "勞班想要讓冒險者前往工坊。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1006657,
+     "name": "勞班",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "journalText": "要前往沉睡著究極武器的工坊是需要乘坐飛空艇的。和青磷精煉所的希德對話，乘坐飛空艇。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和青磷精煉所的希德對話",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006668,
+     "name": "希德",
+     "scenes": [
+      2
+     ],
+     "headScene": 2,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2002544,
+     "name": null,
+     "scenes": [
+      7
+     ],
+     "headScene": 7,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 1
+    }
+   ],
+   "seqAfter": 2,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 2,
+   "type": "quest-battle",
+   "journalText": "潛入到了要塞中。突破天幕魔導城。\n\n※調查進入點擊選擇「與NPC同伴一同進入」，或選擇設定選單裡的「劇情輔助器」，可以和NPC同伴一同進入副本。\n※和玩家一同進入時請透過任務搜尋器參加。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "突破天幕魔導城",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "interact-eobj",
+     "eobjId": 2002544,
+     "name": null,
+     "scenes": [
+      8
+     ],
+     "headScene": 8,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1006668,
+     "name": "希德",
+     "scenes": [
+      9
+     ],
+     "headScene": 9,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    },
+    {
+     "op": "duty",
+     "cfcId": 16,
+     "name": "最終決戰天幕魔導城",
+     "territoryId": 1044,
+     "levelRequired": 50,
+     "completesStep": true,
+     "label": "INFERRED (instance row of the quest; step-to-duty pairing by type)",
+     "n": 2
+    },
+    {
+     "op": "duty",
+     "cfcId": 830,
+     "name": "究極武器破壞作戰",
+     "territoryId": 1048,
+     "levelRequired": 50,
+     "completesStep": true,
+     "label": "INFERRED (instance row of the quest; step-to-duty pairing by type)",
+     "n": 3
+    }
+   ],
+   "seqAfter": 3,
+   "dutyClearCfcId": null,
+   "battleEvidence": [
+    {
+     "instruction": "QUESTBATTLE0",
+     "questBattleId": 5061,
+     "territoryIds": [],
+     "territoryNames": [],
+     "note": "no QuestBattle sheet row with this id"
+    }
+   ]
+  },
+  {
+   "seq": 3,
+   "type": "quest-battle",
+   "journalText": "突破了魔導城，抵達了停放究極武器的魔導兵器倉庫前。進入魔導兵器倉庫。",
+   "todos": [
+    {
+     "index": 2,
+     "text": "突破天幕魔導城",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006669,
+     "name": "畢格斯",
+     "scenes": [
+      10
+     ],
+     "headScene": 10,
+     "completesStep": false,
+     "hasCutscene": true,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2002544,
+     "name": null,
+     "scenes": [
+      14
+     ],
+     "headScene": 14,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 1
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2012580,
+     "name": "移動到魔導城",
+     "scenes": [
+      18
+     ],
+     "headScene": 18,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 2
+    },
+    {
+     "op": "duty",
+     "cfcId": 16,
+     "name": "最終決戰天幕魔導城",
+     "territoryId": 1044,
+     "levelRequired": 50,
+     "completesStep": true,
+     "label": "INFERRED (instance row of the quest; step-to-duty pairing by type)",
+     "n": 3
+    },
+    {
+     "op": "duty",
+     "cfcId": 830,
+     "name": "究極武器破壞作戰",
+     "territoryId": 1048,
+     "levelRequired": 50,
+     "completesStep": true,
+     "label": "INFERRED (instance row of the quest; step-to-duty pairing by type)",
+     "n": 4
+    }
+   ],
+   "seqAfter": 4,
+   "dutyClearCfcId": null,
+   "battleEvidence": [
+    {
+     "instruction": "QUESTBATTLE0",
+     "questBattleId": 5061,
+     "territoryIds": [],
+     "territoryNames": [],
+     "note": "no QuestBattle sheet row with this id"
+    }
+   ]
+  },
+  {
+   "seq": 4,
+   "type": "quest-battle",
+   "journalText": "進入了魔導兵器倉庫。破壞究極武器。\n\n※調查進入點擊選擇「與NPC同伴一同進入」，或選擇設定選單裡的「劇情輔助器」，可以和NPC同伴一同進入副本。\n※和玩家一同進入時請透過任務搜尋器參加。",
+   "todos": [
+    {
+     "index": 3,
+     "text": "討伐究極武器",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006669,
+     "name": "畢格斯",
+     "scenes": [
+      19
+     ],
+     "headScene": 19,
+     "completesStep": false,
+     "hasCutscene": true,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2002544,
+     "name": null,
+     "scenes": [
+      21
+     ],
+     "headScene": 21,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 1
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2012580,
+     "name": "移動到魔導城",
+     "scenes": [
+      22
+     ],
+     "headScene": 22,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 2
+    },
+    {
+     "op": "duty",
+     "cfcId": 16,
+     "name": "最終決戰天幕魔導城",
+     "territoryId": 1044,
+     "levelRequired": 50,
+     "completesStep": true,
+     "label": "INFERRED (instance row of the quest; step-to-duty pairing by type)",
+     "n": 3
+    },
+    {
+     "op": "duty",
+     "cfcId": 830,
+     "name": "究極武器破壞作戰",
+     "territoryId": 1048,
+     "levelRequired": 50,
+     "completesStep": true,
+     "label": "INFERRED (instance row of the quest; step-to-duty pairing by type)",
+     "n": 4
+    }
+   ],
+   "seqAfter": 5,
+   "dutyClearCfcId": null,
+   "battleEvidence": [
+    {
+     "instruction": "QUESTBATTLE0",
+     "questBattleId": 5061,
+     "territoryIds": [],
+     "territoryNames": [],
+     "note": "no QuestBattle sheet row with this id"
+    }
+   ]
+  },
+  {
+   "seq": 5,
+   "type": "quest-battle",
+   "journalText": "破壞了究極武器。為了最後的決戰，前往魔導城。",
+   "todos": [
+    {
+     "index": 4,
+     "text": "討伐究極武器",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006669,
+     "name": "畢格斯",
+     "scenes": [
+      23,
+      24
+     ],
+     "headScene": 23,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "startsQuestBattle": {
+      "define": "QUESTBATTLE0",
+      "questBattleId": 5061,
+      "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+     },
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1006670,
+     "name": "威吉",
+     "scenes": [
+      25
+     ],
+     "headScene": 25,
+     "completesStep": false,
+     "hasCutscene": true,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2002544,
+     "name": null,
+     "scenes": [
+      28
+     ],
+     "headScene": 28,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 2
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2012580,
+     "name": "移動到魔導城",
+     "scenes": [
+      29
+     ],
+     "headScene": 29,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 3
+    },
+    {
+     "op": "duty",
+     "cfcId": 16,
+     "name": "最終決戰天幕魔導城",
+     "territoryId": 1044,
+     "levelRequired": 50,
+     "completesStep": true,
+     "label": "INFERRED (instance row of the quest; step-to-duty pairing by type)",
+     "n": 4
+    },
+    {
+     "op": "duty",
+     "cfcId": 830,
+     "name": "究極武器破壞作戰",
+     "territoryId": 1048,
+     "levelRequired": 50,
+     "completesStep": true,
+     "label": "INFERRED (instance row of the quest; step-to-duty pairing by type)",
+     "n": 5
+    }
+   ],
+   "seqAfter": 6,
+   "dutyClearCfcId": null,
+   "battleEvidence": [
+    {
+     "instruction": "QUESTBATTLE0",
+     "questBattleId": 5061,
+     "territoryIds": [],
+     "territoryNames": [],
+     "note": "no QuestBattle sheet row with this id"
+    }
+   ]
+  },
+  {
+   "seq": 6,
+   "type": "talk",
+   "journalText": "無影拉哈布雷亞出現在冒險者面前。打倒無影拉哈布雷亞，救回桑克瑞德。",
+   "todos": [
+    {
+     "index": 5,
+     "text": "打倒無影拉哈布雷亞",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006669,
+     "name": "畢格斯",
+     "scenes": [
+      30
+     ],
+     "headScene": 30,
+     "completesStep": false,
+     "hasCutscene": true,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2002544,
+     "name": null,
+     "scenes": [
+      32
+     ],
+     "headScene": 32,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 1
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2012580,
+     "name": "移動到魔導城",
+     "scenes": [
+      33
+     ],
+     "headScene": 33,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 2
+    }
+   ],
+   "seqAfter": 7,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 7,
+   "type": "quest-battle",
+   "journalText": "因為冒險者的出色表現，加雷馬帝國軍的軍團長蓋烏斯的野心被擊潰了，艾奧傑亞暫時恢復了和平。在第七星曆這充滿新希望的時代，艾奧傑亞的人民踏出了堅實的一步。但同時，出現新蠻神的報告也給此刻的喜悅蒙上了一層陰影。",
+   "todos": [
+    {
+     "index": 6,
+     "text": "打倒無影拉哈布雷亞",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "interact-eobj",
+     "eobjId": 2002544,
+     "name": null,
+     "scenes": [
+      34
+     ],
+     "headScene": 34,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 0
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2012580,
+     "name": "移動到魔導城",
+     "scenes": [
+      35
+     ],
+     "headScene": 35,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 1
+    },
+    {
+     "op": "duty",
+     "cfcId": 16,
+     "name": "最終決戰天幕魔導城",
+     "territoryId": 1044,
+     "levelRequired": 50,
+     "completesStep": true,
+     "label": "INFERRED (instance row of the quest; step-to-duty pairing by type)",
+     "n": 2
+    },
+    {
+     "op": "duty",
+     "cfcId": 830,
+     "name": "究極武器破壞作戰",
+     "territoryId": 1048,
+     "levelRequired": 50,
+     "completesStep": true,
+     "label": "INFERRED (instance row of the quest; step-to-duty pairing by type)",
+     "n": 3
+    },
+    {
+     "op": "quest-battle",
+     "questBattleId": 5061,
+     "completesStep": false,
+     "label": "INFERRED (placementCandidate afterSeq 7; not verified)",
+     "n": 4
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "和砂之家的敏菲利亞談談。",
+   "todos": [
+    {
+     "index": 7,
+     "text": "和敏菲利亞對話",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006692,
+     "name": "敏菲利亞",
+     "scenes": [
+      36
+     ],
+     "headScene": 36,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 2,
+   "n": 2,
+   "op": "duty"
+  },
+  {
+   "seq": 2,
+   "n": 3,
+   "op": "duty"
+  },
+  {
+   "seq": 3,
+   "n": 3,
+   "op": "duty"
+  },
+  {
+   "seq": 3,
+   "n": 4,
+   "op": "duty"
+  },
+  {
+   "seq": 4,
+   "n": 3,
+   "op": "duty"
+  },
+  {
+   "seq": 4,
+   "n": 4,
+   "op": "duty"
+  },
+  {
+   "seq": 5,
+   "n": 4,
+   "op": "duty"
+  },
+  {
+   "seq": 5,
+   "n": 5,
+   "op": "duty"
+  },
+  {
+   "seq": 7,
+   "n": 2,
+   "op": "duty"
+  },
+  {
+   "seq": 7,
+   "n": 3,
+   "op": "duty"
+  },
+  {
+   "seq": 7,
+   "n": 4,
+   "op": "quest-battle"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 15000,
+  "expFactor": 20,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 6008,
+    "name": "魔導裝甲認證金鑰",
+    "count": 1
+   },
+   {
+    "itemId": 6221,
+    "name": "幻想藥",
+    "count": 1
+   }
+  ],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [
+  5061
+ ],
+ "duties": [
+  {
+   "cfcId": 16,
+   "name": "最終決戰天幕魔導城",
+   "territoryId": 1044,
+   "levelRequired": 50
+  },
+  {
+   "cfcId": 830,
+   "name": "究極武器破壞作戰",
+   "territoryId": 1048,
+   "levelRequired": 50
+  }
+ ],
+ "capabilities": [
+  "instance-duty",
+  "quest-battle",
+  "scene-zone-move"
+ ],
+ "gates": [
+  "quest battle 5061: entry only at order-dp (owner check)",
+  "steps [6] have no scene mapping",
+  "steps [2, 3, 4, 5, 7] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "open": [
+  "quest battle 5061: entry only at order-dp (owner check)",
+  "steps [6] have no scene mapping",
+  "steps [2, 3, 4, 5, 7] are mapped by order alone (order-dp): measure in the client first",
+  "OPEN seq 6: no completing interaction in definitions-e25d; target taken from the client-sheet listener, scene binding OPEN",
+  "OPEN seq 2: Quest parameters only, no verified step-to-battle mapping",
+  "OPEN seq 3: Quest parameters only, no verified step-to-battle mapping",
+  "OPEN seq 4: Quest parameters only, no verified step-to-battle mapping",
+  "OPEN seq 5: Quest parameters only, no verified step-to-battle mapping",
+  "OPEN seq 6: no projected progression action"
+ ],
+ "ops": [
+  "duty",
+  "interact-eobj",
+  "quest-battle",
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": null,
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   69409
+  ],
+  "previousJoin": "all",
+  "level": 50,
+  "questHandlerId": "0x111aa",
+  "startTerritoryId": 147,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": null,
+ "status": "steps-listed",
+ "laneEvidence": {
+  "note": "Archive only. Completion candidates are not credit or executable actions.",
+  "source": {
+   "definitions": "data/original-client/quests/definitions-e25d.json",
+   "story": "data/story/msq/quests/70058.json",
+   "catalogue": "data/original-client/catalogue/msq.json order 218",
+   "label": "decoded sheets and scripts; nothing here is client behaviour",
+   "alsoDefinedByLanes": []
+  },
+  "walkability": {
+   "stepsTotal": 9,
+   "gaps": [
+    {
+     "seq": 6,
+     "gap": "no completing interaction in definitions-e25d; target taken from the client-sheet listener, scene binding OPEN"
+    }
+   ],
+   "inferredBindingSteps": [],
+   "verdict": "partial"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1006657,
+       "npcName": "勞班",
+       "trigger": "talk-issuer",
+       "headScene": 0,
+       "scenes": [
+        0,
+        1
+       ],
+       "chainConditions": [
+        {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       ],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=structure",
+       "where": [
+        {
+         "territoryId": 147,
+         "position": [
+          -294.79,
+          88.0,
+          -225.148
+         ],
+         "levelId": 4270118
+        }
+       ],
+       "role": "issuer",
+       "acceptOffer": true
+      }
+     ]
+    }
+   },
+   {
+    "seq": 1,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1006668,
+       "npcName": "希德",
+       "trigger": "talk",
+       "headScene": 2,
+       "scenes": [
+        2
+       ],
+       "chainConditions": [],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=join",
+       "where": [
+        {
+         "territoryId": 147,
+         "position": [
+          -115.185,
+          47.372,
+          28.674
+         ],
+         "levelId": 4270160
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "seq": 2,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "quest-battle",
+       "questBattleId": 5061,
+       "evidence": "quest-level questBattles list (single entry; its afterSeq placement is INFERRED)",
+       "entry": [
+        {
+         "actorId": 1006668,
+         "trigger": "talk",
+         "scenes": [
+          9
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "seq": 3,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "quest-battle",
+       "questBattleId": 5061,
+       "evidence": "quest-level questBattles list (single entry; its afterSeq placement is INFERRED)",
+       "entry": [
+        {
+         "actorId": 1006669,
+         "trigger": "talk",
+         "scenes": [
+          10
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "seq": 4,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "quest-battle",
+       "questBattleId": 5061,
+       "evidence": "quest-level questBattles list (single entry; its afterSeq placement is INFERRED)",
+       "entry": [
+        {
+         "actorId": 1006669,
+         "trigger": "talk",
+         "scenes": [
+          19
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "seq": 5,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "quest-battle",
+       "questBattleId": 5061,
+       "evidence": "quest-level questBattles list (single entry; its afterSeq placement is INFERRED)",
+       "entry": [
+        {
+         "actorId": 1006669,
+         "trigger": "talk",
+         "scenes": [
+          23,
+          24
+         ]
+        },
+        {
+         "actorId": 1006670,
+         "trigger": "talk",
+         "scenes": [
+          25
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "seq": 6,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1039201,
+       "npcName": "拉哈布雷亞",
+       "trigger": "talk",
+       "headScene": null,
+       "scenes": [],
+       "chainConditions": [],
+       "hasCutscene": false,
+       "where": [
+        {
+         "territoryId": 1053,
+         "territoryName": "後營門",
+         "position": [
+          -704.0,
+          -185.661,
+          480.0
+         ],
+         "levelId": 9164247
+        }
+       ],
+       "evidence": "data/story objectives listener role=target (QuestListenerParams); scene binding OPEN"
+      }
+     ]
+    }
+   },
+   {
+    "seq": 7,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "quest-battle",
+       "questBattleId": 5061,
+       "evidence": "quest-level questBattles list (single entry; its afterSeq placement is INFERRED)",
+       "entry": []
+      }
+     ]
+    }
+   },
+   {
+    "seq": 255,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1006692,
+       "npcName": "敏菲利亞",
+       "trigger": "talk",
+       "headScene": 36,
+       "scenes": [
+        36
+       ],
+       "chainConditions": [],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=structure",
+       "where": [
+        {
+         "territoryId": 212,
+         "position": [
+          39.292,
+          1.205,
+          0.809
+         ],
+         "levelId": 4259227
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "replayStatus": "OPEN"
+}

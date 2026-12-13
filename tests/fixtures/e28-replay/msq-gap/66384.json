@@ -1,0 +1,265 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-gap",
+ "questId": 66384,
+ "name": "友情之果",
+ "level": 33,
+ "order": 158,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": false,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66382
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 33
+ },
+ "issuer": {
+  "npcId": 1006312,
+  "name": "德雷斯特",
+  "territoryId": 137,
+  "position": [
+   -369.03,
+   54.281,
+   441.272
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1006305,
+  "name": "夏馬尼・洛馬尼",
+  "territoryId": 137,
+  "position": [
+   10.635,
+   71.478,
+   -16.595
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "斷弦亭的德雷斯特，有事想要委託給冒險者。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1006312,
+     "name": "德雷斯特",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "interact-eobj",
+   "journalText": "德雷斯特想向掛念著自己的夏馬尼・洛馬尼表達謝意。前往斷弦亭北方的紅螳螂瀑布，獲得3個〔…〕。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "獲取〔…〕",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "interact-eobj",
+     "eobjId": 2002059,
+     "name": "椰子酒",
+     "scenes": [
+      2
+     ],
+     "headScene": 2,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": 137,
+      "position": [
+       -282.887,
+       33.977,
+       308.247
+      ],
+      "radius": 0.992,
+      "evidence": "client-sheet"
+     },
+     "n": 0
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2002060,
+     "name": "椰子酒",
+     "scenes": [
+      3
+     ],
+     "headScene": 3,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": 137,
+      "position": [
+       -298.279,
+       33.907,
+       276.549
+      ],
+      "radius": 1.0,
+      "evidence": "client-sheet"
+     },
+     "n": 1
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2002061,
+     "name": "椰子酒",
+     "scenes": [
+      7
+     ],
+     "headScene": 7,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": 137,
+      "position": [
+       -248.393,
+       33.989,
+       299.413
+      ],
+      "radius": 1.0,
+      "evidence": "client-sheet"
+     },
+     "n": 2
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "獲得了〔…〕。將其交給葡萄酒港的夏馬尼・洛馬尼。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "將〔…〕交給夏馬尼・洛馬尼",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "handover",
+     "npcId": 1006305,
+     "name": "夏馬尼・洛馬尼",
+     "scenes": [
+      8,
+      9
+     ],
+     "headScene": 8,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "items": [
+      {
+       "eventItemId": 2000657,
+       "name": "椰子酒",
+       "define": "ITEM0"
+      }
+     ],
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "interact-eobj"
+  },
+  {
+   "seq": 1,
+   "n": 1,
+   "op": "interact-eobj"
+  },
+  {
+   "seq": 1,
+   "n": 2,
+   "op": "interact-eobj"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "handover"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 1289,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "eobj-interact"
+ ],
+ "gates": [
+  "steps [1] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "open": [
+  "steps [1] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "ops": [
+  "handover",
+  "interact-eobj",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": null,
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   66382
+  ],
+  "previousJoin": "all",
+  "level": 33,
+  "questHandlerId": "0x10350",
+  "startTerritoryId": 137,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": null,
+ "status": "steps-listed",
+ "replayStatus": "OPEN"
+}

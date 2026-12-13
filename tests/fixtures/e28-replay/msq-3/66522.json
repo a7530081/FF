@@ -1,0 +1,510 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-3",
+ "questId": 66522,
+ "name": "變裝潛入作戰",
+ "level": 44,
+ "order": 206,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/e27-gap-order-6/66522.json",
+ "playableListed": false,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66520
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 44
+ },
+ "issuer": {
+  "npcId": 1006531,
+  "name": "格拉烏蒙特",
+  "territoryId": 156,
+  "position": [
+   53.849,
+   25.01,
+   -697.047
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1006535,
+  "name": "希德",
+  "territoryId": 156,
+  "position": [
+   26.902,
+   20.544,
+   -687.373
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "喪靈鐘的格拉烏蒙特，想要提供情報給冒險者。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1006531,
+     "name": "格拉烏蒙特",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "kill",
+   "journalText": "冒險者首先要去探探帝國中央堡的底細。糾纏濕地林緊靠著要塞司令塔，前往那裡調查〔…〕。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "調查〔…〕",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "interact-eobj",
+     "eobjId": 2002201,
+     "name": "排水口",
+     "scenes": [
+      3
+     ],
+     "headScene": 3,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": 156,
+      "position": [
+       -420.523,
+       -16.898,
+       -325.307
+      ],
+      "radius": 0.992,
+      "evidence": "client-sheet"
+     },
+     "n": 0
+    },
+    {
+     "op": "kill",
+     "bnpcNameId": 43,
+     "name": "沙蚤",
+     "bnpcBaseId": 43,
+     "nameEvidence": "pack-reference",
+     "listedCount": 4,
+     "todoQty": null,
+     "eventEnemyPlacement": {
+      "levelId": 4301976,
+      "territoryId": 156,
+      "mapId": 25,
+      "position": [
+       -418.638,
+       -16.898,
+       -328.011
+      ],
+      "yaw": 2.6362,
+      "radius": 6.0,
+      "levelType": 9,
+      "object": 43,
+      "eventId": 0
+     },
+     "spawnTerritories": [
+      148,
+      156
+     ],
+     "completesStep": false,
+     "n": 1
+    }
+   ],
+   "seqAfter": 2,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 2,
+   "type": "interact-eobj",
+   "journalText": "據格拉烏蒙特所說，藉由〔…〕可以聽到要塞內部的聲音……進入〔…〕。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "進入〔…〕",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "interact-eobj",
+     "eobjId": 2002202,
+     "name": "排水口",
+     "scenes": [
+      5
+     ],
+     "headScene": 5,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": 156,
+      "position": [
+       -420.511,
+       -16.898,
+       -325.29
+      ],
+      "radius": 1.0,
+      "evidence": "client-sheet"
+     },
+     "n": 0
+    }
+   ],
+   "seqAfter": 3,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 3,
+   "type": "talk",
+   "journalText": "證實了敏菲利亞確實身在帝國中央堡。返回喪靈鐘，向阿爾菲諾報告。",
+   "todos": [
+    {
+     "index": 2,
+     "text": "和阿爾菲諾對話",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006534,
+     "name": "阿爾菲諾",
+     "scenes": [
+      6
+     ],
+     "headScene": 6,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "得知同伴平安無事，阿爾菲諾放下了心。與喪靈鐘的希德交談，定下具體行動安排。",
+   "todos": [
+    {
+     "index": 3,
+     "text": "和希德對話",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006535,
+     "name": "希德",
+     "scenes": [
+      7
+     ],
+     "headScene": 7,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 1,
+   "op": "kill"
+  },
+  {
+   "seq": 2,
+   "n": 0,
+   "op": "interact-eobj"
+  },
+  {
+   "seq": 3,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 2090,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "eobj-interact",
+  "event-enemies",
+  "scene-zone-move"
+ ],
+ "gates": [],
+ "open": [],
+ "overlayEvidence": {
+  "e27": "ORDER REASON CLEARED (engineering data, INFERRED where labelled). Nothing was run in the original client; confidence values are left as in definitions-e25d.json."
+ },
+ "ops": [
+  "interact-eobj",
+  "kill",
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": null,
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   66520
+  ],
+  "previousJoin": "all",
+  "level": 44,
+  "questHandlerId": "0x103da",
+  "startTerritoryId": 156,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": null,
+ "status": "steps-listed",
+ "laneEvidence": {
+  "note": "Archive only. Completion candidates are not credit or executable actions.",
+  "source": {
+   "definitions": "lane gap-order-6 (gap-order-6/FINAL/gap-order-6.patch)",
+   "story": "data/story/msq/quests/66522.json",
+   "catalogue": "data/original-client/catalogue/msq.json order 206",
+   "label": "decoded sheets and scripts; nothing here is client behaviour",
+   "alsoDefinedByLanes": []
+  },
+  "walkability": {
+   "stepsTotal": 5,
+   "gaps": [],
+   "inferredBindingSteps": [
+    2
+   ],
+   "verdict": "complete"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1006531,
+       "npcName": "格拉烏蒙特",
+       "trigger": "talk-issuer",
+       "headScene": 0,
+       "scenes": [
+        0,
+        1
+       ],
+       "chainConditions": [
+        {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       ],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=structure",
+       "where": [
+        {
+         "territoryId": 156,
+         "position": [
+          53.849,
+          25.01,
+          -697.047
+         ],
+         "levelId": 4264515
+        }
+       ],
+       "role": "issuer",
+       "acceptOffer": true
+      }
+     ]
+    }
+   },
+   {
+    "seq": 1,
+    "complete": {
+     "mode": "all",
+     "modeBasis": "every listed enemy row must be killed (INFERRED from the decoded kill list)",
+     "count": 1,
+     "ops": [
+      {
+       "op": "kill",
+       "bnpcNameId": 43,
+       "bnpcName": "沙蚤",
+       "bnpcBaseId": 43,
+       "qty": 4,
+       "qtyBasis": "count of identical event-enemy rows (sheet qty 0)",
+       "todoIndex": 255,
+       "nameEvidence": "pack-reference",
+       "evidence": "definitions-e25d kills row (BNpcName 43, nameEvidence=pack-reference); qty from script counter max (Lua GetTodoArgs)",
+       "spawnTerritories": [
+        148,
+        156
+       ],
+       "eventEnemy": {
+        "levelId": 4301976,
+        "territoryId": 156,
+        "position": [
+         -418.638,
+         -16.898,
+         -328.011
+        ],
+        "radius": 6.0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "seq": 2,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "interact-eobj",
+       "eobjId": 2002202,
+       "eobjName": "排水口",
+       "scenes": [
+        5
+       ],
+       "completesStep": true,
+       "evidence": "definitions-e25d interaction confidence=order-dp",
+       "where": [
+        {
+         "territoryId": 156,
+         "position": [
+          -420.511,
+          -16.898,
+          -325.29
+         ],
+         "levelId": 4301946,
+         "radius": 1.0
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "seq": 3,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1006534,
+       "npcName": "阿爾菲諾",
+       "trigger": "talk",
+       "headScene": 6,
+       "scenes": [
+        6
+       ],
+       "chainConditions": [],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=join",
+       "where": [
+        {
+         "territoryId": 156,
+         "position": [
+          28.214,
+          20.758,
+          -688.441
+         ],
+         "levelId": 4277015
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "seq": 255,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1006535,
+       "npcName": "希德",
+       "trigger": "talk",
+       "headScene": 7,
+       "scenes": [
+        7
+       ],
+       "chainConditions": [],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=structure",
+       "where": [
+        {
+         "territoryId": 156,
+         "position": [
+          26.902,
+          20.544,
+          -687.373
+         ],
+         "levelId": 4277017
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "replayStatus": "OPEN"
+}

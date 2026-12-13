@@ -1,0 +1,159 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-1",
+ "questId": 66164,
+ "name": "落日下的銀胄團",
+ "level": 14,
+ "order": 65,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": true,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   65872
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 14
+ },
+ "issuer": {
+  "npcId": 1002058,
+  "name": "弗弗魯帕",
+  "territoryId": 140,
+  "position": [
+   59.617,
+   45.145,
+   -215.9
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1001353,
+  "name": "莫莫蒂",
+  "territoryId": 130,
+  "position": [
+   21.073,
+   7.45,
+   -78.782
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "地平關的新任隊長代理弗弗魯帕，希望冒險者幫忙送密函。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1002058,
+     "name": "弗弗魯帕",
+     "scenes": [
+      0
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "弗弗魯帕發現了密函，推測裡面記載著重要事項。他想委託冒險者，將密函送去銀胄團的歐文那裡。但想進入銀胄團總部並不是那麼容易的事情，將給歐文的密函交給流沙屋的莫莫蒂，並和她談談。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "將給歐文的密函交給流沙屋的莫莫蒂",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "handover",
+     "npcId": 1001353,
+     "name": "莫莫蒂",
+     "scenes": [
+      1,
+      2
+     ],
+     "headScene": 1,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "items": [
+      {
+       "eventItemId": 2000396,
+       "name": "給歐文的密函",
+       "define": "ITEM0"
+      },
+      {
+       "eventItemId": 2000396,
+       "name": "給歐文的密函",
+       "define": "ITEM0"
+      }
+     ],
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "handover"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 220,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [],
+ "gates": [],
+ "open": [],
+ "ops": [
+  "handover",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": "Ul'dah start",
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   65872
+  ],
+  "previousJoin": "all",
+  "level": 14,
+  "questHandlerId": "0x10274",
+  "startTerritoryId": 140,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": true,
+ "status": "steps-listed",
+ "replayStatus": "OPEN"
+}

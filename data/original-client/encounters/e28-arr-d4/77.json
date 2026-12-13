@@ -1,0 +1,882 @@
+{
+ "schemaVersion": 1,
+ "tool": "e28-arr-d4/2026-12-12.1",
+ "lane": "enc-arr-d4",
+ "registered": false,
+ "enabled": false,
+ "status": "default-off encounter data; engineering only; nothing seen in the client; names verbatim from the installed TC sheets",
+ "duty": {
+  "cfc": 77,
+  "tcName": "真 拉姆殲滅戰",
+  "territoryType": 374,
+  "placeName": "神判古樹",
+  "dutyClass": "trial",
+  "totalPlayers": 8,
+  "levelRequired": 50,
+  "levelSync": 50,
+  "timeLimitMin": 60,
+  "unlock": {
+   "msqQuest": {
+    "id": 69421,
+    "tcName": "制裁之雷",
+    "param": "INSTANCEDUNGEON0",
+    "order": 250
+   },
+   "cfcUnlockQuest": null,
+   "note": "the MSQ quest has an INSTANCEDUNGEON# parameter naming this duty (parameter meaning INFERRED); CFC.UnlockQuest is empty for this row"
+  },
+  "evidence": "MEASURED"
+ },
+ "bosses": [
+  {
+   "order": 1,
+   "role": "final",
+   "bnpcNameId": 2832,
+   "tcName": "拉姆",
+   "creditBases": [
+    {
+     "bnpcBase": 2987,
+     "modelChara": 345,
+     "rank": 2,
+     "evidence": "MEASURED sheet row; role INFERRED (blk-duty-bosses / duty-1..3 bindings)"
+    }
+   ],
+   "phaseBodies": null,
+   "placements": [],
+   "hp": {
+    "status": "OPEN",
+    "recordedMaxHp": null,
+    "checked": [
+     "work/world-evidence-pack/v5-runtime/live_logs/normalized/npc_hp_position_observations (only territory 293, CFC 60 hard, appears; not this duty)",
+     "tables/mappy_actor_observations (no row for this name id)",
+     "data/original-client/spawns/encounters/*.hp.json (1036 only)"
+    ],
+    "web": [],
+    "fallback": {
+     "label": "改編 fallback",
+     "rule": "monster-hp-v3 baseObserved at the boss level for an ordinary actor; a boss multiplier has no source and stays OPEN",
+     "level": 50,
+     "levelBasis": "duty levelSync",
+     "baseObserved": 2589,
+     "maxHpOrdinary": 2589,
+     "bossMultiplier": null,
+     "evidence": "INFERRED"
+    }
+   },
+   "abilities": [
+    {
+     "actionId": 2446,
+     "bossModSymbol": "AutoAttack",
+     "module": "T16RamuhH",
+     "tc": {
+      "actionId": 2446,
+      "tcRow": true,
+      "tcName": "攻擊",
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 5,
+      "castType": 2,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 1,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      2987
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "player",
+     "use": "auto-attack",
+     "flags": [],
+     "shape": {
+      "kind": "circle",
+      "radius": 5.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->player, no cast, range 5 circle",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T16RamuhH/T16RamuhH.cs#L13"
+    },
+    {
+     "actionId": 2274,
+     "bossModSymbol": "ShockStrike",
+     "module": "T16RamuhH",
+     "tc": {
+      "actionId": 2274,
+      "tcRow": true,
+      "tcName": "轟雷",
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 5,
+      "castType": 2,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 2,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      2987
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "player",
+     "use": "no-cast",
+     "flags": [],
+     "shape": {
+      "kind": "circle",
+      "radius": 5.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->player, no cast, range 5 circle around the target, replaces an autoattack every ~20s",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T16RamuhH/T16RamuhH.cs#L14"
+    },
+    {
+     "actionId": 2275,
+     "bossModSymbol": "Thunderspark",
+     "module": "T16RamuhH",
+     "tc": {
+      "actionId": 2275,
+      "tcRow": true,
+      "tcName": "電光",
+      "castSec": 3.0,
+      "recastSec": 0.0,
+      "effectRange": 3,
+      "castType": 5,
+      "omen": 1,
+      "xAxisModifier": 0,
+      "actionCategory": 2,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      2987
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "circle",
+      "radius": 3.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 3.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 3.0s cast, range 3+R circle, frees terrified players",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T16RamuhH/T16RamuhH.cs#L15"
+    },
+    {
+     "actionId": 2276,
+     "bossModSymbol": "ThunderstormVisual",
+     "module": "T16RamuhH",
+     "tc": {
+      "actionId": 2276,
+      "tcRow": true,
+      "tcName": "雷暴",
+      "castSec": 4.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 2,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      2987
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 4.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 4.0s cast, single-target",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T16RamuhH/T16RamuhH.cs#L16"
+    },
+    {
+     "actionId": 2277,
+     "bossModSymbol": "ThunderstormGround",
+     "module": "T16RamuhH",
+     "tc": {
+      "actionId": 2277,
+      "tcRow": true,
+      "tcName": "雷暴",
+      "castSec": 4.0,
+      "recastSec": 0.0,
+      "effectRange": 5,
+      "castType": 2,
+      "omen": 50,
+      "xAxisModifier": 0,
+      "actionCategory": 2,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Helper",
+     "casterOids": [
+      2988
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": true,
+     "targetKind": "location",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "circle",
+      "radius": 5.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 4.0,
+     "castMatchesTc": true,
+     "bossModComment": "Helper->location, 4.0s cast, range 5 circle, leaves a lightning orb, frees terrified players",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T16RamuhH/T16RamuhH.cs#L17"
+    },
+    {
+     "actionId": 2278,
+     "bossModSymbol": "ThunderstormPlayer",
+     "module": "T16RamuhH",
+     "tc": {
+      "actionId": 2278,
+      "tcRow": true,
+      "tcName": "雷暴",
+      "castSec": 4.0,
+      "recastSec": 0.0,
+      "effectRange": 5,
+      "castType": 2,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 2,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Helper",
+     "casterOids": [
+      2988
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": true,
+     "targetKind": "player",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "circle",
+      "radius": 5.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 4.0,
+     "castMatchesTc": true,
+     "bossModComment": "Helper->player, 4.0s cast, range 5 circle, frees terrified players",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T16RamuhH/T16RamuhH.cs#L18"
+    },
+    {
+     "actionId": 2279,
+     "bossModSymbol": "JudgmentBolt",
+     "module": "T16RamuhH",
+     "tc": {
+      "actionId": 2279,
+      "tcRow": true,
+      "tcName": "制裁之雷",
+      "castSec": 3.0,
+      "recastSec": 0.0,
+      "effectRange": 50,
+      "castType": 5,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 2,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      2987
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [
+      "wipe"
+     ],
+     "shape": {
+      "kind": "circle",
+      "radius": 50.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 3.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 3.0s cast, range 50+R circle, wipes if any arbiter is alive",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T16RamuhH/T16RamuhH.cs#L19"
+    },
+    {
+     "actionId": 2280,
+     "bossModSymbol": "ChaoticStrike",
+     "module": "T16RamuhH",
+     "tc": {
+      "actionId": 2280,
+      "tcRow": true,
+      "tcName": "混亂衝擊",
+      "castSec": 3.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 6,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 2,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      2987
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 3.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 3.0s cast, single-target, terror on the icon 1 target",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T16RamuhH/T16RamuhH.cs#L20"
+    },
+    {
+     "actionId": 2281,
+     "bossModSymbol": "RollingThunder",
+     "module": "T16RamuhH",
+     "tc": {
+      "actionId": 2281,
+      "tcRow": true,
+      "tcName": "滾雷",
+      "castSec": 2.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 6,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 2,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      2987
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 2.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 2.0s cast, single-target, causality tether between two players",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T16RamuhH/T16RamuhH.cs#L21"
+    },
+    {
+     "actionId": 2282,
+     "bossModSymbol": "Thunderbolt",
+     "module": "T16RamuhH",
+     "tc": {
+      "actionId": 2282,
+      "tcRow": true,
+      "tcName": "霹靂",
+      "castSec": 3.0,
+      "recastSec": 0.0,
+      "effectRange": 48,
+      "castType": 4,
+      "omen": 55,
+      "xAxisModifier": 4,
+      "actionCategory": 2,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "GreyArbiter",
+     "casterOids": [
+      2989
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "rect",
+      "length": 48.0,
+      "width": 4.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 3.0,
+     "castMatchesTc": true,
+     "bossModComment": "GreyArbiter->self, 3.0s cast, range 48+R width 4 rect",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T16RamuhH/T16RamuhH.cs#L22"
+    },
+    {
+     "actionId": 2283,
+     "bossModSymbol": "IncreasedSentence",
+     "module": "T16RamuhH",
+     "tc": {
+      "actionId": 2283,
+      "tcRow": true,
+      "tcName": "充電",
+      "castSec": 3.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 2,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "GreyArbiter",
+     "casterOids": [
+      2989
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": false,
+     "targetKind": "Boss",
+     "use": "cast",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 3.0,
+     "castMatchesTc": true,
+     "bossModComment": "GreyArbiter->Boss, 3.0s cast, single-target",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T16RamuhH/T16RamuhH.cs#L23"
+    },
+    {
+     "actionId": 2614,
+     "bossModSymbol": "Unknown",
+     "module": "T16RamuhH",
+     "tc": {
+      "actionId": 2614,
+      "tcRow": true,
+      "tcName": null,
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 2,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Helper",
+     "casterOids": [
+      2988
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": true,
+     "targetKind": "Boss",
+     "use": "no-cast",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "Helper->Boss, no cast, single-target",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T16RamuhH/T16RamuhH.cs#L24"
+    }
+   ],
+   "actors": [
+    {
+     "symbol": "Helper",
+     "module": "T16RamuhH",
+     "bnpcBase": 2988,
+     "comment": "R0.500, x12, Helper type",
+     "helper": true,
+     "bnpcNameIds": [],
+     "nameEvidence": "helper: ModelChara 480 actors carry the boss name but are never credited"
+    },
+    {
+     "symbol": "GreyArbiter",
+     "module": "T16RamuhH",
+     "bnpcBase": 2989,
+     "comment": "R2.000, x3, spawn during fight",
+     "helper": false,
+     "bnpcNameIds": [
+      {
+       "id": 2833,
+       "tcName": "仲裁者之影"
+      }
+     ],
+     "nameEvidence": "MEASURED (observed base in this territory -> TC BNpcName)"
+    },
+    {
+     "symbol": "LightningOrb",
+     "module": "T16RamuhH",
+     "bnpcBase": 2004106,
+     "comment": "R0.500, EventObj type, left behind by ground thunderstorms; event state 7 once picked up",
+     "helper": false,
+     "bnpcNameIds": [],
+     "nameEvidence": "OPEN"
+    }
+   ],
+   "adds": {
+    "note": null,
+    "evidence": "OPEN",
+    "spawnTrigger": "OPEN"
+   },
+   "timeline": [],
+   "timelineStatus": {
+    "level": "OPEN",
+    "note": "TrivialPhase in BossMod: no order, no timers; no TC source"
+   },
+   "phases": [],
+   "phasesNote": "no phase source; fallback only",
+   "web": [],
+   "fallback": {
+    "label": "改編 fallback",
+    "status": "proposal only, not a recreation of the original encounter script",
+    "rules": [
+     "auto-attack with the first id of autoAttackActionIds at implementation_choice 3.0 s",
+     "entries (boss casts and boss no-cast cleaves only) fire in listed order, each when off its own interval (max of TC Recast and 8.0 s); first use 8.0 s after combat starts (implementation_choice, no source)",
+     "resolvesWith lists the helper or other-actor rows that belong to the entry (stem rule plus the explicit FALLBACK_LINKS map); their delay after the parent is OPEN",
+     "phaseEntries run only after their phase trigger; a trigger without a percent is OPEN and the fallback never enters that phase",
+     "conditionalEntries (enrage, wipe, one-shot, summon, suicide rows) are never part of the rotation: trigger OPEN, an integrator decides how and whether to fire them",
+     "actorCasts are casts of other actors (adds, phase actors): listed for completeness, no timing",
+     "bodies: one per BossMod module; CFC 830 has a phase-1 body and a phase-2 body that must not share one rotation"
+    ],
+    "firstUseSec": 8.0,
+    "spacingSec": 8.0,
+    "bodies": [
+     {
+      "module": "T16RamuhH",
+      "bnpcBase": 2987,
+      "autoAttackActionIds": [
+       2446
+      ],
+      "entries": [
+       {
+        "actionId": 2274,
+        "tcName": "轟雷",
+        "bossModSymbol": "ShockStrike",
+        "module": "T16RamuhH",
+        "castSec": 0.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": true,
+        "resolvesWith": [],
+        "flags": [],
+        "shape": {
+         "kind": "circle",
+         "radius": 5.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "targetKind": "player",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 2275,
+        "tcName": "電光",
+        "bossModSymbol": "Thunderspark",
+        "module": "T16RamuhH",
+        "castSec": 3.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [],
+        "shape": {
+         "kind": "circle",
+         "radius": 3.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "targetKind": "self",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 2276,
+        "tcName": "雷暴",
+        "bossModSymbol": "ThunderstormVisual",
+        "module": "T16RamuhH",
+        "castSec": 4.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [
+         "ThunderstormGround",
+         "ThunderstormPlayer"
+        ],
+        "flags": [],
+        "shape": null,
+        "targetKind": "self",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 2280,
+        "tcName": "混亂衝擊",
+        "bossModSymbol": "ChaoticStrike",
+        "module": "T16RamuhH",
+        "castSec": 3.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [],
+        "shape": null,
+        "targetKind": "self",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 2281,
+        "tcName": "滾雷",
+        "bossModSymbol": "RollingThunder",
+        "module": "T16RamuhH",
+        "castSec": 2.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [],
+        "shape": null,
+        "targetKind": "self",
+        "caster": "Boss"
+       }
+      ],
+      "phaseEntries": [],
+      "conditionalEntries": [
+       {
+        "actionId": 2279,
+        "tcName": "制裁之雷",
+        "bossModSymbol": "JudgmentBolt",
+        "module": "T16RamuhH",
+        "castSec": 3.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [
+         "wipe"
+        ],
+        "shape": {
+         "kind": "circle",
+         "radius": 50.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "targetKind": "self",
+        "caster": "Boss",
+        "trigger": "OPEN",
+        "reason": [
+         "wipe"
+        ]
+       }
+      ],
+      "actorCasts": [
+       {
+        "actionId": 2282,
+        "tcName": "霹靂",
+        "bossModSymbol": "Thunderbolt",
+        "caster": "GreyArbiter",
+        "castSec": 3.0,
+        "flags": [],
+        "shape": {
+         "kind": "rect",
+         "length": 48.0,
+         "width": 4.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "note": "cast by an actor other than the boss; fired by that actor's own script, not by the boss rotation"
+       },
+       {
+        "actionId": 2283,
+        "tcName": "充電",
+        "bossModSymbol": "IncreasedSentence",
+        "caster": "GreyArbiter",
+        "castSec": 3.0,
+        "flags": [],
+        "shape": null,
+        "note": "cast by an actor other than the boss; fired by that actor's own script, not by the boss rotation"
+       }
+      ]
+     }
+    ]
+   },
+   "winCondition": {
+    "kind": "boss-death",
+    "bnpcNameId": 2832,
+    "creditBases": [
+     2987
+    ],
+    "helpersNeverCredit": "ModelChara 480 actors (BNpcBase 9020 and the BossMod Helper OIDs)",
+    "evidence": "OPEN",
+    "note": "no local director script ties a death to the clear; the proposal for the integrator is credit by base id (改編)"
+   }
+  }
+ ],
+ "trashPacks": [],
+ "addPlacements": [],
+ "observedOnly": [
+  {
+   "bnpcNameId": 2833,
+   "tcName": "仲裁者之影",
+   "bnpcBase": 2989,
+   "rows": 10,
+   "centroid": [
+    1.699,
+    74.702,
+    0.902
+   ],
+   "bbox": [
+    [
+     -15.287,
+     74.7,
+     -17.623
+    ],
+    [
+     15.477,
+     74.709,
+     9.033
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  }
+ ],
+ "excludedActors": [],
+ "trashNote": "trial: no trash; addPlacements are legacy-layout placements of non-boss names (adds)",
+ "speech": {
+  "rows": [
+   {
+    "id": 6200,
+    "text": "很好，光明的化身，你很有勇氣。\n不過實力究竟如何，就讓我來考驗一下吧！",
+    "linkedAs": [
+     "ObjectiveStart"
+    ]
+   },
+   {
+    "id": 6201,
+    "text": "在我的制裁面前，你能證明自己說過的言論嗎？",
+    "linkedAs": []
+   },
+   {
+    "id": 6202,
+    "text": "這場戰鬥會將會決定你的命運。\n你有足夠的力量抵抗住我的憤怒嗎？！",
+    "linkedAs": []
+   },
+   {
+    "id": 6203,
+    "text": "仲裁之時已至……\n出來吧！我的影子！",
+    "linkedAs": []
+   },
+   {
+    "id": 6204,
+    "text": "你究竟是什麼人？……\n這就是人類的可能性嗎……",
+    "linkedAs": []
+   },
+   {
+    "id": 6205,
+    "text": "天光在上，你們將得到我公正嚴明的制裁！",
+    "linkedAs": [
+     "ObjectiveEnd"
+    ]
+   }
+  ],
+  "evidence": "MEASURED (TC InstanceContentTextData)"
+ },
+ "coffers": {
+  "markers": [
+   {
+    "instanceId": 4769861,
+    "layer": "LVD_treasure_01",
+    "position": [
+     0.0,
+     75.09,
+     0.0
+    ],
+    "treasureRow": 340,
+    "baseIdField": 340,
+    "tier": "client_layout",
+    "note": "treasure row = BaseId",
+    "observed": "layout-only",
+    "layoutOnlyNote": "layout-only, may belong to the sibling territory (the bg is shared with other territory ids) or to an inactive layer set; no AkuTrack Treasure observation with this row in this territory"
+   }
+  ],
+  "pools": "OPEN",
+  "note": "no chest rows for this duty in data/original-client/items/loot.json (its level filter 1..50 includes this duty); DutyCatalog loads observedLootTables only, which is empty here",
+  "bossDropRows": [
+   {
+    "item": 9824,
+    "cfc": 77,
+    "qty": 1,
+    "fight": 0,
+    "src": "LuminaSupplemental.DungeonBossDrop",
+    "itemTc": "九宮幻卡：拉姆",
+    "cfcName": "真 拉姆殲滅戰",
+    "cfcLevelReq": 50,
+    "evidence": "community merged (Lumina supplemental, Global data, not TC-verified)"
+   }
+  ],
+  "otherLootRows": [],
+  "evidence": "MEASURED (markers) / OPEN (pools)"
+ },
+ "clear": {
+  "sequence": [
+   5
+  ],
+  "quest": 69421,
+  "trigger": "OPEN",
+  "finalDeathBinding": null,
+  "exp_gil": {
+   "FinalBossExp": 1170
+  },
+  "rewardsNote": "client_sheet values, INFERRED column meaning",
+  "evidence": "MEASURED"
+ },
+ "open": [
+  "death -> duty clear trigger (no local director script)",
+  "boss HP (no recorded value for this duty; fallback only)",
+  "timeline / phase order for every boss except where a cactbot timeline is listed",
+  "delay between a boss visual cast and its helper AOE casts",
+  "chest loot pools and the exit/return flow in the client",
+  "name-plate text of every placed actor in the client"
+ ],
+ "counts": {
+  "bosses": 1,
+  "abilities": 12,
+  "timelineEntries": 0,
+  "trashPacks": 0,
+  "addPlacements": 0,
+  "placeable": 0,
+  "observedOnly": 1
+ }
+}

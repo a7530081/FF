@@ -1,0 +1,484 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-3",
+ "questId": 65960,
+ "name": "乙太學者的再次調查",
+ "level": 50,
+ "order": 294,
+ "patch": "2.5",
+ "definitionSource": "data/original-client/quests/e27-gap-order-5/65960.json",
+ "playableListed": false,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   65959
+  ],
+  "join": "all",
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "startClassJobId": null,
+  "level": 50
+ },
+ "issuer": {
+  "npcId": 1010984,
+  "name": "神經質的乙太學者",
+  "territoryId": 153,
+  "position": [
+   -207.429,
+   20.869,
+   360.091
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1010897,
+  "name": "敏菲利亞",
+  "territoryId": 351,
+  "position": [
+   0.97,
+   -1.996,
+   -45.6
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "恬靜路營地的神經質的乙太學者希望繼續調查乙太濃度。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1010984,
+     "name": "神經質的乙太學者",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "journalText": "繼續保護神經質的乙太學者。調查地點選定為兀爾德泉。和南部林區兀爾德泉的神經質的乙太學者談談。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和兀爾德泉的神經質的乙太學者對話",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1010988,
+     "name": "神經質的乙太學者",
+     "scenes": [
+      2
+     ],
+     "headScene": 2,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "e27-static-pin",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    }
+   ],
+   "seqAfter": 2,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 2,
+   "type": "interact-eobj",
+   "journalText": "神經質的乙太學者開始測量乙太了。在兀爾德泉的〔…〕監視，保護乙太學者。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "在〔…〕監視",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "interact-eobj",
+     "eobjId": 2005068,
+     "name": "指定地點",
+     "scenes": [
+      3
+     ],
+     "headScene": 3,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": 153,
+      "position": [
+       604.605,
+       24.056,
+       105.13
+      ],
+      "radius": 1.0,
+      "evidence": "client-sheet"
+     },
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1010988,
+     "name": "神經質的乙太學者",
+     "scenes": [
+      5
+     ],
+     "headScene": 5,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "e27-static-pin",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "正當神經質的乙太學者進行調查時，發現了失蹤的水晶義勇隊隊員威爾雷德的屍體。赫利・博爾達和庫爾特內在完成自己的任務後趕來，接手處理此事。回到喪靈鐘的石之家，向敏菲利亞報告。",
+   "todos": [
+    {
+     "index": 2,
+     "text": "向石之家的敏菲利亞報告",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1010897,
+     "name": "敏菲利亞",
+     "scenes": [
+      6
+     ],
+     "headScene": 6,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1010989,
+     "name": "神經質的乙太學者",
+     "scenes": [
+      7
+     ],
+     "headScene": 7,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "e27-static-pin",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    },
+    {
+     "op": "talk",
+     "npcId": 1010990,
+     "name": "赫利・博爾達",
+     "scenes": [
+      8
+     ],
+     "headScene": 8,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "e27-static-pin",
+     "sceneLabel": "INFERRED",
+     "n": 2
+    },
+    {
+     "op": "talk",
+     "npcId": 1010991,
+     "name": "庫爾特內",
+     "scenes": [
+      9
+     ],
+     "headScene": 9,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "e27-static-pin",
+     "sceneLabel": "INFERRED",
+     "n": 3
+    },
+    {
+     "op": "talk",
+     "npcId": 1011614,
+     "name": null,
+     "scenes": [
+      10
+     ],
+     "headScene": 10,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "e27-static-pin",
+     "sceneLabel": "INFERRED",
+     "n": 4
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 2,
+   "n": 0,
+   "op": "interact-eobj"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 930,
+  "expFactor": 20,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 7060,
+    "name": "耐磨劑",
+    "count": 2
+   },
+   {
+    "itemId": 7059,
+    "name": "精煉藥",
+    "count": 2
+   },
+   {
+    "itemId": 5825,
+    "name": "亞拉戈銀幣",
+    "count": 1
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "eobj-interact"
+ ],
+ "gates": [
+  "steps [2] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "open": [
+  "steps [2] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "ops": [
+  "interact-eobj",
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": null,
+  "startClassJobId": null,
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "grantCompleted": [
+   65959
+  ],
+  "previousJoin": "all",
+  "level": 50,
+  "questHandlerId": "0x101a8",
+  "startTerritoryId": 153,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": null,
+ "status": "steps-listed",
+ "laneEvidence": {
+  "note": "Archive only. Completion candidates are not credit or executable actions.",
+  "source": {
+   "definitions": "lane gap-order-5 (gap-order-5/FINAL/gap-order-5.patch)",
+   "story": "data/story/msq/quests/65960.json",
+   "catalogue": "data/original-client/catalogue/msq.json order 294",
+   "label": "decoded sheets and scripts; nothing here is client behaviour",
+   "alsoDefinedByLanes": []
+  },
+  "walkability": {
+   "stepsTotal": 4,
+   "gaps": [],
+   "inferredBindingSteps": [
+    2
+   ],
+   "verdict": "complete"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1010984,
+       "npcName": "神經質的乙太學者",
+       "trigger": "talk-issuer",
+       "headScene": 0,
+       "scenes": [
+        0,
+        1
+       ],
+       "chainConditions": [
+        {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       ],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=structure",
+       "where": [
+        {
+         "territoryId": 153,
+         "position": [
+          -207.429,
+          20.869,
+          360.091
+         ],
+         "levelId": 5607522
+        }
+       ],
+       "role": "issuer",
+       "acceptOffer": true
+      }
+     ]
+    }
+   },
+   {
+    "seq": 1,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1010988,
+       "npcName": "神經質的乙太學者",
+       "trigger": "talk",
+       "headScene": 2,
+       "scenes": [
+        2
+       ],
+       "chainConditions": [],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=e27-static-pin",
+       "where": [
+        {
+         "territoryId": 153,
+         "position": [
+          618.402,
+          22.507,
+          105.638
+         ],
+         "levelId": 5607545
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "seq": 2,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "interact-eobj",
+       "eobjId": 2005068,
+       "eobjName": "指定地點",
+       "scenes": [
+        3
+       ],
+       "completesStep": true,
+       "evidence": "definitions-e25d interaction confidence=order-dp",
+       "where": [
+        {
+         "territoryId": 153,
+         "position": [
+          604.605,
+          24.056,
+          105.13
+         ],
+         "levelId": 5607547,
+         "radius": 1.0
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "seq": 255,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1010897,
+       "npcName": "敏菲利亞",
+       "trigger": "talk",
+       "headScene": 6,
+       "scenes": [
+        6
+       ],
+       "chainConditions": [],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=structure",
+       "where": [
+        {
+         "territoryId": 351,
+         "position": [
+          0.97,
+          -1.996,
+          -45.6
+         ],
+         "levelId": 5579058
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "replayStatus": "OPEN"
+}

@@ -1,0 +1,248 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-1",
+ "questId": 65916,
+ "name": "傳閱傳令信",
+ "level": 10,
+ "order": 46,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": true,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   65915
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 10
+ },
+ "issuer": {
+  "npcId": 1000748,
+  "name": "洛茲琳",
+  "territoryId": 148,
+  "position": [
+   -125.22,
+   4.157,
+   -43.57
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1000741,
+  "name": "艾爾格",
+  "territoryId": 148,
+  "position": [
+   -66.732,
+   0.2,
+   11.397
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "地母神忘跡的洛茲琳，希望冒險者能幫忙傳遞有關可疑分子的傳令信。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1000748,
+     "name": "洛茲琳",
+     "scenes": [
+      0
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "deliver-item",
+   "journalText": "接受了洛茲琳的委託，傳遞寫有可疑分子情報的傳令信。將洛茲琳的傳令信交給烤餅練兵所的艾爾馬爾傳閱。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "將洛茲琳的傳令信交給艾爾馬爾傳閱",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "handover",
+     "npcId": 1001280,
+     "name": "艾爾馬爾",
+     "scenes": [
+      1
+     ],
+     "headScene": 1,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "items": [
+      {
+       "eventItemId": 2000186,
+       "name": "洛茲琳的傳令信",
+       "define": "ITEM0"
+      },
+      {
+       "eventItemId": 2000187,
+       "name": "洛茲琳的傳令信",
+       "define": "ITEM1"
+      }
+     ],
+     "n": 0
+    }
+   ],
+   "seqAfter": 2,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 2,
+   "type": "deliver-item",
+   "journalText": "艾爾馬爾看完了傳令信。接下來將洛茲琳的傳令信交給彎枝牧場的伯納德傳閱。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "將洛茲琳的傳令信交給伯納德傳閱",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "handover",
+     "npcId": 1000483,
+     "name": "伯納德",
+     "scenes": [
+      2
+     ],
+     "headScene": 2,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "items": [
+      {
+       "eventItemId": 2000186,
+       "name": "洛茲琳的傳令信",
+       "define": "ITEM0"
+      },
+      {
+       "eventItemId": 2000187,
+       "name": "洛茲琳的傳令信",
+       "define": "ITEM1"
+      },
+      {
+       "eventItemId": 2000188,
+       "name": "洛茲琳的傳令信",
+       "define": "ITEM2"
+      }
+     ],
+     "n": 0
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "伯納德看完了傳令信。最後將洛茲琳的傳令信交給彎枝牧場的艾爾格。",
+   "todos": [
+    {
+     "index": 2,
+     "text": "將洛茲琳的傳令信交給艾爾格傳閱",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1000741,
+     "name": "艾爾格",
+     "scenes": [
+      96
+     ],
+     "headScene": 96,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "handover"
+  },
+  {
+   "seq": 2,
+   "n": 0,
+   "op": "handover"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 191,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "hand-over"
+ ],
+ "gates": [],
+ "open": [],
+ "ops": [
+  "handover",
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": "Gridania start",
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   65915
+  ],
+  "previousJoin": "all",
+  "level": 10,
+  "questHandlerId": "0x1017c",
+  "startTerritoryId": 148,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": true,
+ "status": "steps-listed",
+ "replayStatus": "OPEN"
+}

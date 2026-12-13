@@ -1,0 +1,2583 @@
+{
+ "schemaVersion": 1,
+ "tool": "e28-arr-qb-encounters/2026-12-12.1",
+ "generated": "2026-12-12",
+ "lane": "enc-arr-qb",
+ "territory": {
+  "territoryType": 410,
+  "bg": "w1f5",
+  "placeNameId": 46,
+  "placeName": "北薩納蘭",
+  "source": "MEASURED (TC TerritoryType 410 + PlaceName)"
+ },
+ "status": "encounter-script candidate data; default-off; nothing reads this folder; runtime_ready=false; not verified in the client",
+ "labels": {
+  "MEASURED": "read from an installed TC sheet (row given) or a project/lane data file (path given)",
+  "REF": "reference-tier source (Sapphire 3.3 layout/script, AkuTrack, Mappy, community join); not TC 7.3 evidence",
+  "INFERRED": "derived by the rule written next to the value",
+  "OPEN": "no local or web evidence; needs the client or a better source",
+  "改編": "adapted project rule, not original behaviour",
+  "web-sourced, to verify": "identification from a public web page; never adopted unless local data agrees"
+ },
+ "sources": {
+  "bindings": {
+   "path": "data/original-client/quest-battles/blk-qb-enemies/enemy-bindings.json",
+   "sha256": "bdf6cf8964d43bd9859f0303784f9586b4b7d3c9c48436d014ca6e30b6ddebd0"
+  },
+  "projectQuestBattle": "data/original-client/quest-battles/101.json",
+  "sheets": "named_tables/exd",
+  "sapphireLayouts": "work/world-evidence-pack/FFXIV_TW_7_3_World_Evidence/tables/sapphire_legacy_layouts.jsonl.gz",
+  "monsterSkills": "data/original-client/monster-skills.json",
+  "hpTable": "data/original-client/monster-hp-v3.json",
+  "sapphireScript": null
+ },
+ "ambient": [
+  {
+   "groupKey": "410.qb101.3112.3506",
+   "bnpcBase": {
+    "value": 3506,
+    "source": "tc_sheet:Level.Object",
+    "tier": "client_sheet",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 3112,
+     "source": "blk-qb-enemies (position)",
+     "tier": "REF-observation + client_sheet"
+    },
+    "tcName": {
+     "value": "淒厲的艾莉娜・羅阿耶",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     50,
+     50
+    ],
+    "source": "see points[].level",
+    "tier": "mixed"
+   },
+   "count": 1,
+   "layers": [
+    "QuestBattle 101"
+   ],
+   "points": [
+    {
+     "instanceId": 5068285,
+     "position": [
+      -225.285,
+      74.919,
+      -148.547
+     ],
+     "rotationRad": 0.5653,
+     "level": 50,
+     "levelSource": "改編: QuestBattle.LevelSync 50 (no Sapphire level for this Level row)",
+     "layer": "QuestBattle 101 INIT_POP_ENEMY_ROAILLE",
+     "param": "INIT_POP_ENEMY_ROAILLE",
+     "wave": "group-R",
+     "wanderingRangeRaw": 0,
+     "popIntervalRaw": 0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       60,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "改編: no Sapphire row; vision 60 m so the placement engages when its wave is released",
+     "loaderAggroReading": "vision",
+     "sourceRow": "TC Level 5068285"
+    }
+   ],
+   "hp": {
+    "value": null,
+    "source": "see x_encounter",
+    "tier": "OPEN",
+    "note": "no HP observation row is shaped for the loader here; HP per placement is in x_encounter (loader falls back to its level rule)"
+   },
+   "x_qb": {
+    "questBattleId": 101,
+    "evidenceTier": "MEASURED-local TC Level + TC BNpcName text; name REF-observation AkuTrack (position)",
+    "nameplateCheck": "OPEN"
+   }
+  },
+  {
+   "groupKey": "410.qb101.3113.3507",
+   "bnpcBase": {
+    "value": 3507,
+    "source": "tc_sheet:Level.Object",
+    "tier": "client_sheet",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 3113,
+     "source": "blk-qb-enemies (position)",
+     "tier": "REF-observation + client_sheet"
+    },
+    "tcName": {
+     "value": "第七大隊百夫長",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     50,
+     50
+    ],
+    "source": "see points[].level",
+    "tier": "mixed"
+   },
+   "count": 1,
+   "layers": [
+    "QuestBattle 101"
+   ],
+   "points": [
+    {
+     "instanceId": 5068286,
+     "position": [
+      -216.247,
+      74.606,
+      -151.847
+     ],
+     "rotationRad": 0.48,
+     "level": 50,
+     "levelSource": "改編: QuestBattle.LevelSync 50 (no Sapphire level for this Level row)",
+     "layer": "QuestBattle 101 INIT_POP_ENEMY_CENTURION",
+     "param": "INIT_POP_ENEMY_CENTURION",
+     "wave": "group-C",
+     "wanderingRangeRaw": 0,
+     "popIntervalRaw": 0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       60,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "改編: no Sapphire row; vision 60 m so the placement engages when its wave is released",
+     "loaderAggroReading": "vision",
+     "sourceRow": "TC Level 5068286"
+    }
+   ],
+   "hp": {
+    "value": null,
+    "source": "see x_encounter",
+    "tier": "OPEN",
+    "note": "no HP observation row is shaped for the loader here; HP per placement is in x_encounter (loader falls back to its level rule)"
+   },
+   "x_qb": {
+    "questBattleId": 101,
+    "evidenceTier": "MEASURED-local TC Level + TC BNpcName text; name REF-observation AkuTrack (position)",
+    "nameplateCheck": "OPEN"
+   }
+  },
+  {
+   "groupKey": "410.qb101.3110.3502",
+   "bnpcBase": {
+    "value": 3502,
+    "source": "tc_sheet:Level.Object",
+    "tier": "client_sheet",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 3110,
+     "source": "blk-qb-enemies (position)",
+     "tier": "REF-observation + client_sheet"
+    },
+    "tcName": {
+     "value": "第七大隊劍鬥士",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     50,
+     50
+    ],
+    "source": "see points[].level",
+    "tier": "mixed"
+   },
+   "count": 10,
+   "layers": [
+    "QuestBattle 101"
+   ],
+   "points": [
+    {
+     "instanceId": 5068287,
+     "position": [
+      -226.091,
+      74.271,
+      -144.075
+     ],
+     "rotationRad": 0.5206,
+     "level": 50,
+     "levelSource": "改編: QuestBattle.LevelSync 50 (no Sapphire level for this Level row)",
+     "layer": "QuestBattle 101 INIT_POP_ENEMY_01_03",
+     "param": "INIT_POP_ENEMY_01_03",
+     "wave": "group-E",
+     "wanderingRangeRaw": 0,
+     "popIntervalRaw": 0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       60,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "改編: no Sapphire row; vision 60 m so the placement engages when its wave is released",
+     "loaderAggroReading": "vision",
+     "sourceRow": "TC Level 5068287"
+    },
+    {
+     "instanceId": 5068291,
+     "position": [
+      -211.144,
+      74.29,
+      -152.906
+     ],
+     "rotationRad": 0.3596,
+     "level": 50,
+     "levelSource": "改編: QuestBattle.LevelSync 50 (no Sapphire level for this Level row)",
+     "layer": "QuestBattle 101 INIT_POP_ENEMY_01_06",
+     "param": "INIT_POP_ENEMY_01_06",
+     "wave": "group-E",
+     "wanderingRangeRaw": 0,
+     "popIntervalRaw": 0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       60,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "改編: no Sapphire row; vision 60 m so the placement engages when its wave is released",
+     "loaderAggroReading": "vision",
+     "sourceRow": "TC Level 5068291"
+    },
+    {
+     "instanceId": 5069490,
+     "position": [
+      -191.821,
+      73.32,
+      -156.756
+     ],
+     "rotationRad": -0.9645,
+     "level": 50,
+     "levelSource": "改編: QuestBattle.LevelSync 50 (no Sapphire level for this Level row)",
+     "layer": "QuestBattle 101 INIT_POP_ENEMY_02_03",
+     "param": "INIT_POP_ENEMY_02_03",
+     "wave": "group-E",
+     "wanderingRangeRaw": 0,
+     "popIntervalRaw": 0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       60,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "改編: no Sapphire row; vision 60 m so the placement engages when its wave is released",
+     "loaderAggroReading": "vision",
+     "sourceRow": "TC Level 5069490"
+    },
+    {
+     "instanceId": 5069493,
+     "position": [
+      -186.999,
+      72.526,
+      -145.708
+     ],
+     "rotationRad": -1.1595,
+     "level": 50,
+     "levelSource": "改編: QuestBattle.LevelSync 50 (no Sapphire level for this Level row)",
+     "layer": "QuestBattle 101 INIT_POP_ENEMY_02_06",
+     "param": "INIT_POP_ENEMY_02_06",
+     "wave": "group-E",
+     "wanderingRangeRaw": 0,
+     "popIntervalRaw": 0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       60,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "改編: no Sapphire row; vision 60 m so the placement engages when its wave is released",
+     "loaderAggroReading": "vision",
+     "sourceRow": "TC Level 5069493"
+    },
+    {
+     "instanceId": 5069505,
+     "position": [
+      -189.777,
+      73.136,
+      -155.932
+     ],
+     "rotationRad": -0.9964,
+     "level": 50,
+     "levelSource": "改編: QuestBattle.LevelSync 50 (no Sapphire level for this Level row)",
+     "layer": "QuestBattle 101 INIT_POP_ENEMY_03_03",
+     "param": "INIT_POP_ENEMY_03_03",
+     "wave": "group-E",
+     "wanderingRangeRaw": 0,
+     "popIntervalRaw": 0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       60,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "改編: no Sapphire row; vision 60 m so the placement engages when its wave is released",
+     "loaderAggroReading": "vision",
+     "sourceRow": "TC Level 5069505"
+    },
+    {
+     "instanceId": 5069506,
+     "position": [
+      -189.166,
+      73.198,
+      -158.404
+     ],
+     "rotationRad": -1.0585,
+     "level": 50,
+     "levelSource": "改編: QuestBattle.LevelSync 50 (no Sapphire level for this Level row)",
+     "layer": "QuestBattle 101 INIT_POP_ENEMY_03_04",
+     "param": "INIT_POP_ENEMY_03_04",
+     "wave": "group-E",
+     "wanderingRangeRaw": 0,
+     "popIntervalRaw": 0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       60,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "改編: no Sapphire row; vision 60 m so the placement engages when its wave is released",
+     "loaderAggroReading": "vision",
+     "sourceRow": "TC Level 5069506"
+    },
+    {
+     "instanceId": 5069512,
+     "position": [
+      -190.478,
+      73.258,
+      -157.519
+     ],
+     "rotationRad": -1.0404,
+     "level": 50,
+     "levelSource": "改編: QuestBattle.LevelSync 50 (no Sapphire level for this Level row)",
+     "layer": "QuestBattle 101 INIT_POP_ENEMY_04_01",
+     "param": "INIT_POP_ENEMY_04_01",
+     "wave": "group-E",
+     "wanderingRangeRaw": 0,
+     "popIntervalRaw": 0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       60,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "改編: no Sapphire row; vision 60 m so the placement engages when its wave is released",
+     "loaderAggroReading": "vision",
+     "sourceRow": "TC Level 5069512"
+    },
+    {
+     "instanceId": 5069513,
+     "position": [
+      -188.647,
+      73.014,
+      -154.223
+     ],
+     "rotationRad": -1.0954,
+     "level": 50,
+     "levelSource": "改編: QuestBattle.LevelSync 50 (no Sapphire level for this Level row)",
+     "layer": "QuestBattle 101 INIT_POP_ENEMY_04_02",
+     "param": "INIT_POP_ENEMY_04_02",
+     "wave": "group-E",
+     "wanderingRangeRaw": 0,
+     "popIntervalRaw": 0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       60,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "改編: no Sapphire row; vision 60 m so the placement engages when its wave is released",
+     "loaderAggroReading": "vision",
+     "sourceRow": "TC Level 5069513"
+    },
+    {
+     "instanceId": 5069524,
+     "position": [
+      -235.553,
+      76.219,
+      -149.645
+     ],
+     "rotationRad": 0.8598,
+     "level": 50,
+     "levelSource": "改編: QuestBattle.LevelSync 50 (no Sapphire level for this Level row)",
+     "layer": "QuestBattle 101 INIT_POP_ENEMY_05_04",
+     "param": "INIT_POP_ENEMY_05_04",
+     "wave": "group-E",
+     "wanderingRangeRaw": 0,
+     "popIntervalRaw": 0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       60,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "改編: no Sapphire row; vision 60 m so the placement engages when its wave is released",
+     "loaderAggroReading": "vision",
+     "sourceRow": "TC Level 5069524"
+    },
+    {
+     "instanceId": 5069526,
+     "position": [
+      -192.187,
+      73.411,
+      -158.038
+     ],
+     "rotationRad": -0.8817,
+     "level": 50,
+     "levelSource": "改編: QuestBattle.LevelSync 50 (no Sapphire level for this Level row)",
+     "layer": "QuestBattle 101 INIT_POP_ENEMY_05_06",
+     "param": "INIT_POP_ENEMY_05_06",
+     "wave": "group-E",
+     "wanderingRangeRaw": 0,
+     "popIntervalRaw": 0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       60,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "改編: no Sapphire row; vision 60 m so the placement engages when its wave is released",
+     "loaderAggroReading": "vision",
+     "sourceRow": "TC Level 5069526"
+    }
+   ],
+   "hp": {
+    "value": null,
+    "source": "see x_encounter",
+    "tier": "OPEN",
+    "note": "no HP observation row is shaped for the loader here; HP per placement is in x_encounter (loader falls back to its level rule)"
+   },
+   "x_qb": {
+    "questBattleId": 101,
+    "evidenceTier": "MEASURED-local TC Level + TC BNpcName text; name REF-observation AkuTrack (position)",
+    "nameplateCheck": "OPEN"
+   }
+  },
+  {
+   "groupKey": "410.qb101.2120.3503",
+   "bnpcBase": {
+    "value": 3503,
+    "source": "tc_sheet:Level.Object",
+    "tier": "client_sheet",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 2120,
+     "source": "blk-qb-enemies (position)",
+     "tier": "REF-observation + client_sheet"
+    },
+    "tcName": {
+     "value": "第七大隊騎士",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     50,
+     50
+    ],
+    "source": "see points[].level",
+    "tier": "mixed"
+   },
+   "count": 10,
+   "layers": [
+    "QuestBattle 101"
+   ],
+   "points": [
+    {
+     "instanceId": 5068288,
+     "position": [
+      -230.121,
+      74.644,
+      -144.097
+     ],
+     "rotationRad": 0.6516,
+     "level": 50,
+     "levelSource": "改編: QuestBattle.LevelSync 50 (no Sapphire level for this Level row)",
+     "layer": "QuestBattle 101 INIT_POP_ENEMY_01_04",
+     "param": "INIT_POP_ENEMY_01_04",
+     "wave": "group-E",
+     "wanderingRangeRaw": 0,
+     "popIntervalRaw": 0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       60,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "改編: no Sapphire row; vision 60 m so the placement engages when its wave is released",
+     "loaderAggroReading": "vision",
+     "sourceRow": "TC Level 5068288"
+    },
+    {
+     "instanceId": 5068292,
+     "position": [
+      -206.931,
+      74.14,
+      -154.345
+     ],
+     "rotationRad": 0.3103,
+     "level": 50,
+     "levelSource": "改編: QuestBattle.LevelSync 50 (no Sapphire level for this Level row)",
+     "layer": "QuestBattle 101 INIT_POP_ENEMY_01_07",
+     "param": "INIT_POP_ENEMY_01_07",
+     "wave": "group-E",
+     "wanderingRangeRaw": 0,
+     "popIntervalRaw": 0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       60,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "改編: no Sapphire row; vision 60 m so the placement engages when its wave is released",
+     "loaderAggroReading": "vision",
+     "sourceRow": "TC Level 5068292"
+    },
+    {
+     "instanceId": 5069491,
+     "position": [
+      -193.256,
+      73.503,
+      -158.679
+     ],
+     "rotationRad": -1.0345,
+     "level": 50,
+     "levelSource": "改編: QuestBattle.LevelSync 50 (no Sapphire level for this Level row)",
+     "layer": "QuestBattle 101 INIT_POP_ENEMY_02_04",
+     "param": "INIT_POP_ENEMY_02_04",
+     "wave": "group-E",
+     "wanderingRangeRaw": 0,
+     "popIntervalRaw": 0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       60,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "改編: no Sapphire row; vision 60 m so the placement engages when its wave is released",
+     "loaderAggroReading": "vision",
+     "sourceRow": "TC Level 5069491"
+    },
+    {
+     "instanceId": 5069494,
+     "position": [
+      -185.687,
+      72.312,
+      -143.847
+     ],
+     "rotationRad": -1.263,
+     "level": 50,
+     "levelSource": "改編: QuestBattle.LevelSync 50 (no Sapphire level for this Level row)",
+     "layer": "QuestBattle 101 INIT_POP_ENEMY_02_07",
+     "param": "INIT_POP_ENEMY_02_07",
+     "wave": "group-E",
+     "wanderingRangeRaw": 0,
+     "popIntervalRaw": 0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       60,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "改編: no Sapphire row; vision 60 m so the placement engages when its wave is released",
+     "loaderAggroReading": "vision",
+     "sourceRow": "TC Level 5069494"
+    },
+    {
+     "instanceId": 5069507,
+     "position": [
+      -187.488,
+      72.953,
+      -154.345
+     ],
+     "rotationRad": -1.0152,
+     "level": 50,
+     "levelSource": "改編: QuestBattle.LevelSync 50 (no Sapphire level for this Level row)",
+     "layer": "QuestBattle 101 INIT_POP_ENEMY_03_05",
+     "param": "INIT_POP_ENEMY_03_05",
+     "wave": "group-E",
+     "wanderingRangeRaw": 0,
+     "popIntervalRaw": 0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       60,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "改編: no Sapphire row; vision 60 m so the placement engages when its wave is released",
+     "loaderAggroReading": "vision",
+     "sourceRow": "TC Level 5069507"
+    },
+    {
+     "instanceId": 5069508,
+     "position": [
+      -186.938,
+      72.953,
+      -156.054
+     ],
+     "rotationRad": -1.1574,
+     "level": 50,
+     "levelSource": "改編: QuestBattle.LevelSync 50 (no Sapphire level for this Level row)",
+     "layer": "QuestBattle 101 INIT_POP_ENEMY_03_06",
+     "param": "INIT_POP_ENEMY_03_06",
+     "wave": "group-E",
+     "wanderingRangeRaw": 0,
+     "popIntervalRaw": 0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       60,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "改編: no Sapphire row; vision 60 m so the placement engages when its wave is released",
+     "loaderAggroReading": "vision",
+     "sourceRow": "TC Level 5069508"
+    },
+    {
+     "instanceId": 5069514,
+     "position": [
+      -189.349,
+      73.136,
+      -156.054
+     ],
+     "rotationRad": -1.0498,
+     "level": 50,
+     "levelSource": "改編: QuestBattle.LevelSync 50 (no Sapphire level for this Level row)",
+     "layer": "QuestBattle 101 INIT_POP_ENEMY_04_03",
+     "param": "INIT_POP_ENEMY_04_03",
+     "wave": "group-E",
+     "wanderingRangeRaw": 0,
+     "popIntervalRaw": 0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       60,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "改編: no Sapphire row; vision 60 m so the placement engages when its wave is released",
+     "loaderAggroReading": "vision",
+     "sourceRow": "TC Level 5069514"
+    },
+    {
+     "instanceId": 5069515,
+     "position": [
+      -187.945,
+      73.075,
+      -157.275
+     ],
+     "rotationRad": -0.9937,
+     "level": 50,
+     "levelSource": "改編: QuestBattle.LevelSync 50 (no Sapphire level for this Level row)",
+     "layer": "QuestBattle 101 INIT_POP_ENEMY_04_04",
+     "param": "INIT_POP_ENEMY_04_04",
+     "wave": "group-E",
+     "wanderingRangeRaw": 0,
+     "popIntervalRaw": 0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       60,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "改編: no Sapphire row; vision 60 m so the placement engages when its wave is released",
+     "loaderAggroReading": "vision",
+     "sourceRow": "TC Level 5069515"
+    },
+    {
+     "instanceId": 5069525,
+     "position": [
+      -236.835,
+      75.944,
+      -147.417
+     ],
+     "rotationRad": 0.9997,
+     "level": 50,
+     "levelSource": "改編: QuestBattle.LevelSync 50 (no Sapphire level for this Level row)",
+     "layer": "QuestBattle 101 INIT_POP_ENEMY_05_05",
+     "param": "INIT_POP_ENEMY_05_05",
+     "wave": "group-E",
+     "wanderingRangeRaw": 0,
+     "popIntervalRaw": 0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       60,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "改編: no Sapphire row; vision 60 m so the placement engages when its wave is released",
+     "loaderAggroReading": "vision",
+     "sourceRow": "TC Level 5069525"
+    },
+    {
+     "instanceId": 5069527,
+     "position": [
+      -189.227,
+      72.953,
+      -152.026
+     ],
+     "rotationRad": -1.0638,
+     "level": 50,
+     "levelSource": "改編: QuestBattle.LevelSync 50 (no Sapphire level for this Level row)",
+     "layer": "QuestBattle 101 INIT_POP_ENEMY_05_07",
+     "param": "INIT_POP_ENEMY_05_07",
+     "wave": "group-E",
+     "wanderingRangeRaw": 0,
+     "popIntervalRaw": 0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       60,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "改編: no Sapphire row; vision 60 m so the placement engages when its wave is released",
+     "loaderAggroReading": "vision",
+     "sourceRow": "TC Level 5069527"
+    }
+   ],
+   "hp": {
+    "value": null,
+    "source": "see x_encounter",
+    "tier": "OPEN",
+    "note": "no HP observation row is shaped for the loader here; HP per placement is in x_encounter (loader falls back to its level rule)"
+   },
+   "x_qb": {
+    "questBattleId": 101,
+    "evidenceTier": "MEASURED-local TC Level + TC BNpcName text; name REF-observation AkuTrack (position)",
+    "nameplateCheck": "OPEN"
+   }
+  },
+  {
+   "groupKey": "410.qb101.3111.3505",
+   "bnpcBase": {
+    "value": 3505,
+    "source": "tc_sheet:Level.Object",
+    "tier": "client_sheet",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 3111,
+     "source": "blk-qb-enemies (position)",
+     "tier": "REF-observation + client_sheet"
+    },
+    "tcName": {
+     "value": "第七大隊醫護兵",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     50,
+     50
+    ],
+    "source": "see points[].level",
+    "tier": "mixed"
+   },
+   "count": 1,
+   "layers": [
+    "QuestBattle 101"
+   ],
+   "points": [
+    {
+     "instanceId": 5068290,
+     "position": [
+      -223.858,
+      74.584,
+      -147.542
+     ],
+     "rotationRad": 0.5574,
+     "level": 50,
+     "levelSource": "改編: QuestBattle.LevelSync 50 (no Sapphire level for this Level row)",
+     "layer": "QuestBattle 101 INIT_POP_ENEMY_01_05",
+     "param": "INIT_POP_ENEMY_01_05",
+     "wave": "group-E",
+     "wanderingRangeRaw": 0,
+     "popIntervalRaw": 0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       60,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "改編: no Sapphire row; vision 60 m so the placement engages when its wave is released",
+     "loaderAggroReading": "vision",
+     "sourceRow": "TC Level 5068290"
+    }
+   ],
+   "hp": {
+    "value": null,
+    "source": "see x_encounter",
+    "tier": "OPEN",
+    "note": "no HP observation row is shaped for the loader here; HP per placement is in x_encounter (loader falls back to its level rule)"
+   },
+   "x_qb": {
+    "questBattleId": 101,
+    "evidenceTier": "MEASURED-local TC Level + TC BNpcName text; name REF-observation AkuTrack (position)",
+    "nameplateCheck": "OPEN"
+   }
+  },
+  {
+   "groupKey": "410.qb101.3114.3504",
+   "bnpcBase": {
+    "value": 3504,
+    "source": "tc_sheet:Level.Object",
+    "tier": "client_sheet",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 3114,
+     "source": "blk-qb-enemies (position)",
+     "tier": "REF-observation + client_sheet"
+    },
+    "tcName": {
+     "value": "第七大隊弓鬥士",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     50,
+     50
+    ],
+    "source": "see points[].level",
+    "tier": "mixed"
+   },
+   "count": 3,
+   "layers": [
+    "QuestBattle 101"
+   ],
+   "points": [
+    {
+     "instanceId": 5068293,
+     "position": [
+      -204.036,
+      74.202,
+      -157.214
+     ],
+     "rotationRad": 0.3708,
+     "level": 50,
+     "levelSource": "改編: QuestBattle.LevelSync 50 (no Sapphire level for this Level row)",
+     "layer": "QuestBattle 101 INIT_POP_ENEMY_01_08",
+     "param": "INIT_POP_ENEMY_01_08",
+     "wave": "group-E",
+     "wanderingRangeRaw": 0,
+     "popIntervalRaw": 0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       60,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "改編: no Sapphire row; vision 60 m so the placement engages when its wave is released",
+     "loaderAggroReading": "vision",
+     "sourceRow": "TC Level 5068293"
+    },
+    {
+     "instanceId": 5069492,
+     "position": [
+      -194.293,
+      73.686,
+      -161.7
+     ],
+     "rotationRad": -0.797,
+     "level": 50,
+     "levelSource": "改編: QuestBattle.LevelSync 50 (no Sapphire level for this Level row)",
+     "layer": "QuestBattle 101 INIT_POP_ENEMY_02_05",
+     "param": "INIT_POP_ENEMY_02_05",
+     "wave": "group-E",
+     "wanderingRangeRaw": 0,
+     "popIntervalRaw": 0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       60,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "改編: no Sapphire row; vision 60 m so the placement engages when its wave is released",
+     "loaderAggroReading": "vision",
+     "sourceRow": "TC Level 5069492"
+    },
+    {
+     "instanceId": 5069495,
+     "position": [
+      -187.365,
+      72.648,
+      -147.723
+     ],
+     "rotationRad": -1.0887,
+     "level": 50,
+     "levelSource": "改編: QuestBattle.LevelSync 50 (no Sapphire level for this Level row)",
+     "layer": "QuestBattle 101 INIT_POP_ENEMY_02_08",
+     "param": "INIT_POP_ENEMY_02_08",
+     "wave": "group-E",
+     "wanderingRangeRaw": 0,
+     "popIntervalRaw": 0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       60,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "改編: no Sapphire row; vision 60 m so the placement engages when its wave is released",
+     "loaderAggroReading": "vision",
+     "sourceRow": "TC Level 5069495"
+    }
+   ],
+   "hp": {
+    "value": null,
+    "source": "see x_encounter",
+    "tier": "OPEN",
+    "note": "no HP observation row is shaped for the loader here; HP per placement is in x_encounter (loader falls back to its level rule)"
+   },
+   "x_qb": {
+    "questBattleId": 101,
+    "evidenceTier": "MEASURED-local TC Level + TC BNpcName text; name REF-observation AkuTrack (position)",
+    "nameplateCheck": "OPEN"
+   }
+  },
+  {
+   "groupKey": "410.qb101.3115.3509",
+   "bnpcBase": {
+    "value": 3509,
+    "source": "tc_sheet:Level.Object",
+    "tier": "client_sheet",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 3115,
+     "source": "blk-qb-enemies (position)",
+     "tier": "REF-observation + client_sheet"
+    },
+    "tcName": {
+     "value": "第七大隊魔導死亡厲爪",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     50,
+     50
+    ],
+    "source": "see points[].level",
+    "tier": "mixed"
+   },
+   "count": 2,
+   "layers": [
+    "QuestBattle 101"
+   ],
+   "points": [
+    {
+     "instanceId": 5069486,
+     "position": [
+      -190.631,
+      73.411,
+      -160.967
+     ],
+     "rotationRad": -0.8972,
+     "level": 50,
+     "levelSource": "改編: QuestBattle.LevelSync 50 (no Sapphire level for this Level row)",
+     "layer": "QuestBattle 101 INIT_POP_ENEMY_CLAW_01",
+     "param": "INIT_POP_ENEMY_CLAW_01",
+     "wave": "group-C",
+     "wanderingRangeRaw": 0,
+     "popIntervalRaw": 0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       60,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "改編: no Sapphire row; vision 60 m so the placement engages when its wave is released",
+     "loaderAggroReading": "vision",
+     "sourceRow": "TC Level 5069486"
+    },
+    {
+     "instanceId": 5069487,
+     "position": [
+      -183.734,
+      72.343,
+      -146.533
+     ],
+     "rotationRad": -1.1429,
+     "level": 50,
+     "levelSource": "改編: QuestBattle.LevelSync 50 (no Sapphire level for this Level row)",
+     "layer": "QuestBattle 101 INIT_POP_ENEMY_CLAW_02",
+     "param": "INIT_POP_ENEMY_CLAW_02",
+     "wave": "group-C",
+     "wanderingRangeRaw": 0,
+     "popIntervalRaw": 0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       60,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "改編: no Sapphire row; vision 60 m so the placement engages when its wave is released",
+     "loaderAggroReading": "vision",
+     "sourceRow": "TC Level 5069487"
+    }
+   ],
+   "hp": {
+    "value": null,
+    "source": "see x_encounter",
+    "tier": "OPEN",
+    "note": "no HP observation row is shaped for the loader here; HP per placement is in x_encounter (loader falls back to its level rule)"
+   },
+   "x_qb": {
+    "questBattleId": 101,
+    "evidenceTier": "MEASURED-local TC Level + TC BNpcName text; name REF-observation AkuTrack (position)",
+    "nameplateCheck": "OPEN"
+   }
+  },
+  {
+   "groupKey": "410.qb101.3116.3510",
+   "bnpcBase": {
+    "value": 3510,
+    "source": "tc_sheet:Level.Object",
+    "tier": "client_sheet",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 3116,
+     "source": "blk-qb-enemies (position)",
+     "tier": "REF-observation + client_sheet"
+    },
+    "tcName": {
+     "value": "第七大隊魔導巨兵",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     50,
+     50
+    ],
+    "source": "see points[].level",
+    "tier": "mixed"
+   },
+   "count": 1,
+   "layers": [
+    "QuestBattle 101"
+   ],
+   "points": [
+    {
+     "instanceId": 5069501,
+     "position": [
+      -192.065,
+      73.564,
+      -162.554
+     ],
+     "rotationRad": -0.8159,
+     "level": 50,
+     "levelSource": "改編: QuestBattle.LevelSync 50 (no Sapphire level for this Level row)",
+     "layer": "QuestBattle 101 INIT_POP_ENEMY_IRON_GIANT",
+     "param": "INIT_POP_ENEMY_IRON_GIANT",
+     "wave": "group-I",
+     "wanderingRangeRaw": 0,
+     "popIntervalRaw": 0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       60,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "改編: no Sapphire row; vision 60 m so the placement engages when its wave is released",
+     "loaderAggroReading": "vision",
+     "sourceRow": "TC Level 5069501"
+    }
+   ],
+   "hp": {
+    "value": null,
+    "source": "see x_encounter",
+    "tier": "OPEN",
+    "note": "no HP observation row is shaped for the loader here; HP per placement is in x_encounter (loader falls back to its level rule)"
+   },
+   "x_qb": {
+    "questBattleId": 101,
+    "evidenceTier": "MEASURED-local TC Level + TC BNpcName text; name REF-observation AkuTrack (position)",
+    "nameplateCheck": "OPEN"
+   }
+  },
+  {
+   "groupKey": "410.qb101.3117.3511",
+   "bnpcBase": {
+    "value": 3511,
+    "source": "tc_sheet:Level.Object",
+    "tier": "client_sheet",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 3117,
+     "source": "blk-qb-enemies (position)",
+     "tier": "REF-observation + client_sheet"
+    },
+    "tcName": {
+     "value": "第七大隊鷹旗官",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     50,
+     50
+    ],
+    "source": "see points[].level",
+    "tier": "mixed"
+   },
+   "count": 1,
+   "layers": [
+    "QuestBattle 101"
+   ],
+   "points": [
+    {
+     "instanceId": 5069503,
+     "position": [
+      -192.92,
+      73.533,
+      -160.449
+     ],
+     "rotationRad": -0.8977,
+     "level": 50,
+     "levelSource": "改編: QuestBattle.LevelSync 50 (no Sapphire level for this Level row)",
+     "layer": "QuestBattle 101 INIT_POP_ENEMY_CONJURER",
+     "param": "INIT_POP_ENEMY_CONJURER",
+     "wave": "group-C",
+     "wanderingRangeRaw": 0,
+     "popIntervalRaw": 0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       60,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "改編: no Sapphire row; vision 60 m so the placement engages when its wave is released",
+     "loaderAggroReading": "vision",
+     "sourceRow": "TC Level 5069503"
+    }
+   ],
+   "hp": {
+    "value": null,
+    "source": "see x_encounter",
+    "tier": "OPEN",
+    "note": "no HP observation row is shaped for the loader here; HP per placement is in x_encounter (loader falls back to its level rule)"
+   },
+   "x_qb": {
+    "questBattleId": 101,
+    "evidenceTier": "MEASURED-local TC Level + TC BNpcName text; name REF-observation AkuTrack (position)",
+    "nameplateCheck": "OPEN"
+   }
+  },
+  {
+   "groupKey": "410.qb101.3118.3508",
+   "bnpcBase": {
+    "value": 3508,
+    "source": "tc_sheet:Level.Object",
+    "tier": "client_sheet",
+    "rowInTcSheet": true
+   },
+   "bnpcName": {
+    "id": {
+     "value": 3118,
+     "source": "blk-qb-enemies (position)",
+     "tier": "REF-observation + client_sheet"
+    },
+    "tcName": {
+     "value": "第七大隊魔導先鋒",
+     "source": "tc_sheet:BNpcName",
+     "tier": "client_sheet"
+    }
+   },
+   "levelRange": {
+    "value": [
+     50,
+     50
+    ],
+    "source": "see points[].level",
+    "tier": "mixed"
+   },
+   "count": 3,
+   "layers": [
+    "QuestBattle 101"
+   ],
+   "points": [
+    {
+     "instanceId": 5069521,
+     "position": [
+      -239.826,
+      76.738,
+      -150.072
+     ],
+     "rotationRad": 1.0117,
+     "level": 50,
+     "levelSource": "改編: QuestBattle.LevelSync 50 (no Sapphire level for this Level row)",
+     "layer": "QuestBattle 101 INIT_POP_ENEMY_MACHINE_01",
+     "param": "INIT_POP_ENEMY_MACHINE_01",
+     "wave": "group-M",
+     "wanderingRangeRaw": 0,
+     "popIntervalRaw": 0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       60,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "改編: no Sapphire row; vision 60 m so the placement engages when its wave is released",
+     "loaderAggroReading": "vision",
+     "sourceRow": "TC Level 5069521"
+    },
+    {
+     "instanceId": 5069522,
+     "position": [
+      -192.157,
+      73.564,
+      -161.975
+     ],
+     "rotationRad": -0.8162,
+     "level": 50,
+     "levelSource": "改編: QuestBattle.LevelSync 50 (no Sapphire level for this Level row)",
+     "layer": "QuestBattle 101 INIT_POP_ENEMY_MACHINE_02",
+     "param": "INIT_POP_ENEMY_MACHINE_02",
+     "wave": "group-M",
+     "wanderingRangeRaw": 0,
+     "popIntervalRaw": 0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       60,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "改編: no Sapphire row; vision 60 m so the placement engages when its wave is released",
+     "loaderAggroReading": "vision",
+     "sourceRow": "TC Level 5069522"
+    },
+    {
+     "instanceId": 5069523,
+     "position": [
+      -184.71,
+      72.496,
+      -147.845
+     ],
+     "rotationRad": -1.0269,
+     "level": 50,
+     "levelSource": "改編: QuestBattle.LevelSync 50 (no Sapphire level for this Level row)",
+     "layer": "QuestBattle 101 INIT_POP_ENEMY_MACHINE_03",
+     "param": "INIT_POP_ENEMY_MACHINE_03",
+     "wave": "group-M",
+     "wanderingRangeRaw": 0,
+     "popIntervalRaw": 0,
+     "aggroRaw": {
+      "activeType": 0,
+      "sense": [
+       1,
+       0
+      ],
+      "senseRange": [
+       60,
+       0
+      ],
+      "senseRangeRate": 0.0,
+      "senseTerritoryRange": 0
+     },
+     "aggroSource": "改編: no Sapphire row; vision 60 m so the placement engages when its wave is released",
+     "loaderAggroReading": "vision",
+     "sourceRow": "TC Level 5069523"
+    }
+   ],
+   "hp": {
+    "value": null,
+    "source": "see x_encounter",
+    "tier": "OPEN",
+    "note": "no HP observation row is shaped for the loader here; HP per placement is in x_encounter (loader falls back to its level rule)"
+   },
+   "x_qb": {
+    "questBattleId": 101,
+    "evidenceTier": "MEASURED-local TC Level + TC BNpcName text; name REF-observation AkuTrack (position)",
+    "nameplateCheck": "OPEN"
+   }
+  }
+ ],
+ "separate": {
+  "unboundEnemies": [],
+  "helpers": [
+   {
+    "param": "INIT_POP_COMPANION_ILBERD",
+    "levelRow": 5068294,
+    "bnpcBaseId": 3494,
+    "wave": "group-C",
+    "position": [
+     -211.505,
+     70.901,
+     -127.642
+    ],
+    "status": "bound",
+    "nameplateCheck": "OPEN",
+    "bnpcNameId": 3119,
+    "name": "鈍劍 伊爾伯德",
+    "rule": "helperLike in blk-qb-enemies: excluded from ambient[] and from kill counts (no source makes it a target)"
+   },
+   {
+    "param": "INIT_POP_COMPANION_YUYUHASE",
+    "levelRow": 5068295,
+    "bnpcBaseId": 3495,
+    "wave": "group-C",
+    "position": [
+     -215.427,
+     70.747,
+     -125.506
+    ],
+    "status": "bound",
+    "nameplateCheck": "OPEN",
+    "bnpcNameId": 3120,
+    "name": "黃金眼 尤尤哈塞",
+    "rule": "helperLike in blk-qb-enemies: excluded from ambient[] and from kill counts (no source makes it a target)"
+   },
+   {
+    "param": "INIT_POP_COMPANION_CRYSTAL_BRAVE_LAN",
+    "levelRow": 5068296,
+    "bnpcBaseId": 3496,
+    "wave": "group-C",
+    "position": [
+     -216.742,
+     70.388,
+     -122.058
+    ],
+    "status": "bound",
+    "nameplateCheck": "OPEN",
+    "bnpcNameId": 3121,
+    "name": "第三分隊槍術士",
+    "rule": "helperLike in blk-qb-enemies: excluded from ambient[] and from kill counts (no source makes it a target)"
+   },
+   {
+    "param": "INIT_POP_COMPANION_CRYSTAL_BRAVE_ARC",
+    "levelRow": 5068297,
+    "bnpcBaseId": 3497,
+    "wave": "group-C",
+    "position": [
+     -213.484,
+     70.258,
+     -122.881
+    ],
+    "status": "bound",
+    "nameplateCheck": "OPEN",
+    "bnpcNameId": 3122,
+    "name": "第三分隊弓術士",
+    "rule": "helperLike in blk-qb-enemies: excluded from ambient[] and from kill counts (no source makes it a target)"
+   },
+   {
+    "param": "INIT_POP_COMPANION_CRYSTAL_BRAVE_CON",
+    "levelRow": 5068298,
+    "bnpcBaseId": 3498,
+    "wave": "group-C",
+    "position": [
+     -210.542,
+     70.358,
+     -124.127
+    ],
+    "status": "bound",
+    "nameplateCheck": "OPEN",
+    "bnpcNameId": 3123,
+    "name": "第三分隊幻術士",
+    "rule": "helperLike in blk-qb-enemies: excluded from ambient[] and from kill counts (no source makes it a target)"
+   },
+   {
+    "param": "INIT_POP_COMPANION_FUMETSU_GLA",
+    "levelRow": 5068299,
+    "bnpcBaseId": 3499,
+    "wave": "group-C",
+    "position": [
+     -199.403,
+     71.901,
+     -134.489
+    ],
+    "status": "bound",
+    "nameplateCheck": "OPEN",
+    "bnpcNameId": 3124,
+    "name": "不滅隊劍術士",
+    "rule": "helperLike in blk-qb-enemies: excluded from ambient[] and from kill counts (no source makes it a target)"
+   },
+   {
+    "param": "INIT_POP_COMPANION_FUMETSU_PGL",
+    "levelRow": 5068300,
+    "bnpcBaseId": 3500,
+    "wave": "group-C",
+    "position": [
+     -195.185,
+     71.894,
+     -134.926
+    ],
+    "status": "bound",
+    "nameplateCheck": "OPEN",
+    "bnpcNameId": 3125,
+    "name": "不滅隊格鬥士",
+    "rule": "helperLike in blk-qb-enemies: excluded from ambient[] and from kill counts (no source makes it a target)"
+   },
+   {
+    "param": "INIT_POP_COMPANION_FUMETSU_THA",
+    "levelRow": 5068301,
+    "bnpcBaseId": 3501,
+    "wave": "group-C",
+    "position": [
+     -201.63,
+     71.529,
+     -131.907
+    ],
+    "status": "bound",
+    "nameplateCheck": "OPEN",
+    "bnpcNameId": 3126,
+    "name": "不滅隊咒術士",
+    "rule": "helperLike in blk-qb-enemies: excluded from ambient[] and from kill counts (no source makes it a target)"
+   },
+   {
+    "param": "INIT_POP_COMPANION_YUGIRI",
+    "levelRow": 5069516,
+    "bnpcBaseId": 3512,
+    "wave": "group-C",
+    "position": [
+     -186.989,
+     72.901,
+     -153.436
+    ],
+    "status": "bound",
+    "nameplateCheck": "OPEN",
+    "bnpcNameId": 3127,
+    "name": "霧中行者 夕霧",
+    "rule": "helperLike in blk-qb-enemies: excluded from ambient[] and from kill counts (no source makes it a target)"
+   },
+   {
+    "param": "INIT_POP_COMPANION_DOMA_01",
+    "levelRow": 5069517,
+    "bnpcBaseId": 3513,
+    "wave": "group-C",
+    "position": [
+     -199.963,
+     68.448,
+     -112.76
+    ],
+    "status": "bound",
+    "nameplateCheck": "OPEN",
+    "bnpcNameId": 3128,
+    "name": "多瑪的上忍",
+    "rule": "helperLike in blk-qb-enemies: excluded from ambient[] and from kill counts (no source makes it a target)"
+   },
+   {
+    "param": "INIT_POP_COMPANION_DOMA_02",
+    "levelRow": 5069518,
+    "bnpcBaseId": 3513,
+    "wave": "group-C",
+    "position": [
+     -201.93,
+     68.003,
+     -110.918
+    ],
+    "status": "bound",
+    "nameplateCheck": "OPEN",
+    "bnpcNameId": 3128,
+    "name": "多瑪的上忍",
+    "rule": "helperLike in blk-qb-enemies: excluded from ambient[] and from kill counts (no source makes it a target)"
+   }
+  ],
+  "duplicateLevelRows": [],
+  "allies": [
+   {
+    "param": "LOC_ACTOR90",
+    "levelRow": 5357438,
+    "role": "ally-enpc",
+    "bnpcBaseId": 0,
+    "status": "open",
+    "bnpcNameId": null,
+    "name": null,
+    "position": [
+     -217.573,
+     75.632,
+     -157.453
+    ]
+   },
+   {
+    "param": "LOC_ACTOR91",
+    "levelRow": 5357450,
+    "role": "ally-enpc",
+    "bnpcBaseId": 0,
+    "status": "open",
+    "bnpcNameId": null,
+    "name": null,
+    "position": [
+     -206.295,
+     74.01,
+     -153.135
+    ]
+   },
+   {
+    "param": "LOC_ACTOR92",
+    "levelRow": 5357449,
+    "role": "ally-enpc",
+    "bnpcBaseId": 0,
+    "status": "open",
+    "bnpcNameId": null,
+    "name": null,
+    "position": [
+     -223.584,
+     76.623,
+     -159.004
+    ]
+   },
+   {
+    "param": "LOC_ACTOR93",
+    "levelRow": 5357447,
+    "role": "ally-enpc",
+    "bnpcBaseId": 0,
+    "status": "open",
+    "bnpcNameId": null,
+    "name": null,
+    "position": [
+     -219.602,
+     75.811,
+     -157.183
+    ]
+   },
+   {
+    "param": "LOC_ACTOR94",
+    "levelRow": 5357446,
+    "role": "ally-enpc",
+    "bnpcBaseId": 0,
+    "status": "open",
+    "bnpcNameId": null,
+    "name": null,
+    "position": [
+     -208.939,
+     74.549,
+     -156.371
+    ]
+   }
+  ]
+ },
+ "x_encounter": {
+  "questBattleId": 101,
+  "quest": {
+   "id": 65624,
+   "name": "大鬥將的末路",
+   "level": 50,
+   "nativeId": "GaiUse418_00088",
+   "groups": [
+    "msq:uldah",
+    "msq:gridania",
+    "msq:limsa"
+   ]
+  },
+  "levelSync": {
+   "value": 50,
+   "source": "MEASURED TC QuestBattle 101 LevelSync"
+  },
+  "timeLimit": {
+   "value": 30,
+   "unit": "minutes (INFERRED)",
+   "source": "MEASURED TC QuestBattle 101 TimeLimit"
+  },
+  "loaderNotes": [
+   "FieldWorld.OriginalSpawns spawns every ambient point at once; the wavePlan needs a wave gate (HOOKS.md)",
+   "the loader respawns placements (Math.Max(5, popIntervalRaw)); quest-battle enemies must not respawn (HOOKS.md)",
+   "aggro: the loader maps only sense 1/2; points marked loaderAggroReading=passive stay passive unless the wave gate aggroes them"
+  ],
+  "wavePlan": [
+   {
+    "order": 1,
+    "waveKey": "group-C",
+    "trigger": "duty start",
+    "triggerStructured": {
+     "kind": "dutyStart"
+    },
+    "triggerRaw": null,
+    "triggerEvidence": "改編 (wave key from blk-qb-enemies `wave`, i.e. the param naming; original order and triggers OPEN)",
+    "members": [
+     "m410.5068286",
+     "m410.5069486",
+     "m410.5069487",
+     "m410.5069503"
+    ]
+   },
+   {
+    "order": 2,
+    "waveKey": "group-E",
+    "trigger": "previous wave defeated",
+    "triggerStructured": {
+     "kind": "previousWaveDefeated",
+     "afterWave": 1
+    },
+    "triggerRaw": null,
+    "triggerEvidence": "改編 (wave key from blk-qb-enemies `wave`, i.e. the param naming; original order and triggers OPEN)",
+    "members": [
+     "m410.5068287",
+     "m410.5068291",
+     "m410.5069490",
+     "m410.5069493",
+     "m410.5069505",
+     "m410.5069506",
+     "m410.5069512",
+     "m410.5069513",
+     "m410.5069524",
+     "m410.5069526",
+     "m410.5068288",
+     "m410.5068292",
+     "m410.5069491",
+     "m410.5069494",
+     "m410.5069507",
+     "m410.5069508",
+     "m410.5069514",
+     "m410.5069515",
+     "m410.5069525",
+     "m410.5069527",
+     "m410.5068290",
+     "m410.5068293",
+     "m410.5069492",
+     "m410.5069495"
+    ]
+   },
+   {
+    "order": 3,
+    "waveKey": "group-I",
+    "trigger": "previous wave defeated",
+    "triggerStructured": {
+     "kind": "previousWaveDefeated",
+     "afterWave": 2
+    },
+    "triggerRaw": null,
+    "triggerEvidence": "改編 (wave key from blk-qb-enemies `wave`, i.e. the param naming; original order and triggers OPEN)",
+    "members": [
+     "m410.5069501"
+    ]
+   },
+   {
+    "order": 4,
+    "waveKey": "group-M",
+    "trigger": "previous wave defeated",
+    "triggerStructured": {
+     "kind": "previousWaveDefeated",
+     "afterWave": 3
+    },
+    "triggerRaw": null,
+    "triggerEvidence": "改編 (wave key from blk-qb-enemies `wave`, i.e. the param naming; original order and triggers OPEN)",
+    "members": [
+     "m410.5069521",
+     "m410.5069522",
+     "m410.5069523"
+    ]
+   },
+   {
+    "order": 5,
+    "waveKey": "group-R",
+    "trigger": "previous wave defeated",
+    "triggerStructured": {
+     "kind": "previousWaveDefeated",
+     "afterWave": 4
+    },
+    "triggerRaw": null,
+    "triggerEvidence": "改編 (wave key from blk-qb-enemies `wave`, i.e. the param naming; original order and triggers OPEN)",
+    "members": [
+     "m410.5068285"
+    ]
+   }
+  ],
+  "trashPacks": [
+   {
+    "packId": "qb101.wave.group-C",
+    "waveKey": "group-C",
+    "centroid": [
+     -195.883,
+     73.473,
+     -154.949
+    ],
+    "radiusM": 20.63,
+    "members": [
+     {
+      "spawnId": "m410.5068286",
+      "param": "INIT_POP_ENEMY_CENTURION",
+      "levelRow": 5068286,
+      "bnpcNameId": 3113,
+      "name": "第七大隊百夫長",
+      "position": [
+       -216.247,
+       74.606,
+       -151.847
+      ],
+      "level": 50
+     },
+     {
+      "spawnId": "m410.5069486",
+      "param": "INIT_POP_ENEMY_CLAW_01",
+      "levelRow": 5069486,
+      "bnpcNameId": 3115,
+      "name": "第七大隊魔導死亡厲爪",
+      "position": [
+       -190.631,
+       73.411,
+       -160.967
+      ],
+      "level": 50
+     },
+     {
+      "spawnId": "m410.5069487",
+      "param": "INIT_POP_ENEMY_CLAW_02",
+      "levelRow": 5069487,
+      "bnpcNameId": 3115,
+      "name": "第七大隊魔導死亡厲爪",
+      "position": [
+       -183.734,
+       72.343,
+       -146.533
+      ],
+      "level": 50
+     },
+     {
+      "spawnId": "m410.5069503",
+      "param": "INIT_POP_ENEMY_CONJURER",
+      "levelRow": 5069503,
+      "bnpcNameId": 3117,
+      "name": "第七大隊鷹旗官",
+      "position": [
+       -192.92,
+       73.533,
+       -160.449
+      ],
+      "level": 50
+     }
+    ],
+    "evidence": "positions MEASURED (TC Level rows); grouping by param wave key INFERRED"
+   },
+   {
+    "packId": "qb101.wave.group-E",
+    "waveKey": "group-E",
+    "centroid": [
+     -200.216,
+     73.641,
+     -152.98
+    ],
+    "radiusM": 37.11,
+    "members": [
+     {
+      "spawnId": "m410.5068287",
+      "param": "INIT_POP_ENEMY_01_03",
+      "levelRow": 5068287,
+      "bnpcNameId": 3110,
+      "name": "第七大隊劍鬥士",
+      "position": [
+       -226.091,
+       74.271,
+       -144.075
+      ],
+      "level": 50
+     },
+     {
+      "spawnId": "m410.5068291",
+      "param": "INIT_POP_ENEMY_01_06",
+      "levelRow": 5068291,
+      "bnpcNameId": 3110,
+      "name": "第七大隊劍鬥士",
+      "position": [
+       -211.144,
+       74.29,
+       -152.906
+      ],
+      "level": 50
+     },
+     {
+      "spawnId": "m410.5069490",
+      "param": "INIT_POP_ENEMY_02_03",
+      "levelRow": 5069490,
+      "bnpcNameId": 3110,
+      "name": "第七大隊劍鬥士",
+      "position": [
+       -191.821,
+       73.32,
+       -156.756
+      ],
+      "level": 50
+     },
+     {
+      "spawnId": "m410.5069493",
+      "param": "INIT_POP_ENEMY_02_06",
+      "levelRow": 5069493,
+      "bnpcNameId": 3110,
+      "name": "第七大隊劍鬥士",
+      "position": [
+       -186.999,
+       72.526,
+       -145.708
+      ],
+      "level": 50
+     },
+     {
+      "spawnId": "m410.5069505",
+      "param": "INIT_POP_ENEMY_03_03",
+      "levelRow": 5069505,
+      "bnpcNameId": 3110,
+      "name": "第七大隊劍鬥士",
+      "position": [
+       -189.777,
+       73.136,
+       -155.932
+      ],
+      "level": 50
+     },
+     {
+      "spawnId": "m410.5069506",
+      "param": "INIT_POP_ENEMY_03_04",
+      "levelRow": 5069506,
+      "bnpcNameId": 3110,
+      "name": "第七大隊劍鬥士",
+      "position": [
+       -189.166,
+       73.198,
+       -158.404
+      ],
+      "level": 50
+     },
+     {
+      "spawnId": "m410.5069512",
+      "param": "INIT_POP_ENEMY_04_01",
+      "levelRow": 5069512,
+      "bnpcNameId": 3110,
+      "name": "第七大隊劍鬥士",
+      "position": [
+       -190.478,
+       73.258,
+       -157.519
+      ],
+      "level": 50
+     },
+     {
+      "spawnId": "m410.5069513",
+      "param": "INIT_POP_ENEMY_04_02",
+      "levelRow": 5069513,
+      "bnpcNameId": 3110,
+      "name": "第七大隊劍鬥士",
+      "position": [
+       -188.647,
+       73.014,
+       -154.223
+      ],
+      "level": 50
+     },
+     {
+      "spawnId": "m410.5069524",
+      "param": "INIT_POP_ENEMY_05_04",
+      "levelRow": 5069524,
+      "bnpcNameId": 3110,
+      "name": "第七大隊劍鬥士",
+      "position": [
+       -235.553,
+       76.219,
+       -149.645
+      ],
+      "level": 50
+     },
+     {
+      "spawnId": "m410.5069526",
+      "param": "INIT_POP_ENEMY_05_06",
+      "levelRow": 5069526,
+      "bnpcNameId": 3110,
+      "name": "第七大隊劍鬥士",
+      "position": [
+       -192.187,
+       73.411,
+       -158.038
+      ],
+      "level": 50
+     },
+     {
+      "spawnId": "m410.5068288",
+      "param": "INIT_POP_ENEMY_01_04",
+      "levelRow": 5068288,
+      "bnpcNameId": 2120,
+      "name": "第七大隊騎士",
+      "position": [
+       -230.121,
+       74.644,
+       -144.097
+      ],
+      "level": 50
+     },
+     {
+      "spawnId": "m410.5068292",
+      "param": "INIT_POP_ENEMY_01_07",
+      "levelRow": 5068292,
+      "bnpcNameId": 2120,
+      "name": "第七大隊騎士",
+      "position": [
+       -206.931,
+       74.14,
+       -154.345
+      ],
+      "level": 50
+     },
+     {
+      "spawnId": "m410.5069491",
+      "param": "INIT_POP_ENEMY_02_04",
+      "levelRow": 5069491,
+      "bnpcNameId": 2120,
+      "name": "第七大隊騎士",
+      "position": [
+       -193.256,
+       73.503,
+       -158.679
+      ],
+      "level": 50
+     },
+     {
+      "spawnId": "m410.5069494",
+      "param": "INIT_POP_ENEMY_02_07",
+      "levelRow": 5069494,
+      "bnpcNameId": 2120,
+      "name": "第七大隊騎士",
+      "position": [
+       -185.687,
+       72.312,
+       -143.847
+      ],
+      "level": 50
+     },
+     {
+      "spawnId": "m410.5069507",
+      "param": "INIT_POP_ENEMY_03_05",
+      "levelRow": 5069507,
+      "bnpcNameId": 2120,
+      "name": "第七大隊騎士",
+      "position": [
+       -187.488,
+       72.953,
+       -154.345
+      ],
+      "level": 50
+     },
+     {
+      "spawnId": "m410.5069508",
+      "param": "INIT_POP_ENEMY_03_06",
+      "levelRow": 5069508,
+      "bnpcNameId": 2120,
+      "name": "第七大隊騎士",
+      "position": [
+       -186.938,
+       72.953,
+       -156.054
+      ],
+      "level": 50
+     },
+     {
+      "spawnId": "m410.5069514",
+      "param": "INIT_POP_ENEMY_04_03",
+      "levelRow": 5069514,
+      "bnpcNameId": 2120,
+      "name": "第七大隊騎士",
+      "position": [
+       -189.349,
+       73.136,
+       -156.054
+      ],
+      "level": 50
+     },
+     {
+      "spawnId": "m410.5069515",
+      "param": "INIT_POP_ENEMY_04_04",
+      "levelRow": 5069515,
+      "bnpcNameId": 2120,
+      "name": "第七大隊騎士",
+      "position": [
+       -187.945,
+       73.075,
+       -157.275
+      ],
+      "level": 50
+     },
+     {
+      "spawnId": "m410.5069525",
+      "param": "INIT_POP_ENEMY_05_05",
+      "levelRow": 5069525,
+      "bnpcNameId": 2120,
+      "name": "第七大隊騎士",
+      "position": [
+       -236.835,
+       75.944,
+       -147.417
+      ],
+      "level": 50
+     },
+     {
+      "spawnId": "m410.5069527",
+      "param": "INIT_POP_ENEMY_05_07",
+      "levelRow": 5069527,
+      "bnpcNameId": 2120,
+      "name": "第七大隊騎士",
+      "position": [
+       -189.227,
+       72.953,
+       -152.026
+      ],
+      "level": 50
+     },
+     {
+      "spawnId": "m410.5068290",
+      "param": "INIT_POP_ENEMY_01_05",
+      "levelRow": 5068290,
+      "bnpcNameId": 3111,
+      "name": "第七大隊醫護兵",
+      "position": [
+       -223.858,
+       74.584,
+       -147.542
+      ],
+      "level": 50
+     },
+     {
+      "spawnId": "m410.5068293",
+      "param": "INIT_POP_ENEMY_01_08",
+      "levelRow": 5068293,
+      "bnpcNameId": 3114,
+      "name": "第七大隊弓鬥士",
+      "position": [
+       -204.036,
+       74.202,
+       -157.214
+      ],
+      "level": 50
+     },
+     {
+      "spawnId": "m410.5069492",
+      "param": "INIT_POP_ENEMY_02_05",
+      "levelRow": 5069492,
+      "bnpcNameId": 3114,
+      "name": "第七大隊弓鬥士",
+      "position": [
+       -194.293,
+       73.686,
+       -161.7
+      ],
+      "level": 50
+     },
+     {
+      "spawnId": "m410.5069495",
+      "param": "INIT_POP_ENEMY_02_08",
+      "levelRow": 5069495,
+      "bnpcNameId": 3114,
+      "name": "第七大隊弓鬥士",
+      "position": [
+       -187.365,
+       72.648,
+       -147.723
+      ],
+      "level": 50
+     }
+    ],
+    "evidence": "positions MEASURED (TC Level rows); grouping by param wave key INFERRED"
+   },
+   {
+    "packId": "qb101.wave.group-I",
+    "waveKey": "group-I",
+    "centroid": [
+     -192.065,
+     73.564,
+     -162.554
+    ],
+    "radiusM": 0.0,
+    "members": [
+     {
+      "spawnId": "m410.5069501",
+      "param": "INIT_POP_ENEMY_IRON_GIANT",
+      "levelRow": 5069501,
+      "bnpcNameId": 3116,
+      "name": "第七大隊魔導巨兵",
+      "position": [
+       -192.065,
+       73.564,
+       -162.554
+      ],
+      "level": 50
+     }
+    ],
+    "evidence": "positions MEASURED (TC Level rows); grouping by param wave key INFERRED"
+   },
+   {
+    "packId": "qb101.wave.group-M",
+    "waveKey": "group-M",
+    "centroid": [
+     -205.564,
+     74.266,
+     -153.297
+    ],
+    "radiusM": 34.5,
+    "members": [
+     {
+      "spawnId": "m410.5069521",
+      "param": "INIT_POP_ENEMY_MACHINE_01",
+      "levelRow": 5069521,
+      "bnpcNameId": 3118,
+      "name": "第七大隊魔導先鋒",
+      "position": [
+       -239.826,
+       76.738,
+       -150.072
+      ],
+      "level": 50
+     },
+     {
+      "spawnId": "m410.5069522",
+      "param": "INIT_POP_ENEMY_MACHINE_02",
+      "levelRow": 5069522,
+      "bnpcNameId": 3118,
+      "name": "第七大隊魔導先鋒",
+      "position": [
+       -192.157,
+       73.564,
+       -161.975
+      ],
+      "level": 50
+     },
+     {
+      "spawnId": "m410.5069523",
+      "param": "INIT_POP_ENEMY_MACHINE_03",
+      "levelRow": 5069523,
+      "bnpcNameId": 3118,
+      "name": "第七大隊魔導先鋒",
+      "position": [
+       -184.71,
+       72.496,
+       -147.845
+      ],
+      "level": 50
+     }
+    ],
+    "evidence": "positions MEASURED (TC Level rows); grouping by param wave key INFERRED"
+   },
+   {
+    "packId": "qb101.wave.group-R",
+    "waveKey": "group-R",
+    "centroid": [
+     -225.285,
+     74.919,
+     -148.547
+    ],
+    "radiusM": 0.0,
+    "members": [
+     {
+      "spawnId": "m410.5068285",
+      "param": "INIT_POP_ENEMY_ROAILLE",
+      "levelRow": 5068285,
+      "bnpcNameId": 3112,
+      "name": "淒厲的艾莉娜・羅阿耶",
+      "position": [
+       -225.285,
+       74.919,
+       -148.547
+      ],
+      "level": 50
+     }
+    ],
+    "evidence": "positions MEASURED (TC Level rows); grouping by param wave key INFERRED"
+   }
+  ],
+  "bosses": [],
+  "adds": [],
+  "addsEvidence": "OPEN (no local source names adds or their triggers)",
+  "actionParams": [
+   {
+    "slot": 68,
+    "symbol": "ACTION_TIMELINE_EVENT_BASE_STAND_POSE4",
+    "actionId": 1055,
+    "tcName": null,
+    "classification": "not in the v4 candidate CSV",
+    "usableAsEnemyAbility": false,
+    "actionClassJob": 0,
+    "excludedBecause": "empty TC Action name (cannot be shown)",
+    "label": "MEASURED (TC QuestBattle 101 param slot 68) + Action row; owner/schedule/probability OPEN in every local source"
+   },
+   {
+    "slot": 69,
+    "symbol": "ACTION_TIMELINE_EVENT_BASE_KNEE_SEACH",
+    "actionId": 1014,
+    "tcName": "酸霧",
+    "classification": "not in the v4 candidate CSV",
+    "usableAsEnemyAbility": false,
+    "actionClassJob": -1,
+    "excludedBecause": "script/cutscene/trigger symbol or player-scope CSV flag",
+    "label": "MEASURED (TC QuestBattle 101 param slot 69) + Action row; owner/schedule/probability OPEN in every local source"
+   },
+   {
+    "slot": 70,
+    "symbol": "ACTION_TIMELINE_BATTLE_CORPSE",
+    "actionId": 73,
+    "tcName": "疾風體勢",
+    "classification": "not in the v4 candidate CSV",
+    "usableAsEnemyAbility": false,
+    "actionClassJob": -1,
+    "excludedBecause": "script/cutscene/trigger symbol or player-scope CSV flag",
+    "label": "MEASURED (TC QuestBattle 101 param slot 70) + Action row; owner/schedule/probability OPEN in every local source"
+   },
+   {
+    "slot": 71,
+    "symbol": "ACTION_TIMELINE_EVENT_BASE_GUARD_STAND",
+    "actionId": 808,
+    "tcName": "異想的熾光",
+    "classification": "not in the v4 candidate CSV",
+    "usableAsEnemyAbility": false,
+    "actionClassJob": -1,
+    "excludedBecause": "script/cutscene/trigger symbol or player-scope CSV flag",
+    "label": "MEASURED (TC QuestBattle 101 param slot 71) + Action row; owner/schedule/probability OPEN in every local source"
+   },
+   {
+    "slot": 72,
+    "symbol": "ACTION_TIMELINE_FACIAL_SPEWING",
+    "actionId": 617,
+    "tcName": "狂熱",
+    "classification": "not in the v4 candidate CSV",
+    "usableAsEnemyAbility": false,
+    "actionClassJob": -1,
+    "excludedBecause": "script/cutscene/trigger symbol or player-scope CSV flag",
+    "label": "MEASURED (TC QuestBattle 101 param slot 72) + Action row; owner/schedule/probability OPEN in every local source"
+   },
+   {
+    "slot": 73,
+    "symbol": "ACTION_TIMELINE_EVENT_BASE_BIND_GROUND_SIT",
+    "actionId": 979,
+    "tcName": "病患臭氣",
+    "classification": "not in the v4 candidate CSV",
+    "usableAsEnemyAbility": false,
+    "actionClassJob": -1,
+    "excludedBecause": "script/cutscene/trigger symbol or player-scope CSV flag",
+    "label": "MEASURED (TC QuestBattle 101 param slot 73) + Action row; owner/schedule/probability OPEN in every local source"
+   },
+   {
+    "slot": 74,
+    "symbol": "ACTION_TIMELINE_EVENT_BASE_KNEE_SUFFERING",
+    "actionId": 936,
+    "tcName": "粉碎銳牙",
+    "classification": "not in the v4 candidate CSV",
+    "usableAsEnemyAbility": false,
+    "actionClassJob": -1,
+    "excludedBecause": "script/cutscene/trigger symbol or player-scope CSV flag",
+    "label": "MEASURED (TC QuestBattle 101 param slot 74) + Action row; owner/schedule/probability OPEN in every local source"
+   },
+   {
+    "slot": 75,
+    "symbol": "ACTION_TIMELINE_EVENT_SALUTE_CRY",
+    "actionId": 1045,
+    "tcName": "液化",
+    "classification": "not in the v4 candidate CSV",
+    "usableAsEnemyAbility": false,
+    "actionClassJob": -1,
+    "excludedBecause": "script/cutscene/trigger symbol or player-scope CSV flag",
+    "label": "MEASURED (TC QuestBattle 101 param slot 75) + Action row; owner/schedule/probability OPEN in every local source"
+   },
+   {
+    "slot": 79,
+    "symbol": "DEF_ACTION_SEISHINHA",
+    "actionId": 3197,
+    "tcName": "北洲再生",
+    "classification": "DEF_ACTION_NAME_CANDIDATE",
+    "usableAsEnemyAbility": true,
+    "actionClassJob": -1,
+    "excludedBecause": null,
+    "label": "MEASURED (TC QuestBattle 101 param slot 79) + Action row; owner/schedule/probability OPEN in every local source"
+   },
+   {
+    "slot": 81,
+    "symbol": "DEF_ACTION_JUBAKU",
+    "actionId": 3207,
+    "tcName": "鬼束之術",
+    "classification": "DEF_ACTION_NAME_CANDIDATE",
+    "usableAsEnemyAbility": false,
+    "actionClassJob": 0,
+    "excludedBecause": "player/class Action row (ClassJob 0): probably an ally or player action, INFERRED",
+    "label": "MEASURED (TC QuestBattle 101 param slot 81) + Action row; owner/schedule/probability OPEN in every local source"
+   },
+   {
+    "slot": 92,
+    "symbol": "DEF_ACTION_IRONCLAW",
+    "actionId": 3086,
+    "tcName": "死亡之爪",
+    "classification": "DEF_ACTION_NAME_CANDIDATE",
+    "usableAsEnemyAbility": true,
+    "actionClassJob": -1,
+    "excludedBecause": null,
+    "label": "MEASURED (TC QuestBattle 101 param slot 92) + Action row; owner/schedule/probability OPEN in every local source"
+   }
+  ],
+  "winCondition": {
+   "original": "OPEN",
+   "originalStructured": {
+    "kind": "OPEN"
+   },
+   "adapted": "改編: every ambient enemy of every wave defeated (boss wave last); zero spawned enemies never counts as a win; helpers and unbound rows excluded",
+   "objectiveText": null,
+   "defeat": "改編: player KO or time limit -> fail; the quest log does not change"
+  },
+  "lootCoffers": {
+   "rows": [],
+   "evidence": "OPEN: no coffer row found locally (quest-battle rewards come from the Quest row, INFERRED)",
+   "checked": [
+    "stats_instance_item_edges_community.jsonl.gz (9152 rows scanned): 0 rows for territory 410",
+    "stats_duty_chest_boss_reward_details_community.jsonl.gz (15885 rows scanned): 0 rows for territory 410",
+    "TC QuestBattle row 101: columns are params, Quest, TimeLimit, LevelSync, QuestBattleScene (no treasure column)",
+    "data/original-client/quest-battles/101.json: no coffer field"
+   ]
+  },
+  "counts": {
+   "ambientGroups": 10,
+   "ambientPoints": 33,
+   "unbound": 0,
+   "helpers": 11,
+   "duplicateLevelRows": 0,
+   "bosses": 0,
+   "waves": 5
+  }
+ }
+}

@@ -1,0 +1,711 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-3",
+ "questId": 66882,
+ "name": "水晶失竊事件",
+ "level": 50,
+ "order": 230,
+ "patch": "2.2",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": false,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   69415
+  ],
+  "join": "all",
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "startClassJobId": null,
+  "level": 50
+ },
+ "issuer": {
+  "npcId": 1008597,
+  "name": "桑克瑞德",
+  "territoryId": 140,
+  "position": [
+   57.693,
+   44.999,
+   -220.918
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1002058,
+  "name": "弗弗魯帕",
+  "territoryId": 140,
+  "position": [
+   59.617,
+   45.145,
+   -215.9
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "地平關的桑克瑞德有事情要告訴冒險者。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1008597,
+     "name": "桑克瑞德",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1008702,
+     "name": "雅・修朵拉",
+     "scenes": [
+      2
+     ],
+     "headScene": 2,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "journalText": "和桑克瑞德進行了交談。和地平關的弗弗魯帕談談。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和弗弗魯帕對話",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1002058,
+     "name": "弗弗魯帕",
+     "scenes": [
+      3
+     ],
+     "headScene": 3,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1008597,
+     "name": "桑克瑞德",
+     "scenes": [
+      4
+     ],
+     "headScene": 4,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    },
+    {
+     "op": "talk",
+     "npcId": 1008702,
+     "name": "雅・修朵拉",
+     "scenes": [
+      5
+     ],
+     "headScene": 5,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 2
+    }
+   ],
+   "seqAfter": 2,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 2,
+   "type": "kill",
+   "journalText": "弗弗魯帕告訴冒險者，水晶失竊事件或許是因為間諜混進銅刃團後，和外部犯人勾結所致。為了反擊這個間諜，雅・修朵拉將作為誘餌，引出水晶掠奪者。在地平關南邊的〔…〕監視，並討伐出現的掠奪者。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "在〔…〕監視 討伐出現的掠奪者",
+     "qty": 4
+    }
+   ],
+   "actions": [
+    {
+     "op": "interact-eobj",
+     "eobjId": 2003561,
+     "name": "指定地點",
+     "scenes": [
+      7
+     ],
+     "headScene": 7,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": 140,
+      "position": [
+       175.079,
+       52.658,
+       -51.644
+      ],
+      "radius": 1.0,
+      "evidence": "client-sheet"
+     },
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1008598,
+     "name": "雅・修朵拉",
+     "scenes": [
+      8
+     ],
+     "headScene": 8,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    },
+    {
+     "op": "talk",
+     "npcId": 1008599,
+     "name": "桑克瑞德",
+     "scenes": [
+      9
+     ],
+     "headScene": 9,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 2
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2003562,
+     "name": null,
+     "scenes": [
+      10
+     ],
+     "headScene": 10,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 3
+    },
+    {
+     "op": "kill",
+     "bnpcNameId": 2670,
+     "name": "不明身份的掠奪者",
+     "bnpcBaseId": 2853,
+     "nameEvidence": "Quest same-stage Level rows [4620255, 4620256]; legacyQuest instance/base and Garland pairing agree on BNpcName 2670",
+     "listedCount": 2,
+     "todoQty": 4,
+     "eventEnemyPlacement": {
+      "levelId": 4620255,
+      "territoryId": 140,
+      "mapId": 20,
+      "position": [
+       158.402,
+       53.871,
+       -56.912
+      ],
+      "yaw": 0.6736,
+      "radius": 6.0,
+      "levelType": 9,
+      "object": 2853,
+      "eventId": 0
+     },
+     "spawnTerritories": [
+      140
+     ],
+     "completesStep": false,
+     "n": 4
+    },
+    {
+     "op": "kill",
+     "bnpcNameId": 2670,
+     "name": "不明身份的掠奪者",
+     "bnpcBaseId": 2877,
+     "nameEvidence": "Garland knows only BNpcName 2670 for BNpcBase 2877 (Garland mob 28770000002670 (T3, Unknown Ravager, zone 42); E25-C binding quest 66882 seq 2); corroborated: Garland zone [42] = step territory PlaceName",
+     "listedCount": 2,
+     "todoQty": 4,
+     "eventEnemyPlacement": {
+      "levelId": 4620257,
+      "territoryId": 140,
+      "mapId": 20,
+      "position": [
+       141.707,
+       54.339,
+       -54.15
+      ],
+      "yaw": 1.0929,
+      "radius": 6.0,
+      "levelType": 9,
+      "object": 2877,
+      "eventId": 0
+     },
+     "spawnTerritories": [
+      140
+     ],
+     "completesStep": false,
+     "n": 5
+    }
+   ],
+   "seqAfter": 3,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 3,
+   "type": "talk",
+   "journalText": "討伐了被引誘出來的水晶掠奪者。看來犯人並非蜥蜴人族。向地平關南邊的雅・修朵拉報告犯人的容貌。",
+   "todos": [
+    {
+     "index": 2,
+     "text": "和雅・修朵拉對話",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1008598,
+     "name": "雅・修朵拉",
+     "scenes": [
+      11
+     ],
+     "headScene": 11,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1008599,
+     "name": "桑克瑞德",
+     "scenes": [
+      12
+     ],
+     "headScene": 12,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2003562,
+     "name": null,
+     "scenes": [
+      13
+     ],
+     "headScene": 13,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 2
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "雅・修朵拉聽聞掠奪者的容貌特徵後，似乎想到了什麼線索，立刻去調查了。為了確認銅刃團那邊的情況，和地平關的弗弗魯帕談談。",
+   "todos": [
+    {
+     "index": 3,
+     "text": "和弗弗魯帕對話",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1002058,
+     "name": "弗弗魯帕",
+     "scenes": [
+      14
+     ],
+     "headScene": 14,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1008597,
+     "name": "桑克瑞德",
+     "scenes": [
+      15
+     ],
+     "headScene": 15,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 2,
+   "n": 4,
+   "op": "kill"
+  },
+  {
+   "seq": 2,
+   "n": 5,
+   "op": "kill"
+  },
+  {
+   "seq": 3,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 939,
+  "expFactor": 20,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 6240,
+    "name": "詠咒英雄耳墜",
+    "count": 1
+   },
+   {
+    "itemId": 6241,
+    "name": "治癒英雄耳墜",
+    "count": 1
+   },
+   {
+    "itemId": 5825,
+    "name": "亞拉戈銀幣",
+    "count": 2
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "event-enemies"
+ ],
+ "gates": [
+  "event enemy BNpcBase 2853: name inferred, spawn membership and trigger unverified",
+  "event enemy BNpcBase 2853: name inferred, spawn membership and trigger unverified"
+ ],
+ "open": [
+  "event enemy BNpcBase 2853: name inferred, spawn membership and trigger unverified",
+  "event enemy BNpcBase 2853: name inferred, spawn membership and trigger unverified"
+ ],
+ "ops": [
+  "interact-eobj",
+  "kill",
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": null,
+  "startClassJobId": null,
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "grantCompleted": [
+   69415
+  ],
+  "previousJoin": "all",
+  "level": 50,
+  "questHandlerId": "0x10542",
+  "startTerritoryId": 140,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": null,
+ "status": "steps-listed",
+ "laneEvidence": {
+  "note": "Archive only. Completion candidates are not credit or executable actions.",
+  "source": {
+   "definitions": "data/original-client/quests/definitions-e25d.json",
+   "story": "data/story/msq/quests/66882.json",
+   "catalogue": "data/original-client/catalogue/msq.json order 230",
+   "label": "decoded sheets and scripts; nothing here is client behaviour",
+   "alsoDefinedByLanes": []
+  },
+  "walkability": {
+   "stepsTotal": 5,
+   "gaps": [],
+   "inferredBindingSteps": [],
+   "verdict": "complete"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1008597,
+       "npcName": "桑克瑞德",
+       "trigger": "talk-issuer",
+       "headScene": 0,
+       "scenes": [
+        0,
+        1
+       ],
+       "chainConditions": [
+        {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       ],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=structure",
+       "where": [
+        {
+         "territoryId": 140,
+         "position": [
+          57.693,
+          44.999,
+          -220.918
+         ],
+         "levelId": 4620221
+        }
+       ],
+       "role": "issuer",
+       "acceptOffer": true
+      }
+     ]
+    }
+   },
+   {
+    "seq": 1,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1002058,
+       "npcName": "弗弗魯帕",
+       "trigger": "talk",
+       "headScene": 3,
+       "scenes": [
+        3
+       ],
+       "chainConditions": [],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=order-exact",
+       "where": [
+        {
+         "territoryId": 140,
+         "position": [
+          59.617,
+          45.145,
+          -215.9
+         ],
+         "levelId": 3629823
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "seq": 2,
+    "complete": {
+     "mode": "all",
+     "modeBasis": "every listed enemy row must be killed (INFERRED from the decoded kill list)",
+     "count": 2,
+     "ops": [
+      {
+       "op": "kill",
+       "bnpcNameId": 2670,
+       "bnpcName": "不明身份的掠奪者",
+       "bnpcBaseId": 2853,
+       "qty": 2,
+       "qtyBasis": "count of identical event-enemy rows (sheet qty 0)",
+       "todoIndex": 255,
+       "nameEvidence": "Quest same-stage Level rows [4620255, 4620256]; legacyQuest instance/base and Garland pairing agree on BNpcName 2670",
+       "evidence": "definitions-e25d kills row (BNpcName 2670, nameEvidence=Quest same-stage Level rows [4620255, 4620256]; legacyQuest instance/base and Garland pairing agree on BNpcName 2670); qty from script counter max (Lua GetTodoArgs)",
+       "spawnTerritories": [
+        140
+       ],
+       "eventEnemy": {
+        "levelId": 4620255,
+        "territoryId": 140,
+        "position": [
+         158.402,
+         53.871,
+         -56.912
+        ],
+        "radius": 6.0
+       }
+      },
+      {
+       "op": "kill",
+       "bnpcNameId": 2670,
+       "bnpcName": "不明身份的掠奪者",
+       "bnpcBaseId": 2877,
+       "qty": 2,
+       "qtyBasis": "count of identical event-enemy rows (sheet qty 0)",
+       "todoIndex": 255,
+       "nameEvidence": "Garland knows only BNpcName 2670 for BNpcBase 2877 (Garland mob 28770000002670 (T3, Unknown Ravager, zone 42); E25-C binding quest 66882 seq 2); corroborated: Garland zone [42] = step territory PlaceName",
+       "evidence": "definitions-e25d kills row (BNpcName 2670, nameEvidence=Garland knows only BNpcName 2670 for BNpcBase 2877 (Garland mob 28770000002670 (T3, Unknown Ravager, zone 42); E25-C binding quest 66882 seq 2); corroborated: Garland zone [42] = step territory PlaceName); qty from script counter max (Lua GetTodoArgs)",
+       "spawnTerritories": [
+        140
+       ],
+       "eventEnemy": {
+        "levelId": 4620257,
+        "territoryId": 140,
+        "position": [
+         141.707,
+         54.339,
+         -54.15
+        ],
+        "radius": 6.0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "seq": 3,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1008598,
+       "npcName": "雅・修朵拉",
+       "trigger": "talk",
+       "headScene": 11,
+       "scenes": [
+        11
+       ],
+       "chainConditions": [],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=order-exact",
+       "where": [
+        {
+         "territoryId": 140,
+         "position": [
+          140.471,
+          55.323,
+          -33.043
+         ],
+         "levelId": 4620226
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "seq": 255,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1002058,
+       "npcName": "弗弗魯帕",
+       "trigger": "talk",
+       "headScene": 14,
+       "scenes": [
+        14
+       ],
+       "chainConditions": [],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=structure",
+       "where": [
+        {
+         "territoryId": 140,
+         "position": [
+          59.617,
+          45.145,
+          -215.9
+         ],
+         "levelId": 3629823
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "replayStatus": "OPEN"
+}

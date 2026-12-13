@@ -1,0 +1,599 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-3",
+ "questId": 70057,
+ "name": "賢者行軍行動",
+ "level": 49,
+ "order": 214,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": false,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66058
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 49
+ },
+ "issuer": {
+  "npcId": 1006690,
+  "name": "敏菲利亞",
+  "territoryId": 212,
+  "position": [
+   39.292,
+   1.205,
+   0.809
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1006578,
+  "name": "同盟軍聯絡軍官",
+  "territoryId": 140,
+  "position": [
+   -467.254,
+   22.997,
+   -475.189
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "砂之家的敏菲利亞將要向冒險者說明大規模作戰的內容。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1006690,
+     "name": "敏菲利亞",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": true,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "journalText": "賢者行軍行動開始了。先去黃昏灣北面的不滅隊駐地，和同盟軍聯絡軍官對話。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和不滅隊駐地的同盟軍聯絡軍官對話",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006578,
+     "name": "同盟軍聯絡軍官",
+     "scenes": [
+      2
+     ],
+     "headScene": 2,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    }
+   ],
+   "seqAfter": 2,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 2,
+   "type": "talk",
+   "journalText": "不滅隊已經出發了。前往帝國軍前哨基地，和阿達爾伯特對話。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "和帝國軍前哨基地門前的阿達爾伯特對話",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006633,
+     "name": "阿達爾伯特",
+     "scenes": [
+      3
+     ],
+     "headScene": 3,
+     "completesStep": true,
+     "hasCutscene": true,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1006713,
+     "name": null,
+     "scenes": [
+      6,
+      7
+     ],
+     "headScene": 6,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "startsQuestBattle": {
+      "define": "QUESTBATTLE0",
+      "questBattleId": 5060,
+      "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+     },
+     "n": 1
+    },
+    {
+     "op": "talk",
+     "npcId": 1006578,
+     "name": "同盟軍聯絡軍官",
+     "scenes": [
+      8
+     ],
+     "headScene": 8,
+     "completesStep": false,
+     "hasCutscene": true,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 2
+    }
+   ],
+   "seqAfter": 3,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 3,
+   "type": "interact-eobj",
+   "journalText": "作戰終於開始了。進入帝國軍前哨基地，討伐里塔提恩。",
+   "todos": [
+    {
+     "index": 2,
+     "text": "調查指定地點 完成里塔提恩強攻戰",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "interact-eobj",
+     "eobjId": 2002252,
+     "name": "指定地點",
+     "scenes": [
+      9
+     ],
+     "headScene": 9,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": 140,
+      "position": [
+       -662.24,
+       62.347,
+       -805.476
+      ],
+      "radius": 1.0,
+      "evidence": "client-sheet"
+     },
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1006633,
+     "name": "阿達爾伯特",
+     "scenes": [
+      10
+     ],
+     "headScene": 10,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    },
+    {
+     "op": "talk",
+     "npcId": 1006578,
+     "name": "同盟軍聯絡軍官",
+     "scenes": [
+      11
+     ],
+     "headScene": 11,
+     "completesStep": false,
+     "hasCutscene": true,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 2
+    }
+   ],
+   "seqAfter": 4,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 4,
+   "type": "quest-battle",
+   "journalText": "成功打倒了里塔提恩。賢者行軍行動的第1階段成功了。",
+   "todos": [
+    {
+     "index": 3,
+     "text": "調查指定地點 完成里塔提恩強攻戰",
+     "qty": 1
+    }
+   ],
+   "actions": [],
+   "seqAfter": 255,
+   "dutyClearCfcId": null,
+   "battleEvidence": [
+    {
+     "instruction": "QUESTBATTLE0",
+     "questBattleId": 5060,
+     "territoryIds": [],
+     "territoryNames": [],
+     "note": "no QuestBattle sheet row with this id"
+    }
+   ]
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "回到黃昏灣北邊的不滅隊駐地，向同盟軍聯絡軍官報告。",
+   "todos": [
+    {
+     "index": 4,
+     "text": "向不滅隊駐地的同盟軍聯絡軍官報告",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1006578,
+     "name": "同盟軍聯絡軍官",
+     "scenes": [
+      12
+     ],
+     "headScene": 12,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 2,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 3,
+   "n": 0,
+   "op": "interact-eobj"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 3463,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 3183,
+    "name": "龜甲鱗鎧",
+    "count": 1
+   },
+   {
+    "itemId": 3191,
+    "name": "盜龍革格鬥服",
+    "count": 1
+   },
+   {
+    "itemId": 27677,
+    "name": "改良型呢絨僧袍",
+    "count": 1
+   },
+   {
+    "itemId": 5826,
+    "name": "亞拉戈金幣",
+    "count": 2
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "cutscene",
+  "eobj-interact",
+  "quest-battle"
+ ],
+ "gates": [
+  "quest battle 5060: entry only at order-dp (owner check)",
+  "steps [2, 3, 4] are mapped by order alone (order-dp): measure in the client first",
+  "step seq 4 is quest-battle but the definition lists no instance row or battle id: OPEN"
+ ],
+ "open": [
+  "quest battle 5060: entry only at order-dp (owner check)",
+  "steps [2, 3, 4] are mapped by order alone (order-dp): measure in the client first",
+  "step seq 4 is quest-battle but the definition lists no instance row or battle id: OPEN",
+  "OPEN seq 4: Quest parameters only, no verified step-to-battle mapping",
+  "OPEN seq 4: no projected progression action"
+ ],
+ "ops": [
+  "interact-eobj",
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": null,
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   66058
+  ],
+  "previousJoin": "all",
+  "level": 49,
+  "questHandlerId": "0x111a9",
+  "startTerritoryId": 212,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": null,
+ "status": "steps-listed",
+ "laneEvidence": {
+  "note": "Archive only. Completion candidates are not credit or executable actions.",
+  "source": {
+   "definitions": "data/original-client/quests/definitions-e25d.json",
+   "story": "data/story/msq/quests/70057.json",
+   "catalogue": "data/original-client/catalogue/msq.json order 214",
+   "label": "decoded sheets and scripts; nothing here is client behaviour",
+   "alsoDefinedByLanes": []
+  },
+  "walkability": {
+   "stepsTotal": 6,
+   "gaps": [],
+   "inferredBindingSteps": [
+    2,
+    3
+   ],
+   "verdict": "complete"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1006690,
+       "npcName": "敏菲利亞",
+       "trigger": "talk-issuer",
+       "headScene": 0,
+       "scenes": [
+        0,
+        1
+       ],
+       "chainConditions": [
+        {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       ],
+       "hasCutscene": true,
+       "evidence": "definitions-e25d interaction confidence=structure",
+       "where": [
+        {
+         "territoryId": 212,
+         "position": [
+          39.292,
+          1.205,
+          0.809
+         ],
+         "levelId": 4259225
+        }
+       ],
+       "role": "issuer",
+       "acceptOffer": true
+      }
+     ]
+    }
+   },
+   {
+    "seq": 1,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1006578,
+       "npcName": "同盟軍聯絡軍官",
+       "trigger": "talk",
+       "headScene": 2,
+       "scenes": [
+        2
+       ],
+       "chainConditions": [],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=join",
+       "where": [
+        {
+         "territoryId": 140,
+         "position": [
+          -467.254,
+          22.997,
+          -475.189
+         ],
+         "levelId": 4265821
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "seq": 2,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1006633,
+       "npcName": "阿達爾伯特",
+       "trigger": "talk",
+       "headScene": 3,
+       "scenes": [
+        3
+       ],
+       "chainConditions": [],
+       "hasCutscene": true,
+       "evidence": "definitions-e25d interaction confidence=order-dp",
+       "where": [
+        {
+         "territoryId": 140,
+         "position": [
+          -396.75,
+          27.874,
+          -739.284
+         ],
+         "levelId": 4265831
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "seq": 3,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "interact-eobj",
+       "eobjId": 2002252,
+       "eobjName": "指定地點",
+       "scenes": [
+        9
+       ],
+       "completesStep": true,
+       "evidence": "definitions-e25d interaction confidence=order-dp",
+       "where": [
+        {
+         "territoryId": 140,
+         "position": [
+          -662.24,
+          62.347,
+          -805.476
+         ],
+         "levelId": 4301817,
+         "radius": 1.0
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "seq": 4,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "quest-battle",
+       "questBattleId": 5060,
+       "evidence": "data/story content.questBattles QUESTBATTLE param (MEASURED Quest sheet); the id has no QuestBattle sheet row in the install",
+       "entry": []
+      }
+     ]
+    }
+   },
+   {
+    "seq": 255,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1006578,
+       "npcName": "同盟軍聯絡軍官",
+       "trigger": "talk",
+       "headScene": 12,
+       "scenes": [
+        12
+       ],
+       "chainConditions": [],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=structure",
+       "where": [
+        {
+         "territoryId": 140,
+         "position": [
+          -467.254,
+          22.997,
+          -475.189
+         ],
+         "levelId": 4265821
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "replayStatus": "OPEN"
+}

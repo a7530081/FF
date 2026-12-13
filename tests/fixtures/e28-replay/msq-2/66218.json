@@ -1,0 +1,417 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-2",
+ "questId": 66218,
+ "name": "前行之路（不滅隊）",
+ "level": 20,
+ "order": 96,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": false,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66047
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 20
+ },
+ "issuer": {
+  "npcId": 1004883,
+  "name": "不滅隊軍官",
+  "territoryId": 212,
+  "position": [
+   37.891,
+   1.2,
+   4.165
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1002391,
+  "name": "不滅隊人事負責人",
+  "territoryId": 130,
+  "position": [
+   -144.382,
+   4.1,
+   -107.22
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "不滅隊軍官對於冒險者立志加入不滅隊感到十分高興。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1004883,
+     "name": "不滅隊軍官",
+     "scenes": [
+      0
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "journalText": "將加入的意願傳達給了不滅隊軍官。拜訪烏爾達哈的不滅隊作戰總部，由不滅隊人事負責人辦理正式的入隊手續。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和烏爾達哈不滅隊作戰總部的不滅隊人事負責人對話",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1002391,
+     "name": "不滅隊人事負責人",
+     "scenes": [
+      1
+     ],
+     "headScene": 1,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1004884,
+     "name": "雙蛇黨軍官",
+     "scenes": [
+      2
+     ],
+     "headScene": 2,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    },
+    {
+     "op": "talk",
+     "npcId": 1004885,
+     "name": "黑渦團軍官",
+     "scenes": [
+      3
+     ],
+     "headScene": 3,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 2
+    },
+    {
+     "op": "talk",
+     "npcId": 1004883,
+     "name": "不滅隊軍官",
+     "scenes": [
+      4,
+      5
+     ],
+     "headScene": 4,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "startsQuestBattle": {
+      "define": "QUESTBATTLE0",
+      "questBattleId": 47,
+      "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+     },
+     "n": 3
+    }
+   ],
+   "seqAfter": 2,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 2,
+   "type": "talk",
+   "journalText": "在入隊儀式之前，接到了報告稱高風飛行社的飛空艇受到了帝國的砲擊。前往預測墜落地點地平，確認一下情況。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "去地平確認情況",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1002391,
+     "name": "不滅隊人事負責人",
+     "scenes": [
+      9
+     ],
+     "headScene": 9,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1004883,
+     "name": "不滅隊軍官",
+     "scenes": [
+      10
+     ],
+     "headScene": 10,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    },
+    {
+     "op": "talk",
+     "npcId": 1004884,
+     "name": "雙蛇黨軍官",
+     "scenes": [
+      11
+     ],
+     "headScene": 11,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 2
+    },
+    {
+     "op": "talk",
+     "npcId": 1004885,
+     "name": "黑渦團軍官",
+     "scenes": [
+      12,
+      13
+     ],
+     "headScene": 12,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "startsQuestBattle": {
+      "define": "QUESTBATTLE0",
+      "questBattleId": 47,
+      "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+     },
+     "n": 3
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2001714,
+     "name": null,
+     "scenes": [
+      16
+     ],
+     "headScene": 16,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 4
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2001808,
+     "name": null,
+     "scenes": [
+      17
+     ],
+     "headScene": 17,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 5
+    },
+    {
+     "op": "quest-battle",
+     "questBattleId": 47,
+     "completesStep": false,
+     "label": "INFERRED (placementCandidate afterSeq 2; not verified)",
+     "n": 6
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "打倒了試圖接管墜落的飛空艇的帝國兵。乘坐在飛空艇上的，是加隆德煉鐵廠的技術員畢格斯和威吉。據畢格斯所說，加隆德煉鐵廠的會長似乎在第七靈災之後就下落不明瞭……向不滅隊作戰總部的不滅隊人事負責人報告。",
+   "todos": [
+    {
+     "index": 2,
+     "text": "和不滅隊作戰總部的不滅隊人事負責人對話",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1002391,
+     "name": "不滅隊人事負責人",
+     "scenes": [
+      18
+     ],
+     "headScene": 18,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1004883,
+     "name": "不滅隊軍官",
+     "scenes": [
+      19
+     ],
+     "headScene": 19,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    },
+    {
+     "op": "talk",
+     "npcId": 1004884,
+     "name": "雙蛇黨軍官",
+     "scenes": [
+      20
+     ],
+     "headScene": 20,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 2
+    },
+    {
+     "op": "talk",
+     "npcId": 1004885,
+     "name": "黑渦團軍官",
+     "scenes": [
+      21
+     ],
+     "headScene": 21,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 3
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 2,
+   "n": 6,
+   "op": "quest-battle"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 0,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 5734,
+    "name": "煤煙黑染劑",
+    "count": 3
+   }
+  ],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [
+  47
+ ],
+ "duties": [],
+ "capabilities": [
+  "quest-battle"
+ ],
+ "gates": [
+  "steps [2] have no scene mapping"
+ ],
+ "open": [
+  "steps [2] have no scene mapping"
+ ],
+ "ops": [
+  "interact-eobj",
+  "quest-battle",
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": null,
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   66047
+  ],
+  "previousJoin": "all",
+  "level": 20,
+  "questHandlerId": "0x102aa",
+  "startTerritoryId": 212,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": null,
+ "status": "steps-listed",
+ "replayStatus": "OPEN"
+}

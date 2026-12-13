@@ -1,0 +1,328 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-gap",
+ "questId": 66357,
+ "name": "烏氏的試煉",
+ "level": 31,
+ "order": 149,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": false,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   69401
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 31
+ },
+ "issuer": {
+  "npcId": 1004917,
+  "name": "烏・歐德・努恩",
+  "territoryId": 146,
+  "position": [
+   -358.633,
+   8.469,
+   422.415
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1004917,
+  "name": "烏・歐德・努恩",
+  "territoryId": 146,
+  "position": [
+   -358.633,
+   8.469,
+   422.415
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "遺忘綠洲的族長烏・歐德・努恩想要考驗一下冒險者。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1004917,
+     "name": "烏・歐德・努恩",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "interact-eobj",
+   "journalText": "烏・歐德・努恩想要考驗冒險者的實力。為了打倒〔…〕，首先到撒溝厲沙漠東邊，將〔…〕放置在〔…〕。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "將〔…〕放置於〔…〕",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "interact-eobj",
+     "eobjId": 2002044,
+     "name": "指定地點",
+     "scenes": [
+      2,
+      5
+     ],
+     "headScene": 2,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": 146,
+      "position": [
+       75.975,
+       2.114,
+       692.988
+      ],
+      "radius": 0.992,
+      "evidence": "client-sheet"
+     },
+     "repeatHeadScenes": [
+      5
+     ],
+     "n": 0
+    }
+   ],
+   "seqAfter": 2,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 2,
+   "type": "kill",
+   "journalText": "佈置好了〔…〕。在〔…〕等待並打倒〔…〕，獲取〔…〕。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "在〔…〕等待 從〔…〕身上得到〔…〕",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "interact-eobj",
+     "eobjId": 2002045,
+     "name": "指定地點",
+     "scenes": [
+      6
+     ],
+     "headScene": 6,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": 146,
+      "position": [
+       89.084,
+       3.218,
+       673.107
+      ],
+      "radius": 1.0,
+      "evidence": "client-sheet"
+     },
+     "n": 0
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2002044,
+     "name": "指定地點",
+     "scenes": [
+      7
+     ],
+     "headScene": 7,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 1
+    },
+    {
+     "op": "kill",
+     "bnpcNameId": 1977,
+     "name": "碎岩拳 塔納德・夏",
+     "bnpcBaseId": 1889,
+     "nameEvidence": "pack-reference",
+     "listedCount": 1,
+     "todoQty": null,
+     "eventEnemyPlacement": {
+      "levelId": 4293187,
+      "territoryId": 146,
+      "mapId": 23,
+      "position": [
+       81.217,
+       1.77,
+       693.675
+      ],
+      "yaw": -1.7559,
+      "radius": 6.0,
+      "levelType": 9,
+      "object": 1889,
+      "eventId": 0
+     },
+     "spawnTerritories": [
+      146
+     ],
+     "completesStep": false,
+     "n": 2
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "獲得了〔…〕。將其交給遺忘綠洲的烏・歐德・努恩。",
+   "todos": [
+    {
+     "index": 2,
+     "text": "將〔…〕交給烏・歐德・努恩",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "handover",
+     "npcId": 1004917,
+     "name": "烏・歐德・努恩",
+     "scenes": [
+      8,
+      9
+     ],
+     "headScene": 8,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "items": [
+      {
+       "eventItemId": 2000644,
+       "name": "蠻風首飾",
+       "define": "ITEM1"
+      }
+     ],
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "interact-eobj"
+  },
+  {
+   "seq": 2,
+   "n": 2,
+   "op": "kill"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "handover"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 0,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 3102,
+    "name": "白鋼胸甲",
+    "count": 1
+   },
+   {
+    "itemId": 27669,
+    "name": "棉絨外袍",
+    "count": 1
+   },
+   {
+    "itemId": 3100,
+    "name": "巨蟾蜍革皮甲",
+    "count": 1
+   },
+   {
+    "itemId": 5825,
+    "name": "亞拉戈銀幣",
+    "count": 4
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "eobj-interact",
+  "event-enemies"
+ ],
+ "gates": [
+  "steps [1] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "open": [
+  "steps [1] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "ops": [
+  "handover",
+  "interact-eobj",
+  "kill",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": null,
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   69401
+  ],
+  "previousJoin": "all",
+  "level": 31,
+  "questHandlerId": "0x10335",
+  "startTerritoryId": 146,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": null,
+ "status": "steps-listed",
+ "replayStatus": "OPEN"
+}

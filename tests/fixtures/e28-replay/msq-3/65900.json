@@ -1,0 +1,729 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-3",
+ "questId": 65900,
+ "name": "黑市交易",
+ "level": 50,
+ "order": 276,
+ "patch": "2.5",
+ "definitionSource": "data/original-client/quests/e27-gap-data-5/65900.json",
+ "playableListed": false,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   65899
+  ],
+  "join": "all",
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "startClassJobId": null,
+  "level": 50
+ },
+ "issuer": {
+  "npcId": 1010845,
+  "name": "伊爾伯德",
+  "territoryId": 145,
+  "position": [
+   -17.218,
+   -10.015,
+   -18.482
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1010849,
+  "name": "伊爾伯德",
+  "territoryId": 145,
+  "position": [
+   192.427,
+   -27.482,
+   199.351
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "跨天橋的伊爾伯德，希望冒險者與他一起追捕黑市商人。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1010845,
+     "name": "伊爾伯德",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "journalText": "據伊爾伯德所說，黑市商人與他僱用的無賴護衛們一起前往火牆了。前往東薩納蘭的火牆，與伊爾伯德會合。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和伊爾伯德對話",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1010846,
+     "name": "伊爾伯德",
+     "scenes": [
+      3
+     ],
+     "headScene": 3,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    }
+   ],
+   "seqAfter": 2,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 2,
+   "type": "kill",
+   "journalText": "和伊爾伯德順利會合，接受伊爾伯德的委託，打倒把風的護衛。和火牆南邊洞窟附近的被僱用的無賴對話，討伐出現的敵人。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "和被僱用的無賴對話 討伐護衛們",
+     "qty": 4
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1010847,
+     "name": "被僱用的無賴",
+     "scenes": [
+      4
+     ],
+     "headScene": 4,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "kill",
+     "bnpcNameId": 3332,
+     "name": "黑市商人的護衛",
+     "bnpcBaseId": 363,
+     "nameEvidence": "e27 gap-data-5: MEASURED TC BNpcName row 3332 = 黑市商人的護衛; INFERRED work/world-evidence-pack/v5-objects/aku_track_observations/catalogue/battle_npc_observations.jsonl.gz: BattleNpc base_id 363, nid 3332 observed uuid 5b8f97061b57eb91 page offset 475000 item 3438 at 4.64 m from the Level row (community observation rows, _TW_7_3_verified false); INFERRED work/world-evidence-pack/v5-objects/aku_track_observations/catalogue/bnpc_base_name_id_membership.csv row 363,3332 (1 obs, territory 145; base 363 also pairs with 331/1997)",
+     "listedCount": 1,
+     "todoQty": 4,
+     "eventEnemyPlacement": {
+      "levelId": 5589283,
+      "territoryId": 145,
+      "mapId": 22,
+      "position": [
+       330.713,
+       -11.759,
+       141.57
+      ],
+      "yaw": 1.6954,
+      "radius": 6.0,
+      "levelType": 9,
+      "object": 363,
+      "eventId": 0
+     },
+     "spawnTerritories": [
+      145
+     ],
+     "completesStep": false,
+     "n": 1
+    },
+    {
+     "op": "kill",
+     "bnpcNameId": 3332,
+     "name": "黑市商人的護衛",
+     "bnpcBaseId": 372,
+     "nameEvidence": "e27 gap-data-5: MEASURED TC BNpcName row 3332 = 黑市商人的護衛; INFERRED work/world-evidence-pack/v5-objects/aku_track_observations/catalogue/battle_npc_observations.jsonl.gz: BattleNpc base_id 372, nid 3332 observed uuid c97248e02cc1d892 page offset 475000 item 3439 at 2.63 m from the Level row; uuid 1024363f91aa5319 page offset 1290000 item 3336 at 2.65 m from the Level row (community observation rows, _TW_7_3_verified false); INFERRED work/world-evidence-pack/v5-objects/aku_track_observations/catalogue/bnpc_base_name_id_membership.csv row 372,3332 (2 obs, territory 145; no other name)",
+     "listedCount": 1,
+     "todoQty": 4,
+     "eventEnemyPlacement": {
+      "levelId": 5589284,
+      "territoryId": 145,
+      "mapId": 22,
+      "position": [
+       333.669,
+       -11.111,
+       141.588
+      ],
+      "yaw": 2.3018,
+      "radius": 6.0,
+      "levelType": 9,
+      "object": 372,
+      "eventId": 0
+     },
+     "spawnTerritories": [
+      145
+     ],
+     "completesStep": false,
+     "n": 2
+    },
+    {
+     "op": "kill",
+     "bnpcNameId": 3332,
+     "name": "黑市商人的護衛",
+     "bnpcBaseId": 364,
+     "nameEvidence": "e27 gap-data-5: MEASURED TC BNpcName row 3332 = 黑市商人的護衛; INFERRED work/world-evidence-pack/v5-objects/aku_track_observations/catalogue/battle_npc_observations.jsonl.gz: BattleNpc base_id 364, nid 3332 observed uuid 783bfe2dd1d4d008 page offset 1040000 item 982 at 0.00 m from the Level row (community observation rows, _TW_7_3_verified false); INFERRED work/world-evidence-pack/v5-objects/aku_track_observations/catalogue/bnpc_base_name_id_membership.csv row 364,3332 (1 obs, territory 145; base 364 also pairs with 333)",
+     "listedCount": 1,
+     "todoQty": 4,
+     "eventEnemyPlacement": {
+      "levelId": 5589285,
+      "territoryId": 145,
+      "mapId": 22,
+      "position": [
+       332.35,
+       -11.46,
+       143.972
+      ],
+      "yaw": 2.5662,
+      "radius": 6.0,
+      "levelType": 9,
+      "object": 364,
+      "eventId": 0
+     },
+     "spawnTerritories": [
+      145
+     ],
+     "completesStep": false,
+     "n": 3
+    },
+    {
+     "op": "kill",
+     "bnpcNameId": 3333,
+     "name": "黑市商人的護衛隊長",
+     "bnpcBaseId": 2844,
+     "nameEvidence": "e27 gap-data-5: MEASURED TC BNpcName row 3333 = 黑市商人的護衛隊長; INFERRED work/world-evidence-pack/v5-objects/aku_track_observations/catalogue/battle_npc_observations.jsonl.gz: BattleNpc base_id 2844, nid 3333 observed uuid 4c4ffc414fef264c page offset 315000 item 62 at 0.00 m from the Level row; uuid f1f09b8f667910cb page offset 1225000 item 4951 at 0.02 m from the Level row; uuid d298e8e5a085a976 page offset 1180000 item 3079 at 1.28 m from the Level row (community observation rows, _TW_7_3_verified false); INFERRED work/world-evidence-pack/v5-objects/aku_track_observations/catalogue/bnpc_base_name_id_membership.csv row 2844,3333 (3 obs, territory 145; base 2844 also pairs with 2729/2737 in territory 138)",
+     "listedCount": 1,
+     "todoQty": 4,
+     "eventEnemyPlacement": {
+      "levelId": 5589286,
+      "territoryId": 145,
+      "mapId": 22,
+      "position": [
+       328.676,
+       -12.233,
+       145.021
+      ],
+      "yaw": 2.0583,
+      "radius": 6.0,
+      "levelType": 9,
+      "object": 2844,
+      "eventId": 0
+     },
+     "spawnTerritories": [
+      145
+     ],
+     "completesStep": false,
+     "n": 4
+    }
+   ],
+   "seqAfter": 3,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 3,
+   "type": "wait-at-location",
+   "journalText": "討伐了護衛。前往火牆南邊洞窟附近的〔…〕待命，和伊爾伯德會合。",
+   "todos": [
+    {
+     "index": 2,
+     "text": "在〔…〕等待",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "interact-eobj",
+     "eobjId": 2005112,
+     "name": "指定地點",
+     "scenes": [
+      8
+     ],
+     "headScene": 8,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 0
+    },
+    {
+     "op": "enter-area",
+     "todoIndex": 2,
+     "territoryId": 145,
+     "position": [
+      205.969,
+      -24.94,
+      161.703
+     ],
+     "radius": 202.0,
+     "levelId": 5589296,
+     "object": 0,
+     "completesStep": false,
+     "n": 1
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "在找伊爾伯德時，突然聽見洞窟內有男人的慘叫聲。前往火牆南邊洞窟深處，尋找伊爾伯德。",
+   "todos": [
+    {
+     "index": 3,
+     "text": "尋找伊爾伯德",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1010849,
+     "name": "伊爾伯德",
+     "scenes": [
+      12
+     ],
+     "headScene": 12,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2005107,
+     "name": null,
+     "scenes": [
+      9
+     ],
+     "headScene": 9,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 1
+    },
+    {
+     "op": "talk",
+     "npcId": 1010848,
+     "name": null,
+     "scenes": [
+      11
+     ],
+     "headScene": 11,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 2
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 2,
+   "n": 1,
+   "op": "kill"
+  },
+  {
+   "seq": 2,
+   "n": 2,
+   "op": "kill"
+  },
+  {
+   "seq": 2,
+   "n": 3,
+   "op": "kill"
+  },
+  {
+   "seq": 2,
+   "n": 4,
+   "op": "kill"
+  },
+  {
+   "seq": 3,
+   "n": 1,
+   "op": "enter-area"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 958,
+  "expFactor": 20,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "eobj-interact",
+  "event-enemies"
+ ],
+ "gates": [
+  "kill: event enemies + talk target (K2): kill requirement OPEN"
+ ],
+ "open": [
+  "kill: event enemies + talk target (K2): kill requirement OPEN",
+  "e27: names rest on community observations (INFERRED)",
+  "e27: the K2 kill rule at seq 2 (talk 被僱用的無賴 then four guards) is unchanged"
+ ],
+ "overlayEvidence": {
+  "e27": "held"
+ },
+ "ops": [
+  "enter-area",
+  "interact-eobj",
+  "kill",
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": null,
+  "startClassJobId": null,
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "grantCompleted": [
+   65899
+  ],
+  "previousJoin": "all",
+  "level": 50,
+  "questHandlerId": "0x1016c",
+  "startTerritoryId": 145,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": null,
+ "status": "steps-listed",
+ "laneEvidence": {
+  "note": "Archive only. Completion candidates are not credit or executable actions.",
+  "source": {
+   "definitions": "lane gap-data-5 (gap-data-5/FINAL/gap-data-5.patch)",
+   "story": "data/story/msq/quests/65900.json",
+   "catalogue": "data/original-client/catalogue/msq.json order 276",
+   "label": "decoded sheets and scripts; nothing here is client behaviour",
+   "alsoDefinedByLanes": []
+  },
+  "walkability": {
+   "stepsTotal": 5,
+   "gaps": [],
+   "inferredBindingSteps": [
+    3
+   ],
+   "verdict": "complete"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1010845,
+       "npcName": "伊爾伯德",
+       "trigger": "talk-issuer",
+       "headScene": 0,
+       "scenes": [
+        0,
+        1
+       ],
+       "chainConditions": [
+        {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       ],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=structure",
+       "where": [
+        {
+         "territoryId": 145,
+         "position": [
+          -17.218,
+          -10.015,
+          -18.482
+         ],
+         "levelId": 5572612
+        }
+       ],
+       "role": "issuer",
+       "acceptOffer": true
+      }
+     ]
+    }
+   },
+   {
+    "seq": 1,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1010846,
+       "npcName": "伊爾伯德",
+       "trigger": "talk",
+       "headScene": 3,
+       "scenes": [
+        3
+       ],
+       "chainConditions": [],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=join",
+       "where": [
+        {
+         "territoryId": 145,
+         "position": [
+          349.11,
+          23.12,
+          103.83
+         ],
+         "levelId": 5580511
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "seq": 2,
+    "complete": {
+     "mode": "all",
+     "modeBasis": "every listed enemy row must be killed (INFERRED from the decoded kill list)",
+     "count": 4,
+     "ops": [
+      {
+       "op": "kill",
+       "bnpcNameId": 3332,
+       "bnpcName": "黑市商人的護衛",
+       "bnpcBaseId": 363,
+       "qty": 1,
+       "qtyBasis": "count of identical event-enemy rows (sheet qty 0)",
+       "todoIndex": 255,
+       "nameEvidence": "e27 gap-data-5: MEASURED TC BNpcName row 3332 = 黑市商人的護衛; INFERRED work/world-evidence-pack/v5-objects/aku_track_observations/catalogue/battle_npc_observations.jsonl.gz: BattleNpc base_id 363, nid 3332 observed uuid 5b8f97061b57eb91 page offset 475000 item 3438 at 4.64 m from the Level row (community observation rows, _TW_7_3_verified false); INFERRED work/world-evidence-pack/v5-objects/aku_track_observations/catalogue/bnpc_base_name_id_membership.csv row 363,3332 (1 obs, territory 145; base 363 also pairs with 331/1997)",
+       "evidence": "definitions-e25d kills row (BNpcName 3332, nameEvidence=e27 gap-data-5: MEASURED TC BNpcName row 3332 = 黑市商人的護衛; INFERRED work/world-evidence-pack/v5-objects/aku_track_observations/catalogue/battle_npc_observations.jsonl.gz: BattleNpc base_id 363, nid 3332 observed uuid 5b8f97061b57eb91 page offset 475000 item 3438 at 4.64 m from the Level row (community observation rows, _TW_7_3_verified false); INFERRED work/world-evidence-pack/v5-objects/aku_track_observations/catalogue/bnpc_base_name_id_membership.csv row 363,3332 (1 obs, territory 145; base 363 also pairs with 331/1997)); qty from script counter max (Lua GetTodoArgs)",
+       "spawnTerritories": [
+        145
+       ],
+       "eventEnemy": {
+        "levelId": 5589283,
+        "territoryId": 145,
+        "position": [
+         330.713,
+         -11.759,
+         141.57
+        ],
+        "radius": 6.0
+       }
+      },
+      {
+       "op": "kill",
+       "bnpcNameId": 3332,
+       "bnpcName": "黑市商人的護衛",
+       "bnpcBaseId": 372,
+       "qty": 1,
+       "qtyBasis": "count of identical event-enemy rows (sheet qty 0)",
+       "todoIndex": 255,
+       "nameEvidence": "e27 gap-data-5: MEASURED TC BNpcName row 3332 = 黑市商人的護衛; INFERRED work/world-evidence-pack/v5-objects/aku_track_observations/catalogue/battle_npc_observations.jsonl.gz: BattleNpc base_id 372, nid 3332 observed uuid c97248e02cc1d892 page offset 475000 item 3439 at 2.63 m from the Level row; uuid 1024363f91aa5319 page offset 1290000 item 3336 at 2.65 m from the Level row (community observation rows, _TW_7_3_verified false); INFERRED work/world-evidence-pack/v5-objects/aku_track_observations/catalogue/bnpc_base_name_id_membership.csv row 372,3332 (2 obs, territory 145; no other name)",
+       "evidence": "definitions-e25d kills row (BNpcName 3332, nameEvidence=e27 gap-data-5: MEASURED TC BNpcName row 3332 = 黑市商人的護衛; INFERRED work/world-evidence-pack/v5-objects/aku_track_observations/catalogue/battle_npc_observations.jsonl.gz: BattleNpc base_id 372, nid 3332 observed uuid c97248e02cc1d892 page offset 475000 item 3439 at 2.63 m from the Level row; uuid 1024363f91aa5319 page offset 1290000 item 3336 at 2.65 m from the Level row (community observation rows, _TW_7_3_verified false); INFERRED work/world-evidence-pack/v5-objects/aku_track_observations/catalogue/bnpc_base_name_id_membership.csv row 372,3332 (2 obs, territory 145; no other name)); qty from script counter max (Lua GetTodoArgs)",
+       "spawnTerritories": [
+        145
+       ],
+       "eventEnemy": {
+        "levelId": 5589284,
+        "territoryId": 145,
+        "position": [
+         333.669,
+         -11.111,
+         141.588
+        ],
+        "radius": 6.0
+       }
+      },
+      {
+       "op": "kill",
+       "bnpcNameId": 3332,
+       "bnpcName": "黑市商人的護衛",
+       "bnpcBaseId": 364,
+       "qty": 1,
+       "qtyBasis": "count of identical event-enemy rows (sheet qty 0)",
+       "todoIndex": 255,
+       "nameEvidence": "e27 gap-data-5: MEASURED TC BNpcName row 3332 = 黑市商人的護衛; INFERRED work/world-evidence-pack/v5-objects/aku_track_observations/catalogue/battle_npc_observations.jsonl.gz: BattleNpc base_id 364, nid 3332 observed uuid 783bfe2dd1d4d008 page offset 1040000 item 982 at 0.00 m from the Level row (community observation rows, _TW_7_3_verified false); INFERRED work/world-evidence-pack/v5-objects/aku_track_observations/catalogue/bnpc_base_name_id_membership.csv row 364,3332 (1 obs, territory 145; base 364 also pairs with 333)",
+       "evidence": "definitions-e25d kills row (BNpcName 3332, nameEvidence=e27 gap-data-5: MEASURED TC BNpcName row 3332 = 黑市商人的護衛; INFERRED work/world-evidence-pack/v5-objects/aku_track_observations/catalogue/battle_npc_observations.jsonl.gz: BattleNpc base_id 364, nid 3332 observed uuid 783bfe2dd1d4d008 page offset 1040000 item 982 at 0.00 m from the Level row (community observation rows, _TW_7_3_verified false); INFERRED work/world-evidence-pack/v5-objects/aku_track_observations/catalogue/bnpc_base_name_id_membership.csv row 364,3332 (1 obs, territory 145; base 364 also pairs with 333)); qty from script counter max (Lua GetTodoArgs)",
+       "spawnTerritories": [
+        145
+       ],
+       "eventEnemy": {
+        "levelId": 5589285,
+        "territoryId": 145,
+        "position": [
+         332.35,
+         -11.46,
+         143.972
+        ],
+        "radius": 6.0
+       }
+      },
+      {
+       "op": "kill",
+       "bnpcNameId": 3333,
+       "bnpcName": "黑市商人的護衛隊長",
+       "bnpcBaseId": 2844,
+       "qty": 1,
+       "qtyBasis": "count of identical event-enemy rows (sheet qty 0)",
+       "todoIndex": 255,
+       "nameEvidence": "e27 gap-data-5: MEASURED TC BNpcName row 3333 = 黑市商人的護衛隊長; INFERRED work/world-evidence-pack/v5-objects/aku_track_observations/catalogue/battle_npc_observations.jsonl.gz: BattleNpc base_id 2844, nid 3333 observed uuid 4c4ffc414fef264c page offset 315000 item 62 at 0.00 m from the Level row; uuid f1f09b8f667910cb page offset 1225000 item 4951 at 0.02 m from the Level row; uuid d298e8e5a085a976 page offset 1180000 item 3079 at 1.28 m from the Level row (community observation rows, _TW_7_3_verified false); INFERRED work/world-evidence-pack/v5-objects/aku_track_observations/catalogue/bnpc_base_name_id_membership.csv row 2844,3333 (3 obs, territory 145; base 2844 also pairs with 2729/2737 in territory 138)",
+       "evidence": "definitions-e25d kills row (BNpcName 3333, nameEvidence=e27 gap-data-5: MEASURED TC BNpcName row 3333 = 黑市商人的護衛隊長; INFERRED work/world-evidence-pack/v5-objects/aku_track_observations/catalogue/battle_npc_observations.jsonl.gz: BattleNpc base_id 2844, nid 3333 observed uuid 4c4ffc414fef264c page offset 315000 item 62 at 0.00 m from the Level row; uuid f1f09b8f667910cb page offset 1225000 item 4951 at 0.02 m from the Level row; uuid d298e8e5a085a976 page offset 1180000 item 3079 at 1.28 m from the Level row (community observation rows, _TW_7_3_verified false); INFERRED work/world-evidence-pack/v5-objects/aku_track_observations/catalogue/bnpc_base_name_id_membership.csv row 2844,3333 (3 obs, territory 145; base 2844 also pairs with 2729/2737 in territory 138)); qty from script counter max (Lua GetTodoArgs)",
+       "spawnTerritories": [
+        145
+       ],
+       "eventEnemy": {
+        "levelId": 5589286,
+        "territoryId": 145,
+        "position": [
+         328.676,
+         -12.233,
+         145.021
+        ],
+        "radius": 6.0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "seq": 3,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "wait-at-location",
+       "eobjId": 2005112,
+       "eobjName": "指定地點",
+       "scenes": [
+        8
+       ],
+       "completesStep": false,
+       "evidence": "definitions-e25d interaction confidence=order-dp",
+       "where": [
+        {
+         "territoryId": null,
+         "position": null,
+         "levelId": null,
+         "radius": null
+        }
+       ],
+       "areaRows": [
+        {
+         "levelId": 5589296,
+         "territoryId": 145,
+         "position": [
+          205.969,
+          -24.94,
+          161.703
+         ],
+         "radius": 202.0,
+         "levelType": 51,
+         "object": 0
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "seq": 255,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1010849,
+       "npcName": "伊爾伯德",
+       "trigger": "talk",
+       "headScene": 12,
+       "scenes": [
+        12
+       ],
+       "chainConditions": [],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=structure",
+       "where": [
+        {
+         "territoryId": null,
+         "position": null,
+         "levelId": null
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "replayStatus": "OPEN"
+}

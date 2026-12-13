@@ -1,0 +1,415 @@
+{
+ "schemaVersion": 1,
+ "tool": "e28-enc-x2-d2/2026-12-12.1",
+ "generated": "2026-12-12",
+ "status": "candidate-data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets; inert (enabled=false)",
+ "enabled": false,
+ "registered": false,
+ "runtimeReady": false,
+ "territory": {
+  "territoryType": 369,
+  "bg": "ffxiv/wil_w1/dun/w1d2/level/w1d2",
+  "tier": "client_sheet"
+ },
+ "duty": {
+  "cfc": 75,
+  "tcName": "海德拉討伐戰",
+  "kind": "trial",
+  "levelRequired": 50,
+  "levelSync": 50,
+  "itemLevelRequired": 52,
+  "timeLimitMin": 60,
+  "contentMemberTypeId": 3,
+  "players": 8,
+  "patchLabel": "2.4-2.55 INFERRED (no local sheet has a patch column; same basis as duty2x-b/c)",
+  "identityLane": "duty2x-c"
+ },
+ "ambient": [],
+ "x_d2": {
+  "evidenceLabels": "MEASURED = TC sheet row or local file; REF = community source in the pack; INFERRED; OPEN; 改編 = adapted fallback",
+  "bosses": [
+   {
+    "order": 1,
+    "role": "final",
+    "bnpcName": 2161,
+    "tcName": "海德拉",
+    "nameTier": "MEASURED sheet text; row choice from lane duty2x-c",
+    "nameCandidates": [
+     {
+      "row": 2161,
+      "tcName": "海德拉"
+     }
+    ],
+    "objectiveText": null,
+    "bases": [
+     {
+      "bnpcBase": 1697,
+      "rowInTcSheet": true,
+      "modelChara": 247,
+      "rank": 2,
+      "tier": "client_sheet",
+      "laneTier": "duty2x-c candidate",
+      "helper": false
+     }
+    ],
+    "baseVerdict": "candidate",
+    "legacyPlacement": null,
+    "aggro": {
+     "yalmsFromHitRingEdge": 4.0,
+     "tier": "REF community (PunishedPineapple), unverified for TW"
+    },
+    "abilityRefs": [],
+    "fallback": {
+     "label": "改編 fallback (adapted, not original behaviour)",
+     "autoAttackActionId": 870,
+     "autoAttackTcName": "攻擊",
+     "abilitiesOnCooldown": [],
+     "intervalSec": 30.0,
+     "intervalTier": "implementation_choice (the sheet recast is not evidence of a boss cooldown)",
+     "usedWhen": "no timeline entry for this boss",
+     "abilityListTier": "OPEN: no attributed ability, auto-attack only"
+    },
+    "hp": {
+     "value": null,
+     "tier": "OPEN",
+     "note": "no HP observation for this territory in the pack (stats_monster_hp_* has no row; no Kawari drop-in for this map); never invented. The server falls back to its existing level rule."
+    },
+    "levelHint": {
+     "value": 50,
+     "tier": "INFERRED from the CFC level sync; the boss level is not read"
+    },
+    "legacyPlacements": [
+     {
+      "instanceId": 4600278,
+      "layer": "LVD_EPIC_BATTLE",
+      "position": [
+       -274.1956,
+       17.2256,
+       18.9116
+      ],
+      "tier": "legacy_layout_candidate (Sapphire 3.3 reference; base id not verified for 7.3); position only, no native placement"
+     }
+    ]
+   }
+  ],
+  "abilities": [],
+  "unattributedAbilityRefs": [],
+  "timeline": {
+   "entries": [],
+   "stateOrder": [],
+   "tier": "OPEN: no local timeline",
+   "mechanicComponents": []
+  },
+  "winCondition": {
+   "rule": "clear when every boss with role final is down",
+   "finalBnpcNames": [
+    2161
+   ],
+   "midBnpcNames": [],
+   "sequence": null,
+   "failure": "party wipe (all members down) ends the instance attempt (standard rule, implementation_choice; no local source)",
+   "deathToClearTrigger": "OPEN (no local source ties an actor death to the clear; duty2x-b/c, blk-duty-bosses)",
+   "timeLimitMin": 60
+  },
+  "loot": {
+   "tier": "REF community (Garland Tools duty export via the pack); item names are TC rows; no probabilities; runtime_ready false",
+   "fights": [
+    {
+     "fightIndex": 0,
+     "meaning": "boss fight (index in the Garland duty export)",
+     "bossNamesEn": [
+      "Hydra"
+     ],
+     "boundBnpcName": 2161,
+     "bindingTier": "INFERRED: fight index == boss order, counts equal",
+     "items": [
+      {
+       "context": "fight_token",
+       "itemId": 28,
+       "tcName": "亞拉戈詩學神典石",
+       "enName": "Allagan Tomestone of Poetics",
+       "quantity": 10,
+       "extraDropConditions": false,
+       "treasureIndex": null,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      }
+     ]
+    }
+   ],
+   "dutyItemEdges": [],
+   "dutyItemEdgesNote": "used only when no fight rows exist: items known to drop somewhere in the duty, no boss or chest binding (OPEN)",
+   "coffersInLayout": "see duty2x-b/c and data/original-client/duties for markers (not repeated here)"
+  },
+  "adds": [
+   {
+    "bnpcName": 656,
+    "tcName": "雙足飛龍",
+    "bnpcBase": 1698,
+    "rows": 11,
+    "isBossName": false,
+    "baseRow": {
+     "bnpcBase": 1698,
+     "rowInTcSheet": true,
+     "modelChara": 224,
+     "rank": 0,
+     "tier": "client_sheet"
+    },
+    "placedAsAmbient": false,
+    "clusters": [
+     {
+      "centroid": [
+       -270.214,
+       17.304,
+       33.64
+      ],
+      "members": 2,
+      "observationIds": [
+       "aku:2238542",
+       "aku:48806755"
+      ]
+     },
+     {
+      "centroid": [
+       -263.687,
+       17.251,
+       1.594
+      ],
+      "members": 4,
+      "observationIds": [
+       "aku:2854111",
+       "aku:38656000",
+       "aku:42822602",
+       "aku:54170551"
+      ]
+     },
+     {
+      "centroid": [
+       -244.578,
+       17.226,
+       24.118
+      ],
+      "members": 4,
+      "observationIds": [
+       "aku:4468285",
+       "aku:43626677",
+       "aku:44713855",
+       "aku:48806458"
+      ]
+     },
+     {
+      "centroid": [
+       -262.15,
+       17.235,
+       11.454
+      ],
+      "members": 1,
+      "observationIds": [
+       "aku:38656318"
+      ]
+     }
+    ],
+    "tier": "observation_cluster (AkuTrack API, international, collector patch unknown; not spawn anchors)"
+   }
+  ],
+  "trashUnbound": [
+   {
+    "instanceId": 4614872,
+    "layer": "LVD_EPIC_BATTLE",
+    "bnpcBase": 1698,
+    "position": [
+     -261.3266,
+     17.2256,
+     -3.9687
+    ],
+    "observedNameIds": {
+     "656": 11
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4614873,
+    "layer": "LVD_EPIC_BATTLE",
+    "bnpcBase": 1698,
+    "position": [
+     -265.1087,
+     17.3278,
+     34.2129
+    ],
+    "observedNameIds": {
+     "656": 11
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4614874,
+    "layer": "LVD_EPIC_BATTLE",
+    "bnpcBase": 1698,
+    "position": [
+     -239.7883,
+     17.2256,
+     27.4436
+    ],
+    "observedNameIds": {
+     "656": 11
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4614883,
+    "layer": "LVD_EPIC_BATTLE",
+    "bnpcBase": 2043,
+    "position": [
+     -257.0176,
+     17.2062,
+     17.4626
+    ],
+    "observedNameIds": {
+     "108": 1
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4614886,
+    "layer": "LVD_EPIC_BATTLE",
+    "bnpcBase": 1993,
+    "position": [
+     -259.8535,
+     17.2256,
+     10.2686
+    ],
+    "observedNameIds": {},
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4614887,
+    "layer": "LVD_EPIC_BATTLE",
+    "bnpcBase": 1994,
+    "position": [
+     -260.1011,
+     17.2325,
+     22.6061
+    ],
+    "observedNameIds": {},
+    "reason": "base observed with several names or never observed: no binding"
+   }
+  ],
+  "trashPacks": [
+   {
+    "centroid": [
+     -261.327,
+     17.226,
+     -3.969
+    ],
+    "members": [
+     4614872
+    ],
+    "layers": [
+     "LVD_EPIC_BATTLE"
+    ],
+    "legacyBases": [
+     1698
+    ],
+    "bnpcName": null,
+    "nameTier": "OPEN: legacy base ids are not valid for 7.3 and none is observed here; pick the name from adds[] clusters by distance in the integrator",
+    "tier": "legacy_layout_candidate positions; pack linkage 12 m = implementation_choice"
+   },
+   {
+    "centroid": [
+     -265.109,
+     17.328,
+     34.213
+    ],
+    "members": [
+     4614873
+    ],
+    "layers": [
+     "LVD_EPIC_BATTLE"
+    ],
+    "legacyBases": [
+     1698
+    ],
+    "bnpcName": null,
+    "nameTier": "OPEN: legacy base ids are not valid for 7.3 and none is observed here; pick the name from adds[] clusters by distance in the integrator",
+    "tier": "legacy_layout_candidate positions; pack linkage 12 m = implementation_choice"
+   },
+   {
+    "centroid": [
+     -239.788,
+     17.226,
+     27.444
+    ],
+    "members": [
+     4614874
+    ],
+    "layers": [
+     "LVD_EPIC_BATTLE"
+    ],
+    "legacyBases": [
+     1698
+    ],
+    "bnpcName": null,
+    "nameTier": "OPEN: legacy base ids are not valid for 7.3 and none is observed here; pick the name from adds[] clusters by distance in the integrator",
+    "tier": "legacy_layout_candidate positions; pack linkage 12 m = implementation_choice"
+   },
+   {
+    "centroid": [
+     -258.991,
+     17.221,
+     16.779
+    ],
+    "members": [
+     4614883,
+     4614886,
+     4614887
+    ],
+    "layers": [
+     "LVD_EPIC_BATTLE"
+    ],
+    "legacyBases": [
+     1993,
+     1994,
+     2043
+    ],
+    "bnpcName": null,
+    "nameTier": "OPEN: legacy base ids are not valid for 7.3 and none is observed here; pick the name from adds[] clusters by distance in the integrator",
+    "tier": "legacy_layout_candidate positions; pack linkage 12 m = implementation_choice"
+   }
+  ],
+  "bossAndGimmickLayoutRows": [],
+  "helperRule": "bases whose ModelChara is 480 are helper actors and must not receive death credit",
+  "fallbackPolicy": {
+   "label": "改編 fallback",
+   "rule": "a boss with no attributed ability or no timeline auto-attacks (Action 870) and uses its listed abilities on a fixed cooldown",
+   "intervalSec": 30.0
+  },
+  "open": [
+   "death -> duty clear trigger",
+   "native placement/BNpcBase of the final actor",
+   "arrival PopRange",
+   "chest/clear image/exit/return reward",
+   "whether Duty Finder lists the duty on the TC client",
+   "ilvl gate behaviour (sheet value only)",
+   "HP of every boss (no source)",
+   "death -> clear trigger",
+   "native BattleNPC placement of bosses",
+   "boss level",
+   "phase thresholds (no source unless a cactbot entry says so)",
+   "which of the listed abilities each add casts"
+  ],
+  "webIdentification": [],
+  "counts": {
+   "bosses": 1,
+   "abilities": 0,
+   "timelineEntries": 0,
+   "stateOrder": 0,
+   "trashPacks": 4,
+   "ambientGroups": 0,
+   "ambientPoints": 0,
+   "trashUnbound": 6,
+   "adds": 1,
+   "lootFights": 1,
+   "lootItems": 1
+  }
+ }
+}

@@ -158,6 +158,26 @@ def suites(args, rundir):
                      protects='Changed-path coverage and explicit suite selection'))
     out.append(Suite('blue-book', 'fast', [PY, '-I', '-B', '-X', 'utf8', os.path.join(FRONT, 'e27_blue_mage_test.py')],
                      protects='Inert spell catalogue and synthetic unlock replay'))
+    out.append(Suite('arr-fixtures', 'fast', [PY, '-I', '-B', '-X', 'utf8',
+                     'work/codex/takeover3/replay-msq/verify.py', 'tests/fixtures/e28-replay'],
+                     protects='298 offline MSQ fixtures, transitions and mutation tests'))
+    for check in (
+        ('tools/e28/check_enc_arr_d1.py', False),
+        ('tools/e28/check_enc_arr_d2.py', True),
+        ('tools/e28/enc_arr_d3/check_enc_arr_d3.py', True),
+        ('tools/e28/check_enc_arr_d4.py', True),
+        ('tools/quest-battles/e28_arr_qb/check_e28_arr_qb.py', True),
+        ('tools/e27/check_enc_x2_d1.py', False),
+        ('tools/e28/enc_x2_d2/check_enc_x2_d2.py', True),
+    ):
+        path, negative = check
+        name = os.path.basename(path)[6:-3].replace('_', '-')
+        out.append(Suite(name, 'fast', [PY, '-I', '-B', '-X', 'utf8', path] + (['--selftest'] if negative else []),
+                         protects='Encounter data and original table consistency: ' + name))
+    dotnet('GeometrySynthetic', 'Reimagined.Geometry.Checks', 'fast', 'Wall-plane and flood selection checks',
+           ['--synthetic'], env={'FFXIV_GEOMETRY_FULL': '1'})
+    out.append(Suite('walk-arr-fake', 'fast', [PY, '-I', '-B', '-X', 'utf8', 'tools/claude/walk_arr/check_walk_arr.py'],
+                     protects='Fake host walk and test aid boundaries'))
     dotnet('travel-wire', 'Reimagined.TravelChecks', 'fast', 'Travel and optional system guards', [ROOT],
            env={'TEMP': os.path.abspath(rundir), 'TMP': os.path.abspath(rundir)})
     dotnet('Gathering', 'Reimagined.Gathering.Checks', 'fast', 'Static gathering points and journal')

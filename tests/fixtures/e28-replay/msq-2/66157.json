@@ -1,0 +1,368 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-2",
+ "questId": 66157,
+ "name": "同謀之影",
+ "level": 19,
+ "order": 88,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": false,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66156
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 19
+ },
+ "issuer": {
+  "npcId": 1003929,
+  "name": "伊桑巴德",
+  "territoryId": 145,
+  "position": [
+   -378.653,
+   -55.772,
+   106.798
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1003929,
+  "name": "伊桑巴德",
+  "territoryId": 145,
+  "position": [
+   -378.653,
+   -55.772,
+   106.798
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "枯骨營地的首領伊桑巴德好像知道奧爾森的動向。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1003929,
+     "name": "伊桑巴德",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "journalText": "與黃金市集的衣衫襤褸的少年對話，調查奧爾森。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和衣衫襤褸的少年對話",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1003976,
+     "name": "衣衫襤褸的少年",
+     "scenes": [
+      2
+     ],
+     "headScene": 2,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1003972,
+     "name": null,
+     "scenes": [
+      7
+     ],
+     "headScene": 7,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    },
+    {
+     "op": "talk",
+     "npcId": 1003973,
+     "name": null,
+     "scenes": [
+      8
+     ],
+     "headScene": 8,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 2
+    },
+    {
+     "op": "talk",
+     "npcId": 1003974,
+     "name": null,
+     "scenes": [
+      9
+     ],
+     "headScene": 9,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 3
+    }
+   ],
+   "seqAfter": 2,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 2,
+   "type": "kill",
+   "journalText": "奧爾森外出尋找孩子的寶物一直沒回來。尋找奧爾森的下落。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "救出奧爾森",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1003975,
+     "name": "奧爾森",
+     "scenes": [
+      10
+     ],
+     "headScene": 10,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2001868,
+     "name": null,
+     "scenes": [
+      16
+     ],
+     "headScene": 16,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 1
+    },
+    {
+     "op": "kill",
+     "bnpcNameId": 1218,
+     "name": "腐屍守衛",
+     "bnpcBaseId": 18,
+     "nameEvidence": "pack-reference",
+     "listedCount": 1,
+     "todoQty": 1,
+     "eventEnemyPlacement": {
+      "levelId": 4102012,
+      "territoryId": 145,
+      "mapId": 22,
+      "position": [
+       -420.504,
+       -0.415,
+       -280.639
+      ],
+      "yaw": 1.3868,
+      "radius": 6.0,
+      "levelType": 9,
+      "object": 18,
+      "eventId": 0
+     },
+     "spawnTerritories": [
+      145
+     ],
+     "completesStep": false,
+     "n": 2
+    },
+    {
+     "op": "kill",
+     "bnpcNameId": 1219,
+     "name": "腐屍法師",
+     "bnpcBaseId": 19,
+     "nameEvidence": "pack-reference",
+     "listedCount": 1,
+     "todoQty": 1,
+     "eventEnemyPlacement": {
+      "levelId": 4102013,
+      "territoryId": 145,
+      "mapId": 22,
+      "position": [
+       -419.307,
+       -0.206,
+       -278.424
+      ],
+      "yaw": 2.6104,
+      "radius": 6.0,
+      "levelType": 9,
+      "object": 19,
+      "eventId": 0
+     },
+     "spawnTerritories": [
+      145
+     ],
+     "completesStep": false,
+     "n": 3
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "回到枯骨營地，向伊桑巴德報告奧爾森的情況。",
+   "todos": [
+    {
+     "index": 2,
+     "text": "向伊桑巴德報告",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1003929,
+     "name": "伊桑巴德",
+     "scenes": [
+      17
+     ],
+     "headScene": 17,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 2,
+   "n": 2,
+   "op": "kill"
+  },
+  {
+   "seq": 2,
+   "n": 3,
+   "op": "kill"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 250,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 3332,
+    "name": "棉布軟甲褲",
+    "count": 1
+   },
+   {
+    "itemId": 3334,
+    "name": "棉布馬褲",
+    "count": 1
+   },
+   {
+    "itemId": 5824,
+    "name": "亞拉戈銅幣",
+    "count": 4
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "event-enemies"
+ ],
+ "gates": [
+  "steps [1] are mapped by order alone (order-dp): measure in the client first",
+  "kill: event enemies + talk target (K2): kill requirement OPEN"
+ ],
+ "open": [
+  "steps [1] are mapped by order alone (order-dp): measure in the client first",
+  "kill: event enemies + talk target (K2): kill requirement OPEN"
+ ],
+ "ops": [
+  "interact-eobj",
+  "kill",
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": null,
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   66156
+  ],
+  "previousJoin": "all",
+  "level": 19,
+  "questHandlerId": "0x1026d",
+  "startTerritoryId": 145,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": null,
+ "status": "steps-listed",
+ "replayStatus": "OPEN"
+}

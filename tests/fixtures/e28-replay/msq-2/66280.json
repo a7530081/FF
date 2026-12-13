@@ -1,0 +1,310 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-2",
+ "questId": 66280,
+ "name": "蠻神拉姆",
+ "level": 24,
+ "order": 118,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/e27-blk-msq-missing/66280.json",
+ "playableListed": false,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66279
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 24
+ },
+ "issuer": {
+  "npcId": 1000580,
+  "name": "科姆希奧",
+  "territoryId": 152,
+  "position": [
+   25.66,
+   -3.682,
+   209.979
+  ],
+  "placement": "client-sheet (TC Level row 1146516 Type 8 Object 1000580; ENpcResident 1000580 name) [e27 blk-msq-missing, MEASURED]"
+ },
+ "receiver": {
+  "npcId": 1000168,
+  "name": "沃爾賽勒",
+  "territoryId": 132,
+  "position": [
+   -75.481,
+   -0.501,
+   -5.07
+  ],
+  "placement": "client-sheet (TC Level row 1141151 Type 8 Object 1000168; ENpcResident 1000168 name) [e27 blk-msq-missing, MEASURED]"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "風精靈暫留地的科姆希奧，有事想要告訴冒險者。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1000580,
+     "name": "科姆希奧",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": true,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "use-emote",
+   "journalText": "從科姆希奧處接受了若干委託。首先，前往風精靈暫留地的東邊，在科姆希奧標註的印記上，做情感動作「張望」。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "在風精靈暫留地東邊的印記上做「張望」的情感動作",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "emote",
+     "name": "指定地點",
+     "scenes": [
+      3
+     ],
+     "headScene": 3,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "e27-inferred",
+     "sceneLabel": "INFERRED",
+     "target": {
+      "eobjId": 2001957,
+      "name": "指定地點"
+     },
+     "emoteId": 22,
+     "emoteIds": [
+      22
+     ],
+     "n": 0
+    },
+    {
+     "op": "range-listener",
+     "npcId": 5010000,
+     "name": null,
+     "scenes": [
+      2
+     ],
+     "headScene": 2,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "e27-inferred",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    },
+    {
+     "op": "talk",
+     "npcId": 1007651,
+     "name": "",
+     "scenes": [
+      4
+     ],
+     "headScene": 4,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "e27-inferred",
+     "sceneLabel": "INFERRED",
+     "n": 2
+    },
+    {
+     "op": "talk",
+     "npcId": 1007652,
+     "name": "",
+     "scenes": [
+      5
+     ],
+     "headScene": 5,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "e27-inferred",
+     "sceneLabel": "INFERRED",
+     "n": 3
+    },
+    {
+     "op": "talk",
+     "npcId": 1007653,
+     "name": "",
+     "scenes": [
+      6
+     ],
+     "headScene": 6,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "e27-inferred",
+     "sceneLabel": "INFERRED",
+     "n": 4
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "觀察到了被精煉的風精靈族。前往格里達尼亞的雙蛇黨統合司令部，將〔…〕交給沃爾賽勒大牙佐。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "將〔…〕交給雙蛇黨統合司令部的沃爾賽勒",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "handover",
+     "npcId": 1000168,
+     "name": "沃爾賽勒",
+     "scenes": [
+      7,
+      8
+     ],
+     "headScene": 7,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "e27-inferred",
+     "sceneLabel": "INFERRED",
+     "items": [
+      {
+       "eventItemId": 2000596,
+       "name": "風精靈族的親筆信",
+       "define": "ITEM0"
+      }
+     ],
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1007651,
+     "name": "",
+     "scenes": [
+      9
+     ],
+     "headScene": 9,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "e27-inferred",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    },
+    {
+     "op": "talk",
+     "npcId": 1007652,
+     "name": "",
+     "scenes": [
+      10
+     ],
+     "headScene": 10,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "e27-inferred",
+     "sceneLabel": "INFERRED",
+     "n": 2
+    },
+    {
+     "op": "talk",
+     "npcId": 1007653,
+     "name": "",
+     "scenes": [
+      11
+     ],
+     "headScene": 11,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "e27-inferred",
+     "sceneLabel": "INFERRED",
+     "n": 3
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "emote"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "handover"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 1201,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet (TC Quest row 66280: gil Column1389)"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "cutscene",
+  "emote",
+  "hand-over"
+ ],
+ "gates": [],
+ "open": [
+  "e27: seq 1: which event carries the emote 張望 (EObj 2001957 event -> scene 3, or the player range event ACTOR1 -> empty scene 2); the existing use-emote rule expects an ENpc target",
+  "e27: seq 0: the server must give EventItem 2000596 x1 (UI8BH = 1) on accept; the grant itself is INFERRED from the reference",
+  "e27: ACTOR2..4 1007651/1007652/1007653: ENpcResident name empty and no TC Level row (placement OPEN, ambient only)",
+  "e27: no capability token here is in the served set {cutscene, guild-join, hand-over, scene-zone-move}: ['emote']"
+ ],
+ "overlayEvidence": {
+  "e27": "closed"
+ },
+ "ops": [
+  "emote",
+  "handover",
+  "range-listener",
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": null,
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   66279
+  ],
+  "previousJoin": "all",
+  "level": 24,
+  "questHandlerId": "0x102e8",
+  "startTerritoryId": 152,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": null,
+ "status": "steps-listed",
+ "replayStatus": "OPEN"
+}

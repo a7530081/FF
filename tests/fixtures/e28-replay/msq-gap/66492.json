@@ -1,0 +1,345 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-gap",
+ "questId": 66492,
+ "name": "翻越火牆",
+ "level": 41,
+ "order": 189,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": false,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66491
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 41
+ },
+ "issuer": {
+  "npcId": 1006495,
+  "name": "哈哈薩克",
+  "territoryId": 145,
+  "position": [
+   -2.249,
+   -17.544,
+   24.736
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1006493,
+  "name": "朗貝爾坦",
+  "territoryId": 145,
+  "position": [
+   -437.671,
+   -55.711,
+   100.888
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "實習乙太學者哈哈薩克有事想要委託給冒險者，以此作為他幫忙的回報。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1006495,
+     "name": "哈哈薩克",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "interact-eobj",
+   "journalText": "冒險者所尋求的高純度偏屬性水晶，只有在火牆最深處才能採集到。紫紅瀑布位於跨天橋的東邊，穿過瀑布的洞窟，在〔…〕處使用〔…〕。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "在〔…〕使用〔…〕",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "interact-eobj",
+     "eobjId": 2002327,
+     "name": "偏屬性水晶塊",
+     "scenes": [
+      2,
+      3
+     ],
+     "headScene": 2,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": 145,
+      "position": [
+       423.189,
+       -62.441,
+       213.426
+      ],
+      "radius": 1.0,
+      "evidence": "client-sheet"
+     },
+     "repeatHeadScenes": [
+      3
+     ],
+     "n": 0
+    }
+   ],
+   "seqAfter": 2,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 2,
+   "type": "interact-eobj",
+   "journalText": "使用〔…〕將〔…〕刨出來。對〔…〕使用〔…〕，獲得〔…〕。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "對〔…〕使用〔…〕",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "interact-eobj",
+     "eobjId": 2002501,
+     "name": "偏屬性水晶片",
+     "scenes": [
+      4,
+      5
+     ],
+     "headScene": 4,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": 145,
+      "position": [
+       423.189,
+       -62.441,
+       213.426
+      ],
+      "radius": 1.0,
+      "evidence": "client-sheet"
+     },
+     "repeatHeadScenes": [
+      5
+     ],
+     "n": 0
+    }
+   ],
+   "seqAfter": 3,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 3,
+   "type": "investigate",
+   "journalText": "獲得了〔…〕。讓跨天橋的實習乙太學者哈哈薩克查看。",
+   "todos": [
+    {
+     "index": 2,
+     "text": "讓哈哈薩克查看〔…〕",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "handover",
+     "npcId": 1006495,
+     "name": "哈哈薩克",
+     "scenes": [
+      6,
+      7
+     ],
+     "headScene": 6,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "items": [
+      {
+       "eventItemId": 2000838,
+       "name": "沉重的絕靈壺",
+       "define": "ITEM2"
+      }
+     ],
+     "n": 0
+    },
+    {
+     "op": "enter-area",
+     "todoIndex": 2,
+     "territoryId": 145,
+     "position": [
+      -2.249,
+      -17.544,
+      24.736
+     ],
+     "radius": 1.0,
+     "levelId": 4260892,
+     "object": 1006495,
+     "completesStep": false,
+     "n": 1
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "讓哈哈薩克查看了〔…〕。再讓枯骨營地的乙太學者朗貝爾坦查看〔…〕。",
+   "todos": [
+    {
+     "index": 3,
+     "text": "將〔…〕交給朗貝爾坦",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "handover",
+     "npcId": 1006493,
+     "name": "朗貝爾坦",
+     "scenes": [
+      8,
+      9
+     ],
+     "headScene": 8,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "items": [
+      {
+       "eventItemId": 2000838,
+       "name": "沉重的絕靈壺",
+       "define": "ITEM2"
+      }
+     ],
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "interact-eobj"
+  },
+  {
+   "seq": 2,
+   "n": 0,
+   "op": "interact-eobj"
+  },
+  {
+   "seq": 3,
+   "n": 0,
+   "op": "handover"
+  },
+  {
+   "seq": 3,
+   "n": 1,
+   "op": "enter-area"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "handover"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 0,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 3628,
+    "name": "秘銀手鎧",
+    "count": 1
+   },
+   {
+    "itemId": 3640,
+    "name": "呢絨禮服手套",
+    "count": 1
+   },
+   {
+    "itemId": 3625,
+    "name": "毒蜥蜴革半指護手",
+    "count": 1
+   },
+   {
+    "itemId": 5826,
+    "name": "亞拉戈金幣",
+    "count": 1
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "eobj-interact"
+ ],
+ "gates": [
+  "steps [1, 2, 3] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "open": [
+  "steps [1, 2, 3] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "ops": [
+  "enter-area",
+  "handover",
+  "interact-eobj",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": null,
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   66491
+  ],
+  "previousJoin": "all",
+  "level": 41,
+  "questHandlerId": "0x103bc",
+  "startTerritoryId": 145,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": null,
+ "status": "steps-listed",
+ "replayStatus": "OPEN"
+}

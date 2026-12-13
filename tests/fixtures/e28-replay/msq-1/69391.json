@@ -1,0 +1,279 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-1",
+ "questId": 69391,
+ "name": "森林面對的威脅",
+ "level": 4,
+ "order": 29,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": false,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   65711
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 4
+ },
+ "issuer": {
+  "npcId": 1000685,
+  "name": "波莉娜",
+  "territoryId": 148,
+  "position": [
+   287.953,
+   -3.343,
+   -32.609
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1000408,
+  "name": "茨布・卡瑪佐姆",
+  "territoryId": 148,
+  "position": [
+   106.859,
+   -8.0,
+   -75.67
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "加比諾老爹的小屋的魔道士波莉娜希望冒險者去除掉一些安樂蜥，並帶回一些安樂蜥蛋。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1000685,
+     "name": "波莉娜",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "kill",
+   "journalText": "因為安樂蜥大量繁殖，並從山丘上下來，從而妨礙到了魔道士與聖靈的對話。討伐3隻裸岩丘的安樂蜥，並帶回1個安樂蜥蛋。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "獲取安樂蜥蛋",
+     "qty": 1
+    },
+    {
+     "index": 1,
+     "text": "討伐安樂蜥",
+     "qty": 3
+    }
+   ],
+   "actions": [
+    {
+     "op": "interact-eobj",
+     "eobjId": 2000010,
+     "name": "安樂蜥蛋",
+     "scenes": [
+      3
+     ],
+     "headScene": 3,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 0
+    },
+    {
+     "op": "kill",
+     "bnpcNameId": 120,
+     "name": "安樂蜥",
+     "bnpcBaseId": 142,
+     "nameEvidence": "INFERRED",
+     "listedCount": 1,
+     "todoQty": 4,
+     "eventEnemyPlacement": null,
+     "spawnTerritories": [
+      148
+     ],
+     "completesStep": false,
+     "n": 1
+    }
+   ],
+   "seqAfter": 2,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 2,
+   "type": "talk",
+   "journalText": "除掉了一些安樂蜥，並籌備完了安樂蜥蛋。回到加比諾老爹的小屋，向波莉娜報告。",
+   "todos": [
+    {
+     "index": 2,
+     "text": "回到加比諾老爹的小屋 向波莉娜報告",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1000685,
+     "name": "波莉娜",
+     "scenes": [
+      4
+     ],
+     "headScene": 4,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "安樂蜥蛋又大又有營養，據說最適合士兵食用。將安樂蜥蛋交給烤餅練兵所的茨布・卡瑪佐姆。",
+   "todos": [
+    {
+     "index": 3,
+     "text": "將安樂蜥蛋交給練兵所的茨布・卡瑪佐姆",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "handover",
+     "npcId": 1000408,
+     "name": "茨布・卡瑪佐姆",
+     "scenes": [
+      5,
+      6
+     ],
+     "headScene": 5,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "items": [
+      {
+       "eventItemId": 2003026,
+       "name": "安樂蜥蛋",
+       "define": "ITEM0"
+      }
+     ],
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 1,
+   "op": "kill"
+  },
+  {
+   "seq": 2,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "handover"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 186,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 1821,
+    "name": "青銅長槍",
+    "count": 1
+   },
+   {
+    "itemId": 1892,
+    "name": "楓木長弓",
+    "count": 1
+   },
+   {
+    "itemId": 1959,
+    "name": "低語楓木幻杖",
+    "count": 1
+   },
+   {
+    "itemId": 5824,
+    "name": "亞拉戈銅幣",
+    "count": 2
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [],
+ "gates": [
+  "steps [2] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "open": [
+  "steps [2] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "ops": [
+  "handover",
+  "interact-eobj",
+  "kill",
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": "Gridania start",
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   65711
+  ],
+  "previousJoin": "all",
+  "level": 4,
+  "questHandlerId": "0x10f0f",
+  "startTerritoryId": 148,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": null,
+ "status": "steps-listed",
+ "replayStatus": "OPEN"
+}

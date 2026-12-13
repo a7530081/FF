@@ -1,0 +1,326 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-gap",
+ "questId": 66386,
+ "name": "人的命運，酒的命運",
+ "level": 33,
+ "order": 159,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": false,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66384
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 33
+ },
+ "issuer": {
+  "npcId": 1006305,
+  "name": "夏馬尼・洛馬尼",
+  "territoryId": 137,
+  "position": [
+   10.635,
+   71.478,
+   -16.595
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1006266,
+  "name": "維斯凱特",
+  "territoryId": 137,
+  "position": [
+   560.357,
+   20.753,
+   455.894
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "葡萄酒港的夏馬尼・洛馬尼，有件事一定要委託給冒險者。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1006305,
+     "name": "夏馬尼・洛馬尼",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "deliver-item",
+   "journalText": "夏馬尼・洛馬尼得知本已放棄的最棒的葡萄酒仍然存在，非常興奮。將〔…〕交給斷弦亭的德雷斯特。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "將〔…〕交給德雷斯特",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "handover",
+     "npcId": 1006312,
+     "name": "德雷斯特",
+     "scenes": [
+      2,
+      3
+     ],
+     "headScene": 2,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "items": [
+      {
+       "eventItemId": 2000946,
+       "name": "酒神葡萄的樹葉",
+       "define": "ITEM0"
+      }
+     ],
+     "n": 0
+    }
+   ],
+   "seqAfter": 2,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 2,
+   "type": "kill",
+   "journalText": "德雷斯特有見過〔…〕的印象。那好像是生長在森林中的魔物頭上。在斷弦亭東南方的〔…〕等待，打倒〔…〕。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "在〔…〕等待 討伐〔…〕",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "interact-eobj",
+     "eobjId": 2002062,
+     "name": "指定地點",
+     "scenes": [
+      5
+     ],
+     "headScene": 5,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": 137,
+      "position": [
+       -242.634,
+       45.222,
+       495.323
+      ],
+      "radius": 0.992,
+      "evidence": "client-sheet"
+     },
+     "n": 0
+    },
+    {
+     "op": "kill",
+     "bnpcNameId": 2002,
+     "name": "謝茲姆",
+     "bnpcBaseId": 1910,
+     "nameEvidence": "pack-reference",
+     "listedCount": 1,
+     "todoQty": null,
+     "eventEnemyPlacement": {
+      "levelId": 4293297,
+      "territoryId": 137,
+      "mapId": 17,
+      "position": [
+       -238.461,
+       44.567,
+       518.428
+      ],
+      "yaw": -2.8473,
+      "radius": 6.0,
+      "levelType": 9,
+      "object": 1910,
+      "eventId": 0
+     },
+     "spawnTerritories": [
+      137
+     ],
+     "completesStep": false,
+     "n": 1
+    }
+   ],
+   "seqAfter": 3,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 3,
+   "type": "deliver-item",
+   "journalText": "終於獲得了〔…〕。向葡萄酒港的夏馬尼・洛馬尼報告。",
+   "todos": [
+    {
+     "index": 2,
+     "text": "將〔…〕交給夏馬尼・洛馬尼",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "handover",
+     "npcId": 1006305,
+     "name": "夏馬尼・洛馬尼",
+     "scenes": [
+      6,
+      7
+     ],
+     "headScene": 6,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "items": [
+      {
+       "eventItemId": 2000658,
+       "name": "酒神葡萄的樹枝",
+       "define": "ITEM1"
+      }
+     ],
+     "n": 0
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "夏馬尼・洛馬尼和比格萊恩特達成了和解，共同起誓要做出最棒的葡萄酒。將〔…〕交給太陽海岸的維斯凱特。",
+   "todos": [
+    {
+     "index": 3,
+     "text": "將〔…〕交給維斯凱特",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "handover",
+     "npcId": 1006266,
+     "name": "維斯凱特",
+     "scenes": [
+      8,
+      9
+     ],
+     "headScene": 8,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "items": [
+      {
+       "eventItemId": 2000659,
+       "name": "酒神之酒",
+       "define": "ITEM2"
+      }
+     ],
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "handover"
+  },
+  {
+   "seq": 2,
+   "n": 1,
+   "op": "kill"
+  },
+  {
+   "seq": 3,
+   "n": 0,
+   "op": "handover"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "handover"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 1289,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 6202,
+    "name": "發芽小古卜",
+    "count": 1
+   }
+  ],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "event-enemies",
+  "hand-over"
+ ],
+ "gates": [],
+ "open": [],
+ "ops": [
+  "handover",
+  "interact-eobj",
+  "kill",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": null,
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   66384
+  ],
+  "previousJoin": "all",
+  "level": 33,
+  "questHandlerId": "0x10352",
+  "startTerritoryId": 137,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": null,
+ "status": "steps-listed",
+ "replayStatus": "OPEN"
+}

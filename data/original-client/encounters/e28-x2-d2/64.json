@@ -1,0 +1,6082 @@
+{
+ "schemaVersion": 1,
+ "tool": "e28-enc-x2-d2/2026-12-12.1",
+ "generated": "2026-12-12",
+ "status": "candidate-data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets; inert (enabled=false)",
+ "enabled": false,
+ "registered": false,
+ "runtimeReady": false,
+ "territory": {
+  "territoryType": 296,
+  "bg": "ffxiv/sea_s1/fld/s1fa/level/s1fa",
+  "tier": "client_sheet"
+ },
+ "duty": {
+  "cfc": 64,
+  "tcName": "極 泰坦殲滅戰",
+  "kind": "trial",
+  "levelRequired": 50,
+  "levelSync": 50,
+  "itemLevelRequired": 67,
+  "timeLimitMin": 60,
+  "contentMemberTypeId": 3,
+  "players": 8,
+  "patchLabel": "2.4-2.55 INFERRED (no local sheet has a patch column; same basis as duty2x-b/c)",
+  "identityLane": "duty2x-c"
+ },
+ "ambient": [],
+ "x_d2": {
+  "evidenceLabels": "MEASURED = TC sheet row or local file; REF = community source in the pack; INFERRED; OPEN; 改編 = adapted fallback",
+  "bosses": [
+   {
+    "order": 1,
+    "role": "final",
+    "bnpcName": 1801,
+    "tcName": "泰坦",
+    "nameTier": "MEASURED sheet text; row choice from lane duty2x-c",
+    "nameCandidates": [
+     {
+      "row": 1801,
+      "tcName": "泰坦"
+     },
+     {
+      "row": 8350,
+      "tcName": "泰坦"
+     }
+    ],
+    "objectiveText": null,
+    "bases": [
+     {
+      "bnpcBase": 248,
+      "rowInTcSheet": true,
+      "modelChara": 306,
+      "rank": 2,
+      "tier": "client_sheet",
+      "laneTier": "duty2x-c candidate",
+      "helper": false
+     },
+     {
+      "bnpcBase": 434,
+      "rowInTcSheet": true,
+      "modelChara": 480,
+      "rank": 0,
+      "tier": "client_sheet",
+      "laneTier": "duty2x-c candidate",
+      "helper": true
+     }
+    ],
+    "baseVerdict": "candidate",
+    "legacyPlacement": null,
+    "aggro": {
+     "yalmsFromHitRingEdge": 9.0,
+     "tier": "REF community (PunishedPineapple), unverified for TW"
+    },
+    "abilityRefs": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     7,
+     9,
+     10,
+     11,
+     13
+    ],
+    "fallback": {
+     "label": "改編 fallback (adapted, not original behaviour)",
+     "autoAttackActionId": 870,
+     "autoAttackTcName": "攻擊",
+     "abilitiesOnCooldown": [
+      {
+       "actionId": 1463,
+       "tcName": "岩石破壞者",
+       "castSec": 0.0
+      },
+      {
+       "actionId": 1464,
+       "tcName": "山崩",
+       "castSec": 0.0
+      },
+      {
+       "actionId": 1465,
+       "tcName": "激震",
+       "castSec": 0.0
+      },
+      {
+       "actionId": 1466,
+       "tcName": "大激震",
+       "castSec": 5.0
+      },
+      {
+       "actionId": 1467,
+       "tcName": "地裂",
+       "castSec": 2.2
+      },
+      {
+       "actionId": 1469,
+       "tcName": "大地重壓",
+       "castSec": 2.0
+      },
+      {
+       "actionId": 1472,
+       "tcName": "大地撞擊",
+       "castSec": 3.0
+      },
+      {
+       "actionId": 1473,
+       "tcName": "大地之怒",
+       "castSec": 0.0
+      }
+     ],
+     "intervalSec": 30.0,
+     "intervalTier": "implementation_choice (the sheet recast is not evidence of a boss cooldown)",
+     "usedWhen": "outside cactbot-covered phases",
+     "abilityListTier": "listed abilities are REF community attributions"
+    },
+    "hp": {
+     "value": null,
+     "tier": "OPEN",
+     "note": "no HP observation for this territory in the pack (stats_monster_hp_* has no row; no Kawari drop-in for this map); never invented. The server falls back to its existing level rule."
+    },
+    "levelHint": {
+     "value": 50,
+     "tier": "INFERRED from the CFC level sync; the boss level is not read"
+    },
+    "legacyPlacements": [
+     {
+      "instanceId": 4256008,
+      "layer": "LVD_BNPC_03",
+      "position": [
+       0.0,
+       -0.0,
+       -16.0
+      ],
+      "tier": "legacy_layout_candidate (Sapphire 3.3 reference; base id not verified for 7.3); position only, no native placement"
+     }
+    ]
+   }
+  ],
+  "abilities": [
+   {
+    "namespace": "BossMod.RealmReborn.Extreme.Ex3Titan",
+    "symbol": "AutoAttackBoss",
+    "caster": "Boss",
+    "casterOid": 248,
+    "target": "player",
+    "ownerBnpcName": 1801,
+    "ownerRule": "prior_bossmod caster is the primary actor (INFERRED, community source)",
+    "observedCastSec": 0.0,
+    "observedRange": null,
+    "shapeComment": "single-target",
+    "coneDeg": null,
+    "tcAction": {
+     "actionId": 872,
+     "tcRow": true,
+     "tcName": "攻擊",
+     "castSec": 0.0,
+     "recastSec": 0.0,
+     "castType": 1,
+     "effectRange": 0,
+     "xAxisModifier": 0,
+     "range": 3,
+     "omen": 0,
+     "actionCategory": 1,
+     "shapeLabel": "single target",
+     "source": {
+      "source": "tc_sheet:Action (tools/job_audit/schemas/Action.yml)",
+      "tier": "client_sheet",
+      "note": "castType meaning and the shape label are INFERRED (community convention); nameless TC row = OPEN"
+     }
+    },
+    "evidence": {
+     "tier": "REF community BossMod (global build, not an official script, unverified for TW)",
+     "source": {
+      "path": "BossMod.Modules/RealmReborn/Extreme/Ex3Titan/Ex3TitanEnums.cs",
+      "line": 17,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Extreme/Ex3Titan/Ex3TitanEnums.cs#L17",
+      "commit": "6e74941cb3ad427f04422e98bb1eb348433d8098"
+     }
+    }
+   },
+   {
+    "namespace": "BossMod.RealmReborn.Extreme.Ex3Titan",
+    "symbol": "RockBuster",
+    "caster": "Boss",
+    "casterOid": 248,
+    "target": "self",
+    "ownerBnpcName": 1801,
+    "ownerRule": "prior_bossmod caster is the primary actor (INFERRED, community source)",
+    "observedCastSec": 0.0,
+    "observedRange": 6.0,
+    "shapeComment": "cone",
+    "coneDeg": null,
+    "tcAction": {
+     "actionId": 1463,
+     "tcRow": true,
+     "tcName": "岩石破壞者",
+     "castSec": 0.0,
+     "recastSec": 0.0,
+     "castType": 3,
+     "effectRange": 6,
+     "xAxisModifier": 0,
+     "range": 0,
+     "omen": 0,
+     "actionCategory": 3,
+     "shapeLabel": "cone (self)",
+     "source": {
+      "source": "tc_sheet:Action (tools/job_audit/schemas/Action.yml)",
+      "tier": "client_sheet",
+      "note": "castType meaning and the shape label are INFERRED (community convention); nameless TC row = OPEN"
+     }
+    },
+    "evidence": {
+     "tier": "REF community BossMod (global build, not an official script, unverified for TW)",
+     "source": {
+      "path": "BossMod.Modules/RealmReborn/Extreme/Ex3Titan/Ex3TitanEnums.cs",
+      "line": 18,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Extreme/Ex3Titan/Ex3TitanEnums.cs#L18",
+      "commit": "6e74941cb3ad427f04422e98bb1eb348433d8098"
+     }
+    }
+   },
+   {
+    "namespace": "BossMod.RealmReborn.Extreme.Ex3Titan",
+    "symbol": "MountainBuster",
+    "caster": "Boss",
+    "casterOid": 248,
+    "target": "self",
+    "ownerBnpcName": 1801,
+    "ownerRule": "prior_bossmod caster is the primary actor (INFERRED, community source)",
+    "observedCastSec": 0.0,
+    "observedRange": 16.0,
+    "shapeComment": "cone",
+    "coneDeg": null,
+    "tcAction": {
+     "actionId": 1464,
+     "tcRow": true,
+     "tcName": "山崩",
+     "castSec": 0.0,
+     "recastSec": 0.0,
+     "castType": 3,
+     "effectRange": 16,
+     "xAxisModifier": 0,
+     "range": 0,
+     "omen": 0,
+     "actionCategory": 3,
+     "shapeLabel": "cone (self)",
+     "source": {
+      "source": "tc_sheet:Action (tools/job_audit/schemas/Action.yml)",
+      "tier": "client_sheet",
+      "note": "castType meaning and the shape label are INFERRED (community convention); nameless TC row = OPEN"
+     }
+    },
+    "evidence": {
+     "tier": "REF community BossMod (global build, not an official script, unverified for TW)",
+     "source": {
+      "path": "BossMod.Modules/RealmReborn/Extreme/Ex3Titan/Ex3TitanEnums.cs",
+      "line": 19,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Extreme/Ex3Titan/Ex3TitanEnums.cs#L19",
+      "commit": "6e74941cb3ad427f04422e98bb1eb348433d8098"
+     }
+    }
+   },
+   {
+    "namespace": "BossMod.RealmReborn.Extreme.Ex3Titan",
+    "symbol": "TumultBoss",
+    "caster": "Boss",
+    "casterOid": 248,
+    "target": "self",
+    "ownerBnpcName": 1801,
+    "ownerRule": "prior_bossmod caster is the primary actor (INFERRED, community source)",
+    "observedCastSec": 0.0,
+    "observedRange": null,
+    "shapeComment": null,
+    "coneDeg": null,
+    "tcAction": {
+     "actionId": 1465,
+     "tcRow": true,
+     "tcName": "激震",
+     "castSec": 0.0,
+     "recastSec": 0.0,
+     "castType": 2,
+     "effectRange": 100,
+     "xAxisModifier": 0,
+     "range": 0,
+     "omen": 0,
+     "actionCategory": 3,
+     "shapeLabel": "circle around the target",
+     "source": {
+      "source": "tc_sheet:Action (tools/job_audit/schemas/Action.yml)",
+      "tier": "client_sheet",
+      "note": "castType meaning and the shape label are INFERRED (community convention); nameless TC row = OPEN"
+     }
+    },
+    "evidence": {
+     "tier": "REF community BossMod (global build, not an official script, unverified for TW)",
+     "source": {
+      "path": "BossMod.Modules/RealmReborn/Extreme/Ex3Titan/Ex3TitanEnums.cs",
+      "line": 20,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Extreme/Ex3Titan/Ex3TitanEnums.cs#L20",
+      "commit": "6e74941cb3ad427f04422e98bb1eb348433d8098"
+     }
+    }
+   },
+   {
+    "namespace": "BossMod.RealmReborn.Extreme.Ex3Titan",
+    "symbol": "Upheaval",
+    "caster": "Boss",
+    "casterOid": 248,
+    "target": "self",
+    "ownerBnpcName": 1801,
+    "ownerRule": "prior_bossmod caster is the primary actor (INFERRED, community source)",
+    "observedCastSec": 5.0,
+    "observedRange": null,
+    "shapeComment": null,
+    "coneDeg": null,
+    "tcAction": {
+     "actionId": 1466,
+     "tcRow": true,
+     "tcName": "大激震",
+     "castSec": 5.0,
+     "recastSec": 0.0,
+     "castType": 2,
+     "effectRange": 100,
+     "xAxisModifier": 0,
+     "range": 0,
+     "omen": 0,
+     "actionCategory": 3,
+     "shapeLabel": "circle around the target",
+     "source": {
+      "source": "tc_sheet:Action (tools/job_audit/schemas/Action.yml)",
+      "tier": "client_sheet",
+      "note": "castType meaning and the shape label are INFERRED (community convention); nameless TC row = OPEN"
+     }
+    },
+    "evidence": {
+     "tier": "REF community BossMod (global build, not an official script, unverified for TW)",
+     "source": {
+      "path": "BossMod.Modules/RealmReborn/Extreme/Ex3Titan/Ex3TitanEnums.cs",
+      "line": 21,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Extreme/Ex3Titan/Ex3TitanEnums.cs#L21",
+      "commit": "6e74941cb3ad427f04422e98bb1eb348433d8098"
+     }
+    }
+   },
+   {
+    "namespace": "BossMod.RealmReborn.Extreme.Ex3Titan",
+    "symbol": "LandslideBoss",
+    "caster": "Boss",
+    "casterOid": 248,
+    "target": "self",
+    "ownerBnpcName": 1801,
+    "ownerRule": "prior_bossmod caster is the primary actor (INFERRED, community source)",
+    "observedCastSec": 2.2,
+    "observedRange": 35.0,
+    "shapeComment": "rect",
+    "coneDeg": null,
+    "tcAction": {
+     "actionId": 1467,
+     "tcRow": true,
+     "tcName": "地裂",
+     "castSec": 2.2,
+     "recastSec": 0.0,
+     "castType": 4,
+     "effectRange": 35,
+     "xAxisModifier": 6,
+     "range": 0,
+     "omen": 9,
+     "actionCategory": 3,
+     "shapeLabel": "line / rectangle (self)",
+     "source": {
+      "source": "tc_sheet:Action (tools/job_audit/schemas/Action.yml)",
+      "tier": "client_sheet",
+      "note": "castType meaning and the shape label are INFERRED (community convention); nameless TC row = OPEN"
+     }
+    },
+    "evidence": {
+     "tier": "REF community BossMod (global build, not an official script, unverified for TW)",
+     "source": {
+      "path": "BossMod.Modules/RealmReborn/Extreme/Ex3Titan/Ex3TitanEnums.cs",
+      "line": 22,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Extreme/Ex3Titan/Ex3TitanEnums.cs#L22",
+      "commit": "6e74941cb3ad427f04422e98bb1eb348433d8098"
+     }
+    }
+   },
+   {
+    "namespace": "BossMod.RealmReborn.Extreme.Ex3Titan",
+    "symbol": "LandslideHelper",
+    "caster": "Helper",
+    "casterOid": 434,
+    "target": "self",
+    "ownerBnpcName": null,
+    "ownerRule": null,
+    "observedCastSec": 2.2,
+    "observedRange": 35.0,
+    "shapeComment": "rect",
+    "coneDeg": null,
+    "tcAction": {
+     "actionId": 1468,
+     "tcRow": true,
+     "tcName": "地裂",
+     "castSec": 2.2,
+     "recastSec": 0.0,
+     "castType": 4,
+     "effectRange": 35,
+     "xAxisModifier": 6,
+     "range": 0,
+     "omen": 9,
+     "actionCategory": 3,
+     "shapeLabel": "line / rectangle (self)",
+     "source": {
+      "source": "tc_sheet:Action (tools/job_audit/schemas/Action.yml)",
+      "tier": "client_sheet",
+      "note": "castType meaning and the shape label are INFERRED (community convention); nameless TC row = OPEN"
+     }
+    },
+    "evidence": {
+     "tier": "REF community BossMod (global build, not an official script, unverified for TW)",
+     "source": {
+      "path": "BossMod.Modules/RealmReborn/Extreme/Ex3Titan/Ex3TitanEnums.cs",
+      "line": 23,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Extreme/Ex3Titan/Ex3TitanEnums.cs#L23",
+      "commit": "6e74941cb3ad427f04422e98bb1eb348433d8098"
+     }
+    }
+   },
+   {
+    "namespace": "BossMod.RealmReborn.Extreme.Ex3Titan",
+    "symbol": "WeightOfTheLand",
+    "caster": "Boss",
+    "casterOid": 248,
+    "target": "self",
+    "ownerBnpcName": 1801,
+    "ownerRule": "prior_bossmod caster is the primary actor (INFERRED, community source)",
+    "observedCastSec": 2.0,
+    "observedRange": null,
+    "shapeComment": "single-target",
+    "coneDeg": null,
+    "tcAction": {
+     "actionId": 1469,
+     "tcRow": true,
+     "tcName": "大地重壓",
+     "castSec": 2.0,
+     "recastSec": 0.0,
+     "castType": 1,
+     "effectRange": 0,
+     "xAxisModifier": 0,
+     "range": 100,
+     "omen": 0,
+     "actionCategory": 3,
+     "shapeLabel": "single target",
+     "source": {
+      "source": "tc_sheet:Action (tools/job_audit/schemas/Action.yml)",
+      "tier": "client_sheet",
+      "note": "castType meaning and the shape label are INFERRED (community convention); nameless TC row = OPEN"
+     }
+    },
+    "evidence": {
+     "tier": "REF community BossMod (global build, not an official script, unverified for TW)",
+     "source": {
+      "path": "BossMod.Modules/RealmReborn/Extreme/Ex3Titan/Ex3TitanEnums.cs",
+      "line": 24,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Extreme/Ex3Titan/Ex3TitanEnums.cs#L24",
+      "commit": "6e74941cb3ad427f04422e98bb1eb348433d8098"
+     }
+    }
+   },
+   {
+    "namespace": "BossMod.RealmReborn.Extreme.Ex3Titan",
+    "symbol": "WeightOfTheLandAOE",
+    "caster": "Helper",
+    "casterOid": 434,
+    "target": "location",
+    "ownerBnpcName": null,
+    "ownerRule": null,
+    "observedCastSec": 2.5,
+    "observedRange": 6.0,
+    "shapeComment": "circle",
+    "coneDeg": null,
+    "tcAction": {
+     "actionId": 1470,
+     "tcRow": true,
+     "tcName": "大地重壓",
+     "castSec": 2.5,
+     "recastSec": 0.0,
+     "castType": 2,
+     "effectRange": 6,
+     "xAxisModifier": 0,
+     "range": 100,
+     "omen": 8,
+     "actionCategory": 3,
+     "shapeLabel": "circle around the target",
+     "source": {
+      "source": "tc_sheet:Action (tools/job_audit/schemas/Action.yml)",
+      "tier": "client_sheet",
+      "note": "castType meaning and the shape label are INFERRED (community convention); nameless TC row = OPEN"
+     }
+    },
+    "evidence": {
+     "tier": "REF community BossMod (global build, not an official script, unverified for TW)",
+     "source": {
+      "path": "BossMod.Modules/RealmReborn/Extreme/Ex3Titan/Ex3TitanEnums.cs",
+      "line": 25,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Extreme/Ex3Titan/Ex3TitanEnums.cs#L25",
+      "commit": "6e74941cb3ad427f04422e98bb1eb348433d8098"
+     }
+    }
+   },
+   {
+    "namespace": "BossMod.RealmReborn.Extreme.Ex3Titan",
+    "symbol": "Geocrush",
+    "caster": "Boss",
+    "casterOid": 248,
+    "target": "self",
+    "ownerBnpcName": 1801,
+    "ownerRule": "prior_bossmod caster is the primary actor (INFERRED, community source)",
+    "observedCastSec": 3.0,
+    "observedRange": null,
+    "shapeComment": null,
+    "coneDeg": null,
+    "tcAction": {
+     "actionId": 1472,
+     "tcRow": true,
+     "tcName": "大地撞擊",
+     "castSec": 3.0,
+     "recastSec": 0.0,
+     "castType": 2,
+     "effectRange": 100,
+     "xAxisModifier": 0,
+     "range": 0,
+     "omen": 0,
+     "actionCategory": 3,
+     "shapeLabel": "circle around the target",
+     "source": {
+      "source": "tc_sheet:Action (tools/job_audit/schemas/Action.yml)",
+      "tier": "client_sheet",
+      "note": "castType meaning and the shape label are INFERRED (community convention); nameless TC row = OPEN"
+     }
+    },
+    "evidence": {
+     "tier": "REF community BossMod (global build, not an official script, unverified for TW)",
+     "source": {
+      "path": "BossMod.Modules/RealmReborn/Extreme/Ex3Titan/Ex3TitanEnums.cs",
+      "line": 26,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Extreme/Ex3Titan/Ex3TitanEnums.cs#L26",
+      "commit": "6e74941cb3ad427f04422e98bb1eb348433d8098"
+     }
+    }
+   },
+   {
+    "namespace": "BossMod.RealmReborn.Extreme.Ex3Titan",
+    "symbol": "EarthenFury",
+    "caster": "Boss",
+    "casterOid": 248,
+    "target": "self",
+    "ownerBnpcName": 1801,
+    "ownerRule": "prior_bossmod caster is the primary actor (INFERRED, community source)",
+    "observedCastSec": 0.0,
+    "observedRange": null,
+    "shapeComment": null,
+    "coneDeg": null,
+    "tcAction": {
+     "actionId": 1473,
+     "tcRow": true,
+     "tcName": "大地之怒",
+     "castSec": 0.0,
+     "recastSec": 0.0,
+     "castType": 2,
+     "effectRange": 100,
+     "xAxisModifier": 0,
+     "range": 0,
+     "omen": 0,
+     "actionCategory": 3,
+     "shapeLabel": "circle around the target",
+     "source": {
+      "source": "tc_sheet:Action (tools/job_audit/schemas/Action.yml)",
+      "tier": "client_sheet",
+      "note": "castType meaning and the shape label are INFERRED (community convention); nameless TC row = OPEN"
+     }
+    },
+    "evidence": {
+     "tier": "REF community BossMod (global build, not an official script, unverified for TW)",
+     "source": {
+      "path": "BossMod.Modules/RealmReborn/Extreme/Ex3Titan/Ex3TitanEnums.cs",
+      "line": 27,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Extreme/Ex3Titan/Ex3TitanEnums.cs#L27",
+      "commit": "6e74941cb3ad427f04422e98bb1eb348433d8098"
+     }
+    }
+   },
+   {
+    "namespace": "BossMod.RealmReborn.Extreme.Ex3Titan",
+    "symbol": "Enrage",
+    "caster": "Boss",
+    "casterOid": 248,
+    "target": "self",
+    "ownerBnpcName": 1801,
+    "ownerRule": "prior_bossmod caster is the primary actor (INFERRED, community source)",
+    "observedCastSec": 10.0,
+    "observedRange": 100.0,
+    "shapeComment": "circle",
+    "coneDeg": null,
+    "tcAction": {
+     "actionId": 1474,
+     "tcRow": true,
+     "tcName": "大激震",
+     "castSec": 10.0,
+     "recastSec": 0.0,
+     "castType": 2,
+     "effectRange": 100,
+     "xAxisModifier": 0,
+     "range": 0,
+     "omen": 0,
+     "actionCategory": 3,
+     "shapeLabel": "circle around the target",
+     "source": {
+      "source": "tc_sheet:Action (tools/job_audit/schemas/Action.yml)",
+      "tier": "client_sheet",
+      "note": "castType meaning and the shape label are INFERRED (community convention); nameless TC row = OPEN"
+     }
+    },
+    "evidence": {
+     "tier": "REF community BossMod (global build, not an official script, unverified for TW)",
+     "source": {
+      "path": "BossMod.Modules/RealmReborn/Extreme/Ex3Titan/Ex3TitanEnums.cs",
+      "line": 28,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Extreme/Ex3Titan/Ex3TitanEnums.cs#L28",
+      "commit": "6e74941cb3ad427f04422e98bb1eb348433d8098"
+     }
+    }
+   },
+   {
+    "namespace": "BossMod.RealmReborn.Extreme.Ex3Titan",
+    "symbol": "GaolMarkerHealer",
+    "caster": "GaolMarkerHelper",
+    "casterOid": 2286,
+    "target": "player",
+    "ownerBnpcName": null,
+    "ownerRule": null,
+    "observedCastSec": 0.0,
+    "observedRange": null,
+    "shapeComment": "single-target",
+    "coneDeg": null,
+    "tcAction": {
+     "actionId": 1652,
+     "tcRow": true,
+     "tcName": "透明：タイタン：岩の牢獄",
+     "castSec": 0.0,
+     "recastSec": 0.0,
+     "castType": 1,
+     "effectRange": 0,
+     "xAxisModifier": 0,
+     "range": 100,
+     "omen": 0,
+     "actionCategory": 0,
+     "shapeLabel": "single target",
+     "source": {
+      "source": "tc_sheet:Action (tools/job_audit/schemas/Action.yml)",
+      "tier": "client_sheet",
+      "note": "castType meaning and the shape label are INFERRED (community convention); nameless TC row = OPEN"
+     }
+    },
+    "evidence": {
+     "tier": "REF community BossMod (global build, not an official script, unverified for TW)",
+     "source": {
+      "path": "BossMod.Modules/RealmReborn/Extreme/Ex3Titan/Ex3TitanEnums.cs",
+      "line": 30,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Extreme/Ex3Titan/Ex3TitanEnums.cs#L30",
+      "commit": "6e74941cb3ad427f04422e98bb1eb348433d8098"
+     }
+    }
+   },
+   {
+    "namespace": "BossMod.RealmReborn.Extreme.Ex3Titan",
+    "symbol": "RockThrow",
+    "caster": "Boss",
+    "casterOid": 248,
+    "target": "player",
+    "ownerBnpcName": 1801,
+    "ownerRule": "prior_bossmod caster is the primary actor (INFERRED, community source)",
+    "observedCastSec": 0.0,
+    "observedRange": null,
+    "shapeComment": "single-target",
+    "coneDeg": null,
+    "tcAction": {
+     "actionId": 645,
+     "tcRow": true,
+     "tcName": "花崗岩牢獄",
+     "castSec": 0.0,
+     "recastSec": 0.0,
+     "castType": 1,
+     "effectRange": 0,
+     "xAxisModifier": 0,
+     "range": 100,
+     "omen": 0,
+     "actionCategory": 3,
+     "shapeLabel": "single target",
+     "source": {
+      "source": "tc_sheet:Action (tools/job_audit/schemas/Action.yml)",
+      "tier": "client_sheet",
+      "note": "castType meaning and the shape label are INFERRED (community convention); nameless TC row = OPEN"
+     }
+    },
+    "evidence": {
+     "tier": "REF community BossMod (global build, not an official script, unverified for TW)",
+     "source": {
+      "path": "BossMod.Modules/RealmReborn/Extreme/Ex3Titan/Ex3TitanEnums.cs",
+      "line": 31,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Extreme/Ex3Titan/Ex3TitanEnums.cs#L31",
+      "commit": "6e74941cb3ad427f04422e98bb1eb348433d8098"
+     }
+    }
+   },
+   {
+    "namespace": "BossMod.RealmReborn.Extreme.Ex3Titan",
+    "symbol": "GraniteSepulchre",
+    "caster": "GraniteGaol",
+    "casterOid": 1506,
+    "target": "self",
+    "ownerBnpcName": null,
+    "ownerRule": null,
+    "observedCastSec": 15.0,
+    "observedRange": null,
+    "shapeComment": null,
+    "coneDeg": null,
+    "tcAction": {
+     "actionId": 1477,
+     "tcRow": true,
+     "tcName": "花崗岩墳墓",
+     "castSec": 15.0,
+     "recastSec": 0.0,
+     "castType": 6,
+     "effectRange": 0,
+     "xAxisModifier": 0,
+     "range": 0,
+     "omen": 0,
+     "actionCategory": 3,
+     "shapeLabel": "unlabelled castType 6",
+     "source": {
+      "source": "tc_sheet:Action (tools/job_audit/schemas/Action.yml)",
+      "tier": "client_sheet",
+      "note": "castType meaning and the shape label are INFERRED (community convention); nameless TC row = OPEN"
+     }
+    },
+    "evidence": {
+     "tier": "REF community BossMod (global build, not an official script, unverified for TW)",
+     "source": {
+      "path": "BossMod.Modules/RealmReborn/Extreme/Ex3Titan/Ex3TitanEnums.cs",
+      "line": 32,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Extreme/Ex3Titan/Ex3TitanEnums.cs#L32",
+      "commit": "6e74941cb3ad427f04422e98bb1eb348433d8098"
+     }
+    }
+   },
+   {
+    "namespace": "BossMod.RealmReborn.Extreme.Ex3Titan",
+    "symbol": "Bury",
+    "caster": "BombBoulder",
+    "casterOid": 1504,
+    "target": "self",
+    "ownerBnpcName": null,
+    "ownerRule": null,
+    "observedCastSec": 0.0,
+    "observedRange": 3.0,
+    "shapeComment": "circle",
+    "coneDeg": null,
+    "tcAction": {
+     "actionId": 1051,
+     "tcRow": true,
+     "tcName": "塌方",
+     "castSec": 0.0,
+     "recastSec": 0.0,
+     "castType": 5,
+     "effectRange": 3,
+     "xAxisModifier": 0,
+     "range": 0,
+     "omen": 0,
+     "actionCategory": 3,
+     "shapeLabel": "circle around self",
+     "source": {
+      "source": "tc_sheet:Action (tools/job_audit/schemas/Action.yml)",
+      "tier": "client_sheet",
+      "note": "castType meaning and the shape label are INFERRED (community convention); nameless TC row = OPEN"
+     }
+    },
+    "evidence": {
+     "tier": "REF community BossMod (global build, not an official script, unverified for TW)",
+     "source": {
+      "path": "BossMod.Modules/RealmReborn/Extreme/Ex3Titan/Ex3TitanEnums.cs",
+      "line": 34,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Extreme/Ex3Titan/Ex3TitanEnums.cs#L34",
+      "commit": "6e74941cb3ad427f04422e98bb1eb348433d8098"
+     }
+    }
+   },
+   {
+    "namespace": "BossMod.RealmReborn.Extreme.Ex3Titan",
+    "symbol": "Burst",
+    "caster": "BombBoulder",
+    "casterOid": 1504,
+    "target": "self",
+    "ownerBnpcName": null,
+    "ownerRule": null,
+    "observedCastSec": 5.0,
+    "observedRange": 5.0,
+    "shapeComment": "circle",
+    "coneDeg": null,
+    "tcAction": {
+     "actionId": 1471,
+     "tcRow": true,
+     "tcName": "大爆炸",
+     "castSec": 5.0,
+     "recastSec": 0.0,
+     "castType": 5,
+     "effectRange": 5,
+     "xAxisModifier": 0,
+     "range": 0,
+     "omen": 0,
+     "actionCategory": 3,
+     "shapeLabel": "circle around self",
+     "source": {
+      "source": "tc_sheet:Action (tools/job_audit/schemas/Action.yml)",
+      "tier": "client_sheet",
+      "note": "castType meaning and the shape label are INFERRED (community convention); nameless TC row = OPEN"
+     }
+    },
+    "evidence": {
+     "tier": "REF community BossMod (global build, not an official script, unverified for TW)",
+     "source": {
+      "path": "BossMod.Modules/RealmReborn/Extreme/Ex3Titan/Ex3TitanEnums.cs",
+      "line": 35,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Extreme/Ex3Titan/Ex3TitanEnums.cs#L35",
+      "commit": "6e74941cb3ad427f04422e98bb1eb348433d8098"
+     }
+    }
+   },
+   {
+    "namespace": "BossMod.RealmReborn.Extreme.Ex3Titan",
+    "symbol": "AutoAttackGaoler",
+    "caster": "GraniteGaoler",
+    "casterOid": 2290,
+    "target": "player",
+    "ownerBnpcName": null,
+    "ownerRule": null,
+    "observedCastSec": 0.0,
+    "observedRange": null,
+    "shapeComment": "single-target",
+    "coneDeg": null,
+    "tcAction": {
+     "actionId": 1651,
+     "tcRow": true,
+     "tcName": "タイタン・エギ：タイタンハード/ＡＡ",
+     "castSec": 0.0,
+     "recastSec": 0.0,
+     "castType": 1,
+     "effectRange": 0,
+     "xAxisModifier": 0,
+     "range": 3,
+     "omen": 0,
+     "actionCategory": 1,
+     "shapeLabel": "single target",
+     "source": {
+      "source": "tc_sheet:Action (tools/job_audit/schemas/Action.yml)",
+      "tier": "client_sheet",
+      "note": "castType meaning and the shape label are INFERRED (community convention); nameless TC row = OPEN"
+     }
+    },
+    "evidence": {
+     "tier": "REF community BossMod (global build, not an official script, unverified for TW)",
+     "source": {
+      "path": "BossMod.Modules/RealmReborn/Extreme/Ex3Titan/Ex3TitanEnums.cs",
+      "line": 37,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Extreme/Ex3Titan/Ex3TitanEnums.cs#L37",
+      "commit": "6e74941cb3ad427f04422e98bb1eb348433d8098"
+     }
+    }
+   },
+   {
+    "namespace": "BossMod.RealmReborn.Extreme.Ex3Titan",
+    "symbol": "LandslideGaoler",
+    "caster": "GraniteGaoler",
+    "casterOid": 2290,
+    "target": "self",
+    "ownerBnpcName": null,
+    "ownerRule": null,
+    "observedCastSec": 2.2,
+    "observedRange": 35.0,
+    "shapeComment": "rect",
+    "coneDeg": null,
+    "tcAction": {
+     "actionId": 1475,
+     "tcRow": true,
+     "tcName": "地裂",
+     "castSec": 2.2,
+     "recastSec": 30.0,
+     "castType": 4,
+     "effectRange": 35,
+     "xAxisModifier": 6,
+     "range": 0,
+     "omen": 9,
+     "actionCategory": 3,
+     "shapeLabel": "line / rectangle (self)",
+     "source": {
+      "source": "tc_sheet:Action (tools/job_audit/schemas/Action.yml)",
+      "tier": "client_sheet",
+      "note": "castType meaning and the shape label are INFERRED (community convention); nameless TC row = OPEN"
+     }
+    },
+    "evidence": {
+     "tier": "REF community BossMod (global build, not an official script, unverified for TW)",
+     "source": {
+      "path": "BossMod.Modules/RealmReborn/Extreme/Ex3Titan/Ex3TitanEnums.cs",
+      "line": 38,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Extreme/Ex3Titan/Ex3TitanEnums.cs#L38",
+      "commit": "6e74941cb3ad427f04422e98bb1eb348433d8098"
+     }
+    }
+   },
+   {
+    "namespace": "BossMod.RealmReborn.Extreme.Ex3Titan",
+    "symbol": "TumultGaoler",
+    "caster": "GraniteGaoler",
+    "casterOid": 2290,
+    "target": "self",
+    "ownerBnpcName": null,
+    "ownerRule": null,
+    "observedCastSec": 0.0,
+    "observedRange": null,
+    "shapeComment": null,
+    "coneDeg": null,
+    "tcAction": {
+     "actionId": 1476,
+     "tcRow": true,
+     "tcName": "激震",
+     "castSec": 0.0,
+     "recastSec": 30.0,
+     "castType": 2,
+     "effectRange": 100,
+     "xAxisModifier": 0,
+     "range": 0,
+     "omen": 0,
+     "actionCategory": 3,
+     "shapeLabel": "circle around the target",
+     "source": {
+      "source": "tc_sheet:Action (tools/job_audit/schemas/Action.yml)",
+      "tier": "client_sheet",
+      "note": "castType meaning and the shape label are INFERRED (community convention); nameless TC row = OPEN"
+     }
+    },
+    "evidence": {
+     "tier": "REF community BossMod (global build, not an official script, unverified for TW)",
+     "source": {
+      "path": "BossMod.Modules/RealmReborn/Extreme/Ex3Titan/Ex3TitanEnums.cs",
+      "line": 39,
+      "url": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Extreme/Ex3Titan/Ex3TitanEnums.cs#L39",
+      "commit": "6e74941cb3ad427f04422e98bb1eb348433d8098"
+     }
+    }
+   }
+  ],
+  "unattributedAbilityRefs": [
+   6,
+   8,
+   12,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19
+  ],
+  "timeline": {
+   "entries": [
+    {
+     "label": "Start",
+     "clockSec": 0,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 12,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "--sync--",
+     "clockSec": 0,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "InCombat",
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      0,
+      1
+     ],
+     "line": 13,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Landslide",
+     "clockSec": 10,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1467
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      10,
+      10
+     ],
+     "line": 15,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Weight Of The Land",
+     "clockSec": 18.7,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1470
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      20,
+      5
+     ],
+     "line": 16,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Mountain Buster",
+     "clockSec": 22.3,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1464
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 17,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Tumult x4",
+     "clockSec": 27.5,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 18,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Landslide",
+     "clockSec": 37.3,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1467
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 19,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Mountain Buster",
+     "clockSec": 41.4,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1464
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 20,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Weight Of The Land",
+     "clockSec": 48,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1470
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 21,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Mountain Buster",
+     "clockSec": 55.7,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1464
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 22,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Landslide",
+     "clockSec": 62,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1467
+     ],
+     "jumpKind": "jump",
+     "jumpTarget": 10,
+     "syncWindow": [
+      15,
+      15
+     ],
+     "line": 24,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Weight Of The Land",
+     "clockSec": 70.2,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 25,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Mountain Buster",
+     "clockSec": 74.3,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 26,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Tumult x4",
+     "clockSec": 79.5,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 27,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Landslide",
+     "clockSec": 89.3,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 28,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Mountain Buster",
+     "clockSec": 93.4,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 29,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Weight Of The Land",
+     "clockSec": 99.5,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 30,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Mountain Buster",
+     "clockSec": 107.7,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 31,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "--sync--",
+     "clockSec": 200,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "StartsUsing",
+     "actionIds": [
+      1472
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      200,
+      0
+     ],
+     "line": 35,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Geocrush",
+     "clockSec": 203,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1472
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 36,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Landslide",
+     "clockSec": 212.6,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1467
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 38,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Rock Throw",
+     "clockSec": 216.7,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      645
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 39,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Mountain Buster",
+     "clockSec": 220.8,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1464
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 40,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Upheaval",
+     "clockSec": 229.8,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1466
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 41,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Landslide",
+     "clockSec": 234.8,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1467
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 42,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Tumult x4",
+     "clockSec": 242,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 43,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Weight Of The Land",
+     "clockSec": 251,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1470
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      15,
+      15
+     ],
+     "line": 44,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Mountain Buster",
+     "clockSec": 254.6,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1464
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 45,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Landslide",
+     "clockSec": 262,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1467
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 46,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Weight Of The Land",
+     "clockSec": 271.7,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1470
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 47,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Bury (one side)",
+     "clockSec": 276.8,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1051
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 48,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Mountain Buster",
+     "clockSec": 278,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1464
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 49,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Burst",
+     "clockSec": 287.4,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1471
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 50,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Landslide",
+     "clockSec": 288.1,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1467
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 52,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Rock Throw",
+     "clockSec": 292.2,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      645
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 53,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Mountain Buster",
+     "clockSec": 296.3,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1464
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 54,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Upheaval",
+     "clockSec": 305.4,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1466
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 55,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Landslide",
+     "clockSec": 310.4,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1467
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 56,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Tumult x4",
+     "clockSec": 317.5,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 57,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Weight Of The Land",
+     "clockSec": 326.5,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1470
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      15,
+      15
+     ],
+     "line": 58,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Mountain Buster",
+     "clockSec": 330.1,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1464
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 59,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Landslide",
+     "clockSec": 337.3,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1467
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 60,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Weight Of The Land",
+     "clockSec": 347,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1470
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 61,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Bury (clock)",
+     "clockSec": 351.7,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 62,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Mountain Buster",
+     "clockSec": 353.6,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1464
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 63,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Burst",
+     "clockSec": 360.9,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 64,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Landslide",
+     "clockSec": 363.9,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1467
+     ],
+     "jumpKind": "jump",
+     "jumpTarget": 212.6,
+     "syncWindow": [
+      20,
+      20
+     ],
+     "line": 66,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Rock Throw",
+     "clockSec": 368,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 67,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Mountain Buster",
+     "clockSec": 372.1,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 68,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Upheaval",
+     "clockSec": 381.1,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 69,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Tumult x4",
+     "clockSec": 387.3,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 70,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Weight Of The Land",
+     "clockSec": 395.8,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 71,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Mountain Buster",
+     "clockSec": 399.9,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 72,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Landslide",
+     "clockSec": 407.3,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 73,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Weight Of The Land",
+     "clockSec": 416.5,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 74,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Bury (one side)",
+     "clockSec": 422.1,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 75,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Mountain Buster",
+     "clockSec": 423.3,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 76,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Burst",
+     "clockSec": 432.7,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 77,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "--sync--",
+     "clockSec": 500,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "StartsUsing",
+     "actionIds": [
+      1472
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      299,
+      0
+     ],
+     "line": 81,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Geocrush",
+     "clockSec": 503,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1472
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 82,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Weight Of The Land",
+     "clockSec": 515.6,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1470
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 83,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Rock Throw",
+     "clockSec": 521.2,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      645
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 84,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Rock Buster",
+     "clockSec": 526,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1463
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 85,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Upheaval",
+     "clockSec": 533,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1466
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 86,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Landslide",
+     "clockSec": 538,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1467
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 87,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Tumult x4",
+     "clockSec": 544,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 88,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Weight Of The Land",
+     "clockSec": 553.1,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1470
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      15,
+      15
+     ],
+     "line": 89,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Rock Buster",
+     "clockSec": 561.8,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1463
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 90,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Bury (clock)",
+     "clockSec": 563.8,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 91,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Landslide",
+     "clockSec": 570.8,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1467
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 92,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Burst",
+     "clockSec": 572.9,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 93,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Tumult x4",
+     "clockSec": 574.9,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 94,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Weight Of The Land",
+     "clockSec": 583,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1470
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 95,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "--untargetable--",
+     "clockSec": 593,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 96,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Earthen Fury",
+     "clockSec": 700,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1473
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      700,
+      0
+     ],
+     "line": 100,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Gaoler Adds (E/W)",
+     "clockSec": 713.1,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 101,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Gaoler Tumult",
+     "clockSec": 715.8,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 102,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Mountain Buster",
+     "clockSec": 716.3,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1464
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 103,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Bury x4",
+     "clockSec": 723.3,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 105,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Bury x4",
+     "clockSec": 725.8,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 106,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Landslide",
+     "clockSec": 730.2,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1467
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 107,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Burst x4",
+     "clockSec": 732.5,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 108,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Burst x4",
+     "clockSec": 734.9,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 109,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Mountain Buster",
+     "clockSec": 735.4,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1464
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 110,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Gaoler Landslide?",
+     "clockSec": 739.8,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 111,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Weight Of The Land",
+     "clockSec": 744,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1470
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 112,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Rock Throw",
+     "clockSec": 749.7,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      645
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 114,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Mountain Buster",
+     "clockSec": 753.9,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1464
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 115,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Upheaval",
+     "clockSec": 762.9,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1466
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 116,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Landslide",
+     "clockSec": 767.9,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1467
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 117,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Mountain Buster",
+     "clockSec": 779,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1464
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      15,
+      15
+     ],
+     "line": 118,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Tumult x4",
+     "clockSec": 783.2,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 119,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Weight Of The Land 1",
+     "clockSec": 792.2,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 120,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Weight Of The Land 2",
+     "clockSec": 794.7,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 121,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Mountain Buster",
+     "clockSec": 799.9,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1464
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 122,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Bury (row 1)",
+     "clockSec": 804.1,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 124,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Bury (row 2)",
+     "clockSec": 805,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 125,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Bury (row 3)",
+     "clockSec": 806.1,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 126,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Landslide",
+     "clockSec": 811,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1467
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 127,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Burst 1",
+     "clockSec": 813.1,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 128,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Burst 2",
+     "clockSec": 814.6,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 129,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Burst 3",
+     "clockSec": 816.1,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 130,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Mountain Buster",
+     "clockSec": 819.2,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1464
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 131,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Bury (all)",
+     "clockSec": 832.7,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1051
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 133,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Tumult x4",
+     "clockSec": 837,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 134,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Weight Of The Land",
+     "clockSec": 845.9,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1470
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 135,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "--untargetable--",
+     "clockSec": 852.5,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 136,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Burst",
+     "clockSec": 855.1,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1471
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 137,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Geocrush",
+     "clockSec": 856.7,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1472
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 138,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "--targetable--",
+     "clockSec": 857.1,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 139,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Landslide",
+     "clockSec": 862.4,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1467
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 140,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Gaoler Adds (E/W)",
+     "clockSec": 874,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 143,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Gaoler Tumult",
+     "clockSec": 876.7,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 144,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Mountain Buster",
+     "clockSec": 877.2,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "Ability",
+     "actionIds": [
+      1464
+     ],
+     "jumpKind": "jump",
+     "jumpTarget": 716.3,
+     "syncWindow": [
+      40,
+      40
+     ],
+     "line": 145,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Bury x4",
+     "clockSec": 884.2,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 147,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Bury x4",
+     "clockSec": 886.7,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 148,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Landslide",
+     "clockSec": 891.1,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 149,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Burst x4",
+     "clockSec": 893.4,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 150,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Burst x4",
+     "clockSec": 895.8,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 151,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Mountain Buster",
+     "clockSec": 896.3,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 152,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Gaoler Landslide?",
+     "clockSec": 900.7,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 153,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Weight Of The Land",
+     "clockSec": 904.4,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 154,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "--sync--",
+     "clockSec": 1000,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": "StartsUsing",
+     "actionIds": [
+      1474
+     ],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      1000,
+      1000
+     ],
+     "line": 158,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Upheaval Enrage",
+     "clockSec": 1010,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 159,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Upheaval Enrage",
+     "clockSec": 1022,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 160,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Upheaval Enrage",
+     "clockSec": 1034,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 161,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    },
+    {
+     "label": "Upheaval Enrage",
+     "clockSec": 1046,
+     "clockIsAbsoluteCombatTime": false,
+     "kind": "event_prediction_or_sync",
+     "syncEventType": null,
+     "actionIds": [],
+     "jumpKind": null,
+     "jumpTarget": null,
+     "syncWindow": [
+      null,
+      null
+     ],
+     "line": 162,
+     "path": "ui/raidboss/data/02-arr/trial/titan-ex.txt"
+    }
+   ],
+   "stateOrder": [
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<Ex3TitanAI>",
+     "args": [],
+     "line": 10
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<WeightOfTheLand>",
+     "args": [],
+     "line": 10
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<LandslideBurst>",
+     "args": [],
+     "line": 10
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "SimplePhase",
+     "args": [
+      "0",
+      "Phase1",
+      "\"Phase 1\""
+     ],
+     "line": 10
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<Ex3TitanAI>",
+     "args": [],
+     "line": 10
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<WeightOfTheLand>",
+     "args": [],
+     "line": 10
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<LandslideBurst>",
+     "args": [],
+     "line": 10
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "SimplePhase",
+     "args": [
+      "0u",
+      "Phase1",
+      "\"Phase 1\""
+     ],
+     "line": 10
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "SimplePhase",
+     "args": [
+      "1",
+      "Intermission1",
+      "\"Intermission 1\""
+     ],
+     "line": 15
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "SimplePhase",
+     "args": [
+      "1u",
+      "Intermission1",
+      "\"Intermission 1\""
+     ],
+     "line": 15
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<Ex3TitanAI>",
+     "args": [],
+     "line": 17
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<Upheaval>",
+     "args": [],
+     "line": 17
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<GraniteGaol>",
+     "args": [],
+     "line": 17
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<WeightOfTheLand>",
+     "args": [],
+     "line": 17
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<LandslideBurst>",
+     "args": [],
+     "line": 17
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "SimplePhase",
+     "args": [
+      "2",
+      "Phase2",
+      "\"Phase 2\""
+     ],
+     "line": 17
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<Ex3TitanAI>",
+     "args": [],
+     "line": 17
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<Upheaval>",
+     "args": [],
+     "line": 17
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<GraniteGaol>",
+     "args": [],
+     "line": 17
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<WeightOfTheLand>",
+     "args": [],
+     "line": 17
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<LandslideBurst>",
+     "args": [],
+     "line": 17
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "SimplePhase",
+     "args": [
+      "2u",
+      "Phase2",
+      "\"Phase 2\""
+     ],
+     "line": 17
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "SimplePhase",
+     "args": [
+      "3",
+      "Intermission2",
+      "\"Intermission 2\""
+     ],
+     "line": 24
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "SimplePhase",
+     "args": [
+      "3u",
+      "Intermission2",
+      "\"Intermission 2\""
+     ],
+     "line": 24
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<Ex3TitanAI>",
+     "args": [],
+     "line": 26
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<Upheaval>",
+     "args": [],
+     "line": 26
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<GraniteGaol>",
+     "args": [],
+     "line": 26
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<WeightOfTheLand>",
+     "args": [],
+     "line": 26
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<LandslideBurst>",
+     "args": [],
+     "line": 26
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "SimplePhase",
+     "args": [
+      "4",
+      "Phase3",
+      "\"Phase 3\""
+     ],
+     "line": 26
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<Ex3TitanAI>",
+     "args": [],
+     "line": 26
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<Upheaval>",
+     "args": [],
+     "line": 26
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<GraniteGaol>",
+     "args": [],
+     "line": 26
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<WeightOfTheLand>",
+     "args": [],
+     "line": 26
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<LandslideBurst>",
+     "args": [],
+     "line": 26
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "SimplePhase",
+     "args": [
+      "4u",
+      "Phase3",
+      "\"Phase 3\""
+     ],
+     "line": 26
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "SimplePhase",
+     "args": [
+      "5",
+      "Intermission3",
+      "\"Intermission 3\""
+     ],
+     "line": 33
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "SimplePhase",
+     "args": [
+      "5u",
+      "Intermission3",
+      "\"Intermission 3\""
+     ],
+     "line": 33
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<GaolerVoidzone>",
+     "args": [],
+     "line": 35
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<Ex3TitanAI>",
+     "args": [],
+     "line": 35
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<Upheaval>",
+     "args": [],
+     "line": 35
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<GraniteGaol>",
+     "args": [],
+     "line": 35
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<WeightOfTheLand>",
+     "args": [],
+     "line": 35
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<LandslideBurst>",
+     "args": [],
+     "line": 35
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "DeathPhase",
+     "args": [
+      "6",
+      "Phase4"
+     ],
+     "line": 35
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<GaolerVoidzone>",
+     "args": [],
+     "line": 35
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<Ex3TitanAI>",
+     "args": [],
+     "line": 35
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<Upheaval>",
+     "args": [],
+     "line": 35
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<GraniteGaol>",
+     "args": [],
+     "line": 35
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<WeightOfTheLand>",
+     "args": [],
+     "line": 35
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<LandslideBurst>",
+     "args": [],
+     "line": 35
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "DeathPhase",
+     "args": [
+      "6u",
+      "Phase4"
+     ],
+     "line": 35
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "Targetable",
+     "args": [
+      "id + 0x100",
+      "false",
+      "2.1f",
+      "\"Disappear\""
+     ],
+     "line": 93
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "Targetable",
+     "args": [
+      "id + 0x100u",
+      "false",
+      "2.1f",
+      "\"Disappear\""
+     ],
+     "line": 93
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "SetHint",
+     "args": [
+      "StateMachine.StateHint.DowntimeEnd"
+     ],
+     "line": 94
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActorTargetable",
+     "args": [
+      "id + 0x101",
+      "_module.Heart",
+      "true",
+      "0.2f",
+      "\"Heart appears\""
+     ],
+     "line": 94
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "SetHint",
+     "args": [
+      "StateMachine.StateHint.DowntimeEnd"
+     ],
+     "line": 94
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActorTargetable",
+     "args": [
+      "id + 0x101u",
+      "_module.Heart",
+      "true",
+      "0.2f",
+      "\"Heart appears\""
+     ],
+     "line": 94
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActorTargetable",
+     "args": [
+      "id + 0x80000",
+      "_module.Heart",
+      "false",
+      "9.5f",
+      "\"Heart enrage\""
+     ],
+     "line": 108
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActorTargetable",
+     "args": [
+      "id + 0x80000u",
+      "_module.Heart",
+      "false",
+      "9.5f",
+      "\"Heart enrage\""
+     ],
+     "line": 108
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "SetHint",
+     "args": [
+      "StateMachine.StateHint.Raidwide"
+     ],
+     "line": 113
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "Targetable",
+     "args": [
+      "id",
+      "true",
+      "5.3f",
+      "\"Reappear + raidwide\""
+     ],
+     "line": 113
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "SetHint",
+     "args": [
+      "StateMachine.StateHint.Raidwide"
+     ],
+     "line": 113
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "Targetable",
+     "args": [
+      "id",
+      "true",
+      "5.3f",
+      "\"Reappear + raidwide\""
+     ],
+     "line": 113
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "Condition",
+     "args": [
+      "id",
+      "delay",
+      "() => _module.Gaolers.Any(a => a.IsTargetable)",
+      "\"Adds\""
+     ],
+     "line": 129
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "Condition",
+     "args": [
+      "id",
+      "delay",
+      "() => _module.Gaolers.Any(a => a.IsTargetable)",
+      "\"Adds\""
+     ],
+     "line": 129
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "Cast",
+     "args": [
+      "id",
+      "AID.LandslideBoss",
+      "delay",
+      "2.2f",
+      "\"Landslide\""
+     ],
+     "line": 148
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "Cast",
+     "args": [
+      "id",
+      "AID.LandslideBoss",
+      "delay",
+      "2.2f",
+      "\"Landslide\""
+     ],
+     "line": 148
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "Cast",
+     "args": [
+      "id",
+      "AID.WeightOfTheLand",
+      "delay",
+      "2"
+     ],
+     "line": 153
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "Cast",
+     "args": [
+      "id",
+      "AID.WeightOfTheLand",
+      "delay",
+      "2f"
+     ],
+     "line": 153
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ComponentCondition<WeightOfTheLand>",
+     "args": [
+      "id + 2",
+      "twice ? 3 : 0.5f",
+      "comp => comp.Casters.Count == 0",
+      "\"Puddles\"",
+      "1",
+      "twice ? 1 : 0"
+     ],
+     "line": 154
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ComponentCondition<WeightOfTheLand>",
+     "args": [
+      "id + 2u",
+      "twice ? 3f : 0.5f",
+      "static comp => comp.Casters.Count == 0",
+      "\"Puddles\"",
+      "1",
+      "twice ? 1 : 0"
+     ],
+     "line": 154
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "SetHint",
+     "args": [
+      "StateMachine.StateHint.Tankbuster"
+     ],
+     "line": 159
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "DeactivateOnExit<MountainBuster>",
+     "args": [],
+     "line": 159
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<MountainBuster>",
+     "args": [],
+     "line": 159
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ComponentCondition<MountainBuster>",
+     "args": [
+      "id",
+      "delay",
+      "comp => comp.NumCasts > 0",
+      "\"Tankbuster\"",
+      "3"
+     ],
+     "line": 159
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "SetHint",
+     "args": [
+      "StateMachine.StateHint.Tankbuster"
+     ],
+     "line": 159
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "DeactivateOnExit<MountainBuster>",
+     "args": [],
+     "line": 159
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<MountainBuster>",
+     "args": [],
+     "line": 159
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ComponentCondition<MountainBuster>",
+     "args": [
+      "id",
+      "delay",
+      "static comp => comp.NumCasts > 0",
+      "\"Tankbuster\"",
+      "3"
+     ],
+     "line": 159
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "SetHint",
+     "args": [
+      "StateMachine.StateHint.Tankbuster"
+     ],
+     "line": 167
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "DeactivateOnExit<RockBuster>",
+     "args": [],
+     "line": 167
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<RockBuster>",
+     "args": [],
+     "line": 167
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ComponentCondition<RockBuster>",
+     "args": [
+      "id",
+      "delay",
+      "comp => comp.NumCasts > 0",
+      "\"Tankbuster\""
+     ],
+     "line": 167
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "SetHint",
+     "args": [
+      "StateMachine.StateHint.Tankbuster"
+     ],
+     "line": 167
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "DeactivateOnExit<RockBuster>",
+     "args": [],
+     "line": 167
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<RockBuster>",
+     "args": [],
+     "line": 167
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ComponentCondition<RockBuster>",
+     "args": [
+      "id",
+      "delay",
+      "static comp => comp.NumCasts > 0",
+      "\"Tankbuster\""
+     ],
+     "line": 167
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "SetHint",
+     "args": [
+      "StateMachine.StateHint.Raidwide"
+     ],
+     "line": 175
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<Tumult>",
+     "args": [],
+     "line": 175
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ComponentCondition<Tumult>",
+     "args": [
+      "id",
+      "delay",
+      "comp => comp.NumCasts > 0",
+      "\"Raidwide first\"",
+      "10"
+     ],
+     "line": 175
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "SetHint",
+     "args": [
+      "StateMachine.StateHint.Raidwide"
+     ],
+     "line": 175
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<Tumult>",
+     "args": [],
+     "line": 175
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ComponentCondition<Tumult>",
+     "args": [
+      "id",
+      "delay",
+      "static comp => comp.NumCasts > 0",
+      "\"Raidwide first\"",
+      "10"
+     ],
+     "line": 175
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "SetHint",
+     "args": [
+      "StateMachine.StateHint.Raidwide"
+     ],
+     "line": 178
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ComponentCondition<Tumult>",
+     "args": [
+      "id + 1",
+      "1.2f",
+      "comp => comp.NumCasts > 1"
+     ],
+     "line": 178
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "SetHint",
+     "args": [
+      "StateMachine.StateHint.Raidwide"
+     ],
+     "line": 178
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ComponentCondition<Tumult>",
+     "args": [
+      "id + 1u",
+      "1.2f",
+      "static comp => comp.NumCasts > 1"
+     ],
+     "line": 178
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "SetHint",
+     "args": [
+      "StateMachine.StateHint.Raidwide"
+     ],
+     "line": 180
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ComponentCondition<Tumult>",
+     "args": [
+      "id + 2",
+      "1.2f",
+      "comp => comp.NumCasts > 2"
+     ],
+     "line": 180
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "SetHint",
+     "args": [
+      "StateMachine.StateHint.Raidwide"
+     ],
+     "line": 180
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ComponentCondition<Tumult>",
+     "args": [
+      "id + 2u",
+      "1.2f",
+      "static comp => comp.NumCasts > 2"
+     ],
+     "line": 180
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "SetHint",
+     "args": [
+      "StateMachine.StateHint.Raidwide"
+     ],
+     "line": 182
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "DeactivateOnExit<Tumult>",
+     "args": [],
+     "line": 182
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ComponentCondition<Tumult>",
+     "args": [
+      "id + 3",
+      "1.2f",
+      "comp => comp.NumCasts > 3",
+      "\"Raidwide last\""
+     ],
+     "line": 182
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "SetHint",
+     "args": [
+      "StateMachine.StateHint.Raidwide"
+     ],
+     "line": 182
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "DeactivateOnExit<Tumult>",
+     "args": [],
+     "line": 182
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ComponentCondition<Tumult>",
+     "args": [
+      "id + 3u",
+      "1.2f",
+      "static comp => comp.NumCasts > 3",
+      "\"Raidwide last\""
+     ],
+     "line": 182
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<Crush>",
+     "args": [],
+     "line": 189
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "Targetable",
+     "args": [
+      "id",
+      "false",
+      "delay",
+      "\"Disappear\""
+     ],
+     "line": 189
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ActivateOnEnter<Crush>",
+     "args": [],
+     "line": 189
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "Targetable",
+     "args": [
+      "id",
+      "false",
+      "delay",
+      "\"Disappear\""
+     ],
+     "line": 189
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "DeactivateOnExit<Crush>",
+     "args": [],
+     "line": 191
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "Cast",
+     "args": [
+      "id + 0x10",
+      "AID.Geocrush",
+      "3.3f",
+      "3",
+      "\"Geocrush\""
+     ],
+     "line": 191
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "DeactivateOnExit<Crush>",
+     "args": [],
+     "line": 191
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "Cast",
+     "args": [
+      "id + 0x10u",
+      "AID.Geocrush",
+      "3.3f",
+      "3f",
+      "\"Geocrush\""
+     ],
+     "line": 191
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "Targetable",
+     "args": [
+      "id + 0x20",
+      "true",
+      "0.4f",
+      "\"Reappear\""
+     ],
+     "line": 194
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "Targetable",
+     "args": [
+      "id + 0x20u",
+      "true",
+      "0.4f",
+      "\"Reappear\""
+     ],
+     "line": 194
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ComponentCondition<GraniteGaol>",
+     "args": [
+      "id",
+      "delay",
+      "comp => comp.PendingFetters.Any()",
+      "\"Gaol markers\""
+     ],
+     "line": 199
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ComponentCondition<GraniteGaol>",
+     "args": [
+      "id",
+      "delay",
+      "static comp => comp.PendingFetters.Any()",
+      "\"Gaol markers\""
+     ],
+     "line": 199
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "Cast",
+     "args": [
+      "id + 0x200",
+      "AID.Upheaval",
+      "4.1f",
+      "5",
+      "\"Knockback\""
+     ],
+     "line": 205
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "Cast",
+     "args": [
+      "id + 0x200u",
+      "AID.Upheaval",
+      "4.1f",
+      "5f",
+      "\"Knockback\""
+     ],
+     "line": 205
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ComponentCondition<GraniteGaol>",
+     "args": [
+      "id",
+      "delay",
+      "comp => comp.PendingFetters.Any()",
+      "\"Gaol markers\""
+     ],
+     "line": 212
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ComponentCondition<GraniteGaol>",
+     "args": [
+      "id",
+      "delay",
+      "static comp => comp.PendingFetters.Any()",
+      "\"Gaol markers\""
+     ],
+     "line": 212
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "Cast",
+     "args": [
+      "id + 0x200",
+      "AID.Upheaval",
+      "2.0f",
+      "5",
+      "\"Knockback\""
+     ],
+     "line": 218
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "Cast",
+     "args": [
+      "id + 0x200u",
+      "AID.Upheaval",
+      "2.0f",
+      "5f",
+      "\"Knockback\""
+     ],
+     "line": 218
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ExecOnExit<LandslideBurst>",
+     "args": [
+      "comp => comp.MaxBombs = even ? 5 : 8"
+     ],
+     "line": 228
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ExecOnEnter<LandslideBurst>",
+     "args": [
+      "comp => comp.MaxBombs = 0"
+     ],
+     "line": 228
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ExecOnExit<LandslideBurst>",
+     "args": [
+      "comp => comp.MaxBombs = even ? 5 : 8"
+     ],
+     "line": 228
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ExecOnEnter<LandslideBurst>",
+     "args": [
+      "static comp => comp.MaxBombs = 0"
+     ],
+     "line": 228
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ExecOnExit<LandslideBurst>",
+     "args": [
+      "comp => comp.MaxBombs = 9"
+     ],
+     "line": 231
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "Cast",
+     "args": [
+      "id + 0x100",
+      "AID.LandslideBoss",
+      "8.1f",
+      "2.2f",
+      "\"Bombs & Landslide\""
+     ],
+     "line": 231
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ExecOnExit<LandslideBurst>",
+     "args": [
+      "static comp => comp.MaxBombs = 9"
+     ],
+     "line": 231
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "Cast",
+     "args": [
+      "id + 0x100u",
+      "AID.LandslideBoss",
+      "8.1f",
+      "2.2f",
+      "\"Bombs & Landslide\""
+     ],
+     "line": 231
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ExecOnExit<LandslideBurst>",
+     "args": [
+      "comp => comp.MaxBombs = 5"
+     ],
+     "line": 239
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ExecOnEnter<LandslideBurst>",
+     "args": [
+      "comp => comp.MaxBombs = 0"
+     ],
+     "line": 239
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "CastStart",
+     "args": [
+      "id + 0x100",
+      "AID.LandslideBoss",
+      "delay"
+     ],
+     "line": 239
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ExecOnExit<LandslideBurst>",
+     "args": [
+      "static comp => comp.MaxBombs = 5"
+     ],
+     "line": 239
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ExecOnEnter<LandslideBurst>",
+     "args": [
+      "static comp => comp.MaxBombs = 0"
+     ],
+     "line": 239
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "CastStart",
+     "args": [
+      "id + 0x100u",
+      "AID.LandslideBoss",
+      "delay"
+     ],
+     "line": 239
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "CastEnd",
+     "args": [
+      "id + 0x101",
+      "2.2f",
+      "\"Landslide + Bombs\""
+     ],
+     "line": 242
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "CastEnd",
+     "args": [
+      "id + 0x101u",
+      "2.2f",
+      "\"Landslide + Bombs\""
+     ],
+     "line": 242
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ExecOnExit<LandslideBurst>",
+     "args": [
+      "comp => comp.MaxBombs = 4"
+     ],
+     "line": 249
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ExecOnEnter<LandslideBurst>",
+     "args": [
+      "comp => comp.MaxBombs = 0"
+     ],
+     "line": 249
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "CastStart",
+     "args": [
+      "id + 0x100",
+      "AID.LandslideBoss",
+      "delay"
+     ],
+     "line": 249
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ExecOnExit<LandslideBurst>",
+     "args": [
+      "static comp => comp.MaxBombs = 4"
+     ],
+     "line": 249
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ExecOnEnter<LandslideBurst>",
+     "args": [
+      "static comp => comp.MaxBombs = 0"
+     ],
+     "line": 249
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "CastStart",
+     "args": [
+      "id + 0x100u",
+      "AID.LandslideBoss",
+      "delay"
+     ],
+     "line": 249
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "CastEnd",
+     "args": [
+      "id + 0x101",
+      "2.2f",
+      "\"Landslide\""
+     ],
+     "line": 252
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "CastEnd",
+     "args": [
+      "id + 0x101u",
+      "2.2f",
+      "\"Landslide\""
+     ],
+     "line": 252
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ExecOnExit<LandslideBurst>",
+     "args": [
+      "comp => comp.MaxBombs = 9"
+     ],
+     "line": 253
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ComponentCondition<LandslideBurst>",
+     "args": [
+      "id + 0x200",
+      "2.2f",
+      "comp => comp.NumActiveBursts <= 5",
+      "\"First bombs\""
+     ],
+     "line": 253
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ExecOnExit<LandslideBurst>",
+     "args": [
+      "static comp => comp.MaxBombs = 9"
+     ],
+     "line": 253
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ComponentCondition<LandslideBurst>",
+     "args": [
+      "id + 0x200u",
+      "2.2f",
+      "static comp => comp.NumActiveBursts <= 5",
+      "\"First bombs\""
+     ],
+     "line": 253
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ExecOnEnter<LandslideBurst>",
+     "args": [
+      "comp => comp.MaxBombs = 0"
+     ],
+     "line": 261
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "CastStart",
+     "args": [
+      "id + 0x100",
+      "AID.LandslideBoss",
+      "delay"
+     ],
+     "line": 261
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ExecOnEnter<LandslideBurst>",
+     "args": [
+      "static comp => comp.MaxBombs = 0"
+     ],
+     "line": 261
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "CastStart",
+     "args": [
+      "id + 0x100u",
+      "AID.LandslideBoss",
+      "delay"
+     ],
+     "line": 261
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ExecOnExit<LandslideBurst>",
+     "args": [
+      "comp => comp.MaxBombs = 6"
+     ],
+     "line": 263
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "CastEnd",
+     "args": [
+      "id + 0x101",
+      "2.2f",
+      "\"Landslide\""
+     ],
+     "line": 263
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ExecOnExit<LandslideBurst>",
+     "args": [
+      "static comp => comp.MaxBombs = 6"
+     ],
+     "line": 263
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "CastEnd",
+     "args": [
+      "id + 0x101u",
+      "2.2f",
+      "\"Landslide\""
+     ],
+     "line": 263
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ComponentCondition<LandslideBurst>",
+     "args": [
+      "id + 0x200",
+      "0.2f",
+      "comp => comp.NumActiveBursts > 6"
+     ],
+     "line": 265
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ComponentCondition<LandslideBurst>",
+     "args": [
+      "id + 0x200u",
+      "0.2f",
+      "static comp => comp.NumActiveBursts > 6"
+     ],
+     "line": 265
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ExecOnExit<LandslideBurst>",
+     "args": [
+      "comp => comp.MaxBombs = 9"
+     ],
+     "line": 266
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ComponentCondition<LandslideBurst>",
+     "args": [
+      "id + 0x201",
+      "2.0f",
+      "comp => comp.NumActiveBursts <= 6",
+      "\"First bombs\""
+     ],
+     "line": 266
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ExecOnExit<LandslideBurst>",
+     "args": [
+      "static comp => comp.MaxBombs = 9"
+     ],
+     "line": 266
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ComponentCondition<LandslideBurst>",
+     "args": [
+      "id + 0x201u",
+      "2.0f",
+      "static comp => comp.NumActiveBursts <= 6",
+      "\"First bombs\""
+     ],
+     "line": 266
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ExecOnExit<Ex3TitanAI>",
+     "args": [
+      "comp => comp.KillNextBomb = true"
+     ],
+     "line": 272
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "Condition",
+     "args": [
+      "id",
+      "delay",
+      "() => _module.Bombs.Any(a => a.IsTargetable)",
+      "\"Bombs to kill\""
+     ],
+     "line": 272
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "ExecOnExit<Ex3TitanAI>",
+     "args": [
+      "static comp => comp.KillNextBomb = true"
+     ],
+     "line": 272
+    },
+    {
+     "namespace": "Ex3Titan",
+     "builder": "Condition",
+     "args": [
+      "id",
+      "delay",
+      "() => _module.Bombs.Any(a => a.IsTargetable)",
+      "\"Bombs to kill\""
+     ],
+     "line": 272
+    }
+   ],
+   "tier": "REF community cactbot timeline (global patch, unverified for TW; clocks are not absolute combat time unless flagged)",
+   "mechanicComponents": [
+    {
+     "component": "WeightOfTheLand",
+     "base": ": Components.StandardAOEs(module, AID.WeightOfTheLandAOE, 6)",
+     "line": 3,
+     "evidenceType": "COMMUNITY_OBSERVATION_NOT_OFFICIAL_SERVER_SCRIPT"
+    },
+    {
+     "component": "GaolerVoidzone",
+     "base": ": Components.Voidzone(module, 5, OID.GaolerVoidzone)",
+     "line": 4,
+     "evidenceType": "COMMUNITY_OBSERVATION_NOT_OFFICIAL_SERVER_SCRIPT"
+    },
+    {
+     "component": null,
+     "base": null,
+     "line": 16,
+     "evidenceType": "COMMUNITY_OBSERVATION_NOT_OFFICIAL_SERVER_SCRIPT"
+    },
+    {
+     "component": null,
+     "base": null,
+     "line": 193,
+     "evidenceType": "COMMUNITY_OBSERVATION_NOT_OFFICIAL_SERVER_SCRIPT"
+    },
+    {
+     "component": "Geocrush",
+     "base": ": Components.CastCounter(module, AID.Geocrush)",
+     "line": 3,
+     "evidenceType": "COMMUNITY_OBSERVATION_NOT_OFFICIAL_SERVER_SCRIPT"
+    },
+    {
+     "component": "LandslideBurst",
+     "base": ": Components.GenericAOEs(module)",
+     "line": 4,
+     "evidenceType": "COMMUNITY_OBSERVATION_NOT_OFFICIAL_SERVER_SCRIPT"
+    },
+    {
+     "component": "MountainBuster",
+     "base": ": Components.Cleave",
+     "line": 3,
+     "evidenceType": "COMMUNITY_OBSERVATION_NOT_OFFICIAL_SERVER_SCRIPT"
+    },
+    {
+     "component": null,
+     "base": null,
+     "line": 5,
+     "evidenceType": "COMMUNITY_OBSERVATION_NOT_OFFICIAL_SERVER_SCRIPT"
+    },
+    {
+     "component": "RockBuster",
+     "base": ": Components.Cleave",
+     "line": 18,
+     "evidenceType": "COMMUNITY_OBSERVATION_NOT_OFFICIAL_SERVER_SCRIPT"
+    },
+    {
+     "component": null,
+     "base": null,
+     "line": 20,
+     "evidenceType": "COMMUNITY_OBSERVATION_NOT_OFFICIAL_SERVER_SCRIPT"
+    },
+    {
+     "component": "Tumult",
+     "base": ": Components.CastCounter(module, AID.TumultBoss)",
+     "line": 3,
+     "evidenceType": "COMMUNITY_OBSERVATION_NOT_OFFICIAL_SERVER_SCRIPT"
+    },
+    {
+     "component": "Upheaval",
+     "base": ": Components.Knockback(module, AID.Upheaval)",
+     "line": 4,
+     "evidenceType": "COMMUNITY_OBSERVATION_NOT_OFFICIAL_SERVER_SCRIPT"
+    },
+    {
+     "component": "WeightOfTheLand",
+     "base": ": Components.SimpleAOEs(module, (uint)AID.WeightOfTheLandAOE, 6f)",
+     "line": 3,
+     "evidenceType": "COMMUNITY_OBSERVATION_NOT_OFFICIAL_SERVER_SCRIPT"
+    },
+    {
+     "component": "GaolerVoidzone",
+     "base": ": Components.Voidzone(module, 5, m => m.Enemies((uint)OID.GaolerVoidzone).Where(e => e.EventState != 7))",
+     "line": 4,
+     "evidenceType": "COMMUNITY_OBSERVATION_NOT_OFFICIAL_SERVER_SCRIPT"
+    },
+    {
+     "component": null,
+     "base": null,
+     "line": 16,
+     "evidenceType": "COMMUNITY_OBSERVATION_NOT_OFFICIAL_SERVER_SCRIPT"
+    },
+    {
+     "component": null,
+     "base": null,
+     "line": 193,
+     "evidenceType": "COMMUNITY_OBSERVATION_NOT_OFFICIAL_SERVER_SCRIPT"
+    },
+    {
+     "component": "Geocrush",
+     "base": ": Components.CastCounter(module, (uint)AID.Geocrush)",
+     "line": 3,
+     "evidenceType": "COMMUNITY_OBSERVATION_NOT_OFFICIAL_SERVER_SCRIPT"
+    },
+    {
+     "component": "LandslideBurst",
+     "base": ": Components.GenericAOEs(module)",
+     "line": 4,
+     "evidenceType": "COMMUNITY_OBSERVATION_NOT_OFFICIAL_SERVER_SCRIPT"
+    },
+    {
+     "component": "MountainBuster",
+     "base": ": Components.Cleave",
+     "line": 3,
+     "evidenceType": "COMMUNITY_OBSERVATION_NOT_OFFICIAL_SERVER_SCRIPT"
+    },
+    {
+     "component": null,
+     "base": null,
+     "line": 5,
+     "evidenceType": "COMMUNITY_OBSERVATION_NOT_OFFICIAL_SERVER_SCRIPT"
+    },
+    {
+     "component": "RockBuster",
+     "base": ": Components.Cleave",
+     "line": 18,
+     "evidenceType": "COMMUNITY_OBSERVATION_NOT_OFFICIAL_SERVER_SCRIPT"
+    },
+    {
+     "component": null,
+     "base": null,
+     "line": 20,
+     "evidenceType": "COMMUNITY_OBSERVATION_NOT_OFFICIAL_SERVER_SCRIPT"
+    },
+    {
+     "component": "Tumult",
+     "base": ": Components.CastCounter(module, (uint)AID.TumultBoss)",
+     "line": 3,
+     "evidenceType": "COMMUNITY_OBSERVATION_NOT_OFFICIAL_SERVER_SCRIPT"
+    },
+    {
+     "component": "Upheaval",
+     "base": ": Components.GenericKnockback(module, (uint)AID.Upheaval)",
+     "line": 4,
+     "evidenceType": "COMMUNITY_OBSERVATION_NOT_OFFICIAL_SERVER_SCRIPT"
+    }
+   ]
+  },
+  "winCondition": {
+   "rule": "clear when every boss with role final is down",
+   "finalBnpcNames": [
+    1801
+   ],
+   "midBnpcNames": [],
+   "sequence": null,
+   "failure": "party wipe (all members down) ends the instance attempt (standard rule, implementation_choice; no local source)",
+   "deathToClearTrigger": "OPEN (no local source ties an actor death to the clear; duty2x-b/c, blk-duty-bosses)",
+   "timeLimitMin": 60
+  },
+  "loot": {
+   "tier": "REF community (Garland Tools duty export via the pack); item names are TC rows; no probabilities; runtime_ready false",
+   "fights": [
+    {
+     "fightIndex": 0,
+     "meaning": "boss fight (index in the Garland duty export)",
+     "bossNamesEn": [
+      "Titan"
+     ],
+     "boundBnpcName": 1801,
+     "bindingTier": "INFERRED: fight index == boss order, counts equal",
+     "items": [
+      {
+       "context": "fight_chest",
+       "itemId": 4195,
+       "tcName": "厚土禦敵耳墜",
+       "enName": "Tremor Earrings of Fending",
+       "quantity": null,
+       "extraDropConditions": false,
+       "treasureIndex": 0,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_chest",
+       "itemId": 4295,
+       "tcName": "厚土強攻耳墜",
+       "enName": "Tremor Earrings of Slaying",
+       "quantity": null,
+       "extraDropConditions": false,
+       "treasureIndex": 0,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_chest",
+       "itemId": 4296,
+       "tcName": "厚土精準耳墜",
+       "enName": "Tremor Earrings of Aiming",
+       "quantity": null,
+       "extraDropConditions": false,
+       "treasureIndex": 0,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_chest",
+       "itemId": 4297,
+       "tcName": "厚土詠咒耳墜",
+       "enName": "Tremor Earrings of Casting",
+       "quantity": null,
+       "extraDropConditions": false,
+       "treasureIndex": 0,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_chest",
+       "itemId": 4298,
+       "tcName": "厚土治癒耳墜",
+       "enName": "Tremor Earrings of Healing",
+       "quantity": null,
+       "extraDropConditions": false,
+       "treasureIndex": 0,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_chest",
+       "itemId": 6163,
+       "tcName": "泰坦魔岩",
+       "enName": "Crag Heart",
+       "quantity": null,
+       "extraDropConditions": false,
+       "treasureIndex": 0,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_chest",
+       "itemId": 6994,
+       "tcName": "夢魘笛",
+       "enName": "Nightmare Whistle",
+       "quantity": null,
+       "extraDropConditions": false,
+       "treasureIndex": 0,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_chest",
+       "itemId": 7846,
+       "tcName": "土妖笛",
+       "enName": "Gullfaxi Whistle",
+       "quantity": null,
+       "extraDropConditions": false,
+       "treasureIndex": 0,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_chest",
+       "itemId": 14285,
+       "tcName": "陳舊的樂譜：重壓滅頂",
+       "enName": "Faded Copy of Under the Weight",
+       "quantity": null,
+       "extraDropConditions": false,
+       "treasureIndex": 0,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_drop",
+       "itemId": 9812,
+       "tcName": "九宮幻卡：泰坦",
+       "enName": "Titan Card",
+       "quantity": null,
+       "extraDropConditions": true,
+       "treasureIndex": null,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      },
+      {
+       "context": "fight_token",
+       "itemId": 28,
+       "tcName": "亞拉戈詩學神典石",
+       "enName": "Allagan Tomestone of Poetics",
+       "quantity": 20,
+       "extraDropConditions": false,
+       "treasureIndex": null,
+       "source": "GARLAND_DUTY_REWARD_DETAILS",
+       "sourceUrl": "https://github.com/ufx/GarlandTools/blob/04cadd2e1e0de86c20aa9303faa082c7971f8d8b/Supplemental/FFXIV%20Data%20-%20Duties.json"
+      }
+     ]
+    }
+   ],
+   "dutyItemEdges": [],
+   "dutyItemEdgesNote": "used only when no fight rows exist: items known to drop somewhere in the duty, no boss or chest binding (OPEN)",
+   "coffersInLayout": "see duty2x-b/c and data/original-client/duties for markers (not repeated here)"
+  },
+  "adds": [
+   {
+    "bnpcName": 1804,
+    "tcName": "花崗石牢",
+    "bnpcBase": 1506,
+    "rows": 34,
+    "isBossName": false,
+    "baseRow": {
+     "bnpcBase": 1506,
+     "rowInTcSheet": true,
+     "modelChara": 249,
+     "rank": 0,
+     "tier": "client_sheet"
+    },
+    "placedAsAmbient": false,
+    "clusters": [
+     {
+      "centroid": [
+       1.481,
+       -0.166,
+       1.204
+      ],
+      "members": 25,
+      "observationIds": [
+       "aku:4654810",
+       "aku:4654811",
+       "aku:6382581",
+       "aku:6383086",
+       "aku:6383192",
+       "aku:6384221",
+       "aku:6384750",
+       "aku:10705941",
+       "aku:10706626",
+       "aku:10706627",
+       "aku:10706777",
+       "aku:10706778",
+       "aku:10707156",
+       "aku:10710855",
+       "aku:10715241",
+       "aku:10717106",
+       "aku:10718066",
+       "aku:10718575",
+       "aku:10866651",
+       "aku:23026478",
+       "aku:23028165",
+       "aku:23036839",
+       "aku:53215153",
+       "aku:55491673",
+       "aku:63568860"
+      ]
+     },
+     {
+      "centroid": [
+       -9.238,
+       -0.001,
+       -0.71
+      ],
+      "members": 4,
+      "observationIds": [
+       "aku:6382580",
+       "aku:10705663",
+       "aku:10705902",
+       "aku:10706153"
+      ]
+     },
+     {
+      "centroid": [
+       6.12,
+       -30.274,
+       20.309
+      ],
+      "members": 2,
+      "observationIds": [
+       "aku:10713600",
+       "aku:10719756"
+      ]
+     },
+     {
+      "centroid": [
+       -3.054,
+       -39.154,
+       -24.089
+      ],
+      "members": 2,
+      "observationIds": [
+       "aku:10719930",
+       "aku:49688538"
+      ]
+     },
+     {
+      "centroid": [
+       -11.835,
+       -47.494,
+       10.091
+      ],
+      "members": 1,
+      "observationIds": [
+       "aku:49688539"
+      ]
+     }
+    ],
+    "tier": "observation_cluster (AkuTrack API, international, collector patch unknown; not spawn anchors)"
+   },
+   {
+    "bnpcName": 2325,
+    "tcName": "花崗石衛",
+    "bnpcBase": 2290,
+    "rows": 23,
+    "isBossName": false,
+    "baseRow": {
+     "bnpcBase": 2290,
+     "rowInTcSheet": true,
+     "modelChara": 618,
+     "rank": 0,
+     "tier": "client_sheet"
+    },
+    "placedAsAmbient": false,
+    "clusters": [
+     {
+      "centroid": [
+       -2.463,
+       -0.0,
+       -0.263
+      ],
+      "members": 18,
+      "observationIds": [
+       "aku:4654351",
+       "aku:4654650",
+       "aku:4654651",
+       "aku:4654917",
+       "aku:6384960",
+       "aku:6723109",
+       "aku:6724656",
+       "aku:10713569",
+       "aku:10715040",
+       "aku:10715041",
+       "aku:10715860",
+       "aku:10716561",
+       "aku:10718626",
+       "aku:10719734",
+       "aku:10719753",
+       "aku:10721204",
+       "aku:23034497",
+       "aku:37550558"
+      ]
+     },
+     {
+      "centroid": [
+       7.528,
+       -0.0,
+       -1.206
+      ],
+      "members": 5,
+      "observationIds": [
+       "aku:4654352",
+       "aku:4654918",
+       "aku:6386046",
+       "aku:6725203",
+       "aku:10715257"
+      ]
+     }
+    ],
+    "tier": "observation_cluster (AkuTrack API, international, collector patch unknown; not spawn anchors)"
+   },
+   {
+    "bnpcName": 1802,
+    "tcName": "泰坦的核心",
+    "bnpcBase": 1509,
+    "rows": 17,
+    "isBossName": false,
+    "baseRow": {
+     "bnpcBase": 1509,
+     "rowInTcSheet": true,
+     "modelChara": 484,
+     "rank": 2,
+     "tier": "client_sheet"
+    },
+    "placedAsAmbient": false,
+    "clusters": [
+     {
+      "centroid": [
+       0.575,
+       -0.0,
+       -1.724
+      ],
+      "members": 17,
+      "observationIds": [
+       "aku:4654343",
+       "aku:4654579",
+       "aku:4654909",
+       "aku:6383606",
+       "aku:6385978",
+       "aku:10125529",
+       "aku:10706128",
+       "aku:10711022",
+       "aku:10714791",
+       "aku:10715226",
+       "aku:10716250",
+       "aku:10717087",
+       "aku:10719032",
+       "aku:10719606",
+       "aku:10721176",
+       "aku:41763619",
+       "aku:41774121"
+      ]
+     }
+    ],
+    "tier": "observation_cluster (AkuTrack API, international, collector patch unknown; not spawn anchors)"
+   },
+   {
+    "bnpcName": 1803,
+    "tcName": "爆破岩石",
+    "bnpcBase": 1504,
+    "rows": 13,
+    "isBossName": false,
+    "baseRow": {
+     "bnpcBase": 1504,
+     "rowInTcSheet": true,
+     "modelChara": 237,
+     "rank": 0,
+     "tier": "client_sheet"
+    },
+    "placedAsAmbient": false,
+    "clusters": [
+     {
+      "centroid": [
+       -4.63,
+       -0.0,
+       1.031
+      ],
+      "members": 8,
+      "observationIds": [
+       "aku:4654356",
+       "aku:4654655",
+       "aku:4654656",
+       "aku:4654658",
+       "aku:10705649",
+       "aku:10705650",
+       "aku:10705651",
+       "aku:10705933"
+      ]
+     },
+     {
+      "centroid": [
+       3.889,
+       -0.001,
+       -9.389
+      ],
+      "members": 2,
+      "observationIds": [
+       "aku:4654357",
+       "aku:4654654"
+      ]
+     },
+     {
+      "centroid": [
+       3.889,
+       -0.001,
+       9.389
+      ],
+      "members": 2,
+      "observationIds": [
+       "aku:4654358",
+       "aku:4654657"
+      ]
+     },
+     {
+      "centroid": [
+       11.0,
+       -0.002,
+       0.0
+      ],
+      "members": 1,
+      "observationIds": [
+       "aku:4654359"
+      ]
+     }
+    ],
+    "tier": "observation_cluster (AkuTrack API, international, collector patch unknown; not spawn anchors)"
+   }
+  ],
+  "trashUnbound": [
+   {
+    "instanceId": 4256118,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 434,
+    "position": [
+     0.0,
+     -0.0,
+     -20.0
+    ],
+    "observedNameIds": {
+     "1801": 26
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4256180,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1506,
+    "position": [
+     0.0,
+     -0.0,
+     -15.0
+    ],
+    "observedNameIds": {
+     "1804": 34
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4292876,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     0.0,
+     -0.0,
+     0.0
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4292877,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     0.0,
+     0.0,
+     -12.0
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4292878,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     8.485,
+     0.0,
+     -8.485
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4292879,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     12.0,
+     0.0,
+     0.0
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4292880,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     8.485,
+     0.0,
+     8.485
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4292881,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     0.0,
+     0.0,
+     12.0
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4292882,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     -8.485,
+     0.0,
+     8.485
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4292883,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     -12.0,
+     0.0,
+     0.0
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4292884,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     -8.485,
+     0.0,
+     -8.485
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4378613,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     2.0,
+     0.0,
+     -3.4641
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4378614,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     2.0,
+     0.0,
+     3.4641
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4378615,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     -4.0,
+     0.0,
+     0.3
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4378616,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     3.7641,
+     0.0,
+     -2.0
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4378617,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     0.0,
+     0.0,
+     4.0
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4378618,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     -3.7641,
+     0.0,
+     -2.0
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4378619,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     4.0,
+     -0.0,
+     0.0
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4378620,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     -2.0,
+     0.0,
+     3.7641
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4378621,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     -2.0,
+     0.0,
+     -3.7641
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4378622,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     0.0,
+     -0.0,
+     -4.0
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4378623,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     3.7641,
+     0.0,
+     2.0
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4378624,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     -3.7641,
+     0.0,
+     2.0
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4378625,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     0.0,
+     0.0,
+     -11.0
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4378626,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     9.5262,
+     -0.0,
+     -5.5
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4378627,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     9.5262,
+     0.0,
+     5.5
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4378628,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     0.0,
+     0.0,
+     11.0
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4378629,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     -9.5262,
+     0.0,
+     5.5
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4378630,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     -9.5262,
+     0.0,
+     -5.5
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4378631,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     0.0,
+     0.0,
+     -7.7781
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4378632,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     7.7781,
+     0.0,
+     0.0
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4378633,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     0.0,
+     0.0,
+     7.7781
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4378634,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     -7.7781,
+     0.0,
+     0.0
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4378635,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     0.0,
+     0.0,
+     -8.5
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4378636,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     5.75,
+     0.0,
+     -5.75
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4378638,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     8.5,
+     -0.0,
+     0.0
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4378639,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     5.75,
+     -0.0,
+     5.75
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4378643,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     0.0,
+     -0.0,
+     8.5
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4378644,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     -5.75,
+     -0.0,
+     5.75
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4378645,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     -8.5,
+     0.0,
+     0.0
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4378646,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     -5.75,
+     0.0,
+     -5.75
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4378652,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 2290,
+    "position": [
+     -8.0,
+     0.0,
+     0.0
+    ],
+    "observedNameIds": {
+     "2325": 23
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4378653,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 2290,
+    "position": [
+     8.0,
+     0.0,
+     0.0
+    ],
+    "observedNameIds": {
+     "2325": 23
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4388877,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     0.0,
+     0.0,
+     -11.0
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4388878,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     7.7781,
+     0.0,
+     -7.7781
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4388879,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     11.0,
+     0.0,
+     0.0
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4388880,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     7.7781,
+     0.0,
+     7.7781
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4388881,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     0.0,
+     0.0,
+     11.0
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4388882,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     -7.7781,
+     0.0,
+     7.7781
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4388883,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     -11.0,
+     0.0,
+     0.0
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4388884,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 1504,
+    "position": [
+     -7.7781,
+     0.0,
+     -7.7781
+    ],
+    "observedNameIds": {
+     "1803": 13
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   },
+   {
+    "instanceId": 4550248,
+    "layer": "LVD_BNPC_03",
+    "bnpcBase": 2286,
+    "position": [
+     3.0394,
+     -0.0,
+     -6.3134
+    ],
+    "observedNameIds": {
+     "108": 1
+    },
+    "reason": "base observed with several names or never observed: no binding"
+   }
+  ],
+  "trashPacks": [
+   {
+    "centroid": [
+     0.0,
+     0.0,
+     -12.917
+    ],
+    "members": [
+     4256118,
+     4256180,
+     4292877,
+     4378625,
+     4378635,
+     4388877
+    ],
+    "layers": [
+     "LVD_BNPC_03"
+    ],
+    "legacyBases": [
+     434,
+     1504,
+     1506
+    ],
+    "bnpcName": null,
+    "nameTier": "OPEN: legacy base ids are not valid for 7.3 and none is observed here; pick the name from adds[] clusters by distance in the integrator",
+    "tier": "legacy_layout_candidate positions; pack linkage 12 m = implementation_choice"
+   },
+   {
+    "centroid": [
+     0.066,
+     0.0,
+     0.793
+    ],
+    "members": [
+     4292876,
+     4292878,
+     4292879,
+     4292880,
+     4292881,
+     4292882,
+     4292883,
+     4292884,
+     4378613,
+     4378614,
+     4378615,
+     4378616,
+     4378617,
+     4378618,
+     4378619,
+     4378620,
+     4378621,
+     4378622,
+     4378623,
+     4378624,
+     4378626,
+     4378627,
+     4378628,
+     4378629,
+     4378630,
+     4378631,
+     4378632,
+     4378633,
+     4378634,
+     4378636,
+     4378638,
+     4378639,
+     4378643,
+     4378644,
+     4378645,
+     4378646,
+     4378652,
+     4378653,
+     4388878,
+     4388879
+    ],
+    "layers": [
+     "LVD_BNPC_03"
+    ],
+    "legacyBases": [
+     1504,
+     2290
+    ],
+    "bnpcName": null,
+    "nameTier": "OPEN: legacy base ids are not valid for 7.3 and none is observed here; pick the name from adds[] clusters by distance in the integrator",
+    "tier": "legacy_layout_candidate positions; pack linkage 12 m = implementation_choice"
+   }
+  ],
+  "bossAndGimmickLayoutRows": [],
+  "helperRule": "bases whose ModelChara is 480 are helper actors and must not receive death credit",
+  "fallbackPolicy": {
+   "label": "改編 fallback",
+   "rule": "a boss with no attributed ability or no timeline auto-attacks (Action 870) and uses its listed abilities on a fixed cooldown",
+   "intervalSec": 30.0
+  },
+  "open": [
+   "death -> duty clear trigger",
+   "native placement/BNpcBase of the final actor",
+   "arrival PopRange",
+   "chest/clear image/exit/return reward",
+   "whether Duty Finder lists the duty on the TC client",
+   "ilvl gate behaviour (sheet value only)",
+   "HP of every boss (no source)",
+   "death -> clear trigger",
+   "native BattleNPC placement of bosses",
+   "boss level",
+   "phase thresholds (no source unless a cactbot entry says so)",
+   "which of the listed abilities each add casts"
+  ],
+  "webIdentification": [],
+  "counts": {
+   "bosses": 1,
+   "abilities": 20,
+   "timelineEntries": 127,
+   "stateOrder": 172,
+   "trashPacks": 2,
+   "ambientGroups": 0,
+   "ambientPoints": 0,
+   "trashUnbound": 52,
+   "adds": 4,
+   "lootFights": 1,
+   "lootItems": 11
+  }
+ }
+}

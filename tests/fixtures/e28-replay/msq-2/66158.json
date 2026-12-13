@@ -1,0 +1,424 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-2",
+ "questId": 66158,
+ "name": "空虛的財富",
+ "level": 19,
+ "order": 89,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": false,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66157
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 19
+ },
+ "issuer": {
+  "npcId": 1003929,
+  "name": "伊桑巴德",
+  "territoryId": 145,
+  "position": [
+   -378.653,
+   -55.772,
+   106.798
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1003929,
+  "name": "伊桑巴德",
+  "territoryId": 145,
+  "position": [
+   -378.653,
+   -55.772,
+   106.798
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "枯骨營地的首領伊桑巴德有話要告訴冒險者。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1003929,
+     "name": "伊桑巴德",
+     "scenes": [
+      0
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "journalText": "「桑克瑞德」正在找冒險者。前去「蜥蜴人軍陣地」附近和他碰面。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和桑克瑞德對話",
+     "qty": 3
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1003977,
+     "name": "桑克瑞德",
+     "scenes": [
+      1
+     ],
+     "headScene": 1,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    }
+   ],
+   "seqAfter": 2,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 2,
+   "type": "interact-eobj",
+   "journalText": "桑克瑞德監視黃金市集時發現了可疑的蜥蜴人。蜥蜴人進入了「蜥蜴人軍陣地」。深入陣地尋找線索。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "在蜥蜴人軍陣地中尋找線索",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "interact-eobj",
+     "eobjId": 2001410,
+     "name": "可疑的傳單",
+     "scenes": [
+      2
+     ],
+     "headScene": 2,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1003977,
+     "name": "桑克瑞德",
+     "scenes": [
+      5
+     ],
+     "headScene": 5,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    }
+   ],
+   "seqAfter": 3,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 3,
+   "type": "deliver-item",
+   "journalText": "獲得了「可疑的傳單」。回去讓「桑克瑞德」看看。",
+   "todos": [
+    {
+     "index": 2,
+     "text": "將可疑的傳單交給桑克瑞德",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "handover",
+     "npcId": 1003977,
+     "name": "桑克瑞德",
+     "scenes": [
+      6,
+      7
+     ],
+     "headScene": 6,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "items": [
+      {
+       "eventItemId": 2000390,
+       "name": "可疑的傳單",
+       "define": "ITEM0"
+      }
+     ],
+     "n": 0
+    }
+   ],
+   "seqAfter": 4,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 4,
+   "type": "deliver-item",
+   "journalText": "「可疑的傳單」似乎不是正牌聖職者寫的。拿給枯骨營地旅店裡的奧爾森確認一下。",
+   "todos": [
+    {
+     "index": 3,
+     "text": "將可疑的傳單交給奧爾森",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "handover",
+     "npcId": 1004323,
+     "name": "奧爾森",
+     "scenes": [
+      8,
+      9
+     ],
+     "headScene": 8,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "items": [
+      {
+       "eventItemId": 2000390,
+       "name": "可疑的傳單",
+       "define": "ITEM0"
+      }
+     ],
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1003978,
+     "name": "桑克瑞德",
+     "scenes": [
+      10
+     ],
+     "headScene": 10,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    }
+   ],
+   "seqAfter": 5,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 5,
+   "type": "talk",
+   "journalText": "奧爾森對可疑的傳單並沒有印象。另外，她好像曾弄丟過祭司的衣服。向「枯骨營地」旅店裡的「桑克瑞德」回報吧。",
+   "todos": [
+    {
+     "index": 4,
+     "text": "和桑克瑞德對話",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1003978,
+     "name": "桑克瑞德",
+     "scenes": [
+      13
+     ],
+     "headScene": 13,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1004323,
+     "name": "奧爾森",
+     "scenes": [
+      14
+     ],
+     "headScene": 14,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "蜥蜴人的同夥在用偷來的衣服假扮祭司。通知「伊桑巴德」，要他提高警覺。",
+   "todos": [
+    {
+     "index": 5,
+     "text": "和伊桑巴德對話",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1003929,
+     "name": "伊桑巴德",
+     "scenes": [
+      17
+     ],
+     "headScene": 17,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1004323,
+     "name": "奧爾森",
+     "scenes": [
+      18
+     ],
+     "headScene": 18,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 2,
+   "n": 0,
+   "op": "interact-eobj"
+  },
+  {
+   "seq": 3,
+   "n": 0,
+   "op": "handover"
+  },
+  {
+   "seq": 4,
+   "n": 0,
+   "op": "handover"
+  },
+  {
+   "seq": 5,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 238,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 3784,
+    "name": "山羊革護腿",
+    "count": 1
+   },
+   {
+    "itemId": 3788,
+    "name": "內襯鞣革鴨嘴靴",
+    "count": 1
+   },
+   {
+    "itemId": 5825,
+    "name": "亞拉戈銀幣",
+    "count": 1
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "eobj-interact",
+  "hand-over"
+ ],
+ "gates": [
+  "steps [2] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "open": [
+  "steps [2] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "ops": [
+  "handover",
+  "interact-eobj",
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": null,
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   66157
+  ],
+  "previousJoin": "all",
+  "level": 19,
+  "questHandlerId": "0x1026e",
+  "startTerritoryId": 145,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": null,
+ "status": "steps-listed",
+ "replayStatus": "OPEN"
+}

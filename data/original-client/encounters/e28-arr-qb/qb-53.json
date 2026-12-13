@@ -1,0 +1,181 @@
+{
+ "schemaVersion": 1,
+ "tool": "e28-arr-qb-encounters/2026-12-12.1",
+ "generated": "2026-12-12",
+ "lane": "enc-arr-qb",
+ "territory": {
+  "territoryType": 288,
+  "bg": "o1e2",
+  "placeNameId": 462,
+  "placeName": "羅塔諾海",
+  "source": "MEASURED (TC TerritoryType 288 + PlaceName)"
+ },
+ "status": "encounter-script candidate data; default-off; nothing reads this folder; runtime_ready=false; not verified in the client",
+ "labels": {
+  "MEASURED": "read from an installed TC sheet (row given) or a project/lane data file (path given)",
+  "REF": "reference-tier source (Sapphire 3.3 layout/script, AkuTrack, Mappy, community join); not TC 7.3 evidence",
+  "INFERRED": "derived by the rule written next to the value",
+  "OPEN": "no local or web evidence; needs the client or a better source",
+  "改編": "adapted project rule, not original behaviour",
+  "web-sourced, to verify": "identification from a public web page; never adopted unless local data agrees"
+ },
+ "sources": {
+  "bindings": {
+   "path": "data/original-client/quest-battles/blk-qb-enemies/enemy-bindings.json",
+   "sha256": "bdf6cf8964d43bd9859f0303784f9586b4b7d3c9c48436d014ca6e30b6ddebd0"
+  },
+  "projectQuestBattle": "data/original-client/quest-battles/53.json",
+  "sheets": "named_tables/exd",
+  "sapphireLayouts": "work/world-evidence-pack/FFXIV_TW_7_3_World_Evidence/tables/sapphire_legacy_layouts.jsonl.gz",
+  "monsterSkills": "data/original-client/monster-skills.json",
+  "hpTable": "data/original-client/monster-hp-v3.json",
+  "sapphireScript": null
+ },
+ "ambient": [],
+ "separate": {
+  "unboundEnemies": [],
+  "helpers": [],
+  "duplicateLevelRows": [],
+  "allies": [
+   {
+    "param": "INIT_ENPC_POP_01",
+    "levelRow": 4262403,
+    "role": "ally-enpc",
+    "bnpcBaseId": 0,
+    "status": "open",
+    "bnpcNameId": null,
+    "name": null,
+    "position": [
+     0.085,
+     16.347,
+     22.394
+    ]
+   },
+   {
+    "param": "INIT_ENPC_POP_02",
+    "levelRow": 4262405,
+    "role": "ally-enpc",
+    "bnpcBaseId": 0,
+    "status": "open",
+    "bnpcNameId": null,
+    "name": null,
+    "position": [
+     -1.59,
+     16.347,
+     22.617
+    ]
+   },
+   {
+    "param": "INIT_ENPC_POP_03",
+    "levelRow": 4262408,
+    "role": "ally-enpc",
+    "bnpcBaseId": 0,
+    "status": "open",
+    "bnpcNameId": null,
+    "name": null,
+    "position": [
+     0.103,
+     16.347,
+     21.18
+    ]
+   },
+   {
+    "param": "INIT_ENPC_POP_04",
+    "levelRow": 4262411,
+    "role": "ally-enpc",
+    "bnpcBaseId": 0,
+    "status": "open",
+    "bnpcNameId": null,
+    "name": null,
+    "position": [
+     1.743,
+     16.347,
+     22.516
+    ]
+   }
+  ]
+ },
+ "x_encounter": {
+  "questBattleId": 53,
+  "quest": {
+   "id": 65997,
+   "name": "巴術最高級命題的證明",
+   "level": 30,
+   "nativeId": "ClsAcn300_00461",
+   "groups": [
+    "class:ACN-SMN-SCH"
+   ]
+  },
+  "levelSync": {
+   "value": 34,
+   "source": "MEASURED TC QuestBattle 53 LevelSync"
+  },
+  "timeLimit": {
+   "value": 30,
+   "unit": "minutes (INFERRED)",
+   "source": "MEASURED TC QuestBattle 53 TimeLimit"
+  },
+  "loaderNotes": [
+   "FieldWorld.OriginalSpawns spawns every ambient point at once; the wavePlan needs a wave gate (HOOKS.md)",
+   "the loader respawns placements (Math.Max(5, popIntervalRaw)); quest-battle enemies must not respawn (HOOKS.md)",
+   "aggro: the loader maps only sense 1/2; points marked loaderAggroReading=passive stay passive unless the wave gate aggroes them"
+  ],
+  "wavePlan": [],
+  "trashPacks": [],
+  "bosses": [],
+  "adds": [],
+  "addsEvidence": "OPEN (no local source names adds or their triggers)",
+  "actionParams": [
+   {
+    "slot": 28,
+    "symbol": "DEF_ACTION_SUMMON_PET_BNPC",
+    "actionId": 1307,
+    "tcName": "召喚II",
+    "classification": "DEF_ACTION_NAME_CANDIDATE",
+    "usableAsEnemyAbility": true,
+    "actionClassJob": -1,
+    "excludedBecause": null,
+    "label": "MEASURED (TC QuestBattle 53 param slot 28) + Action row; owner/schedule/probability OPEN in every local source"
+   },
+   {
+    "slot": 39,
+    "symbol": "LOC_ACTION1",
+    "actionId": 827,
+    "tcName": "陸行鳥療傷",
+    "classification": "not in the v4 candidate CSV",
+    "usableAsEnemyAbility": false,
+    "actionClassJob": -1,
+    "excludedBecause": "script/cutscene/trigger symbol or player-scope CSV flag",
+    "label": "MEASURED (TC QuestBattle 53 param slot 39) + Action row; owner/schedule/probability OPEN in every local source"
+   }
+  ],
+  "winCondition": {
+   "original": "OPEN",
+   "originalStructured": {
+    "kind": "OPEN"
+   },
+   "adapted": "改編: every ambient enemy of every wave defeated (boss wave last); zero spawned enemies never counts as a win; helpers and unbound rows excluded",
+   "objectiveText": null,
+   "defeat": "改編: player KO or time limit -> fail; the quest log does not change"
+  },
+  "lootCoffers": {
+   "rows": [],
+   "evidence": "OPEN: no coffer row found locally (quest-battle rewards come from the Quest row, INFERRED)",
+   "checked": [
+    "stats_instance_item_edges_community.jsonl.gz (9152 rows scanned): 0 rows for territory 288",
+    "stats_duty_chest_boss_reward_details_community.jsonl.gz (15885 rows scanned): 0 rows for territory 288",
+    "TC QuestBattle row 53: columns are params, Quest, TimeLimit, LevelSync, QuestBattleScene (no treasure column)",
+    "data/original-client/quest-battles/53.json: no coffer field"
+   ]
+  },
+  "counts": {
+   "ambientGroups": 0,
+   "ambientPoints": 0,
+   "unbound": 0,
+   "helpers": 0,
+   "duplicateLevelRows": 0,
+   "bosses": 0,
+   "waves": 0
+  }
+ }
+}

@@ -1,0 +1,654 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-3",
+ "questId": 65901,
+ "name": "收繳來的武器",
+ "level": 50,
+ "order": 277,
+ "patch": "2.5",
+ "definitionSource": "data/original-client/quests/e27-gap-order-6/65901.json",
+ "playableListed": false,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   65900
+  ],
+  "join": "all",
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "startClassJobId": null,
+  "level": 50
+ },
+ "issuer": {
+  "npcId": 1010849,
+  "name": "伊爾伯德",
+  "territoryId": 145,
+  "position": [
+   192.427,
+   -27.482,
+   199.351
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1010891,
+  "name": "塔塔露",
+  "territoryId": 351,
+  "position": [
+   -3.666,
+   0.015,
+   -7.018
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "火牆的伊爾伯德，希望冒險者搬運收繳的武器。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1010849,
+     "name": "伊爾伯德",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2005114,
+     "name": null,
+     "scenes": [
+      4
+     ],
+     "headScene": 4,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 1
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "interact-eobj",
+   "journalText": "接受了伊爾伯德的委託，將收繳的武器送到烏爾達哈。回收火牆的〔…〕。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "回收〔…〕",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "interact-eobj",
+     "eobjId": 2005113,
+     "name": "收繳來的木箱",
+     "scenes": [
+      5
+     ],
+     "headScene": 5,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 0
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2005114,
+     "name": null,
+     "scenes": [
+      6
+     ],
+     "headScene": 6,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 1
+    },
+    {
+     "op": "talk",
+     "npcId": 1010849,
+     "name": "伊爾伯德",
+     "scenes": [
+      7
+     ],
+     "headScene": 7,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 2
+    }
+   ],
+   "seqAfter": 2,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 2,
+   "type": "deliver-item",
+   "journalText": "回收了〔…〕。前往烏爾達哈，將〔…〕交給第三分隊隊長尤尤哈塞。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "將〔…〕交給烏爾達哈的尤尤哈塞",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "handover",
+     "npcId": 1010850,
+     "name": "尤尤哈塞",
+     "scenes": [
+      9,
+      10
+     ],
+     "headScene": 9,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "items": [
+      {
+       "eventItemId": 2001498,
+       "name": "收繳來的木箱",
+       "define": "ITEM0"
+      }
+     ],
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1010851,
+     "name": "阿麗亞娜",
+     "scenes": [
+      11
+     ],
+     "headScene": 11,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    },
+    {
+     "op": "talk",
+     "npcId": 1010852,
+     "name": "威爾雷德",
+     "scenes": [
+      12
+     ],
+     "headScene": 12,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 2
+    },
+    {
+     "op": "talk",
+     "npcId": 1010849,
+     "name": "伊爾伯德",
+     "scenes": [
+      14
+     ],
+     "headScene": 14,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 3
+    }
+   ],
+   "seqAfter": 3,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 3,
+   "type": "talk",
+   "journalText": "將〔…〕交給了尤尤哈塞。在場的第四分隊隊長阿麗亞娜雖對收繳品的數量有些質疑，但還是將黑市交易一事交給了尤尤哈塞處理，自己和同隊的威爾雷德去執行其他任務了。尤尤哈塞去向不滅隊報告後，里奧爾出現在冒險者面前，他似乎有話要對冒險者說。和烏爾達哈藍玉大街國際市場的里奧爾談談。",
+   "todos": [
+    {
+     "index": 2,
+     "text": "和里奧爾對話",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1010853,
+     "name": "里奧爾",
+     "scenes": [
+      15
+     ],
+     "headScene": 15,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 0
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "和里奧爾進行了交談。得知第一分隊沒有抓到來交易武器的黑影之民盜賊。冒險者沒有見到買家、交易品數量甚少、還有黑市商人被失手誤殺……再加上有一大批錢流入了第一分隊和第三分隊手裡……對於這次的事件，里奧爾抱有很大的懷疑。向冒險者道謝後，他又回到崗位上進行調查了。隨後，冒險者接到塔塔露的聯絡，需要立刻返回石之家。回到喪靈鐘的石之家，和塔塔露談談。",
+   "todos": [
+    {
+     "index": 3,
+     "text": "和石之家的塔塔露對話",
+     "qty": 1
+    }
+   ],
+   "actions": [
+    {
+     "op": "talk",
+     "npcId": 1010891,
+     "name": "塔塔露",
+     "scenes": [
+      16
+     ],
+     "headScene": 16,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    },
+    {
+     "op": "talk",
+     "npcId": 1010855,
+     "name": "露琪亞",
+     "scenes": [
+      17
+     ],
+     "headScene": 17,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 1
+    },
+    {
+     "op": "talk",
+     "npcId": 1011122,
+     "name": "穆恩布瑞達",
+     "scenes": [
+      18
+     ],
+     "headScene": 18,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-exact",
+     "sceneLabel": "INFERRED",
+     "n": 2
+    },
+    {
+     "op": "talk",
+     "npcId": 1011123,
+     "name": "尤里安傑",
+     "scenes": [
+      19
+     ],
+     "headScene": 19,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 3
+    },
+    {
+     "op": "talk",
+     "npcId": 1008969,
+     "name": "敏菲利亞",
+     "scenes": [
+      20
+     ],
+     "headScene": 20,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "join",
+     "sceneLabel": "INFERRED",
+     "n": 4
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 0,
+   "op": "interact-eobj"
+  },
+  {
+   "seq": 2,
+   "n": 0,
+   "op": "handover"
+  },
+  {
+   "seq": 3,
+   "n": 0,
+   "op": "talk"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "talk"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 1077,
+  "expFactor": 20,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "eobj-interact",
+  "hand-over"
+ ],
+ "gates": [],
+ "open": [],
+ "overlayEvidence": {
+  "e27": "ORDER REASON CLEARED (engineering data, INFERRED where labelled). Nothing was run in the original client; confidence values are left as in definitions-e25d.json."
+ },
+ "ops": [
+  "handover",
+  "interact-eobj",
+  "talk",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": null,
+  "startClassJobId": null,
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "grantCompleted": [
+   65900
+  ],
+  "previousJoin": "all",
+  "level": 50,
+  "questHandlerId": "0x1016d",
+  "startTerritoryId": 145,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": null,
+ "status": "steps-listed",
+ "laneEvidence": {
+  "note": "Archive only. Completion candidates are not credit or executable actions.",
+  "source": {
+   "definitions": "lane gap-order-6 (gap-order-6/FINAL/gap-order-6.patch)",
+   "story": "data/story/msq/quests/65901.json",
+   "catalogue": "data/original-client/catalogue/msq.json order 277",
+   "label": "decoded sheets and scripts; nothing here is client behaviour",
+   "alsoDefinedByLanes": []
+  },
+  "walkability": {
+   "stepsTotal": 5,
+   "gaps": [],
+   "inferredBindingSteps": [
+    1
+   ],
+   "verdict": "complete"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1010849,
+       "npcName": "伊爾伯德",
+       "trigger": "talk-issuer",
+       "headScene": 0,
+       "scenes": [
+        0,
+        1
+       ],
+       "chainConditions": [
+        {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       ],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=structure",
+       "where": [
+        {
+         "territoryId": 145,
+         "position": [
+          192.427,
+          -27.482,
+          199.351
+         ],
+         "levelId": 5580513
+        }
+       ],
+       "role": "issuer",
+       "acceptOffer": true
+      }
+     ]
+    }
+   },
+   {
+    "seq": 1,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "several equivalent event objects, one counts (INFERRED)",
+     "count": 1,
+     "ops": [
+      {
+       "op": "interact-eobj",
+       "eobjId": 2005113,
+       "eobjName": "收繳來的木箱",
+       "scenes": [
+        5
+       ],
+       "completesStep": true,
+       "evidence": "definitions-e25d interaction confidence=order-dp",
+       "where": [
+        {
+         "territoryId": null,
+         "position": null,
+         "levelId": null,
+         "radius": null
+        }
+       ]
+      },
+      {
+       "op": "interact-eobj",
+       "eobjId": 2005114,
+       "eobjName": null,
+       "scenes": [
+        6
+       ],
+       "completesStep": false,
+       "evidence": "definitions-e25d interaction confidence=order-dp",
+       "where": [
+        {
+         "territoryId": null,
+         "position": null,
+         "levelId": null,
+         "radius": null
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "seq": 2,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "hand-over",
+       "npcId": 1010850,
+       "npcName": "尤尤哈塞",
+       "trigger": "talk",
+       "headScene": 9,
+       "scenes": [
+        9,
+        10
+       ],
+       "chainConditions": [
+        {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+        }
+       ],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=order-exact",
+       "where": [
+        {
+         "territoryId": 131,
+         "position": [
+          53.33,
+          9.995,
+          -10.208
+         ],
+         "levelId": 5578497
+        }
+       ],
+       "items": [
+        {
+         "eventItemId": 2001498,
+         "name": "收繳來的木箱",
+         "define": "ITEM0"
+        }
+       ],
+       "confirmRequired": true
+      }
+     ]
+    }
+   },
+   {
+    "seq": 3,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1010853,
+       "npcName": "里奧爾",
+       "trigger": "talk",
+       "headScene": 15,
+       "scenes": [
+        15
+       ],
+       "chainConditions": [],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=order-exact",
+       "where": [
+        {
+         "territoryId": 131,
+         "position": [
+          137.255,
+          4.0,
+          -20.554
+         ],
+         "levelId": 5578355
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "seq": 255,
+    "complete": {
+     "mode": "any",
+     "modeBasis": "single target",
+     "count": 1,
+     "ops": [
+      {
+       "op": "talk",
+       "npcId": 1010891,
+       "npcName": "塔塔露",
+       "trigger": "talk",
+       "headScene": 16,
+       "scenes": [
+        16
+       ],
+       "chainConditions": [],
+       "hasCutscene": false,
+       "evidence": "definitions-e25d interaction confidence=structure",
+       "where": [
+        {
+         "territoryId": 351,
+         "position": [
+          -3.666,
+          0.015,
+          -7.018
+         ],
+         "levelId": 5579029
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "replayStatus": "OPEN"
+}

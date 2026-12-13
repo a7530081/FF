@@ -1,0 +1,1188 @@
+{
+ "schemaVersion": 1,
+ "tool": "e28-arr-d4/2026-12-12.1",
+ "lane": "enc-arr-d4",
+ "registered": false,
+ "enabled": false,
+ "status": "default-off encounter data; engineering only; nothing seen in the client; names verbatim from the installed TC sheets",
+ "duty": {
+  "cfc": 59,
+  "tcName": "真 伊弗利特殲滅戰",
+  "territoryType": 292,
+  "placeName": "炎帝陵",
+  "dutyClass": "trial",
+  "totalPlayers": 8,
+  "levelRequired": 50,
+  "levelSync": 50,
+  "timeLimitMin": 60,
+  "unlock": {
+   "msqQuest": {
+    "id": 65899,
+    "tcName": "艾奧傑亞的支柱",
+    "param": "Quest.InstanceContent[0]",
+    "order": 275
+   },
+   "cfcUnlockQuest": null,
+   "note": "the MSQ quest has an INSTANCEDUNGEON# parameter naming this duty (parameter meaning INFERRED); CFC.UnlockQuest is empty for this row"
+  },
+  "evidence": "MEASURED"
+ },
+ "bosses": [
+  {
+   "order": 1,
+   "role": "final",
+   "bnpcNameId": 1185,
+   "tcName": "伊弗利特",
+   "creditBases": [
+    {
+     "bnpcBase": 209,
+     "modelChara": 304,
+     "rank": 2,
+     "evidence": "MEASURED sheet row; role INFERRED (blk-duty-bosses / duty-1..3 bindings)"
+    }
+   ],
+   "phaseBodies": null,
+   "placements": [],
+   "hp": {
+    "status": "OPEN",
+    "recordedMaxHp": null,
+    "checked": [
+     "work/world-evidence-pack/v5-runtime/live_logs/normalized/npc_hp_position_observations (only territory 293, CFC 60 hard, appears; not this duty)",
+     "tables/mappy_actor_observations (no row for this name id)",
+     "data/original-client/spawns/encounters/*.hp.json (1036 only)"
+    ],
+    "web": [],
+    "fallback": {
+     "label": "改編 fallback",
+     "rule": "monster-hp-v3 baseObserved at the boss level for an ordinary actor; a boss multiplier has no source and stays OPEN",
+     "level": 50,
+     "levelBasis": "duty levelSync",
+     "baseObserved": 2589,
+     "maxHpOrdinary": 2589,
+     "bossMultiplier": null,
+     "evidence": "INFERRED"
+    }
+   },
+   "abilities": [
+    {
+     "actionId": 451,
+     "bossModSymbol": "AutoAttack",
+     "module": "T11IfritH",
+     "tc": {
+      "actionId": 451,
+      "tcRow": true,
+      "tcName": "攻撃",
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 8,
+      "castType": 3,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 1,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      209
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "player",
+     "use": "auto-attack",
+     "flags": [],
+     "shape": null,
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->player, no cast, range 8+R ?-degree cone cleave",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T11IfritH/T11IfritH.cs#L12"
+    },
+    {
+     "actionId": 1353,
+     "bossModSymbol": "Incinerate",
+     "module": "T11IfritH",
+     "tc": {
+      "actionId": 1353,
+      "tcRow": true,
+      "tcName": "焚燬",
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 10,
+      "castType": 3,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      209
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "no-cast",
+     "flags": [],
+     "shape": {
+      "kind": "cone",
+      "radius": 10.0,
+      "angleDeg": 120.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, no cast, range 10+R 120-degree cone cleave",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T11IfritH/T11IfritH.cs#L13"
+    },
+    {
+     "actionId": 1354,
+     "bossModSymbol": "VulcanBurst",
+     "module": "T11IfritH",
+     "tc": {
+      "actionId": 1354,
+      "tcRow": true,
+      "tcName": "火神爆裂",
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 16,
+      "castType": 5,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      209
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "no-cast",
+     "flags": [
+      "knockback"
+     ],
+     "shape": {
+      "kind": "circle",
+      "radius": 16.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, no cast, range 16+R circle knockback 10",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T11IfritH/T11IfritH.cs#L14"
+    },
+    {
+     "actionId": 1355,
+     "bossModSymbol": "Eruption",
+     "module": "T11IfritH",
+     "tc": {
+      "actionId": 1355,
+      "tcRow": true,
+      "tcName": "噴發",
+      "castSec": 2.2,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      209
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "visual-parent",
+     "flags": [
+      "visual"
+     ],
+     "shape": null,
+     "castSecBossMod": 2.2,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 2.2s cast, single-target, visual",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T11IfritH/T11IfritH.cs#L15"
+    },
+    {
+     "actionId": 1358,
+     "bossModSymbol": "EruptionAOE",
+     "module": "T11IfritH",
+     "tc": {
+      "actionId": 1358,
+      "tcRow": true,
+      "tcName": "噴發",
+      "castSec": 3.0,
+      "recastSec": 0.0,
+      "effectRange": 8,
+      "castType": 2,
+      "omen": 6,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Helper",
+     "casterOids": [
+      434
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": true,
+     "targetKind": "location",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "circle",
+      "radius": 8.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 3.0,
+     "castMatchesTc": true,
+     "bossModComment": "Helper->location, 3.0s cast, range 8 circle aoe",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T11IfritH/T11IfritH.cs#L16"
+    },
+    {
+     "actionId": 457,
+     "bossModSymbol": "CrimsonCyclone",
+     "module": "T11IfritH",
+     "tc": {
+      "actionId": 457,
+      "tcRow": true,
+      "tcName": "深紅旋風",
+      "castSec": 3.0,
+      "recastSec": 0.0,
+      "effectRange": 38,
+      "castType": 4,
+      "omen": 0,
+      "xAxisModifier": 12,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      209
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "rect",
+      "length": 38.0,
+      "width": 12.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 3.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 3.0s cast, range 38+R width 12 rect aoe",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T11IfritH/T11IfritH.cs#L17"
+    },
+    {
+     "actionId": 452,
+     "bossModSymbol": "Sear",
+     "module": "T11IfritH",
+     "tc": {
+      "actionId": 452,
+      "tcRow": true,
+      "tcName": "熱風",
+      "castSec": 0.0,
+      "recastSec": 0.0,
+      "effectRange": 8,
+      "castType": 2,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Helper",
+     "casterOids": [
+      434
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": true,
+     "targetKind": "location",
+     "use": "no-cast",
+     "flags": [],
+     "shape": {
+      "kind": "circle",
+      "radius": 8.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 0.0,
+     "castMatchesTc": true,
+     "bossModComment": "Helper->location, no cast, range 8 circle aoe around boss",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T11IfritH/T11IfritH.cs#L18"
+    },
+    {
+     "actionId": 1356,
+     "bossModSymbol": "RadiantPlume",
+     "module": "T11IfritH",
+     "tc": {
+      "actionId": 1356,
+      "tcRow": true,
+      "tcName": "光輝炎柱",
+      "castSec": 2.2,
+      "recastSec": 0.0,
+      "effectRange": 0,
+      "castType": 1,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      209
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "visual-parent",
+     "flags": [
+      "visual"
+     ],
+     "shape": null,
+     "castSecBossMod": 2.2,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 2.2s cast, single-target, visual",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T11IfritH/T11IfritH.cs#L19"
+    },
+    {
+     "actionId": 1359,
+     "bossModSymbol": "RadiantPlumeAOE",
+     "module": "T11IfritH",
+     "tc": {
+      "actionId": 1359,
+      "tcRow": true,
+      "tcName": "光輝炎柱",
+      "castSec": 3.0,
+      "recastSec": 0.0,
+      "effectRange": 8,
+      "castType": 2,
+      "omen": 7,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Helper",
+     "casterOids": [
+      434
+     ],
+     "casterIsBoss": false,
+     "casterIsHelper": true,
+     "targetKind": "location",
+     "use": "cast",
+     "flags": [],
+     "shape": {
+      "kind": "circle",
+      "radius": 8.0,
+      "source": "BossMod AID comment (community, Global)"
+     },
+     "castSecBossMod": 3.0,
+     "castMatchesTc": true,
+     "bossModComment": "Helper->location, 3.0s cast, range 8 circle aoe",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T11IfritH/T11IfritH.cs#L20"
+    },
+    {
+     "actionId": 1357,
+     "bossModSymbol": "Hellfire",
+     "module": "T11IfritH",
+     "tc": {
+      "actionId": 1357,
+      "tcRow": true,
+      "tcName": "地獄火焰",
+      "castSec": 2.0,
+      "recastSec": 0.0,
+      "effectRange": 30,
+      "castType": 5,
+      "omen": 0,
+      "xAxisModifier": 0,
+      "actionCategory": 3,
+      "evidence": "MEASURED",
+      "source": "tc_sheet:Action (pinned schema state/test-work/story-schemas/Action.yml; CastType/Omen meanings INFERRED)"
+     },
+     "caster": "Boss",
+     "casterOids": [
+      209
+     ],
+     "casterIsBoss": true,
+     "casterIsHelper": false,
+     "targetKind": "self",
+     "use": "cast",
+     "flags": [
+      "raidwide",
+      "enrage"
+     ],
+     "shape": null,
+     "castSecBossMod": 2.0,
+     "castMatchesTc": true,
+     "bossModComment": "Boss->self, 2.0s cast, infernal nail 'enrage' (raidwide if killed)",
+     "evidence": "INFERRED",
+     "evidenceNote": "community BossMod comment (Global client); name/cast/range come from the TC Action row",
+     "sourceUrl": "https://github.com/awgil/ffxiv_bossmod/blob/6e74941cb3ad427f04422e98bb1eb348433d8098/BossMod.Modules/RealmReborn/Trial/T11IfritH/T11IfritH.cs#L21"
+    }
+   ],
+   "actors": [
+    {
+     "symbol": "InfernalNail",
+     "module": "T11IfritH",
+     "bnpcBase": 210,
+     "comment": "spawn during fight",
+     "helper": false,
+     "bnpcNameIds": [
+      {
+       "id": 1186,
+       "tcName": "火獄之楔"
+      }
+     ],
+     "nameEvidence": "MEASURED (observed base in this territory -> TC BNpcName)"
+    },
+    {
+     "symbol": "Helper",
+     "module": "T11IfritH",
+     "bnpcBase": 434,
+     "comment": "x20",
+     "helper": true,
+     "bnpcNameIds": [],
+     "nameEvidence": "helper: ModelChara 480 actors carry the boss name but are never credited"
+    }
+   ],
+   "adds": {
+    "note": null,
+    "evidence": "OPEN",
+    "spawnTrigger": "OPEN"
+   },
+   "timeline": [],
+   "timelineStatus": {
+    "level": "OPEN",
+    "note": "TrivialPhase in BossMod: no order, no timers; no TC source"
+   },
+   "phases": [],
+   "phasesNote": "no phase source; fallback only",
+   "web": [],
+   "fallback": {
+    "label": "改編 fallback",
+    "status": "proposal only, not a recreation of the original encounter script",
+    "rules": [
+     "auto-attack with the first id of autoAttackActionIds at implementation_choice 3.0 s",
+     "entries (boss casts and boss no-cast cleaves only) fire in listed order, each when off its own interval (max of TC Recast and 8.0 s); first use 8.0 s after combat starts (implementation_choice, no source)",
+     "resolvesWith lists the helper or other-actor rows that belong to the entry (stem rule plus the explicit FALLBACK_LINKS map); their delay after the parent is OPEN",
+     "phaseEntries run only after their phase trigger; a trigger without a percent is OPEN and the fallback never enters that phase",
+     "conditionalEntries (enrage, wipe, one-shot, summon, suicide rows) are never part of the rotation: trigger OPEN, an integrator decides how and whether to fire them",
+     "actorCasts are casts of other actors (adds, phase actors): listed for completeness, no timing",
+     "bodies: one per BossMod module; CFC 830 has a phase-1 body and a phase-2 body that must not share one rotation"
+    ],
+    "firstUseSec": 8.0,
+    "spacingSec": 8.0,
+    "bodies": [
+     {
+      "module": "T11IfritH",
+      "bnpcBase": 209,
+      "autoAttackActionIds": [
+       451
+      ],
+      "entries": [
+       {
+        "actionId": 1353,
+        "tcName": "焚燬",
+        "bossModSymbol": "Incinerate",
+        "module": "T11IfritH",
+        "castSec": 0.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": true,
+        "resolvesWith": [],
+        "flags": [],
+        "shape": {
+         "kind": "cone",
+         "radius": 10.0,
+         "angleDeg": 120.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "targetKind": "self",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 1354,
+        "tcName": "火神爆裂",
+        "bossModSymbol": "VulcanBurst",
+        "module": "T11IfritH",
+        "castSec": 0.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": true,
+        "resolvesWith": [],
+        "flags": [
+         "knockback"
+        ],
+        "shape": {
+         "kind": "circle",
+         "radius": 16.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "targetKind": "self",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 1355,
+        "tcName": "噴發",
+        "bossModSymbol": "Eruption",
+        "module": "T11IfritH",
+        "castSec": 2.2,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [
+         "EruptionAOE"
+        ],
+        "flags": [
+         "visual"
+        ],
+        "shape": null,
+        "targetKind": "self",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 457,
+        "tcName": "深紅旋風",
+        "bossModSymbol": "CrimsonCyclone",
+        "module": "T11IfritH",
+        "castSec": 3.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [],
+        "shape": {
+         "kind": "rect",
+         "length": 38.0,
+         "width": 12.0,
+         "source": "BossMod AID comment (community, Global)"
+        },
+        "targetKind": "self",
+        "caster": "Boss"
+       },
+       {
+        "actionId": 1356,
+        "tcName": "光輝炎柱",
+        "bossModSymbol": "RadiantPlume",
+        "module": "T11IfritH",
+        "castSec": 2.2,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [
+         "RadiantPlumeAOE"
+        ],
+        "flags": [
+         "visual"
+        ],
+        "shape": null,
+        "targetKind": "self",
+        "caster": "Boss"
+       }
+      ],
+      "phaseEntries": [],
+      "conditionalEntries": [
+       {
+        "actionId": 1357,
+        "tcName": "地獄火焰",
+        "bossModSymbol": "Hellfire",
+        "module": "T11IfritH",
+        "castSec": 2.0,
+        "recastSecTc": 0.0,
+        "intervalSec": 8.0,
+        "noCast": false,
+        "resolvesWith": [],
+        "flags": [
+         "raidwide",
+         "enrage"
+        ],
+        "shape": null,
+        "targetKind": "self",
+        "caster": "Boss",
+        "trigger": "OPEN",
+        "reason": [
+         "enrage"
+        ]
+       }
+      ],
+      "actorCasts": []
+     }
+    ]
+   },
+   "winCondition": {
+    "kind": "boss-death",
+    "bnpcNameId": 1185,
+    "creditBases": [
+     209
+    ],
+    "helpersNeverCredit": "ModelChara 480 actors (BNpcBase 9020 and the BossMod Helper OIDs)",
+    "evidence": "OPEN",
+    "note": "no local director script ties a death to the clear; the proposal for the integrator is credit by base id (改編)"
+   }
+  }
+ ],
+ "trashPacks": [],
+ "addPlacements": [],
+ "observedOnly": [
+  {
+   "bnpcNameId": 1186,
+   "tcName": "火獄之楔",
+   "bnpcBase": 210,
+   "rows": 8,
+   "centroid": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "bbox": [
+    [
+     -10.0,
+     0.0,
+     -10.0
+    ],
+    [
+     10.0,
+     0.0,
+     10.0
+    ]
+   ],
+   "tier": "observation_cluster",
+   "note": "observed in this territory without a legacy placement; centroid is a wander centre, not a spawn",
+   "evidence": "INFERRED"
+  }
+ ],
+ "excludedActors": [],
+ "trashNote": "trial: no trash; addPlacements are legacy-layout placements of non-boss names (adds)",
+ "speech": {
+  "rows": [
+   {
+    "id": 2600,
+    "text": "勇猛無比……\n神之力量！震懾四方！",
+    "linkedAs": [
+     "ObjectiveStart"
+    ]
+   },
+   {
+    "id": 2601,
+    "text": "驍勇善戰……\n螻蟻之輩！妄想弒神？",
+    "linkedAs": []
+   },
+   {
+    "id": 2602,
+    "text": "兵貴神速……\n火獄之楔！施以審判！",
+    "linkedAs": []
+   },
+   {
+    "id": 2603,
+    "text": "永垂不朽……\n地獄業火！燃燒殆盡！",
+    "linkedAs": []
+   },
+   {
+    "id": 2604,
+    "text": "堂堂正正……\n吾之敵手！不愧其名！",
+    "linkedAs": []
+   },
+   {
+    "id": 2605,
+    "text": "不共戴天……\n祝福光芒……莫非命也……",
+    "linkedAs": [
+     "ObjectiveEnd"
+    ]
+   }
+  ],
+  "evidence": "MEASURED (TC InstanceContentTextData)"
+ },
+ "coffers": {
+  "markers": [
+   {
+    "instanceId": 4300444,
+    "layer": "LVD_treasure_01",
+    "position": [
+     5.0,
+     0.0,
+     0.0
+    ],
+    "treasureRow": 202,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "matched"
+   },
+   {
+    "instanceId": 4378657,
+    "layer": "LVD_treasure_02",
+    "position": [
+     5.0,
+     0.0,
+     0.0
+    ],
+    "treasureRow": 226,
+    "baseIdField": 0,
+    "tier": "client_layout",
+    "note": "treasure row = NonpopInitZone (INFERRED: marker 94 equals AkuTrack Treasure base 94 at the same position)",
+    "observed": "layout-only",
+    "layoutOnlyNote": "layout-only, may belong to the sibling territory (the bg is shared with other territory ids) or to an inactive layer set; no AkuTrack Treasure observation with this row in this territory"
+   }
+  ],
+  "pools": "OPEN",
+  "note": "no chest rows for this duty in data/original-client/items/loot.json (its level filter 1..50 includes this duty); DutyCatalog loads observedLootTables only, which is empty here",
+  "bossDropRows": [
+   {
+    "item": 9811,
+    "cfc": 59,
+    "qty": 1,
+    "fight": 0,
+    "src": "LuminaSupplemental.DungeonBossDrop",
+    "itemTc": "九宮幻卡：伊弗利特",
+    "cfcName": "真 伊弗利特殲滅戰",
+    "cfcLevelReq": 50,
+    "evidence": "community merged (Lumina supplemental, Global data, not TC-verified)"
+   }
+  ],
+  "otherLootRows": [
+   {
+    "item": 1671,
+    "cfc": 59,
+    "qty": 1,
+    "fight": 0,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "火神刀",
+    "cfcName": "真 伊弗利特殲滅戰",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 1811,
+    "cfc": 59,
+    "qty": 1,
+    "fight": 0,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "火神斧",
+    "cfcName": "真 伊弗利特殲滅戰",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 10444,
+    "cfc": 59,
+    "qty": 1,
+    "fight": 0,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "火神大彎刀",
+    "cfcName": "真 伊弗利特殲滅戰",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 1880,
+    "cfc": 59,
+    "qty": 1,
+    "fight": 0,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "火神槍",
+    "cfcName": "真 伊弗利特殲滅戰",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 1741,
+    "cfc": 59,
+    "qty": 1,
+    "fight": 0,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "火神爪",
+    "cfcName": "真 伊弗利特殲滅戰",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 20356,
+    "cfc": 59,
+    "qty": 1,
+    "fight": 0,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "火神打刀",
+    "cfcName": "真 伊弗利特殲滅戰",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9227,
+    "cfc": 59,
+    "qty": 1,
+    "fight": 0,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "火神刺",
+    "cfcName": "真 伊弗利特殲滅戰",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 1950,
+    "cfc": 59,
+    "qty": 1,
+    "fight": 0,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "火神弓",
+    "cfcName": "真 伊弗利特殲滅戰",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 10506,
+    "cfc": 59,
+    "qty": 1,
+    "fight": 0,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "火神火槍",
+    "cfcName": "真 伊弗利特殲滅戰",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 14891,
+    "cfc": 59,
+    "qty": 1,
+    "fight": 0,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "火神法杖",
+    "cfcName": "真 伊弗利特殲滅戰",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 2203,
+    "cfc": 59,
+    "qty": 1,
+    "fight": 0,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "火神書",
+    "cfcName": "真 伊弗利特殲滅戰",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 20357,
+    "cfc": 59,
+    "qty": 1,
+    "fight": 0,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "火神刺劍",
+    "cfcName": "真 伊弗利特殲滅戰",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 2050,
+    "cfc": 59,
+    "qty": 1,
+    "fight": 0,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "火神杖",
+    "cfcName": "真 伊弗利特殲滅戰",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 2204,
+    "cfc": 59,
+    "qty": 1,
+    "fight": 0,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "火神典",
+    "cfcName": "真 伊弗利特殲滅戰",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 10568,
+    "cfc": 59,
+    "qty": 1,
+    "fight": 0,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "火神天球儀",
+    "cfcName": "真 伊弗利特殲滅戰",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 36135,
+    "cfc": 59,
+    "qty": 1,
+    "fight": 0,
+    "coffer": 0,
+    "src": "LuminaSupplemental.DungeonBossChest",
+    "itemTc": "伊弗利特武器箱（品級60）",
+    "cfcName": "真 伊弗利特殲滅戰",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 2050,
+    "chestRow": 690,
+    "cfc": 59,
+    "territory": 292,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 7.04,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "火神杖",
+    "cfcName": "真 伊弗利特殲滅戰",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 36135,
+    "chestRow": 690,
+    "cfc": 59,
+    "territory": 292,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 100.0,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "伊弗利特武器箱（品級60）",
+    "cfcName": "真 伊弗利特殲滅戰",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 1811,
+    "chestRow": 690,
+    "cfc": 59,
+    "territory": 292,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 6.21,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "火神斧",
+    "cfcName": "真 伊弗利特殲滅戰",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 1671,
+    "chestRow": 690,
+    "cfc": 59,
+    "territory": 292,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 6.65,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "火神刀",
+    "cfcName": "真 伊弗利特殲滅戰",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 14891,
+    "chestRow": 690,
+    "cfc": 59,
+    "territory": 292,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 6.65,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "火神法杖",
+    "cfcName": "真 伊弗利特殲滅戰",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 20357,
+    "chestRow": 690,
+    "cfc": 59,
+    "territory": 292,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 6.98,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "火神刺劍",
+    "cfcName": "真 伊弗利特殲滅戰",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 1950,
+    "chestRow": 690,
+    "cfc": 59,
+    "territory": 292,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 6.23,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "火神弓",
+    "cfcName": "真 伊弗利特殲滅戰",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 1741,
+    "chestRow": 690,
+    "cfc": 59,
+    "territory": 292,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 6.51,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "火神爪",
+    "cfcName": "真 伊弗利特殲滅戰",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 2204,
+    "chestRow": 690,
+    "cfc": 59,
+    "territory": 292,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 7.36,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "火神典",
+    "cfcName": "真 伊弗利特殲滅戰",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 10568,
+    "chestRow": 690,
+    "cfc": 59,
+    "territory": 292,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 6.9,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "火神天球儀",
+    "cfcName": "真 伊弗利特殲滅戰",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 9227,
+    "chestRow": 690,
+    "cfc": 59,
+    "territory": 292,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 6.69,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "火神刺",
+    "cfcName": "真 伊弗利特殲滅戰",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 2203,
+    "chestRow": 690,
+    "cfc": 59,
+    "territory": 292,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 6.83,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "火神書",
+    "cfcName": "真 伊弗利特殲滅戰",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 1880,
+    "chestRow": 690,
+    "cfc": 59,
+    "territory": 292,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 6.41,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "火神槍",
+    "cfcName": "真 伊弗利特殲滅戰",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 10506,
+    "chestRow": 690,
+    "cfc": 59,
+    "territory": 292,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 6.18,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "火神火槍",
+    "cfcName": "真 伊弗利特殲滅戰",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 10444,
+    "chestRow": 690,
+    "cfc": 59,
+    "territory": 292,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 6.56,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "火神大彎刀",
+    "cfcName": "真 伊弗利特殲滅戰",
+    "cfcLevelReq": 50
+   },
+   {
+    "item": 20356,
+    "chestRow": 690,
+    "cfc": 59,
+    "territory": 292,
+    "min": 1,
+    "max": 1,
+    "probabilityPercent": 6.83,
+    "src": "LuminaSupplemental.DungeonChestItem",
+    "itemTc": "火神打刀",
+    "cfcName": "真 伊弗利特殲滅戰",
+    "cfcLevelReq": 50
+   }
+  ],
+  "evidence": "MEASURED (markers) / OPEN (pools)"
+ },
+ "clear": {
+  "sequence": [],
+  "quest": 65899,
+  "trigger": "OPEN",
+  "finalDeathBinding": null,
+  "exp_gil": {
+   "FinalBossExp": 1170
+  },
+  "rewardsNote": "client_sheet values, INFERRED column meaning",
+  "evidence": "MEASURED"
+ },
+ "open": [
+  "death -> duty clear trigger (no local director script)",
+  "boss HP (no recorded value for this duty; fallback only)",
+  "timeline / phase order for every boss except where a cactbot timeline is listed",
+  "delay between a boss visual cast and its helper AOE casts",
+  "chest loot pools and the exit/return flow in the client",
+  "name-plate text of every placed actor in the client"
+ ],
+ "counts": {
+  "bosses": 1,
+  "abilities": 10,
+  "timelineEntries": 0,
+  "trashPacks": 0,
+  "addPlacements": 0,
+  "placeable": 0,
+  "observedOnly": 1
+ }
+}

@@ -1,0 +1,36 @@
+--- a/tests/Reimagined.Geometry.Checks/Program.cs
++++ b/tests/Reimagined.Geometry.Checks/Program.cs
+@@ -45,6 +45,7 @@
+     // Synthetic cases only (writes no evidence).
+     var bad = 0;
+     Synthetic.Run((ok, name, detail) => { Print(ok, name, detail); if (!ok) bad++; });
++    FastModeChecks.Run((ok, name, detail) => { Print(ok, name, detail); if (!ok) bad++; });
+     Console.WriteLine(bad == 0 ? "SYNTHETIC PASSED" : $"{bad} SYNTHETIC FAILED");
+     return bad == 0 ? 0 : 1;
+ }
+@@ -65,6 +66,7 @@
+ }
+
+ Synthetic.Run(Check);
++FastModeChecks.Run(Check);
+ var realReports = new JsonArray();
+ foreach (var input in Directory.Exists(Path.Combine(root, "state/conversion-cache/territories"))
+              ? Directory.GetFiles(Path.Combine(root, "state/conversion-cache/territories"), "gate-input.json", SearchOption.AllDirectories).OrderBy(x => x, StringComparer.Ordinal).ToArray()
+@@ -363,7 +365,7 @@
+         var mover = new CharacterMover(world, settings ?? new MoveSettings());
+         var load = sw.Elapsed.TotalMilliseconds;
+         var starts = GateReport.Points(input["starts"]!.AsArray());
+-        var graph = PcbDerivedWalkGraph.Flood(mover, starts, out var startNodes, validateSteps: []); // reachability: raw edges (play-step validation is checked by SnagChecks)
++        var graph = FastMode.Flood(mover, starts, out var startNodes, input); // reachability: raw edges (play-step validation is checked by SnagChecks)
+         var report = new JsonObject { ["bg"] = name, ["triangles"] = pack.TriangleCount, ["loadAndIndexMs"] = Math.Round(load, 1), ["graphNodes"] = graph.NodeCount };
+         // Scripted routes: path from the first usable spawn to each exit, walked at 30 Hz / 6 m/s with the real mover.
+         var exits = input["exits"]!.AsArray();
+@@ -464,7 +466,7 @@
+                     !world.Raycast(waist - tangent, waist - tangent - nrm * side * 2.4f, out _, out _, 0)) continue;
+                 tested++;
+                 var end = mover.Move(feet, -nrm * side * 2.4f).Position;
+-                var before = Vector3.Dot(feet - centre, nrm) * side; var after = Vector3.Dot(end - centre, nrm) * side;
++                var (before, after) = WallPlane.Sides(world, feet, end, nrm, side, centre);
+                 if (end.Y + 1.8f < minY) after = before; // fell off a ledge and passed below the face: not a crossing
+                 var t0 = Stopwatch.GetTimestamp();
+                 var los = world.HasLineOfSight(waist, waist - nrm * side * 2.4f);

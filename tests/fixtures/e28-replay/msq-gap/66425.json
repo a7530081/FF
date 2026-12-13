@@ -1,0 +1,347 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-gap",
+ "questId": 66425,
+ "name": "回收遺失的貨物",
+ "level": 36,
+ "order": 172,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": false,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66423
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 36
+ },
+ "issuer": {
+  "npcId": 1006380,
+  "name": "波特萊納",
+  "territoryId": 155,
+  "position": [
+   169.498,
+   223.105,
+   366.288
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1006380,
+  "name": "波特萊納",
+  "territoryId": 155,
+  "position": [
+   169.498,
+   223.105,
+   366.288
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "阿德內爾占星台的波特萊納想要委託冒險者進行搜尋工作。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1006380,
+     "name": "波特萊納",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 1,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 1,
+   "type": "kill",
+   "journalText": "波特萊納想要冒險者去取回被盜賊襲擊的旅行商人遺失的貨物。前往阿德內爾占星台西邊的街道，撿回〔…〕。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "撿回貨物",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "interact-eobj",
+     "eobjId": 2002261,
+     "name": "被搶走的貨物",
+     "scenes": [
+      2
+     ],
+     "headScene": 2,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 0
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2002111,
+     "name": "被搶走的貨物",
+     "scenes": [
+      3
+     ],
+     "headScene": 3,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 1
+    },
+    {
+     "op": "interact-eobj",
+     "eobjId": 2002110,
+     "name": "被搶走的貨物",
+     "scenes": [
+      6
+     ],
+     "headScene": 6,
+     "completesStep": false,
+     "hasCutscene": false,
+     "sceneBinding": "order-dp",
+     "sceneLabel": "INFERRED",
+     "placement": {
+      "territoryId": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     "n": 2
+    },
+    {
+     "op": "kill",
+     "bnpcNameId": 1989,
+     "name": "神秘的襲擊者",
+     "bnpcBaseId": 724,
+     "nameEvidence": "pack-reference",
+     "listedCount": 1,
+     "todoQty": null,
+     "eventEnemyPlacement": {
+      "levelId": 4290078,
+      "territoryId": 155,
+      "mapId": 53,
+      "position": [
+       13.499,
+       208.761,
+       466.453
+      ],
+      "yaw": -2.2013,
+      "radius": 6.0,
+      "levelType": 9,
+      "object": 724,
+      "eventId": 0
+     },
+     "spawnTerritories": [
+      155
+     ],
+     "completesStep": false,
+     "n": 3
+    },
+    {
+     "op": "kill",
+     "bnpcNameId": 1989,
+     "name": "神秘的襲擊者",
+     "bnpcBaseId": 725,
+     "nameEvidence": "pack-reference",
+     "listedCount": 1,
+     "todoQty": null,
+     "eventEnemyPlacement": {
+      "levelId": 4290079,
+      "territoryId": 155,
+      "mapId": 53,
+      "position": [
+       5.236,
+       205.963,
+       475.251
+      ],
+      "yaw": 1.7663,
+      "radius": 6.0,
+      "levelType": 9,
+      "object": 725,
+      "eventId": 0
+     },
+     "spawnTerritories": [
+      155
+     ],
+     "completesStep": false,
+     "n": 4
+    },
+    {
+     "op": "kill",
+     "bnpcNameId": 1989,
+     "name": "神秘的襲擊者",
+     "bnpcBaseId": 726,
+     "nameEvidence": "pack-reference",
+     "listedCount": 1,
+     "todoQty": null,
+     "eventEnemyPlacement": {
+      "levelId": 4290080,
+      "territoryId": 155,
+      "mapId": 53,
+      "position": [
+       5.127,
+       206.689,
+       457.694
+      ],
+      "yaw": 0.4431,
+      "radius": 6.0,
+      "levelType": 9,
+      "object": 726,
+      "eventId": 0
+     },
+     "spawnTerritories": [
+      155
+     ],
+     "completesStep": false,
+     "n": 5
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "雖然有盜賊的妨礙，冒險者還是成功回收了〔…〕。將其交給阿德內爾占星台的波特萊納。",
+   "todos": [
+    {
+     "index": 1,
+     "text": "將貨物交給波特萊納",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "handover",
+     "npcId": 1006380,
+     "name": "波特萊納",
+     "scenes": [
+      9,
+      10
+     ],
+     "headScene": 9,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "items": [
+      {
+       "eventItemId": 2000693,
+       "name": "被搶走的貨物",
+       "define": "ITEM0"
+      },
+      {
+       "eventItemId": 2000694,
+       "name": "被搶走的貨物",
+       "define": "ITEM1"
+      },
+      {
+       "eventItemId": 2000695,
+       "name": "被搶走的貨物",
+       "define": "ITEM2"
+      }
+     ],
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 1,
+   "n": 3,
+   "op": "kill"
+  },
+  {
+   "seq": 1,
+   "n": 4,
+   "op": "kill"
+  },
+  {
+   "seq": 1,
+   "n": 5,
+   "op": "kill"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "handover"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 1826,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [
+  "event-enemies"
+ ],
+ "gates": [],
+ "open": [],
+ "ops": [
+  "handover",
+  "interact-eobj",
+  "kill",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": null,
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   66423
+  ],
+  "previousJoin": "all",
+  "level": 36,
+  "questHandlerId": "0x10379",
+  "startTerritoryId": 155,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": null,
+ "status": "steps-listed",
+ "replayStatus": "OPEN"
+}

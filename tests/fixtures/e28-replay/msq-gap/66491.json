@@ -1,0 +1,181 @@
+{
+ "schema": "e28-replay-quest/1",
+ "lane": "replay-msq-gap",
+ "questId": 66491,
+ "name": "首席弟子",
+ "level": 41,
+ "order": 188,
+ "patch": "2.0",
+ "definitionSource": "data/original-client/quests/definitions-e25d.json",
+ "playableListed": true,
+ "engineeringOnly": "derived from decoded scripts and sheets; nothing here was played unless liveEvidence says so",
+ "prerequisites": {
+  "previous": [
+   66489
+  ],
+  "join": "all",
+  "categoryName": "所有（除設限特職）",
+  "startClassJobId": null,
+  "level": 41
+ },
+ "issuer": {
+  "npcId": 1006493,
+  "name": "朗貝爾坦",
+  "territoryId": 145,
+  "position": [
+   -437.671,
+   -55.711,
+   100.888
+  ],
+  "placement": "client-sheet"
+ },
+ "receiver": {
+  "npcId": 1006495,
+  "name": "哈哈薩克",
+  "territoryId": 145,
+  "position": [
+   -2.249,
+   -17.544,
+   24.736
+  ],
+  "placement": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "journalText": "枯骨營地的乙太學者朗貝爾坦，想要指導冒險者如何收集水晶。",
+   "todos": [],
+   "actions": [
+    {
+     "op": "talk-issuer",
+     "npcId": 1006493,
+     "name": "朗貝爾坦",
+     "scenes": [
+      0,
+      1
+     ],
+     "headScene": 0,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "n": 0
+    }
+   ],
+   "seqAfter": 255,
+   "dutyClearCfcId": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "journalText": "從朗貝爾坦那裡領取了可以容納偏屬性水晶的〔…〕。將其交給跨天橋的哈哈薩克，他是朗貝爾坦的弟子，向他詢問詳情。",
+   "todos": [
+    {
+     "index": 0,
+     "text": "將〔…〕交給跨天橋的哈哈薩克",
+     "qty": 0
+    }
+   ],
+   "actions": [
+    {
+     "op": "handover",
+     "npcId": 1006495,
+     "name": "哈哈薩克",
+     "scenes": [
+      2,
+      3
+     ],
+     "headScene": 2,
+     "completesStep": true,
+     "hasCutscene": false,
+     "sceneBinding": "structure",
+     "sceneLabel": "MEASURED-script",
+     "items": [
+      {
+       "eventItemId": 2000741,
+       "name": "絕靈壺",
+       "define": "ITEM0"
+      },
+      {
+       "eventItemId": 2000741,
+       "name": "絕靈壺",
+       "define": "ITEM0"
+      }
+     ],
+     "n": 0
+    }
+   ],
+   "seqAfter": null,
+   "dutyClearCfcId": null
+  }
+ ],
+ "path": [
+  {
+   "seq": 0,
+   "n": 0,
+   "op": "talk-issuer"
+  },
+  {
+   "seq": 255,
+   "n": 0,
+   "op": "handover"
+  }
+ ],
+ "pathNote": "conservative walk: every action that completes a step, plus every kill/emote/enter-area/quest-battle/duty action, in step order; ambient talks are left out; a step with several completing actions is walked all-of (its ToDo list names each one)",
+ "rewards": {
+  "gil": 1676,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [
+   {
+    "itemId": 3149,
+    "name": "秘銀胸甲",
+    "count": 1
+   },
+   {
+    "itemId": 27675,
+    "name": "改良型呢絨長外衣",
+    "count": 1
+   },
+   {
+    "itemId": 27642,
+    "name": "改良型呢絨襯衫",
+    "count": 1
+   },
+   {
+    "itemId": 5825,
+    "name": "亞拉戈銀幣",
+    "count": 6
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "questBattles": [],
+ "duties": [],
+ "capabilities": [],
+ "gates": [],
+ "open": [],
+ "ops": [
+  "handover",
+  "talk-issuer"
+ ],
+ "setup": {
+  "startBranch": null,
+  "startClassJobId": null,
+  "categoryName": "所有（除設限特職）",
+  "grantCompleted": [
+   66489
+  ],
+  "previousJoin": "all",
+  "level": 41,
+  "questHandlerId": "0x103bb",
+  "startTerritoryId": 145,
+  "label": "questHandlerId = 0x10000 | (questId & 0xffff): MEASURED for 66130 = 0x10252 and 66105 = 0x10239 (replay-real-host live_replay_data.py, log3); other ids INFERRED by the same rule. Talk/event object ids are spawn instance ids the walker reads from the zone spawn messages (live: NPC 1003987 = object 0x3c9267); they are not in this file."
+ },
+ "playableStepsMatch": true,
+ "status": "steps-listed",
+ "replayStatus": "OPEN"
+}
