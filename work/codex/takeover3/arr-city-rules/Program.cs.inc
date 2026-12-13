@@ -489,6 +489,25 @@ chaseRow["steps"]![4]!["type"]="quest-battle";
 chaseRow["steps"]![4]!["questBattleId"]=13;
 sylphDoc["quests"]!.AsArray().Add(chaseRow);
 var chaseDef=QuestBattleInstanceDef.Load(Path.Combine(root,"work/codex/takeover3/arr-city-rules/qb13-trial.json"))[69398];
+var totoRow=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/quests/e27-gap-order-3/66050.json")))!["definition"]!.DeepClone();
+foreach(var (quest,seq,npc,scene) in new[]{(65781,3,1004472,5),(66213,1,1004612,2),(66196,2,1002285,3),(66050,1,1000393,2)})
+{
+    var row=quest==66050?totoRow:dutyRows.Single(x=>(int)x!["questId"]! ==quest)!;
+    var lua=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,$"data/story/scenes/{quest}.json")))!;
+    Need(row["steps"]![seq]!["interactions"]!.AsArray().Any(x=>(int)x!["actorId"]! ==npc && (int)x["headScene"]! ==scene) &&
+        lua["scenes"]!.AsArray().Single(x=>(int)x!["scene"]! ==scene)!["steps"]!.AsArray()
+            .Any(x=>(string?)x!["method"]=="LogMessageContentOpen"),"dungeon unlock evidence "+quest);
+    if(quest==66050)
+        Need(lua["scenes"]!.AsArray().Single(x=>(int)x!["scene"]! ==4)!["steps"]!.AsArray()
+            .Where(x=>(string?)x!["method"]=="PlayCutScene").Select(x=>(int)x!["cutsceneIds"]![0]!).SequenceEqual([240,241,373]),
+            "Toto-Rak post-duty cutscenes");
+}
+var afterToto=totoRow["steps"]![3]!;
+var listener=afterToto["interactions"]!.AsArray().Single()!;
+Need((string)afterToto["type"]! =="instance-entry" && (int)listener["actorId"]! ==5020000 &&
+    (int)listener["headScene"]! ==4 && (bool)listener["hasCutscene"]!,"Toto-Rak listener");
+afterToto["type"]="station-proof";
+sylphDoc["quests"]!.AsArray().Add(totoRow);
 var sylphPath=Path.Combine(sandbox,"sylph.json");
 File.WriteAllText(sylphPath,sylphDoc.ToJsonString());
 var sylphTrial=QuestCatalog.LoadTrial(sylphPath,original);
@@ -620,6 +639,70 @@ void CheckSurvey(string job,string order)
     }
     Yes(s.QuestComplete(Op(),id,npc,0),"survey report");
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"survey reload");
+}
+
+void CheckToto(string job)
+{
+    const int id=66050,issuer=1000590;
+    var s=Fresh(job,sylphTrial,oldTable,true);
+    int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id).Seq;
+    RunService.StationReceipt? receipt=null;
+    void Attach()=>s.AttachStationReceipts((op,qid)=>receipt,true);
+    var accept=Op();
+    QuestOutcome Send(Proof proof)
+    {
+        receipt=new(accept.OwnerId,accept.CharacterId,accept.Id,proof);
+        return s.QuestStationReceipt(Op(),id);
+    }
+    long tick=0;
+    var host=new DutyHost(dutyData,s,_=>Op(),_=>{},()=>
+    {
+        var snap=s.GetQuestSnapshot(Op());
+        return (job,job=="GLA"?"tank":"damage",snap.Level,DutyHost.UnlockQuests(snap).ToList(),
+            (153,-89.464,3.305,-168.898,0.0));
+    });
+    JsonNode Duty(string name,string? answer=null)=>JsonSerializer.SerializeToNode(host.Handle(new JsonObject
+        {["type"]="duty-op",["op"]=name,["cfc"]=1,["answer"]=answer},++tick))!;
+    var scene=new Proof(new Stage(1,9,id,3,153),1,true,ActionKind.SceneFinished,4,5020000,1039);
+    No(s.QuestAccept(Op(),id,issuer),"no configured scene reader");
+    Attach();
+    Yes(s.QuestAccept(accept,id,issuer),"Toto-Rak offer");
+    Need((string?)Duty("register")["reason"]=="duty-locked","Toto-Rak briefing needed");
+    No(s.QuestDutyCleared(Op(),1),"no early clear");
+    Yes(s.QuestTalk(Op(),id,1000393),"Toto-Rak unlock");
+    No(Send(scene),"no scene before clear");
+    No(s.QuestDutyCleared(Op(),2),"wrong dungeon");
+    Need((string?)Duty("register")["action"]=="ready","Toto-Rak ready");
+    Need((bool)Duty("commence","withdraw")["accepted"]! && host.Active==null && Seq()==2,"withdraw");
+    Need((string?)Duty("register")["action"]=="ready","Toto-Rak requeue");
+    var enter=Duty("commence");
+    Need((int)enter["territory"]! ==1039 && enter["party"]!.AsArray().Count==4,"Toto-Rak party");
+    Need(host.OnInstanceDefeat(1038,444,false,++tick)==null && host.OnInstanceDefeat(1039,444,true,++tick)==null &&
+        host.OnInstanceDefeat(1039,101,false,++tick)==null && Seq()==2,"invalid final");
+    var award=JsonSerializer.SerializeToNode(host.OnInstanceDefeat(1039,444,false,++tick))!;
+    Need((string?)award["action"]=="award" && (int)award["cfc"]! ==1 && host.Active?.Phase==DutyPhase.Cleared,"Toto-Rak final");
+    var quests=new QuestHost(s,_=>Op(),_=>{});
+    JsonNode Credit()=>JsonSerializer.SerializeToNode(quests.Handle(new JsonObject
+        {["type"]="quest-op",["ctx"]=0L,["op"]="duty-cleared",["cfcId"]=(int)award["cfc"]!}))!;
+    Need((bool)Credit()["accepted"]! && Seq()==3 && !(bool)Credit()["accepted"]! &&
+        host.OnInstanceDefeat(1039,444,false,++tick)==null,"one Toto-Rak clear");
+    var exit=Duty("leave");
+    Need((string?)exit["action"]=="return" && (int)exit["returnTerritory"]! ==153 &&
+        (double)exit["x"]! ==-89.464 && host.Active==null,"South Shroud return");
+    s=Fresh(job,sylphTrial,oldTable,true);
+    Attach();
+    Need(Seq()==3 && host.Unlocked().Contains(1),"awaiting post-duty scene");
+    No(s.QuestComplete(Op(),id,issuer,0),"cannot skip scene receipt");
+    No(Send(scene with {Confirmed=false}),"scene unfinished");
+    No(Send(scene with {Slot=3}),"wrong scene");
+    No(Send(scene with {Target=1000393}),"wrong listener");
+    No(Send(scene with {Instance=1038}),"wrong instance");
+    Yes(Send(scene),"confirmed scene");
+    No(Send(scene),"duplicate scene");
+    Need(Seq()==255,"Toto-Rak report ready");
+    Yes(s.QuestComplete(Op(),id,issuer,0),"Toto-Rak report");
+    s=Fresh(job,plain,oldTable,true);
+    Need(s.GetQuestSnapshot(Op()).Completed.Contains(id) && host.Unlocked().Contains(1),"Toto-Rak persisted");
 }
 
 void CheckPursuit(string job)
@@ -1142,7 +1225,7 @@ void CheckDuties(string job,IReadOnlyDictionary<int,QuestBattleInstanceDef> batt
         var host=new DutyHost(dutyData,s,_=>Op(),_=>{},()=>
         {
             var snap=s.GetQuestSnapshot(Op());
-            return (job,job=="GLA"?"tank":"damage",snap.Level,snap.Completed.Concat(snap.Active.Select(x=>x.Quest)).ToList(),
+            return (job,job=="GLA"?"tank":"damage",snap.Level,DutyHost.UnlockQuests(snap).ToList(),
                     (zone,2.5,3.5,-4.5,1.5));
         });
         JsonNode Send(string name,string? answer=null)=>JsonSerializer.SerializeToNode(host.Handle(new JsonObject
@@ -1151,7 +1234,11 @@ void CheckDuties(string job,IReadOnlyDictionary<int,QuestBattleInstanceDef> batt
         Need((string?)Send("register")["reason"]=="duty-locked","not unlocked before quest");
         Yes(s.QuestAccept(Op(),id,issuer),"duty offer "+id);
         No(s.QuestDutyCleared(Op(),cfc),"premature duty credit");
-        foreach(var npc in steps) Yes(s.QuestTalk(Op(),id,npc),"duty briefing "+npc);
+        foreach(var npc in steps)
+        {
+            Need((string?)Send("register")["reason"]=="duty-locked","briefing not finished "+id);
+            Yes(s.QuestTalk(Op(),id,npc),"duty briefing "+npc);
+        }
         int waiting=steps.Length+1;
         Need(Seq()==waiting,"duty stage");
         No(s.QuestComplete(Op(),id,issuer,-1),"report before clear");
@@ -2106,9 +2193,10 @@ try
             CheckTavern(job);
             CheckSurvey(job,order);
             CheckPursuit(job);
+            CheckToto(job);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?69398:0,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66050:0,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");

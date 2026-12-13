@@ -29,6 +29,7 @@ public sealed partial class RunService
         69395 => (1,153,1),
         66274 => (1,153,8),
         69398 => (2,153,2),
+        66050 => (3,153,1),
         _ => null
     };
 
@@ -37,9 +38,12 @@ public sealed partial class RunService
         if (ReceiptRoute(q.Id) is not { } route || q.NextSeq(0) != 1 || q.NextSeq(route.Seq) != (q.Id==69398?3:255) ||
             q.Step(route.Seq) is not { Type:"station-proof", Kills.Count:0 } step) return false;
         for(int i=1;i<route.Seq;i++)
-            if(q.NextSeq(i)!=i+1 || q.Step(i)?.Type!="talk") return false;
+            if(q.NextSeq(i)!=i+1 || q.Step(i)?.Type!=(q.Id==66050 && i==2?"instance-entry":"talk")) return false;
         return q.Id switch
         {
+            66050 => q.IssuerNpc==1000590 && q.ReceiverNpc==1000590 && q.Previous.SequenceEqual([69398]) &&
+                q.Step(1)!.TargetNpcs.SequenceEqual([1000393]) && q.InstanceCfcIds.SequenceEqual([1]) &&
+                q.Step(2)!.DutyClearCfcId==1 && step.DutyClearCfcId==0,
             69398 => q.IssuerNpc==1000590 && q.ReceiverNpc==1000590 && q.Previous.SequenceEqual([66274]) &&
                 q.Step(1)!.TargetNpcs.SequenceEqual([1006199]) && step.TargetNpcs.SequenceEqual([1006201]) &&
                 q.NextSeq(3)==4 && q.Step(3) is {Type:"talk"} chase && chase.TargetNpcs.SequenceEqual([1006201]) &&
@@ -94,7 +98,7 @@ public sealed partial class RunService
 
             // No item deduction or spawn inferred. Only confirmed recoveries count toward the trade.
             p.Station = journal with { History = history };
-            if (questId is not (66157 or 66255 or 69398)) p.Counters["UI8AL"] = result.AL;
+            if (questId is not (66157 or 66255 or 69398 or 66050)) p.Counters["UI8AL"] = result.AL;
             if (questId == 66274)
             {
                 p.Counters["UI8BH"] = result.BH;

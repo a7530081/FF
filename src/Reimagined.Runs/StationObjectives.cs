@@ -5,7 +5,7 @@ namespace Reimagined.Runs;
 public static class StationObjectives
 {
     public readonly record struct Stage(long Owner, long Attempt, int Quest, int Sequence, int Zone);
-    public enum ActionKind { Search, CollectEgg, Defeat, Rescue, PlaceOre, Recover, EnterRange, ApplyLiquid, UseOnNpc, Talk }
+    public enum ActionKind { Search, CollectEgg, Defeat, Rescue, PlaceOre, Recover, EnterRange, ApplyLiquid, UseOnNpc, Talk, SceneFinished }
     // Instance is a placement id, not necessarily a Level row. Life is unique per confirmed defeat and ties its recovery to it.
     public readonly record struct Proof(Stage Context, int Ordinal, bool Confirmed, ActionKind Kind,
         int Slot, int Target, int Instance, int Name = 0, int Item = 0, long Life = 0);
@@ -129,6 +129,13 @@ public static class StationObjectives
     {
         if (!enabled || stage.Owner <= 0 || stage.Attempt <= 0 || log is null || log.Count < 1)
             return default;
+        // Trial only. The host confirms the whole scene after returning from Toto-Rak.
+        if (stage.Quest == 66050)
+        {
+            if (stage is not {Sequence:3,Zone:153} || log.Count!=1 ||
+                log[0]!=new Proof(stage,1,true,ActionKind.SceneFinished,4,5020000,1039)) return default;
+            return new(true,true,0,0,0,1,false);
+        }
         if (stage.Quest == 69398)
         {
             if (stage is not {Sequence:2,Zone:153} || log.Count>2 ||

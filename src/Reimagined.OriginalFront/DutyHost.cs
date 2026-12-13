@@ -63,10 +63,18 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
             ["kind"] = "boss-down", ["bnpcName"] = nameId }, tick);
     }
 
-    // 65879 includes a field ambush before the trial is announced at sequence 3.
+    // LogMessageContentOpen occurs in the briefing scene, before the instance step.
+    // Keep later story stages eligible after the first clear.
     public static IEnumerable<int> UnlockQuests(QuestSnapshot snapshot) =>
-        snapshot.Completed.Concat(snapshot.Active.Where(a => a.Quest != 65879 || a.Seq is 4 or 5 or 255)
-            .Select(a => a.Quest));
+        snapshot.Completed.Concat(snapshot.Active.Where(a => a.Quest switch
+        {
+            65781 => a.Seq is 4 or 255,
+            66213 => a.Seq is 2 or 255,
+            66196 => a.Seq is 3 or 4 or 5 or 255,
+            66050 => a.Seq is 2 or 3 or 255,
+            65879 => a.Seq is 4 or 5 or 255,
+            _ => true
+        }).Select(a => a.Quest));
 
     public IEnumerable<int> Unlocked()
     {
