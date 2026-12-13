@@ -1523,6 +1523,45 @@ for offset,site in enumerate((3800559,3800562,3800569,3800617)):
         check('65913 clear %d'%site,plays(b)==[offset+1] and
               [(o['eobj'],o['instance']) for o in qops(b,'interact')]==[(2000748+offset,site)],b.logs[-4:])
 
+pouch_env=dict(forest11,QUEST_TRIAL='65981,65711,69391,65665,65913,65915')
+env(**pouch_env)
+b=bridge(148,completed=[65913],level=10)
+talk(b,obj(3637589),65915)
+ret(b,65915,0,[1,0,0])
+check('65915 offer',plays(b)==[0] and len(qops(b,'accept'))==1,b.logs[-4:])
+b=bridge(148,active=[(65915,1)],level=10)
+talk(b,obj(1317430),65915)
+ret(b,65915,1,[0,0])
+check('65915 briefing',plays(b)==[1] and len(qops(b,'talk'))==1,b.logs[-4:])
+for site,scene in ((3687683,4),(3687684,3)):
+    b=bridge(148,active=[(65915,2)],level=10,keep_entry=True)
+    stn.spawn_objects(b)
+    aid=b.evflow.table.entity_of.get(('eobj',site))
+    check('65915 site %d'%site,bool(aid),b.logs[-4:])
+    if aid:
+        talk(b,aid,65915)
+        ret(b,65915,scene,[0,0])
+        check('65915 search %d'%site,plays(b)==[scene] and
+              [(o['eobj'],o['instance']) for o in qops(b,'interact')]==([(2000689,site)] if scene==3 else []),b.logs[-4:])
+for confirm,pick in ((0,0),(1,0),(1,3770),(1,3769),(1,5824)):
+    b=bridge(148,active=[(65915,255)],level=10)
+    pouch=entry(65915,255,counters={'UI8BH':1})
+    b.evmirror.active[65915]=pouch
+    talk(b,obj(1317430),65915)
+    ret(b,65915,5,[confirm,0,0])
+    trades=qops(b,'hand-over')
+    check('65915 trade %d'%confirm,len(trades)==confirm and (not trades or
+          [(i['eventItemId'],i['count']) for i in trades[0]['items']]==[(2000191,1)]),b.logs[-5:])
+    if trades:
+        answer(b,entry=pouch)
+        ret(b,65915,94,[int(bool(pick)),pick,0,0])
+    check('65915 report %d'%pick,plays(b)==[5]+[94]*confirm and
+          [o['choice'] for o in qops(b,'complete')]==([pick] if pick else []),b.logs[-5:])
+env(**dict(pouch_env,QUEST_REPORT_TRADE='0'))
+b=bridge(148,active=[(65915,255)],level=10)
+talk(b,obj(1317430),65915)
+check('65915 baseline unchanged',plays(b)==[94],b.logs[-4:])
+
 song86 = dict(TRIAL, QUEST_TRIAL='66503', QB86='1', QUEST_EOBJ='1', QUEST_REPORT_TRADE='1')
 for key,value in [('QB86','0'),('QB_BIND','strict'),('DUTY','0'),('QB_PROMPT','0'),('QUEST_BATTLE','prompt'),
                   ('QUEST_EOBJ','0'),('QUEST_REPORT_TRADE','0'),('QUEST_VARS_SEED','off')]:

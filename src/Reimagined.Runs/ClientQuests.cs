@@ -196,6 +196,9 @@ public sealed class QuestCatalog
         var matches = rows.EnumerateArray().Where(r => Number(r,"actorId") == targets[0]).ToArray();
         if (matches.Length != 1) return 0;
         var row = matches[0];
+        // The extracted report omits scene 5 (NpcTrade ITEM0 x1) before reward 94.
+        if (questId==65915 && Number(step,"seq")==255 && targets[0]==1000748 && Number(row,"headScene")==94)
+            return targets[0];
         if (!row.TryGetProperty("handsOverItems",out var trade) || trade.ValueKind != JsonValueKind.True ||
             !row.TryGetProperty("confidence",out var source) || source.ValueKind != JsonValueKind.String ||
             !row.TryGetProperty("playPlan",out var plan) || plan.ValueKind != JsonValueKind.Array || plan.GetArrayLength()!=(questId==66054?3:2) ||
@@ -758,6 +761,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         }
         if (st is null || st.Type is not ("interact-eobj" or "wait-at-location" or "investigate" or "enter-area" or "use-action-at-location")) return (false, "not-an-interact-step", null);
         if (!st.TargetEobjs.Contains(eobj)) return (false, "wrong-eobj", null);
+        if (q.IsTrial && q.Id==65915 && (p.Seq,eobj,instance,eventItem)!=(2,2000689,3687684,0))
+            return (false,"wrong-pouch-site",null);
         // E25-B: use-action-at-location also names the action (records actionIds, client-lua-static); no ids in the data = refused, not guessed
         if (st.Type == "use-action-at-location" && !st.ActionIds.Contains(action)) return (false, st.ActionIds.Count == 0 ? "no-action-data" : "wrong-action", null);
         if (q.Id == 66047 && p.Seq == 2)
@@ -844,6 +849,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (before is not null) QuestVars.KeepAfterAdvance(q, p, before);    // E28 OF_QUEST_VARS_ADVANCE=keep variant only
         // GetEventItems switches from BL to BH after both objectives. BH was the defeat count.
         if (q.IsTrial && q.Id==69391 && p.Seq is 2 or 255) p.Counters["UI8BH"]=1;
+        // Only the pouch is collected. The other object is a repeatable clue.
+        if (q.IsTrial && q.Id==65915 && p.Seq==255) p.Counters["UI8BH"]=1;
     }
 
     /// <summary>E25-B use-emote step (14 steps in the 2.0 records): the NPC must be a target of the step and the emote one of the step's emote ids
@@ -1238,7 +1245,7 @@ public sealed class QuestRules(QuestCatalog catalog)
             p.Counters.GetValueOrDefault("UI8BH")!=1 || p.Counters.GetValueOrDefault("UI8BL")!=1 ||
             (p.Seq==255 && st.ReportTradeNpc!=npc)))
             return (false,"uniform-pair-required",null);
-        if (q.Id is 65981 or 66054 or 66475 or 66503 or 66537 or 69406 && q.IsTrial && (!ReportTrades || st.ReportTradeNpc!=npc || p.Counters.GetValueOrDefault("UI8BH")!=1))
+        if (q.Id is 65915 or 65981 or 66054 or 66475 or 66503 or 66537 or 69406 && q.IsTrial && (!ReportTrades || st.ReportTradeNpc!=npc || p.Counters.GetValueOrDefault("UI8BH")!=1))
             return (false,"investigation-item-required",null);
         if (q.VineyardTrial && (!ReportTrades || p.Counters.GetValueOrDefault("UI8BH")!=(q.Id==66384?3:1)))
             return (false,"vineyard-item-required",null);

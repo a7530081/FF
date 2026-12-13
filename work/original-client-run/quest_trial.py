@@ -410,7 +410,19 @@ def scene_docs(base_docs, root=None):
                 if os.path.isfile(p) and load(quest_id, root) is not None:
                     with open(p, encoding='utf-8') as f:
                         self._cache[quest_id] = json.load(f)
-            return cls.get(self, quest_id)
+            doc = cls.get(self, quest_id)
+            if (quest_id==65915 and doc and not getattr(self,'_pouch_trade',False) and quest_id in ids()
+                    and all(os.environ.get(k)=='1' for k in ('OF_SCENES_NEW','OF_QUEST_ALLOW_HANDOVER','OF_QUEST_REPORT_TRADE'))):
+                # TC scene 5 trades ITEM0 x1. The link to the sole reward scene is inferred.
+                import trade_multi
+                self._cache[quest_id] = doc = trade_multi._patched(doc,[dict(seq=255,actorId=1000748,
+                    basis='SubFst058 scene 5 NpcTrade; inferred reward link',
+                    scenes=[dict(scene=5,role='item-hand-over',handsOverItems=True,isCutscene=False)],
+                    tradeItems=[dict(define='ITEM0',eventItemId=2000191,count=1)],
+                    playPlan=[dict(scene=5,playAfter=None,when=None),
+                              dict(scene=94,playAfter=5,when=dict(returnIndex=0,op='==',value=1))])])
+                self._pouch_trade = True
+            return doc
 
     return TrialSceneDocs(base_docs.root)
 

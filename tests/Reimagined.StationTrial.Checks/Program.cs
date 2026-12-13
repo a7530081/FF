@@ -294,6 +294,10 @@ Check("event_object_rules_walks_65913_65915_66003", () =>
     True((bool)Msg(host, "complete", 65913, ",\"npc\":1000436")["accepted"]!, "report 65913");
     True((bool)Msg(host, "accept", 65915, ",\"npc\":1000436")["accepted"]!, "accept 65915");
     True((bool)Msg(host, "talk", 65915, ",\"npc\":1000748")["accepted"]!, "65915 seq 1 talk");
+    host.CurrentTerritory=()=>132;
+    Eq("wrong-survey-zone", (string)Msg(host, "interact", 65915, ",\"eobj\":2000689,\"instance\":3687684")["reason"]!, "pouch outside Central Shroud");
+    host.CurrentTerritory=()=>148;
+    Eq("wrong-pouch-site", (string)Msg(host, "interact", 65915, ",\"eobj\":2000689,\"instance\":3687683")["reason"]!, "pouch at campfire");
     Eq("wrong-eobj", (string)Msg(host, "interact", 65915, ",\"eobj\":2000748,\"instance\":3800559")["reason"]!, "an object of another quest");
     var one = Msg(host, "interact", 65915, ",\"eobj\":2000689,\"instance\":3687684");
     True((bool)one["accepted"]! && (int)one["entry"]!["seq"]! == 255, "65915 seq 2 object -> report step");
