@@ -99,10 +99,12 @@ public sealed class RoomWarpHost
     /// arrival point has standable floor (the same FieldTerritory.Stand call FieldWorlds.ArriveByClient makes, so an accepted exit
     /// cannot leave the player in a room without a walk-out exit).
     /// </summary>
-    // ACTOR9 is a quest interaction, never a free-standing door in the generic lookup.
-    public RoomWarpDecision WorkshopEntry(RoomWarpState s, int sequence, TerritoryCatalog territories)
+    // The workshop guide is a quest interaction, never a free-standing door in the generic lookup.
+    public RoomWarpDecision WorkshopEntry(RoomWarpState s, int sequence, TerritoryCatalog territories, int quest = 66540, int scene = 21)
     {
-        if (!SwitchOn || Environment.GetEnvironmentVariable("OF_WORKSHOP_TRIAL") != "1" || sequence != 255)
+        if (!SwitchOn || Environment.GetEnvironmentVariable("OF_WORKSHOP_TRIAL") != "1" ||
+            (quest,sequence,scene) is not ((66540,255,21) or (66541,0,2) or (66541,1,4) or (66541,3,8) or (66541,255,51)) ||
+            (quest == 66541 && (!s.CompletedQuests.Contains(66540) || s.CompletedQuests.Contains(66541))))
             return new(false, "workshop-unavailable", null);
         if (Find(131137,4321649) is not { BaseId:2002502, Territory:156, DestTerritory:156, PopRange:4321669 } exit ||
             !territories.FieldMaps.TryGetValue(156, out var map) || !map.Pops.TryGetValue(4321644, out var inside) ||
@@ -110,8 +112,8 @@ public sealed class RoomWarpHost
             FieldTerritory.Stand(map.Collision, outside.Position) is null)
             return new(false, "workshop-exit-unavailable", null);
         var entry = new RoomWarpRecord(0, "ENpc", 1006530, "Workshop", 156, 4264514,
-            new Vector3(21.93f,20.75f,-682.06f), [66540], 156, 4321644, inside.Position, inside.Facing,
-            "66540 ACTOR9 scene 21 POPRANGE0", true, "entry", [], []);
+            new Vector3(21.93f,20.75f,-682.06f), [quest], 156, 4321644, inside.Position, inside.Facing,
+            $"{quest} scene {scene} POPRANGE0", true, "entry", [], []);
         return Validate(s, entry, territories);
     }
 

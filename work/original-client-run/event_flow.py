@@ -839,7 +839,7 @@ class EventFlow:
             sst = stn.rewrite_rules(s, sst)
         if (s.ctx.get('sceneMode') == 'workshop-entry' and run.done and sst.outcome.get('workshopConfirmed')
                 and not sst.rules and sst.finished):
-            step.rules.append(dict(type='workshop-entry'))
+            step.rules.append(dict(type='workshop-entry', questId=s.ctx['quest'], scene=run.it['headScene']))
         step.notes += sst.notes
         for t in sst.travel:   # M3: the zone-move target is not in the scene data, nothing is sent to the travel lane
             step.notes.append('scene travel request not sent (%s)' % (t,))
@@ -1163,6 +1163,21 @@ class EventFlow:
             return
         if tm is not None and act is not None and tm.pre_route(self, s, step, qid, base, act):   # E27-handover (OF_QUEST_TRADE_MULTI=1 only)
             return
+        if qid in (66540, 66541) and base == 1006530:
+            seq = act['seq'] if act is not None else 0
+            scene = {(66540,255):21, (66541,0):2, (66541,1):4, (66541,3):8, (66541,255):51}.get((qid,seq))
+            it = self.scene_docs.interaction(qid, seq, actor_id=base) if self.scene_docs else None
+            if (plan.get('trial') and scene and self.table.territory == 156 and
+                    (act is not None or _available(self.plans, self.mirror, qid)) and
+                    (s.target & 0xffffffff) == 4264514 and os.environ.get('OF_ROOM_WARP') == '1' and
+                    os.environ.get('OF_WORKSHOP_TRIAL') == '1' and it and it['headScene'] == scene
+                    and len(it['scenes']) == 1 and not it.get('completesStep')):
+                it = dict(it, scenes=[dict(it['scenes'][0], role='workshop-entry')])
+                s.ctx.update(quest=qid, seq=seq)
+                self._scene_begin(s, step, it, 'workshop-entry')
+            else:
+                self._finish(s, step)
+            return
         if act is None:
             if not _available(self.plans, self.mirror, qid):
                 step.notes.append('quest %d not available (level/prerequisites)' % qid)
@@ -1183,16 +1198,6 @@ class EventFlow:
             self._play_next(s, step)
             return
         st = self.plans.step(qid, act['seq'])
-        if qid == 66540 and base == 1006530:
-            it = self.scene_docs.interaction(qid, 255, actor_id=base) if self.scene_docs else None
-            if (plan.get('trial') and act['seq'] == 255 and self.table.territory == 156 and
-                    (s.target & 0xffffffff) == 4264514 and os.environ.get('OF_ROOM_WARP') == '1' and
-                    os.environ.get('OF_WORKSHOP_TRIAL') == '1' and it and it['headScene'] == 21):
-                s.ctx.update(quest=qid, seq=255)
-                self._scene_begin(s, step, it, 'workshop-entry')
-            else:
-                self._finish(s, step)
-            return
         if qid == 66446 and self.plans.get(qid).get('trial') and (
                 (act['seq'] == 1 and base in (1006407, 1006408, 1006409, 1006410)) or
                 (act['seq'] == 2 and base == 1006407)):

@@ -949,6 +949,36 @@ for params,status,expected in [([],0,0),([0],0,0),([1,1],0,0),([1],53,0),([1],0,
     check('workshop decision %s/%d'%(params,status),len(moves)==expected and not ops(b) and not b.evflow.open,b.logs[-4:])
 env(**patrol63)
 
+# Source-only fixture. Do not offer the ride until the three route checks are available.
+core_source = next(q for q in evf.load_json(os.path.join(bf.DATA,'quests','definitions-e25d.json'))['quests'] if q['questId']==66541)
+def core_bridge(seq,done=(66540,)):
+    b=bridge(156,active=[(66541,seq)] if seq else [],completed=done,level=46)
+    b.evflow.plans.quests[66541]=dict(core_source,trial={'fixture':True},capabilities=['hand-over'])
+    return b
+
+env(**workshop63)
+for seq,scene in [(0,2),(1,4),(3,8),(255,51)]:
+    for choice in (0,1):
+        b=core_bridge(seq)
+        talk(b,obj(4264514),66541)
+        ret(b,66541,scene,[choice,0,0])
+        moves=[m for m in b.link.msgs if m.get('type')=='workshop-entry']
+        check('core guide %d/%d'%(seq,choice),plays(b)==[scene] and not ops(b) and
+              moves==[dict(type='workshop-entry',questId=66541,scene=scene)]*choice,b.logs[-5:])
+for seq,done in [(0,[]),(2,[66540])]:
+    b=core_bridge(seq,done)
+    talk(b,obj(4264514),66541)
+    check('core guide closed %d'%seq,not plays(b) and not ops(b),b.logs[-4:])
+for choice in (0,1):
+    b=core_bridge(3)
+    b.r_quest_update(dict(type='quest-update',entry=entry(66541,3,counters={'UI8BH':1})))
+    talk(b,obj(4321522),66541)
+    ret(b,66541,6,[choice,0,0])
+    check('core trade %d'%choice,plays(b)==[6] and [m['op'] for m in ops(b)]==['hand-over']*choice,b.logs[-5:])
+    if choice and ops(b):
+        answer(b,entry=entry(66541,4))
+        check('core trade continuation',plays(b)==[6,7],b.logs[-4:])
+
 song86 = dict(TRIAL, QUEST_TRIAL='66503', QB86='1', QUEST_EOBJ='1', QUEST_REPORT_TRADE='1')
 for key,value in [('QB86','0'),('QB_BIND','strict'),('DUTY','0'),('QB_PROMPT','0'),('QUEST_BATTLE','prompt'),
                   ('QUEST_EOBJ','0'),('QUEST_REPORT_TRADE','0'),('QUEST_VARS_SEED','off')]:

@@ -948,10 +948,12 @@ public sealed class Bridge : IDisposable
                 break;
             case TreasureHuntHost.MessageType when treasureHunt is not null: Emit(treasureHunt.Handle(m)); break;   // E27 c5-sys-treasure-hunt: dig (refusals are results)
             case GoldSaucerHost.MessageType when saucer is not null: Emit(saucer.Handle(m)); break;   // E27 wire-gold-saucer: triad-talk record / mgp-sync (refusals are results)
-            case "workshop-entry" when roomWarps is not null && quests?.Find(66540)?.IsTrial == true:
+            case "workshop-entry" when roomWarps is not null:
             {
-                var seq = Career().ClientQuests?.Active.TryGetValue(66540, out var progress) == true ? progress.Seq : -1;
-                var decision = roomWarps.WorkshopEntry(RoomWarpNow(), seq, territories);
+                int guideQuest = (int?)m["questId"] ?? 0;
+                if (guideQuest is not (66540 or 66541) || quests?.Find(guideQuest)?.IsTrial != true) break;
+                var seq = Career().ClientQuests?.Active.TryGetValue(guideQuest, out var progress) == true ? progress.Seq : 0;
+                var decision = roomWarps.WorkshopEntry(RoomWarpNow(), seq, territories, guideQuest, (int?)m["scene"] ?? -1);
                 if (decision.Ok && decision.Record is { } entry) RoomWarpInside(entry);
                 else Console.WriteLine($"WORKSHOP entry refused: {decision.Reason}");
                 break;
