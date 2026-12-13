@@ -51,6 +51,39 @@ public static class StationObjectives
         return new(true, recovered == 7, recovered & 1, (recovered >> 1) & 1, recovered >> 2, recovered, false);
     }
 
+    // 66274: UI8AH counts five sites. The first two groups are inferred from proximity
+    // and listener order. A search alone cannot finish either ambush in this trial.
+    private static Projection ForestSurvey(Stage stage, IReadOnlyList<Proof> log)
+    {
+        if (stage is not {Sequence:1,Zone:153} || log.Count>8) return default;
+        ReadOnlySpan<int> placements=[4278548,4278551,4278555];
+        ReadOnlySpan<int> bases=[55,61,64];
+        ReadOnlySpan<int> names=[57,58,61];
+        int searches=0, deaths=0;
+        var lives=new HashSet<long>();
+        for(int i=0;i<log.Count;i++)
+        {
+            var p=log[i];
+            int slot=p.Slot;
+            if(p.Kind==ActionKind.Search)
+            {
+                if(slot is <0 or >4 || (searches & (1<<slot))!=0 ||
+                    p!=new Proof(stage,i+1,true,ActionKind.Search,slot,2001949+slot,4268899+slot)) return default;
+                searches|=1<<slot;
+            }
+            else
+            {
+                if(slot is <0 or >2 || (deaths & (1<<slot))!=0 || (searches & (slot==0?1:2))==0 ||
+                    p.Life<=0 || !lives.Add(p.Life) ||
+                    p!=new Proof(stage,i+1,true,ActionKind.Defeat,slot,bases[slot],placements[slot],names[slot],Life:p.Life))
+                    return default;
+                deaths|=1<<slot;
+            }
+        }
+        int seen=(searches & 28) | (deaths & 1) | ((deaths & 6)==6?2:0);
+        return new(true,seen==31,(seen>>2)&1,(seen>>3)&1,(seen>>4)&1,seen,false);
+    }
+
     // Trial interpretation: the range starts the encounter and the supply list needs its own receipt.
     private static Projection SupplyList(Stage stage, IReadOnlyList<Proof> log)
     {
@@ -96,6 +129,7 @@ public static class StationObjectives
     {
         if (!enabled || stage.Owner <= 0 || stage.Attempt <= 0 || log is null || log.Count < 1)
             return default;
+        if (stage.Quest == 66274) return ForestSurvey(stage,log);
         if (stage.Quest == 69395)
         {
             if (stage is not {Sequence:1,Zone:153} || log.Count!=1 ||

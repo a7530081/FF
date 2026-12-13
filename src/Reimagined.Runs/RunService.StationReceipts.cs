@@ -27,6 +27,7 @@ public sealed partial class RunService
         66246 => (2,152,3),
         66255 => (3,152,6),
         69395 => (1,153,1),
+        66274 => (1,153,8),
         _ => null
     };
 
@@ -38,6 +39,9 @@ public sealed partial class RunService
             if(q.NextSeq(i)!=i+1 || q.Step(i)?.Type!="talk") return false;
         return q.Id switch
         {
+            66274 => q.IssuerNpc==1000590 && q.ReceiverNpc==1000590 && q.Previous.SequenceEqual([66273]) &&
+                step.Qty==5 && step.TodoCounter=="UI8AH" && step.TargetEobjPlacements.SetEquals(
+                    [(2001949,4268899),(2001950,4268900),(2001951,4268901),(2001952,4268902),(2001953,4268903)]),
             69395 => q.IssuerNpc==1000590 && q.ReceiverNpc==1000590 && q.Previous.SequenceEqual([66261]) &&
                 step.TargetNpcs.SequenceEqual([1002934]) && step.Qty==1 && step.TodoCounter=="UI8AL",
             66255 => q.IssuerNpc==1000580 && q.ReceiverNpc==1000580 && q.Previous.SequenceEqual([69394]) &&
@@ -86,6 +90,12 @@ public sealed partial class RunService
             // No item deduction or spawn inferred. Only confirmed recoveries count toward the trade.
             p.Station = journal with { History = history };
             if (questId is not (66157 or 66255)) p.Counters["UI8AL"] = result.AL;
+            if (questId == 66274)
+            {
+                p.Counters["UI8BH"] = result.BH;
+                p.Counters["UI8BL"] = result.BL;
+                p.Counters["UI8AH"] = System.Numerics.BitOperations.PopCount((uint)result.Seen);
+            }
             if (questId == 66246) p.Counters["UI8BH"] = result.BH;
             if (questId is 66039 or 66154)
             {
