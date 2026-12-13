@@ -1,0 +1,357 @@
+{
+ "schema": "e27-hw-job-quest/1",
+ "lane": "c5-hw-jobs",
+ "registered": false,
+ "enabled": false,
+ "note": "DRAFT inventory. Not in the definitions-e25d / playable-entry schema and not loadable as a catalog (flags above). Do not load.",
+ "questId": 67589,
+ "name": "來自深淵",
+ "nativeId": "JobDrk300_02053",
+ "level": 50,
+ "expansion": 1,
+ "jobs": [
+  "DRK"
+ ],
+ "genre": {
+  "id": 184,
+  "name": "暗黑騎士任務"
+ },
+ "chain": {
+  "phase": "class",
+  "kind": "unlock",
+  "order": 0
+ },
+ "sheet": {
+  "Name": "來自深淵",
+  "ClassJobLevel.0": 50,
+  "Expansion": 1,
+  "JournalGenre": 184,
+  "PreviousQuest": [
+   67646
+  ],
+  "PreviousQuestJoin": 1,
+  "label": "MEASURED Quest sheet (layout hash bda1e52b1ef2...)"
+ },
+ "previous": {
+  "join": "all",
+  "quests": [
+   {
+    "id": 67646,
+    "name": "暗黑騎士的傳言",
+    "isMsq": false,
+    "where": "other-lane:c5-hw-optional"
+   }
+  ]
+ },
+ "issuer": {
+  "id": 1014873,
+  "name": "皇都的市民",
+  "territoryId": 419,
+  "territoryName": "伊修加爾德上層",
+  "levelId": 5922554,
+  "position": [
+   101.583,
+   12.413,
+   -117.599
+  ],
+  "served": 419
+ },
+ "target": {
+  "id": 1014875,
+  "name": "弗雷",
+  "territoryId": 418,
+  "territoryName": "伊修加爾德下層",
+  "levelId": 5922556,
+  "position": [
+   6.943,
+   -1.921,
+   47.313
+  ],
+  "served": 418
+ },
+ "reward": {
+  "gil": 0,
+  "expFactor": 200,
+  "items": [
+   {
+    "itemId": 8839,
+    "name": "暗黑騎士之證",
+    "count": 1,
+    "stain": 0
+   },
+   {
+    "itemId": 10400,
+    "name": "白鋼大劍",
+    "count": 1,
+    "stain": 0
+   },
+   {
+    "itemId": 3102,
+    "name": "白鋼胸甲",
+    "count": 1,
+    "stain": 6
+   },
+   {
+    "itemId": 3370,
+    "name": "內襯棉絨軟甲褲",
+    "count": 1,
+    "stain": 6
+   }
+  ],
+  "optionalItems": [],
+  "action": null
+ },
+ "unlocks": {
+  "actions": [],
+  "traits": [],
+  "job": "DRK",
+  "soulCrystal": {
+   "itemId": 8839,
+   "name": "暗黑騎士之證",
+   "basis": "ClassJob soul crystal id (data/jobs/generated/index.json) for the job this quest unlocks; the Quest row grants it through otherReward (QuestRewardOther), not through Reward[]"
+  },
+  "jobCertificate": null
+ },
+ "objectives": {
+  "todos": [
+   {
+    "index": 0,
+    "completesSeq": 1,
+    "qty": 1,
+    "text": "尋找雲霧街頑固的神殿騎士",
+    "targets": [
+     {
+      "id": 1014876,
+      "kind": "ENpcResident",
+      "role": "area-target",
+      "name": "頑固的神殿騎士"
+     }
+    ],
+    "territories": [
+     418
+    ]
+   },
+   {
+    "index": 1,
+    "completesSeq": 255,
+    "qty": 1,
+    "text": "和弗雷對話",
+    "targets": [
+     {
+      "id": 1014875,
+      "kind": "ENpcResident",
+      "role": "target",
+      "name": "弗雷"
+     }
+    ],
+    "territories": [
+     418
+    ]
+   }
+  ],
+  "sequences": [
+   {
+    "seq": 1,
+    "listeners": [
+     {
+      "id": 1014876,
+      "kind": "ENpcResident",
+      "role": "area-target",
+      "name": "頑固的神殿騎士",
+      "todoIndex": 0
+     },
+     {
+      "id": 1014874,
+      "kind": "ENpcResident",
+      "role": "present",
+      "name": "",
+      "todoIndex": 255
+     },
+     {
+      "id": 1014877,
+      "kind": "ENpcResident",
+      "role": "present",
+      "name": "",
+      "todoIndex": 255
+     }
+    ]
+   },
+   {
+    "seq": 255,
+    "listeners": [
+     {
+      "id": 1014875,
+      "kind": "ENpcResident",
+      "role": "target",
+      "name": "弗雷",
+      "todoIndex": 1
+     }
+    ]
+   }
+  ],
+  "label": "MEASURED data/story/jobquests objectives (project reader of the Quest sheet + Lua)"
+ },
+ "questBattles": [],
+ "instances": [],
+ "cutscenes": [
+  {
+   "instruction": "NCUT_01",
+   "cutsceneId": 991,
+   "path": "cut/ex1/jobdrk/jobdrk30010/jobdrk30010.cutb"
+  }
+ ],
+ "itemsUsed": [],
+ "questParams": [
+  {
+   "instruction": "CLASSJOB",
+   "value": 32
+  },
+  {
+   "instruction": "ACTOR0",
+   "value": 1014873
+  },
+  {
+   "instruction": "ACTOR1",
+   "value": 1014876
+  },
+  {
+   "instruction": "ACTOR2",
+   "value": 1014874
+  },
+  {
+   "instruction": "ACTOR3",
+   "value": 1014877
+  },
+  {
+   "instruction": "ACTOR4",
+   "value": 1014875
+  },
+  {
+   "instruction": "GEARSET_UNLOCK",
+   "value": 1905
+  },
+  {
+   "instruction": "UNLOCK_IMAGE_CLASS",
+   "value": 336
+  },
+  {
+   "instruction": "NCUT_01",
+   "value": 991
+  },
+  {
+   "instruction": "JOBSTONE_MODEL",
+   "value": 11
+  },
+  {
+   "instruction": "HOW_TO_CLASS_CHANGE",
+   "value": 10
+  },
+  {
+   "instruction": "HOW_TO_JOB",
+   "value": 94
+  },
+  {
+   "instruction": "UNLOCK_IMAGE_JOBCHANGE",
+   "value": 1207
+  }
+ ],
+ "scene": {
+  "script": "data/story/scenes/67589.json",
+  "scenes": 6,
+  "cutsceneCalls": 1,
+  "mapComplete": true,
+  "mapBasis": "inferred-order",
+  "accept": {
+   "scenes": [
+    0,
+    1
+   ],
+   "basis": "structure: QuestOffer/QuestAccepted calls"
+  },
+  "turnIn": {
+   "scene": 5,
+   "basis": "structure: QuestReward call"
+  },
+  "steps": [
+   {
+    "todoIndex": 0,
+    "kind": "ENpcResident",
+    "id": 1014876,
+    "name": "頑固的神殿騎士",
+    "scenes": [
+     2
+    ],
+    "basis": "inferred-order"
+   }
+  ],
+  "unassignedScenes": []
+ },
+ "runnableMirror": {
+  "ok": true,
+  "category": "runnable",
+  "reason": null,
+  "basis": "python mirror of StoryBook.Compile blocking rules (not the server's output)"
+ },
+ "e27": {
+  "decision": "先留",
+  "capabilitiesNeeded": [
+   "cutscene"
+  ],
+  "capabilitiesUnserved": [],
+  "servedAtBuild": [
+   "cutscene",
+   "event-abort-cleanup",
+   "guild-join",
+   "hand-over",
+   "quest-battle",
+   "quest-var-sync",
+   "scene-zone-move"
+  ],
+  "servedOnly": true,
+  "residualBlockerCodes": [
+   "category-unrestricted",
+   "job-grant-not-modelled",
+   "job-not-modelled",
+   "scene-map-order-only"
+  ],
+  "structuralBlockerCodes": [
+   "category-unrestricted",
+   "job-grant-not-modelled",
+   "job-not-modelled"
+  ],
+  "switch": "inert: no loader, playable.json row or OF_* flag reads this folder",
+  "blockers": [
+   {
+    "code": "scene-map-order-only",
+    "detail": "scene map complete only by order (['inferred-order']); the client may disagree",
+    "label": "MEASURED scene.map steps[].basis; INFERRED alignment"
+   },
+   {
+    "code": "job-not-modelled",
+    "detail": "ClassJobIds has no ['DRK'] (ARR numbering up to NIN 30); AcceptBlock cannot test the job and the job cannot be selected",
+    "label": "MEASURED ClientQuests.cs:89"
+   },
+   {
+    "code": "category-unrestricted",
+    "detail": "no CategoryJobs entry admits ['DRK']: an unknown quest category does not restrict, so any job could accept",
+    "label": "MEASURED ClientQuests.cs:367"
+   },
+   {
+    "code": "job-grant-not-modelled",
+    "detail": "the quest grants a job (\"DRK\"); no rule reads Quest.ClassJobUnlock for HW jobs",
+    "label": "MEASURED jobquests unlocks.job"
+   },
+   {
+    "code": "no-e25d-definition",
+    "detail": "no definitions-e25d object / scenes/<id>.json exists for this quest (the e25d builder covers ARR); step types are not decoded here, so a playable-entry shape would invent them",
+    "label": "MEASURED definitions-e25d.json (absent)"
+   }
+  ],
+  "sources": [
+   "data/story/jobquests/DRK.json",
+   "data/story/quests/quests/67589.json",
+   "data/story/scenes/67589.json",
+   "Quest sheet (named_tables/exd/Quest.exh)"
+  ]
+ }
+}

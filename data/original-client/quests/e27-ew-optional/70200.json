@@ -1,0 +1,210 @@
+{
+ "schema": "e27-ew-optional-definition/1",
+ "questId": 70200,
+ "name": "強梁霸道終滅亡",
+ "nativeId": "AktKdd102_04664",
+ "level": 81,
+ "genre": "正統優雷卡",
+ "genreId": 103,
+ "category": "genre 103 正統優雷卡 (JournalGenre sheet name; grouping label only)",
+ "groups": [
+  "optional:endwalker",
+  "genre:103"
+ ],
+ "requirements": {
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "categoryId": 142,
+  "startClassJobId": null,
+  "previous": [
+   70199
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "grandCompany": null,
+  "grandCompanyRank": null,
+  "evidence": "client-sheet"
+ },
+ "previousStatus": [
+  {
+   "id": 70199,
+   "name": "謎團籠罩的正統優雷卡",
+   "status": "this-lane"
+  }
+ ],
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1044501,
+  "name": "珂爾・拉布恩塔",
+  "territoryId": 156,
+  "levelRow": 9553389,
+  "position": [
+   664.283,
+   -1.195,
+   -105.916
+  ],
+  "exactInstance": true,
+  "evidence": "client-sheet (Quest.IssuerStart/IssuerLocation/TargetEnd -> Level)"
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1044501,
+  "name": "珂爾・拉布恩塔",
+  "territoryId": 156,
+  "levelRow": 9553389,
+  "position": [
+   664.283,
+   -1.195,
+   -105.916
+  ],
+  "exactInstance": true,
+  "evidence": "client-sheet (Quest.IssuerStart/IssuerLocation/TargetEnd -> Level)"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "kinds": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1044501,
+     "name": "珂爾・拉布恩塔",
+     "placements": [
+      {
+       "territoryId": 156,
+       "levelRow": 9553389,
+       "position": [
+        664.283,
+        -1.195,
+        -105.916
+       ],
+       "exactInstance": true
+      }
+     ]
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "todos": [],
+   "interactions": [],
+   "scenes": [],
+   "journalText": "八劍士前庭的珂爾・拉布恩塔想要詢問冒險者探索的近況。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "kinds": [
+    "talk"
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1044501,
+     "name": "珂爾・拉布恩塔",
+     "placements": [
+      {
+       "territoryId": 156,
+       "levelRow": 9553389,
+       "position": [
+        664.283,
+        -1.195,
+        -105.916
+       ],
+       "exactInstance": true
+      }
+     ]
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "todos": [
+    {
+     "index": 0,
+     "text": "和珂爾・拉布恩塔對話",
+     "qty": 1
+    }
+   ],
+   "interactions": [],
+   "scenes": [],
+   "journalText": null
+  }
+ ],
+ "rewards": {
+  "gil": 700,
+  "expFactor": 0,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "instances": [],
+ "questBattles": [],
+ "itemsUsed": [],
+ "cutscenes": [
+  {
+   "instruction": "NCUT_AKTKDD00120",
+   "cutsceneId": 3034
+  }
+ ],
+ "capabilities": [
+  "cutscene"
+ ],
+ "sceneMapFile": null,
+ "sceneSchema": 2,
+ "enabled": false,
+ "clientEvidenceComplete": false,
+ "sceneDispatch": {
+  "complete": true,
+  "basis": "structure",
+  "acceptScenes": [
+   0,
+   1
+  ],
+  "turnInScene": 3,
+  "unassignedScenes": [
+   2
+  ],
+  "steps": [],
+  "source": "data/story/quests/scene-map.json (client-lua-static; the dispatch itself is server logic and is not in the client)"
+ },
+ "scriptKinds": {
+  "cutscene": [
+   2
+  ],
+  "screen_image": [
+   3
+  ],
+  "system_talk": [
+   3
+  ]
+ },
+ "pendingEffects": [
+  {
+   "kind": "unlock-param",
+   "detail": {
+    "instruction": "UNLOCK_IMAGE_DD3_630_SHINSO",
+    "value": 1161
+   },
+   "label": "MEASURED (QuestParams instruction); meaning OPEN"
+  }
+ ],
+ "gates": [
+  "OPEN: no front scene plan (data/original-client/quests/scenes/70200.json) and no client evidence"
+ ],
+ "e27ewo": {
+  "lane": "c5-ew-optional",
+  "decision": "接",
+  "registrable": true,
+  "blockerKinds": [],
+  "blockers": [],
+  "territories": [
+   156
+  ],
+  "closedCapabilities": [],
+  "unservedTerritories": [],
+  "needsTestGrant": [
+   70199
+  ],
+  "frontScenePlan": false,
+  "sourceRule": "Codex ew-base/optional-quests list (clue) re-derived from the Quest sheet; rules = lane x-ew-4 (same rule set as c5-hw-optional)"
+ }
+}

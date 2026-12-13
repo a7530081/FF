@@ -1,0 +1,225 @@
+{
+ "questId": 68291,
+ "name": "一日店主",
+ "nativeId": "StmBdz504_02755",
+ "level": 65,
+ "genre": "支線任務：太陽神草原",
+ "groups": [
+  "optional:stormblood"
+ ],
+ "requirements": {
+  "categoryName": "戰鬥精英 魔法導師",
+  "categoryId": 34,
+  "startClassJobId": null,
+  "previous": [
+   68036
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1019349,
+  "name": "拜都兒",
+  "territoryId": 622,
+  "levelRow": 6665075,
+  "position": [
+   543.938,
+   -19.547,
+   354.086
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1019349,
+  "name": "拜都兒",
+  "territoryId": 622,
+  "levelRow": 6665075,
+  "position": [
+   543.938,
+   -19.547,
+   354.086
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1019349,
+     "name": "拜都兒",
+     "territoryId": 622,
+     "levelRow": 6665075,
+     "position": [
+      543.938,
+      -19.547,
+      354.086
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 1,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1019349,
+     "actorName": "拜都兒",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "重逢市集的拜都兒對賣不出商品感到很煩惱。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1019349,
+     "name": "拜都兒",
+     "territoryId": 622,
+     "levelRow": 6665075,
+     "position": [
+      543.938,
+      -19.547,
+      354.086
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "和拜都兒對話",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 3,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1019349,
+     "actorName": "拜都兒",
+     "trigger": "talk",
+     "headScene": 3,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 3,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": null
+  }
+ ],
+ "rewards": {
+  "gil": 510,
+  "expFactor": 100,
+  "expAmount": null,
+  "items": [],
+  "unexpandedLinkRewards": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "sceneDispatch": null,
+ "clientEvidenceComplete": null,
+ "routeOrder": null,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [
+  "scene-zone-move"
+ ],
+ "tier": "B",
+ "sceneMapFile": "scenes/68291.json",
+ "sceneSchema": 2,
+ "e27": {
+  "lane": "c5-sb-optional",
+  "status": "DRAFT, NOT REGISTERED (blockers listed in gatesAtSource)",
+  "registered": false,
+  "gatesAtSource": [
+   {
+    "kind": "territory",
+    "territoryId": 622,
+    "uses": [
+     "issuer",
+     "receiver",
+     "step-target",
+     "todo-area"
+    ]
+   },
+   {
+    "kind": "quest-exp-table",
+    "detail": "Lv65 is above data/original-client/quests/quest-exp.json levels 1..60; QuestExpTable.Original clamps the level (src/Reimagined.Runs/ClientQuests.cs:271), so the reward EXP would be the Lv60 value"
+   }
+  ],
+  "needsTestGrant": [
+   68036
+  ],
+  "prerequisitesInList": false,
+  "station": 123,
+  "sceneMapBasis": "work/lane-scenes/build_scenes.build_one run in scratch on the work/quest-data record (alignment INFERRED)"
+ }
+}

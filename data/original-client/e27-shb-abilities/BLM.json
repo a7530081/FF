@@ -1,0 +1,176 @@
+{
+ "schema": "e27-shb-abilities/1",
+ "job": {
+  "abbr": "BLM",
+  "id": 25,
+  "name": "黑魔道士",
+  "nameEnglish": "Black Mage",
+  "soulCrystalItem": 4548,
+  "unlockQuest": 66609,
+  "introducedInExpansion": false
+ },
+ "levelRange": {
+  "from_": 71,
+  "to": 80,
+  "rule": "Action.ClassJobLevel 71-80 (previous cap 70); sheet is TC 7.3, so levels of actions moved or added by later expansions are not separated"
+ },
+ "costNote": "Action.PrimaryCostType/Value raw. Type 3 = MP: MP = value x 100 (tools/job_audit/check_kit_action_sheet.py header, client cost function MEASURED there); every other type is kept as the raw id (not decoded here).",
+ "source": {
+  "sheets": [
+   "Action",
+   "Trait",
+   "ActionCategory",
+   "ClassJob",
+   "Quest"
+  ],
+  "generated": "data/jobs/generated/blm/{actions,traits}.json",
+  "engine": [
+   "data/jobs/curated/blm.kit.json",
+   "data/jobs/spec-rotations/blm.json",
+   "data/jobs/curated/blm.json"
+  ]
+ },
+ "engineJob": {
+  "curatedKit": true,
+  "specRotations": true
+ },
+ "potencyLabel": "potencyBrackets: parsed from the TC 7.3 tooltip text in data/jobs/generated (not a sheet column); empty values = the tooltip has no plain potency",
+ "actions": [
+  {
+   "level": 72,
+   "actionId": 16505,
+   "name": "絕望",
+   "isPlayerAction": true,
+   "sheetClassJob": 25,
+   "category": {
+    "id": 2,
+    "name": "魔法"
+   },
+   "gcd": true,
+   "castSeconds": 2.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "cooldownGroup": 58,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 4,
+    "value": 8
+   },
+   "secondaryCost": {
+    "type": 49,
+    "value": 0
+   },
+   "rangeRaw": 25,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 72,
+     "toLevel": 100,
+     "values": {
+      "potency": {
+       "value": 350,
+       "confidence": "high"
+      },
+      "duration.unattached": {
+       "value": "permanent",
+       "confidence": "medium"
+      }
+     }
+    }
+   ],
+   "icon": 2665,
+   "combat": {
+    "status": "implemented",
+    "kitBinding": true,
+    "specRotation": true,
+    "boundByOtherJobs": [],
+    "curatedDisposition": "keep",
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 80,
+   "actionId": 16507,
+   "name": "異言",
+   "isPlayerAction": true,
+   "sheetClassJob": 25,
+   "category": {
+    "id": 2,
+    "name": "魔法"
+   },
+   "gcd": true,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "cooldownGroup": 58,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 23,
+    "value": 1
+   },
+   "secondaryCost": {
+    "type": 11,
+    "value": 1
+   },
+   "rangeRaw": 25,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 80,
+     "toLevel": 100,
+     "values": {
+      "potency": {
+       "value": 890,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 2667,
+   "combat": {
+    "status": "implemented",
+    "kitBinding": true,
+    "specRotation": true,
+    "boundByOtherJobs": [],
+    "curatedDisposition": "keep",
+    "inRotationData": true
+   }
+  }
+ ],
+ "relatedActions": [],
+ "relatedNote": "rows that data/jobs/generated attaches to this job, whose sheet level is in range and whose Action.ClassJob is 0 (transform / follow-up / replacement rows, IsPlayerAction false) or -1 (shared role-type actions such as 鐵壁 or 內丹); see sheetClassJob per row",
+ "traits": [
+  {
+   "level": 80,
+   "traitId": 297,
+   "name": "通曉效果提高",
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "description": "通曉可以累積到2階"
+  },
+  {
+   "level": 78,
+   "traitId": 322,
+   "name": "天語效果提高II",
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "description": "天語的效果量提高到15%"
+  },
+  {
+   "level": 80,
+   "traitId": 461,
+   "name": "穢濁效果提高",
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "description": "發動穢濁不需要詠唱時間"
+  }
+ ]
+}

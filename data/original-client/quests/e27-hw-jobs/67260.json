@@ -1,0 +1,284 @@
+{
+ "schema": "e27-hw-job-quest/1",
+ "lane": "c5-hw-jobs",
+ "registered": false,
+ "enabled": false,
+ "note": "DRAFT inventory. Not in the definitions-e25d / playable-entry schema and not loadable as a catalog (flags above). Do not load.",
+ "questId": 67260,
+ "name": "困惑的角尊",
+ "nativeId": "JobWhm581_01724",
+ "level": 58,
+ "expansion": 1,
+ "jobs": [
+  "WHM"
+ ],
+ "genre": {
+  "id": 180,
+  "name": "白魔道士任務"
+ },
+ "chain": {
+  "phase": "job",
+  "kind": "job",
+  "order": 22
+ },
+ "sheet": {
+  "Name": "困惑的角尊",
+  "ClassJobLevel.0": 58,
+  "Expansion": 1,
+  "JournalGenre": 180,
+  "PreviousQuest": [
+   67259
+  ],
+  "PreviousQuestJoin": 1,
+  "label": "MEASURED Quest sheet (layout hash bda1e52b1ef2...)"
+ },
+ "previous": {
+  "join": "all",
+  "quests": [
+   {
+    "id": 67259,
+    "name": "否定我的人",
+    "isMsq": false,
+    "where": "this-lane"
+   }
+  ]
+ },
+ "issuer": {
+  "id": 1013627,
+  "name": "艾希娃",
+  "territoryId": 398,
+  "territoryName": "德拉瓦尼亞山麓地",
+  "levelId": 5890236,
+  "position": [
+   -679.937,
+   -100.497,
+   775.177
+  ],
+  "served": null
+ },
+ "target": {
+  "id": 1006751,
+  "name": "拉雅・奧・神納",
+  "territoryId": 153,
+  "territoryName": "黑衣森林南部林區",
+  "levelId": 4254719,
+  "position": [
+   -139.452,
+   8.72,
+   281.697
+  ],
+  "served": 153
+ },
+ "reward": {
+  "gil": 507,
+  "expFactor": 200,
+  "items": [],
+  "optionalItems": [],
+  "action": null
+ },
+ "unlocks": {
+  "actions": [],
+  "traits": [],
+  "job": null,
+  "soulCrystal": null,
+  "jobCertificate": null
+ },
+ "objectives": {
+  "todos": [
+   {
+    "index": 0,
+    "completesSeq": 255,
+    "qty": 1,
+    "text": "將〔…〕交給恬靜路營地的拉雅・奧・神納",
+    "targets": [
+     {
+      "id": 1006751,
+      "kind": "ENpcResident",
+      "role": "target",
+      "name": "拉雅・奧・神納"
+     }
+    ],
+    "territories": [
+     153
+    ]
+   }
+  ],
+  "sequences": [
+   {
+    "seq": 255,
+    "listeners": [
+     {
+      "id": 1006751,
+      "kind": "ENpcResident",
+      "role": "target",
+      "name": "拉雅・奧・神納",
+      "todoIndex": 0
+     },
+     {
+      "id": 1013628,
+      "kind": "ENpcResident",
+      "role": "present",
+      "name": "艾希娃",
+      "todoIndex": 255
+     },
+     {
+      "id": 1013629,
+      "kind": "ENpcResident",
+      "role": "present",
+      "name": "阿・盧恩・神納",
+      "todoIndex": 255
+     }
+    ]
+   }
+  ],
+  "label": "MEASURED data/story/jobquests objectives (project reader of the Quest sheet + Lua)"
+ },
+ "questBattles": [],
+ "instances": [],
+ "cutscenes": [],
+ "itemsUsed": [
+  {
+   "instruction": "ITEM0",
+   "eventItemId": 2001688,
+   "name": "死靈肉片"
+  }
+ ],
+ "questParams": [
+  {
+   "instruction": "ACTOR0",
+   "value": 1013627
+  },
+  {
+   "instruction": "ITEM0",
+   "value": 2001688
+  },
+  {
+   "instruction": "ACTOR1",
+   "value": 1006751
+  },
+  {
+   "instruction": "ACTOR2",
+   "value": 1013628
+  },
+  {
+   "instruction": "ACTOR3",
+   "value": 1013629
+  },
+  {
+   "instruction": "LOC_LEVEL_ARUHN_01",
+   "value": 5890248
+  },
+  {
+   "instruction": "LOC_LEVEL_ESCHI_01",
+   "value": 5890247
+  },
+  {
+   "instruction": "LOC_LEVEL_MOGU_01",
+   "value": 4307833
+  },
+  {
+   "instruction": "LOC_LEVEL_MOGU_02",
+   "value": 4307834
+  },
+  {
+   "instruction": "LOC_BGM1",
+   "value": 96
+  }
+ ],
+ "scene": {
+  "script": "data/story/scenes/67260.json",
+  "scenes": 6,
+  "cutsceneCalls": 0,
+  "mapComplete": true,
+  "mapBasis": "structure",
+  "accept": {
+   "scenes": [
+    0,
+    1
+   ],
+   "basis": "structure: QuestOffer/QuestAccepted calls"
+  },
+  "turnIn": {
+   "scene": 3,
+   "basis": "structure: QuestReward call"
+  },
+  "steps": [],
+  "unassignedScenes": [
+   2,
+   4,
+   5
+  ]
+ },
+ "runnableMirror": {
+  "ok": false,
+  "category": "territory",
+  "reason": "issuer 艾希娃 stands in a territory that is not built on the server",
+  "basis": "python mirror of StoryBook.Compile blocking rules (not the server's output)"
+ },
+ "e27": {
+  "decision": "先留",
+  "capabilitiesNeeded": [
+   "event-item-undecoded"
+  ],
+  "capabilitiesUnserved": [
+   "event-item-undecoded"
+  ],
+  "servedAtBuild": [
+   "cutscene",
+   "event-abort-cleanup",
+   "guild-join",
+   "hand-over",
+   "quest-battle",
+   "quest-var-sync",
+   "scene-zone-move"
+  ],
+  "servedOnly": false,
+  "residualBlockerCodes": [
+   "capability-not-served",
+   "event-items-unresolved",
+   "level-above-list-cap",
+   "scene-map-unassigned"
+  ],
+  "structuralBlockerCodes": [
+   "capability-not-served",
+   "event-items-unresolved"
+  ],
+  "switch": "inert: no loader, playable.json row or OF_* flag reads this folder",
+  "blockers": [
+   {
+    "code": "capability-not-served",
+    "detail": "capability event-item-undecoded is needed and is not in FrontServedCapabilities / SUPPORTED_CAPABILITIES ['cutscene', 'event-abort-cleanup', 'guild-join', 'hand-over', 'quest-battle', 'quest-var-sync', 'scene-zone-move']",
+    "label": "MEASURED ClientQuests.FrontServedCapabilities + event_flow.SUPPORTED_CAPABILITIES; INFERRED need from objectives",
+    "refs": [
+     "itemsUsed"
+    ]
+   },
+   {
+    "code": "scene-map-unassigned",
+    "detail": "unassigned scenes [2, 4, 5]",
+    "label": "MEASURED scene.map.unassignedScenes"
+   },
+   {
+    "code": "event-items-unresolved",
+    "detail": "event items used: [{\"instruction\": \"ITEM0\", \"eventItemId\": 2001688, \"name\": \"死靈肉片\"}]",
+    "label": "MEASURED data/story/jobquests itemsUsed; names/rules OPEN"
+   },
+   {
+    "code": "level-above-list-cap",
+    "detail": "Lv58 is above the playable-list builder cap MAX_LEVEL=50",
+    "label": "MEASURED work/e25d/tools/build_playable_e25d.py:80; character cap OPEN"
+   },
+   {
+    "code": "no-e25d-definition",
+    "detail": "no definitions-e25d object / scenes/<id>.json exists for this quest (the e25d builder covers ARR); step types are not decoded here, so a playable-entry shape would invent them",
+    "label": "MEASURED definitions-e25d.json (absent)"
+   }
+  ],
+  "sources": [
+   "data/story/jobquests/WHM.json",
+   "data/story/quests/quests/67260.json",
+   "data/story/scenes/67260.json",
+   "Quest sheet (named_tables/exd/Quest.exh)"
+  ]
+ }
+}

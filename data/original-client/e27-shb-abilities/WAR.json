@@ -1,0 +1,255 @@
+{
+ "schema": "e27-shb-abilities/1",
+ "job": {
+  "abbr": "WAR",
+  "id": 21,
+  "name": "戰士",
+  "nameEnglish": "Warrior",
+  "soulCrystalItem": 4544,
+  "unlockQuest": 66585,
+  "introducedInExpansion": false
+ },
+ "levelRange": {
+  "from_": 71,
+  "to": 80,
+  "rule": "Action.ClassJobLevel 71-80 (previous cap 70); sheet is TC 7.3, so levels of actions moved or added by later expansions are not separated"
+ },
+ "costNote": "Action.PrimaryCostType/Value raw. Type 3 = MP: MP = value x 100 (tools/job_audit/check_kit_action_sheet.py header, client cost function MEASURED there); every other type is kept as the raw id (not decoded here).",
+ "source": {
+  "sheets": [
+   "Action",
+   "Trait",
+   "ActionCategory",
+   "ClassJob",
+   "Quest"
+  ],
+  "generated": "data/jobs/generated/war/{actions,traits}.json",
+  "engine": [
+   "data/jobs/curated/war.kit.json",
+   "data/jobs/spec-rotations/war.json",
+   "data/jobs/curated/war.json"
+  ]
+ },
+ "engineJob": {
+  "curatedKit": true,
+  "specRotations": true
+ },
+ "potencyLabel": "potencyBrackets: parsed from the TC 7.3 tooltip text in data/jobs/generated (not a sheet column); empty values = the tooltip has no plain potency",
+ "actions": [
+  {
+   "level": 76,
+   "actionId": 16464,
+   "name": "原初的勇猛",
+   "isPlayerAction": true,
+   "sheetClassJob": 21,
+   "category": {
+    "id": 4,
+    "name": "能力"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 25.0,
+   "cooldownGroup": 7,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "rangeRaw": 30,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 76,
+     "toLevel": 81,
+     "values": {
+      "duration.unattached": {
+       "value": 6,
+       "confidence": "medium"
+      },
+      "healPotency": {
+       "value": 400,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 82,
+     "toLevel": 100,
+     "values": {
+      "duration.unattached": {
+       "value": 8,
+       "confidence": "medium"
+      },
+      "healPotency": {
+       "value": 400,
+       "confidence": "high"
+      },
+      "duration.原初的血潮": {
+       "value": 4,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 2567,
+   "combat": {
+    "status": "disposition-only",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": "keep",
+    "inRotationData": true
+   }
+  }
+ ],
+ "relatedActions": [
+  {
+   "level": 72,
+   "actionId": 16463,
+   "name": "混沌旋風",
+   "isPlayerAction": false,
+   "sheetClassJob": 0,
+   "category": {
+    "id": 3,
+    "name": "戰技"
+   },
+   "gcd": true,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "cooldownGroup": 58,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 22,
+    "value": 50
+   },
+   "secondaryCost": {
+    "type": 32,
+    "value": 1897
+   },
+   "rangeRaw": 0,
+   "effectRangeRaw": 5,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 72,
+     "toLevel": 100,
+     "values": {
+      "potency": {
+       "value": 200,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 2566,
+   "combat": {
+    "status": "disposition-only",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": "not-applicable",
+    "inRotationData": false
+   }
+  },
+  {
+   "level": 80,
+   "actionId": 16465,
+   "name": "狂魂",
+   "isPlayerAction": false,
+   "sheetClassJob": 0,
+   "category": {
+    "id": 3,
+    "name": "戰技"
+   },
+   "gcd": true,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "cooldownGroup": 58,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 22,
+    "value": 50
+   },
+   "secondaryCost": {
+    "type": 32,
+    "value": 1897
+   },
+   "rangeRaw": -1,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 80,
+     "toLevel": 100,
+     "values": {
+      "potency": {
+       "value": 660,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 2568,
+   "combat": {
+    "status": "disposition-only",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": "not-applicable",
+    "inRotationData": false
+   }
+  }
+ ],
+ "relatedNote": "rows that data/jobs/generated attaches to this job, whose sheet level is in range and whose Action.ClassJob is 0 (transform / follow-up / replacement rows, IsPlayerAction false) or -1 (shared role-type actions such as 鐵壁 or 內丹); see sheetClassJob per row",
+ "traits": [
+  {
+   "level": 72,
+   "traitId": 267,
+   "name": "原初的混沌",
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "description": "對自身附加原初的混沌狀態\n持續時間：30秒\n原初的混沌效果：獲得50點獸魂，地毀人亡變為混沌旋風\n當學會狂魂後，裂石飛環變為狂魂\n發動條件：戰嚎發動時"
+  },
+  {
+   "level": 74,
+   "traitId": 268,
+   "name": "獸魂精通",
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "description": "可獲得獸魂量值\n發動條件：秘銀暴風連擊成功時"
+  },
+  {
+   "level": 78,
+   "traitId": 269,
+   "name": "戰慄效果提高",
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "description": "為戰慄附加自身所受的HP恢復效果提高20%的效果"
+  },
+  {
+   "level": 76,
+   "traitId": 417,
+   "name": "擺脫效果提高",
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "description": "發動擺脫後，為目標恢復HP\n恢復力：300"
+  }
+ ]
+}

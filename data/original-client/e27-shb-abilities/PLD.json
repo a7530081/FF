@@ -1,0 +1,491 @@
+{
+ "schema": "e27-shb-abilities/1",
+ "job": {
+  "abbr": "PLD",
+  "id": 19,
+  "name": "騎士",
+  "nameEnglish": "Paladin",
+  "soulCrystalItem": 4542,
+  "unlockQuest": 66591,
+  "introducedInExpansion": false
+ },
+ "levelRange": {
+  "from_": 71,
+  "to": 80,
+  "rule": "Action.ClassJobLevel 71-80 (previous cap 70); sheet is TC 7.3, so levels of actions moved or added by later expansions are not separated"
+ },
+ "costNote": "Action.PrimaryCostType/Value raw. Type 3 = MP: MP = value x 100 (tools/job_audit/check_kit_action_sheet.py header, client cost function MEASURED there); every other type is kept as the raw id (not decoded here).",
+ "source": {
+  "sheets": [
+   "Action",
+   "Trait",
+   "ActionCategory",
+   "ClassJob",
+   "Quest"
+  ],
+  "generated": "data/jobs/generated/pld/{actions,traits}.json",
+  "engine": [
+   "data/jobs/curated/pld.kit.json",
+   "data/jobs/spec-rotations/pld.json",
+   "data/jobs/curated/pld.json"
+  ]
+ },
+ "engineJob": {
+  "curatedKit": true,
+  "specRotations": true
+ },
+ "potencyLabel": "potencyBrackets: parsed from the TC 7.3 tooltip text in data/jobs/generated (not a sheet column); empty values = the tooltip has no plain potency",
+ "actions": [
+  {
+   "level": 72,
+   "actionId": 16458,
+   "name": "聖環",
+   "isPlayerAction": true,
+   "sheetClassJob": 19,
+   "category": {
+    "id": 2,
+    "name": "魔法"
+   },
+   "gcd": true,
+   "castSeconds": 1.5,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "cooldownGroup": 58,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 3,
+    "value": 20
+   },
+   "secondaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "rangeRaw": 0,
+   "effectRangeRaw": 5,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 72,
+     "toLevel": 83,
+     "values": {
+      "potency": {
+       "value": 100,
+       "confidence": "high"
+      },
+      "conditionalPotency.神聖魔法效果提高中": {
+       "value": 250,
+       "confidence": "medium"
+      },
+      "conditionalPotency.安魂祈禱狀態中": {
+       "value": 350,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 84,
+     "toLevel": 100,
+     "values": {
+      "potency": {
+       "value": 100,
+       "confidence": "high"
+      },
+      "conditionalPotency.神聖魔法效果提高中": {
+       "value": 250,
+       "confidence": "medium"
+      },
+      "conditionalPotency.安魂祈禱狀態中": {
+       "value": 350,
+       "confidence": "high"
+      },
+      "healPotency": {
+       "value": 400,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 2517,
+   "combat": {
+    "status": "disposition-only",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": "keep",
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 80,
+   "actionId": 16459,
+   "name": "悔罪",
+   "isPlayerAction": true,
+   "sheetClassJob": 19,
+   "category": {
+    "id": 2,
+    "name": "魔法"
+   },
+   "gcd": true,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "cooldownGroup": 58,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 3,
+    "value": 20
+   },
+   "secondaryCost": {
+    "type": 32,
+    "value": 3019
+   },
+   "rangeRaw": 25,
+   "effectRangeRaw": 5,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 80,
+     "toLevel": 83,
+     "values": {
+      "potency": {
+       "value": 420,
+       "confidence": "high"
+      },
+      "conditionalPotency.安魂祈禱狀態中": {
+       "value": 920,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 84,
+     "toLevel": 93,
+     "values": {
+      "potency": {
+       "value": 420,
+       "confidence": "high"
+      },
+      "conditionalPotency.安魂祈禱狀態中": {
+       "value": 920,
+       "confidence": "high"
+      },
+      "healPotency": {
+       "value": 400,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 94,
+     "toLevel": 100,
+     "values": {
+      "potency": {
+       "value": 500,
+       "confidence": "high"
+      },
+      "conditionalPotency.安魂祈禱狀態中": {
+       "value": 1000,
+       "confidence": "high"
+      },
+      "healPotency": {
+       "value": 400,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 2518,
+   "combat": {
+    "status": "disposition-only",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": "keep",
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 76,
+   "actionId": 16460,
+   "name": "贖罪劍",
+   "isPlayerAction": true,
+   "sheetClassJob": 19,
+   "category": {
+    "id": 3,
+    "name": "戰技"
+   },
+   "gcd": true,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "cooldownGroup": 58,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 32,
+    "value": 1902
+   },
+   "rangeRaw": -1,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 76,
+     "toLevel": 83,
+     "values": {
+      "potency": {
+       "value": 360,
+       "confidence": "high"
+      },
+      "duration.祈告劍預備": {
+       "value": 30,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 84,
+     "toLevel": 93,
+     "values": {
+      "potency": {
+       "value": 400,
+       "confidence": "high"
+      },
+      "duration.祈告劍預備": {
+       "value": 30,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 94,
+     "toLevel": 100,
+     "values": {
+      "potency": {
+       "value": 460,
+       "confidence": "high"
+      },
+      "duration.祈告劍預備": {
+       "value": 30,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 2519,
+   "combat": {
+    "status": "disposition-only",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": "keep",
+    "inRotationData": true
+   }
+  }
+ ],
+ "relatedActions": [
+  {
+   "level": 76,
+   "actionId": 36918,
+   "name": "祈告劍",
+   "isPlayerAction": false,
+   "sheetClassJob": 0,
+   "category": {
+    "id": 3,
+    "name": "戰技"
+   },
+   "gcd": true,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "cooldownGroup": 58,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 32,
+    "value": 3827
+   },
+   "rangeRaw": -1,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 76,
+     "toLevel": 83,
+     "values": {
+      "potency": {
+       "value": 380,
+       "confidence": "high"
+      },
+      "duration.葬送劍預備": {
+       "value": 30,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 84,
+     "toLevel": 93,
+     "values": {
+      "potency": {
+       "value": 420,
+       "confidence": "high"
+      },
+      "duration.葬送劍預備": {
+       "value": 30,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 94,
+     "toLevel": 100,
+     "values": {
+      "potency": {
+       "value": 500,
+       "confidence": "high"
+      },
+      "duration.葬送劍預備": {
+       "value": 30,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 2522,
+   "combat": {
+    "status": "disposition-only",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": "not-applicable",
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 76,
+   "actionId": 36919,
+   "name": "葬送劍",
+   "isPlayerAction": false,
+   "sheetClassJob": 0,
+   "category": {
+    "id": 3,
+    "name": "戰技"
+   },
+   "gcd": true,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "cooldownGroup": 58,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 32,
+    "value": 3828
+   },
+   "rangeRaw": -1,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 76,
+     "toLevel": 83,
+     "values": {
+      "potency": {
+       "value": 400,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 84,
+     "toLevel": 93,
+     "values": {
+      "potency": {
+       "value": 440,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 94,
+     "toLevel": 100,
+     "values": {
+      "potency": {
+       "value": 540,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 2523,
+   "combat": {
+    "status": "disposition-only",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": "not-applicable",
+    "inRotationData": true
+   }
+  }
+ ],
+ "relatedNote": "rows that data/jobs/generated attaches to this job, whose sheet level is in range and whose Action.ClassJob is 0 (transform / follow-up / replacement rows, IsPlayerAction false) or -1 (shared role-type actions such as 鐵壁 or 內丹); see sheetClassJob per row",
+ "traits": [
+  {
+   "level": 72,
+   "traitId": 261,
+   "name": "日珥斬效果提高",
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "description": "日珥斬追加以下效果\n\n連擊成功：恢復自身MP\n連擊成功：神聖魔法效果提高\n持續時間：30秒\n神聖魔法效果提高效果：下次發動聖靈或聖環不需要詠唱時間，同時威力提高\n發動條件：日珥斬連擊成功時"
+  },
+  {
+   "level": 74,
+   "traitId": 262,
+   "name": "盾陣效果提高",
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "description": "盾陣的持續時間延長到6秒"
+  },
+  {
+   "level": 80,
+   "traitId": 263,
+   "name": "安魂祈禱效果提高",
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "description": "對自身附加悔罪預備狀態\n持續時間：30秒\n發動條件：安魂祈禱發動時"
+  },
+  {
+   "level": 76,
+   "traitId": 264,
+   "name": "忠義之劍",
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "description": "對自身附加贖罪劍預備狀態\n持續時間：30秒\n發動條件：王權劍連擊成功時"
+  }
+ ]
+}

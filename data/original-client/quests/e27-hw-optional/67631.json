@@ -1,0 +1,252 @@
+{
+ "schema": "e27-hw-optional-definition/1",
+ "questId": 67631,
+ "name": "一流工匠的新工作",
+ "nativeId": "HeaVny801_02095",
+ "level": 50,
+ "genre": "支線任務：伊修加爾德",
+ "genreId": 115,
+ "category": "zone side quest with unlock signal",
+ "groups": [
+  "optional:heavensward",
+  "genre:115"
+ ],
+ "requirements": {
+  "categoryName": "能工巧匠 大地使者",
+  "categoryId": 35,
+  "startClassJobId": null,
+  "previous": [
+   67118
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "grandCompany": null,
+  "grandCompanyRank": null,
+  "evidence": "client-sheet"
+ },
+ "previousStatus": [
+  {
+   "id": 67118,
+   "name": "雲霧繚繞",
+   "status": "hw-main-scenario"
+  }
+ ],
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1012161,
+  "name": "摩爾根",
+  "territoryId": 418,
+  "levelRow": 5908783,
+  "position": [
+   -54.409,
+   15.141,
+   -38.087
+  ],
+  "exactInstance": true,
+  "evidence": "client-sheet (Quest.IssuerStart/IssuerLocation/TargetEnd -> Level)"
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1013395,
+  "name": "利迪爾隆娜",
+  "territoryId": 156,
+  "levelRow": 5909667,
+  "position": [
+   45.632,
+   31.18,
+   -732.891
+  ],
+  "exactInstance": true,
+  "evidence": "client-sheet (Quest.IssuerStart/IssuerLocation/TargetEnd -> Level)"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "kinds": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1012161,
+     "name": "摩爾根",
+     "placements": [
+      {
+       "territoryId": 418,
+       "levelRow": 5908783,
+       "position": [
+        -54.409,
+        15.141,
+        -38.087
+       ],
+       "exactInstance": true
+      }
+     ]
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "todos": [],
+   "interactions": [],
+   "scenes": [],
+   "journalText": "清貧凱旋門的摩爾根想要給身為一流工匠的冒險者介紹工作。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "kinds": [
+    "talk"
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1013395,
+     "name": "利迪爾隆娜",
+     "placements": [
+      {
+       "territoryId": 156,
+       "levelRow": 5909667,
+       "position": [
+        45.632,
+        31.18,
+        -732.891
+       ],
+       "exactInstance": true
+      }
+     ]
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "todos": [
+    {
+     "index": 0,
+     "text": "將〔…〕交給喪靈鐘的利迪爾隆娜",
+     "qty": 1
+    }
+   ],
+   "interactions": [],
+   "scenes": [],
+   "journalText": null
+  }
+ ],
+ "rewards": {
+  "gil": 377,
+  "expFactor": 100,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "instances": [],
+ "dutyClearRequirements": [],
+ "questBattles": [],
+ "itemsUsed": [
+  {
+   "instruction": "ITEM0",
+   "eventItemId": 2001784,
+   "name": "給利迪爾隆娜的介紹信"
+  }
+ ],
+ "cutscenes": [],
+ "capabilities": [
+  "hand-over"
+ ],
+ "sceneMapFile": null,
+ "sceneSchema": 2,
+ "enabled": false,
+ "clientEvidenceComplete": false,
+ "sceneDispatch": {
+  "complete": true,
+  "basis": "structure",
+  "acceptScenes": [
+   0,
+   1
+  ],
+  "turnInScene": 3,
+  "unassignedScenes": [
+   2,
+   4
+  ],
+  "noUnassignedContent": false,
+  "steps": [],
+  "source": "data/story/quests/scene-map.json (client-lua-static; the dispatch itself is server logic and is not in the client)"
+ },
+ "scriptKinds": {
+  "screen_image": [
+   3
+  ],
+  "system_talk": [
+   3
+  ],
+  "trade": [
+   2,
+   3
+  ]
+ },
+ "pendingEffects": [
+  {
+   "kind": "unlock-param",
+   "detail": {
+    "kind": "otherReward",
+    "name": "收藏品技能",
+    "basis": "local-sheet Quest reward column"
+   },
+   "label": "INFERRED (instruction name only)"
+  },
+  {
+   "kind": "otherReward",
+   "detail": {
+    "id": 3,
+    "name": "收藏品技能"
+   },
+   "label": "MEASURED (Quest reward column)"
+  },
+  {
+   "kind": "unlock-param",
+   "detail": {
+    "instruction": "SCREENIMAGE0",
+    "value": 322
+   },
+   "label": "MEASURED (QuestParams instruction); meaning OPEN"
+  },
+  {
+   "kind": "unlock-param",
+   "detail": {
+    "instruction": "HOWTO_MASTERPIECE_ITEM_01",
+    "value": 219
+   },
+   "label": "MEASURED (QuestParams instruction); meaning OPEN"
+  }
+ ],
+ "gates": [
+  "OPEN: no front scene plan (data/original-client/quests/scenes/67631.json) and no client evidence"
+ ],
+ "territoriesTouched": [
+  156,
+  418
+ ],
+ "e27hwo": {
+  "lane": "c5-hw-optional",
+  "decision": "先留",
+  "sceneOnlyBlocked": false,
+  "registrable": false,
+  "blockerKinds": [
+   "class-not-modelled",
+   "scene-unassigned"
+  ],
+  "blockers": [
+   "scene-map.json noUnassignedContent=false: scenes [2, 4] are not assigned to any step (a content scene with no known trigger)",
+   "ClassJobCategory '能工巧匠 大地使者' (35) holds no job modelled in QuestCatalog.ClassJobIds (INFERRED from the category name)"
+  ],
+  "territories": [
+   156,
+   418
+  ],
+  "closedCapabilities": [],
+  "unservedTerritories": [],
+  "needsTestGrant": [
+   67118
+  ],
+  "frontScenePlan": false,
+  "sourceRule": "Codex hw-base/optional-quests list (clue) re-derived from the Quest sheet; rules = lane x-hw-3"
+ }
+}

@@ -1,0 +1,134 @@
+{
+ "schema": "e27-shb-optional-draft/1",
+ "registered": false,
+ "enabled": false,
+ "note": "Draft only, not a definitions-e25d entry. Scene dispatch (which scene is played for which actor at which sequence) is not determined: see sceneMap (data/story/quests/scene-map.json) and e27.blockers; the scripts are multi-scene. Do not load.",
+ "questId": 69429,
+ "name": " 改良工具的建議",
+ "level": 80,
+ "journal": "重建伊修加爾德：支線任務",
+ "previous": [
+  69428
+ ],
+ "previousJoin": "all",
+ "previousNotPlayable": [
+  69428
+ ],
+ "issuer": {
+  "id": 1032899,
+  "name": "妮米",
+  "territory": 418,
+  "levelRow": 8274204,
+  "exactInstance": true
+ },
+ "receiver": {
+  "id": 1032899,
+  "name": "妮米",
+  "territory": 418,
+  "levelRow": 8274204,
+  "exactInstance": true
+ },
+ "steps": [
+  {
+   "seq": 255,
+   "kinds": [
+    "talk"
+   ],
+   "todos": [
+    "卸下〔…〕放入兵裝庫或背包\n〔…〕\n〔…〕交給天鋼機工坊附近的妮米"
+   ]
+  }
+ ],
+ "rewards": {
+  "gil": 0,
+  "items": 1,
+  "optionalItems": 0,
+  "unlocks": [],
+  "systemReward": [],
+  "emote": null,
+  "action": null,
+  "instanceContentUnlock": null
+ },
+ "scenes": {
+  "0": {
+   "speakerKeys": [
+    "SYSTEM"
+   ],
+   "kinds": [
+    "menu",
+    "quest_offer",
+    "system_talk"
+   ]
+  },
+  "1": {
+   "speakerKeys": [
+    "NEILLEMARD",
+    "NIMIE",
+    "SYSTEM"
+   ],
+   "kinds": [
+    "system_talk"
+   ]
+  },
+  "2": {
+   "speakerKeys": [
+    "NIMIE"
+   ],
+   "kinds": []
+  },
+  "3": {
+   "speakerKeys": [
+    "NEILLEMARD",
+    "NIMIE"
+   ],
+   "kinds": [
+    "quest_completed",
+    "quest_reward",
+    "spawn"
+   ]
+  },
+  "4": {
+   "speakerKeys": [
+    "NEILLEMARD",
+    "SYSTEM"
+   ],
+   "kinds": [
+    "system_talk"
+   ]
+  }
+ },
+ "speakers": {
+  "NIMIE": {
+   "name": "妮米",
+   "basis": "R3 QuestReward scene -> quest target",
+   "candidates": null
+  },
+  "NEILLEMARD": {
+   "name": "內耶馬爾",
+   "basis": "global-consistent (2 quests)",
+   "candidates": [
+    "內耶馬爾"
+   ]
+  }
+ },
+ "sceneMap": {
+  "source": "data/story/quests/scene-map.json",
+  "complete": true,
+  "basis": "structure",
+  "unassignedScenes": [
+   2,
+   4
+  ],
+  "noUnassignedContent": false
+ },
+ "e27": {
+  "blockers": [
+   "data/story/quests/scene-map.json: content scenes [2, 4] are not assigned to any step",
+   "previous quests not in playable.json: [69428]"
+  ],
+  "blockerKinds": [
+   "prerequisite-not-playable",
+   "scene-dispatch-open"
+  ]
+ }
+}

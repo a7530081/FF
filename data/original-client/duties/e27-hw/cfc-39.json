@@ -1,0 +1,269 @@
+{
+ "schemaVersion": 1,
+ "lane": "c5-hw-duties",
+ "tool": "e27-c5-hw-duties/2026-12-12",
+ "status": "DEFAULT-OFF candidate data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
+ "cfc": 39,
+ "tcName": "邪龍王座龍巢神殿",
+ "territoryType": 1065,
+ "territoryName": "d2d2_re",
+ "placeName": "龍巢神殿",
+ "instanceContent": 39,
+ "dutyClass": "dungeon",
+ "contentTypeNameTC": "迷宮挑戰",
+ "expansion": "蒼天伊修加爾德",
+ "party": {
+  "total": 4,
+  "parties": 1,
+  "rolesPerParty": {
+   "tank": 1,
+   "healer": 1,
+   "melee": 1,
+   "ranged": 1
+  },
+  "tier": "MEASURED (ContentMemberType via catalogue/duties.json); role order INFERRED",
+  "companions": "one player + recruited AI companions fill every other slot (project rule); recruited on entry, released after the duty",
+  "dutySupport": [
+   {
+    "dawnContentRow": 216,
+    "memberNpcRows": []
+   }
+  ],
+  "dutySupportNote": "DawnContent row present = the client has a Duty Support entry (INFERRED); member NPC list not in the sheet rows read"
+ },
+ "levelRequired": 55,
+ "levelSync": 56,
+ "itemLevelRequired": 110,
+ "itemLevelSync": 0,
+ "levelSyncTier": "MEASURED (ContentFinderCondition via catalogue/duties.json)",
+ "allowUndersized": true,
+ "timeLimitMin": 90,
+ "entry": {
+  "msqQuests": [
+   {
+    "id": 67170,
+    "tcName": "狩獵邪龍",
+    "instruction": "INSTANCEDUNGEON0",
+    "previousQuests": [
+     {
+      "id": 67169,
+      "tcName": "血戰前夕"
+     }
+    ],
+    "classJobLevel": 55,
+    "tier": "MEASURED (Quest sheet via data/story projection); 'the duty is entered through this quest' INFERRED"
+   }
+  ],
+  "cfcUnlockQuest": null,
+  "questsUnlockingViaReward": [],
+  "note": "CFC.UnlockQuest empty and no quest reward unlocks it; Duty Finder unlock rule OPEN"
+ },
+ "registration": {
+  "state": "registered-inert",
+  "enabled": false,
+  "registered": false,
+  "note": "inert until an integrator adds it to duties/index.json; held/open = no single final body"
+ },
+ "objectiveText": {
+  "rows": [
+   {
+    "id": 8500,
+    "text": "突破龍巢週邊"
+   },
+   {
+    "id": 8501,
+    "text": "打倒琅妲巫龍"
+   },
+   {
+    "id": 8502,
+    "text": "突破龍巢內部"
+   },
+   {
+    "id": 8503,
+    "text": "打倒格亞斯庫圖斯"
+   },
+   {
+    "id": 8504,
+    "text": "突破人類之罰"
+   }
+  ],
+  "tier": "MEASURED text rows inside InstanceContent Column39..Column40 starting with 打倒/突破/到達/殲滅/清除; objective meaning INFERRED"
+ },
+ "boss": {
+  "bnpcNameId": 3458,
+  "displayName": "尼德霍格",
+  "nameVerdict": "corroborated",
+  "nameSources": [
+   "InstanceContent Column38 = 3458",
+   "BossMod D033Nidhogg NameID 3458 / base 14794",
+   "Lodestone section 2 Nidhogg",
+   "AkuTrack (3458, 14794) MC 338 rank 2"
+  ],
+  "icLinkColumn38": {
+   "value": 3458,
+   "text": "尼德霍格"
+  },
+  "finalBody": {
+   "bnpcNameId": 3458,
+   "displayName": "尼德霍格",
+   "bnpcBase": 14794,
+   "modelChara": 338,
+   "rank": 2,
+   "akuTrackRows": 12,
+   "kind": "finalBody"
+  },
+  "heldBodies": [],
+  "heldReason": null,
+  "helperBodiesWithBossNames": [
+   {
+    "bnpcNameId": 3452,
+    "displayName": "琅妲巫龍",
+    "bnpcBase": 4420,
+    "modelChara": 480,
+    "rank": 0,
+    "akuTrackRows": 6,
+    "kind": "helper-never-credits"
+   },
+   {
+    "bnpcNameId": 3455,
+    "displayName": "格亞斯庫圖斯",
+    "bnpcBase": 9020,
+    "modelChara": 480,
+    "rank": 0,
+    "akuTrackRows": 20,
+    "kind": "helper-never-credits"
+   },
+   {
+    "bnpcNameId": 3458,
+    "displayName": "尼德霍格",
+    "bnpcBase": 9020,
+    "modelChara": 480,
+    "rank": 0,
+    "akuTrackRows": 21,
+    "kind": "helper-never-credits"
+   }
+  ],
+  "otherRank2Bodies": [],
+  "alsoNameRows": [],
+  "midBosses": [
+   {
+    "bnpcNameId": 3452,
+    "displayName": "琅妲巫龍",
+    "bnpcBase": 3750,
+    "modelChara": 1307,
+    "rank": 6,
+    "akuTrackRows": 15,
+    "kind": "midBoss"
+   },
+   {
+    "bnpcNameId": 3455,
+    "displayName": "格亞斯庫圖斯",
+    "bnpcBase": 14704,
+    "modelChara": 3709,
+    "rank": 6,
+    "akuTrackRows": 7,
+    "kind": "midBoss"
+   }
+  ],
+  "deathCreditRule": {
+   "requireNameId": 3458,
+   "requireBaseId": 14794,
+   "never": "helper bases (ModelChara 480), mid bosses, other rank-2 bodies, name-only matches"
+  },
+  "placement": {
+   "status": "OPEN",
+   "reason": "no native encounter/LGB anchor for the boss in this territory; AkuTrack rows are wandering samples, not spawn points"
+  },
+  "bossmodReference": [
+   {
+    "moduleClass": "D031Rangda",
+    "nameID": "3452",
+    "recordNameId": 3452,
+    "recordBase": 3750
+   },
+   {
+    "moduleClass": "D032Gyascutus",
+    "nameID": "3455",
+    "recordNameId": 3455,
+    "recordBase": 14704
+   },
+   {
+    "moduleClass": "D033Nidhogg",
+    "nameID": "3458",
+    "recordNameId": 3458,
+    "recordBase": 14794
+   }
+  ],
+  "lodestoneBosses": [
+   {
+    "section": 0,
+    "en": "Rangda"
+   },
+   {
+    "section": 1,
+    "en": "Gyascutus"
+   },
+   {
+    "section": 2,
+    "en": "Nidhogg"
+   }
+  ],
+  "tiers": "BNpcName text, BNpcBase ModelChara/rank MEASURED (TC sheet); BossMod/Lodestone reference tier; AkuTrack community observation (Global-collected, _TW_7_3_verified false); 'final boss' INFERRED until a live death record"
+ },
+ "completion": {
+  "enabled": false,
+  "mode": "duty-clear-result",
+  "finalDeathBinding": null,
+  "clearSequence": [
+   {
+    "quest": 67170,
+    "questName": "狩獵邪龍",
+    "todoIndex": 1,
+    "completesSeq": 2,
+    "listener": 5010000,
+    "levelRow": 5883641,
+    "territory": 1065,
+    "text": "突破邪龍王座龍巢神殿",
+    "tier": "MEASURED (data/story/msq/quests todo; listener 5010000 in the duty territory)"
+   }
+  ],
+  "postResult": [
+   {
+    "quest": 67170,
+    "todoIndex": 2,
+    "completesSeq": 3,
+    "listener": 5020000,
+    "levelRow": 10189408,
+    "territory": 400,
+    "text": "突破邪龍王座龍巢神殿",
+    "tier": "MEASURED todo; meaning 'result after leaving the duty' INFERRED"
+   }
+  ],
+  "requires": [
+   {
+    "kind": "final-boss-death",
+    "status": "OPEN",
+    "reason": "no local source links the boss death to the duty clear; needs one live death record"
+   }
+  ]
+ },
+ "flow": {
+  "bgm": 302,
+  "winBgm": 18,
+  "cutsceneRow": 837,
+  "lgbEventRange": 5724514,
+  "clearExp": {
+   "FinalBossExp": 74390,
+   "InstanceClearExp": 165300,
+   "InstanceClearGil": 3360
+  },
+  "tier": "MEASURED sheet values, column meanings INFERRED (pinned schema, same reading as duty2x-a)",
+  "order": "boss falls -> clear image/sound -> chest -> stay -> exit -> return reward: every step OPEN until seen in the client"
+ },
+ "open": [
+  "final boss death -> duty clear (all)",
+  "boss spawn placement / arrival PopRange (entrance)",
+  "chest loot and exit flow",
+  "Duty Finder unlock and item-level gate behaviour"
+ ]
+}

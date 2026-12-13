@@ -1,0 +1,315 @@
+{
+ "schema": "e27-shb-abilities/1",
+ "job": {
+  "abbr": "MCH",
+  "id": 31,
+  "name": "機工士",
+  "nameEnglish": "Machinist",
+  "soulCrystalItem": 8574,
+  "unlockQuest": 67232,
+  "introducedInExpansion": false
+ },
+ "levelRange": {
+  "from_": 71,
+  "to": 80,
+  "rule": "Action.ClassJobLevel 71-80 (previous cap 70); sheet is TC 7.3, so levels of actions moved or added by later expansions are not separated"
+ },
+ "costNote": "Action.PrimaryCostType/Value raw. Type 3 = MP: MP = value x 100 (tools/job_audit/check_kit_action_sheet.py header, client cost function MEASURED there); every other type is kept as the raw id (not decoded here).",
+ "source": {
+  "sheets": [
+   "Action",
+   "Trait",
+   "ActionCategory",
+   "ClassJob",
+   "Quest"
+  ],
+  "generated": "data/jobs/generated/mch/{actions,traits}.json",
+  "engine": [
+   "data/jobs/curated/mch.kit.json",
+   "data/jobs/spec-rotations/mch.json",
+   "data/jobs/curated/mch.json"
+  ]
+ },
+ "engineJob": {
+  "curatedKit": false,
+  "specRotations": false
+ },
+ "potencyLabel": "potencyBrackets: parsed from the TC 7.3 tooltip text in data/jobs/generated (not a sheet column); empty values = the tooltip has no plain potency",
+ "actions": [
+  {
+   "level": 72,
+   "actionId": 16499,
+   "name": "毒化衝擊",
+   "isPlayerAction": true,
+   "sheetClassJob": 31,
+   "category": {
+    "id": 3,
+    "name": "戰技"
+   },
+   "gcd": true,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 20.0,
+   "cooldownGroup": 5,
+   "maxCharges": 1,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "rangeRaw": 12,
+   "effectRangeRaw": 12,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 72,
+     "toLevel": 93,
+     "values": {
+      "potency": {
+       "value": 50,
+       "confidence": "high"
+      },
+      "dotPotency": {
+       "value": 50,
+       "confidence": "high"
+      },
+      "duration.持續傷害": {
+       "value": 15,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 94,
+     "toLevel": 100,
+     "values": {
+      "potency": {
+       "value": 50,
+       "confidence": "high"
+      },
+      "dotPotency": {
+       "value": 50,
+       "confidence": "high"
+      },
+      "duration.持續傷害": {
+       "value": 15,
+       "confidence": "high"
+      },
+      "charges": {
+       "value": 2,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 3044,
+   "combat": {
+    "status": "none",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": null,
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 76,
+   "actionId": 16500,
+   "name": "空氣錨",
+   "isPlayerAction": true,
+   "sheetClassJob": 31,
+   "category": {
+    "id": 3,
+    "name": "戰技"
+   },
+   "gcd": true,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 40.0,
+   "cooldownGroup": 9,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "rangeRaw": -1,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 76,
+     "toLevel": 100,
+     "values": {
+      "potency": {
+       "value": 620,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 3045,
+   "combat": {
+    "status": "none",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": null,
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 80,
+   "actionId": 16501,
+   "name": "后型自走人偶",
+   "isPlayerAction": true,
+   "sheetClassJob": 31,
+   "category": {
+    "id": 4,
+    "name": "能力"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 6.0,
+   "cooldownGroup": 3,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 62,
+    "value": 50
+   },
+   "secondaryCost": {
+    "type": 97,
+    "value": 50
+   },
+   "rangeRaw": 0,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 80,
+     "toLevel": 100,
+     "values": {
+      "duration.后型自走人偶": {
+       "value": 12,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 3501,
+   "combat": {
+    "status": "none",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": null,
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 80,
+   "actionId": 16502,
+   "name": "超檔后型人偶",
+   "isPlayerAction": true,
+   "sheetClassJob": 31,
+   "category": {
+    "id": 4,
+    "name": "能力"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 15.0,
+   "cooldownGroup": 4,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 40,
+    "value": 0
+   },
+   "rangeRaw": 30,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 80,
+     "toLevel": 100,
+     "values": {
+      "potency": {
+       "value": 340,
+       "confidence": "high",
+       "valueMax": 680
+      }
+     }
+    }
+   ],
+   "icon": 3502,
+   "combat": {
+    "status": "none",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": null,
+    "inRotationData": false
+   }
+  }
+ ],
+ "relatedActions": [],
+ "relatedNote": "rows that data/jobs/generated attaches to this job, whose sheet level is in range and whose Action.ClassJob is 0 (transform / follow-up / replacement rows, IsPlayerAction false) or -1 (shared role-type actions such as 鐵壁 or 內丹); see sheetClassJob per row",
+ "traits": [
+  {
+   "level": 76,
+   "traitId": 291,
+   "name": "熱彈精通",
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "description": "熱彈變為空氣錨"
+  },
+  {
+   "level": 74,
+   "traitId": 292,
+   "name": "累積技能效果提高",
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "description": "虹吸彈和彈射累積次數增加到3次"
+  },
+  {
+   "level": 78,
+   "traitId": 293,
+   "name": "野火效果提高",
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "description": "野火的「每命中1次戰技的威力」提高到240"
+  },
+  {
+   "level": 80,
+   "traitId": 294,
+   "name": "升變",
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "description": "車型浮游砲塔變為后型自走人偶，超檔車型砲塔變為超檔后型人偶"
+  }
+ ]
+}

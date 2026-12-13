@@ -1,0 +1,143 @@
+{
+ "schema": "e27-shb-optional-draft/1",
+ "registered": false,
+ "enabled": false,
+ "note": "Draft only, not a definitions-e25d entry. Scene dispatch (which scene is played for which actor at which sequence) is not determined: see sceneMap (data/story/quests/scene-map.json) and e27.blockers; the scripts are multi-scene. Do not load.",
+ "questId": 69384,
+ "name": "沉睡於工坊的陳舊工具",
+ "level": 80,
+ "journal": "重建伊修加爾德：支線任務",
+ "previous": [
+  69208
+ ],
+ "previousJoin": "all",
+ "previousNotPlayable": [
+  69208
+ ],
+ "issuer": {
+  "id": 1032897,
+  "name": "機工坊的技師",
+  "territory": 418,
+  "levelRow": 8274202,
+  "exactInstance": true
+ },
+ "receiver": {
+  "id": 1032898,
+  "name": "內耶馬爾",
+  "territory": 418,
+  "levelRow": 8274203,
+  "exactInstance": true
+ },
+ "steps": [
+  {
+   "seq": 255,
+   "kinds": [
+    "talk"
+   ],
+   "todos": [
+    "和天鋼機工坊附近的內耶馬爾對話"
+   ]
+  }
+ ],
+ "rewards": {
+  "gil": 0,
+  "items": 1,
+  "optionalItems": 0,
+  "unlocks": [],
+  "systemReward": [],
+  "emote": null,
+  "action": null,
+  "instanceContentUnlock": null
+ },
+ "scenes": {
+  "0": {
+   "speakerKeys": [],
+   "kinds": [
+    "quest_offer"
+   ]
+  },
+  "1": {
+   "speakerKeys": [
+    "STUDIOCRAFTSMAN03848"
+   ],
+   "kinds": [
+    "menu"
+   ]
+  },
+  "2": {
+   "speakerKeys": [
+    "NEILLEMARD"
+   ],
+   "kinds": []
+  },
+  "3": {
+   "speakerKeys": [
+    "DENYSE",
+    "NEILLEMARD",
+    "NIMIE",
+    "SYSTEM"
+   ],
+   "kinds": [
+    "menu",
+    "quest_completed",
+    "quest_reward",
+    "spawn",
+    "system_talk"
+   ]
+  },
+  "4": {
+   "speakerKeys": [
+    "STUDIOCRAFTSMAN03848"
+   ],
+   "kinds": []
+  }
+ },
+ "speakers": {
+  "STUDIOCRAFTSMAN03848": {
+   "name": null,
+   "basis": null,
+   "candidates": [
+    "機工坊的技師"
+   ]
+  },
+  "NEILLEMARD": {
+   "name": "內耶馬爾",
+   "basis": "R3 QuestReward scene -> quest target",
+   "candidates": null
+  },
+  "NIMIE": {
+   "name": "妮米",
+   "basis": "global-consistent (4 quests)",
+   "candidates": [
+    "機工坊的技師"
+   ]
+  },
+  "DENYSE": {
+   "name": null,
+   "basis": null,
+   "candidates": [
+    "機工坊的技師"
+   ]
+  }
+ },
+ "sceneMap": {
+  "source": "data/story/quests/scene-map.json",
+  "complete": true,
+  "basis": "structure",
+  "unassignedScenes": [
+   2,
+   4
+  ],
+  "noUnassignedContent": false
+ },
+ "e27": {
+  "blockers": [
+   "data/story/quests/scene-map.json: content scenes [2, 4] are not assigned to any step",
+   "previous quests not in playable.json: [69208]"
+  ],
+  "blockerKinds": [
+   "prerequisite-not-playable",
+   "scene-dispatch-open"
+  ]
+ }
+}

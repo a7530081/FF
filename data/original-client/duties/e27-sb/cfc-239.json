@@ -1,0 +1,209 @@
+{
+ "schemaVersion": 1,
+ "lane": "c5-sb-duties",
+ "tool": "e27-c5-sb-duties/2026-12-12",
+ "status": "DEFAULT-OFF candidate data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
+ "cfc": 239,
+ "tcName": "神龍殲滅戰",
+ "territoryType": 679,
+ "territoryName": "g3fb",
+ "placeName": "阿拉米格王立飛空艇著陸場",
+ "instanceContent": 20045,
+ "dutyClass": "trial",
+ "contentTypeNameTC": "討伐殲滅戰",
+ "expansion": "紅蓮解放者",
+ "party": {
+  "total": 8,
+  "parties": 1,
+  "rolesPerParty": {
+   "tank": 2,
+   "healer": 2,
+   "melee": 2,
+   "ranged": 2
+  },
+  "tier": "MEASURED (ContentMemberType via catalogue/duties.json); role order INFERRED",
+  "companions": "one player + recruited AI companions fill every other slot (project rule); recruited on entry, released after the duty",
+  "dutySupport": [],
+  "dutySupportNote": "no DawnContent row: companion roster for this trial is OPEN (owner decision: generic recruited AI by role)"
+ },
+ "levelRequired": 70,
+ "levelSync": 70,
+ "itemLevelRequired": 280,
+ "itemLevelSync": 0,
+ "levelSyncTier": "MEASURED (ContentFinderCondition via catalogue/duties.json); itemLevelSync 0 = no item-level sync column value",
+ "allowUndersized": true,
+ "timeLimitMin": 60,
+ "entry": {
+  "msqQuests": [
+   {
+    "id": 68089,
+    "tcName": "紅蓮解放者",
+    "instruction": "INSTANCEDUNGEON2",
+    "previousQuests": [
+     {
+      "id": 68088,
+      "tcName": "阿拉米格正門攻防"
+     }
+    ],
+    "classJobLevel": 70,
+    "tier": "MEASURED (Quest sheet via data/story projection); 'the duty is entered through this quest' INFERRED"
+   }
+  ],
+  "cfcUnlockQuest": null,
+  "questsUnlockingViaReward": [],
+  "note": "CFC.UnlockQuest empty and no quest reward unlocks it; Duty Finder unlock rule OPEN"
+ },
+ "registration": {
+  "state": "registered-inert",
+  "enabled": false,
+  "registered": false,
+  "note": "inert until an integrator adds it to duties/index.json; held/open = no single final body"
+ },
+ "objectiveText": {
+  "rows": [],
+  "tier": "MEASURED text rows inside InstanceContent Column39..Column40 starting with 打倒/突破/到達/殲滅/清除; objective meaning INFERRED"
+ },
+ "boss": {
+  "bnpcNameId": 5640,
+  "displayName": "神龍",
+  "nameVerdict": "corroborated-without-sheet-link",
+  "nameSources": [
+   "BossMod T03Shinryu NameID 5640 / base 6531",
+   "boss_aggro_distances 5640",
+   "Lodestone Shinryu",
+   "AkuTrack (5640, 6531) MC 1893 rank 2: the only rank-2 body in the territory, seen on both maps 405 and 406",
+   "InstanceContent 20045 Column38 = 0 (trial rows carry no link)"
+  ],
+  "icLinkColumn38": {
+   "value": 0,
+   "text": null
+  },
+  "finalBody": {
+   "bnpcNameId": 5640,
+   "displayName": "神龍",
+   "bnpcBase": 6531,
+   "modelChara": 1893,
+   "rank": 2,
+   "akuTrackRows": 8,
+   "kind": "finalBody",
+   "observedSample": {
+    "akuRowId": 174700,
+    "mapId": 405,
+    "position": [
+     19.99,
+     -380,
+     -0.0
+    ],
+    "tier": "community observation (AkuTrack, Global-collected, _TW_7_3_verified false): one sample position of this body in the arena, not a spawn point"
+   }
+  },
+  "heldBodies": [],
+  "heldReason": null,
+  "helperBodiesWithBossNames": [
+   {
+    "bnpcNameId": 5640,
+    "displayName": "神龍",
+    "bnpcBase": 6358,
+    "modelChara": 480,
+    "rank": 0,
+    "akuTrackRows": 18,
+    "kind": "helper-never-credits"
+   }
+  ],
+  "otherRank2Bodies": [],
+  "alsoNameRows": [],
+  "midBosses": [],
+  "deathCreditRule": {
+   "requireNameId": 5640,
+   "requireBaseId": 6531,
+   "never": "helper bases (ModelChara 480), mid bosses, other bodies, name-only matches"
+  },
+  "placement": {
+   "status": "OPEN",
+   "reason": "no native encounter/LGB BattleNpc anchor for the boss in this territory (the planmap LGB has no BattleNpc instance type; no data/original-client/spawns/encounters file); AkuTrack gives a sample arena position only"
+  },
+  "arenaAnchor": {
+   "status": "OPEN",
+   "reason": "no planmap LVD_Boss / LVD_FaithLayout layer for this trial territory"
+  },
+  "bossmodReference": [
+   {
+    "moduleClass": "T03Shinryu",
+    "nameID": "5640",
+    "recordNameId": 5640,
+    "recordBase": 6531
+   },
+   {
+    "moduleClass": "T03Shinryu",
+    "nameID": "5640u",
+    "recordNameId": 5640,
+    "recordBase": 6531
+   }
+  ],
+  "lodestoneBosses": [
+   {
+    "section": 0,
+    "en": "Shinryu"
+   }
+  ],
+  "tiers": "BNpcName text, BNpcBase ModelChara/rank MEASURED (TC sheet); BossMod/Lodestone reference tier; AkuTrack community observation (Global-collected, _TW_7_3_verified false); 'final boss' INFERRED until a live death record"
+ },
+ "completion": {
+  "enabled": false,
+  "mode": "duty-clear-result",
+  "finalDeathBinding": null,
+  "clearSequence": [
+   {
+    "quest": 68089,
+    "questName": "紅蓮解放者",
+    "todoIndex": 2,
+    "completesSeq": 3,
+    "acceptedAtSeq": 3,
+    "advancesToSeq": 4,
+    "listener": 5010000,
+    "levelRow": 6954797,
+    "territory": 679,
+    "text": "討伐蠻神神龍",
+    "tier": "MEASURED (data/story/msq/quests todo + objectives.sequences: the 5010000 listener of this todo sits in sequence completesSeq, so the clear is accepted while the quest is AT that seq and moves it to the next todo's seq; same reading as DutyQuestResults.cs, which accepts when progress.Seq is in clearSequence, and as lanes c5-dt-duties / c5-ew-duties)"
+   }
+  ],
+  "postResult": [
+   {
+    "quest": 68089,
+    "todoIndex": 3,
+    "completesSeq": 4,
+    "listener": 5020000,
+    "levelRow": 10070308,
+    "territory": 621,
+    "text": "討伐蠻神神龍",
+    "tier": "MEASURED todo; meaning 'result after leaving the duty' INFERRED"
+   }
+  ],
+  "requires": [
+   {
+    "kind": "final-boss-death",
+    "status": "OPEN",
+    "reason": "no local source links the boss death to the duty clear; needs one live death record"
+   }
+  ]
+ },
+ "flow": {
+  "bgm": 468,
+  "winBgm": 18,
+  "cutsceneRow": 1605,
+  "lgbEventRange": 0,
+  "clearExp": {
+   "FinalBossExp": 5400,
+   "InstanceClearExp": 0,
+   "InstanceClearGil": 0
+  },
+  "tier": "MEASURED sheet values, column meanings INFERRED (pinned schema, same reading as duty2x-a / c5-hw-duties)",
+  "order": "boss falls -> clear image/sound -> chest -> stay -> exit -> return reward: every step OPEN until seen in the client"
+ },
+ "open": [
+  "final boss death -> duty clear (all)",
+  "boss spawn placement / arrival PopRange (entrance)",
+  "chest loot and exit flow",
+  "Duty Finder unlock and item-level gate behaviour"
+ ]
+}

@@ -1,0 +1,133 @@
+{
+ "schema": "e27-shb-optional-draft/1",
+ "registered": false,
+ "enabled": false,
+ "note": "Draft only, not a definitions-e25d entry. Scene dispatch (which scene is played for which actor at which sequence) is not determined: see sceneMap (data/story/quests/scene-map.json) and e27.blockers; the scripts are multi-scene. Do not load.",
+ "questId": 69428,
+ "name": "來者不善，善者不來",
+ "level": 80,
+ "journal": "重建伊修加爾德：支線任務",
+ "previous": [
+  69385
+ ],
+ "previousJoin": "all",
+ "previousNotPlayable": [
+  69385
+ ],
+ "issuer": {
+  "id": 1032898,
+  "name": "內耶馬爾",
+  "territory": 418,
+  "levelRow": 8274203,
+  "exactInstance": true
+ },
+ "receiver": {
+  "id": 1032899,
+  "name": "妮米",
+  "territory": 418,
+  "levelRow": 8274204,
+  "exactInstance": true
+ },
+ "steps": [
+  {
+   "seq": 255,
+   "kinds": [
+    "talk"
+   ],
+   "todos": [
+    "和天鋼機工坊附近的妮米對話"
+   ]
+  }
+ ],
+ "rewards": {
+  "gil": 615,
+  "items": 0,
+  "optionalItems": 0,
+  "unlocks": [],
+  "systemReward": [],
+  "emote": null,
+  "action": null,
+  "instanceContentUnlock": null
+ },
+ "scenes": {
+  "0": {
+   "speakerKeys": [],
+   "kinds": [
+    "quest_offer"
+   ]
+  },
+  "1": {
+   "speakerKeys": [
+    "DENYSE",
+    "NEILLEMARD",
+    "NIMIE",
+    "ROWENA"
+   ],
+   "kinds": [
+    "spawn"
+   ]
+  },
+  "2": {
+   "speakerKeys": [
+    "NIMIE"
+   ],
+   "kinds": [
+    "quest_completed",
+    "quest_reward"
+   ]
+  },
+  "3": {
+   "speakerKeys": [
+    "NEILLEMARD"
+   ],
+   "kinds": []
+  }
+ },
+ "speakers": {
+  "NEILLEMARD": {
+   "name": "內耶馬爾",
+   "basis": "global-consistent (2 quests)",
+   "candidates": [
+    "內耶馬爾"
+   ]
+  },
+  "ROWENA": {
+   "name": null,
+   "basis": null,
+   "candidates": [
+    "內耶馬爾"
+   ]
+  },
+  "NIMIE": {
+   "name": "妮米",
+   "basis": "R3 QuestReward scene -> quest target",
+   "candidates": null
+  },
+  "DENYSE": {
+   "name": null,
+   "basis": null,
+   "candidates": [
+    "內耶馬爾"
+   ]
+  }
+ },
+ "sceneMap": {
+  "source": "data/story/quests/scene-map.json",
+  "complete": true,
+  "basis": "structure",
+  "unassignedScenes": [
+   3
+  ],
+  "noUnassignedContent": false
+ },
+ "e27": {
+  "blockers": [
+   "data/story/quests/scene-map.json: content scenes [3] are not assigned to any step",
+   "previous quests not in playable.json: [69385]"
+  ],
+  "blockerKinds": [
+   "prerequisite-not-playable",
+   "scene-dispatch-open"
+  ]
+ }
+}

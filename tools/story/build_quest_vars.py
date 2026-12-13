@@ -121,9 +121,17 @@ def todo_args(lua):
     return out
 
 
+def arr_lanes():
+    # This table covers ARR only. Expansion drafts must not enter either the
+    # definition lookup or the input digest before explicit promotion.
+    for folder in sorted(glob.glob(os.path.join(QDIR, 'e27-*'))):
+        if not re.match(r'^e27-(?:x-)?(?:hw|sb|shb|ew|dt)-', os.path.basename(folder).lower()):
+            yield folder
+
+
 def definition_sources():
     srcs = [('playable.json', {q['questId']: q for q in load(os.path.join(QDIR, 'playable.json'))['quests']})]
-    for d in sorted(glob.glob(os.path.join(QDIR, 'e27-*'))):
+    for d in arr_lanes():
         # Class/job, unlock and side lane files are review evidence. Keep their input hashes, but
         # consume a definition only after promotion to trial/ or playable.json.
         if os.path.basename(d).lower().startswith(('e27-class-', 'e27-job-', 'e27-doh-', 'e27-gap-unlock-', 'e27-side-')):
@@ -487,7 +495,7 @@ def build():
     intro = {q['questId'] for q in load(os.path.join(QDIR, 'intro-tour.json'))['quests']}
     inputs = {rel(SCOPE): sha(SCOPE)}
     for p in [os.path.join(QDIR, 'playable.json'), os.path.join(QDIR, 'definitions-e25d.json'), os.path.join(QDIR, 'trade-multi.json'),
-              os.path.join(QDIR, 'intro-tour.json')] + sorted(glob.glob(os.path.join(QDIR, 'e27-*', '*.json'))) + sorted(glob.glob(os.path.join(QDIR, 'trial', '*.json'))):
+              os.path.join(QDIR, 'intro-tour.json')] + sorted(p for folder in arr_lanes() for p in glob.glob(os.path.join(folder, '*.json'))) + sorted(glob.glob(os.path.join(QDIR, 'trial', '*.json'))):
         inputs[rel(p)] = sha(p)
     quests, missing, refused = [], [], []
     for qid in ids:

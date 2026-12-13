@@ -1,0 +1,348 @@
+{
+ "schema": "e27-shb-abilities/1",
+ "job": {
+  "abbr": "NIN",
+  "id": 30,
+  "name": "忍者",
+  "nameEnglish": "Ninja",
+  "soulCrystalItem": 7886,
+  "unlockQuest": 65748,
+  "introducedInExpansion": false
+ },
+ "levelRange": {
+  "from_": 71,
+  "to": 80,
+  "rule": "Action.ClassJobLevel 71-80 (previous cap 70); sheet is TC 7.3, so levels of actions moved or added by later expansions are not separated"
+ },
+ "costNote": "Action.PrimaryCostType/Value raw. Type 3 = MP: MP = value x 100 (tools/job_audit/check_kit_action_sheet.py header, client cost function MEASURED there); every other type is kept as the raw id (not decoded here).",
+ "source": {
+  "sheets": [
+   "Action",
+   "Trait",
+   "ActionCategory",
+   "ClassJob",
+   "Quest"
+  ],
+  "generated": "data/jobs/generated/nin/{actions,traits}.json",
+  "engine": [
+   "data/jobs/curated/nin.kit.json",
+   "data/jobs/spec-rotations/nin.json",
+   "data/jobs/curated/nin.json"
+  ]
+ },
+ "engineJob": {
+  "curatedKit": true,
+  "specRotations": true
+ },
+ "potencyLabel": "potencyBrackets: parsed from the TC 7.3 tooltip text in data/jobs/generated (not a sheet column); empty values = the tooltip has no plain potency",
+ "actions": [
+  {
+   "level": 72,
+   "actionId": 16489,
+   "name": "命水",
+   "isPlayerAction": true,
+   "sheetClassJob": 30,
+   "category": {
+    "id": 4,
+    "name": "能力"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 120.0,
+   "cooldownGroup": 19,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 10,
+    "value": 3848
+   },
+   "secondaryCost": {
+    "type": 42,
+    "value": 0
+   },
+   "rangeRaw": 0,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 72,
+     "toLevel": 87,
+     "values": {}
+    },
+    {
+     "fromLevel": 88,
+     "toLevel": 93,
+     "values": {
+      "duration.命水": {
+       "value": 30,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 94,
+     "toLevel": 95,
+     "values": {
+      "duration.命水": {
+       "value": 30,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 96,
+     "toLevel": 100,
+     "values": {
+      "duration.命水": {
+       "value": 30,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 2924,
+   "combat": {
+    "status": "disposition-only",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": "keep",
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 80,
+   "actionId": 16493,
+   "name": "分身術",
+   "isPlayerAction": true,
+   "sheetClassJob": 30,
+   "category": {
+    "id": 4,
+    "name": "能力"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 90.0,
+   "cooldownGroup": 15,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 27,
+    "value": 50
+   },
+   "secondaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "rangeRaw": 0,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 80,
+     "toLevel": 81,
+     "values": {
+      "duration.unattached": {
+       "value": 30,
+       "confidence": "medium"
+      },
+      "conditionalPotency.近身": {
+       "value": 160,
+       "confidence": "medium"
+      },
+      "conditionalPotency.遠程": {
+       "value": 160,
+       "confidence": "medium"
+      },
+      "conditionalPotency.範圍": {
+       "value": 80,
+       "confidence": "medium"
+      }
+     }
+    },
+    {
+     "fromLevel": 82,
+     "toLevel": 100,
+     "values": {
+      "duration.unattached": {
+       "value": 30,
+       "confidence": "medium"
+      },
+      "conditionalPotency.近身": {
+       "value": 160,
+       "confidence": "medium"
+      },
+      "conditionalPotency.遠程": {
+       "value": 160,
+       "confidence": "medium"
+      },
+      "conditionalPotency.範圍": {
+       "value": 80,
+       "confidence": "medium"
+      },
+      "duration.殘影鐮鼬預備": {
+       "value": 45,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 2927,
+   "combat": {
+    "status": "disposition-only",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": "keep",
+    "inRotationData": true
+   }
+  }
+ ],
+ "relatedActions": [
+  {
+   "level": 76,
+   "actionId": 16491,
+   "name": "劫火滅卻之術",
+   "isPlayerAction": false,
+   "sheetClassJob": 0,
+   "category": {
+    "id": 4,
+    "name": "能力"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 1.5,
+   "cooldownGroup": 58,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 10,
+    "value": 496
+   },
+   "secondaryCost": {
+    "type": 32,
+    "value": 497
+   },
+   "rangeRaw": 20,
+   "effectRangeRaw": 5,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 76,
+     "toLevel": 100,
+     "values": {
+      "potency": {
+       "value": 600,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 2925,
+   "combat": {
+    "status": "disposition-only",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": "not-applicable",
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 76,
+   "actionId": 16492,
+   "name": "冰晶亂流之術",
+   "isPlayerAction": false,
+   "sheetClassJob": 0,
+   "category": {
+    "id": 4,
+    "name": "能力"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 1.5,
+   "cooldownGroup": 58,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 10,
+    "value": 496
+   },
+   "secondaryCost": {
+    "type": 32,
+    "value": 497
+   },
+   "rangeRaw": 25,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 76,
+     "toLevel": 100,
+     "values": {
+      "potency": {
+       "value": 1300,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 2926,
+   "combat": {
+    "status": "disposition-only",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": "not-applicable",
+    "inRotationData": true
+   }
+  }
+ ],
+ "relatedNote": "rows that data/jobs/generated attaches to this job, whose sheet level is in range and whose Action.ClassJob is 0 (transform / follow-up / replacement rows, IsPlayerAction false) or -1 (shared role-type actions such as 鐵壁 or 內丹); see sheetClassJob per row",
+ "traits": [
+  {
+   "level": 76,
+   "traitId": 250,
+   "name": "活殺自在效果提高",
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "description": "活殺自在狀態中火遁之術與冰遁之術分別變為劫火滅卻之術與冰晶亂流之術"
+  },
+  {
+   "level": 74,
+   "traitId": 279,
+   "name": "縮地效果提高II",
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "description": "縮地變為累積技能\n累積次數：2"
+  },
+  {
+   "level": 78,
+   "traitId": 280,
+   "name": "集氣法II",
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "description": "忍氣增加量提高到10\n發動條件：旋風刃或強甲破點突連擊成功時"
+  },
+  {
+   "level": 74,
+   "traitId": 516,
+   "name": "技能威力提高",
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "description": "部分技能的威力提高\n\n絕風的威力：120\n旋風刃的威力：140\n強甲破點突的威力：140"
+  }
+ ]
+}

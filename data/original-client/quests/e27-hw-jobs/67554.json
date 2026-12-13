@@ -1,0 +1,259 @@
+{
+ "schema": "e27-hw-job-quest/1",
+ "lane": "c5-hw-jobs",
+ "registered": false,
+ "enabled": false,
+ "note": "DRAFT inventory. Not in the definitions-e25d / playable-entry schema and not loadable as a catalog (flags above). Do not load.",
+ "questId": 67554,
+ "name": "蕾薇瓦老師的特別指導",
+ "nativeId": "JobAst500_02018",
+ "level": 50,
+ "expansion": 1,
+ "jobs": [
+  "AST"
+ ],
+ "genre": {
+  "id": 186,
+  "name": "占星術師任務"
+ },
+ "chain": {
+  "phase": "class",
+  "kind": "class",
+  "order": 6
+ },
+ "sheet": {
+  "Name": "蕾薇瓦老師的特別指導",
+  "ClassJobLevel.0": 50,
+  "Expansion": 1,
+  "JournalGenre": 186,
+  "PreviousQuest": [
+   67553
+  ],
+  "PreviousQuestJoin": 1,
+  "label": "MEASURED Quest sheet (layout hash bda1e52b1ef2...)"
+ },
+ "previous": {
+  "join": "all",
+  "quests": [
+   {
+    "id": 67553,
+    "name": "智慧之水瓶",
+    "isMsq": false,
+    "where": "this-lane"
+   }
+  ]
+ },
+ "issuer": {
+  "id": 1012222,
+  "name": "雅內基納爾",
+  "territoryId": 419,
+  "territoryName": "伊修加爾德上層",
+  "levelId": 5841369,
+  "position": [
+   202.38,
+   -5.417,
+   -58.915
+  ],
+  "served": 419
+ },
+ "target": {
+  "id": 1014944,
+  "name": "蕾薇瓦",
+  "territoryId": 419,
+  "territoryName": "伊修加爾德上層",
+  "levelId": 5927105,
+  "position": [
+   199.941,
+   -0.9,
+   -48.718
+  ],
+  "served": 419
+ },
+ "reward": {
+  "gil": 0,
+  "expFactor": 400,
+  "items": [],
+  "optionalItems": [],
+  "action": {
+   "id": 3612,
+   "name": "星位合圖"
+  }
+ },
+ "unlocks": {
+  "actions": [
+   {
+    "id": 3612,
+    "name": "星位合圖",
+    "classJob": "AST",
+    "level": 50,
+    "isPlayerAction": true
+   }
+  ],
+  "traits": [],
+  "job": null,
+  "soulCrystal": null,
+  "jobCertificate": null
+ },
+ "objectives": {
+  "todos": [
+   {
+    "index": 0,
+    "completesSeq": 255,
+    "qty": 1,
+    "text": "和蕾薇瓦對話",
+    "targets": [
+     {
+      "id": 1014944,
+      "kind": "ENpcResident",
+      "role": "target",
+      "name": "蕾薇瓦"
+     }
+    ],
+    "territories": [
+     419
+    ]
+   }
+  ],
+  "sequences": [
+   {
+    "seq": 255,
+    "listeners": [
+     {
+      "id": 1014944,
+      "kind": "ENpcResident",
+      "role": "target",
+      "name": "蕾薇瓦",
+      "todoIndex": 0
+     },
+     {
+      "id": 1012222,
+      "kind": "ENpcResident",
+      "role": "present",
+      "name": "雅內基納爾",
+      "todoIndex": 255
+     }
+    ]
+   }
+  ],
+  "label": "MEASURED data/story/jobquests objectives (project reader of the Quest sheet + Lua)"
+ },
+ "questBattles": [],
+ "instances": [],
+ "cutscenes": [],
+ "itemsUsed": [],
+ "questParams": [
+  {
+   "instruction": "ACTOR0",
+   "value": 1012222
+  },
+  {
+   "instruction": "ACTOR1",
+   "value": 1014944
+  },
+  {
+   "instruction": "LOC_ACTION0_WSGET",
+   "value": 995
+  },
+  {
+   "instruction": "LOC_WS",
+   "value": 3612
+  },
+  {
+   "instruction": "LOC_VFX1",
+   "value": 241
+  },
+  {
+   "instruction": "LOC_VFX2",
+   "value": 390
+  },
+  {
+   "instruction": "LOC_LOG_MES",
+   "value": 5339
+  },
+  {
+   "instruction": "JOBSTONE_MODEL",
+   "value": 13
+  }
+ ],
+ "scene": {
+  "script": "data/story/scenes/67554.json",
+  "scenes": 5,
+  "cutsceneCalls": 0,
+  "mapComplete": true,
+  "mapBasis": "structure",
+  "accept": {
+   "scenes": [
+    0,
+    1
+   ],
+   "basis": "structure: QuestOffer/QuestAccepted calls"
+  },
+  "turnIn": {
+   "scene": 2,
+   "basis": "structure: QuestReward call"
+  },
+  "steps": [],
+  "unassignedScenes": [
+   4
+  ]
+ },
+ "runnableMirror": {
+  "ok": true,
+  "category": "runnable",
+  "reason": null,
+  "basis": "python mirror of StoryBook.Compile blocking rules (not the server's output)"
+ },
+ "e27": {
+  "decision": "先留",
+  "capabilitiesNeeded": [],
+  "capabilitiesUnserved": [],
+  "servedAtBuild": [
+   "cutscene",
+   "event-abort-cleanup",
+   "guild-join",
+   "hand-over",
+   "quest-battle",
+   "quest-var-sync",
+   "scene-zone-move"
+  ],
+  "servedOnly": true,
+  "residualBlockerCodes": [
+   "category-unrestricted",
+   "job-not-modelled",
+   "scene-map-unassigned"
+  ],
+  "structuralBlockerCodes": [
+   "category-unrestricted",
+   "job-not-modelled"
+  ],
+  "switch": "inert: no loader, playable.json row or OF_* flag reads this folder",
+  "blockers": [
+   {
+    "code": "scene-map-unassigned",
+    "detail": "unassigned scenes [4]",
+    "label": "MEASURED scene.map.unassignedScenes"
+   },
+   {
+    "code": "job-not-modelled",
+    "detail": "ClassJobIds has no ['AST'] (ARR numbering up to NIN 30); AcceptBlock cannot test the job and the job cannot be selected",
+    "label": "MEASURED ClientQuests.cs:89"
+   },
+   {
+    "code": "category-unrestricted",
+    "detail": "no CategoryJobs entry admits ['AST']: an unknown quest category does not restrict, so any job could accept",
+    "label": "MEASURED ClientQuests.cs:367"
+   },
+   {
+    "code": "no-e25d-definition",
+    "detail": "no definitions-e25d object / scenes/<id>.json exists for this quest (the e25d builder covers ARR); step types are not decoded here, so a playable-entry shape would invent them",
+    "label": "MEASURED definitions-e25d.json (absent)"
+   }
+  ],
+  "sources": [
+   "data/story/jobquests/AST.json",
+   "data/story/quests/quests/67554.json",
+   "data/story/scenes/67554.json",
+   "Quest sheet (named_tables/exd/Quest.exh)"
+  ]
+ }
+}

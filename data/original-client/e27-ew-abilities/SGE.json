@@ -1,0 +1,607 @@
+{
+ "schema": "e27-ew-abilities-job/1",
+ "job": {
+  "id": 40,
+  "abbr": "SGE",
+  "name": "賢者",
+  "role": "healer",
+  "startingLevel": 70,
+  "unlockQuestId": 69603,
+  "unlockQuestExpansion": 4,
+  "introducedAfterEndwalker": false
+ },
+ "levelRange": [
+  81,
+  90
+ ],
+ "source": "data/jobs/generated/sge (TC Action/Trait sheets; every row re-checked against the sheet by the builder and by check_ew_jobs.py)",
+ "actions": [
+  {
+   "id": 24312,
+   "nameTc": "注藥III",
+   "level": 82,
+   "ownedByThisJob": true,
+   "ownedByBaseClass": false,
+   "sheetClassJob": 40,
+   "sheetClassJobCategory": 181,
+   "isPlayerAction": true,
+   "isRoleAction": false,
+   "isPvP": false,
+   "actionCategory": {
+    "id": 2,
+    "name": "魔法"
+   },
+   "gcd": true,
+   "castSeconds": 1.5,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "primaryCost": {
+    "type": 3,
+    "value": 4
+   },
+   "secondaryCost": {
+    "type": 62,
+    "value": 376
+   },
+   "comboPredecessor": null,
+   "potencyByBracket": [
+    {
+     "fromLevel": 82,
+     "toLevel": 84,
+     "values": {
+      "potency": 330,
+      "healPotency": 130
+     },
+     "confidence": {
+      "potency": "high",
+      "healPotency": "high"
+     }
+    },
+    {
+     "fromLevel": 85,
+     "toLevel": 93,
+     "values": {
+      "potency": 330,
+      "healPotency": 170
+     },
+     "confidence": {
+      "potency": "high",
+      "healPotency": "high"
+     }
+    }
+   ],
+   "potencyBasis": "parsed from the TC Action description text (data/jobs/generated); the installed client is the 7.x kit, so these are NOT the Endwalker-era (6.x) numbers; null/empty = not parsed",
+   "implementation": {
+    "state": "research-only",
+    "files": {
+     "research": "data/jobs/rotations/sge.json"
+    },
+    "keysAtHit": {
+     "research": [
+      "actionId",
+      "id"
+     ]
+    },
+    "codeLiteralFiles": [],
+    "basis": "MEASURED: the action id occurs as a JSON number in the listed file(s) / as a numeric literal in the listed .cs files; presence is not proof the engine plays it (no engine run in this lane)"
+   }
+  },
+  {
+   "id": 24313,
+   "nameTc": "發炎III",
+   "level": 82,
+   "ownedByThisJob": true,
+   "ownedByBaseClass": false,
+   "sheetClassJob": 40,
+   "sheetClassJobCategory": 181,
+   "isPlayerAction": true,
+   "isRoleAction": false,
+   "isPvP": false,
+   "actionCategory": {
+    "id": 2,
+    "name": "魔法"
+   },
+   "gcd": true,
+   "castSeconds": 0.0,
+   "recastSeconds": 40.0,
+   "maxCharges": 2,
+   "cooldownGroup": 14,
+   "primaryCost": {
+    "type": 3,
+    "value": 4
+   },
+   "secondaryCost": {
+    "type": 62,
+    "value": 376
+   },
+   "comboPredecessor": null,
+   "potencyByBracket": [
+    {
+     "fromLevel": 82,
+     "toLevel": 84,
+     "values": {
+      "potency": 600,
+      "healPotency": 130,
+      "charges": 2
+     },
+     "confidence": {
+      "potency": "high",
+      "healPotency": "high",
+      "charges": "high"
+     }
+    },
+    {
+     "fromLevel": 85,
+     "toLevel": 100,
+     "values": {
+      "potency": 600,
+      "healPotency": 170,
+      "charges": 2
+     },
+     "confidence": {
+      "potency": "high",
+      "healPotency": "high",
+      "charges": "high"
+     }
+    }
+   ],
+   "potencyBasis": "parsed from the TC Action description text (data/jobs/generated); the installed client is the 7.x kit, so these are NOT the Endwalker-era (6.x) numbers; null/empty = not parsed",
+   "implementation": {
+    "state": "research-only",
+    "files": {
+     "research": "data/jobs/rotations/sge.json"
+    },
+    "keysAtHit": {
+     "research": [
+      "actionId"
+     ]
+    },
+    "codeLiteralFiles": [],
+    "basis": "MEASURED: the action id occurs as a JSON number in the listed file(s) / as a numeric literal in the listed .cs files; presence is not proof the engine plays it (no engine run in this lane)"
+   }
+  },
+  {
+   "id": 24314,
+   "nameTc": "均衡注藥III",
+   "level": 82,
+   "ownedByThisJob": false,
+   "ownedByBaseClass": false,
+   "sheetClassJob": 0,
+   "sheetClassJobCategory": 181,
+   "isPlayerAction": false,
+   "isRoleAction": false,
+   "isPvP": false,
+   "actionCategory": {
+    "id": 2,
+    "name": "魔法"
+   },
+   "gcd": true,
+   "castSeconds": 0.0,
+   "recastSeconds": 1.5,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "primaryCost": {
+    "type": 70,
+    "value": 4
+   },
+   "secondaryCost": {
+    "type": 62,
+    "value": 376
+   },
+   "comboPredecessor": null,
+   "potencyByBracket": [
+    {
+     "fromLevel": 82,
+     "toLevel": 84,
+     "values": {
+      "dotPotency": 80,
+      "duration.無屬性持續傷害": 30,
+      "healPotency": 130
+     },
+     "confidence": {
+      "dotPotency": "high",
+      "duration.無屬性持續傷害": "high",
+      "healPotency": "high"
+     }
+    },
+    {
+     "fromLevel": 85,
+     "toLevel": 100,
+     "values": {
+      "dotPotency": 80,
+      "duration.無屬性持續傷害": 30,
+      "healPotency": 170
+     },
+     "confidence": {
+      "dotPotency": "high",
+      "duration.無屬性持續傷害": "high",
+      "healPotency": "high"
+     }
+    }
+   ],
+   "potencyBasis": "parsed from the TC Action description text (data/jobs/generated); the installed client is the 7.x kit, so these are NOT the Endwalker-era (6.x) numbers; null/empty = not parsed",
+   "implementation": {
+    "state": "research-only",
+    "files": {
+     "research": "data/jobs/rotations/sge.json"
+    },
+    "keysAtHit": {
+     "research": [
+      "actionId",
+      "idAllowlist"
+     ]
+    },
+    "codeLiteralFiles": [],
+    "basis": "MEASURED: the action id occurs as a JSON number in the listed file(s) / as a numeric literal in the listed .cs files; presence is not proof the engine plays it (no engine run in this lane)"
+   }
+  },
+  {
+   "id": 24315,
+   "nameTc": "失衡II",
+   "level": 82,
+   "ownedByThisJob": true,
+   "ownedByBaseClass": false,
+   "sheetClassJob": 40,
+   "sheetClassJobCategory": 181,
+   "isPlayerAction": true,
+   "isRoleAction": false,
+   "isPvP": false,
+   "actionCategory": {
+    "id": 2,
+    "name": "魔法"
+   },
+   "gcd": true,
+   "castSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "primaryCost": {
+    "type": 3,
+    "value": 4
+   },
+   "secondaryCost": {
+    "type": 62,
+    "value": 376
+   },
+   "comboPredecessor": null,
+   "potencyByBracket": [
+    {
+     "fromLevel": 82,
+     "toLevel": 84,
+     "values": {
+      "potency": 170,
+      "healPotency": 130
+     },
+     "confidence": {
+      "potency": "high",
+      "healPotency": "high"
+     }
+    },
+    {
+     "fromLevel": 85,
+     "toLevel": 100,
+     "values": {
+      "potency": 170,
+      "healPotency": 170
+     },
+     "confidence": {
+      "potency": "high",
+      "healPotency": "high"
+     }
+    }
+   ],
+   "potencyBasis": "parsed from the TC Action description text (data/jobs/generated); the installed client is the 7.x kit, so these are NOT the Endwalker-era (6.x) numbers; null/empty = not parsed",
+   "implementation": {
+    "state": "research-only",
+    "files": {
+     "research": "data/jobs/rotations/sge.json"
+    },
+    "keysAtHit": {
+     "research": [
+      "actionId"
+     ]
+    },
+    "codeLiteralFiles": [],
+    "basis": "MEASURED: the action id occurs as a JSON number in the listed file(s) / as a numeric literal in the listed .cs files; presence is not proof the engine plays it (no engine run in this lane)"
+   }
+  },
+  {
+   "id": 24316,
+   "nameTc": "箭毒II",
+   "level": 82,
+   "ownedByThisJob": true,
+   "ownedByBaseClass": false,
+   "sheetClassJob": 40,
+   "sheetClassJobCategory": 181,
+   "isPlayerAction": true,
+   "isRoleAction": false,
+   "isPvP": false,
+   "actionCategory": {
+    "id": 2,
+    "name": "魔法"
+   },
+   "gcd": true,
+   "castSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "primaryCost": {
+    "type": 69,
+    "value": 1
+   },
+   "secondaryCost": {
+    "type": 62,
+    "value": 376
+   },
+   "comboPredecessor": null,
+   "potencyByBracket": [
+    {
+     "fromLevel": 82,
+     "toLevel": 84,
+     "values": {
+      "potency": 330,
+      "healPotency": 130
+     },
+     "confidence": {
+      "potency": "high",
+      "healPotency": "high"
+     }
+    },
+    {
+     "fromLevel": 85,
+     "toLevel": 93,
+     "values": {
+      "potency": 330,
+      "healPotency": 170
+     },
+     "confidence": {
+      "potency": "high",
+      "healPotency": "high"
+     }
+    }
+   ],
+   "potencyBasis": "parsed from the TC Action description text (data/jobs/generated); the installed client is the 7.x kit, so these are NOT the Endwalker-era (6.x) numbers; null/empty = not parsed",
+   "implementation": {
+    "state": "research-only",
+    "files": {
+     "research": "data/jobs/rotations/sge.json"
+    },
+    "keysAtHit": {
+     "research": [
+      "actionId"
+     ]
+    },
+    "codeLiteralFiles": [],
+    "basis": "MEASURED: the action id occurs as a JSON number in the listed file(s) / as a numeric literal in the listed .cs files; presence is not proof the engine plays it (no engine run in this lane)"
+   }
+  },
+  {
+   "id": 37032,
+   "nameTc": "均衡失衡",
+   "level": 82,
+   "ownedByThisJob": false,
+   "ownedByBaseClass": false,
+   "sheetClassJob": 0,
+   "sheetClassJobCategory": 181,
+   "isPlayerAction": false,
+   "isRoleAction": false,
+   "isPvP": false,
+   "actionCategory": {
+    "id": 2,
+    "name": "魔法"
+   },
+   "gcd": true,
+   "castSeconds": 0.0,
+   "recastSeconds": 1.5,
+   "maxCharges": 0,
+   "cooldownGroup": 58,
+   "primaryCost": {
+    "type": 70,
+    "value": 4
+   },
+   "secondaryCost": null,
+   "comboPredecessor": null,
+   "potencyByBracket": [
+    {
+     "fromLevel": 82,
+     "toLevel": 84,
+     "values": {
+      "potency": 40,
+      "duration.unattached": 30,
+      "healPotency": 130
+     },
+     "confidence": {
+      "potency": "high",
+      "duration.unattached": "medium",
+      "healPotency": "high"
+     }
+    },
+    {
+     "fromLevel": 85,
+     "toLevel": 100,
+     "values": {
+      "potency": 40,
+      "duration.unattached": 30,
+      "healPotency": 170
+     },
+     "confidence": {
+      "potency": "high",
+      "duration.unattached": "medium",
+      "healPotency": "high"
+     }
+    }
+   ],
+   "potencyBasis": "parsed from the TC Action description text (data/jobs/generated); the installed client is the 7.x kit, so these are NOT the Endwalker-era (6.x) numbers; null/empty = not parsed",
+   "implementation": {
+    "state": "research-only",
+    "files": {
+     "research": "data/jobs/rotations/sge.json"
+    },
+    "keysAtHit": {
+     "research": [
+      "actionId",
+      "id",
+      "idAllowlist"
+     ]
+    },
+    "codeLiteralFiles": [],
+    "basis": "MEASURED: the action id occurs as a JSON number in the listed file(s) / as a numeric literal in the listed .cs files; presence is not proof the engine plays it (no engine run in this lane)"
+   }
+  },
+  {
+   "id": 24317,
+   "nameTc": "混合",
+   "level": 86,
+   "ownedByThisJob": true,
+   "ownedByBaseClass": false,
+   "sheetClassJob": 40,
+   "sheetClassJobCategory": 181,
+   "isPlayerAction": true,
+   "isRoleAction": false,
+   "isPvP": false,
+   "actionCategory": {
+    "id": 4,
+    "name": "能力"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 60.0,
+   "maxCharges": 0,
+   "cooldownGroup": 13,
+   "primaryCost": null,
+   "secondaryCost": null,
+   "comboPredecessor": null,
+   "potencyByBracket": [
+    {
+     "fromLevel": 86,
+     "toLevel": 100,
+     "values": {
+      "duration.混合": 10
+     },
+     "confidence": {
+      "duration.混合": "high"
+     }
+    }
+   ],
+   "potencyBasis": "parsed from the TC Action description text (data/jobs/generated); the installed client is the 7.x kit, so these are NOT the Endwalker-era (6.x) numbers; null/empty = not parsed",
+   "implementation": {
+    "state": "research-only",
+    "files": {
+     "research": "data/jobs/rotations/sge.json"
+    },
+    "keysAtHit": {
+     "research": [
+      "actionId",
+      "id"
+     ]
+    },
+    "codeLiteralFiles": [],
+    "basis": "MEASURED: the action id occurs as a JSON number in the listed file(s) / as a numeric literal in the listed .cs files; presence is not proof the engine plays it (no engine run in this lane)"
+   }
+  },
+  {
+   "id": 24318,
+   "nameTc": "魂靈風息",
+   "level": 90,
+   "ownedByThisJob": true,
+   "ownedByBaseClass": false,
+   "sheetClassJob": 40,
+   "sheetClassJobCategory": 181,
+   "isPlayerAction": true,
+   "isRoleAction": false,
+   "isPvP": false,
+   "actionCategory": {
+    "id": 2,
+    "name": "魔法"
+   },
+   "gcd": true,
+   "castSeconds": 1.5,
+   "recastSeconds": 120.0,
+   "maxCharges": 0,
+   "cooldownGroup": 23,
+   "primaryCost": {
+    "type": 3,
+    "value": 7
+   },
+   "secondaryCost": null,
+   "comboPredecessor": null,
+   "potencyByBracket": [
+    {
+     "fromLevel": 90,
+     "toLevel": 93,
+     "values": {
+      "potency": 330,
+      "healPotency": 600
+     },
+     "confidence": {
+      "potency": "high",
+      "healPotency": "high"
+     }
+    }
+   ],
+   "potencyBasis": "parsed from the TC Action description text (data/jobs/generated); the installed client is the 7.x kit, so these are NOT the Endwalker-era (6.x) numbers; null/empty = not parsed",
+   "implementation": {
+    "state": "research-only",
+    "files": {
+     "research": "data/jobs/rotations/sge.json"
+    },
+    "keysAtHit": {
+     "research": [
+      "actionId",
+      "id"
+     ]
+    },
+    "codeLiteralFiles": [],
+    "basis": "MEASURED: the action id occurs as a JSON number in the listed file(s) / as a numeric literal in the listed .cs files; presence is not proof the engine plays it (no engine run in this lane)"
+   }
+  }
+ ],
+ "traits": [
+  {
+   "id": 376,
+   "nameTc": "攻擊魔法精通II",
+   "level": 82,
+   "classJobId": 40,
+   "quest": null,
+   "value": 0,
+   "mentionsActionIds": [
+    24297,
+    24304,
+    24306,
+    24307,
+    24308,
+    24312,
+    24313,
+    24314,
+    24315,
+    24316
+   ]
+  },
+  {
+   "id": 377,
+   "nameTc": "治療技能效果提高",
+   "level": 85,
+   "classJobId": 40,
+   "quest": null,
+   "value": 0,
+   "mentionsActionIds": [
+    24284,
+    24285,
+    24291,
+    24292
+   ]
+  },
+  {
+   "id": 378,
+   "nameTc": "活化效果提高",
+   "level": 88,
+   "classJobId": 40,
+   "quest": null,
+   "value": -300,
+   "mentionsActionIds": [
+    24300
+   ]
+  }
+ ]
+}

@@ -1,0 +1,262 @@
+{
+ "schema": "e27-hw-abilities/1",
+ "lane": "c5-hw-jobs",
+ "head": "39ef0c3f818f56c29787df347db0a7be36a05580",
+ "job": {
+  "id": 25,
+  "abbr": "BLM",
+  "name": "黑魔道士",
+  "nameEnglish": "Black Mage",
+  "role": "ranged",
+  "parentId": 7,
+  "parentAbbr": "THM",
+  "startingLevel": 1,
+  "unlockQuestId": 66609
+ },
+ "range": {
+  "fromLevel": 51,
+  "toLevel": 60,
+  "basis": "existing job: levels 51-60 (Heavensward cap raise; Lv50 and below belong to the ARR range)"
+ },
+ "sources": [
+  "Action sheet re-read per row (named_tables/exd/Action.exh sha256 94c1bd096ec5d747e376d86a8a6c860428555a4811423e2379a0563a5855f80d)",
+  "data/jobs/generated/blm/actions.json (flags, potency brackets)",
+  "data/jobs/generated/blm/traits.json",
+  "data/jobs/catalog-manifest.json + catalog files",
+  "data/jobs/curated/blm.kit.json"
+ ],
+ "rows": [
+  {
+   "level": 52,
+   "actionId": 3573,
+   "name": "黑魔紋",
+   "bracket": "hw-51-60",
+   "owner": "BLM",
+   "roleAction": false,
+   "playerAction": true,
+   "category": "能力",
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 120.0,
+   "cooldownGroup": 20,
+   "maxCharges": 2,
+   "cost": {
+    "type": 0,
+    "rawValue": 0,
+    "note": "MP = rawValue x 100 (type 3, MEASURED comment tools/job_audit/check_kit_action_sheet.py); other types uninterpreted"
+   },
+   "range": 0,
+   "comboPredecessor": null,
+   "potencyAtUnlockBracket": {
+    "fromLevel": 52,
+    "toLevel": 100,
+    "values": {
+     "duration.黑魔紋": 20,
+     "charges": 2
+    },
+    "confidence": [
+     "high"
+    ]
+   },
+   "potencyAtLv60Bracket": {
+    "fromLevel": 52,
+    "toLevel": 100,
+    "values": {
+     "duration.黑魔紋": 20,
+     "charges": 2
+    },
+    "confidence": [
+     "high"
+    ]
+   },
+   "potencyLabel": "parsed from the 7.3 TC description text at the named level bracket (not a sheet column)",
+   "unlockQuest": {
+    "id": 67215,
+    "name": "意外的行程，懲惡的法師",
+    "where": "this-lane"
+   },
+   "combat": {
+    "implemented": true,
+    "catalogAbilities": [
+     {
+      "abilityId": "blm.ley_lines",
+      "file": "data/jobs/blackmage-v31.json"
+     }
+    ],
+    "catalogOtherJobs": [],
+    "kitLevelBindings": [],
+    "kitFile": "data/jobs/curated/blm.kit.json",
+    "curatedDisposition": "keep",
+    "rule": "implemented = the action id is a sourceActionIds entry of a catalog ability whose jobIds contain this job (data/jobs/catalog-manifest.json files) or an actionId of this job kit levelBindings"
+   }
+  },
+  {
+   "level": 58,
+   "actionId": 3576,
+   "name": "超暴雪",
+   "bracket": "hw-51-60",
+   "owner": "BLM",
+   "roleAction": false,
+   "playerAction": true,
+   "category": "魔法",
+   "gcd": true,
+   "castSeconds": 2.0,
+   "recastSeconds": 2.5,
+   "cooldownGroup": 58,
+   "maxCharges": 0,
+   "cost": {
+    "type": 3,
+    "rawValue": 8,
+    "mp": 800,
+    "note": "MP = rawValue x 100 (type 3, MEASURED comment tools/job_audit/check_kit_action_sheet.py); other types uninterpreted"
+   },
+   "range": 25,
+   "comboPredecessor": null,
+   "potencyAtUnlockBracket": {
+    "fromLevel": 58,
+    "toLevel": 100,
+    "values": {
+     "potency": 300
+    },
+    "confidence": [
+     "high"
+    ]
+   },
+   "potencyAtLv60Bracket": {
+    "fromLevel": 58,
+    "toLevel": 100,
+    "values": {
+     "potency": 300
+    },
+    "confidence": [
+     "high"
+    ]
+   },
+   "potencyLabel": "parsed from the 7.3 TC description text at the named level bracket (not a sheet column)",
+   "unlockQuest": {
+    "id": 67218,
+    "name": "魯莽的制裁，正義的光輝",
+    "where": "this-lane"
+   },
+   "combat": {
+    "implemented": true,
+    "catalogAbilities": [
+     {
+      "abilityId": "blm.blizzard_iv",
+      "file": "data/jobs/blackmage-v31.json"
+     }
+    ],
+    "catalogOtherJobs": [],
+    "kitLevelBindings": [
+     "blm.blizzard_iv"
+    ],
+    "kitFile": "data/jobs/curated/blm.kit.json",
+    "curatedDisposition": "keep",
+    "rule": "implemented = the action id is a sourceActionIds entry of a catalog ability whose jobIds contain this job (data/jobs/catalog-manifest.json files) or an actionId of this job kit levelBindings"
+   }
+  },
+  {
+   "level": 60,
+   "actionId": 3577,
+   "name": "超火焰",
+   "bracket": "hw-51-60",
+   "owner": "BLM",
+   "roleAction": false,
+   "playerAction": true,
+   "category": "魔法",
+   "gcd": true,
+   "castSeconds": 2.0,
+   "recastSeconds": 2.5,
+   "cooldownGroup": 58,
+   "maxCharges": 0,
+   "cost": {
+    "type": 3,
+    "rawValue": 8,
+    "mp": 800,
+    "note": "MP = rawValue x 100 (type 3, MEASURED comment tools/job_audit/check_kit_action_sheet.py); other types uninterpreted"
+   },
+   "range": 25,
+   "comboPredecessor": null,
+   "potencyAtUnlockBracket": {
+    "fromLevel": 60,
+    "toLevel": 99,
+    "values": {
+     "potency": 300
+    },
+    "confidence": [
+     "high"
+    ]
+   },
+   "potencyAtLv60Bracket": {
+    "fromLevel": 60,
+    "toLevel": 99,
+    "values": {
+     "potency": 300
+    },
+    "confidence": [
+     "high"
+    ]
+   },
+   "potencyLabel": "parsed from the 7.3 TC description text at the named level bracket (not a sheet column)",
+   "unlockQuest": {
+    "id": 67219,
+    "name": "破壞的烈焰，治癒的清流",
+    "where": "this-lane"
+   },
+   "combat": {
+    "implemented": true,
+    "catalogAbilities": [
+     {
+      "abilityId": "blm.fire_iv",
+      "file": "data/jobs/blackmage-v31.json"
+     }
+    ],
+    "catalogOtherJobs": [],
+    "kitLevelBindings": [
+     "blm.fire_iv"
+    ],
+    "kitFile": "data/jobs/curated/blm.kit.json",
+    "curatedDisposition": "keep",
+    "rule": "implemented = the action id is a sourceActionIds entry of a catalog ability whose jobIds contain this job (data/jobs/catalog-manifest.json files) or an actionId of this job kit levelBindings"
+   }
+  }
+ ],
+ "traits": [
+  {
+   "level": 56,
+   "traitId": 460,
+   "name": "天語",
+   "classJobId": 25,
+   "unlockQuest": {
+    "id": 67217,
+    "name": "失控的力量，染血的悲劇",
+    "status": "ok"
+   },
+   "implemented": "not-assessed",
+   "note": "trait effects are modifiers; whether a Combat modifier exists was not assessed (only actions)"
+  },
+  {
+   "level": 58,
+   "traitId": 295,
+   "name": "靈極心",
+   "classJobId": 25,
+   "unlockQuest": null,
+   "implemented": "not-assessed",
+   "note": "trait effects are modifiers; whether a Combat modifier exists was not assessed (only actions)"
+  }
+ ],
+ "counts": {
+  "rows": 3,
+  "playerActions": 3,
+  "implemented": 3,
+  "hw51to60": 3,
+  "questGranted": 3,
+  "traits": 2
+ },
+ "labels": {
+  "MEASURED": "level, cast, recast, cost, range, UnlockLink, ClassJob, name: Action sheet row; quest names: Quest sheet",
+  "INFERRED": "gcd (CooldownGroup/AdditionalCooldownGroup 58), bracket classes",
+  "parsed": "potency values: description text parse of the 7.3 TC text",
+  "OPEN": "Combat balance of any value; trait modifier implementation"
+ }
+}

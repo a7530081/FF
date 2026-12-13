@@ -1,0 +1,2390 @@
+{
+ "schema": "e27-shb-abilities/1",
+ "job": {
+  "abbr": "GNB",
+  "id": 37,
+  "name": "絕槍戰士",
+  "nameEnglish": "Gunbreaker",
+  "soulCrystalItem": 25216,
+  "unlockQuest": 68797,
+  "introducedInExpansion": true
+ },
+ "levelRange": {
+  "from_": 1,
+  "to": 80,
+  "rule": "job introduced in this expansion: every action it has at <= 80"
+ },
+ "costNote": "Action.PrimaryCostType/Value raw. Type 3 = MP: MP = value x 100 (tools/job_audit/check_kit_action_sheet.py header, client cost function MEASURED there); every other type is kept as the raw id (not decoded here).",
+ "source": {
+  "sheets": [
+   "Action",
+   "Trait",
+   "ActionCategory",
+   "ClassJob",
+   "Quest"
+  ],
+  "generated": "data/jobs/generated/gnb/{actions,traits}.json",
+  "engine": [
+   "data/jobs/curated/gnb.kit.json",
+   "data/jobs/spec-rotations/gnb.json",
+   "data/jobs/curated/gnb.json"
+  ]
+ },
+ "engineJob": {
+  "curatedKit": false,
+  "specRotations": false
+ },
+ "potencyLabel": "potencyBrackets: parsed from the TC 7.3 tooltip text in data/jobs/generated (not a sheet column); empty values = the tooltip has no plain potency",
+ "actions": [
+  {
+   "level": 1,
+   "actionId": 16137,
+   "name": "利刃斬",
+   "isPlayerAction": true,
+   "sheetClassJob": 37,
+   "category": {
+    "id": 3,
+    "name": "戰技"
+   },
+   "gcd": true,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "cooldownGroup": 58,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "rangeRaw": -1,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 1,
+     "toLevel": 83,
+     "values": {
+      "potency": {
+       "value": 150,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 84,
+     "toLevel": 93,
+     "values": {
+      "potency": {
+       "value": 200,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 94,
+     "toLevel": 100,
+     "values": {
+      "potency": {
+       "value": 300,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 3401,
+   "combat": {
+    "status": "none",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": null,
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 2,
+   "actionId": 16138,
+   "name": "無情",
+   "isPlayerAction": true,
+   "sheetClassJob": 37,
+   "category": {
+    "id": 4,
+    "name": "能力"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 60.0,
+   "cooldownGroup": 11,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "rangeRaw": 0,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 2,
+     "toLevel": 53,
+     "values": {
+      "duration.無情": {
+       "value": 20,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 54,
+     "toLevel": 100,
+     "values": {
+      "duration.unattached": {
+       "value": 20,
+       "confidence": "medium"
+      },
+      "duration.音速破預備": {
+       "value": 30,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 3402,
+   "combat": {
+    "status": "none",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": null,
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 4,
+   "actionId": 16139,
+   "name": "殘暴彈",
+   "isPlayerAction": true,
+   "sheetClassJob": 37,
+   "category": {
+    "id": 3,
+    "name": "戰技"
+   },
+   "gcd": true,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "cooldownGroup": 58,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "rangeRaw": -1,
+   "effectRangeRaw": 0,
+   "comboFrom": 16137,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 4,
+     "toLevel": 51,
+     "values": {
+      "potency": {
+       "value": 100,
+       "confidence": "high"
+      },
+      "comboPotency": {
+       "value": 240,
+       "confidence": "high"
+      },
+      "healPotency": {
+       "value": 200,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 52,
+     "toLevel": 83,
+     "values": {
+      "potency": {
+       "value": 100,
+       "confidence": "high"
+      },
+      "comboPotency": {
+       "value": 240,
+       "confidence": "high"
+      },
+      "healPotency": {
+       "value": 200,
+       "confidence": "high"
+      },
+      "duration.殘暴彈": {
+       "value": 30,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 84,
+     "toLevel": 93,
+     "values": {
+      "potency": {
+       "value": 160,
+       "confidence": "high"
+      },
+      "comboPotency": {
+       "value": 300,
+       "confidence": "high"
+      },
+      "healPotency": {
+       "value": 200,
+       "confidence": "high"
+      },
+      "duration.殘暴彈": {
+       "value": 30,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 94,
+     "toLevel": 100,
+     "values": {
+      "potency": {
+       "value": 240,
+       "confidence": "high"
+      },
+      "comboPotency": {
+       "value": 380,
+       "confidence": "high"
+      },
+      "healPotency": {
+       "value": 200,
+       "confidence": "high"
+      },
+      "duration.殘暴彈": {
+       "value": 30,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 3403,
+   "combat": {
+    "status": "none",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": null,
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 6,
+   "actionId": 16140,
+   "name": "偽裝",
+   "isPlayerAction": true,
+   "sheetClassJob": 37,
+   "category": {
+    "id": 4,
+    "name": "能力"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 90.0,
+   "cooldownGroup": 16,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "rangeRaw": 0,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 6,
+     "toLevel": 100,
+     "values": {
+      "duration.偽裝": {
+       "value": 20,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 3404,
+   "combat": {
+    "status": "none",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": null,
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 10,
+   "actionId": 16141,
+   "name": "惡魔切",
+   "isPlayerAction": true,
+   "sheetClassJob": 37,
+   "category": {
+    "id": 3,
+    "name": "戰技"
+   },
+   "gcd": true,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "cooldownGroup": 58,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "rangeRaw": 0,
+   "effectRangeRaw": 5,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 10,
+     "toLevel": 100,
+     "values": {
+      "potency": {
+       "value": 100,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 3405,
+   "combat": {
+    "status": "none",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": null,
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 10,
+   "actionId": 16142,
+   "name": "王家之盾",
+   "isPlayerAction": true,
+   "sheetClassJob": 37,
+   "category": {
+    "id": 4,
+    "name": "能力"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 2.0,
+   "cooldownGroup": 2,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "rangeRaw": 0,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 10,
+     "toLevel": 100,
+     "values": {
+      "duration.王家之盾": {
+       "value": "permanent",
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 3406,
+   "combat": {
+    "status": "none",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": null,
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 15,
+   "actionId": 16143,
+   "name": "雷電彈",
+   "isPlayerAction": true,
+   "sheetClassJob": 37,
+   "category": {
+    "id": 3,
+    "name": "戰技"
+   },
+   "gcd": true,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "cooldownGroup": 58,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "rangeRaw": 20,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 15,
+     "toLevel": 100,
+     "values": {
+      "potency": {
+       "value": 150,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 3407,
+   "combat": {
+    "status": "none",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": null,
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 18,
+   "actionId": 16144,
+   "name": "危險帶",
+   "isPlayerAction": true,
+   "sheetClassJob": 37,
+   "category": {
+    "id": 4,
+    "name": "能力"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 30.0,
+   "cooldownGroup": 7,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 63,
+    "value": 259
+   },
+   "rangeRaw": -1,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 18,
+     "toLevel": 100,
+     "values": {
+      "potency": {
+       "value": 250,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 3408,
+   "combat": {
+    "status": "none",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": null,
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 26,
+   "actionId": 16145,
+   "name": "迅連斬",
+   "isPlayerAction": true,
+   "sheetClassJob": 37,
+   "category": {
+    "id": 3,
+    "name": "戰技"
+   },
+   "gcd": true,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "cooldownGroup": 58,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "rangeRaw": -1,
+   "effectRangeRaw": 0,
+   "comboFrom": 16139,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 26,
+     "toLevel": 29,
+     "values": {
+      "potency": {
+       "value": 100,
+       "confidence": "high"
+      },
+      "comboPotency": {
+       "value": 320,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 30,
+     "toLevel": 83,
+     "values": {
+      "potency": {
+       "value": 100,
+       "confidence": "high"
+      },
+      "comboPotency": {
+       "value": 320,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 84,
+     "toLevel": 93,
+     "values": {
+      "potency": {
+       "value": 140,
+       "confidence": "high"
+      },
+      "comboPotency": {
+       "value": 360,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 94,
+     "toLevel": 100,
+     "values": {
+      "potency": {
+       "value": 240,
+       "confidence": "high"
+      },
+      "comboPotency": {
+       "value": 460,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 3409,
+   "combat": {
+    "status": "none",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": null,
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 60,
+   "actionId": 16146,
+   "name": "烈牙",
+   "isPlayerAction": true,
+   "sheetClassJob": 37,
+   "category": {
+    "id": 3,
+    "name": "戰技"
+   },
+   "gcd": true,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 30.0,
+   "cooldownGroup": 8,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 55,
+    "value": 1
+   },
+   "secondaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "rangeRaw": -1,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 60,
+     "toLevel": 69,
+     "values": {
+      "potency": {
+       "value": 380,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 70,
+     "toLevel": 93,
+     "values": {
+      "potency": {
+       "value": 380,
+       "confidence": "high"
+      },
+      "duration.撕喉預備": {
+       "value": 10,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 94,
+     "toLevel": 100,
+     "values": {
+      "potency": {
+       "value": 500,
+       "confidence": "high"
+      },
+      "duration.撕喉預備": {
+       "value": 10,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 3410,
+   "combat": {
+    "status": "none",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": null,
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 38,
+   "actionId": 16148,
+   "name": "星雲",
+   "isPlayerAction": true,
+   "sheetClassJob": 37,
+   "category": {
+    "id": 4,
+    "name": "能力"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 120.0,
+   "cooldownGroup": 22,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 63,
+    "value": 574
+   },
+   "rangeRaw": 0,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 38,
+     "toLevel": 100,
+     "values": {
+      "duration.星雲": {
+       "value": 15,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 3412,
+   "combat": {
+    "status": "none",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": null,
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 40,
+   "actionId": 16149,
+   "name": "惡魔殺",
+   "isPlayerAction": true,
+   "sheetClassJob": 37,
+   "category": {
+    "id": 3,
+    "name": "戰技"
+   },
+   "gcd": true,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "cooldownGroup": 58,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "rangeRaw": 0,
+   "effectRangeRaw": 5,
+   "comboFrom": 16141,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 40,
+     "toLevel": 100,
+     "values": {
+      "potency": {
+       "value": 100,
+       "confidence": "high"
+      },
+      "comboPotency": {
+       "value": 160,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 3413,
+   "combat": {
+    "status": "none",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": null,
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 45,
+   "actionId": 16151,
+   "name": "極光",
+   "isPlayerAction": true,
+   "sheetClassJob": 37,
+   "category": {
+    "id": 4,
+    "name": "能力"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 60.0,
+   "cooldownGroup": 20,
+   "maxCharges": 1,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "rangeRaw": 30,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 45,
+     "toLevel": 83,
+     "values": {
+      "hotPotency": {
+       "value": 300,
+       "confidence": "high"
+      },
+      "duration.hot": {
+       "value": 18,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 84,
+     "toLevel": 100,
+     "values": {
+      "hotPotency": {
+       "value": 300,
+       "confidence": "high"
+      },
+      "duration.hot": {
+       "value": 18,
+       "confidence": "high"
+      },
+      "charges": {
+       "value": 2,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 3415,
+   "combat": {
+    "status": "none",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": null,
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 50,
+   "actionId": 16152,
+   "name": "超火流星",
+   "isPlayerAction": true,
+   "sheetClassJob": 37,
+   "category": {
+    "id": 4,
+    "name": "能力"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 360.0,
+   "cooldownGroup": 25,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "rangeRaw": 0,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 50,
+     "toLevel": 100,
+     "values": {
+      "duration.超火流星": {
+       "value": 10,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 3416,
+   "combat": {
+    "status": "none",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": null,
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 54,
+   "actionId": 16153,
+   "name": "音速破",
+   "isPlayerAction": true,
+   "sheetClassJob": 37,
+   "category": {
+    "id": 3,
+    "name": "戰技"
+   },
+   "gcd": true,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "cooldownGroup": 58,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 32,
+    "value": 3886
+   },
+   "rangeRaw": -1,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 54,
+     "toLevel": 100,
+     "values": {
+      "potency": {
+       "value": 300,
+       "confidence": "high"
+      },
+      "dotPotency": {
+       "value": 60,
+       "confidence": "high"
+      },
+      "duration.持續傷害": {
+       "value": 30,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 3417,
+   "combat": {
+    "status": "none",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": null,
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 70,
+   "actionId": 16155,
+   "name": "續劍",
+   "isPlayerAction": true,
+   "sheetClassJob": 37,
+   "category": {
+    "id": 4,
+    "name": "能力"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 1.0,
+   "cooldownGroup": 1,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 73,
+    "value": 0
+   },
+   "rangeRaw": 0,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": 68802,
+   "unlockQuestName": "真正的絕槍戰士",
+   "unlockQuestInShbSet": true,
+   "potencyBrackets": [
+    {
+     "fromLevel": 70,
+     "toLevel": 85,
+     "values": {}
+    },
+    {
+     "fromLevel": 86,
+     "toLevel": 95,
+     "values": {}
+    },
+    {
+     "fromLevel": 96,
+     "toLevel": 100,
+     "values": {}
+    }
+   ],
+   "icon": 3419,
+   "combat": {
+    "status": "none",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": null,
+    "inRotationData": false
+   }
+  },
+  {
+   "level": 62,
+   "actionId": 16159,
+   "name": "弓形衝波",
+   "isPlayerAction": true,
+   "sheetClassJob": 37,
+   "category": {
+    "id": 4,
+    "name": "能力"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 60.0,
+   "cooldownGroup": 12,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "rangeRaw": 0,
+   "effectRangeRaw": 5,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 62,
+     "toLevel": 100,
+     "values": {
+      "potency": {
+       "value": 150,
+       "confidence": "high"
+      },
+      "dotPotency": {
+       "value": 60,
+       "confidence": "high"
+      },
+      "duration.持續傷害": {
+       "value": 15,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 3423,
+   "combat": {
+    "status": "none",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": null,
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 64,
+   "actionId": 16160,
+   "name": "光之心",
+   "isPlayerAction": true,
+   "sheetClassJob": 37,
+   "category": {
+    "id": 4,
+    "name": "能力"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 90.0,
+   "cooldownGroup": 15,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "rangeRaw": 0,
+   "effectRangeRaw": 30,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 64,
+     "toLevel": 100,
+     "values": {
+      "duration.光之心": {
+       "value": 15,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 3424,
+   "combat": {
+    "status": "none",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": null,
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 68,
+   "actionId": 16161,
+   "name": "石之心",
+   "isPlayerAction": true,
+   "sheetClassJob": 37,
+   "category": {
+    "id": 4,
+    "name": "能力"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 25.0,
+   "cooldownGroup": 6,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 63,
+    "value": 424
+   },
+   "rangeRaw": 30,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 68,
+     "toLevel": 100,
+     "values": {
+      "duration.unattached": {
+       "value": 7,
+       "confidence": "medium"
+      }
+     }
+    }
+   ],
+   "icon": 3425,
+   "combat": {
+    "status": "none",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": null,
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 30,
+   "actionId": 16162,
+   "name": "爆發擊",
+   "isPlayerAction": true,
+   "sheetClassJob": 37,
+   "category": {
+    "id": 3,
+    "name": "戰技"
+   },
+   "gcd": true,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "cooldownGroup": 58,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 55,
+    "value": 1
+   },
+   "secondaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "rangeRaw": -1,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 30,
+     "toLevel": 85,
+     "values": {
+      "potency": {
+       "value": 380,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 86,
+     "toLevel": 93,
+     "values": {
+      "potency": {
+       "value": 380,
+       "confidence": "high"
+      },
+      "duration.超高速預備": {
+       "value": 10,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 94,
+     "toLevel": 100,
+     "values": {
+      "potency": {
+       "value": 460,
+       "confidence": "high"
+      },
+      "duration.超高速預備": {
+       "value": 10,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 3426,
+   "combat": {
+    "status": "none",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": null,
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 72,
+   "actionId": 16163,
+   "name": "命運之環",
+   "isPlayerAction": true,
+   "sheetClassJob": 37,
+   "category": {
+    "id": 3,
+    "name": "戰技"
+   },
+   "gcd": true,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "cooldownGroup": 58,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 55,
+    "value": 1
+   },
+   "secondaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "rangeRaw": 0,
+   "effectRangeRaw": 5,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 72,
+     "toLevel": 95,
+     "values": {
+      "potency": {
+       "value": 300,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 96,
+     "toLevel": 100,
+     "values": {
+      "potency": {
+       "value": 300,
+       "confidence": "high"
+      },
+      "duration.命運之印預備": {
+       "value": 10,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 3427,
+   "combat": {
+    "status": "none",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": null,
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 76,
+   "actionId": 16164,
+   "name": "血壤",
+   "isPlayerAction": true,
+   "sheetClassJob": 37,
+   "category": {
+    "id": 4,
+    "name": "能力"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 120.0,
+   "cooldownGroup": 21,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "rangeRaw": 25,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 76,
+     "toLevel": 87,
+     "values": {}
+    },
+    {
+     "fromLevel": 88,
+     "toLevel": 99,
+     "values": {}
+    },
+    {
+     "fromLevel": 100,
+     "toLevel": 100,
+     "values": {
+      "duration.心有靈獅": {
+       "value": 30,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 3428,
+   "combat": {
+    "status": "none",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": null,
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 80,
+   "actionId": 16165,
+   "name": "爆破領域",
+   "isPlayerAction": true,
+   "sheetClassJob": 37,
+   "category": {
+    "id": 4,
+    "name": "能力"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 30.0,
+   "cooldownGroup": 7,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "rangeRaw": -1,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 80,
+     "toLevel": 93,
+     "values": {
+      "potency": {
+       "value": 720,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 94,
+     "toLevel": 100,
+     "values": {
+      "potency": {
+       "value": 800,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 3429,
+   "combat": {
+    "status": "none",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": null,
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 56,
+   "actionId": 36934,
+   "name": "彈道",
+   "isPlayerAction": true,
+   "sheetClassJob": 37,
+   "category": {
+    "id": 4,
+    "name": "能力"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 30.0,
+   "cooldownGroup": 9,
+   "maxCharges": 2,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "rangeRaw": 20,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 56,
+     "toLevel": 100,
+     "values": {
+      "charges": {
+       "value": 2,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 3434,
+   "combat": {
+    "status": "none",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": null,
+    "inRotationData": true
+   }
+  }
+ ],
+ "relatedActions": [
+  {
+   "level": 8,
+   "actionId": 7531,
+   "name": "鐵壁",
+   "isPlayerAction": true,
+   "sheetClassJob": -1,
+   "category": {
+    "id": 4,
+    "name": "能力"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 90.0,
+   "cooldownGroup": 47,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "rangeRaw": 0,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 8,
+     "toLevel": 93,
+     "values": {
+      "duration.鐵壁": {
+       "value": 20,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 94,
+     "toLevel": 100,
+     "values": {
+      "duration.鐵壁": {
+       "value": 20,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 801,
+   "combat": {
+    "status": "none",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": null,
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 15,
+   "actionId": 7533,
+   "name": "挑釁",
+   "isPlayerAction": true,
+   "sheetClassJob": -1,
+   "category": {
+    "id": 4,
+    "name": "能力"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 30.0,
+   "cooldownGroup": 43,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "rangeRaw": 25,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 15,
+     "toLevel": 100,
+     "values": {}
+    }
+   ],
+   "icon": 803,
+   "combat": {
+    "status": "none",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": null,
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 22,
+   "actionId": 7535,
+   "name": "雪仇",
+   "isPlayerAction": true,
+   "sheetClassJob": -1,
+   "category": {
+    "id": 4,
+    "name": "能力"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 60.0,
+   "cooldownGroup": 45,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "rangeRaw": 0,
+   "effectRangeRaw": 5,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 22,
+     "toLevel": 97,
+     "values": {
+      "duration.雪仇": {
+       "value": 10,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 98,
+     "toLevel": 100,
+     "values": {
+      "duration.雪仇": {
+       "value": 15,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 806,
+   "combat": {
+    "status": "none",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": null,
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 48,
+   "actionId": 7537,
+   "name": "退避",
+   "isPlayerAction": true,
+   "sheetClassJob": -1,
+   "category": {
+    "id": 4,
+    "name": "能力"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 120.0,
+   "cooldownGroup": 50,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "rangeRaw": 25,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 48,
+     "toLevel": 100,
+     "values": {}
+    }
+   ],
+   "icon": 810,
+   "combat": {
+    "status": "none",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": null,
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 18,
+   "actionId": 7538,
+   "name": "插言",
+   "isPlayerAction": true,
+   "sheetClassJob": -1,
+   "category": {
+    "id": 4,
+    "name": "能力"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 30.0,
+   "cooldownGroup": 44,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "rangeRaw": -1,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 18,
+     "toLevel": 100,
+     "values": {}
+    }
+   ],
+   "icon": 808,
+   "combat": {
+    "status": "none",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": null,
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 12,
+   "actionId": 7540,
+   "name": "下踢",
+   "isPlayerAction": true,
+   "sheetClassJob": -1,
+   "category": {
+    "id": 4,
+    "name": "能力"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 25.0,
+   "cooldownGroup": 42,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "rangeRaw": -1,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 12,
+     "toLevel": 100,
+     "values": {
+      "duration.unattached": {
+       "value": 5,
+       "confidence": "medium"
+      }
+     }
+    }
+   ],
+   "icon": 802,
+   "combat": {
+    "status": "none",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": null,
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 32,
+   "actionId": 7548,
+   "name": "親疏自行",
+   "isPlayerAction": true,
+   "sheetClassJob": -1,
+   "category": {
+    "id": 4,
+    "name": "能力"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 120.0,
+   "cooldownGroup": 49,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "rangeRaw": 0,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 32,
+     "toLevel": 100,
+     "values": {
+      "duration.unattached": {
+       "value": 6,
+       "confidence": "medium"
+      },
+      "duration.受到物理攻擊時，使攻擊者減速20%": {
+       "value": 15,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 822,
+   "combat": {
+    "status": "none",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": null,
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 60,
+   "actionId": 16147,
+   "name": "猛獸爪",
+   "isPlayerAction": false,
+   "sheetClassJob": 0,
+   "category": {
+    "id": 3,
+    "name": "戰技"
+   },
+   "gcd": true,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "cooldownGroup": 58,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 18,
+    "value": 0
+   },
+   "rangeRaw": -1,
+   "effectRangeRaw": 0,
+   "comboFrom": 16146,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 60,
+     "toLevel": 69,
+     "values": {
+      "potency": {
+       "value": 460,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 70,
+     "toLevel": 93,
+     "values": {
+      "potency": {
+       "value": 460,
+       "confidence": "high"
+      },
+      "duration.裂膛預備": {
+       "value": 10,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 94,
+     "toLevel": 100,
+     "values": {
+      "potency": {
+       "value": 560,
+       "confidence": "high"
+      },
+      "duration.裂膛預備": {
+       "value": 10,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 3411,
+   "combat": {
+    "status": "none",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": null,
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 60,
+   "actionId": 16150,
+   "name": "凶禽爪",
+   "isPlayerAction": false,
+   "sheetClassJob": 0,
+   "category": {
+    "id": 3,
+    "name": "戰技"
+   },
+   "gcd": true,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "cooldownGroup": 58,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 18,
+    "value": 0
+   },
+   "rangeRaw": -1,
+   "effectRangeRaw": 0,
+   "comboFrom": 16147,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 60,
+     "toLevel": 69,
+     "values": {
+      "potency": {
+       "value": 540,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 70,
+     "toLevel": 93,
+     "values": {
+      "potency": {
+       "value": 540,
+       "confidence": "high"
+      },
+      "duration.穿目預備": {
+       "value": 10,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 94,
+     "toLevel": 100,
+     "values": {
+      "potency": {
+       "value": 620,
+       "confidence": "high"
+      },
+      "duration.穿目預備": {
+       "value": 10,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 3414,
+   "combat": {
+    "status": "none",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": null,
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 70,
+   "actionId": 16156,
+   "name": "撕喉",
+   "isPlayerAction": false,
+   "sheetClassJob": 0,
+   "category": {
+    "id": 4,
+    "name": "能力"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 1.0,
+   "cooldownGroup": 1,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 10,
+    "value": 1842
+   },
+   "secondaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "rangeRaw": 5,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": 68802,
+   "unlockQuestName": "真正的絕槍戰士",
+   "unlockQuestInShbSet": true,
+   "potencyBrackets": [
+    {
+     "fromLevel": 70,
+     "toLevel": 93,
+     "values": {
+      "potency": {
+       "value": 200,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 94,
+     "toLevel": 100,
+     "values": {
+      "potency": {
+       "value": 240,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 3420,
+   "combat": {
+    "status": "none",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": null,
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 70,
+   "actionId": 16157,
+   "name": "裂膛",
+   "isPlayerAction": false,
+   "sheetClassJob": 0,
+   "category": {
+    "id": 4,
+    "name": "能力"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 1.0,
+   "cooldownGroup": 1,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 10,
+    "value": 1843
+   },
+   "secondaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "rangeRaw": 5,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": 68802,
+   "unlockQuestName": "真正的絕槍戰士",
+   "unlockQuestInShbSet": true,
+   "potencyBrackets": [
+    {
+     "fromLevel": 70,
+     "toLevel": 93,
+     "values": {
+      "potency": {
+       "value": 240,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 94,
+     "toLevel": 100,
+     "values": {
+      "potency": {
+       "value": 280,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 3421,
+   "combat": {
+    "status": "none",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": null,
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 70,
+   "actionId": 16158,
+   "name": "穿目",
+   "isPlayerAction": false,
+   "sheetClassJob": 0,
+   "category": {
+    "id": 4,
+    "name": "能力"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 1.0,
+   "cooldownGroup": 1,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 10,
+    "value": 1844
+   },
+   "secondaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "rangeRaw": 5,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": 68802,
+   "unlockQuestName": "真正的絕槍戰士",
+   "unlockQuestInShbSet": true,
+   "potencyBrackets": [
+    {
+     "fromLevel": 70,
+     "toLevel": 93,
+     "values": {
+      "potency": {
+       "value": 280,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 94,
+     "toLevel": 100,
+     "values": {
+      "potency": {
+       "value": 320,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 3422,
+   "combat": {
+    "status": "none",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": null,
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 10,
+   "actionId": 32068,
+   "name": "解除王家之盾",
+   "isPlayerAction": false,
+   "sheetClassJob": 0,
+   "category": {
+    "id": 4,
+    "name": "能力"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 1.0,
+   "cooldownGroup": 2,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 32,
+    "value": 1833
+   },
+   "rangeRaw": 0,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 10,
+     "toLevel": 100,
+     "values": {}
+    }
+   ],
+   "icon": 3433,
+   "combat": {
+    "status": "none",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": null,
+    "inRotationData": false
+   }
+  }
+ ],
+ "relatedNote": "rows that data/jobs/generated attaches to this job, whose sheet level is in range and whose Action.ClassJob is 0 (transform / follow-up / replacement rows, IsPlayerAction false) or -1 (shared role-type actions such as 鐵壁 or 內丹); see sheetClassJob per row",
+ "traits": [
+  {
+   "level": 30,
+   "traitId": 257,
+   "name": "晶壤裝填",
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "description": "對自身附加晶壤狀態\n最多可累積到2階\n發動條件：迅連斬連擊成功時"
+  },
+  {
+   "level": 52,
+   "traitId": 258,
+   "name": "殘暴彈效果提高",
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "description": "對自身附加能夠抵禦一定傷害的防護罩殘暴彈\n持續時間：30秒\n發動條件：殘暴彈連擊成功時"
+  },
+  {
+   "level": 80,
+   "traitId": 259,
+   "name": "危險帶精通",
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "description": "危險帶變為爆破領域"
+  },
+  {
+   "level": 1,
+   "traitId": 320,
+   "name": "防護精通",
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "description": "將自身所受的傷害減輕20%\n另外，隨耐力提升的最大HP值和隨力量提升的傷害量將受到防護職業專屬修正的影響"
+  },
+  {
+   "level": 54,
+   "traitId": 666,
+   "name": "無情效果提高",
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "description": "對自身附加音速破預備狀態\n持續時間：30秒\n發動條件：無情發動時"
+  }
+ ]
+}

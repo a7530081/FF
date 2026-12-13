@@ -1,0 +1,269 @@
+{
+ "schema": "e27-shb-jobs-definition/1",
+ "registered": false,
+ "enabled": false,
+ "note": "Draft/inventory only. Not a playable-catalog entry and not in the definitions-e25d schema: scene dispatch (which scene plays for which actor at which sequence) is not in the client scripts. Nothing reads this folder. Do not load.",
+ "questId": 70309,
+ "job": "BLU",
+ "jobId": 36,
+ "name": "拯救客源",
+ "nativeId": "JobAoz702_04773",
+ "level": 70,
+ "journal": "青魔道士任務",
+ "requirements": {
+  "previous": [
+   69530,
+   69318
+  ],
+  "previousJoin": "all",
+  "classJobCategory": {
+   "id": 129,
+   "name": "青魔道士"
+  },
+  "classJobRequired": 36
+ },
+ "issuer": {
+  "id": 1026852,
+  "name": "馬丁",
+  "territory": 131,
+  "levelRow": 7720577,
+  "position": [
+   63.153,
+   14.005,
+   89.888
+  ],
+  "exactInstance": true
+ },
+ "receiver": {
+  "id": 1026937,
+  "name": "蘿伊絲",
+  "territory": 131,
+  "levelRow": 7735808,
+  "position": [
+   65.764,
+   14.005,
+   90.451
+  ],
+  "exactInstance": true
+ },
+ "steps": [
+  {
+   "seq": 1,
+   "kinds": [
+    "talk"
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "在黃金廣場收集情報",
+     "qty": 3
+    }
+   ],
+   "targets": [
+    {
+     "kind": "ENpc",
+     "id": 1045578,
+     "name": "冷靜的烏爾達哈市民",
+     "placements": [
+      {
+       "territory": 131,
+       "levelRow": 9919746,
+       "position": [
+        0.981,
+        15.0,
+        -6.469
+       ],
+       "exactInstance": true
+      }
+     ]
+    },
+    {
+     "kind": "ENpc",
+     "id": 1045579,
+     "name": "嚴肅的烏爾達哈市民",
+     "placements": [
+      {
+       "territory": 131,
+       "levelRow": 9919747,
+       "position": [
+        16.39,
+        13.993,
+        -16.325
+       ],
+       "exactInstance": true
+      }
+     ]
+    },
+    {
+     "kind": "ENpc",
+     "id": 1045580,
+     "name": "坦率的烏爾達哈市民",
+     "placements": [
+      {
+       "territory": 131,
+       "levelRow": 9919748,
+       "position": [
+        -11.187,
+        14.0,
+        18.44
+       ],
+       "exactInstance": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seq": 255,
+   "kinds": [
+    "talk"
+   ],
+   "todos": [
+    {
+     "index": 1,
+     "text": "和蘿伊絲對話",
+     "qty": 1
+    }
+   ],
+   "targets": [
+    {
+     "kind": "ENpc",
+     "id": 1026937,
+     "name": "蘿伊絲",
+     "placements": [
+      {
+       "territory": 131,
+       "levelRow": 7735808,
+       "position": [
+        65.764,
+        14.005,
+        90.451
+       ],
+       "exactInstance": true
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "territories": [
+  131
+ ],
+ "capabilities": [],
+ "questBattles": [],
+ "instanceContent": [],
+ "kills": [],
+ "enemyLayouts": [],
+ "cutscenes": [],
+ "itemsUsed": [],
+ "eventActionParams": [],
+ "scriptKinds": {
+  "menu": [
+   1
+  ],
+  "spawn": [
+   1,
+   10
+  ]
+ },
+ "rewards": {
+  "gil": 752,
+  "expFactor": 100,
+  "items": [],
+  "optionalItems": [],
+  "action": null,
+  "emote": null,
+  "otherReward": null,
+  "systemReward": [],
+  "instanceContentUnlock": null,
+  "generalActions": []
+ },
+ "unlocks": {
+  "actions": [],
+  "traits": [],
+  "job": null,
+  "soulCrystal": null,
+  "jobCertificate": null
+ },
+ "unlockParams": [],
+ "sceneMap": {
+  "complete": true,
+  "basis": "inferred-order",
+  "acceptScenes": [
+   0,
+   1
+  ],
+  "turnInScene": 10,
+  "unassignedScenes": [
+   9
+  ],
+  "steps": [
+   {
+    "todoIndex": 0,
+    "kind": "ENpcResident",
+    "id": 1045578,
+    "name": "冷靜的烏爾達哈市民",
+    "scenes": [
+     2,
+     3,
+     11
+    ],
+    "basis": "inferred-order"
+   },
+   {
+    "todoIndex": 0,
+    "kind": "ENpcResident",
+    "id": 1045579,
+    "name": "嚴肅的烏爾達哈市民",
+    "scenes": [
+     4,
+     5,
+     12
+    ],
+    "basis": "inferred-order"
+   },
+   {
+    "todoIndex": 0,
+    "kind": "ENpcResident",
+    "id": 1045580,
+    "name": "坦率的烏爾達哈市民",
+    "scenes": [
+     6,
+     7,
+     13
+    ],
+    "basis": "inferred-order"
+   }
+  ]
+ },
+ "runnableMirror": {
+  "ok": true,
+  "category": "runnable",
+  "reason": null,
+  "basis": "python mirror of StoryBook.Compile blocking rules (not the server's output)"
+ },
+ "actionUse": [],
+ "e27": {
+  "codexClues": [],
+  "closedCapabilities": [],
+  "blockers": [
+   "class/job BLU is not in ClientQuests.ClassJobIds (the host has no ClassJob id for it, so the quest category cannot be checked or the job granted)",
+   "scene dispatch only inferred-order",
+   "prerequisite(s) outside this lane not reachable on this route (not in playable.json or not fully served): [69530, 69318]",
+   "Blue Mage limited job: Quest.Expansion=3 on this row is not the release version of the job; spell learning belongs to lane c5-sys-blue-mage"
+  ],
+  "blockerKinds": [
+   "job-not-modelled",
+   "limited-job",
+   "prerequisite-unreachable",
+   "scene-dispatch-inferred"
+  ],
+  "conditional": false,
+  "evidence": "MEASURED: names, levels, previous quests re-read from the Quest sheet by the builder; steps/targets/placements/rewards from data/story projections of the client scripts; capabilities INFERRED from those projections (same rule as lane x-hw-3); scene dispatch OPEN where complete=false",
+  "sources": [
+   "data/story/jobquests/BLU.json",
+   "data/story/quests/quests/70309.json",
+   "data/story/scenes/70309.json"
+  ]
+ }
+}

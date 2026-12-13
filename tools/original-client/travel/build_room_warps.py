@@ -39,13 +39,15 @@ PROJECT = Path(__file__).resolve().parents[3]
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(PROJECT / "tools" / "job_audit"))
 from local_excel import read_sheet  # noqa: E402
+sys.path.insert(0, str(PROJECT / "work/original-client-run"))
+from event_flow import EXPANSION_PLACEMENTS  # noqa: E402
 
 OUT = PROJECT / "data/original-client/travel/room-warps.json"
 NPCS = PROJECT / "data/original-client/npcs"
 PLAYABLE = PROJECT / "data/original-client/quests/playable.json"
 SERVED = PROJECT / "data/territories/served-index.json"
 MARKERS = PROJECT / "state/conversion-cache/territories"
-EXD = Path("D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd")      # read-only
+EXD = PROJECT.parent / "FINAL FANTASY XIV TC/素材提取/named_tables/exd"      # read-only
 SCHEMA = PROJECT / "tools/territory/npcs/schemas_expanded"
 
 TYPE_WARP, TYPE_ARRAY = 0x02, 0x0D
@@ -65,6 +67,9 @@ def main_build() -> dict:
 
     files = {}
     for f in sorted(glob.glob(str(NPCS / "*.json"))):
+        # Keep the six ARR trial tables, but never publish expansion holders here.
+        if Path(f).stem.isdecimal() and int(Path(f).stem) in EXPANSION_PLACEMENTS:
+            continue
         d = json.loads(Path(f).read_text("utf-8"))
         files[int(d["territory"])] = d
     eobj_ids = {int(o["eobjBaseId"]) for d in files.values() for o in d["eobjs"]}

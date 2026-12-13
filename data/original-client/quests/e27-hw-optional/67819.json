@@ -1,0 +1,219 @@
+{
+ "schema": "e27-hw-optional-definition/1",
+ "questId": 67819,
+ "name": "群狼盛宴",
+ "nativeId": "ComAll001_02283",
+ "level": 30,
+ "genre": "支線任務：摩杜納",
+ "genreId": 114,
+ "category": "feature-unlock / crafting & gathering / misc",
+ "groups": [
+  "optional:heavensward",
+  "genre:114"
+ ],
+ "requirements": {
+  "categoryName": "戰鬥精英 魔法導師",
+  "categoryId": 34,
+  "startClassJobId": null,
+  "previous": [
+   66640,
+   66641,
+   66642
+  ],
+  "previousJoin": "any",
+  "questLock": [],
+  "grandCompany": null,
+  "grandCompanyRank": null,
+  "evidence": "client-sheet"
+ },
+ "previousStatus": [
+  {
+   "id": 66640,
+   "name": "獄中鬥狼（黑渦團）",
+   "status": "other-unlisted"
+  },
+  {
+   "id": 66641,
+   "name": "獄中鬥狼（雙蛇黨）",
+   "status": "other-unlisted"
+  },
+  {
+   "id": 66642,
+   "name": "獄中鬥狼（不滅隊）",
+   "status": "other-unlisted"
+  }
+ ],
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1034221,
+  "name": "",
+  "territoryId": null,
+  "levelRow": null,
+  "position": null,
+  "exactInstance": false,
+  "evidence": "client-sheet (Quest.IssuerStart/IssuerLocation/TargetEnd -> Level)"
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1005184,
+  "name": "貝爾克雅大甲士",
+  "territoryId": 250,
+  "levelRow": 4256835,
+  "position": [
+   0.04,
+   3.584,
+   -30.354
+  ],
+  "exactInstance": false,
+  "evidence": "client-sheet (Quest.IssuerStart/IssuerLocation/TargetEnd -> Level)"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "kinds": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1034221,
+     "name": "",
+     "placements": [
+      {
+       "territoryId": null,
+       "levelRow": null,
+       "position": null,
+       "exactInstance": false
+      }
+     ]
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "todos": [],
+   "interactions": [],
+   "scenes": [],
+   "journalText": "第七天堂的阿莉絲有話想要告訴冒險者。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "kinds": [
+    "talk"
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1005184,
+     "name": "貝爾克雅大甲士",
+     "placements": [
+      {
+       "territoryId": 250,
+       "levelRow": 4256835,
+       "position": [
+        0.04,
+        3.584,
+        -30.354
+       ],
+       "exactInstance": false
+      }
+     ]
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "todos": [
+    {
+     "index": 0,
+     "text": "和狼獄水上鬥技場的貝爾克雅對話",
+     "qty": 1
+    }
+   ],
+   "interactions": [],
+   "scenes": [],
+   "journalText": null
+  }
+ ],
+ "rewards": {
+  "gil": 957,
+  "expFactor": 0,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "instances": [],
+ "dutyClearRequirements": [],
+ "questBattles": [],
+ "itemsUsed": [],
+ "cutscenes": [
+  {
+   "instruction": "CUT_SCENE_00",
+   "cutsceneId": 1167
+  }
+ ],
+ "capabilities": [
+  "cutscene"
+ ],
+ "sceneMapFile": null,
+ "sceneSchema": 2,
+ "enabled": false,
+ "clientEvidenceComplete": false,
+ "sceneDispatch": {
+  "complete": true,
+  "basis": "structure",
+  "acceptScenes": [
+   0,
+   1
+  ],
+  "turnInScene": 4,
+  "unassignedScenes": [
+   2,
+   3,
+   5
+  ],
+  "noUnassignedContent": false,
+  "steps": [],
+  "source": "data/story/quests/scene-map.json (client-lua-static; the dispatch itself is server logic and is not in the client)"
+ },
+ "scriptKinds": {
+  "cutscene": [
+   3
+  ]
+ },
+ "pendingEffects": [],
+ "gates": [
+  "OPEN: no front scene plan (data/original-client/quests/scenes/67819.json) and no client evidence"
+ ],
+ "territoriesTouched": [
+  250
+ ],
+ "e27hwo": {
+  "lane": "c5-hw-optional",
+  "decision": "先留",
+  "sceneOnlyBlocked": false,
+  "registrable": false,
+  "blockerKinds": [
+   "npc-name-empty",
+   "npc-placement-missing",
+   "placement-not-exact",
+   "scene-unassigned"
+  ],
+  "blockers": [
+   "issuer ENpcResident 1034221 has an empty name in the sheet (name stays OPEN)",
+   "NPC target placements without an exact base+instance in the NPC data: [(255, '貝爾克雅大甲士', 250)]",
+   "NPC target without a Level row placement in the Quest sheet projection: [(0, '')]",
+   "scene-map.json noUnassignedContent=false: scenes [2, 3, 5] are not assigned to any step (a content scene with no known trigger)"
+  ],
+  "territories": [
+   250
+  ],
+  "closedCapabilities": [],
+  "unservedTerritories": [],
+  "needsTestGrant": [
+   66640,
+   66641,
+   66642
+  ],
+  "frontScenePlan": false,
+  "sourceRule": "Codex hw-base/optional-quests list (clue) re-derived from the Quest sheet; rules = lane x-hw-3"
+ }
+}

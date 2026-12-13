@@ -1,0 +1,473 @@
+{
+ "schema": "e27-hw-job-quest/1",
+ "lane": "c5-hw-jobs",
+ "registered": false,
+ "enabled": false,
+ "note": "DRAFT inventory. Not in the definitions-e25d / playable-entry schema and not loadable as a catalog (flags above). Do not load.",
+ "questId": 67571,
+ "name": "靈魂水晶",
+ "nativeId": "JobPld560_02035",
+ "level": 56,
+ "expansion": 1,
+ "jobs": [
+  "PLD"
+ ],
+ "genre": {
+  "id": 174,
+  "name": "騎士任務"
+ },
+ "chain": {
+  "phase": "job",
+  "kind": "job",
+  "order": 20
+ },
+ "sheet": {
+  "Name": "靈魂水晶",
+  "ClassJobLevel.0": 56,
+  "Expansion": 1,
+  "JournalGenre": 174,
+  "PreviousQuest": [
+   67570
+  ],
+  "PreviousQuestJoin": 1,
+  "label": "MEASURED Quest sheet (layout hash bda1e52b1ef2...)"
+ },
+ "previous": {
+  "join": "all",
+  "quests": [
+   {
+    "id": 67570,
+    "name": "心中聖劍",
+    "isMsq": false,
+    "where": "this-lane"
+   }
+  ]
+ },
+ "issuer": {
+  "id": 1014065,
+  "name": "康斯坦",
+  "territoryId": 397,
+  "territoryName": "庫爾札斯西部高地",
+  "levelId": 5900260,
+  "position": [
+   509.178,
+   212.482,
+   695.826
+  ],
+  "served": 397
+ },
+ "target": {
+  "id": 1014068,
+  "name": "康斯坦",
+  "territoryId": 397,
+  "territoryName": "庫爾札斯西部高地",
+  "levelId": 5900327,
+  "position": [
+   51.162,
+   125.05,
+   178.701
+  ],
+  "served": 397
+ },
+ "reward": {
+  "gil": 1212,
+  "expFactor": 400,
+  "items": [],
+  "optionalItems": [],
+  "action": {
+   "id": 3540,
+   "name": "聖光幕簾"
+  }
+ },
+ "unlocks": {
+  "actions": [
+   {
+    "id": 3540,
+    "name": "聖光幕簾",
+    "classJob": "PLD",
+    "level": 56,
+    "isPlayerAction": true
+   }
+  ],
+  "traits": [],
+  "job": null,
+  "soulCrystal": null,
+  "jobCertificate": null
+ },
+ "objectives": {
+  "todos": [
+   {
+    "index": 0,
+    "completesSeq": 1,
+    "qty": 1,
+    "text": "和尾羽部落的格里莫爾德對話",
+    "targets": [
+     {
+      "id": 1011922,
+      "kind": "ENpcResident",
+      "role": "target",
+      "name": "格里莫爾德"
+     }
+    ],
+    "territories": [
+     398
+    ]
+   },
+   {
+    "index": 1,
+    "completesSeq": 2,
+    "qty": 1,
+    "text": "和康斯坦對話",
+    "targets": [
+     {
+      "id": 1014067,
+      "kind": "ENpcResident",
+      "role": "area-target",
+      "name": "康斯坦"
+     }
+    ],
+    "territories": [
+     398
+    ]
+   },
+   {
+    "index": 2,
+    "completesSeq": 3,
+    "qty": 1,
+    "text": "探索周邊",
+    "targets": [
+     {
+      "id": 2005986,
+      "kind": "EObj",
+      "role": "area-target",
+      "name": "神秘的木箱"
+     }
+    ],
+    "territories": [
+     398
+    ]
+   },
+   {
+    "index": 3,
+    "completesSeq": 255,
+    "qty": 1,
+    "text": "和康斯坦對話",
+    "targets": [
+     {
+      "id": 1014068,
+      "kind": "ENpcResident",
+      "role": "target",
+      "name": "康斯坦"
+     }
+    ],
+    "territories": [
+     397
+    ]
+   }
+  ],
+  "sequences": [
+   {
+    "seq": 1,
+    "listeners": [
+     {
+      "id": 1011922,
+      "kind": "ENpcResident",
+      "role": "target",
+      "name": "格里莫爾德",
+      "todoIndex": 0
+     },
+     {
+      "id": 1014066,
+      "kind": "ENpcResident",
+      "role": "present",
+      "name": "康斯坦",
+      "todoIndex": 255
+     }
+    ]
+   },
+   {
+    "seq": 2,
+    "listeners": [
+     {
+      "id": 1014067,
+      "kind": "ENpcResident",
+      "role": "area-target",
+      "name": "康斯坦",
+      "todoIndex": 1
+     },
+     {
+      "id": 1011922,
+      "kind": "ENpcResident",
+      "role": "present",
+      "name": "格里莫爾德",
+      "todoIndex": 255
+     }
+    ]
+   },
+   {
+    "seq": 3,
+    "listeners": [
+     {
+      "id": 2005986,
+      "kind": "EObj",
+      "role": "area-target",
+      "name": "神秘的木箱",
+      "todoIndex": 2
+     },
+     {
+      "id": 1014067,
+      "kind": "ENpcResident",
+      "role": "present",
+      "name": "康斯坦",
+      "todoIndex": 255
+     },
+     {
+      "id": 2006096,
+      "kind": "EObj",
+      "role": "present",
+      "name": "",
+      "todoIndex": 255
+     }
+    ]
+   },
+   {
+    "seq": 255,
+    "listeners": [
+     {
+      "id": 1014068,
+      "kind": "ENpcResident",
+      "role": "target",
+      "name": "康斯坦",
+      "todoIndex": 3
+     }
+    ]
+   }
+  ],
+  "label": "MEASURED data/story/jobquests objectives (project reader of the Quest sheet + Lua)"
+ },
+ "questBattles": [],
+ "instances": [],
+ "cutscenes": [
+  {
+   "instruction": "NCUT_01",
+   "cutsceneId": 957,
+   "path": "cut/ex1/jobpld/jobpld60010/jobpld60010.cutb"
+  }
+ ],
+ "itemsUsed": [],
+ "questParams": [
+  {
+   "instruction": "ACTOR0",
+   "value": 1014065
+  },
+  {
+   "instruction": "ACTOR1",
+   "value": 1011922
+  },
+  {
+   "instruction": "ACTOR2",
+   "value": 1014066
+  },
+  {
+   "instruction": "ACTOR3",
+   "value": 1014067
+  },
+  {
+   "instruction": "EOBJECT0",
+   "value": 2005986
+  },
+  {
+   "instruction": "EVENT_ACTION_SEARCH",
+   "value": 1
+  },
+  {
+   "instruction": "EOBJECT1",
+   "value": 2006096
+  },
+  {
+   "instruction": "ACTOR4",
+   "value": 1014068
+  },
+  {
+   "instruction": "BIND_ACTOR0",
+   "value": 5900305
+  },
+  {
+   "instruction": "BIND_ACTOR1",
+   "value": 5900310
+  },
+  {
+   "instruction": "WS_GET_ACTION",
+   "value": 4225
+  },
+  {
+   "instruction": "WS_GET_VFX",
+   "value": 392
+  },
+  {
+   "instruction": "WS_GET_LOG",
+   "value": 5304
+  },
+  {
+   "instruction": "WS_GET_SKILL",
+   "value": 3540
+  },
+  {
+   "instruction": "NCUT_01",
+   "value": 957
+  },
+  {
+   "instruction": "LCUT_ACTOR0",
+   "value": 1014472
+  },
+  {
+   "instruction": "BGM0",
+   "value": 130
+  },
+  {
+   "instruction": "BGM1",
+   "value": 96
+  },
+  {
+   "instruction": "BGM2",
+   "value": 97
+  }
+ ],
+ "scene": {
+  "script": "data/story/scenes/67571.json",
+  "scenes": 13,
+  "cutsceneCalls": 1,
+  "mapComplete": false,
+  "mapBasis": null,
+  "accept": {
+   "scenes": [
+    0,
+    1
+   ],
+   "basis": "structure: QuestOffer/QuestAccepted calls"
+  },
+  "turnIn": {
+   "scene": 12,
+   "basis": "structure: QuestReward call"
+  },
+  "steps": [
+   {
+    "todoIndex": 0,
+    "kind": "ENpcResident",
+    "id": 1011922,
+    "name": "格里莫爾德",
+    "scenes": [],
+    "basis": null
+   },
+   {
+    "todoIndex": 1,
+    "kind": "ENpcResident",
+    "id": 1014067,
+    "name": "康斯坦",
+    "scenes": [
+     2,
+     3,
+     4,
+     5,
+     7,
+     8,
+     11
+    ],
+    "basis": "speaker-join"
+   },
+   {
+    "todoIndex": 2,
+    "kind": "EObj",
+    "id": 2005986,
+    "name": "神秘的木箱",
+    "scenes": [],
+    "basis": null
+   }
+  ],
+  "unassignedScenes": []
+ },
+ "runnableMirror": {
+  "ok": false,
+  "category": "territory",
+  "reason": "territory 398 (德拉瓦尼亞山麓地) is not built on the server",
+  "basis": "python mirror of StoryBook.Compile blocking rules (not the server's output)"
+ },
+ "e27": {
+  "decision": "先留",
+  "capabilitiesNeeded": [
+   "cutscene",
+   "eobj-interact",
+   "event-action-undecoded"
+  ],
+  "capabilitiesUnserved": [
+   "eobj-interact",
+   "event-action-undecoded"
+  ],
+  "servedAtBuild": [
+   "cutscene",
+   "event-abort-cleanup",
+   "guild-join",
+   "hand-over",
+   "quest-battle",
+   "quest-var-sync",
+   "scene-zone-move"
+  ],
+  "servedOnly": false,
+  "residualBlockerCodes": [
+   "capability-not-served",
+   "event-action-undecoded",
+   "level-above-list-cap",
+   "scene-map-incomplete"
+  ],
+  "structuralBlockerCodes": [
+   "capability-not-served",
+   "event-action-undecoded",
+   "scene-map-incomplete"
+  ],
+  "switch": "inert: no loader, playable.json row or OF_* flag reads this folder",
+  "blockers": [
+   {
+    "code": "capability-not-served",
+    "detail": "capability eobj-interact is needed and is not in FrontServedCapabilities / SUPPORTED_CAPABILITIES ['cutscene', 'event-abort-cleanup', 'guild-join', 'hand-over', 'quest-battle', 'quest-var-sync', 'scene-zone-move']",
+    "label": "MEASURED ClientQuests.FrontServedCapabilities + event_flow.SUPPORTED_CAPABILITIES; INFERRED need from objectives",
+    "refs": [
+     "todo 2"
+    ]
+   },
+   {
+    "code": "capability-not-served",
+    "detail": "capability event-action-undecoded is needed and is not in FrontServedCapabilities / SUPPORTED_CAPABILITIES ['cutscene', 'event-abort-cleanup', 'guild-join', 'hand-over', 'quest-battle', 'quest-var-sync', 'scene-zone-move']",
+    "label": "MEASURED ClientQuests.FrontServedCapabilities + event_flow.SUPPORTED_CAPABILITIES; INFERRED need from objectives",
+    "refs": [
+     "EVENT_ACTION_SEARCH"
+    ]
+   },
+   {
+    "code": "scene-map-incomplete",
+    "detail": "scene map complete=false (basis ['None', 'speaker-join']); scene dispatch not determined",
+    "label": "MEASURED data/story/jobquests scene.map"
+   },
+   {
+    "code": "event-action-undecoded",
+    "detail": "EVENT_ACTION params ['EVENT_ACTION_SEARCH']: the step type (interact / emote / use-action) is not decoded for this quest",
+    "label": "MEASURED questParams; OPEN"
+   },
+   {
+    "code": "level-above-list-cap",
+    "detail": "Lv56 is above the playable-list builder cap MAX_LEVEL=50",
+    "label": "MEASURED work/e25d/tools/build_playable_e25d.py:80; character cap OPEN"
+   },
+   {
+    "code": "no-e25d-definition",
+    "detail": "no definitions-e25d object / scenes/<id>.json exists for this quest (the e25d builder covers ARR); step types are not decoded here, so a playable-entry shape would invent them",
+    "label": "MEASURED definitions-e25d.json (absent)"
+   }
+  ],
+  "sources": [
+   "data/story/jobquests/PLD.json",
+   "data/story/quests/quests/67571.json",
+   "data/story/scenes/67571.json",
+   "Quest sheet (named_tables/exd/Quest.exh)"
+  ]
+ }
+}

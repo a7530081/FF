@@ -1,0 +1,339 @@
+{
+ "schema": "e27-shb-abilities/1",
+ "job": {
+  "abbr": "DRG",
+  "id": 22,
+  "name": "龍騎士",
+  "nameEnglish": "Dragoon",
+  "soulCrystalItem": 4545,
+  "unlockQuest": 66603,
+  "introducedInExpansion": false
+ },
+ "levelRange": {
+  "from_": 71,
+  "to": 80,
+  "rule": "Action.ClassJobLevel 71-80 (previous cap 70); sheet is TC 7.3, so levels of actions moved or added by later expansions are not separated"
+ },
+ "costNote": "Action.PrimaryCostType/Value raw. Type 3 = MP: MP = value x 100 (tools/job_audit/check_kit_action_sheet.py header, client cost function MEASURED there); every other type is kept as the raw id (not decoded here).",
+ "source": {
+  "sheets": [
+   "Action",
+   "Trait",
+   "ActionCategory",
+   "ClassJob",
+   "Quest"
+  ],
+  "generated": "data/jobs/generated/drg/{actions,traits}.json",
+  "engine": [
+   "data/jobs/curated/drg.kit.json",
+   "data/jobs/spec-rotations/drg.json",
+   "data/jobs/curated/drg.json"
+  ]
+ },
+ "engineJob": {
+  "curatedKit": true,
+  "specRotations": true
+ },
+ "potencyLabel": "potencyBrackets: parsed from the TC 7.3 tooltip text in data/jobs/generated (not a sheet column); empty values = the tooltip has no plain potency",
+ "actions": [
+  {
+   "level": 72,
+   "actionId": 16477,
+   "name": "山境酷刑",
+   "isPlayerAction": true,
+   "sheetClassJob": 22,
+   "category": {
+    "id": 3,
+    "name": "戰技"
+   },
+   "gcd": true,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "cooldownGroup": 58,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "rangeRaw": 10,
+   "effectRangeRaw": 10,
+   "comboFrom": 7397,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 72,
+     "toLevel": 81,
+     "values": {
+      "potency": {
+       "value": 100,
+       "confidence": "high"
+      },
+      "comboPotency": {
+       "value": 150,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 82,
+     "toLevel": 100,
+     "values": {
+      "potency": {
+       "value": 100,
+       "confidence": "high"
+      },
+      "comboPotency": {
+       "value": 150,
+       "confidence": "high"
+      },
+      "duration.龍眼": {
+       "value": 30,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 2590,
+   "combat": {
+    "status": "disposition-only",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": "keep",
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 74,
+   "actionId": 16478,
+   "name": "高跳",
+   "isPlayerAction": true,
+   "sheetClassJob": 22,
+   "category": {
+    "id": 4,
+    "name": "能力"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 30.0,
+   "cooldownGroup": 8,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "rangeRaw": 20,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 74,
+     "toLevel": 100,
+     "values": {
+      "potency": {
+       "value": 400,
+       "confidence": "high"
+      },
+      "duration.幻象衝預備": {
+       "value": 15,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 2591,
+   "combat": {
+    "status": "disposition-only",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": "keep",
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 80,
+   "actionId": 16480,
+   "name": "墜星衝",
+   "isPlayerAction": true,
+   "sheetClassJob": 22,
+   "category": {
+    "id": 4,
+    "name": "能力"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 30.0,
+   "cooldownGroup": 7,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 76,
+    "value": 2
+   },
+   "rangeRaw": 20,
+   "effectRangeRaw": 5,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 80,
+     "toLevel": 93,
+     "values": {
+      "potency": {
+       "value": 720,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 94,
+     "toLevel": 99,
+     "values": {
+      "potency": {
+       "value": 840,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 100,
+     "toLevel": 100,
+     "values": {
+      "potency": {
+       "value": 840,
+       "confidence": "high"
+      },
+      "duration.渡星衝預備": {
+       "value": 20,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 2593,
+   "combat": {
+    "status": "disposition-only",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": "keep",
+    "inRotationData": true
+   }
+  }
+ ],
+ "relatedActions": [
+  {
+   "level": 76,
+   "actionId": 16479,
+   "name": "龍眼雷電",
+   "isPlayerAction": false,
+   "sheetClassJob": 0,
+   "category": {
+    "id": 3,
+    "name": "戰技"
+   },
+   "gcd": true,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "cooldownGroup": 58,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 32,
+    "value": 1863
+   },
+   "rangeRaw": -1,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 76,
+     "toLevel": 89,
+     "values": {
+      "potency": {
+       "value": 280,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 90,
+     "toLevel": 93,
+     "values": {
+      "potency": {
+       "value": 280,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 94,
+     "toLevel": 100,
+     "values": {
+      "potency": {
+       "value": 320,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 2592,
+   "combat": {
+    "status": "disposition-only",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": "not-applicable",
+    "inRotationData": false
+   }
+  }
+ ],
+ "relatedNote": "rows that data/jobs/generated attaches to this job, whose sheet level is in range and whose Action.ClassJob is 0 (transform / follow-up / replacement rows, IsPlayerAction false) or -1 (shared role-type actions such as 鐵壁 or 內丹); see sheetClassJob per row",
+ "traits": [
+  {
+   "level": 76,
+   "traitId": 247,
+   "name": "長槍精通",
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "description": "龍牙龍爪或龍尾大迴旋命中後使用雲蒸龍變，會對自身附加龍眼狀態\n持續時間：30秒\n發動近身攻擊戰技會導致該效果消失\n效果時間內，精準刺變為龍眼雷電\n另外，部分技能的威力提高\n\n精準刺的威力：230\n貫通刺的威力：130\n貫穿尖的威力：200\n貫穿尖效果提高時貫穿尖的威力：350\n開膛槍的威力：140"
+  },
+  {
+   "level": 74,
+   "traitId": 275,
+   "name": "跳躍精通",
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "description": "跳躍變為高跳"
+  }
+ ]
+}

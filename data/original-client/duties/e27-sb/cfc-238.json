@@ -1,0 +1,351 @@
+{
+ "schemaVersion": 1,
+ "lane": "c5-sb-duties",
+ "tool": "e27-c5-sb-duties/2026-12-12",
+ "status": "DEFAULT-OFF candidate data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
+ "cfc": 238,
+ "tcName": "漂流海域賽蓮海",
+ "territoryType": 1142,
+ "territoryName": "o3d1_re",
+ "placeName": "賽蓮海",
+ "instanceContent": 52,
+ "dutyClass": "dungeon",
+ "contentTypeNameTC": "迷宮挑戰",
+ "expansion": "紅蓮解放者",
+ "party": {
+  "total": 4,
+  "parties": 1,
+  "rolesPerParty": {
+   "tank": 1,
+   "healer": 1,
+   "melee": 1,
+   "ranged": 1
+  },
+  "tier": "MEASURED (ContentMemberType via catalogue/duties.json); role order INFERRED",
+  "companions": "one player + recruited AI companions fill every other slot (project rule); recruited on entry, released after the duty",
+  "dutySupport": [
+   {
+    "dawnContentRow": 224,
+    "memberNpcRows": []
+   }
+  ],
+  "dutySupportNote": "DawnContent row present = the client has a Duty Support entry (INFERRED); member NPC list not in the sheet rows read"
+ },
+ "levelRequired": 61,
+ "levelSync": 62,
+ "itemLevelRequired": 240,
+ "itemLevelSync": 0,
+ "levelSyncTier": "MEASURED (ContentFinderCondition via catalogue/duties.json); itemLevelSync 0 = no item-level sync column value",
+ "allowUndersized": true,
+ "timeLimitMin": 90,
+ "entry": {
+  "msqQuests": [
+   {
+    "id": 68005,
+    "tcName": "乘風破浪",
+    "instruction": "INSTANCEDUNGEON0",
+    "previousQuests": [
+     {
+      "id": 68004,
+      "tcName": "訴說多瑪的人"
+     }
+    ],
+    "classJobLevel": 61,
+    "tier": "MEASURED (Quest sheet via data/story projection); 'the duty is entered through this quest' INFERRED"
+   }
+  ],
+  "cfcUnlockQuest": null,
+  "questsUnlockingViaReward": [],
+  "note": "CFC.UnlockQuest empty and no quest reward unlocks it; Duty Finder unlock rule OPEN"
+ },
+ "registration": {
+  "state": "registered-inert",
+  "enabled": false,
+  "registered": false,
+  "note": "inert until an integrator adds it to duties/index.json; held/open = no single final body"
+ },
+ "objectiveText": {
+  "rows": [
+   {
+    "id": 14500,
+    "text": "到達亡靈岩場"
+   },
+   {
+    "id": 14501,
+    "text": "打倒盧加特"
+   },
+   {
+    "id": 14502,
+    "text": "到達獄長的娛樂場"
+   },
+   {
+    "id": 14503,
+    "text": "打倒獄長"
+   },
+   {
+    "id": 14504,
+    "text": "到達克勞茨大燈塔"
+   }
+  ],
+  "tier": "MEASURED text rows inside InstanceContent Column39..Column40 starting with 打倒/突破/到達/殲滅/清除; objective meaning INFERRED"
+ },
+ "boss": {
+  "bnpcNameId": 6074,
+  "displayName": "羅蕾萊",
+  "nameVerdict": "corroborated",
+  "nameSources": [
+   "InstanceContent 52 Column38 = 6074",
+   "BossMod D013Lorelei NameID 6074 / base 6910",
+   "Lodestone section 2 Lorelei",
+   "AkuTrack (6074, 6910) MC 1716 rank 2"
+  ],
+  "icLinkColumn38": {
+   "value": 6074,
+   "text": "羅蕾萊"
+  },
+  "finalBody": {
+   "bnpcNameId": 6074,
+   "displayName": "羅蕾萊",
+   "bnpcBase": 6910,
+   "modelChara": 1716,
+   "rank": 2,
+   "akuTrackRows": 8,
+   "kind": "finalBody",
+   "observedSample": {
+    "akuRowId": 153433,
+    "mapId": 359,
+    "position": [
+     -44.5,
+     7.75,
+     471.63
+    ],
+    "tier": "community observation (AkuTrack, Global-collected, _TW_7_3_verified false): one sample position of this body in the arena, not a spawn point"
+   }
+  },
+  "heldBodies": [],
+  "heldReason": null,
+  "helperBodiesWithBossNames": [
+   {
+    "bnpcNameId": 6071,
+    "displayName": "盧加特",
+    "bnpcBase": 6358,
+    "modelChara": 480,
+    "rank": 0,
+    "akuTrackRows": 16,
+    "kind": "helper-never-credits"
+   },
+   {
+    "bnpcNameId": 6072,
+    "displayName": "獄長",
+    "bnpcBase": 6358,
+    "modelChara": 480,
+    "rank": 0,
+    "akuTrackRows": 3,
+    "kind": "helper-never-credits"
+   }
+  ],
+  "otherRank2Bodies": [],
+  "alsoNameRows": [],
+  "midBosses": [
+   {
+    "bnpcNameId": 6071,
+    "displayName": "盧加特",
+    "bnpcBase": 6907,
+    "modelChara": 1761,
+    "rank": 6,
+    "akuTrackRows": 6,
+    "kind": "midBoss"
+   },
+   {
+    "bnpcNameId": 6072,
+    "displayName": "獄長",
+    "bnpcBase": 6908,
+    "modelChara": 1711,
+    "rank": 6,
+    "akuTrackRows": 13,
+    "kind": "midBoss"
+   }
+  ],
+  "deathCreditRule": {
+   "requireNameId": 6074,
+   "requireBaseId": 6910,
+   "never": "helper bases (ModelChara 480), mid bosses, other bodies, name-only matches"
+  },
+  "placement": {
+   "status": "OPEN",
+   "reason": "no native encounter/LGB BattleNpc anchor for the boss in this territory (the planmap LGB has no BattleNpc instance type; no data/original-client/spawns/encounters file); AkuTrack gives a sample arena position only"
+  },
+  "arenaAnchor": {
+   "status": "arena-anchor-only",
+   "source": "nj4h96:scenes/lgb/ex2/020203/70d80a6b_0_00000a924d80.json",
+   "lgbSource": "bg/ex2/03_ocn_o3/dun/o3d1/level/planmap.lgb",
+   "nearestExitEObj": {
+    "instanceId": 6820321,
+    "eobjBase": 2000139,
+    "layer": "LVD_Boss",
+    "position": [
+     -44.5,
+     7.751,
+     479.639
+    ],
+    "distanceToBossSample": 8.01
+   },
+   "faithLayoutNpcs": [
+    {
+     "enpcBase": 1045280,
+     "instanceId": 10051870,
+     "position": [
+      -43.69,
+      7.751,
+      444.7
+     ]
+    },
+    {
+     "enpcBase": 1045277,
+     "instanceId": 10051871,
+     "position": [
+      -47.34,
+      7.761,
+      447.22
+     ]
+    },
+    {
+     "enpcBase": 1045278,
+     "instanceId": 10051873,
+     "position": [
+      -45.54,
+      7.751,
+      445.6
+     ]
+    },
+    {
+     "enpcBase": 1045279,
+     "instanceId": 10051874,
+     "position": [
+      -41.87,
+      7.761,
+      446.55
+     ]
+    }
+   ],
+   "faithLayoutCentroid": [
+    -44.61,
+    7.76,
+    446.02
+   ],
+   "faithCentroidDistanceToBossSample": 25.61,
+   "tier": "MEASURED layout instances (client LGB via the read-only nj4h96 JSON); 'this is the final arena' INFERRED from distance to the AkuTrack boss sample; LVD_FaithLayout = Duty Support actors (INFERRED from the layer name; ENpcResident names of these bases are empty). The boss's own spawn point is not in the LGB and stays OPEN"
+  },
+  "bossmodReference": [
+   {
+    "moduleClass": "D011Lugat",
+    "nameID": "6071",
+    "recordNameId": 6071,
+    "recordBase": 6907
+   },
+   {
+    "moduleClass": "D011Lugat",
+    "nameID": "6071u",
+    "recordNameId": 6071,
+    "recordBase": 6907
+   },
+   {
+    "moduleClass": "D013Lorelei",
+    "nameID": "6074",
+    "recordNameId": 6074,
+    "recordBase": 6910
+   },
+   {
+    "moduleClass": "D013Lorelei",
+    "nameID": "6074u",
+    "recordNameId": 6074,
+    "recordBase": 6910
+   },
+   {
+    "moduleClass": "DO12TheGovernor",
+    "nameID": "6072",
+    "recordNameId": 6072,
+    "recordBase": 6908
+   },
+   {
+    "moduleClass": "DO12TheGovernor",
+    "nameID": "6072u",
+    "recordNameId": 6072,
+    "recordBase": 6908
+   }
+  ],
+  "lodestoneBosses": [
+   {
+    "section": 0,
+    "en": "Lugat"
+   },
+   {
+    "section": 1,
+    "en": "The Governor"
+   },
+   {
+    "section": 2,
+    "en": "Lorelei"
+   }
+  ],
+  "tiers": "BNpcName text, BNpcBase ModelChara/rank MEASURED (TC sheet); BossMod/Lodestone reference tier; AkuTrack community observation (Global-collected, _TW_7_3_verified false); 'final boss' INFERRED until a live death record"
+ },
+ "completion": {
+  "enabled": false,
+  "mode": "duty-clear-result",
+  "finalDeathBinding": null,
+  "clearSequence": [
+   {
+    "quest": 68005,
+    "questName": "乘風破浪",
+    "todoIndex": 3,
+    "completesSeq": 4,
+    "acceptedAtSeq": 4,
+    "advancesToSeq": 5,
+    "listener": 5010000,
+    "levelRow": 6848341,
+    "territory": 1142,
+    "text": "突破漂流海域賽蓮海",
+    "tier": "MEASURED (data/story/msq/quests todo + objectives.sequences: the 5010000 listener of this todo sits in sequence completesSeq, so the clear is accepted while the quest is AT that seq and moves it to the next todo's seq; same reading as DutyQuestResults.cs, which accepts when progress.Seq is in clearSequence, and as lanes c5-dt-duties / c5-ew-duties)"
+   }
+  ],
+  "postResult": [
+   {
+    "quest": 68005,
+    "todoIndex": 4,
+    "completesSeq": 5,
+    "listener": 5020000,
+    "levelRow": 10191415,
+    "territory": 628,
+    "text": "突破漂流海域賽蓮海",
+    "tier": "MEASURED todo; meaning 'result after leaving the duty' INFERRED"
+   }
+  ],
+  "requires": [
+   {
+    "kind": "final-boss-death",
+    "status": "OPEN",
+    "reason": "no local source links the boss death to the duty clear; needs one live death record"
+   }
+  ]
+ },
+ "flow": {
+  "bgm": 471,
+  "winBgm": 18,
+  "cutsceneRow": 1541,
+  "lgbEventRange": 6793825,
+  "clearExp": {
+   "FinalBossExp": 112500,
+   "InstanceClearExp": 250000,
+   "InstanceClearGil": 3720
+  },
+  "tier": "MEASURED sheet values, column meanings INFERRED (pinned schema, same reading as duty2x-a / c5-hw-duties)",
+  "order": "boss falls -> clear image/sound -> chest -> stay -> exit -> return reward: every step OPEN until seen in the client"
+ },
+ "open": [
+  "final boss death -> duty clear (all)",
+  "boss spawn placement / arrival PopRange (entrance)",
+  "chest loot and exit flow",
+  "Duty Finder unlock and item-level gate behaviour"
+ ]
+}

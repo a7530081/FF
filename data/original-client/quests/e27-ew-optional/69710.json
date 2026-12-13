@@ -1,0 +1,196 @@
+{
+ "schema": "e27-ew-optional-definition/1",
+ "questId": 69710,
+ "name": "曉月下的風景",
+ "nativeId": "AktKyr105_04174",
+ "level": 80,
+ "genre": "",
+ "genreId": 0,
+ "category": "genre 0  (JournalGenre sheet name; grouping label only)",
+ "groups": [
+  "optional:endwalker",
+  "genre:0"
+ ],
+ "requirements": {
+  "categoryName": "所有職業",
+  "categoryId": 1,
+  "startClassJobId": null,
+  "previous": [
+   65698,
+   69894
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "grandCompany": null,
+  "grandCompanyRank": null,
+  "evidence": "client-sheet"
+ },
+ "previousStatus": [
+  {
+   "id": 65698,
+   "name": "被遺忘的探索筆記",
+   "status": "other-unlisted"
+  },
+  {
+   "id": 69894,
+   "name": "舊薩雷安",
+   "status": "ew-main-scenario"
+  }
+ ],
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1040955,
+  "name": "芭蓓絲・艾恩哈特",
+  "territoryId": 962,
+  "levelRow": 8958059,
+  "position": [
+   108.701,
+   -10.587,
+   284.249
+  ],
+  "exactInstance": false,
+  "evidence": "client-sheet (Quest.IssuerStart/IssuerLocation/TargetEnd -> Level)"
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1040955,
+  "name": "芭蓓絲・艾恩哈特",
+  "territoryId": null,
+  "levelRow": null,
+  "position": null,
+  "exactInstance": false,
+  "evidence": "client-sheet (Quest.IssuerStart/IssuerLocation/TargetEnd -> Level)"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "kinds": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1040955,
+     "name": "芭蓓絲・艾恩哈特",
+     "placements": [
+      {
+       "territoryId": 962,
+       "levelRow": 8958059,
+       "position": [
+        108.701,
+        -10.587,
+        284.249
+       ],
+       "exactInstance": false
+      }
+     ]
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "todos": [],
+   "interactions": [],
+   "scenes": [],
+   "journalText": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "kinds": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1040955,
+     "name": "芭蓓絲・艾恩哈特",
+     "placements": [
+      {
+       "territoryId": null,
+       "levelRow": null,
+       "position": null,
+       "exactInstance": false
+      }
+     ]
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "todos": [],
+   "interactions": [],
+   "scenes": [],
+   "journalText": null
+  }
+ ],
+ "rewards": {
+  "gil": 0,
+  "expFactor": 0,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "instances": [],
+ "questBattles": [],
+ "itemsUsed": [],
+ "cutscenes": [],
+ "capabilities": [],
+ "sceneMapFile": null,
+ "sceneSchema": 2,
+ "enabled": false,
+ "clientEvidenceComplete": false,
+ "sceneDispatch": {
+  "complete": false,
+  "basis": null,
+  "acceptScenes": null,
+  "turnInScene": null,
+  "unassignedScenes": [
+   0
+  ],
+  "steps": [],
+  "source": "data/story/quests/scene-map.json (client-lua-static; the dispatch itself is server logic and is not in the client)"
+ },
+ "scriptKinds": {
+  "screen_image": [
+   0
+  ],
+  "system_talk": [
+   0
+  ]
+ },
+ "pendingEffects": [
+  {
+   "kind": "unlock-param",
+   "detail": {
+    "instruction": "UNLOCK_IMAGE_DIARY_600",
+    "value": 1022
+   },
+   "label": "MEASURED (QuestParams instruction); meaning OPEN"
+  }
+ ],
+ "gates": [
+  "OPEN: no front scene plan (data/original-client/quests/scenes/69710.json) and no client evidence"
+ ],
+ "e27ewo": {
+  "lane": "c5-ew-optional",
+  "decision": "要改",
+  "registrable": false,
+  "blockerKinds": [
+   "scene-dispatch-open",
+   "territory-not-served"
+  ],
+  "blockers": [
+   "territory without default NPC visibility: 962 舊薩雷安",
+   "scene-map.json complete=false (steps without scene: []; 1 unassigned scenes)"
+  ],
+  "territories": [
+   962
+  ],
+  "closedCapabilities": [],
+  "unservedTerritories": [
+   962
+  ],
+  "needsTestGrant": [
+   65698,
+   69894
+  ],
+  "frontScenePlan": false,
+  "sourceRule": "Codex ew-base/optional-quests list (clue) re-derived from the Quest sheet; rules = lane x-ew-4 (same rule set as c5-hw-optional)"
+ }
+}

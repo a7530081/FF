@@ -1,0 +1,185 @@
+{
+ "schema": "e27-shb-jobs-definition/1",
+ "registered": false,
+ "enabled": false,
+ "note": "Draft/inventory only. Not a playable-catalog entry and not in the definitions-e25d schema: scene dispatch (which scene plays for which actor at which sequence) is not in the client scripts. Nothing reads this folder. Do not load.",
+ "questId": 70314,
+ "job": "BLU",
+ "jobId": 36,
+ "name": "反派之路",
+ "nativeId": "JobAoz801_04778",
+ "level": 80,
+ "journal": "青魔道士任務",
+ "requirements": {
+  "previous": [
+   70313
+  ],
+  "previousJoin": "all",
+  "classJobCategory": {
+   "id": 129,
+   "name": "青魔道士"
+  },
+  "classJobRequired": 36
+ },
+ "issuer": {
+  "id": 1026852,
+  "name": "馬丁",
+  "territory": 131,
+  "levelRow": 7720577,
+  "position": [
+   63.153,
+   14.005,
+   89.888
+  ],
+  "exactInstance": true
+ },
+ "receiver": {
+  "id": 1026852,
+  "name": "馬丁",
+  "territory": 131,
+  "levelRow": 7720577,
+  "position": [
+   63.153,
+   14.005,
+   89.888
+  ],
+  "exactInstance": true
+ },
+ "steps": [
+  {
+   "seq": 255,
+   "kinds": [
+    "talk"
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "和馬丁對話",
+     "qty": 1
+    }
+   ],
+   "targets": [
+    {
+     "kind": "ENpc",
+     "id": 1026852,
+     "name": "馬丁",
+     "placements": [
+      {
+       "territory": 131,
+       "levelRow": 7720577,
+       "position": [
+        63.153,
+        14.005,
+        89.888
+       ],
+       "exactInstance": true
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "territories": [
+  131,
+  796
+ ],
+ "capabilities": [
+  "instance-duty"
+ ],
+ "questBattles": [],
+ "instanceContent": [
+  {
+   "instruction": "Quest.InstanceContent",
+   "instanceContentId": 35032,
+   "cfcId": 948,
+   "name": "黃金鬥士——金德爾",
+   "territoryId": 796,
+   "territoryName": "天青鬥場"
+  }
+ ],
+ "kills": [],
+ "enemyLayouts": [],
+ "cutscenes": [],
+ "itemsUsed": [],
+ "eventActionParams": [],
+ "scriptKinds": {
+  "spawn": [
+   2
+  ]
+ },
+ "rewards": {
+  "gil": 695,
+  "expFactor": 0,
+  "items": [
+   {
+    "itemId": 40345,
+    "name": "青瞳",
+    "count": 1,
+    "stain": 0
+   }
+  ],
+  "optionalItems": [],
+  "action": null,
+  "emote": null,
+  "otherReward": null,
+  "systemReward": [],
+  "instanceContentUnlock": null,
+  "generalActions": []
+ },
+ "unlocks": {
+  "actions": [],
+  "traits": [],
+  "job": null,
+  "soulCrystal": null,
+  "jobCertificate": null
+ },
+ "unlockParams": [],
+ "sceneMap": {
+  "complete": true,
+  "basis": "structure",
+  "acceptScenes": [
+   0,
+   1
+  ],
+  "turnInScene": 3,
+  "unassignedScenes": [
+   2
+  ],
+  "steps": []
+ },
+ "runnableMirror": {
+  "ok": true,
+  "category": "runnable",
+  "reason": null,
+  "basis": "python mirror of StoryBook.Compile blocking rules (not the server's output)"
+ },
+ "actionUse": [],
+ "e27": {
+  "codexClues": [],
+  "closedCapabilities": [
+   "instance-duty"
+  ],
+  "blockers": [
+   "class/job BLU is not in ClientQuests.ClassJobIds (the host has no ClassJob id for it, so the quest category cannot be checked or the job granted)",
+   "instance content {\"instruction\": \"Quest.InstanceContent\", \"instanceContentId\": 35032, \"cfcId\": 948, \"name\": \"黃金鬥士——金德爾\", \"territoryId\": 796, \"territoryName\": \"天青鬥場\"}",
+   "prerequisite(s) inside this lane (reachable only if they register first): [70313]",
+   "Blue Mage limited job: Quest.Expansion=3 on this row is not the release version of the job; spell learning belongs to lane c5-sys-blue-mage",
+   "closed capability: instance-duty",
+   "territory without NPC data: 796 天青鬥場"
+  ],
+  "blockerKinds": [
+   "job-not-modelled",
+   "limited-job",
+   "prerequisite-in-lane",
+   "territory-not-served",
+   "unserved-capability"
+  ],
+  "conditional": false,
+  "evidence": "MEASURED: names, levels, previous quests re-read from the Quest sheet by the builder; steps/targets/placements/rewards from data/story projections of the client scripts; capabilities INFERRED from those projections (same rule as lane x-hw-3); scene dispatch OPEN where complete=false",
+  "sources": [
+   "data/story/jobquests/BLU.json",
+   "data/story/quests/quests/70314.json",
+   "data/story/scenes/70314.json"
+  ]
+ }
+}

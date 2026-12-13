@@ -1,0 +1,248 @@
+{
+ "schema": "e27-c5-sb-jobs-definition/1",
+ "questId": 67945,
+ "name": "東西碰撞",
+ "nativeId": "JobAst601_02409",
+ "level": 60,
+ "genre": "占星術師任務",
+ "job": "AST",
+ "chainIndex": 14,
+ "chainLength": 20,
+ "groups": [
+  "job:stormblood:AST"
+ ],
+ "jobKind": "combat",
+ "requirements": {
+  "categoryName": "占星術師",
+  "categoryId": 99,
+  "startClassJobId": null,
+  "previous": [
+   67561,
+   67895
+  ],
+  "previousJoin": "all",
+  "previousStatus": [
+   {
+    "id": 67561,
+    "name": "命運之手",
+    "status": "closed: no served definition",
+    "isMsq": false
+   },
+   {
+    "id": 67895,
+    "name": "命運的止境",
+    "status": "closed: no served definition",
+    "isMsq": true
+   }
+  ],
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1012222,
+  "name": "雅內基納爾",
+  "territoryId": 419,
+  "levelRow": 5841369,
+  "position": [
+   202.38,
+   -5.417,
+   -58.915
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1021191,
+  "name": "蕾薇瓦",
+  "territoryId": 419,
+  "levelRow": 6841447,
+  "position": [
+   195.19,
+   -5.4,
+   -67.034
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "alsoTypes": [],
+   "typeEvidence": "client-sheet",
+   "todos": [],
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "id": 1012222,
+     "name": "雅內基納爾",
+     "role": "issuer",
+     "territoryId": 419,
+     "levelRow": 5841369
+    }
+   ],
+   "presentActors": 0
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "alsoTypes": [],
+   "typeEvidence": "client-sheet",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和阿德內爾占星台的蕾薇瓦對話",
+     "qty": 1
+    }
+   ],
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "id": 1021184,
+     "name": "蕾薇瓦",
+     "role": "target",
+     "territoryId": 155,
+     "levelRow": 6841416
+    }
+   ],
+   "presentActors": 1
+  },
+  {
+   "seq": 2,
+   "type": "talk",
+   "alsoTypes": [],
+   "typeEvidence": "client-sheet",
+   "todos": [
+    {
+     "index": 1,
+     "text": "和蔓根沼的旭峰對話",
+     "qty": 1
+    }
+   ],
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "id": 1021187,
+     "name": "旭峰",
+     "role": "target",
+     "territoryId": 153,
+     "levelRow": 6841437
+    }
+   ],
+   "presentActors": 4
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "alsoTypes": [],
+   "typeEvidence": "client-sheet",
+   "todos": [
+    {
+     "index": 2,
+     "text": "和聖岡里奧爾占星院的蕾薇瓦對話",
+     "qty": 1
+    }
+   ],
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "id": 1021191,
+     "name": "蕾薇瓦",
+     "role": "target",
+     "territoryId": 419,
+     "levelRow": 6841447
+    }
+   ],
+   "presentActors": 2
+  }
+ ],
+ "rewards": {
+  "gil": 1691,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "action": null,
+  "otherReward": null,
+  "systemReward": [],
+  "unlocks": [],
+  "unlockParams": [],
+  "evidence": "client-sheet (Quest reward columns); expAmount needs the ParamGrow formula, not mapped"
+ },
+ "cutscenes": [
+  1597
+ ],
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [],
+ "tier": "A",
+ "sceneMapFile": null,
+ "sceneMapReadiness": {
+  "stepsWithoutMapping": [],
+  "stepsWithOrderDpOnly": [
+   1
+  ],
+  "mappedForPlay": false,
+  "mappedButUnconfirmed": true
+ },
+ "e27": {
+  "lane": "c5-sb-jobs",
+  "registered": false,
+  "enabled": false,
+  "registrationCandidate": true,
+  "decision": "先留",
+  "decisionReason": "structural blockers: category-unrestricted, job-not-modelled, territory",
+  "clueCodex": {
+   "status": "OPEN",
+   "abilities": null,
+   "duties": null,
+   "basis": "work/codex/sb-base/quest-status.json (clue only, never a value source)"
+  },
+  "inCodexJobQuestsProposal": true,
+  "blockers": [
+   {
+    "kind": "territory",
+    "territoryId": 419,
+    "uses": [
+     "issuer",
+     "receiver",
+     "step-target",
+     "todo-area"
+    ]
+   },
+   {
+    "kind": "scene-map",
+    "detail": "steps [1] mapped by order alone (order-dp)"
+   },
+   {
+    "kind": "scene-map-file",
+    "detail": "no data/original-client/quests/scenes/67945.json"
+   },
+   {
+    "kind": "job-not-modelled",
+    "detail": "AST is not in QuestCatalog.ClassJobIds (src/Reimagined.Runs/ClientQuests.cs, ids stop at NIN 30)"
+   },
+   {
+    "kind": "category-unrestricted",
+    "detail": "ClassJobCategory 占星術師: CategoryJobs has no entry, so QuestRules.AcceptBlock (ClientQuests.cs:358) does not restrict this quest to AST (Codex job-quests README: 150 native wrong-job refusals missing in the host)"
+   },
+   {
+    "kind": "level-above-list-cap",
+    "detail": "Lv60 > MAX_LEVEL = 50 of the playable list builder (work/e25d/tools/build_playable_e25d.py:80)"
+   },
+   {
+    "kind": "prerequisite",
+    "detail": "previous quests not in playable.json (all): 67561 closed: no served definition, 67895 closed: no served definition"
+   }
+  ],
+  "blockerKinds": [
+   "category-unrestricted",
+   "job-not-modelled",
+   "level-above-list-cap",
+   "prerequisite",
+   "scene-map",
+   "scene-map-file",
+   "territory"
+  ],
+  "sceneMapBasis": "work/lane-scenes build_scenes.build_one run in memory on the work/quest-data record (alignment INFERRED); not a client measurement",
+  "note": "Inert proposal. Nothing reads data/original-client/quests/e27-sb-jobs/. Not a playable.json entry; do not load until every blocker is cleared."
+ }
+}

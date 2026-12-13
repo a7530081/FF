@@ -357,11 +357,12 @@ class NpcTable:
         return cls(load_json(path))
 
     @staticmethod
-    def runtime_path(data, territory):
-        if territory in EXPANSION_PLACEMENTS and os.environ.get('OF_E27_EXPANSION_NPCS') != '1':
+    def runtime_path(data, territory, *, env=None):
+        env = os.environ if env is None else env
+        if territory in EXPANSION_PLACEMENTS and env.get('OF_E27_EXPANSION_NPCS') != '1':
             return None
         # These placements have no confirmed standalone served map. Keep the pre-import missing-file behaviour.
-        if territory in (144, 250, 339, 340, 341, 388) and os.environ.get('OF_BLK_TERRITORIES_ARR') != '1':
+        if territory in (144, 250, 339, 340, 341, 388) and env.get('OF_BLK_TERRITORIES_ARR') != '1':
             return None
         return os.path.join(data, 'npcs', '%d.json' % territory)
 

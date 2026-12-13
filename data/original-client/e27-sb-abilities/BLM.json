@@ -1,0 +1,301 @@
+{
+ "schema": "e27-sb-abilities/1",
+ "job": "BLM",
+ "classJobId": 25,
+ "nameTC": "黑魔道士",
+ "parent": "THM",
+ "startingLevel": 1,
+ "levelRange": [
+  61,
+  70
+ ],
+ "newInStormblood": false,
+ "unlockQuestId": 66609,
+ "basis": "TC Action and Trait sheets (installed build 2026.11.05.0000.0000 = 7.3). The sheet carries the CURRENT unlock level and values; the 4.0 level a skill was first gained at, and its 4.0 potency, are NOT in local data (OPEN).",
+ "evidence": {
+  "sheetRead": "tools/job_audit/local_excel.read_sheet Action/Trait, full-sheet cross-check of name, level, cast, recast, owner, IsPlayerAction, IsPvP and the reverse completeness scan",
+  "generatedFrom": "data/jobs/generated/blm/actions.json (for the parsed potency text and unlock-quest link)",
+  "curatedFiles": [
+   "data/jobs/curated/thm.json",
+   "data/jobs/curated/thm.kit.json",
+   "data/jobs/curated/blm.json",
+   "data/jobs/curated/blm.kit.json"
+  ],
+  "implementedMeaning": "combat.implemented = the action id is a sourceActionIds entry of a catalog ability of this job (or its base class) in a data/jobs/catalog-manifest.json file, or an actionId in a data/jobs/curated/<job>.kit.json levelBindings entry (same join as tools/job_audit/check_kit_action_sheet.py). This is data presence, not a measured rule or a played result (INFERRED)"
+ },
+ "actions": [
+  {
+   "level": 62,
+   "actionId": 7419,
+   "name": "魔紋步",
+   "roleAction": false,
+   "playerAction": true,
+   "questGrantedFollowUp": false,
+   "category": {
+    "id": 4,
+    "name": "能力"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 3.0,
+   "cooldownGroup": 1,
+   "maxCharges": 0,
+   "rangeMeters": 25,
+   "cost": {
+    "type": 0,
+    "value": 0,
+    "mp": null,
+    "note": "PrimaryCostType 3 = MP, value x 100 (tools/job_audit/check_kit_action_sheet.py docstring, client cost function MEASURED there); other types left raw"
+   },
+   "potency": {
+    "bracket": [
+     62,
+     100
+    ],
+    "values": {},
+    "basis": "no potency clause in the bracket text"
+   },
+   "unlock": {
+    "unlockLink": null,
+    "quest": null,
+    "rewardOfQuestInThisLane": [],
+    "questIsStormbloodJobQuest": false
+   },
+   "startKit": false,
+   "combat": {
+    "implemented": true,
+    "implementedAs": "blm.between_lines",
+    "inCatalog": true,
+    "inKitLevelBindings": false,
+    "status": "implemented",
+    "curatedDisposition": "tactical",
+    "curatedReason": "Implemented as blm.between_lines; a granted tactical/role tool used by the kit and the AI, not a draft card."
+   },
+   "sheetCheck": {
+    "name": true,
+    "level": true,
+    "cast": true,
+    "recast": true,
+    "classJobOwner": true,
+    "isPlayerAction": true,
+    "notPvP": true
+   }
+  },
+  {
+   "level": 64,
+   "actionId": 7420,
+   "name": "超雷電",
+   "roleAction": false,
+   "playerAction": true,
+   "questGrantedFollowUp": false,
+   "category": {
+    "id": 2,
+    "name": "魔法"
+   },
+   "gcd": true,
+   "castSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "cooldownGroup": 58,
+   "maxCharges": 0,
+   "rangeMeters": 25,
+   "cost": {
+    "type": 10,
+    "value": 3870,
+    "mp": null,
+    "note": "PrimaryCostType 3 = MP, value x 100 (tools/job_audit/check_kit_action_sheet.py docstring, client cost function MEASURED there); other types left raw"
+   },
+   "potency": {
+    "bracket": [
+     64,
+     100
+    ],
+    "values": {
+     "potency": 80,
+     "dotPotency": 35
+    },
+    "basis": "parsed from the TC Action description text in this bracket (7.3 text); confidence high"
+   },
+   "unlock": {
+    "unlockLink": null,
+    "quest": null,
+    "rewardOfQuestInThisLane": [],
+    "questIsStormbloodJobQuest": false
+   },
+   "startKit": false,
+   "combat": {
+    "implemented": true,
+    "implementedAs": "blm.thunder_iv",
+    "inCatalog": true,
+    "inKitLevelBindings": true,
+    "status": "implemented",
+    "curatedDisposition": "keep",
+    "curatedReason": "Implemented as blm.thunder_iv and offered by the draft at its sheet unlock level."
+   },
+   "sheetCheck": {
+    "name": true,
+    "level": true,
+    "cast": true,
+    "recast": true,
+    "classJobOwner": true,
+    "isPlayerAction": true,
+    "notPvP": true
+   }
+  },
+  {
+   "level": 66,
+   "actionId": 7421,
+   "name": "三連詠唱",
+   "roleAction": false,
+   "playerAction": true,
+   "questGrantedFollowUp": false,
+   "category": {
+    "id": 4,
+    "name": "能力"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 60.0,
+   "cooldownGroup": 19,
+   "maxCharges": 2,
+   "rangeMeters": 0,
+   "cost": {
+    "type": 0,
+    "value": 0,
+    "mp": null,
+    "note": "PrimaryCostType 3 = MP, value x 100 (tools/job_audit/check_kit_action_sheet.py docstring, client cost function MEASURED there); other types left raw"
+   },
+   "potency": {
+    "bracket": [
+     66,
+     100
+    ],
+    "values": {},
+    "basis": "no potency clause in the bracket text"
+   },
+   "unlock": {
+    "unlockLink": null,
+    "quest": null,
+    "rewardOfQuestInThisLane": [],
+    "questIsStormbloodJobQuest": false
+   },
+   "startKit": false,
+   "combat": {
+    "implemented": true,
+    "implementedAs": "blm.triplecast",
+    "inCatalog": true,
+    "inKitLevelBindings": false,
+    "status": "implemented",
+    "curatedDisposition": "tactical",
+    "curatedReason": "Implemented as blm.triplecast; a granted tactical/role tool used by the kit and the AI, not a draft card."
+   },
+   "sheetCheck": {
+    "name": true,
+    "level": true,
+    "cast": true,
+    "recast": true,
+    "classJobOwner": true,
+    "isPlayerAction": true,
+    "notPvP": true
+   }
+  },
+  {
+   "level": 70,
+   "actionId": 7422,
+   "name": "穢濁",
+   "roleAction": false,
+   "playerAction": true,
+   "questGrantedFollowUp": false,
+   "category": {
+    "id": 2,
+    "name": "魔法"
+   },
+   "gcd": true,
+   "castSeconds": 2.0,
+   "recastSeconds": 2.5,
+   "cooldownGroup": 58,
+   "maxCharges": 0,
+   "rangeMeters": 25,
+   "cost": {
+    "type": 23,
+    "value": 1,
+    "mp": null,
+    "note": "PrimaryCostType 3 = MP, value x 100 (tools/job_audit/check_kit_action_sheet.py docstring, client cost function MEASURED there); other types left raw"
+   },
+   "potency": {
+    "bracket": [
+     70,
+     100
+    ],
+    "values": {
+     "potency": 600
+    },
+    "basis": "parsed from the TC Action description text in this bracket (7.3 text); confidence high"
+   },
+   "unlock": {
+    "unlockLink": 68128,
+    "quest": {
+     "id": 68128,
+     "name": "通向未來的記憶"
+    },
+    "rewardOfQuestInThisLane": [
+     68128
+    ],
+    "questIsStormbloodJobQuest": true
+   },
+   "startKit": false,
+   "combat": {
+    "implemented": true,
+    "implementedAs": "blm.foul",
+    "inCatalog": true,
+    "inKitLevelBindings": true,
+    "status": "implemented",
+    "curatedDisposition": "keep",
+    "curatedReason": "Implemented as blm.foul and offered by the draft at its sheet unlock level."
+   },
+   "sheetCheck": {
+    "name": true,
+    "level": true,
+    "cast": true,
+    "recast": true,
+    "classJobOwner": true,
+    "isPlayerAction": true,
+    "notPvP": true
+   }
+  }
+ ],
+ "traits": [
+  {
+   "level": 64,
+   "traitId": 172,
+   "name": "雷電精通II",
+   "quest": null,
+   "description": "中雷電變為超雷電",
+   "sheetCheck": {
+    "name": true,
+    "level": true
+   }
+  },
+  {
+   "level": 70,
+   "traitId": 174,
+   "name": "天語效果提高",
+   "quest": {
+    "id": 68128,
+    "name": "通向未來的記憶",
+    "status": "ok"
+   },
+   "description": "對自身附加通曉狀態",
+   "sheetCheck": {
+    "name": true,
+    "level": true
+   }
+  }
+ ],
+ "counts": {
+  "actions": 4,
+  "implemented": 4,
+  "traits": 2,
+  "roleActions": 0,
+  "questGated": 1
+ }
+}

@@ -1,0 +1,264 @@
+{
+ "schema": "e27-ew-optional-definition/1",
+ "questId": 70270,
+ "name": "兩個孤兒的故事",
+ "nativeId": "AktKva210_04734",
+ "level": 90,
+ "genre": "多變迷宮",
+ "genreId": 106,
+ "category": "genre 106 多變迷宮 (JournalGenre sheet name; grouping label only)",
+ "groups": [
+  "optional:endwalker",
+  "genre:106"
+ ],
+ "requirements": {
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "categoryId": 142,
+  "startClassJobId": null,
+  "previous": [
+   70269
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "grandCompany": null,
+  "grandCompanyRank": null,
+  "evidence": "client-sheet"
+ },
+ "previousStatus": [
+  {
+   "id": 70269,
+   "name": "紫州六根山奇幻之旅",
+   "status": "this-lane"
+  }
+ ],
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1045249,
+  "name": "椿",
+  "territoryId": 628,
+  "levelRow": 9728780,
+  "position": [
+   -114.133,
+   11.8,
+   -121.025
+  ],
+  "exactInstance": false,
+  "evidence": "client-sheet (Quest.IssuerStart/IssuerLocation/TargetEnd -> Level)"
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1045249,
+  "name": "椿",
+  "territoryId": 628,
+  "levelRow": 9728780,
+  "position": [
+   -114.133,
+   11.8,
+   -121.025
+  ],
+  "exactInstance": false,
+  "evidence": "client-sheet (Quest.IssuerStart/IssuerLocation/TargetEnd -> Level)"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "kinds": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1045249,
+     "name": "椿",
+     "placements": [
+      {
+       "territoryId": 628,
+       "levelRow": 9728780,
+       "position": [
+        -114.133,
+        11.8,
+        -121.025
+       ],
+       "exactInstance": false
+      }
+     ]
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "todos": [],
+   "interactions": [],
+   "scenes": [],
+   "journalText": "望海泉附近的椿有事想告訴冒險者。"
+  },
+  {
+   "seq": 1,
+   "type": "unresolved",
+   "kinds": [
+    "interact-eobj"
+   ],
+   "targetEnpc": [],
+   "targetEobj": [
+    {
+     "eobjId": 2013309,
+     "name": "指定地點",
+     "placements": [
+      {
+       "territoryId": 628,
+       "levelRow": 9728799,
+       "position": [
+        35.281,
+        8.0,
+        156.531
+       ]
+      }
+     ]
+    }
+   ],
+   "kills": [],
+   "todos": [
+    {
+     "index": 0,
+     "text": "在〔…〕等待",
+     "qty": 1
+    }
+   ],
+   "interactions": [],
+   "scenes": [],
+   "journalText": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "kinds": [
+    "talk"
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1045249,
+     "name": "椿",
+     "placements": [
+      {
+       "territoryId": 628,
+       "levelRow": 9728780,
+       "position": [
+        -114.133,
+        11.8,
+        -121.025
+       ],
+       "exactInstance": false
+      }
+     ]
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "todos": [
+    {
+     "index": 1,
+     "text": "和椿對話",
+     "qty": 1
+    }
+   ],
+   "interactions": [],
+   "scenes": [],
+   "journalText": null
+  }
+ ],
+ "rewards": {
+  "gil": 829,
+  "expFactor": 0,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 23185,
+    "name": "金平糖",
+    "count": 3,
+    "stain": 0
+   }
+  ],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "instances": [],
+ "questBattles": [],
+ "itemsUsed": [],
+ "cutscenes": [
+  {
+   "instruction": "CUT_SCENE_01",
+   "cutsceneId": 3116
+  }
+ ],
+ "capabilities": [
+  "cutscene",
+  "eobj-interact"
+ ],
+ "sceneMapFile": null,
+ "sceneSchema": 2,
+ "enabled": false,
+ "clientEvidenceComplete": false,
+ "sceneDispatch": {
+  "complete": true,
+  "basis": "inferred-order",
+  "acceptScenes": [
+   0,
+   1
+  ],
+  "turnInScene": 5,
+  "unassignedScenes": [
+   4
+  ],
+  "steps": [
+   {
+    "todoIndex": 0,
+    "kind": "EObj",
+    "id": 2013309,
+    "name": "指定地點",
+    "scenes": [
+     3
+    ],
+    "basis": "inferred-order"
+   }
+  ],
+  "source": "data/story/quests/scene-map.json (client-lua-static; the dispatch itself is server logic and is not in the client)"
+ },
+ "scriptKinds": {
+  "cutscene": [
+   3
+  ]
+ },
+ "pendingEffects": [],
+ "gates": [
+  "OPEN: no front scene plan (data/original-client/quests/scenes/70270.json) and no client evidence"
+ ],
+ "e27ewo": {
+  "lane": "c5-ew-optional",
+  "decision": "先留",
+  "registrable": false,
+  "blockerKinds": [
+   "scene-dispatch-inferred",
+   "territory-not-served",
+   "unresolved-step",
+   "unserved-capability"
+  ],
+  "blockers": [
+   "territory without default NPC visibility: 628 黃金港",
+   "closed capability: eobj-interact (object / area step is not served (no EObj or area-marker dispatch in the front))",
+   "steps with no typed rule (area / special / mixed targets): [1]",
+   "scene dispatch only inferred-order in scene-map.json"
+  ],
+  "territories": [
+   628
+  ],
+  "closedCapabilities": [
+   "eobj-interact"
+  ],
+  "unservedTerritories": [
+   628
+  ],
+  "needsTestGrant": [
+   70269
+  ],
+  "frontScenePlan": false,
+  "sourceRule": "Codex ew-base/optional-quests list (clue) re-derived from the Quest sheet; rules = lane x-ew-4 (same rule set as c5-hw-optional)"
+ }
+}

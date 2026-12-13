@@ -1,0 +1,253 @@
+{
+ "schemaVersion": 1,
+ "lane": "c5-hw-duties",
+ "tool": "e27-c5-hw-duties/2026-12-12",
+ "status": "DEFAULT-OFF candidate data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
+ "cfc": 37,
+ "tcName": "天山絕頂索姆阿爾靈峰",
+ "territoryType": 1064,
+ "territoryName": "d2d1_re",
+ "placeName": "索姆阿爾靈峰",
+ "instanceContent": 37,
+ "dutyClass": "dungeon",
+ "contentTypeNameTC": "迷宮挑戰",
+ "expansion": "蒼天伊修加爾德",
+ "party": {
+  "total": 4,
+  "parties": 1,
+  "rolesPerParty": {
+   "tank": 1,
+   "healer": 1,
+   "melee": 1,
+   "ranged": 1
+  },
+  "tier": "MEASURED (ContentMemberType via catalogue/duties.json); role order INFERRED",
+  "companions": "one player + recruited AI companions fill every other slot (project rule); recruited on entry, released after the duty",
+  "dutySupport": [
+   {
+    "dawnContentRow": 215,
+    "memberNpcRows": []
+   }
+  ],
+  "dutySupportNote": "DawnContent row present = the client has a Duty Support entry (INFERRED); member NPC list not in the sheet rows read"
+ },
+ "levelRequired": 53,
+ "levelSync": 54,
+ "itemLevelRequired": 105,
+ "itemLevelSync": 0,
+ "levelSyncTier": "MEASURED (ContentFinderCondition via catalogue/duties.json)",
+ "allowUndersized": true,
+ "timeLimitMin": 90,
+ "entry": {
+  "msqQuests": [
+   {
+    "id": 67153,
+    "tcName": "翻越靈峰",
+    "instruction": "INSTANCEDUNGEON0",
+    "previousQuests": [
+     {
+      "id": 67152,
+      "tcName": "武神降臨"
+     }
+    ],
+    "classJobLevel": 53,
+    "tier": "MEASURED (Quest sheet via data/story projection); 'the duty is entered through this quest' INFERRED"
+   }
+  ],
+  "cfcUnlockQuest": null,
+  "questsUnlockingViaReward": [],
+  "note": "CFC.UnlockQuest empty and no quest reward unlocks it; Duty Finder unlock rule OPEN"
+ },
+ "registration": {
+  "state": "registered-inert",
+  "enabled": false,
+  "registered": false,
+  "note": "inert until an integrator adds it to duties/index.json; held/open = no single final body"
+ },
+ "objectiveText": {
+  "rows": [
+   {
+    "id": 8700,
+    "text": "打倒破鎖花王"
+   },
+   {
+    "id": 8701,
+    "text": "打倒邁思"
+   },
+   {
+    "id": 8702,
+    "text": "打倒刁曼"
+   }
+  ],
+  "tier": "MEASURED text rows inside InstanceContent Column39..Column40 starting with 打倒/突破/到達/殲滅/清除; objective meaning INFERRED"
+ },
+ "boss": {
+  "bnpcNameId": 3798,
+  "displayName": "刁曼",
+  "nameVerdict": "corroborated",
+  "nameSources": [
+   "InstanceContent Column38 = 3798",
+   "objective text 8702 打倒刁曼",
+   "BossMod D023Tioman NameID 3798 / base 3734",
+   "Lodestone section 2 Tioman",
+   "AkuTrack (3798, 3734) MC 977 rank 2"
+  ],
+  "icLinkColumn38": {
+   "value": 3798,
+   "text": "刁曼"
+  },
+  "finalBody": {
+   "bnpcNameId": 3798,
+   "displayName": "刁曼",
+   "bnpcBase": 3734,
+   "modelChara": 977,
+   "rank": 2,
+   "akuTrackRows": 10,
+   "kind": "finalBody"
+  },
+  "heldBodies": [],
+  "heldReason": null,
+  "helperBodiesWithBossNames": [
+   {
+    "bnpcNameId": 3791,
+    "displayName": "破鎖花王",
+    "bnpcBase": 434,
+    "modelChara": 480,
+    "rank": 0,
+    "akuTrackRows": 22,
+    "kind": "helper-never-credits"
+   },
+   {
+    "bnpcNameId": 3798,
+    "displayName": "刁曼",
+    "bnpcBase": 434,
+    "modelChara": 480,
+    "rank": 0,
+    "akuTrackRows": 40,
+    "kind": "helper-never-credits"
+   }
+  ],
+  "otherRank2Bodies": [],
+  "alsoNameRows": [],
+  "midBosses": [
+   {
+    "bnpcNameId": 3791,
+    "displayName": "破鎖花王",
+    "bnpcBase": 3727,
+    "modelChara": 1072,
+    "rank": 6,
+    "akuTrackRows": 9,
+    "kind": "midBoss"
+   },
+   {
+    "bnpcNameId": 3793,
+    "displayName": "邁思",
+    "bnpcBase": 3729,
+    "modelChara": 943,
+    "rank": 6,
+    "akuTrackRows": 22,
+    "kind": "midBoss"
+   }
+  ],
+  "deathCreditRule": {
+   "requireNameId": 3798,
+   "requireBaseId": 3734,
+   "never": "helper bases (ModelChara 480), mid bosses, other rank-2 bodies, name-only matches"
+  },
+  "placement": {
+   "status": "OPEN",
+   "reason": "no native encounter/LGB anchor for the boss in this territory; AkuTrack rows are wandering samples, not spawn points"
+  },
+  "bossmodReference": [
+   {
+    "moduleClass": "D021Raskovnik",
+    "nameID": "3791",
+    "recordNameId": 3791,
+    "recordBase": 3727
+   },
+   {
+    "moduleClass": "D022Myath",
+    "nameID": "3793",
+    "recordNameId": 3793,
+    "recordBase": 3729
+   },
+   {
+    "moduleClass": "D023Tioman",
+    "nameID": "3798",
+    "recordNameId": 3798,
+    "recordBase": 3734
+   }
+  ],
+  "lodestoneBosses": [
+   {
+    "section": 0,
+    "en": "Raskovnik"
+   },
+   {
+    "section": 1,
+    "en": "Myath"
+   },
+   {
+    "section": 2,
+    "en": "Tioman"
+   }
+  ],
+  "tiers": "BNpcName text, BNpcBase ModelChara/rank MEASURED (TC sheet); BossMod/Lodestone reference tier; AkuTrack community observation (Global-collected, _TW_7_3_verified false); 'final boss' INFERRED until a live death record"
+ },
+ "completion": {
+  "enabled": false,
+  "mode": "duty-clear-result",
+  "finalDeathBinding": null,
+  "clearSequence": [
+   {
+    "quest": 67153,
+    "questName": "翻越靈峰",
+    "todoIndex": 2,
+    "completesSeq": 3,
+    "listener": 5010000,
+    "levelRow": 5883640,
+    "territory": 1064,
+    "text": "突破天山絕頂索姆阿爾靈峰",
+    "tier": "MEASURED (data/story/msq/quests todo; listener 5010000 in the duty territory)"
+   }
+  ],
+  "postResult": [
+   {
+    "quest": 67153,
+    "todoIndex": 3,
+    "completesSeq": 4,
+    "listener": 5020000,
+    "levelRow": 10181189,
+    "territory": 400,
+    "text": "突破天山絕頂索姆阿爾靈峰",
+    "tier": "MEASURED todo; meaning 'result after leaving the duty' INFERRED"
+   }
+  ],
+  "requires": [
+   {
+    "kind": "final-boss-death",
+    "status": "OPEN",
+    "reason": "no local source links the boss death to the duty clear; needs one live death record"
+   }
+  ]
+ },
+ "flow": {
+  "bgm": 301,
+  "winBgm": 18,
+  "cutsceneRow": 915,
+  "lgbEventRange": 5777405,
+  "clearExp": {
+   "FinalBossExp": 71420,
+   "InstanceClearExp": 158700,
+   "InstanceClearGil": 3240
+  },
+  "tier": "MEASURED sheet values, column meanings INFERRED (pinned schema, same reading as duty2x-a)",
+  "order": "boss falls -> clear image/sound -> chest -> stay -> exit -> return reward: every step OPEN until seen in the client"
+ },
+ "open": [
+  "final boss death -> duty clear (all)",
+  "boss spawn placement / arrival PopRange (entrance)",
+  "chest loot and exit flow",
+  "Duty Finder unlock and item-level gate behaviour"
+ ]
+}

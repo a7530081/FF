@@ -1,0 +1,444 @@
+{
+ "schema": "e27-hw-abilities/1",
+ "lane": "c5-hw-jobs",
+ "head": "39ef0c3f818f56c29787df347db0a7be36a05580",
+ "job": {
+  "id": 24,
+  "abbr": "WHM",
+  "name": "白魔道士",
+  "nameEnglish": "White Mage",
+  "role": "healer",
+  "parentId": 6,
+  "parentAbbr": "CNJ",
+  "startingLevel": 1,
+  "unlockQuestId": 66615
+ },
+ "range": {
+  "fromLevel": 51,
+  "toLevel": 60,
+  "basis": "existing job: levels 51-60 (Heavensward cap raise; Lv50 and below belong to the ARR range)"
+ },
+ "sources": [
+  "Action sheet re-read per row (named_tables/exd/Action.exh sha256 94c1bd096ec5d747e376d86a8a6c860428555a4811423e2379a0563a5855f80d)",
+  "data/jobs/generated/whm/actions.json (flags, potency brackets)",
+  "data/jobs/generated/whm/traits.json",
+  "data/jobs/catalog-manifest.json + catalog files",
+  "data/jobs/curated/whm.kit.json"
+ ],
+ "rows": [
+  {
+   "level": 52,
+   "actionId": 3569,
+   "name": "庇護所",
+   "bracket": "hw-51-60",
+   "owner": "WHM",
+   "roleAction": false,
+   "playerAction": true,
+   "category": "能力",
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 90.0,
+   "cooldownGroup": 15,
+   "maxCharges": 0,
+   "cost": {
+    "type": 0,
+    "rawValue": 0,
+    "note": "MP = rawValue x 100 (type 3, MEASURED comment tools/job_audit/check_kit_action_sheet.py); other types uninterpreted"
+   },
+   "range": 30,
+   "comboPredecessor": null,
+   "potencyAtUnlockBracket": {
+    "fromLevel": 52,
+    "toLevel": 77,
+    "values": {
+     "healPotency": 100,
+     "duration.庇護所": 24
+    },
+    "confidence": [
+     "high"
+    ]
+   },
+   "potencyAtLv60Bracket": {
+    "fromLevel": 52,
+    "toLevel": 77,
+    "values": {
+     "healPotency": 100,
+     "duration.庇護所": 24
+    },
+    "confidence": [
+     "high"
+    ]
+   },
+   "potencyLabel": "parsed from the 7.3 TC description text at the named level bracket (not a sheet column)",
+   "unlockQuest": {
+    "id": 67256,
+    "name": "踏上淨化之旅",
+    "where": "this-lane"
+   },
+   "combat": {
+    "implemented": true,
+    "catalogAbilities": [
+     {
+      "abilityId": "whm.asylum",
+      "file": "data/jobs/job-promotions.json"
+     }
+    ],
+    "catalogOtherJobs": [],
+    "kitLevelBindings": [],
+    "kitFile": "data/jobs/curated/whm.kit.json",
+    "curatedDisposition": "tactical",
+    "rule": "implemented = the action id is a sourceActionIds entry of a catalog ability whose jobIds contain this job (data/jobs/catalog-manifest.json files) or an actionId of this job kit levelBindings"
+   }
+  },
+  {
+   "level": 52,
+   "actionId": 16531,
+   "name": "安慰之心",
+   "bracket": "hw-51-60",
+   "owner": "WHM",
+   "roleAction": false,
+   "playerAction": true,
+   "category": "魔法",
+   "gcd": true,
+   "castSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "cooldownGroup": 58,
+   "maxCharges": 0,
+   "cost": {
+    "type": 57,
+    "rawValue": 1,
+    "note": "MP = rawValue x 100 (type 3, MEASURED comment tools/job_audit/check_kit_action_sheet.py); other types uninterpreted"
+   },
+   "range": 30,
+   "comboPredecessor": null,
+   "potencyAtUnlockBracket": {
+    "fromLevel": 52,
+    "toLevel": 73,
+    "values": {
+     "healPotency": 700
+    },
+    "confidence": [
+     "high"
+    ]
+   },
+   "potencyAtLv60Bracket": {
+    "fromLevel": 52,
+    "toLevel": 73,
+    "values": {
+     "healPotency": 700
+    },
+    "confidence": [
+     "high"
+    ]
+   },
+   "potencyLabel": "parsed from the 7.3 TC description text at the named level bracket (not a sheet column)",
+   "unlockQuest": null,
+   "combat": {
+    "implemented": true,
+    "catalogAbilities": [
+     {
+      "abilityId": "whm.afflatus_solace",
+      "file": "data/jobs/job-promotions.json"
+     }
+    ],
+    "catalogOtherJobs": [],
+    "kitLevelBindings": [
+     "whm.afflatus_solace"
+    ],
+    "kitFile": "data/jobs/curated/whm.kit.json",
+    "curatedDisposition": "tactical",
+    "rule": "implemented = the action id is a sourceActionIds entry of a catalog ability whose jobIds contain this job (data/jobs/catalog-manifest.json files) or an actionId of this job kit levelBindings"
+   }
+  },
+  {
+   "level": 54,
+   "actionId": 3568,
+   "name": "大巨岩",
+   "bracket": "hw-51-60",
+   "owner": "WHM",
+   "roleAction": false,
+   "playerAction": true,
+   "category": "魔法",
+   "gcd": true,
+   "castSeconds": 1.5,
+   "recastSeconds": 2.5,
+   "cooldownGroup": 58,
+   "maxCharges": 0,
+   "cost": {
+    "type": 3,
+    "rawValue": 3,
+    "mp": 300,
+    "note": "MP = rawValue x 100 (type 3, MEASURED comment tools/job_audit/check_kit_action_sheet.py); other types uninterpreted"
+   },
+   "range": 25,
+   "comboPredecessor": null,
+   "potencyAtUnlockBracket": {
+    "fromLevel": 54,
+    "toLevel": 100,
+    "values": {
+     "potency": 220
+    },
+    "confidence": [
+     "high"
+    ]
+   },
+   "potencyAtLv60Bracket": {
+    "fromLevel": 54,
+    "toLevel": 100,
+    "values": {
+     "potency": 220
+    },
+    "confidence": [
+     "high"
+    ]
+   },
+   "potencyLabel": "parsed from the 7.3 TC description text at the named level bracket (not a sheet column)",
+   "unlockQuest": {
+    "id": 67257,
+    "name": "收集龍屍的女性",
+    "where": "this-lane"
+   },
+   "combat": {
+    "implemented": false,
+    "catalogAbilities": [],
+    "catalogOtherJobs": [],
+    "kitLevelBindings": [],
+    "kitFile": "data/jobs/curated/whm.kit.json",
+    "curatedDisposition": "keep",
+    "rule": "implemented = the action id is a sourceActionIds entry of a catalog ability whose jobIds contain this job (data/jobs/catalog-manifest.json files) or an actionId of this job kit levelBindings"
+   }
+  },
+  {
+   "level": 56,
+   "actionId": 3571,
+   "name": "法令",
+   "bracket": "hw-51-60",
+   "owner": "WHM",
+   "roleAction": false,
+   "playerAction": true,
+   "category": "能力",
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 40.0,
+   "cooldownGroup": 8,
+   "maxCharges": 0,
+   "cost": {
+    "type": 0,
+    "rawValue": 0,
+    "note": "MP = rawValue x 100 (type 3, MEASURED comment tools/job_audit/check_kit_action_sheet.py); other types uninterpreted"
+   },
+   "range": 0,
+   "comboPredecessor": null,
+   "potencyAtUnlockBracket": {
+    "fromLevel": 56,
+    "toLevel": 100,
+    "values": {
+     "potency": 400,
+     "healPotency": 400
+    },
+    "confidence": [
+     "high"
+    ]
+   },
+   "potencyAtLv60Bracket": {
+    "fromLevel": 56,
+    "toLevel": 100,
+    "values": {
+     "potency": 400,
+     "healPotency": 400
+    },
+    "confidence": [
+     "high"
+    ]
+   },
+   "potencyLabel": "parsed from the 7.3 TC description text at the named level bracket (not a sheet column)",
+   "unlockQuest": {
+    "id": 67258,
+    "name": "蠢蠢欲動的污穢",
+    "where": "this-lane"
+   },
+   "combat": {
+    "implemented": true,
+    "catalogAbilities": [
+     {
+      "abilityId": "whm.assize",
+      "file": "data/jobs/job-promotions.json"
+     }
+    ],
+    "catalogOtherJobs": [],
+    "kitLevelBindings": [],
+    "kitFile": "data/jobs/curated/whm.kit.json",
+    "curatedDisposition": "tactical",
+    "rule": "implemented = the action id is a sourceActionIds entry of a catalog ability whose jobIds contain this job (data/jobs/catalog-manifest.json files) or an actionId of this job kit levelBindings"
+   }
+  },
+  {
+   "level": 58,
+   "actionId": 7430,
+   "name": "無中生有",
+   "bracket": "hw-51-60",
+   "owner": "WHM",
+   "roleAction": false,
+   "playerAction": true,
+   "category": "能力",
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 60.0,
+   "cooldownGroup": 19,
+   "maxCharges": 2,
+   "cost": {
+    "type": 0,
+    "rawValue": 0,
+    "note": "MP = rawValue x 100 (type 3, MEASURED comment tools/job_audit/check_kit_action_sheet.py); other types uninterpreted"
+   },
+   "range": 0,
+   "comboPredecessor": null,
+   "potencyAtUnlockBracket": {
+    "fromLevel": 58,
+    "toLevel": 100,
+    "values": {
+     "duration.無中生有": 12,
+     "charges": 2
+    },
+    "confidence": [
+     "high"
+    ]
+   },
+   "potencyAtLv60Bracket": {
+    "fromLevel": 58,
+    "toLevel": 100,
+    "values": {
+     "duration.無中生有": 12,
+     "charges": 2
+    },
+    "confidence": [
+     "high"
+    ]
+   },
+   "potencyLabel": "parsed from the 7.3 TC description text at the named level bracket (not a sheet column)",
+   "unlockQuest": {
+    "id": 67259,
+    "name": "否定我的人",
+    "where": "this-lane"
+   },
+   "combat": {
+    "implemented": true,
+    "catalogAbilities": [
+     {
+      "abilityId": "whm.thin_air",
+      "file": "data/jobs/job-promotions.json"
+     }
+    ],
+    "catalogOtherJobs": [],
+    "kitLevelBindings": [],
+    "kitFile": "data/jobs/curated/whm.kit.json",
+    "curatedDisposition": "tactical",
+    "rule": "implemented = the action id is a sourceActionIds entry of a catalog ability whose jobIds contain this job (data/jobs/catalog-manifest.json files) or an actionId of this job kit levelBindings"
+   }
+  },
+  {
+   "level": 60,
+   "actionId": 3570,
+   "name": "神名",
+   "bracket": "hw-51-60",
+   "owner": "WHM",
+   "roleAction": false,
+   "playerAction": true,
+   "category": "能力",
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 60.0,
+   "cooldownGroup": 20,
+   "maxCharges": 1,
+   "cost": {
+    "type": 0,
+    "rawValue": 0,
+    "note": "MP = rawValue x 100 (type 3, MEASURED comment tools/job_audit/check_kit_action_sheet.py); other types uninterpreted"
+   },
+   "range": 30,
+   "comboPredecessor": null,
+   "potencyAtUnlockBracket": {
+    "fromLevel": 60,
+    "toLevel": 97,
+    "values": {
+     "healPotency": 700
+    },
+    "confidence": [
+     "high"
+    ]
+   },
+   "potencyAtLv60Bracket": {
+    "fromLevel": 60,
+    "toLevel": 97,
+    "values": {
+     "healPotency": 700
+    },
+    "confidence": [
+     "high"
+    ]
+   },
+   "potencyLabel": "parsed from the 7.3 TC description text at the named level bracket (not a sheet column)",
+   "unlockQuest": {
+    "id": 67261,
+    "name": "治癒之手",
+    "where": "this-lane"
+   },
+   "combat": {
+    "implemented": true,
+    "catalogAbilities": [
+     {
+      "abilityId": "whm.tetragrammaton",
+      "file": "data/jobs/job-promotions.json"
+     }
+    ],
+    "catalogOtherJobs": [],
+    "kitLevelBindings": [],
+    "kitFile": "data/jobs/curated/whm.kit.json",
+    "curatedDisposition": "tactical",
+    "rule": "implemented = the action id is a sourceActionIds entry of a catalog ability whose jobIds contain this job (data/jobs/catalog-manifest.json files) or an actionId of this job kit levelBindings"
+   }
+  }
+ ],
+ "traits": [
+  {
+   "level": 52,
+   "traitId": 196,
+   "name": "神秘百合",
+   "classJobId": 24,
+   "unlockQuest": {
+    "id": 67256,
+    "name": "踏上淨化之旅",
+    "status": "ok"
+   },
+   "implemented": "not-assessed",
+   "note": "trait effects are modifiers; whether a Combat modifier exists was not assessed (only actions)"
+  },
+  {
+   "level": 54,
+   "traitId": 181,
+   "name": "巨岩精通II",
+   "classJobId": 24,
+   "unlockQuest": {
+    "id": 67257,
+    "name": "收集龍屍的女性",
+    "status": "ok"
+   },
+   "implemented": "not-assessed",
+   "note": "trait effects are modifiers; whether a Combat modifier exists was not assessed (only actions)"
+  }
+ ],
+ "counts": {
+  "rows": 6,
+  "playerActions": 6,
+  "implemented": 5,
+  "hw51to60": 6,
+  "questGranted": 5,
+  "traits": 2
+ },
+ "labels": {
+  "MEASURED": "level, cast, recast, cost, range, UnlockLink, ClassJob, name: Action sheet row; quest names: Quest sheet",
+  "INFERRED": "gcd (CooldownGroup/AdditionalCooldownGroup 58), bracket classes",
+  "parsed": "potency values: description text parse of the 7.3 TC text",
+  "OPEN": "Combat balance of any value; trait modifier implementation"
+ }
+}

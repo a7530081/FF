@@ -1,0 +1,251 @@
+{
+ "schema": "e27-x-dt-2-definition-draft/1",
+ "registered": false,
+ "enabled": false,
+ "note": "Draft only. Not a playable-catalog entry and not in the definitions-e25d schema: scene dispatch (which scene the server plays for which actor at which sequence) is not in the client scripts and is not determined by data/story/msq/scene-map.json (complete=false). Do not load.",
+ "questId": 70446,
+ "name": "新的黎明",
+ "nativeId": "KinGmc114_04910",
+ "level": 95,
+ "journal": "黃金遺產",
+ "previous": [
+  70445
+ ],
+ "previousJoin": "all",
+ "issuer": {
+  "id": 1046541,
+  "name": "佩謝夸",
+  "territory": 1185,
+  "levelRow": 10312631,
+  "position": [
+   -166.857,
+   -15.0,
+   208.301
+  ],
+  "exactInstance": false
+ },
+ "receiver": {
+  "id": 1047726,
+  "name": "可露兒",
+  "territory": 1185,
+  "levelRow": 10306545,
+  "position": [
+   -86.757,
+   99.992,
+   -167.359
+  ],
+  "exactInstance": false
+ },
+ "steps": [
+  {
+   "seq": 255,
+   "kinds": [
+    "talk"
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "和可露兒對話",
+     "qty": 1
+    }
+   ],
+   "targets": [
+    {
+     "kind": "ENpc",
+     "id": 1047726,
+     "name": "可露兒",
+     "placements": [
+      {
+       "territory": 1185,
+       "levelRow": 10306545,
+       "position": [
+        -86.757,
+        99.992,
+        -167.359
+       ],
+       "exactInstance": false
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "capabilities": [
+  "cutscene"
+ ],
+ "cutscenes": [
+  {
+   "instruction": "NCUT_EVENT_KINGMC114_01",
+   "cutsceneId": 3322
+  },
+  {
+   "instruction": "NCUT_EVENT_KINGMC114_02",
+   "cutsceneId": 3323
+  },
+  {
+   "instruction": "NCUT_EVENT_KINGMC114_03",
+   "cutsceneId": 3324
+  }
+ ],
+ "itemsUsed": [],
+ "rewards": {
+  "gil": 1120,
+  "expFactor": 400,
+  "items": [],
+  "optionalItems": [],
+  "unlocks": [],
+  "systemReward": [],
+  "emote": null,
+  "action": null,
+  "instanceContentUnlock": null
+ },
+ "sceneMap": {
+  "complete": true,
+  "basis": "structure",
+  "acceptScenes": [
+   0,
+   1
+  ],
+  "turnInScene": 3,
+  "unassignedScenes": [
+   2,
+   4,
+   5,
+   6,
+   7
+  ],
+  "steps": []
+ },
+ "scenes": {
+  "0": {
+   "speakerKeys": [],
+   "kinds": [
+    "quest_offer"
+   ],
+   "cutsceneIds": []
+  },
+  "1": {
+   "speakerKeys": [
+    "PESHEKWA"
+   ],
+   "kinds": [
+    "quest_accepted"
+   ],
+   "cutsceneIds": []
+  },
+  "2": {
+   "speakerKeys": [],
+   "kinds": [
+    "cutscene"
+   ],
+   "cutsceneIds": [
+    3322,
+    3323
+   ]
+  },
+  "3": {
+   "speakerKeys": [
+    "KRILE"
+   ],
+   "kinds": [
+    "quest_completed",
+    "quest_reward"
+   ],
+   "cutsceneIds": []
+  },
+  "4": {
+   "speakerKeys": [],
+   "kinds": [
+    "cutscene"
+   ],
+   "cutsceneIds": [
+    3324
+   ]
+  },
+  "5": {
+   "speakerKeys": [
+    "ERENVILLE"
+   ],
+   "kinds": [],
+   "cutsceneIds": []
+  },
+  "6": {
+   "speakerKeys": [
+    "ALPHINAUD"
+   ],
+   "kinds": [],
+   "cutsceneIds": []
+  },
+  "7": {
+   "speakerKeys": [
+    "ALISAIE"
+   ],
+   "kinds": [],
+   "cutsceneIds": []
+  }
+ },
+ "speakers": {
+  "PESHEKWA": {
+   "name": null,
+   "basis": null,
+   "candidates": [
+    "佩謝夸",
+    "艾倫維爾",
+    "阿爾菲諾",
+    "阿莉塞"
+   ]
+  },
+  "KRILE": {
+   "name": "可露兒",
+   "basis": "R3 QuestReward scene -> quest target",
+   "candidates": null
+  },
+  "ERENVILLE": {
+   "name": "艾倫維爾",
+   "basis": "global-consistent (13 quests)",
+   "candidates": [
+    "佩謝夸",
+    "艾倫維爾",
+    "阿爾菲諾",
+    "阿莉塞"
+   ]
+  },
+  "ALPHINAUD": {
+   "name": "阿爾菲諾",
+   "basis": "global-consistent (101 quests)",
+   "candidates": [
+    "佩謝夸",
+    "艾倫維爾",
+    "阿爾菲諾",
+    "阿莉塞"
+   ]
+  },
+  "ALISAIE": {
+   "name": "阿莉塞",
+   "basis": "global-consistent (43 quests)",
+   "candidates": [
+    "佩謝夸",
+    "艾倫維爾",
+    "阿爾菲諾",
+    "阿莉塞"
+   ]
+  }
+ },
+ "scriptKinds": {
+  "cutscene": [
+   2,
+   4
+  ],
+  "system_talk": [
+   0
+  ]
+ },
+ "e27": {
+  "blockers": [
+   "territory without default runtime NPC coverage: 1185 圖萊尤拉"
+  ],
+  "blockerKinds": [
+   "territory-not-served"
+  ]
+ }
+}

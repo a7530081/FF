@@ -1,0 +1,237 @@
+{
+ "schema": "e27-ew-optional-definition/1",
+ "questId": 70265,
+ "name": "稀客？來自東方的訪客",
+ "nativeId": "AktKua202_04729",
+ "level": 1,
+ "genre": "無人島開拓記",
+ "genreId": 105,
+ "category": "genre 105 無人島開拓記 (JournalGenre sheet name; grouping label only)",
+ "groups": [
+  "optional:endwalker",
+  "genre:105"
+ ],
+ "requirements": {
+  "categoryName": "所有職業",
+  "categoryId": 1,
+  "startClassJobId": null,
+  "previous": [
+   70181
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "grandCompany": null,
+  "grandCompanyRank": null,
+  "evidence": "client-sheet"
+ },
+ "previousStatus": [
+  {
+   "id": 70181,
+   "name": "稀客？晚年的慢生活計畫",
+   "status": "this-lane"
+  }
+ ],
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1044156,
+  "name": "聯絡小員",
+  "territoryId": 1055,
+  "levelRow": 9403549,
+  "position": [
+   -276.355,
+   40.0,
+   224.273
+  ],
+  "exactInstance": false,
+  "evidence": "client-sheet (Quest.IssuerStart/IssuerLocation/TargetEnd -> Level)"
+ },
+ "receiver": {
+  "kind": "EObj",
+  "id": 2013296,
+  "name": "指定地點",
+  "territoryId": 1055,
+  "levelRow": 9631781,
+  "position": [
+   -389.852,
+   3.269,
+   238.378
+  ],
+  "exactInstance": false,
+  "evidence": "client-sheet (Quest.IssuerStart/IssuerLocation/TargetEnd -> Level)"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "kinds": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1044156,
+     "name": "聯絡小員",
+     "placements": [
+      {
+       "territoryId": 1055,
+       "levelRow": 9403549,
+       "position": [
+        -276.355,
+        40.0,
+        224.273
+       ],
+       "exactInstance": false
+      }
+     ]
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "todos": [],
+   "interactions": [],
+   "scenes": [],
+   "journalText": "開拓據點的聯絡小員有事想要告訴冒險者。"
+  },
+  {
+   "seq": 255,
+   "type": "unresolved",
+   "kinds": [
+    "interact-eobj"
+   ],
+   "targetEnpc": [],
+   "targetEobj": [
+    {
+     "eobjId": 2013296,
+     "name": "指定地點",
+     "placements": [
+      {
+       "territoryId": 1055,
+       "levelRow": 9631781,
+       "position": [
+        -389.852,
+        3.269,
+        238.378
+       ]
+      }
+     ]
+    }
+   ],
+   "kills": [],
+   "todos": [
+    {
+     "index": 0,
+     "text": "在〔…〕等待",
+     "qty": 1
+    }
+   ],
+   "interactions": [],
+   "scenes": [],
+   "journalText": null
+  }
+ ],
+ "rewards": {
+  "gil": 0,
+  "expFactor": 0,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 39247,
+    "name": "海島牧人頭飾",
+    "count": 1,
+    "stain": 0
+   },
+   {
+    "itemId": 39248,
+    "name": "海島牧人束腰衣",
+    "count": 1,
+    "stain": 0
+   },
+   {
+    "itemId": 39249,
+    "name": "海島牧人腕帶",
+    "count": 1,
+    "stain": 0
+   },
+   {
+    "itemId": 39250,
+    "name": "海島牧人下身",
+    "count": 1,
+    "stain": 0
+   },
+   {
+    "itemId": 39251,
+    "name": "海島牧人涼鞋",
+    "count": 1,
+    "stain": 0
+   }
+  ],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "instances": [],
+ "questBattles": [],
+ "itemsUsed": [],
+ "cutscenes": [],
+ "capabilities": [
+  "eobj-interact"
+ ],
+ "sceneMapFile": null,
+ "sceneSchema": 2,
+ "enabled": false,
+ "clientEvidenceComplete": false,
+ "sceneDispatch": {
+  "complete": true,
+  "basis": "structure",
+  "acceptScenes": [
+   0,
+   1
+  ],
+  "turnInScene": 3,
+  "unassignedScenes": [
+   4
+  ],
+  "steps": [],
+  "source": "data/story/quests/scene-map.json (client-lua-static; the dispatch itself is server logic and is not in the client)"
+ },
+ "scriptKinds": {
+  "menu": [
+   3
+  ],
+  "spawn": [
+   3
+  ]
+ },
+ "pendingEffects": [],
+ "gates": [
+  "OPEN: no front scene plan (data/original-client/quests/scenes/70265.json) and no client evidence"
+ ],
+ "e27ewo": {
+  "lane": "c5-ew-optional",
+  "decision": "先留",
+  "registrable": false,
+  "blockerKinds": [
+   "non-npc-endpoint",
+   "territory-not-served",
+   "unresolved-step",
+   "unserved-capability"
+  ],
+  "blockers": [
+   "territory without default NPC visibility: 1055 無名島",
+   "closed capability: eobj-interact (object / area step is not served (no EObj or area-marker dispatch in the front))",
+   "issuer / receiver is not an ENpcResident: [('receiver', 'EObj', '指定地點')]",
+   "steps with no typed rule (area / special / mixed targets): [255]"
+  ],
+  "territories": [
+   1055
+  ],
+  "closedCapabilities": [
+   "eobj-interact"
+  ],
+  "unservedTerritories": [
+   1055
+  ],
+  "needsTestGrant": [
+   70181
+  ],
+  "frontScenePlan": false,
+  "sourceRule": "Codex ew-base/optional-quests list (clue) re-derived from the Quest sheet; rules = lane x-ew-4 (same rule set as c5-hw-optional)"
+ }
+}

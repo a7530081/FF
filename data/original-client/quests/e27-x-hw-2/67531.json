@@ -1,0 +1,347 @@
+{
+ "questId": 67531,
+ "name": "令人懷念的香氣",
+ "nativeId": "HeaVna408_01995",
+ "level": 56,
+ "genre": "蒼天伊修加爾德",
+ "groups": [
+  "msq:heavensward"
+ ],
+ "requirements": {
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "categoryId": 142,
+  "startClassJobId": null,
+  "previous": [
+   67530
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1011192,
+  "name": "吉布里隆",
+  "territoryId": 418,
+  "levelRow": 5581899,
+  "position": [
+   88.396,
+   15.091,
+   31.296
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1011192,
+  "name": "吉布里隆",
+  "territoryId": 418,
+  "levelRow": 5581899,
+  "position": [
+   88.396,
+   15.091,
+   31.296
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1011192,
+     "name": "吉布里隆",
+     "territoryId": 418,
+     "levelRow": 5581899,
+     "position": [
+      88.396,
+      15.091,
+      31.296
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 1,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1011192,
+     "actorName": "吉布里隆",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "忘憂騎士亭的吉布里隆想要讓冒險者將香料葡萄酒交給一位男性。"
+  },
+  {
+   "seq": 1,
+   "type": "deliver-item",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1012169,
+     "name": "熱拉迪厄",
+     "territoryId": 418,
+     "levelRow": 5839396,
+     "position": [
+      109.394,
+      -22.022,
+      29.963
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "將〔…〕交給熱拉迪厄",
+     "qty": 0,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 3,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1012169,
+     "actorName": "熱拉迪厄",
+     "trigger": "talk",
+     "headScene": 2,
+     "confidence": "order-exact",
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 3,
+       "playAfter": 2,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2001593,
+       "name": "特製香料葡萄酒"
+      }
+     ],
+     "startsQuestBattle": null,
+     "completesStep": true,
+     "e27Basis": [
+      "e27:hook-chain order (IsAcceptEvent true branches vs non-offer scenes, trade continuation consumed), validated by speaker key GERRALDIEUX"
+     ]
+    },
+    {
+     "actorId": 1011192,
+     "actorName": "吉布里隆",
+     "trigger": "talk",
+     "headScene": 4,
+     "confidence": "order-exact",
+     "playPlan": [
+      {
+       "scene": 4,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false,
+     "e27Basis": [
+      "e27:hook-chain order (IsAcceptEvent true branches vs non-offer scenes, trade continuation consumed), validated by speaker key GIBRILLONT"
+     ]
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "吉布里隆讓冒險者將香料葡萄酒交給一位名叫熱拉迪厄的精靈族男性，並從他那裡聽取詳情。將〔…〕交給伊修加爾德雲霧街的熱拉迪厄。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1011192,
+     "name": "吉布里隆",
+     "territoryId": 418,
+     "levelRow": 5581899,
+     "position": [
+      88.396,
+      15.091,
+      31.296
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 1,
+     "text": "向吉布里隆報告",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 5,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1011192,
+     "actorName": "吉布里隆",
+     "trigger": "talk",
+     "headScene": 5,
+     "confidence": "order-exact",
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true,
+     "e27Basis": [
+      "e27:hook-chain order (IsAcceptEvent true branches vs non-offer scenes, trade continuation consumed), validated by speaker key GIBRILLONT"
+     ]
+    },
+    {
+     "actorId": 1012169,
+     "actorName": "熱拉迪厄",
+     "trigger": "talk",
+     "headScene": 6,
+     "confidence": "order-exact",
+     "playPlan": [
+      {
+       "scene": 6,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false,
+     "e27Basis": [
+      "e27:hook-chain order (IsAcceptEvent true branches vs non-offer scenes, trade continuation consumed), validated by speaker key GERRALDIEUX"
+     ]
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "熱拉迪厄講述了有關他的人族女性朋友及其女兒的故事。向忘憂騎士亭的吉布里隆報告。"
+  }
+ ],
+ "rewards": {
+  "gil": 496,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "sceneDispatch": "order-exact",
+ "clientEvidenceComplete": false,
+ "routeOrder": 62,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [
+  "hand-over"
+ ],
+ "tier": "C",
+ "sceneMapFile": "scenes/67531.json",
+ "sceneSchema": 2,
+ "gates": [],
+ "order": -1,
+ "needsTestGrant": [
+  67530
+ ],
+ "prerequisitesInList": false,
+ "e27": {
+  "lane": "x-hw-2",
+  "station": 62,
+  "status": "REGISTRATION CANDIDATE (engineering data); never played",
+  "mergePreconditions": [
+   "playable.json selection.maxLevel is 50 and the front refuses a quest while mirror.level < quest level (event_flow._available): quest level 56",
+   "OF_SCENES_NEW=1 (scene docs attached) and OF_QUEST_ALLOW_HANDOVER=1 for the hand-over",
+   "previous quests not in playable.json: [67530] (use questgrant)"
+  ]
+ }
+}

@@ -1,0 +1,260 @@
+{
+ "schemaVersion": 1,
+ "lane": "c5-hw-duties",
+ "tool": "e27-c5-hw-duties/2026-12-12",
+ "status": "DEFAULT-OFF candidate data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
+ "cfc": 219,
+ "tcName": "堅牢鐵壁巴埃薩長城",
+ "territoryType": 1114,
+ "territoryName": "f1da_re",
+ "placeName": "巴埃薩長城",
+ "instanceContent": 48,
+ "dutyClass": "dungeon",
+ "contentTypeNameTC": "迷宮挑戰",
+ "expansion": "蒼天伊修加爾德",
+ "party": {
+  "total": 4,
+  "parties": 1,
+  "rolesPerParty": {
+   "tank": 1,
+   "healer": 1,
+   "melee": 1,
+   "ranged": 1
+  },
+  "tier": "MEASURED (ContentMemberType via catalogue/duties.json); role order INFERRED",
+  "companions": "one player + recruited AI companions fill every other slot (project rule); recruited on entry, released after the duty",
+  "dutySupport": [
+   {
+    "dawnContentRow": 223,
+    "memberNpcRows": []
+   }
+  ],
+  "dutySupportNote": "DawnContent row present = the client has a Duty Support entry (INFERRED); member NPC list not in the sheet rows read"
+ },
+ "levelRequired": 60,
+ "levelSync": 60,
+ "itemLevelRequired": 230,
+ "itemLevelSync": 0,
+ "levelSyncTier": "MEASURED (ContentFinderCondition via catalogue/duties.json)",
+ "allowUndersized": true,
+ "timeLimitMin": 90,
+ "entry": {
+  "msqQuests": [
+   {
+    "id": 67890,
+    "tcName": "終結來臨",
+    "instruction": "INSTANCEDUNGEON0",
+    "previousQuests": [
+     {
+      "id": 67889,
+      "tcName": "四國會談"
+     }
+    ],
+    "classJobLevel": 60,
+    "tier": "MEASURED (Quest sheet via data/story projection); 'the duty is entered through this quest' INFERRED"
+   }
+  ],
+  "cfcUnlockQuest": null,
+  "questsUnlockingViaReward": [],
+  "note": "CFC.UnlockQuest empty and no quest reward unlocks it; Duty Finder unlock rule OPEN"
+ },
+ "registration": {
+  "state": "registered-inert",
+  "enabled": false,
+  "registered": false,
+  "note": "inert until an integrator adds it to duties/index.json; held/open = no single final body"
+ },
+ "objectiveText": {
+  "rows": [
+   {
+    "id": 14000,
+    "text": "突破所有隔離門"
+   },
+   {
+    "id": 14001,
+    "text": "打倒魔導獵手"
+   },
+   {
+    "id": 14002,
+    "text": "殲滅帝國軍防衛隊"
+   },
+   {
+    "id": 14003,
+    "text": "打倒武裝重甲"
+   },
+   {
+    "id": 14004,
+    "text": "突破長城胸牆"
+   }
+  ],
+  "tier": "MEASURED text rows inside InstanceContent Column39..Column40 starting with 打倒/突破/到達/殲滅/清除; objective meaning INFERRED"
+ },
+ "boss": {
+  "bnpcNameId": 5564,
+  "displayName": "鐵面公卿 伊爾伯德",
+  "nameVerdict": "corroborated",
+  "nameSources": [
+   "InstanceContent Column38 = 5564",
+   "BossMod D173TheGriffin NameID 5564 / base 6461",
+   "Lodestone section 2 The Griffin",
+   "AkuTrack (5564, 6461) MC 1804 rank 2"
+  ],
+  "icLinkColumn38": {
+   "value": 5564,
+   "text": "鐵面公卿 伊爾伯德"
+  },
+  "finalBody": {
+   "bnpcNameId": 5564,
+   "displayName": "鐵面公卿 伊爾伯德",
+   "bnpcBase": 6461,
+   "modelChara": 1804,
+   "rank": 2,
+   "akuTrackRows": 13,
+   "kind": "finalBody"
+  },
+  "heldBodies": [],
+  "heldReason": null,
+  "helperBodiesWithBossNames": [
+   {
+    "bnpcNameId": 5562,
+    "displayName": "武裝重甲",
+    "bnpcBase": 410,
+    "modelChara": 480,
+    "rank": 0,
+    "akuTrackRows": 2,
+    "kind": "helper-never-credits"
+   },
+   {
+    "bnpcNameId": 5562,
+    "displayName": "武裝重甲",
+    "bnpcBase": 9020,
+    "modelChara": 480,
+    "rank": 0,
+    "akuTrackRows": 10,
+    "kind": "helper-never-credits"
+   }
+  ],
+  "otherRank2Bodies": [],
+  "alsoNameRows": [],
+  "midBosses": [
+   {
+    "bnpcNameId": 5560,
+    "displayName": "魔導獵手",
+    "bnpcBase": 6456,
+    "modelChara": 1669,
+    "rank": 6,
+    "akuTrackRows": 9,
+    "kind": "midBoss"
+   },
+   {
+    "bnpcNameId": 5562,
+    "displayName": "武裝重甲",
+    "bnpcBase": 6458,
+    "modelChara": 1679,
+    "rank": 6,
+    "akuTrackRows": 4,
+    "kind": "midBoss"
+   }
+  ],
+  "deathCreditRule": {
+   "requireNameId": 5564,
+   "requireBaseId": 6461,
+   "never": "helper bases (ModelChara 480), mid bosses, other rank-2 bodies, name-only matches"
+  },
+  "placement": {
+   "status": "OPEN",
+   "reason": "no native encounter/LGB anchor for the boss in this territory; AkuTrack rows are wandering samples, not spawn points"
+  },
+  "bossmodReference": [
+   {
+    "moduleClass": "D171MagitekPredator",
+    "nameID": "5560",
+    "recordNameId": 5560,
+    "recordBase": 6456
+   },
+   {
+    "moduleClass": "D172ArmoredWeapon",
+    "nameID": "5562",
+    "recordNameId": 5562,
+    "recordBase": 6458
+   },
+   {
+    "moduleClass": "D173TheGriffin",
+    "nameID": "5564",
+    "recordNameId": 5564,
+    "recordBase": 6461
+   }
+  ],
+  "lodestoneBosses": [
+   {
+    "section": 0,
+    "en": "Magitek Predator"
+   },
+   {
+    "section": 1,
+    "en": "Armored Weapon"
+   },
+   {
+    "section": 2,
+    "en": "The Griffin"
+   }
+  ],
+  "tiers": "BNpcName text, BNpcBase ModelChara/rank MEASURED (TC sheet); BossMod/Lodestone reference tier; AkuTrack community observation (Global-collected, _TW_7_3_verified false); 'final boss' INFERRED until a live death record"
+ },
+ "completion": {
+  "enabled": false,
+  "mode": "duty-clear-result",
+  "finalDeathBinding": null,
+  "clearSequence": [
+   {
+    "quest": 67890,
+    "questName": "終結來臨",
+    "todoIndex": 5,
+    "completesSeq": 6,
+    "listener": 5010000,
+    "levelRow": 6740372,
+    "territory": 1114,
+    "text": "突破堅牢鐵壁巴埃薩長城",
+    "tier": "MEASURED (data/story/msq/quests todo; listener 5010000 in the duty territory)"
+   }
+  ],
+  "postResult": [
+   {
+    "quest": 67890,
+    "todoIndex": 6,
+    "completesSeq": 7,
+    "listener": 5020000,
+    "levelRow": 10181408,
+    "territory": 152,
+    "text": "突破堅牢鐵壁巴埃薩長城",
+    "tier": "MEASURED todo; meaning 'result after leaving the duty' INFERRED"
+   }
+  ],
+  "requires": [
+   {
+    "kind": "final-boss-death",
+    "status": "OPEN",
+    "reason": "no local source links the boss death to the duty clear; needs one live death record"
+   }
+  ]
+ },
+ "flow": {
+  "bgm": 420,
+  "winBgm": 18,
+  "cutsceneRow": 1370,
+  "lgbEventRange": 6562680,
+  "clearExp": {
+   "FinalBossExp": 43160,
+   "InstanceClearExp": 191800,
+   "InstanceClearGil": 3600
+  },
+  "tier": "MEASURED sheet values, column meanings INFERRED (pinned schema, same reading as duty2x-a)",
+  "order": "boss falls -> clear image/sound -> chest -> stay -> exit -> return reward: every step OPEN until seen in the client"
+ },
+ "open": [
+  "final boss death -> duty clear (all)",
+  "boss spawn placement / arrival PopRange (entrance)",
+  "chest loot and exit flow",
+  "Duty Finder unlock and item-level gate behaviour"
+ ]
+}

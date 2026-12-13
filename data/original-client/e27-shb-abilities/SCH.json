@@ -1,0 +1,416 @@
+{
+ "schema": "e27-shb-abilities/1",
+ "job": {
+  "abbr": "SCH",
+  "id": 28,
+  "name": "學者",
+  "nameEnglish": "Scholar",
+  "soulCrystalItem": 4550,
+  "unlockQuest": 66633,
+  "introducedInExpansion": false
+ },
+ "levelRange": {
+  "from_": 71,
+  "to": 80,
+  "rule": "Action.ClassJobLevel 71-80 (previous cap 70); sheet is TC 7.3, so levels of actions moved or added by later expansions are not separated"
+ },
+ "costNote": "Action.PrimaryCostType/Value raw. Type 3 = MP: MP = value x 100 (tools/job_audit/check_kit_action_sheet.py header, client cost function MEASURED there); every other type is kept as the raw id (not decoded here).",
+ "source": {
+  "sheets": [
+   "Action",
+   "Trait",
+   "ActionCategory",
+   "ClassJob",
+   "Quest"
+  ],
+  "generated": "data/jobs/generated/sch/{actions,traits}.json",
+  "engine": [
+   "data/jobs/curated/sch.kit.json",
+   "data/jobs/spec-rotations/sch.json",
+   "data/jobs/curated/sch.json"
+  ]
+ },
+ "engineJob": {
+  "curatedKit": true,
+  "specRotations": true
+ },
+ "potencyLabel": "potencyBrackets: parsed from the TC 7.3 tooltip text in data/jobs/generated (not a sheet column); empty values = the tooltip has no plain potency",
+ "actions": [
+  {
+   "level": 72,
+   "actionId": 16540,
+   "name": "蠱毒法",
+   "isPlayerAction": true,
+   "sheetClassJob": 28,
+   "category": {
+    "id": 2,
+    "name": "魔法"
+   },
+   "gcd": true,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "cooldownGroup": 58,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 3,
+    "value": 4
+   },
+   "secondaryCost": {
+    "type": 62,
+    "value": 311
+   },
+   "rangeRaw": 25,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 72,
+     "toLevel": 93,
+     "values": {
+      "dotPotency": {
+       "value": 70,
+       "confidence": "high"
+      },
+      "duration.無屬性持續傷害": {
+       "value": 30,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 94,
+     "toLevel": 100,
+     "values": {
+      "dotPotency": {
+       "value": 80,
+       "confidence": "high"
+      },
+      "duration.無屬性持續傷害": {
+       "value": 30,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 2820,
+   "combat": {
+    "status": "disposition-only",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": "keep",
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 72,
+   "actionId": 16541,
+   "name": "死炎法",
+   "isPlayerAction": true,
+   "sheetClassJob": 28,
+   "category": {
+    "id": 2,
+    "name": "魔法"
+   },
+   "gcd": true,
+   "castSeconds": 1.5,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "cooldownGroup": 58,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 3,
+    "value": 4
+   },
+   "secondaryCost": {
+    "type": 63,
+    "value": 491
+   },
+   "rangeRaw": 25,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 72,
+     "toLevel": 100,
+     "values": {
+      "potency": {
+       "value": 255,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 2821,
+   "combat": {
+    "status": "disposition-only",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": "keep",
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 74,
+   "actionId": 16542,
+   "name": "秘策",
+   "isPlayerAction": true,
+   "sheetClassJob": 28,
+   "category": {
+    "id": 4,
+    "name": "能力"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 90.0,
+   "cooldownGroup": 16,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "rangeRaw": 0,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 74,
+     "toLevel": 95,
+     "values": {
+      "duration.秘策": {
+       "value": 15,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 96,
+     "toLevel": 100,
+     "values": {
+      "duration.秘策": {
+       "value": 15,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 2822,
+   "combat": {
+    "status": "disposition-only",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": "keep",
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 76,
+   "actionId": 16543,
+   "name": "異想的祥光",
+   "isPlayerAction": true,
+   "sheetClassJob": 28,
+   "category": {
+    "id": 4,
+    "name": "能力"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 60.0,
+   "cooldownGroup": 12,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 40,
+    "value": 0
+   },
+   "rangeRaw": 0,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 76,
+     "toLevel": 100,
+     "values": {
+      "healPotency": {
+       "value": 320,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 2854,
+   "combat": {
+    "status": "disposition-only",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": "keep",
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 80,
+   "actionId": 16545,
+   "name": "熾天召喚",
+   "isPlayerAction": true,
+   "sheetClassJob": 28,
+   "category": {
+    "id": 4,
+    "name": "能力"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 120.0,
+   "cooldownGroup": 23,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 40,
+    "value": 0
+   },
+   "rangeRaw": 0,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 80,
+     "toLevel": 100,
+     "values": {
+      "duration.熾天召喚": {
+       "value": 22,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 2850,
+   "combat": {
+    "status": "disposition-only",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": "keep",
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 80,
+   "actionId": 16546,
+   "name": "慰藉",
+   "isPlayerAction": true,
+   "sheetClassJob": 28,
+   "category": {
+    "id": 4,
+    "name": "能力"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 30.0,
+   "cooldownGroup": 11,
+   "maxCharges": 2,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 94,
+    "value": 1
+   },
+   "rangeRaw": 0,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 80,
+     "toLevel": 100,
+     "values": {
+      "healPotency": {
+       "value": 250,
+       "confidence": "high"
+      },
+      "duration.能夠抵禦一定傷害的防護罩": {
+       "value": 30,
+       "confidence": "high"
+      },
+      "charges": {
+       "value": 2,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 2851,
+   "combat": {
+    "status": "disposition-only",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": "keep",
+    "inRotationData": true
+   }
+  }
+ ],
+ "relatedActions": [],
+ "relatedNote": "rows that data/jobs/generated attaches to this job, whose sheet level is in range and whose Action.ClassJob is 0 (transform / follow-up / replacement rows, IsPlayerAction false) or -1 (shared role-type actions such as 鐵壁 or 內丹); see sheetClassJob per row",
+ "traits": [
+  {
+   "level": 72,
+   "traitId": 311,
+   "name": "毒化精通II",
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "description": "中度毒化變為蠱毒法"
+  },
+  {
+   "level": 72,
+   "traitId": 312,
+   "name": "炎法精通III",
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "description": "魔炎法變為死炎法\n並將中毀滅的威力提高到200"
+  },
+  {
+   "level": 78,
+   "traitId": 313,
+   "name": "野戰治療陣效果提高",
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "description": "為野戰治療陣附加區域內的自身和隊員HP持續恢復的效果"
+  }
+ ]
+}

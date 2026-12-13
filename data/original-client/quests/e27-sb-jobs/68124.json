@@ -1,0 +1,256 @@
+{
+ "schema": "e27-c5-sb-jobs-definition/1",
+ "questId": 68124,
+ "name": "隱藏的咒文",
+ "nativeId": "JobBlm601_02588",
+ "level": 60,
+ "genre": "黑魔道士任務",
+ "job": "BLM",
+ "chainIndex": 23,
+ "chainLength": 29,
+ "groups": [
+  "job:stormblood:BLM"
+ ],
+ "jobKind": "combat",
+ "requirements": {
+  "categoryName": "黑魔道士",
+  "categoryId": 26,
+  "startClassJobId": null,
+  "previous": [
+   67219,
+   67895
+  ],
+  "previousJoin": "all",
+  "previousStatus": [
+   {
+    "id": 67219,
+    "name": "破壞的烈焰，治癒的清流",
+    "status": "closed: no served definition",
+    "isMsq": false
+   },
+   {
+    "id": 67895,
+    "name": "命運的止境",
+    "status": "closed: no served definition",
+    "isMsq": true
+   }
+  ],
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1006752,
+  "name": "菈菈伊",
+  "territoryId": 131,
+  "levelRow": 4323301,
+  "position": [
+   87.51,
+   17.99,
+   113.726
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1006752,
+  "name": "菈菈伊",
+  "territoryId": 131,
+  "levelRow": 4323301,
+  "position": [
+   87.51,
+   17.99,
+   113.726
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "alsoTypes": [],
+   "typeEvidence": "client-sheet",
+   "todos": [],
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "id": 1006752,
+     "name": "菈菈伊",
+     "role": "issuer",
+     "territoryId": 131,
+     "levelRow": 4323301
+    }
+   ],
+   "presentActors": 0
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "alsoTypes": [],
+   "typeEvidence": "client-sheet",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和納爾神祠的菈菈伊會合",
+     "qty": 1
+    }
+   ],
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "id": 1020959,
+     "name": "菈菈伊",
+     "role": "target",
+     "territoryId": 146,
+     "levelRow": 6797786
+    },
+    {
+     "kind": "EObj",
+     "id": 2007871,
+     "name": null,
+     "role": "present"
+    }
+   ],
+   "presentActors": 1
+  },
+  {
+   "seq": 2,
+   "type": "quest-battle",
+   "alsoTypes": [],
+   "typeEvidence": "client-sheet",
+   "todos": [
+    {
+     "index": 1,
+     "text": "和納爾神祠的菈菈伊會合",
+     "qty": 1
+    }
+   ],
+   "targets": [
+    {
+     "kind": "special",
+     "id": 5020000,
+     "name": null,
+     "role": "content-result"
+    }
+   ],
+   "presentActors": 0
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "alsoTypes": [],
+   "typeEvidence": "client-sheet",
+   "todos": [
+    {
+     "index": 2,
+     "text": "和密爾瓦內斯禮拜堂的菈菈伊對話",
+     "qty": 1
+    }
+   ],
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "id": 1006752,
+     "name": "菈菈伊",
+     "role": "target",
+     "territoryId": 131,
+     "levelRow": 4323301
+    }
+   ],
+   "presentActors": 0
+  }
+ ],
+ "rewards": {
+  "gil": 2026,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "action": null,
+  "otherReward": null,
+  "systemReward": [],
+  "unlocks": [],
+  "unlockParams": [],
+  "evidence": "client-sheet (Quest reward columns); expAmount needs the ParamGrow formula, not mapped"
+ },
+ "cutscenes": [
+  1526
+ ],
+ "questBattles": [
+  {
+   "questBattleId": 162,
+   "instruction": "QUESTBATTLE0",
+   "territoryIds": [
+    669
+   ],
+   "sheetRow": true,
+   "linkedQuest": 68124,
+   "servedFile": false
+  }
+ ],
+ "instances": [],
+ "capabilities": [
+  "quest-battle"
+ ],
+ "tier": "D",
+ "sceneMapFile": null,
+ "sceneMapReadiness": {
+  "stepsWithoutMapping": [],
+  "stepsWithOrderDpOnly": [],
+  "mappedForPlay": true,
+  "mappedButUnconfirmed": false
+ },
+ "e27": {
+  "lane": "c5-sb-jobs",
+  "registered": false,
+  "enabled": false,
+  "registrationCandidate": false,
+  "decision": "先留",
+  "decisionReason": "structural blockers: capability, quest-battle-data, territory",
+  "clueCodex": {
+   "status": "OPEN",
+   "abilities": null,
+   "duties": null,
+   "basis": "work/codex/sb-base/quest-status.json (clue only, never a value source)"
+  },
+  "inCodexJobQuestsProposal": false,
+  "blockers": [
+   {
+    "kind": "quest-battle-data",
+    "detail": "no data/original-client/quest-battles/162.json"
+   },
+   {
+    "kind": "capability",
+    "detail": "quest-battle"
+   },
+   {
+    "kind": "territory",
+    "territoryId": 669,
+    "uses": [
+     "quest-battle 162",
+     "territory-param TERRITORYTYPE0"
+    ]
+   },
+   {
+    "kind": "scene-map-file",
+    "detail": "no data/original-client/quests/scenes/68124.json"
+   },
+   {
+    "kind": "level-above-list-cap",
+    "detail": "Lv60 > MAX_LEVEL = 50 of the playable list builder (work/e25d/tools/build_playable_e25d.py:80)"
+   },
+   {
+    "kind": "prerequisite",
+    "detail": "previous quests not in playable.json (all): 67219 closed: no served definition, 67895 closed: no served definition"
+   }
+  ],
+  "blockerKinds": [
+   "capability",
+   "level-above-list-cap",
+   "prerequisite",
+   "quest-battle-data",
+   "scene-map-file",
+   "territory"
+  ],
+  "sceneMapBasis": "work/lane-scenes build_scenes.build_one run in memory on the work/quest-data record (alignment INFERRED); not a client measurement",
+  "note": "Inert proposal. Nothing reads data/original-client/quests/e27-sb-jobs/. Not a playable.json entry; do not load until every blocker is cleared."
+ }
+}

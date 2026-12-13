@@ -1,0 +1,457 @@
+{
+ "schema": "e27-hw-job-quest/1",
+ "lane": "c5-hw-jobs",
+ "registered": false,
+ "enabled": false,
+ "note": "DRAFT inventory. Not in the definitions-e25d / playable-entry schema and not loadable as a catalog (flags above). Do not load.",
+ "questId": 67208,
+ "name": "封印的關鍵",
+ "nativeId": "JobSch520_01672",
+ "level": 52,
+ "expansion": 1,
+ "jobs": [
+  "SCH"
+ ],
+ "genre": {
+  "id": 183,
+  "name": "學者任務"
+ },
+ "chain": {
+  "phase": "job",
+  "kind": "job",
+  "order": 19
+ },
+ "sheet": {
+  "Name": "封印的關鍵",
+  "ClassJobLevel.0": 52,
+  "Expansion": 1,
+  "JournalGenre": 183,
+  "PreviousQuest": [
+   67207
+  ],
+  "PreviousQuestJoin": 1,
+  "label": "MEASURED Quest sheet (layout hash bda1e52b1ef2...)"
+ },
+ "previous": {
+  "join": "all",
+  "quests": [
+   {
+    "id": 67207,
+    "name": "再會石綠湖",
+    "isMsq": false,
+    "where": "other-lane:job-SCH"
+   }
+  ]
+ },
+ "issuer": {
+  "id": 1013135,
+  "name": "斯里托・卡里托",
+  "territoryId": 139,
+  "territoryName": "拉諾西亞高地",
+  "levelId": 5859960,
+  "position": [
+   206.068,
+   -3.1,
+   41.953
+  ],
+  "served": 139
+ },
+ "target": {
+  "id": 1013135,
+  "name": "斯里托・卡里托",
+  "territoryId": 139,
+  "territoryName": "拉諾西亞高地",
+  "levelId": 5859960,
+  "position": [
+   206.068,
+   -3.1,
+   41.953
+  ],
+  "served": 139
+ },
+ "reward": {
+  "gil": 676,
+  "expFactor": 400,
+  "items": [],
+  "optionalItems": [],
+  "action": {
+   "id": 3583,
+   "name": "不屈不撓之策"
+  }
+ },
+ "unlocks": {
+  "actions": [
+   {
+    "id": 3583,
+    "name": "不屈不撓之策",
+    "classJob": "SCH",
+    "level": 52,
+    "isPlayerAction": true
+   }
+  ],
+  "traits": [],
+  "job": null,
+  "soulCrystal": null,
+  "jobCertificate": null
+ },
+ "objectives": {
+  "todos": [
+   {
+    "index": 0,
+    "completesSeq": 1,
+    "qty": 1,
+    "text": "和石綠湖東部遺跡的阿爾卡・佐爾卡對話",
+    "targets": [
+     {
+      "id": 1013137,
+      "kind": "ENpcResident",
+      "role": "area-target",
+      "name": "阿爾卡・佐爾卡"
+     }
+    ],
+    "territories": [
+     139
+    ]
+   },
+   {
+    "index": 1,
+    "completesSeq": 2,
+    "qty": 1,
+    "text": "獲取〔…〕",
+    "targets": [
+     {
+      "id": 2005520,
+      "kind": "EObj",
+      "role": "area-target",
+      "name": "封印大楔石"
+     }
+    ],
+    "territories": [
+     139
+    ]
+   },
+   {
+    "index": 2,
+    "completesSeq": 255,
+    "qty": 1,
+    "text": "將〔…〕交給斯里托・卡里托",
+    "targets": [
+     {
+      "id": 1013135,
+      "kind": "ENpcResident",
+      "role": "target",
+      "name": "斯里托・卡里托"
+     }
+    ],
+    "territories": [
+     139
+    ]
+   }
+  ],
+  "sequences": [
+   {
+    "seq": 1,
+    "listeners": [
+     {
+      "id": 1013137,
+      "kind": "ENpcResident",
+      "role": "area-target",
+      "name": "阿爾卡・佐爾卡",
+      "todoIndex": 0
+     },
+     {
+      "id": 1013135,
+      "kind": "ENpcResident",
+      "role": "present",
+      "name": "斯里托・卡里托",
+      "todoIndex": 255
+     }
+    ]
+   },
+   {
+    "seq": 2,
+    "listeners": [
+     {
+      "id": 2005520,
+      "kind": "EObj",
+      "role": "area-target",
+      "name": "封印大楔石",
+      "todoIndex": 1
+     },
+     {
+      "id": 1013135,
+      "kind": "ENpcResident",
+      "role": "present",
+      "name": "斯里托・卡里托",
+      "todoIndex": 255
+     },
+     {
+      "id": 1013137,
+      "kind": "ENpcResident",
+      "role": "present",
+      "name": "阿爾卡・佐爾卡",
+      "todoIndex": 255
+     }
+    ]
+   },
+   {
+    "seq": 255,
+    "listeners": [
+     {
+      "id": 1013135,
+      "kind": "ENpcResident",
+      "role": "target",
+      "name": "斯里托・卡里托",
+      "todoIndex": 2
+     }
+    ]
+   }
+  ],
+  "label": "MEASURED data/story/jobquests objectives (project reader of the Quest sheet + Lua)"
+ },
+ "questBattles": [
+  {
+   "instruction": "QUESTBATTLE0",
+   "questBattleId": 113,
+   "territoryIds": [
+    466
+   ],
+   "territoryNames": [
+    "拉諾西亞高地"
+   ],
+   "linkedQuest": 67208
+  }
+ ],
+ "instances": [],
+ "cutscenes": [],
+ "itemsUsed": [
+  {
+   "instruction": "ITEM0",
+   "eventItemId": 2001586,
+   "name": "封印大楔石"
+  }
+ ],
+ "questParams": [
+  {
+   "instruction": "ACTOR0",
+   "value": 1013135
+  },
+  {
+   "instruction": "ACTOR1",
+   "value": 1013137
+  },
+  {
+   "instruction": "EOBJECT0",
+   "value": 2005520
+  },
+  {
+   "instruction": "EVENT_ACTION_SEARCH",
+   "value": 1
+  },
+  {
+   "instruction": "TERRITORYTYPE0",
+   "value": 466
+  },
+  {
+   "instruction": "QUESTBATTLE0",
+   "value": 113
+  },
+  {
+   "instruction": "ITEM0",
+   "value": 2001586
+  },
+  {
+   "instruction": "LCUT_ACTOR0",
+   "value": 1007111
+  },
+  {
+   "instruction": "EVENT_TALK_ONEHAND",
+   "value": 4218
+  },
+  {
+   "instruction": "EVENT_TALK_BOTHHAND",
+   "value": 4219
+  },
+  {
+   "instruction": "EVENT_BOW",
+   "value": 957
+  },
+  {
+   "instruction": "WS_GET_ACTION",
+   "value": 4225
+  },
+  {
+   "instruction": "WS_GET_VFX",
+   "value": 400
+  },
+  {
+   "instruction": "WS_GET_LOG",
+   "value": 5312
+  },
+  {
+   "instruction": "WS_GET_SKILL",
+   "value": 3583
+  }
+ ],
+ "scene": {
+  "script": "data/story/scenes/67208.json",
+  "scenes": 10,
+  "cutsceneCalls": 0,
+  "mapComplete": false,
+  "mapBasis": null,
+  "accept": {
+   "scenes": [
+    0,
+    1
+   ],
+   "basis": "structure: QuestOffer/QuestAccepted calls"
+  },
+  "turnIn": {
+   "scene": 9,
+   "basis": "structure: QuestReward call"
+  },
+  "steps": [
+   {
+    "todoIndex": 0,
+    "kind": "ENpcResident",
+    "id": 1013137,
+    "name": "阿爾卡・佐爾卡",
+    "scenes": [
+     2,
+     7
+    ],
+    "basis": "speaker-join"
+   },
+   {
+    "todoIndex": 1,
+    "kind": "EObj",
+    "id": 2005520,
+    "name": "封印大楔石",
+    "scenes": [],
+    "basis": null
+   }
+  ],
+  "unassignedScenes": [
+   3,
+   6,
+   8
+  ]
+ },
+ "runnableMirror": {
+  "ok": true,
+  "category": "runnable",
+  "reason": null,
+  "basis": "python mirror of StoryBook.Compile blocking rules (not the server's output)"
+ },
+ "e27": {
+  "decision": "先留",
+  "capabilitiesNeeded": [
+   "eobj-interact",
+   "event-action-undecoded",
+   "event-item-undecoded",
+   "quest-battle"
+  ],
+  "capabilitiesUnserved": [
+   "eobj-interact",
+   "event-action-undecoded",
+   "event-item-undecoded"
+  ],
+  "servedAtBuild": [
+   "cutscene",
+   "event-abort-cleanup",
+   "guild-join",
+   "hand-over",
+   "quest-battle",
+   "quest-var-sync",
+   "scene-zone-move"
+  ],
+  "servedOnly": false,
+  "residualBlockerCodes": [
+   "capability-not-served",
+   "event-action-undecoded",
+   "event-items-unresolved",
+   "level-above-list-cap",
+   "quest-battle",
+   "scene-map-incomplete",
+   "scene-map-unassigned"
+  ],
+  "structuralBlockerCodes": [
+   "capability-not-served",
+   "event-action-undecoded",
+   "event-items-unresolved",
+   "quest-battle",
+   "scene-map-incomplete"
+  ],
+  "switch": "inert: no loader, playable.json row or OF_* flag reads this folder",
+  "blockers": [
+   {
+    "code": "capability-not-served",
+    "detail": "capability eobj-interact is needed and is not in FrontServedCapabilities / SUPPORTED_CAPABILITIES ['cutscene', 'event-abort-cleanup', 'guild-join', 'hand-over', 'quest-battle', 'quest-var-sync', 'scene-zone-move']",
+    "label": "MEASURED ClientQuests.FrontServedCapabilities + event_flow.SUPPORTED_CAPABILITIES; INFERRED need from objectives",
+    "refs": [
+     "todo 1"
+    ]
+   },
+   {
+    "code": "capability-not-served",
+    "detail": "capability event-action-undecoded is needed and is not in FrontServedCapabilities / SUPPORTED_CAPABILITIES ['cutscene', 'event-abort-cleanup', 'guild-join', 'hand-over', 'quest-battle', 'quest-var-sync', 'scene-zone-move']",
+    "label": "MEASURED ClientQuests.FrontServedCapabilities + event_flow.SUPPORTED_CAPABILITIES; INFERRED need from objectives",
+    "refs": [
+     "EVENT_ACTION_SEARCH"
+    ]
+   },
+   {
+    "code": "capability-not-served",
+    "detail": "capability event-item-undecoded is needed and is not in FrontServedCapabilities / SUPPORTED_CAPABILITIES ['cutscene', 'event-abort-cleanup', 'guild-join', 'hand-over', 'quest-battle', 'quest-var-sync', 'scene-zone-move']",
+    "label": "MEASURED ClientQuests.FrontServedCapabilities + event_flow.SUPPORTED_CAPABILITIES; INFERRED need from objectives",
+    "refs": [
+     "itemsUsed"
+    ]
+   },
+   {
+    "code": "scene-map-incomplete",
+    "detail": "scene map complete=false (basis ['None', 'speaker-join']); scene dispatch not determined",
+    "label": "MEASURED data/story/jobquests scene.map"
+   },
+   {
+    "code": "scene-map-unassigned",
+    "detail": "unassigned scenes [3, 6, 8]",
+    "label": "MEASURED scene.map.unassignedScenes"
+   },
+   {
+    "code": "quest-battle",
+    "detail": "quest battle 113 (['拉諾西亞高地']): entry placement / waves / win-lose not in a measured source; layout file absent in data/original-client/quest-battles",
+    "label": "MEASURED quest-battles dir; OPEN",
+    "refs": [
+     113
+    ]
+   },
+   {
+    "code": "event-items-unresolved",
+    "detail": "event items used: [{\"instruction\": \"ITEM0\", \"eventItemId\": 2001586, \"name\": \"封印大楔石\"}]",
+    "label": "MEASURED data/story/jobquests itemsUsed; names/rules OPEN"
+   },
+   {
+    "code": "event-action-undecoded",
+    "detail": "EVENT_ACTION params ['EVENT_ACTION_SEARCH']: the step type (interact / emote / use-action) is not decoded for this quest",
+    "label": "MEASURED questParams; OPEN"
+   },
+   {
+    "code": "level-above-list-cap",
+    "detail": "Lv52 is above the playable-list builder cap MAX_LEVEL=50",
+    "label": "MEASURED work/e25d/tools/build_playable_e25d.py:80; character cap OPEN"
+   },
+   {
+    "code": "no-e25d-definition",
+    "detail": "no definitions-e25d object / scenes/<id>.json exists for this quest (the e25d builder covers ARR); step types are not decoded here, so a playable-entry shape would invent them",
+    "label": "MEASURED definitions-e25d.json (absent)"
+   }
+  ],
+  "sources": [
+   "data/story/jobquests/SCH.json",
+   "data/story/quests/quests/67208.json",
+   "data/story/scenes/67208.json",
+   "Quest sheet (named_tables/exd/Quest.exh)"
+  ]
+ }
+}

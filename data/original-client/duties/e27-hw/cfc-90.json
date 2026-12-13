@@ -1,0 +1,187 @@
+{
+ "schemaVersion": 1,
+ "lane": "c5-hw-duties",
+ "tool": "e27-c5-hw-duties/2026-12-12",
+ "status": "DEFAULT-OFF candidate data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
+ "cfc": 90,
+ "tcName": "圓桌騎士殲滅戰",
+ "territoryType": 437,
+ "territoryName": "a2fb",
+ "placeName": "奇點反應堆",
+ "instanceContent": 20035,
+ "dutyClass": "trial",
+ "contentTypeNameTC": "討伐殲滅戰",
+ "expansion": "蒼天伊修加爾德",
+ "party": {
+  "total": 8,
+  "parties": 1,
+  "rolesPerParty": {
+   "tank": 2,
+   "healer": 2,
+   "melee": 2,
+   "ranged": 2
+  },
+  "tier": "MEASURED (ContentMemberType via catalogue/duties.json); role order INFERRED",
+  "companions": "one player + recruited AI companions fill every other slot (project rule); recruited on entry, released after the duty",
+  "dutySupport": [],
+  "dutySupportNote": "no DawnContent row: companion roster for this trial is OPEN (owner decision: generic recruited AI by role)"
+ },
+ "levelRequired": 60,
+ "levelSync": 60,
+ "itemLevelRequired": 142,
+ "itemLevelSync": 0,
+ "levelSyncTier": "MEASURED (ContentFinderCondition via catalogue/duties.json)",
+ "allowUndersized": true,
+ "timeLimitMin": 60,
+ "entry": {
+  "msqQuests": [
+   {
+    "id": 67205,
+    "tcName": "蒼天伊修加爾德",
+    "instruction": "INSTANCEDUNGEON1",
+    "previousQuests": [
+     {
+      "id": 67204,
+      "tcName": "振翅高飛"
+     }
+    ],
+    "classJobLevel": 60,
+    "tier": "MEASURED (Quest sheet via data/story projection); 'the duty is entered through this quest' INFERRED"
+   }
+  ],
+  "cfcUnlockQuest": null,
+  "questsUnlockingViaReward": [],
+  "note": "CFC.UnlockQuest empty and no quest reward unlocks it; Duty Finder unlock rule OPEN"
+ },
+ "registration": {
+  "state": "registered-inert",
+  "enabled": false,
+  "registered": false,
+  "note": "inert until an integrator adds it to duties/index.json; held/open = no single final body"
+ },
+ "objectiveText": {
+  "rows": [],
+  "tier": "MEASURED text rows inside InstanceContent Column39..Column40 starting with 打倒/突破/到達/殲滅/清除; objective meaning INFERRED"
+ },
+ "boss": {
+  "bnpcNameId": 3632,
+  "displayName": "騎神托爾丹",
+  "nameVerdict": "corroborated-without-sheet-link",
+  "nameSources": [
+   "BossMod T03Thordan NameID 3632 / base 4211",
+   "boss_aggro_distances 3632",
+   "Lodestone King Thordan",
+   "AkuTrack (3632, 4211) MC 1067 rank 2: the only rank-2 body in the territory (all knights are rank 0)",
+   "InstanceContent Column38 = 0 (trial rows carry no link)"
+  ],
+  "icLinkColumn38": {
+   "value": 0,
+   "text": null
+  },
+  "finalBody": {
+   "bnpcNameId": 3632,
+   "displayName": "騎神托爾丹",
+   "bnpcBase": 4211,
+   "modelChara": 1067,
+   "rank": 2,
+   "akuTrackRows": 12,
+   "kind": "finalBody"
+  },
+  "heldBodies": [],
+  "heldReason": null,
+  "helperBodiesWithBossNames": [
+   {
+    "bnpcNameId": 3632,
+    "displayName": "騎神托爾丹",
+    "bnpcBase": 4228,
+    "modelChara": 480,
+    "rank": 0,
+    "akuTrackRows": 28,
+    "kind": "helper-never-credits"
+   }
+  ],
+  "otherRank2Bodies": [],
+  "alsoNameRows": [],
+  "midBosses": [],
+  "deathCreditRule": {
+   "requireNameId": 3632,
+   "requireBaseId": 4211,
+   "never": "helper bases (ModelChara 480), mid bosses, other rank-2 bodies, name-only matches"
+  },
+  "placement": {
+   "status": "OPEN",
+   "reason": "no native encounter/LGB anchor for the boss in this territory; AkuTrack rows are wandering samples, not spawn points"
+  },
+  "bossmodReference": [
+   {
+    "moduleClass": "T03Thordan",
+    "nameID": "3632",
+    "recordNameId": 3632,
+    "recordBase": 4211
+   }
+  ],
+  "lodestoneBosses": [
+   {
+    "section": 0,
+    "en": "King Thordan"
+   }
+  ],
+  "tiers": "BNpcName text, BNpcBase ModelChara/rank MEASURED (TC sheet); BossMod/Lodestone reference tier; AkuTrack community observation (Global-collected, _TW_7_3_verified false); 'final boss' INFERRED until a live death record"
+ },
+ "completion": {
+  "enabled": false,
+  "mode": "duty-clear-result",
+  "finalDeathBinding": null,
+  "clearSequence": [
+   {
+    "quest": 67205,
+    "questName": "蒼天伊修加爾德",
+    "todoIndex": 4,
+    "completesSeq": 5,
+    "listener": 5010000,
+    "levelRow": 5886375,
+    "territory": 437,
+    "text": "討伐蠻神圓桌騎士",
+    "tier": "MEASURED (data/story/msq/quests todo; listener 5010000 in the duty territory)"
+   }
+  ],
+  "postResult": [
+   {
+    "quest": 67205,
+    "todoIndex": 5,
+    "completesSeq": 6,
+    "listener": 5020000,
+    "levelRow": 10145718,
+    "territory": 433,
+    "text": "討伐蠻神圓桌騎士",
+    "tier": "MEASURED todo; meaning 'result after leaving the duty' INFERRED"
+   }
+  ],
+  "requires": [
+   {
+    "kind": "final-boss-death",
+    "status": "OPEN",
+    "reason": "no local source links the boss death to the duty clear; needs one live death record"
+   }
+  ]
+ },
+ "flow": {
+  "bgm": 312,
+  "winBgm": 18,
+  "cutsceneRow": 903,
+  "lgbEventRange": 0,
+  "clearExp": {
+   "FinalBossExp": 2500,
+   "InstanceClearExp": 0,
+   "InstanceClearGil": 0
+  },
+  "tier": "MEASURED sheet values, column meanings INFERRED (pinned schema, same reading as duty2x-a)",
+  "order": "boss falls -> clear image/sound -> chest -> stay -> exit -> return reward: every step OPEN until seen in the client"
+ },
+ "open": [
+  "final boss death -> duty clear (all)",
+  "boss spawn placement / arrival PopRange (entrance)",
+  "chest loot and exit flow",
+  "Duty Finder unlock and item-level gate behaviour"
+ ]
+}

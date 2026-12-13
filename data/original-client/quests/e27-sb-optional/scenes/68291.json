@@ -1,0 +1,230 @@
+{
+ "schema": "original-client-quest-scenes/1",
+ "questId": 68291,
+ "nativeId": "StmBdz504_02755",
+ "name": "一日店主",
+ "level": 65,
+ "method": "work/lane-scenes/scene_mapper.py (slot/unit monotone alignment); see PATCH.md",
+ "evidence": {
+  "slots": "client-sheet",
+  "scenes": "client-lua-static",
+  "alignment": "INFERRED",
+  "validationKeys": "SapphireServer 3.3 (reference tier) and previous build map; neither is TC 7.3 truth"
+ },
+ "sequences": [
+  0,
+  255
+ ],
+ "interactions": [
+  {
+   "sequence": 0,
+   "actor": {
+    "id": 1019349,
+    "define": "ACTOR0",
+    "name": "拜都兒",
+    "listenerKind": "offer",
+    "listenerRow": null,
+    "condition": null
+   },
+   "trigger": "talk-issuer",
+   "stepType": "accept",
+   "headScene": 0,
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer",
+     "returns": [
+      {
+       "cond": "ret#0",
+       "args": "[1]"
+      },
+      {
+       "cond": "not (ret#0)",
+       "args": "[0]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    },
+    {
+     "scene": 1,
+     "role": "accepted",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "BAIDUR"
+     ],
+     "talkLines": 4,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "structure",
+   "basis": [
+    "structure:offer",
+    "join:speaker-name"
+   ],
+   "alignCost": -1.5,
+   "completesStep": true,
+   "nextSequenceOnComplete": 255,
+   "playPlan": [
+    {
+     "scene": 0,
+     "playAfter": null,
+     "when": null
+    },
+    {
+     "scene": 1,
+     "playAfter": 0,
+     "when": {
+      "returnIndex": 0,
+      "op": "==",
+      "value": 1,
+      "meaning": "offer accepted"
+     }
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 255,
+   "actor": {
+    "id": 1019349,
+    "define": "ACTOR0",
+    "name": "拜都兒",
+    "listenerKind": "npc",
+    "listenerRow": 0,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "report",
+   "headScene": 3,
+   "scenes": [
+    {
+     "scene": 3,
+     "role": "reward",
+     "returns": [
+      {
+       "cond": "2 <= (((ret#132 == 3 ? (ret#83 == 3 ? 0 : (0 + 1)) : ((ret#83 == 3 ? 0 : (0 + 1)) + 1)) < 2 ? (ret#197 == 1 ? (ret#202 == 4 ? (ret#132 == 3 ? (ret#83 == 3 ? 0 : (0 + 1)) : ((ret#83 == 3 ? 0 : (0 + 1)) + 1)) : ((ret#132 == 3 ? (ret#83 == 3 ? 0 : (0 + 1)) : ((ret#83 == 3 ? 0 : (0 + 1)) + 1)) + 1)) : ((ret#132 == 3 ? (ret#83 == 3 ? 0 : (0 + 1)) : ((ret#83 == 3 ? 0 : (0 + 1)) + 1)) + 1)) : (ret#132 == 3 ? (ret#83 == 3 ? 0 : (0 + 1)) : ((ret#83 == 3 ? 0 : (0 + 1)) + 1))) < 2 ? (ret#285 == 1 ? ((ret#132 == 3 ? (ret#83 == 3 ? 0 : (0 + 1)) : ((ret#83 == 3 ? 0 : (0 + 1)) + 1)) < 2 ? (ret#197 == 1 ? (ret#202 == 4 ? (ret#132 == 3 ? (ret#83 == 3 ? 0 : (0 + 1)) : ((ret#83 == 3 ? 0 : (0 + 1)) + 1)) : ((ret#132 == 3 ? (ret#83 == 3 ? 0 : (0 + 1)) : ((ret#83 == 3 ? 0 : (0 + 1)) + 1)) + 1)) : ((ret#132 == 3 ? (ret#83 == 3 ? 0 : (0 + 1)) : ((ret#83 == 3 ? 0 : (0 + 1)) + 1)) + 1)) : (ret#132 == 3 ? (ret#83 == 3 ? 0 : (0 + 1)) : ((ret#83 == 3 ? 0 : (0 + 1)) + 1))) : (ret#285 == 3 ? ((ret#132 == 3 ? (ret#83 == 3 ? 0 : (0 + 1)) : ((ret#83 == 3 ? 0 : (0 + 1)) + 1)) < 2 ? (ret#197 == 1 ? (ret#202 == 4 ? (ret#132 == 3 ? (ret#83 == 3 ? 0 : (0 + 1)) : ((ret#83 == 3 ? 0 : (0 + 1)) + 1)) : ((ret#132 == 3 ? (ret#83 == 3 ? 0 : (0 + 1)) : ((ret#83 == 3 ? 0 : (0 + 1)) + 1)) + 1)) : ((ret#132 == 3 ? (ret#83 == 3 ? 0 : (0 + 1)) : ((ret#83 == 3 ? 0 : (0 + 1)) + 1)) + 1)) : (ret#132 == 3 ? (ret#83 == 3 ? 0 : (0 + 1)) : ((ret#83 == 3 ? 0 : (0 + 1)) + 1))) : (((ret#132 == 3 ? (ret#83 == 3 ? 0 : (0 + 1)) : ((ret#83 == 3 ? 0 : (0 + 1)) + 1)) < 2 ? (ret#197 == 1 ? (ret#202 == 4 ? (ret#132 == 3 ? (ret#83 == 3 ? 0 : (0 + 1)) : ((ret#83 == 3 ? 0 : (0 + 1)) + 1)) : ((ret#132 == 3 ? (ret#83 == 3 ? 0 : (0 + 1)) : ((ret#83 == 3 ? 0 : (0 + 1)) + 1)) + 1)) : ((ret#132 == 3 ? (ret#83 == 3 ? 0 : (0 + 1)) : ((ret#83 == 3 ? 0 : (0 + 1)) + 1)) + 1)) : (ret#132 == 3 ? (ret#83 == 3 ? 0 : (0 + 1)) : ((ret#83 == 3 ? 0 : (0 + 1)) + 1))) + 1))) : ((ret#132 == 3 ? (ret#83 == 3 ? 0 : (0 + 1)) : ((ret#83 == 3 ? 0 : (0 + 1)) + 1)) < 2 ? (ret#197 == 1 ? (ret#202 == 4 ? (ret#132 == 3 ? (ret#83 == 3 ? 0 : (0 + 1)) : ((ret#83 == 3 ? 0 : (0 + 1)) + 1)) : ((ret#132 == 3 ? (ret#83 == 3 ? 0 : (0 + 1)) : ((ret#83 == 3 ? 0 : (0 + 1)) + 1)) + 1)) : ((ret#132 == 3 ? (ret#83 == 3 ? 0 : (0 + 1)) : ((ret#83 == 3 ? 0 : (0 + 1)) + 1)) + 1)) : (ret#132 == 3 ? (ret#83 == 3 ? 0 : (0 + 1)) : ((ret#83 == 3 ? 0 : (0 + 1)) + 1))))",
+       "args": "[false]"
+      },
+      {
+       "cond": null,
+       "args": "[{\"result\": 370}, {\"expr\": \"ret#370[1]\"}]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": true,
+     "hasFade": true,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "BAIDUR",
+      "FASHIONABLEGIRL02755",
+      "HAPPYBOY02755",
+      "HOUSEWIFE02755",
+      "Q2",
+      "Q3",
+      "Q4",
+      "Q5",
+      "Q6",
+      "Q7",
+      "SYSTEM",
+      "WORRIEDMAN02755"
+     ],
+     "talkLines": 34,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true,
+     "empty": false,
+     "suggestedSceneFlags": {
+      "value": 0,
+      "label": "REFERENCE (Kawari SceneFlags); not measured on TC"
+     }
+    }
+   ],
+   "confidence": "structure",
+   "basis": [
+    "structure:reward",
+    "join:speaker-name"
+   ],
+   "alignCost": -1.5,
+   "completesStep": true,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 3,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": true,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  }
+ ],
+ "noScene": [],
+ "unusedScenes": [
+  {
+   "scene": 2,
+   "role": "talk"
+  }
+ ],
+ "readiness": {
+  "stepsWithoutMapping": [],
+  "stepsWithOrderDpOnly": [],
+  "mappedForPlay": true,
+  "mappedButUnconfirmed": false
+ },
+ "alignCost": 1.6,
+ "previousBuildDisagreements": [],
+ "override": null,
+ "sapphireReferenceChain": null,
+ "questBattleIds": [],
+ "eventItemVars": []
+}

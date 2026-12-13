@@ -1,0 +1,314 @@
+{
+ "schema": "e27-hw-abilities/1",
+ "lane": "c5-hw-jobs",
+ "head": "39ef0c3f818f56c29787df347db0a7be36a05580",
+ "job": {
+  "id": 21,
+  "abbr": "WAR",
+  "name": "戰士",
+  "nameEnglish": "Warrior",
+  "role": "tank",
+  "parentId": 3,
+  "parentAbbr": "MRD",
+  "startingLevel": 1,
+  "unlockQuestId": 66585
+ },
+ "range": {
+  "fromLevel": 51,
+  "toLevel": 60,
+  "basis": "existing job: levels 51-60 (Heavensward cap raise; Lv50 and below belong to the ARR range)"
+ },
+ "sources": [
+  "Action sheet re-read per row (named_tables/exd/Action.exh sha256 94c1bd096ec5d747e376d86a8a6c860428555a4811423e2379a0563a5855f80d)",
+  "data/jobs/generated/war/actions.json (flags, potency brackets)",
+  "data/jobs/generated/war/traits.json",
+  "data/jobs/catalog-manifest.json + catalog files",
+  "data/jobs/curated/war.kit.json"
+ ],
+ "rows": [
+  {
+   "level": 54,
+   "actionId": 3549,
+   "name": "裂石飛環",
+   "bracket": "hw-51-60",
+   "owner": "WAR",
+   "roleAction": false,
+   "playerAction": true,
+   "category": "戰技",
+   "gcd": true,
+   "castSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "cooldownGroup": 58,
+   "maxCharges": 0,
+   "cost": {
+    "type": 22,
+    "rawValue": 50,
+    "note": "MP = rawValue x 100 (type 3, MEASURED comment tools/job_audit/check_kit_action_sheet.py); other types uninterpreted"
+   },
+   "range": -1,
+   "comboPredecessor": null,
+   "potencyAtUnlockBracket": {
+    "fromLevel": 54,
+    "toLevel": 79,
+    "values": {
+     "potency": 520
+    },
+    "confidence": [
+     "high"
+    ]
+   },
+   "potencyAtLv60Bracket": {
+    "fromLevel": 54,
+    "toLevel": 79,
+    "values": {
+     "potency": 520
+    },
+    "confidence": [
+     "high"
+    ]
+   },
+   "potencyLabel": "parsed from the 7.3 TC description text at the named level bracket (not a sheet column)",
+   "unlockQuest": {
+    "id": 66124,
+    "name": "追尋上古英雄",
+    "where": "this-lane"
+   },
+   "combat": {
+    "implemented": false,
+    "catalogAbilities": [],
+    "catalogOtherJobs": [],
+    "kitLevelBindings": [],
+    "kitFile": "data/jobs/curated/war.kit.json",
+    "curatedDisposition": "keep",
+    "rule": "implemented = the action id is a sourceActionIds entry of a catalog ability whose jobIds contain this job (data/jobs/catalog-manifest.json files) or an actionId of this job kit levelBindings"
+   }
+  },
+  {
+   "level": 56,
+   "actionId": 3551,
+   "name": "原初的直覺",
+   "bracket": "hw-51-60",
+   "owner": "WAR",
+   "roleAction": false,
+   "playerAction": true,
+   "category": "能力",
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 25.0,
+   "cooldownGroup": 7,
+   "maxCharges": 0,
+   "cost": {
+    "type": 0,
+    "rawValue": 0,
+    "note": "MP = rawValue x 100 (type 3, MEASURED comment tools/job_audit/check_kit_action_sheet.py); other types uninterpreted"
+   },
+   "range": 0,
+   "comboPredecessor": null,
+   "potencyAtUnlockBracket": {
+    "fromLevel": 56,
+    "toLevel": 75,
+    "values": {
+     "duration.unattached": 6,
+     "healPotency": 400
+    },
+    "confidence": [
+     "high",
+     "medium"
+    ]
+   },
+   "potencyAtLv60Bracket": {
+    "fromLevel": 56,
+    "toLevel": 75,
+    "values": {
+     "duration.unattached": 6,
+     "healPotency": 400
+    },
+    "confidence": [
+     "high",
+     "medium"
+    ]
+   },
+   "potencyLabel": "parsed from the 7.3 TC description text at the named level bracket (not a sheet column)",
+   "unlockQuest": {
+    "id": 66132,
+    "name": "不可測的共振",
+    "where": "this-lane"
+   },
+   "combat": {
+    "implemented": true,
+    "catalogAbilities": [
+     {
+      "abilityId": "war.raw_intuition",
+      "file": "data/jobs/job-promotions.json"
+     }
+    ],
+    "catalogOtherJobs": [],
+    "kitLevelBindings": [],
+    "kitFile": "data/jobs/curated/war.kit.json",
+    "curatedDisposition": "tactical",
+    "rule": "implemented = the action id is a sourceActionIds entry of a catalog ability whose jobIds contain this job (data/jobs/catalog-manifest.json files) or an actionId of this job kit levelBindings"
+   }
+  },
+  {
+   "level": 58,
+   "actionId": 3552,
+   "name": "泰然自若",
+   "bracket": "hw-51-60",
+   "owner": "WAR",
+   "roleAction": false,
+   "playerAction": true,
+   "category": "能力",
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 60.0,
+   "cooldownGroup": 14,
+   "maxCharges": 0,
+   "cost": {
+    "type": 0,
+    "rawValue": 0,
+    "note": "MP = rawValue x 100 (type 3, MEASURED comment tools/job_audit/check_kit_action_sheet.py); other types uninterpreted"
+   },
+   "range": 0,
+   "comboPredecessor": null,
+   "potencyAtUnlockBracket": {
+    "fromLevel": 58,
+    "toLevel": 83,
+    "values": {
+     "healPotency": 1200
+    },
+    "confidence": [
+     "high"
+    ]
+   },
+   "potencyAtLv60Bracket": {
+    "fromLevel": 58,
+    "toLevel": 83,
+    "values": {
+     "healPotency": 1200
+    },
+    "confidence": [
+     "high"
+    ]
+   },
+   "potencyLabel": "parsed from the 7.3 TC description text at the named level bracket (not a sheet column)",
+   "unlockQuest": {
+    "id": 66134,
+    "name": "斬不斷的恐懼",
+    "where": "this-lane"
+   },
+   "combat": {
+    "implemented": true,
+    "catalogAbilities": [
+     {
+      "abilityId": "war.equilibrium",
+      "file": "data/jobs/job-promotions.json"
+     }
+    ],
+    "catalogOtherJobs": [],
+    "kitLevelBindings": [],
+    "kitFile": "data/jobs/curated/war.kit.json",
+    "curatedDisposition": "tactical",
+    "rule": "implemented = the action id is a sourceActionIds entry of a catalog ability whose jobIds contain this job (data/jobs/catalog-manifest.json files) or an actionId of this job kit levelBindings"
+   }
+  },
+  {
+   "level": 60,
+   "actionId": 3550,
+   "name": "地毀人亡",
+   "bracket": "hw-51-60",
+   "owner": "WAR",
+   "roleAction": false,
+   "playerAction": true,
+   "category": "戰技",
+   "gcd": true,
+   "castSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "cooldownGroup": 58,
+   "maxCharges": 0,
+   "cost": {
+    "type": 22,
+    "rawValue": 50,
+    "note": "MP = rawValue x 100 (type 3, MEASURED comment tools/job_audit/check_kit_action_sheet.py); other types uninterpreted"
+   },
+   "range": 0,
+   "comboPredecessor": null,
+   "potencyAtUnlockBracket": {
+    "fromLevel": 60,
+    "toLevel": 71,
+    "values": {
+     "potency": 180
+    },
+    "confidence": [
+     "high"
+    ]
+   },
+   "potencyAtLv60Bracket": {
+    "fromLevel": 60,
+    "toLevel": 71,
+    "values": {
+     "potency": 180
+    },
+    "confidence": [
+     "high"
+    ]
+   },
+   "potencyLabel": "parsed from the 7.3 TC description text at the named level bracket (not a sheet column)",
+   "unlockQuest": {
+    "id": 66137,
+    "name": "為保護一切的亂擊",
+    "where": "this-lane"
+   },
+   "combat": {
+    "implemented": false,
+    "catalogAbilities": [],
+    "catalogOtherJobs": [],
+    "kitLevelBindings": [],
+    "kitFile": "data/jobs/curated/war.kit.json",
+    "curatedDisposition": "keep",
+    "rule": "implemented = the action id is a sourceActionIds entry of a catalog ability whose jobIds contain this job (data/jobs/catalog-manifest.json files) or an actionId of this job kit levelBindings"
+   }
+  }
+ ],
+ "traits": [
+  {
+   "level": 54,
+   "traitId": 265,
+   "name": "原初之魂精通",
+   "classJobId": 21,
+   "unlockQuest": {
+    "id": 66124,
+    "name": "追尋上古英雄",
+    "status": "ok"
+   },
+   "implemented": "not-assessed",
+   "note": "trait effects are modifiers; whether a Combat modifier exists was not assessed (only actions)"
+  },
+  {
+   "level": 60,
+   "traitId": 266,
+   "name": "鋼鐵旋風精通",
+   "classJobId": 21,
+   "unlockQuest": {
+    "id": 66137,
+    "name": "為保護一切的亂擊",
+    "status": "ok"
+   },
+   "implemented": "not-assessed",
+   "note": "trait effects are modifiers; whether a Combat modifier exists was not assessed (only actions)"
+  }
+ ],
+ "counts": {
+  "rows": 4,
+  "playerActions": 4,
+  "implemented": 2,
+  "hw51to60": 4,
+  "questGranted": 4,
+  "traits": 2
+ },
+ "labels": {
+  "MEASURED": "level, cast, recast, cost, range, UnlockLink, ClassJob, name: Action sheet row; quest names: Quest sheet",
+  "INFERRED": "gcd (CooldownGroup/AdditionalCooldownGroup 58), bracket classes",
+  "parsed": "potency values: description text parse of the 7.3 TC text",
+  "OPEN": "Combat balance of any value; trait modifier implementation"
+ }
+}

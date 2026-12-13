@@ -1,0 +1,222 @@
+{
+ "schema": "e27-hw-optional-definition/1",
+ "questId": 67822,
+ "name": "維護天空的和平",
+ "nativeId": "HeaVnm202_02286",
+ "level": 60,
+ "genre": "瑪哈之影",
+ "genreId": 20,
+ "category": "raid-chain: alliance (shadow of mhach)",
+ "groups": [
+  "optional:heavensward",
+  "genre:20"
+ ],
+ "requirements": {
+  "categoryName": "戰鬥精英 魔法導師",
+  "categoryId": 34,
+  "startClassJobId": null,
+  "previous": [
+   67821
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "grandCompany": null,
+  "grandCompanyRank": null,
+  "evidence": "client-sheet"
+ },
+ "previousStatus": [
+  {
+   "id": 67821,
+   "name": "禁忌城邦瑪哈",
+   "status": "this-lane"
+  }
+ ],
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1017168,
+  "name": "利奧法德",
+  "territoryId": 567,
+  "levelRow": 6261328,
+  "position": [
+   47.772,
+   -15.543,
+   39.083
+  ],
+  "exactInstance": false,
+  "evidence": "client-sheet (Quest.IssuerStart/IssuerLocation/TargetEnd -> Level)"
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1017200,
+  "name": "利奧法德",
+  "territoryId": 568,
+  "levelRow": 6261329,
+  "position": [
+   -3.261,
+   0.0,
+   2.143
+  ],
+  "exactInstance": false,
+  "evidence": "client-sheet (Quest.IssuerStart/IssuerLocation/TargetEnd -> Level)"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "kinds": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1017168,
+     "name": "利奧法德",
+     "placements": [
+      {
+       "territoryId": 567,
+       "levelRow": 6261328,
+       "position": [
+        47.772,
+        -15.543,
+        39.083
+       ],
+       "exactInstance": false
+      }
+     ]
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "todos": [],
+   "interactions": [],
+   "scenes": [],
+   "journalText": "帕洛克繫留基地的利奧法德在等待拉德莉亞醒來。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "kinds": [
+    "talk"
+   ],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1017200,
+     "name": "利奧法德",
+     "placements": [
+      {
+       "territoryId": 568,
+       "levelRow": 6261329,
+       "position": [
+        -3.261,
+        0.0,
+        2.143
+       ],
+       "exactInstance": false
+      }
+     ]
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "todos": [
+    {
+     "index": 0,
+     "text": "和利奧法德的房間的利奧法德對話",
+     "qty": 1
+    }
+   ],
+   "interactions": [],
+   "scenes": [],
+   "journalText": null
+  }
+ ],
+ "rewards": {
+  "gil": 615,
+  "expFactor": 0,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "instances": [],
+ "dutyClearRequirements": [],
+ "questBattles": [],
+ "itemsUsed": [],
+ "cutscenes": [
+  {
+   "instruction": "NCUT_01",
+   "cutsceneId": 1205
+  },
+  {
+   "instruction": "NCUT_02",
+   "cutsceneId": 1206
+  }
+ ],
+ "capabilities": [
+  "cutscene"
+ ],
+ "sceneMapFile": null,
+ "sceneSchema": 2,
+ "enabled": false,
+ "clientEvidenceComplete": false,
+ "sceneDispatch": {
+  "complete": true,
+  "basis": "structure",
+  "acceptScenes": [
+   0,
+   1
+  ],
+  "turnInScene": 7,
+  "unassignedScenes": [
+   2,
+   3,
+   6,
+   8,
+   9
+  ],
+  "noUnassignedContent": false,
+  "steps": [],
+  "source": "data/story/quests/scene-map.json (client-lua-static; the dispatch itself is server logic and is not in the client)"
+ },
+ "scriptKinds": {
+  "cutscene": [
+   7
+  ]
+ },
+ "pendingEffects": [],
+ "gates": [
+  "OPEN: no front scene plan (data/original-client/quests/scenes/67822.json) and no client evidence"
+ ],
+ "territoriesTouched": [
+  401,
+  567,
+  568
+ ],
+ "e27hwo": {
+  "lane": "c5-hw-optional",
+  "decision": "要改",
+  "sceneOnlyBlocked": false,
+  "registrable": false,
+  "blockerKinds": [
+   "scene-unassigned",
+   "territory-not-served"
+  ],
+  "blockers": [
+   "territory without NPC data in data/original-client/npcs: 567 帕洛克繫留基地, 568 利奧法德的房間",
+   "scene-map.json noUnassignedContent=false: scenes [2, 3, 6, 8, 9] are not assigned to any step (a content scene with no known trigger)"
+  ],
+  "territories": [
+   401,
+   567,
+   568
+  ],
+  "closedCapabilities": [],
+  "unservedTerritories": [
+   567,
+   568
+  ],
+  "needsTestGrant": [
+   67821
+  ],
+  "frontScenePlan": false,
+  "sourceRule": "Codex hw-base/optional-quests list (clue) re-derived from the Quest sheet; rules = lane x-hw-3"
+ }
+}

@@ -1,0 +1,288 @@
+{
+ "schemaVersion": 1,
+ "lane": "c5-hw-duties",
+ "tool": "e27-c5-hw-duties/2026-12-12",
+ "status": "DEFAULT-OFF candidate data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
+ "cfc": 182,
+ "tcName": "險峻峽谷塞爾法特爾溪谷",
+ "territoryType": 1113,
+ "territoryName": "r2d3_re",
+ "placeName": "塞爾法特爾溪谷",
+ "instanceContent": 46,
+ "dutyClass": "dungeon",
+ "contentTypeNameTC": "迷宮挑戰",
+ "expansion": "蒼天伊修加爾德",
+ "party": {
+  "total": 4,
+  "parties": 1,
+  "rolesPerParty": {
+   "tank": 1,
+   "healer": 1,
+   "melee": 1,
+   "ranged": 1
+  },
+  "tier": "MEASURED (ContentMemberType via catalogue/duties.json); role order INFERRED",
+  "companions": "one player + recruited AI companions fill every other slot (project rule); recruited on entry, released after the duty",
+  "dutySupport": [
+   {
+    "dawnContentRow": 222,
+    "memberNpcRows": []
+   }
+  ],
+  "dutySupportNote": "DawnContent row present = the client has a Duty Support entry (INFERRED); member NPC list not in the sheet rows read"
+ },
+ "levelRequired": 60,
+ "levelSync": 60,
+ "itemLevelRequired": 210,
+ "itemLevelSync": 0,
+ "levelSyncTier": "MEASURED (ContentFinderCondition via catalogue/duties.json)",
+ "allowUndersized": true,
+ "timeLimitMin": 90,
+ "entry": {
+  "msqQuests": [
+   {
+    "id": 67878,
+    "tcName": "險峻溪谷",
+    "instruction": "INSTANCEDUNGEON0",
+    "previousQuests": [
+     {
+      "id": 67877,
+      "tcName": "伊修加爾德假日"
+     }
+    ],
+    "classJobLevel": 60,
+    "tier": "MEASURED (Quest sheet via data/story projection); 'the duty is entered through this quest' INFERRED"
+   }
+  ],
+  "cfcUnlockQuest": null,
+  "questsUnlockingViaReward": [],
+  "note": "CFC.UnlockQuest empty and no quest reward unlocks it; Duty Finder unlock rule OPEN"
+ },
+ "registration": {
+  "state": "registered-inert",
+  "enabled": false,
+  "registered": false,
+  "note": "inert until an integrator adds it to duties/index.json; held/open = no single final body"
+ },
+ "objectiveText": {
+  "rows": [
+   {
+    "id": 13000,
+    "text": "到達巢營門前"
+   },
+   {
+    "id": 13001,
+    "text": "打倒飛天槍奴扎爾・懷羅克"
+   },
+   {
+    "id": 13002,
+    "text": "到達塔帕索利鬥技場"
+   },
+   {
+    "id": 13003,
+    "text": "打倒旋風扇德托里・西羅克"
+   },
+   {
+    "id": 13004,
+    "text": "清除阻擋的敵人"
+   }
+  ],
+  "tier": "MEASURED text rows inside InstanceContent Column39..Column40 starting with 打倒/突破/到達/殲滅/清除; objective meaning INFERRED"
+ },
+ "boss": {
+  "bnpcNameId": 5272,
+  "displayName": "晴天霹靂 托佐爾・法托特爾",
+  "nameVerdict": "corroborated",
+  "nameSources": [
+   "InstanceContent Column38 = 5272",
+   "BossMod D153TozolHuatotl NameID 5272 / base 6050",
+   "Lodestone section 2 Tozol Huatotl",
+   "AkuTrack (5272, 6050) MC 1582 rank 2"
+  ],
+  "icLinkColumn38": {
+   "value": 5272,
+   "text": "晴天霹靂 托佐爾・法托特爾"
+  },
+  "finalBody": {
+   "bnpcNameId": 5272,
+   "displayName": "晴天霹靂 托佐爾・法托特爾",
+   "bnpcBase": 6050,
+   "modelChara": 1582,
+   "rank": 2,
+   "akuTrackRows": 7,
+   "kind": "finalBody"
+  },
+  "heldBodies": [],
+  "heldReason": null,
+  "helperBodiesWithBossNames": [],
+  "otherRank2Bodies": [
+   {
+    "bnpcNameId": 1644,
+    "displayName": "迦樓羅",
+    "bnpcBase": 6052,
+    "modelChara": 303,
+    "rank": 2,
+    "akuTrackRows": 2,
+    "kind": "other",
+    "note": "迦樓羅 rank-2 body seen 2 times in this territory; role in the final fight OPEN; never credits the clear"
+   }
+  ],
+  "alsoNameRows": [],
+  "midBosses": [
+   {
+    "bnpcNameId": 5265,
+    "displayName": "飛天槍 奴札爾・懷羅克",
+    "bnpcBase": 6043,
+    "modelChara": 1584,
+    "rank": 6,
+    "akuTrackRows": 14,
+    "kind": "midBoss"
+   },
+   {
+    "bnpcNameId": 5269,
+    "displayName": "旋風扇德托里・西羅克",
+    "bnpcBase": 6047,
+    "modelChara": 1663,
+    "rank": 6,
+    "akuTrackRows": 5,
+    "kind": "midBoss"
+   }
+  ],
+  "deathCreditRule": {
+   "requireNameId": 5272,
+   "requireBaseId": 6050,
+   "never": "helper bases (ModelChara 480), mid bosses, other rank-2 bodies, name-only matches"
+  },
+  "placement": {
+   "status": "OPEN",
+   "reason": "no native encounter/LGB anchor for the boss in this territory; AkuTrack rows are wandering samples, not spawn points"
+  },
+  "bossmodReference": [
+   {
+    "moduleClass": "D150ChasmHarpeia",
+    "nameID": "5253u",
+    "recordNameId": 5253,
+    "recordBase": 6063
+   },
+   {
+    "moduleClass": "D150SiegeGobbue",
+    "nameID": "5254u",
+    "recordNameId": 5254,
+    "recordBase": 6069
+   },
+   {
+    "moduleClass": "D150XelphatolSkycaller",
+    "nameID": "5264u",
+    "recordNameId": 5264,
+    "recordBase": 6072
+   },
+   {
+    "moduleClass": "D150XelphatolSwiftbeak",
+    "nameID": "5261",
+    "recordNameId": 5261,
+    "recordBase": 6074
+   },
+   {
+    "moduleClass": "D151NuzalHueloc",
+    "nameID": "5265",
+    "recordNameId": 5265,
+    "recordBase": 6043
+   },
+   {
+    "moduleClass": "D152DotoliCiloc",
+    "nameID": "5269",
+    "recordNameId": 5269,
+    "recordBase": 6047
+   },
+   {
+    "moduleClass": "D152DotoliCiloc",
+    "nameID": "5269u",
+    "recordNameId": 5269,
+    "recordBase": 6047
+   },
+   {
+    "moduleClass": "D153TozolHuatotl",
+    "nameID": "5272",
+    "recordNameId": 5272,
+    "recordBase": 6050
+   },
+   {
+    "moduleClass": "D153TozolHuatotl",
+    "nameID": "5272u",
+    "recordNameId": 5272,
+    "recordBase": 6050
+   }
+  ],
+  "lodestoneBosses": [
+   {
+    "section": 0,
+    "en": "Nuzal Hueloc"
+   },
+   {
+    "section": 1,
+    "en": "Dotoli Ciloc"
+   },
+   {
+    "section": 2,
+    "en": "Tozol Huatotl"
+   }
+  ],
+  "tiers": "BNpcName text, BNpcBase ModelChara/rank MEASURED (TC sheet); BossMod/Lodestone reference tier; AkuTrack community observation (Global-collected, _TW_7_3_verified false); 'final boss' INFERRED until a live death record"
+ },
+ "completion": {
+  "enabled": false,
+  "mode": "duty-clear-result",
+  "finalDeathBinding": null,
+  "clearSequence": [
+   {
+    "quest": 67878,
+    "questName": "險峻溪谷",
+    "todoIndex": 2,
+    "completesSeq": 3,
+    "listener": 5010000,
+    "levelRow": 6445578,
+    "territory": 1113,
+    "text": "突破險峻峽谷塞爾法特爾溪谷",
+    "tier": "MEASURED (data/story/msq/quests todo; listener 5010000 in the duty territory)"
+   }
+  ],
+  "postResult": [
+   {
+    "quest": 67878,
+    "todoIndex": 3,
+    "completesSeq": 4,
+    "listener": 5020000,
+    "levelRow": 6445303,
+    "territory": 155,
+    "text": "突破險峻峽谷塞爾法特爾溪谷",
+    "tier": "MEASURED todo; meaning 'result after leaving the duty' INFERRED"
+   }
+  ],
+  "requires": [
+   {
+    "kind": "final-boss-death",
+    "status": "OPEN",
+    "reason": "no local source links the boss death to the duty clear; needs one live death record"
+   }
+  ]
+ },
+ "flow": {
+  "bgm": 405,
+  "winBgm": 18,
+  "cutsceneRow": 1330,
+  "lgbEventRange": 6399476,
+  "clearExp": {
+   "FinalBossExp": 38840,
+   "InstanceClearExp": 191800,
+   "InstanceClearGil": 3600
+  },
+  "tier": "MEASURED sheet values, column meanings INFERRED (pinned schema, same reading as duty2x-a)",
+  "order": "boss falls -> clear image/sound -> chest -> stay -> exit -> return reward: every step OPEN until seen in the client"
+ },
+ "open": [
+  "final boss death -> duty clear (all)",
+  "boss spawn placement / arrival PopRange (entrance)",
+  "chest loot and exit flow",
+  "Duty Finder unlock and item-level gate behaviour"
+ ]
+}

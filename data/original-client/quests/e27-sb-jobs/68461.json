@@ -1,0 +1,256 @@
+{
+ "schema": "e27-c5-sb-jobs-definition/1",
+ "questId": 68461,
+ "name": "唯一的家人",
+ "nativeId": "JobSch650_02925",
+ "level": 65,
+ "genre": "學者任務",
+ "job": "SCH",
+ "chainIndex": 26,
+ "chainLength": 30,
+ "groups": [
+  "job:stormblood:SCH"
+ ],
+ "jobKind": "combat",
+ "requirements": {
+  "categoryName": "學者",
+  "categoryId": 29,
+  "startClassJobId": null,
+  "previous": [
+   68460
+  ],
+  "previousJoin": "all",
+  "previousStatus": [
+   {
+    "id": 68460,
+    "name": "瑟托托的蹤跡",
+    "status": "in this lane (inert)",
+    "isMsq": false
+   }
+  ],
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1021911,
+  "name": "阿爾卡・佐爾卡",
+  "territoryId": 153,
+  "levelRow": 6922391,
+  "position": [
+   -220.815,
+   21.263,
+   363.42
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1021911,
+  "name": "阿爾卡・佐爾卡",
+  "territoryId": 153,
+  "levelRow": 6922391,
+  "position": [
+   -220.815,
+   21.263,
+   363.42
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "alsoTypes": [],
+   "typeEvidence": "client-sheet",
+   "todos": [],
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "id": 1021911,
+     "name": "阿爾卡・佐爾卡",
+     "role": "issuer",
+     "territoryId": 153,
+     "levelRow": 6922391
+    }
+   ],
+   "presentActors": 1
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "alsoTypes": [],
+   "typeEvidence": "client-sheet",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和無限城古堡前的阿爾卡・佐爾卡會合",
+     "qty": 1
+    }
+   ],
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "id": 1021913,
+     "name": "阿爾卡・佐爾卡",
+     "role": "target",
+     "territoryId": 153,
+     "levelRow": 6922403
+    },
+    {
+     "kind": "EObj",
+     "id": 2008561,
+     "name": null,
+     "role": "present"
+    }
+   ],
+   "presentActors": 2
+  },
+  {
+   "seq": 2,
+   "type": "quest-battle",
+   "alsoTypes": [],
+   "typeEvidence": "client-sheet",
+   "todos": [
+    {
+     "index": 1,
+     "text": "和無限城古堡前的阿爾卡・佐爾卡會合",
+     "qty": 1
+    }
+   ],
+   "targets": [
+    {
+     "kind": "special",
+     "id": 5020000,
+     "name": null,
+     "role": "content-result"
+    }
+   ],
+   "presentActors": 0
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "alsoTypes": [],
+   "typeEvidence": "client-sheet",
+   "todos": [
+    {
+     "index": 2,
+     "text": "和恬靜路營地的阿爾卡・佐爾卡對話",
+     "qty": 1
+    }
+   ],
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "id": 1021911,
+     "name": "阿爾卡・佐爾卡",
+     "role": "target",
+     "territoryId": 153,
+     "levelRow": 6922391
+    }
+   ],
+   "presentActors": 1
+  }
+ ],
+ "rewards": {
+  "gil": 1857,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "action": null,
+  "otherReward": null,
+  "systemReward": [],
+  "unlocks": [],
+  "unlockParams": [],
+  "evidence": "client-sheet (Quest reward columns); expAmount needs the ParamGrow formula, not mapped"
+ },
+ "cutscenes": [
+  1512
+ ],
+ "questBattles": [
+  {
+   "questBattleId": 176,
+   "instruction": "QUESTBATTLE0",
+   "territoryIds": [
+    721
+   ],
+   "sheetRow": true,
+   "linkedQuest": 68461,
+   "servedFile": false
+  }
+ ],
+ "instances": [],
+ "capabilities": [
+  "cutscene",
+  "quest-battle",
+  "scene-zone-move"
+ ],
+ "tier": "D",
+ "sceneMapFile": null,
+ "sceneMapReadiness": {
+  "stepsWithoutMapping": [],
+  "stepsWithOrderDpOnly": [],
+  "mappedForPlay": true,
+  "mappedButUnconfirmed": false
+ },
+ "e27": {
+  "lane": "c5-sb-jobs",
+  "registered": false,
+  "enabled": false,
+  "registrationCandidate": false,
+  "decision": "先留",
+  "decisionReason": "structural blockers: capability, quest-battle-data, territory",
+  "clueCodex": {
+   "status": "OPEN",
+   "abilities": null,
+   "duties": null,
+   "basis": "work/codex/sb-base/quest-status.json (clue only, never a value source)"
+  },
+  "inCodexJobQuestsProposal": false,
+  "blockers": [
+   {
+    "kind": "quest-battle-data",
+    "detail": "no data/original-client/quest-battles/176.json"
+   },
+   {
+    "kind": "capability",
+    "detail": "quest-battle"
+   },
+   {
+    "kind": "territory",
+    "territoryId": 721,
+    "uses": [
+     "quest-battle 176",
+     "territory-param TERRITORYTYPE0"
+    ]
+   },
+   {
+    "kind": "quest-exp-table",
+    "detail": "Lv65 is above data/original-client/quests/quest-exp.json levels 1..60; QuestExpTable.Original clamps the level (src/Reimagined.Runs/ClientQuests.cs:271)"
+   },
+   {
+    "kind": "scene-map-file",
+    "detail": "no data/original-client/quests/scenes/68461.json"
+   },
+   {
+    "kind": "level-above-list-cap",
+    "detail": "Lv65 > MAX_LEVEL = 50 of the playable list builder (work/e25d/tools/build_playable_e25d.py:80)"
+   },
+   {
+    "kind": "prerequisite",
+    "detail": "previous quests not in playable.json (all): 68460 in this lane (inert)"
+   }
+  ],
+  "blockerKinds": [
+   "capability",
+   "level-above-list-cap",
+   "prerequisite",
+   "quest-battle-data",
+   "quest-exp-table",
+   "scene-map-file",
+   "territory"
+  ],
+  "sceneMapBasis": "work/lane-scenes build_scenes.build_one run in memory on the work/quest-data record (alignment INFERRED); not a client measurement",
+  "note": "Inert proposal. Nothing reads data/original-client/quests/e27-sb-jobs/. Not a playable.json entry; do not load until every blocker is cleared."
+ }
+}

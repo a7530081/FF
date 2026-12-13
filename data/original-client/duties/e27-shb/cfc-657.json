@@ -1,0 +1,197 @@
+{
+ "schemaVersion": 1,
+ "lane": "c5-shb-duties",
+ "tool": "e27-c5-shb-duties/2026-12-12",
+ "status": "DEFAULT-OFF candidate data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
+ "cfc": 657,
+ "tcName": "緹坦妮雅殲滅戰",
+ "territoryType": 845,
+ "territoryName": "n4fa",
+ "placeName": "妖精王舞場",
+ "instanceContent": 20062,
+ "dutyClass": "trial",
+ "contentTypeNameTC": "討伐殲滅戰",
+ "expansion": "漆黑反叛者",
+ "party": {
+  "total": 8,
+  "parties": 1,
+  "rolesPerParty": {
+   "tank": 2,
+   "healer": 2,
+   "melee": 2,
+   "ranged": 2
+  },
+  "tier": "MEASURED (ContentMemberType via catalogue/duties.json); role order INFERRED",
+  "companions": "one player + recruited AI companions fill every other slot (project rule); recruited on entry, released after the duty",
+  "dutySupport": [],
+  "dutySupportNote": "no DawnContent row: companion roster for this trial is OPEN (owner decision: generic recruited AI by role)"
+ },
+ "levelRequired": 73,
+ "levelSync": 74,
+ "itemLevelRequired": 0,
+ "itemLevelSync": 0,
+ "levelSyncTier": "MEASURED (ContentFinderCondition via catalogue/duties.json); itemLevelSync 0 = no item-level sync column value",
+ "allowUndersized": true,
+ "timeLimitMin": 60,
+ "entry": {
+  "msqQuests": [
+   {
+    "id": 68856,
+    "tcName": "美餐一頓",
+    "instruction": "INSTANCEDUNGEON0",
+    "previousQuests": [
+     {
+      "id": 68855,
+      "tcName": "賽特的朋友"
+     }
+    ],
+    "classJobLevel": 73,
+    "tier": "MEASURED (Quest sheet via data/story projection); 'the duty is entered through this quest' INFERRED"
+   }
+  ],
+  "cfcUnlockQuest": null,
+  "questsUnlockingViaReward": [],
+  "note": "CFC.UnlockQuest empty and no quest reward unlocks it; Duty Finder unlock rule OPEN"
+ },
+ "registration": {
+  "state": "registered-inert",
+  "enabled": false,
+  "registered": false,
+  "note": "inert until an integrator adds it to duties/index.json; held/open = no single final body"
+ },
+ "objectiveText": {
+  "rows": [],
+  "tier": "MEASURED text rows inside InstanceContent Column39..Column40 starting with 打倒/突破/到達/殲滅/清除; objective meaning INFERRED"
+ },
+ "boss": {
+  "bnpcNameId": 8361,
+  "displayName": "緹坦妮雅",
+  "nameVerdict": "corroborated-without-sheet-link",
+  "nameSources": [
+   "BossMod T01Titania NameID 8361 / base 10221",
+   "Lodestone Titania",
+   "AkuTrack (8361, 10221) rank 2: the only rank-2 body observed in the territory",
+   "quest todo text 討伐靈光衛緹坦妮雅 (68856)",
+   "InstanceContent Column38 = 0 (trial rows carry no link)"
+  ],
+  "icLinkColumn38": {
+   "value": 0,
+   "text": null
+  },
+  "finalBody": {
+   "bnpcNameId": 8361,
+   "displayName": "緹坦妮雅",
+   "bnpcBase": 10221,
+   "modelChara": 2474,
+   "rank": 2,
+   "akuTrackRows": 13,
+   "kind": "finalBody"
+  },
+  "heldBodies": [],
+  "heldReason": null,
+  "helperBodiesWithBossNames": [
+   {
+    "bnpcNameId": 8361,
+    "displayName": "緹坦妮雅",
+    "bnpcBase": 9020,
+    "modelChara": 480,
+    "rank": 0,
+    "akuTrackRows": 22,
+    "kind": "helper-never-credits"
+   }
+  ],
+  "otherRank2Bodies": [],
+  "alsoNameRows": [],
+  "midBosses": [],
+  "midBossesTier": "BossMod reference pairs (name, base) in this territory; text MEASURED from the sheet; order and placement OPEN",
+  "deathCreditRule": {
+   "requireNameId": 8361,
+   "requireBaseId": 10221,
+   "never": "helper bases (ModelChara 480), mid bosses, other rank-2 bodies, name-only matches"
+  },
+  "placement": {
+   "status": "OPEN",
+   "reason": "no native encounter/LGB anchor for the boss in this territory; AkuTrack rows are wandering samples, not spawn points"
+  },
+  "bossmodReference": [
+   {
+    "moduleClass": "T01Titania",
+    "nameID": "8361",
+    "recordNameId": 8361,
+    "recordBase": 10221
+   },
+   {
+    "moduleClass": "Titania",
+    "nameID": "8361u",
+    "recordNameId": 8361,
+    "recordBase": 10221
+   }
+  ],
+  "lodestoneBosses": [
+   {
+    "section": 0,
+    "en": "Titania"
+   }
+  ],
+  "tiers": "BNpcName text, BNpcBase ModelChara/rank MEASURED (TC sheet); BossMod/Lodestone reference tier; AkuTrack community observation (Global-collected, _TW_7_3_verified false); 'final boss' INFERRED until a live death record"
+ },
+ "completion": {
+  "enabled": false,
+  "mode": "duty-clear-result",
+  "finalDeathBinding": null,
+  "clearSequence": [
+   {
+    "quest": 68856,
+    "questName": "美餐一頓",
+    "todoIndex": 1,
+    "completesSeq": 2,
+    "acceptedAtSeq": 2,
+    "advancesToSeq": 3,
+    "listener": 5010000,
+    "levelRow": 7935427,
+    "territory": 845,
+    "text": "討伐靈光衛緹坦妮雅",
+    "tier": "MEASURED (data/story/msq/quests todo + objectives.sequences: the 5010000 listener of this todo sits in sequence completesSeq, so the clear is accepted while the quest is AT that seq and moves it to the next todo's seq; same reading as DutyQuestResults.cs, which accepts when progress.Seq is in clearSequence)"
+   }
+  ],
+  "postResult": [
+   {
+    "quest": 68856,
+    "todoIndex": 2,
+    "completesSeq": 3,
+    "listener": 5020000,
+    "otherTargets": [],
+    "levelRow": 7935425,
+    "territory": 816,
+    "text": "討伐靈光衛緹坦妮雅",
+    "tier": "MEASURED todo; meaning 'result after leaving the duty' INFERRED"
+   }
+  ],
+  "requires": [
+   {
+    "kind": "final-boss-death",
+    "status": "OPEN",
+    "reason": "no local source links the boss death to the duty clear; needs one live death record"
+   }
+  ]
+ },
+ "flow": {
+  "bgm": 683,
+  "winBgm": 18,
+  "cutsceneRow": 2150,
+  "lgbEventRange": 0,
+  "clearExp": {
+   "FinalBossExp": 30294,
+   "InstanceClearExp": 0,
+   "InstanceClearGil": 0
+  },
+  "tier": "MEASURED sheet values, column meanings INFERRED (pinned schema, same reading as e27-hw)",
+  "order": "boss falls -> clear image/sound -> chest -> stay -> exit -> return reward: every step OPEN until seen in the client"
+ },
+ "open": [
+  "final boss death -> duty clear (all)",
+  "boss spawn placement / arrival PopRange (entrance)",
+  "chest loot and exit flow",
+  "Duty Finder unlock and item-level gate behaviour"
+ ]
+}

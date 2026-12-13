@@ -1,0 +1,222 @@
+{
+ "schemaVersion": 1,
+ "lane": "c5-ew-duties",
+ "tool": "e27-c5-ew-duties/2026-12-12",
+ "status": "DEFAULT-OFF candidate data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
+ "cfc": 964,
+ "tcName": "澤羅姆斯殲滅戰",
+ "territoryType": 1168,
+ "territoryName": "z5fc",
+ "placeName": "紅月深處",
+ "instanceContent": 20091,
+ "dutyClass": "trial",
+ "contentTypeNameTC": "討伐殲滅戰",
+ "expansion": "曉月之終途",
+ "party": {
+  "total": 8,
+  "parties": 1,
+  "rolesPerParty": {
+   "tank": 2,
+   "healer": 2,
+   "melee": 2,
+   "ranged": 2
+  },
+  "tier": "MEASURED (ContentMemberType via catalogue/duties.json); role order INFERRED",
+  "companions": "one player + recruited AI companions fill every other slot (project rule); recruited on entry, released after the duty",
+  "dutySupport": [],
+  "dutySupportNote": "no DawnContent row: companion roster for this trial is OPEN (owner decision: generic recruited AI by role)"
+ },
+ "levelRequired": 90,
+ "levelSync": 90,
+ "itemLevelRequired": 625,
+ "itemLevelSync": 0,
+ "levelSyncTier": "MEASURED (ContentFinderCondition via catalogue/duties.json)",
+ "allowUndersized": true,
+ "timeLimitMin": 60,
+ "entry": {
+  "msqQuests": [
+   {
+    "id": 70284,
+    "tcName": "虛無界的英雄",
+    "instruction": "INSTANCEDUNGEON1",
+    "previousQuests": [
+     {
+      "id": 70283,
+      "tcName": "超越時空的思念"
+     }
+    ],
+    "classJobLevel": 90,
+    "tier": "MEASURED (Quest sheet via data/story projection); 'the duty is entered through this quest' INFERRED"
+   }
+  ],
+  "cfcUnlockQuest": null,
+  "questsUnlockingViaReward": [],
+  "note": "Duty Finder unlock rule OPEN (CFC.UnlockQuest and quest-reward unlocks as read in the catalogue)"
+ },
+ "registration": {
+  "state": "registered-inert",
+  "enabled": false,
+  "registered": false,
+  "note": "inert until an integrator adds it to duties/index.json; held/open = no single final body"
+ },
+ "objectiveText": {
+  "rows": [],
+  "tier": "MEASURED text rows inside InstanceContent Column39..Column40 starting with 打倒/突破/到達/殲滅/清除; objective meaning INFERRED"
+ },
+ "boss": {
+  "bnpcNameId": 12586,
+  "displayName": "澤羅姆斯",
+  "nameVerdict": "corroborated-without-sheet-link",
+  "nameSources": [
+   "BossMod T07Zeromus NameID 12586 / base 16462",
+   "boss_aggro_distances 12586",
+   "Lodestone Zeromus",
+   "AkuTrack (12586, 16462) rank 2 (2 rows: thin)"
+  ],
+  "icLinkColumn38": {
+   "value": 0,
+   "text": null
+  },
+  "finalBody": {
+   "bnpcNameId": 12586,
+   "displayName": "澤羅姆斯",
+   "bnpcBase": 16462,
+   "modelChara": 3922,
+   "rank": 2,
+   "akuTrackRows": 2,
+   "kind": "finalBody"
+  },
+  "heldBodies": [],
+  "heldReason": null,
+  "helperBodiesWithBossNames": [
+   {
+    "bnpcNameId": 12586,
+    "displayName": "澤羅姆斯",
+    "bnpcBase": 9020,
+    "modelChara": 480,
+    "rank": 0,
+    "akuTrackRows": 54,
+    "kind": "helper-never-credits"
+   }
+  ],
+  "otherRank2Bodies": [],
+  "otherSameNameBodies": [],
+  "alsoNameRows": [],
+  "midBosses": [],
+  "midBossRule": "every non-helper rank-6 body observed in this territory (EW mid bosses are rank 6; MEASURED BNpcBase Column10)",
+  "deathCreditRule": {
+   "requireNameId": 12586,
+   "requireBaseId": 16462,
+   "never": "helper bases (ModelChara 480, e.g. base 9020), mid bosses, same-name other bodies, name-only matches"
+  },
+  "placement": {
+   "status": "OPEN",
+   "lookup": {
+    "index": "nj4h96:index/assets.sqlite table scenes (read-only)",
+    "bgPath": "ex4/05_zon_z5/fld/z5fc/level/z5fc",
+    "lgbFilesChecked": [
+     "bg/ex4/05_zon_z5/fld/z5fc/level/bg.lgb",
+     "bg/ex4/05_zon_z5/fld/z5fc/level/planevent.lgb",
+     "bg/ex4/05_zon_z5/fld/z5fc/level/planlive.lgb",
+     "bg/ex4/05_zon_z5/fld/z5fc/level/planmap.lgb",
+     "bg/ex4/05_zon_z5/fld/z5fc/level/sound.lgb",
+     "bg/ex4/05_zon_z5/fld/z5fc/level/vfx.lgb"
+    ],
+    "lgbInstanceTypes": {
+     "BG": 153,
+     "EnvLocation": 1,
+     "EnvSet": 1,
+     "EventNPC": 1,
+     "EventObject": 5,
+     "EventRange": 4,
+     "Light": 42,
+     "MapRange": 2,
+     "PopRange": 1,
+     "SharedGroup": 13,
+     "Sound": 4,
+     "Treasure": 1,
+     "VFX": 7
+    },
+    "finalBaseInstances": [],
+    "worldEvidenceTwClientPlacementRows": 0,
+    "worldEvidenceFinalBaseRows": [],
+    "projectSpawnFiles": [],
+    "result": "no instance with baseId 16462 in the LGB files listed (any instance type; types 83/87/90 undecoded); no tw_client_placement_references row for it; no data/original-client/spawns file for this territory"
+   },
+   "reason": "no native encounter or LGB anchor for the boss; AkuTrack rows are wandering samples, not spawn points"
+  },
+  "bossmodReference": [
+   {
+    "moduleClass": "T07Zeromus",
+    "nameID": "12586",
+    "recordNameId": 12586,
+    "recordBase": 16462
+   }
+  ],
+  "lodestoneBosses": [
+   {
+    "section": 0,
+    "en": "Zeromus"
+   }
+  ],
+  "tiers": "BNpcName text, BNpcBase ModelChara/rank MEASURED (TC sheet); BossMod/Lodestone reference tier; AkuTrack community observation (Global-collected, _TW_7_3_verified false); 'final boss' INFERRED until a live death record"
+ },
+ "completion": {
+  "enabled": false,
+  "mode": "duty-clear-result",
+  "finalDeathBinding": null,
+  "clearSequence": [
+   {
+    "quest": 70284,
+    "questName": "虛無界的英雄",
+    "todoIndex": 4,
+    "atSeq": 5,
+    "nextSeq": 6,
+    "listener": 5010000,
+    "levelRow": 10110461,
+    "territory": 1168,
+    "text": "討伐澤羅姆斯",
+    "otherTerritoriesOnTodo": [],
+    "tier": "MEASURED (data/story/msq/quests todo; listener 5010000 in the duty territory); 'atSeq = quest sequence while this todo is active' INFERRED (last todo carries 255 = SEQ_FINAL; same reading as src/Reimagined.Runs/DutyQuestResults.cs and Codex's manifest)"
+   }
+  ],
+  "postResult": [
+   {
+    "quest": 70284,
+    "todoIndex": 5,
+    "atSeq": 6,
+    "listener": 5020000,
+    "levelRow": 10110318,
+    "territory": 1162,
+    "text": "討伐澤羅姆斯",
+    "tier": "MEASURED todo; meaning 'result after leaving the duty' INFERRED"
+   }
+  ],
+  "requires": [
+   {
+    "kind": "final-boss-death",
+    "status": "OPEN",
+    "reason": "no local source links the boss death to the duty clear; needs one live death record"
+   }
+  ]
+ },
+ "flow": {
+  "bgm": 987,
+  "winBgm": 18,
+  "cutsceneRow": 3195,
+  "lgbEventRange": 0,
+  "clearExp": {
+   "FinalBossExp": 24860,
+   "InstanceClearExp": 0,
+   "InstanceClearGil": 0
+  },
+  "tier": "MEASURED sheet values, column meanings INFERRED (pinned schema, same reading as duty2x-a / c5-hw-duties)",
+  "order": "boss falls -> clear image/sound -> chest -> stay -> exit -> return reward: every step OPEN until seen in the client"
+ },
+ "open": [
+  "final boss death -> duty clear (all)",
+  "boss spawn placement / arrival PopRange (entrance): no instance of the final base in the LGB files checked; how it spawns is OPEN",
+  "chest loot and exit flow",
+  "Duty Finder unlock and item-level gate behaviour"
+ ]
+}

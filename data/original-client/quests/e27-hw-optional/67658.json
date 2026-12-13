@@ -1,0 +1,219 @@
+{
+ "schema": "e27-hw-optional-definition/1",
+ "questId": 67658,
+ "name": "伊修加爾德的危險標的怪物",
+ "nativeId": "HeaVny813_02122",
+ "level": 60,
+ "genre": "支線任務：伊修加爾德",
+ "genreId": 115,
+ "category": "zone side quest with unlock signal",
+ "groups": [
+  "optional:heavensward",
+  "genre:115"
+ ],
+ "requirements": {
+  "categoryName": "戰鬥精英 魔法導師",
+  "categoryId": 34,
+  "startClassJobId": null,
+  "previous": [
+   67657
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "grandCompany": null,
+  "grandCompanyRank": null,
+  "evidence": "client-sheet"
+ },
+ "previousStatus": [
+  {
+   "id": 67657,
+   "name": "伊修加爾德的高級狩獵任務",
+   "status": "other-unlisted"
+  }
+ ],
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1012225,
+  "name": "阿爾多蘭",
+  "territoryId": 418,
+  "levelRow": 5854518,
+  "position": [
+   90.105,
+   15.091,
+   30.07
+  ],
+  "exactInstance": true,
+  "evidence": "client-sheet (Quest.IssuerStart/IssuerLocation/TargetEnd -> Level)"
+ },
+ "receiver": {
+  "kind": "EObj",
+  "id": 2005909,
+  "name": "兵團告示板",
+  "territoryId": 418,
+  "levelRow": 5892509,
+  "position": [
+   73.908,
+   24.323,
+   22.067
+  ],
+  "exactInstance": true,
+  "evidence": "client-sheet (Quest.IssuerStart/IssuerLocation/TargetEnd -> Level)"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "kinds": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1012225,
+     "name": "阿爾多蘭",
+     "placements": [
+      {
+       "territoryId": 418,
+       "levelRow": 5854518,
+       "position": [
+        90.105,
+        15.091,
+        30.07
+       ],
+       "exactInstance": true
+      }
+     ]
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "todos": [],
+   "interactions": [],
+   "scenes": [],
+   "journalText": "忘憂騎士亭的阿爾多蘭有通緝令想要派發給冒險者。"
+  },
+  {
+   "seq": 255,
+   "type": "unresolved",
+   "kinds": [
+    "interact-eobj"
+   ],
+   "targetEnpc": [],
+   "targetEobj": [
+    {
+     "eobjId": 2005909,
+     "name": "兵團告示板",
+     "placements": [
+      {
+       "territoryId": 418,
+       "levelRow": 5892509,
+       "position": [
+        73.908,
+        24.323,
+        22.067
+       ]
+      }
+     ]
+    }
+   ],
+   "kills": [],
+   "todos": [
+    {
+     "index": 0,
+     "text": "調查兵團告示板",
+     "qty": 1
+    }
+   ],
+   "interactions": [],
+   "scenes": [],
+   "journalText": null
+  }
+ ],
+ "rewards": {
+  "gil": 485,
+  "expFactor": 0,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "instances": [],
+ "dutyClearRequirements": [],
+ "questBattles": [],
+ "itemsUsed": [],
+ "cutscenes": [],
+ "capabilities": [
+  "eobj-interact"
+ ],
+ "sceneMapFile": null,
+ "sceneSchema": 2,
+ "enabled": false,
+ "clientEvidenceComplete": false,
+ "sceneDispatch": {
+  "complete": true,
+  "basis": "structure",
+  "acceptScenes": [
+   0,
+   1
+  ],
+  "turnInScene": 3,
+  "unassignedScenes": [
+   4
+  ],
+  "noUnassignedContent": false,
+  "steps": [],
+  "source": "data/story/quests/scene-map.json (client-lua-static; the dispatch itself is server logic and is not in the client)"
+ },
+ "scriptKinds": {
+  "screen_image": [
+   3
+  ],
+  "system_talk": [
+   3
+  ]
+ },
+ "pendingEffects": [
+  {
+   "kind": "unlock-param",
+   "detail": {
+    "instruction": "UNLOCK_IMAGE_MOBHUNT",
+    "value": 326
+   },
+   "label": "MEASURED (QuestParams instruction); meaning OPEN"
+  }
+ ],
+ "gates": [
+  "OPEN: no front scene plan (data/original-client/quests/scenes/67658.json) and no client evidence"
+ ],
+ "territoriesTouched": [
+  418
+ ],
+ "e27hwo": {
+  "lane": "c5-hw-optional",
+  "decision": "先留",
+  "sceneOnlyBlocked": false,
+  "registrable": false,
+  "blockerKinds": [
+   "non-npc-endpoint",
+   "scene-unassigned",
+   "unresolved-step",
+   "unserved-capability"
+  ],
+  "blockers": [
+   "closed capability: eobj-interact (object / area step is not served (no EObj or area-marker dispatch in the front))",
+   "issuer / receiver is not an ENpcResident: [('receiver', 'EObj', '兵團告示板')]",
+   "steps with no typed rule (area / special / mixed targets): [255]",
+   "scene-map.json noUnassignedContent=false: scenes [4] are not assigned to any step (a content scene with no known trigger)"
+  ],
+  "territories": [
+   418
+  ],
+  "closedCapabilities": [
+   "eobj-interact"
+  ],
+  "unservedTerritories": [],
+  "needsTestGrant": [
+   67657
+  ],
+  "frontScenePlan": false,
+  "sourceRule": "Codex hw-base/optional-quests list (clue) re-derived from the Quest sheet; rules = lane x-hw-3"
+ }
+}

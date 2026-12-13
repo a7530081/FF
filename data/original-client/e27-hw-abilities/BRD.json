@@ -1,0 +1,358 @@
+{
+ "schema": "e27-hw-abilities/1",
+ "lane": "c5-hw-jobs",
+ "head": "39ef0c3f818f56c29787df347db0a7be36a05580",
+ "job": {
+  "id": 23,
+  "abbr": "BRD",
+  "name": "吟遊詩人",
+  "nameEnglish": "Bard",
+  "role": "ranged",
+  "parentId": 5,
+  "parentAbbr": "ARC",
+  "startingLevel": 1,
+  "unlockQuestId": 66621
+ },
+ "range": {
+  "fromLevel": 51,
+  "toLevel": 60,
+  "basis": "existing job: levels 51-60 (Heavensward cap raise; Lv50 and below belong to the ARR range)"
+ },
+ "sources": [
+  "Action sheet re-read per row (named_tables/exd/Action.exh sha256 94c1bd096ec5d747e376d86a8a6c860428555a4811423e2379a0563a5855f80d)",
+  "data/jobs/generated/brd/actions.json (flags, potency brackets)",
+  "data/jobs/generated/brd/traits.json",
+  "data/jobs/catalog-manifest.json + catalog files",
+  "data/jobs/curated/brd.kit.json"
+ ],
+ "rows": [
+  {
+   "level": 52,
+   "actionId": 3559,
+   "name": "放浪神的小步舞曲",
+   "bracket": "hw-51-60",
+   "owner": "BRD",
+   "roleAction": false,
+   "playerAction": true,
+   "category": "能力",
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 120.0,
+   "cooldownGroup": 18,
+   "maxCharges": 0,
+   "cost": {
+    "type": 0,
+    "rawValue": 0,
+    "note": "MP = rawValue x 100 (type 3, MEASURED comment tools/job_audit/check_kit_action_sheet.py); other types uninterpreted"
+   },
+   "range": 0,
+   "comboPredecessor": null,
+   "potencyAtUnlockBracket": {
+    "fromLevel": 52,
+    "toLevel": 89,
+    "values": {
+     "duration.unattached": 45,
+     "maxStacks.詩心": 3
+    },
+    "confidence": [
+     "high",
+     "medium"
+    ]
+   },
+   "potencyAtLv60Bracket": {
+    "fromLevel": 52,
+    "toLevel": 89,
+    "values": {
+     "duration.unattached": 45,
+     "maxStacks.詩心": 3
+    },
+    "confidence": [
+     "high",
+     "medium"
+    ]
+   },
+   "potencyLabel": "parsed from the 7.3 TC description text at the named level bracket (not a sheet column)",
+   "unlockQuest": {
+    "id": 67250,
+    "name": "詩人的風情",
+    "where": "this-lane"
+   },
+   "combat": {
+    "implemented": true,
+    "catalogAbilities": [
+     {
+      "abilityId": "brd.wanderers_minuet",
+      "file": "data/jobs/job-promotions.json"
+     }
+    ],
+    "catalogOtherJobs": [],
+    "kitLevelBindings": [],
+    "kitFile": "data/jobs/curated/brd.kit.json",
+    "curatedDisposition": "tactical",
+    "rule": "implemented = the action id is a sourceActionIds entry of a catalog ability whose jobIds contain this job (data/jobs/catalog-manifest.json files) or an actionId of this job kit levelBindings"
+   }
+  },
+  {
+   "level": 52,
+   "actionId": 7404,
+   "name": "完美音調",
+   "bracket": "hw-51-60",
+   "owner": "BRD",
+   "roleAction": false,
+   "playerAction": true,
+   "category": "能力",
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 1.0,
+   "cooldownGroup": 1,
+   "maxCharges": 0,
+   "cost": {
+    "type": 32,
+    "rawValue": 1,
+    "note": "MP = rawValue x 100 (type 3, MEASURED comment tools/job_audit/check_kit_action_sheet.py); other types uninterpreted"
+   },
+   "range": -1,
+   "comboPredecessor": null,
+   "potencyAtUnlockBracket": {
+    "fromLevel": 52,
+    "toLevel": 100,
+    "values": {
+     "conditionalPotency.詩心1階時": 100,
+     "conditionalPotency.詩心2階時": 220,
+     "conditionalPotency.詩心3階時": 360
+    },
+    "confidence": [
+     "medium"
+    ]
+   },
+   "potencyAtLv60Bracket": {
+    "fromLevel": 52,
+    "toLevel": 100,
+    "values": {
+     "conditionalPotency.詩心1階時": 100,
+     "conditionalPotency.詩心2階時": 220,
+     "conditionalPotency.詩心3階時": 360
+    },
+    "confidence": [
+     "medium"
+    ]
+   },
+   "potencyLabel": "parsed from the 7.3 TC description text at the named level bracket (not a sheet column)",
+   "unlockQuest": null,
+   "combat": {
+    "implemented": true,
+    "catalogAbilities": [
+     {
+      "abilityId": "brd.pitch_perfect",
+      "file": "data/jobs/job-promotions.json"
+     }
+    ],
+    "catalogOtherJobs": [],
+    "kitLevelBindings": [],
+    "kitFile": "data/jobs/curated/brd.kit.json",
+    "curatedDisposition": "keep",
+    "rule": "implemented = the action id is a sourceActionIds entry of a catalog ability whose jobIds contain this job (data/jobs/catalog-manifest.json files) or an actionId of this job kit levelBindings"
+   }
+  },
+  {
+   "level": 54,
+   "actionId": 3558,
+   "name": "九天連箭",
+   "bracket": "hw-51-60",
+   "owner": "BRD",
+   "roleAction": false,
+   "playerAction": true,
+   "category": "能力",
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 15.0,
+   "cooldownGroup": 3,
+   "maxCharges": 0,
+   "cost": {
+    "type": 0,
+    "rawValue": 0,
+    "note": "MP = rawValue x 100 (type 3, MEASURED comment tools/job_audit/check_kit_action_sheet.py); other types uninterpreted"
+   },
+   "range": -1,
+   "comboPredecessor": null,
+   "potencyAtUnlockBracket": {
+    "fromLevel": 54,
+    "toLevel": 93,
+    "values": {
+     "potency": 240
+    },
+    "confidence": [
+     "high"
+    ]
+   },
+   "potencyAtLv60Bracket": {
+    "fromLevel": 54,
+    "toLevel": 93,
+    "values": {
+     "potency": 240
+    },
+    "confidence": [
+     "high"
+    ]
+   },
+   "potencyLabel": "parsed from the 7.3 TC description text at the named level bracket (not a sheet column)",
+   "unlockQuest": {
+    "id": 67251,
+    "name": "風雪中的悲歌",
+    "where": "this-lane"
+   },
+   "combat": {
+    "implemented": true,
+    "catalogAbilities": [
+     {
+      "abilityId": "brd.empyreal_arrow",
+      "file": "data/jobs/job-promotions.json"
+     }
+    ],
+    "catalogOtherJobs": [],
+    "kitLevelBindings": [
+     "brd.empyreal_arrow"
+    ],
+    "kitFile": "data/jobs/curated/brd.kit.json",
+    "curatedDisposition": "keep",
+    "rule": "implemented = the action id is a sourceActionIds entry of a catalog ability whose jobIds contain this job (data/jobs/catalog-manifest.json files) or an actionId of this job kit levelBindings"
+   }
+  },
+  {
+   "level": 56,
+   "actionId": 3560,
+   "name": "伶牙俐齒",
+   "bracket": "hw-51-60",
+   "owner": "BRD",
+   "roleAction": false,
+   "playerAction": true,
+   "category": "戰技",
+   "gcd": true,
+   "castSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "cooldownGroup": 58,
+   "maxCharges": 0,
+   "cost": {
+    "type": 0,
+    "rawValue": 0,
+    "note": "MP = rawValue x 100 (type 3, MEASURED comment tools/job_audit/check_kit_action_sheet.py); other types uninterpreted"
+   },
+   "range": -1,
+   "comboPredecessor": null,
+   "potencyAtUnlockBracket": {
+    "fromLevel": 56,
+    "toLevel": 63,
+    "values": {
+     "potency": 100
+    },
+    "confidence": [
+     "high"
+    ]
+   },
+   "potencyAtLv60Bracket": {
+    "fromLevel": 56,
+    "toLevel": 63,
+    "values": {
+     "potency": 100
+    },
+    "confidence": [
+     "high"
+    ]
+   },
+   "potencyLabel": "parsed from the 7.3 TC description text at the named level bracket (not a sheet column)",
+   "unlockQuest": {
+    "id": 67252,
+    "name": "為信仰而歌唱",
+    "where": "this-lane"
+   },
+   "combat": {
+    "implemented": false,
+    "catalogAbilities": [],
+    "catalogOtherJobs": [],
+    "kitLevelBindings": [],
+    "kitFile": "data/jobs/curated/brd.kit.json",
+    "curatedDisposition": "keep",
+    "rule": "implemented = the action id is a sourceActionIds entry of a catalog ability whose jobIds contain this job (data/jobs/catalog-manifest.json files) or an actionId of this job kit levelBindings"
+   }
+  },
+  {
+   "level": 60,
+   "actionId": 3562,
+   "name": "側風誘導箭",
+   "bracket": "hw-51-60",
+   "owner": "BRD",
+   "roleAction": false,
+   "playerAction": true,
+   "category": "能力",
+   "gcd": false,
+   "castSeconds": 0.0,
+   "recastSeconds": 60.0,
+   "cooldownGroup": 13,
+   "maxCharges": 0,
+   "cost": {
+    "type": 0,
+    "rawValue": 0,
+    "note": "MP = rawValue x 100 (type 3, MEASURED comment tools/job_audit/check_kit_action_sheet.py); other types uninterpreted"
+   },
+   "range": -1,
+   "comboPredecessor": null,
+   "potencyAtUnlockBracket": {
+    "fromLevel": 60,
+    "toLevel": 93,
+    "values": {
+     "potency": 320
+    },
+    "confidence": [
+     "high"
+    ]
+   },
+   "potencyAtLv60Bracket": {
+    "fromLevel": 60,
+    "toLevel": 93,
+    "values": {
+     "potency": 320
+    },
+    "confidence": [
+     "high"
+    ]
+   },
+   "potencyLabel": "parsed from the 7.3 TC description text at the named level bracket (not a sheet column)",
+   "unlockQuest": {
+    "id": 67254,
+    "name": "終焉的戰歌",
+    "where": "this-lane"
+   },
+   "combat": {
+    "implemented": true,
+    "catalogAbilities": [
+     {
+      "abilityId": "brd.sidewinder",
+      "file": "data/jobs/job-promotions.json"
+     }
+    ],
+    "catalogOtherJobs": [],
+    "kitLevelBindings": [
+     "brd.sidewinder"
+    ],
+    "kitFile": "data/jobs/curated/brd.kit.json",
+    "curatedDisposition": "keep",
+    "rule": "implemented = the action id is a sourceActionIds entry of a catalog ability whose jobIds contain this job (data/jobs/catalog-manifest.json files) or an actionId of this job kit levelBindings"
+   }
+  }
+ ],
+ "traits": [],
+ "counts": {
+  "rows": 5,
+  "playerActions": 5,
+  "implemented": 4,
+  "hw51to60": 5,
+  "questGranted": 4,
+  "traits": 0
+ },
+ "labels": {
+  "MEASURED": "level, cast, recast, cost, range, UnlockLink, ClassJob, name: Action sheet row; quest names: Quest sheet",
+  "INFERRED": "gcd (CooldownGroup/AdditionalCooldownGroup 58), bracket classes",
+  "parsed": "potency values: description text parse of the 7.3 TC text",
+  "OPEN": "Combat balance of any value; trait modifier implementation"
+ }
+}

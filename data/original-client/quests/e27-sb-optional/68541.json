@@ -1,0 +1,253 @@
+{
+ "questId": 68541,
+ "name": "梅・娜格的老主顧",
+ "nativeId": "SubCts610_03005",
+ "level": 60,
+ "genre": "支線任務：神拳痕",
+ "groups": [
+  "optional:stormblood"
+ ],
+ "requirements": {
+  "categoryName": "能工巧匠 大地使者",
+  "categoryId": 35,
+  "startClassJobId": null,
+  "previous": [
+   68508,
+   68477
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1019459,
+  "name": "嘉利愛娜",
+  "territoryId": 635,
+  "levelRow": 6708424,
+  "position": [
+   -70.538,
+   0.46,
+   64.379
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1020337,
+  "name": "梅・娜格",
+  "territoryId": 635,
+  "levelRow": 6829441,
+  "position": [
+   171.325,
+   13.016,
+   -89.94
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1019459,
+     "name": "嘉利愛娜",
+     "territoryId": 635,
+     "levelRow": 6708424,
+     "position": [
+      -70.538,
+      0.46,
+      64.379
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 1,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1019459,
+     "actorName": "嘉利愛娜",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "神拳痕的嘉利愛娜有事想要拜託冒險者。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1020337,
+     "name": "梅・娜格",
+     "territoryId": 635,
+     "levelRow": 6829441,
+     "position": [
+      171.325,
+      13.016,
+      -89.94
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "和梅・娜格對話",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1020337,
+     "actorName": "梅・娜格",
+     "trigger": "talk",
+     "headScene": 3,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 3,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1019459,
+     "actorName": "嘉利愛娜",
+     "trigger": "talk",
+     "headScene": 4,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 4,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": null
+  }
+ ],
+ "rewards": {
+  "gil": 0,
+  "expFactor": 100,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 12861,
+    "name": "起司焗洋蔥湯",
+    "count": 1
+   },
+   {
+    "itemId": 12866,
+    "name": "菜包肉",
+    "count": 1
+   }
+  ],
+  "unexpandedLinkRewards": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "sceneDispatch": null,
+ "clientEvidenceComplete": null,
+ "routeOrder": null,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [],
+ "tier": "A",
+ "sceneMapFile": "scenes/68541.json",
+ "sceneSchema": 2,
+ "e27": {
+  "lane": "c5-sb-optional",
+  "status": "DRAFT, NOT REGISTERED (blockers listed in gatesAtSource)",
+  "registered": false,
+  "gatesAtSource": [
+   {
+    "kind": "territory",
+    "territoryId": 635,
+    "uses": [
+     "issuer",
+     "receiver",
+     "step-target",
+     "todo-area"
+    ]
+   },
+   {
+    "kind": "system",
+    "system": "custom-delivery",
+    "detail": "Quest.SatisfactionNpc 2; SatisfactionNpc sheet unlock quest row 2"
+   },
+   {
+    "kind": "system",
+    "system": "crafter-gatherer-model",
+    "detail": "ClassJobCategory 能工巧匠 大地使者 (no crafter/gatherer ClassJob in the repo rules)"
+   }
+  ],
+  "needsTestGrant": [
+   68508,
+   68477
+  ],
+  "prerequisitesInList": false,
+  "station": 307,
+  "sceneMapBasis": "work/lane-scenes/build_scenes.build_one run in scratch on the work/quest-data record (alignment INFERRED)"
+ }
+}

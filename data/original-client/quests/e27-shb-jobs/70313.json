@@ -1,0 +1,229 @@
+{
+ "schema": "e27-shb-jobs-definition/1",
+ "registered": false,
+ "enabled": false,
+ "note": "Draft/inventory only. Not a playable-catalog entry and not in the definitions-e25d schema: scene dispatch (which scene plays for which actor at which sequence) is not in the client scripts. Nothing reads this folder. Do not load.",
+ "questId": 70313,
+ "job": "BLU",
+ "jobId": 36,
+ "name": "黃金鬥士的誕生",
+ "nativeId": "JobAoz800_04777",
+ "level": 80,
+ "journal": "青魔道士任務",
+ "requirements": {
+  "previous": [
+   70312
+  ],
+  "previousJoin": "all",
+  "classJobCategory": {
+   "id": 129,
+   "name": "青魔道士"
+  },
+  "classJobRequired": 36
+ },
+ "issuer": {
+  "id": 1026852,
+  "name": "馬丁",
+  "territory": 131,
+  "levelRow": 7720577,
+  "position": [
+   63.153,
+   14.005,
+   89.888
+  ],
+  "exactInstance": true
+ },
+ "receiver": {
+  "id": 1026852,
+  "name": "馬丁",
+  "territory": 131,
+  "levelRow": 7720577,
+  "position": [
+   63.153,
+   14.005,
+   89.888
+  ],
+  "exactInstance": true
+ },
+ "steps": [
+  {
+   "seq": 1,
+   "kinds": [
+    "talk"
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "和蘿伊絲對話",
+     "qty": 1
+    }
+   ],
+   "targets": [
+    {
+     "kind": "ENpc",
+     "id": 1045715,
+     "name": "蘿伊絲",
+     "placements": [
+      {
+       "territory": 131,
+       "levelRow": 9926027,
+       "position": [
+        21.07,
+        30.0,
+        -16.327
+       ],
+       "exactInstance": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seq": 255,
+   "kinds": [
+    "talk"
+   ],
+   "todos": [
+    {
+     "index": 1,
+     "text": "和馬丁對話",
+     "qty": 1
+    }
+   ],
+   "targets": [
+    {
+     "kind": "ENpc",
+     "id": 1026852,
+     "name": "馬丁",
+     "placements": [
+      {
+       "territory": 131,
+       "levelRow": 7720577,
+       "position": [
+        63.153,
+        14.005,
+        89.888
+       ],
+       "exactInstance": true
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "territories": [
+  131
+ ],
+ "capabilities": [
+  "cutscene"
+ ],
+ "questBattles": [],
+ "instanceContent": [],
+ "kills": [],
+ "enemyLayouts": [],
+ "cutscenes": [
+  {
+   "instruction": "NCUT_EVENT_JOBAOZ800_01",
+   "cutsceneId": 3136
+  }
+ ],
+ "itemsUsed": [],
+ "eventActionParams": [],
+ "scriptKinds": {
+  "cutscene": [
+   4
+  ],
+  "spawn": [
+   1,
+   3
+  ]
+ },
+ "rewards": {
+  "gil": 935,
+  "expFactor": 0,
+  "items": [
+   {
+    "itemId": 40355,
+    "name": "幻影裝備箱（品級530）",
+    "count": 1,
+    "stain": 0
+   }
+  ],
+  "optionalItems": [],
+  "action": null,
+  "emote": null,
+  "otherReward": null,
+  "systemReward": [],
+  "instanceContentUnlock": null,
+  "generalActions": []
+ },
+ "unlocks": {
+  "actions": [],
+  "traits": [],
+  "job": null,
+  "soulCrystal": null,
+  "jobCertificate": null
+ },
+ "unlockParams": [
+  {
+   "instruction": "REWARD_AOZ_ACTION_LEARNING_LV80",
+   "value": 192
+  }
+ ],
+ "sceneMap": {
+  "complete": true,
+  "basis": "speaker-join",
+  "acceptScenes": [
+   0,
+   1
+  ],
+  "turnInScene": 7,
+  "unassignedScenes": [
+   4,
+   6,
+   8
+  ],
+  "steps": [
+   {
+    "todoIndex": 0,
+    "kind": "ENpcResident",
+    "id": 1045715,
+    "name": "蘿伊絲",
+    "scenes": [
+     2,
+     3,
+     5
+    ],
+    "basis": "speaker-join"
+   }
+  ]
+ },
+ "runnableMirror": {
+  "ok": true,
+  "category": "runnable",
+  "reason": null,
+  "basis": "python mirror of StoryBook.Compile blocking rules (not the server's output)"
+ },
+ "actionUse": [],
+ "e27": {
+  "codexClues": [],
+  "closedCapabilities": [],
+  "blockers": [
+   "class/job BLU is not in ClientQuests.ClassJobIds (the host has no ClassJob id for it, so the quest category cannot be checked or the job granted)",
+   "prerequisite(s) inside this lane (reachable only if they register first): [70312]",
+   "Blue Mage limited job: Quest.Expansion=3 on this row is not the release version of the job; spell learning belongs to lane c5-sys-blue-mage"
+  ],
+  "blockerKinds": [
+   "job-not-modelled",
+   "limited-job",
+   "prerequisite-in-lane"
+  ],
+  "conditional": false,
+  "evidence": "MEASURED: names, levels, previous quests re-read from the Quest sheet by the builder; steps/targets/placements/rewards from data/story projections of the client scripts; capabilities INFERRED from those projections (same rule as lane x-hw-3); scene dispatch OPEN where complete=false",
+  "sources": [
+   "data/story/jobquests/BLU.json",
+   "data/story/quests/quests/70313.json",
+   "data/story/scenes/70313.json"
+  ]
+ }
+}

@@ -156,6 +156,8 @@ def suites(args, rundir):
                              needs_dll=[front], protects='Opt-in disconnect with pending combat timers'))
     out.append(Suite('suite-selection', 'fast', [PY, '-B', os.path.join(HERE, 'check_selection.py')],
                      protects='Changed-path coverage and explicit suite selection'))
+    out.append(Suite('blue-book', 'fast', [PY, '-I', '-B', '-X', 'utf8', os.path.join(FRONT, 'e27_blue_mage_test.py')],
+                     protects='Inert spell catalogue and synthetic unlock replay'))
     dotnet('travel-wire', 'Reimagined.TravelChecks', 'fast', 'Travel and optional system guards', [ROOT],
            env={'TEMP': os.path.abspath(rundir), 'TMP': os.path.abspath(rundir)})
     dotnet('Gathering', 'Reimagined.Gathering.Checks', 'fast', 'Static gathering points and journal')

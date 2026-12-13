@@ -1,0 +1,241 @@
+{
+ "schema": "e27-hw-job-quest/1",
+ "lane": "c5-hw-jobs",
+ "registered": false,
+ "enabled": false,
+ "note": "DRAFT inventory. Not in the definitions-e25d / playable-entry schema and not loadable as a catalog (flags above). Do not load.",
+ "questId": 67237,
+ "name": "劣勢",
+ "nativeId": "JobMch450_01701",
+ "level": 45,
+ "expansion": 1,
+ "jobs": [
+  "MCH"
+ ],
+ "genre": {
+  "id": 185,
+  "name": "機工士任務"
+ },
+ "chain": {
+  "phase": "class",
+  "kind": "class",
+  "order": 5
+ },
+ "sheet": {
+  "Name": "劣勢",
+  "ClassJobLevel.0": 45,
+  "Expansion": 1,
+  "JournalGenre": 185,
+  "PreviousQuest": [
+   67236
+  ],
+  "PreviousQuestJoin": 1,
+  "label": "MEASURED Quest sheet (layout hash bda1e52b1ef2...)"
+ },
+ "previous": {
+  "join": "all",
+  "quests": [
+   {
+    "id": 67236,
+    "name": "決戰黃龍",
+    "isMsq": false,
+    "where": "this-lane"
+   }
+  ]
+ },
+ "issuer": {
+  "id": 1014577,
+  "name": "斯特凡尼維安",
+  "territoryId": 418,
+  "territoryName": "伊修加爾德下層",
+  "levelId": 5840378,
+  "position": [
+   -154.3,
+   17.0,
+   -53.36
+  ],
+  "served": 418
+ },
+ "target": {
+  "id": 1014577,
+  "name": "斯特凡尼維安",
+  "territoryId": 418,
+  "territoryName": "伊修加爾德下層",
+  "levelId": 5840378,
+  "position": [
+   -154.3,
+   17.0,
+   -53.36
+  ],
+  "served": 418
+ },
+ "reward": {
+  "gil": 0,
+  "expFactor": 200,
+  "items": [],
+  "optionalItems": [],
+  "action": null
+ },
+ "unlocks": {
+  "actions": [],
+  "traits": [],
+  "job": null,
+  "soulCrystal": null,
+  "jobCertificate": null
+ },
+ "objectives": {
+  "todos": [
+   {
+    "index": 0,
+    "completesSeq": 255,
+    "qty": 1,
+    "text": "和斯特凡尼維安對話",
+    "targets": [
+     {
+      "id": 1014577,
+      "kind": "ENpcResident",
+      "role": "target",
+      "name": "斯特凡尼維安"
+     }
+    ],
+    "territories": [
+     418
+    ]
+   }
+  ],
+  "sequences": [
+   {
+    "seq": 255,
+    "listeners": [
+     {
+      "id": 1014577,
+      "kind": "ENpcResident",
+      "role": "target",
+      "name": "斯特凡尼維安",
+      "todoIndex": 0
+     }
+    ]
+   }
+  ],
+  "label": "MEASURED data/story/jobquests objectives (project reader of the Quest sheet + Lua)"
+ },
+ "questBattles": [],
+ "instances": [],
+ "cutscenes": [],
+ "itemsUsed": [],
+ "questParams": [
+  {
+   "instruction": "ACTOR0",
+   "value": 1014577
+  },
+  {
+   "instruction": "LOC_ACTOR0",
+   "value": 1014580
+  },
+  {
+   "instruction": "LOC_ACTOR1",
+   "value": 1015124
+  },
+  {
+   "instruction": "LOC_ACTION0_WSGET",
+   "value": 995
+  },
+  {
+   "instruction": "LOC_WS",
+   "value": 2883
+  },
+  {
+   "instruction": "LOC_VFX1",
+   "value": 241
+  },
+  {
+   "instruction": "LOC_VFX2",
+   "value": 391
+  },
+  {
+   "instruction": "LOC_LOG_MES",
+   "value": 5331
+  },
+  {
+   "instruction": "LOC_BGM0",
+   "value": 317
+  },
+  {
+   "instruction": "JOBSTONE_MODEL",
+   "value": 12
+  }
+ ],
+ "scene": {
+  "script": "data/story/scenes/67237.json",
+  "scenes": 4,
+  "cutsceneCalls": 0,
+  "mapComplete": true,
+  "mapBasis": "structure",
+  "accept": {
+   "scenes": [
+    0,
+    1
+   ],
+   "basis": "structure: QuestOffer/QuestAccepted calls"
+  },
+  "turnIn": {
+   "scene": 2,
+   "basis": "structure: QuestReward call"
+  },
+  "steps": [],
+  "unassignedScenes": []
+ },
+ "runnableMirror": {
+  "ok": true,
+  "category": "runnable",
+  "reason": null,
+  "basis": "python mirror of StoryBook.Compile blocking rules (not the server's output)"
+ },
+ "e27": {
+  "decision": "先留",
+  "capabilitiesNeeded": [],
+  "capabilitiesUnserved": [],
+  "servedAtBuild": [
+   "cutscene",
+   "event-abort-cleanup",
+   "guild-join",
+   "hand-over",
+   "quest-battle",
+   "quest-var-sync",
+   "scene-zone-move"
+  ],
+  "servedOnly": true,
+  "residualBlockerCodes": [
+   "category-unrestricted",
+   "job-not-modelled"
+  ],
+  "structuralBlockerCodes": [
+   "category-unrestricted",
+   "job-not-modelled"
+  ],
+  "switch": "inert: no loader, playable.json row or OF_* flag reads this folder",
+  "blockers": [
+   {
+    "code": "job-not-modelled",
+    "detail": "ClassJobIds has no ['MCH'] (ARR numbering up to NIN 30); AcceptBlock cannot test the job and the job cannot be selected",
+    "label": "MEASURED ClientQuests.cs:89"
+   },
+   {
+    "code": "category-unrestricted",
+    "detail": "no CategoryJobs entry admits ['MCH']: an unknown quest category does not restrict, so any job could accept",
+    "label": "MEASURED ClientQuests.cs:367"
+   },
+   {
+    "code": "no-e25d-definition",
+    "detail": "no definitions-e25d object / scenes/<id>.json exists for this quest (the e25d builder covers ARR); step types are not decoded here, so a playable-entry shape would invent them",
+    "label": "MEASURED definitions-e25d.json (absent)"
+   }
+  ],
+  "sources": [
+   "data/story/jobquests/MCH.json",
+   "data/story/quests/quests/67237.json",
+   "data/story/scenes/67237.json",
+   "Quest sheet (named_tables/exd/Quest.exh)"
+  ]
+ }
+}

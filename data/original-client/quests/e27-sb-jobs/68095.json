@@ -1,0 +1,223 @@
+{
+ "schema": "e27-c5-sb-jobs-definition/1",
+ "questId": 68095,
+ "name": "武士之路",
+ "nativeId": "JobSam500_02559",
+ "level": 50,
+ "genre": "武士任務",
+ "job": "SAM",
+ "chainIndex": 0,
+ "chainLength": 13,
+ "groups": [
+  "job:stormblood:SAM"
+ ],
+ "jobKind": "combat",
+ "requirements": {
+  "categoryName": "戰鬥精英 魔法導師",
+  "categoryId": 34,
+  "startClassJobId": null,
+  "previous": [],
+  "previousJoin": "all",
+  "previousStatus": [],
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1021829,
+  "name": "沙都的居民",
+  "territoryId": 130,
+  "levelRow": 6876481,
+  "position": [
+   -98.436,
+   3.983,
+   -104.997
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1021834,
+  "name": "東方風貌的老人",
+  "territoryId": 131,
+  "levelRow": 6876665,
+  "position": [
+   -89.258,
+   2.15,
+   59.743
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "alsoTypes": [],
+   "typeEvidence": "client-sheet",
+   "todos": [],
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "id": 1021829,
+     "name": "沙都的居民",
+     "role": "issuer",
+     "territoryId": 130,
+     "levelRow": 6876481
+    }
+   ],
+   "presentActors": 0
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "alsoTypes": [],
+   "typeEvidence": "client-sheet",
+   "todos": [
+    {
+     "index": 0,
+     "text": "和鬥技場牙尖嘴利的活動策劃對話",
+     "qty": 1
+    }
+   ],
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "id": 1021830,
+     "name": "牙尖嘴利的活動策劃",
+     "role": "target",
+     "territoryId": 131,
+     "levelRow": 6876568
+    }
+   ],
+   "presentActors": 4
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "alsoTypes": [],
+   "typeEvidence": "client-sheet",
+   "todos": [
+    {
+     "index": 1,
+     "text": "和東方風貌的老人對話",
+     "qty": 1
+    }
+   ],
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "id": 1021834,
+     "name": "東方風貌的老人",
+     "role": "target",
+     "territoryId": 131,
+     "levelRow": 6876665
+    }
+   ],
+   "presentActors": 4
+  }
+ ],
+ "rewards": {
+  "gil": 517,
+  "expFactor": 200,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 17741,
+    "name": "武士之證",
+    "count": 1
+   },
+   {
+    "itemId": 20388,
+    "name": "靈銀打刀",
+    "count": 1
+   },
+   {
+    "itemId": 20620,
+    "name": "無名裝備箱（品級115）",
+    "count": 1
+   }
+  ],
+  "optionalItems": [],
+  "systemRewards": [],
+  "action": null,
+  "otherReward": null,
+  "systemReward": [],
+  "unlocks": [],
+  "unlockParams": [
+   {
+    "instruction": "UNLOCK_IMAGE_CLASS",
+    "value": 510
+   },
+   {
+    "instruction": "HOW_TO_CLASS_CHANGE",
+    "value": 10
+   },
+   {
+    "instruction": "HOW_TO_JOB",
+    "value": 94
+   },
+   {
+    "instruction": "UNLOCK_IMAGE_JOBCHANGE",
+    "value": 1207
+   }
+  ],
+  "evidence": "client-sheet (Quest reward columns); expAmount needs the ParamGrow formula, not mapped"
+ },
+ "cutscenes": [],
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [],
+ "tier": "A",
+ "sceneMapFile": null,
+ "sceneMapReadiness": {
+  "stepsWithoutMapping": [
+   1
+  ],
+  "stepsWithOrderDpOnly": [],
+  "mappedForPlay": false,
+  "mappedButUnconfirmed": false
+ },
+ "e27": {
+  "lane": "c5-sb-jobs",
+  "registered": false,
+  "enabled": false,
+  "registrationCandidate": true,
+  "decision": "先留",
+  "decisionReason": "structural blockers: category-unrestricted, job-grant-not-modelled, job-not-modelled",
+  "clueCodex": {
+   "status": "OPEN",
+   "abilities": null,
+   "duties": null,
+   "basis": "work/codex/sb-base/quest-status.json (clue only, never a value source)"
+  },
+  "inCodexJobQuestsProposal": true,
+  "blockers": [
+   {
+    "kind": "scene-map",
+    "detail": "steps [1] have no completing scene mapping (scene_mapper run in scratch)"
+   },
+   {
+    "kind": "scene-map-file",
+    "detail": "no data/original-client/quests/scenes/68095.json"
+   },
+   {
+    "kind": "job-not-modelled",
+    "detail": "SAM is not in QuestCatalog.ClassJobIds (src/Reimagined.Runs/ClientQuests.cs, ids stop at NIN 30)"
+   },
+   {
+    "kind": "category-unrestricted",
+    "detail": "ClassJobCategory 戰鬥精英 魔法導師: CategoryJobs has no entry, so QuestRules.AcceptBlock (ClientQuests.cs:358) does not restrict this quest to SAM (Codex job-quests README: 150 native wrong-job refusals missing in the host)"
+   },
+   {
+    "kind": "job-grant-not-modelled",
+    "detail": "quest grants the job: soul crystal ['武士之證'] and unlock params ['HOW_TO_CLASS_CHANGE', 'HOW_TO_JOB', 'UNLOCK_IMAGE_CLASS', 'UNLOCK_IMAGE_JOBCHANGE']; no server code handles a Quest reward job grant or job change (MEASURED: grep -i otherReward over src, work/original-client-run/*.py finds none; ClassJobUnlock is only used for guild-join, ClientQuests.cs:50 and RunService.Quests.cs:244-258)"
+   }
+  ],
+  "blockerKinds": [
+   "category-unrestricted",
+   "job-grant-not-modelled",
+   "job-not-modelled",
+   "scene-map",
+   "scene-map-file"
+  ],
+  "sceneMapBasis": "work/lane-scenes build_scenes.build_one run in memory on the work/quest-data record (alignment INFERRED); not a client measurement",
+  "note": "Inert proposal. Nothing reads data/original-client/quests/e27-sb-jobs/. Not a playable.json entry; do not load until every blocker is cleared."
+ }
+}

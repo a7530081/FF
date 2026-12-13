@@ -3,6 +3,8 @@ using Reimagined.Runs;
 
 // This process only loads static tables. Never start the front or touch a run.
 var root = Path.GetFullPath(args.Single());
+var bookErrors = BlueMageBook.Replay(Path.Combine(root, "data/original-client/e27-sys-blue-mage"));
+if (bookErrors.Count > 0) throw new InvalidOperationException(string.Join(Environment.NewLine, bookErrors));
 Console.WriteLine(HuntBills.SelfCheck(Path.Combine(root, "data/original-client/e27-sys-hunts/hunts-table.json")));
 var checks = 0;
 void Check(bool ok, string why)

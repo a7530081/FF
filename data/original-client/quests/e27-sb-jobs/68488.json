@@ -1,0 +1,289 @@
+{
+ "schema": "e27-c5-sb-jobs-definition/1",
+ "questId": 68488,
+ "name": "影隱忍法帖",
+ "nativeId": "JobNin700_02952",
+ "level": 70,
+ "genre": "忍者任務",
+ "job": "NIN",
+ "chainIndex": 30,
+ "chainLength": 32,
+ "groups": [
+  "job:stormblood:NIN"
+ ],
+ "jobKind": "combat",
+ "requirements": {
+  "categoryName": "忍者",
+  "categoryId": 92,
+  "startClassJobId": null,
+  "previous": [
+   68487
+  ],
+  "previousJoin": "all",
+  "previousStatus": [
+   {
+    "id": 68487,
+    "name": "始祖密令",
+    "status": "in this lane (inert)",
+    "isMsq": false
+   }
+  ],
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1023570,
+  "name": "朧",
+  "territoryId": 614,
+  "levelRow": 6991211,
+  "position": [
+   412.184,
+   68.009,
+   -96.732
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1010139,
+  "name": "朧",
+  "territoryId": 137,
+  "levelRow": 5327230,
+  "position": [
+   -33.212,
+   -24.674,
+   257.998
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "alsoTypes": [],
+   "typeEvidence": "client-sheet",
+   "todos": [],
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "id": 1023570,
+     "name": "朧",
+     "role": "issuer",
+     "territoryId": 614,
+     "levelRow": 6991211
+    }
+   ],
+   "presentActors": 1
+  },
+  {
+   "seq": 1,
+   "type": "wait-at-location",
+   "alsoTypes": [],
+   "typeEvidence": "INFERRED",
+   "todos": [
+    {
+     "index": 0,
+     "text": "在太陽神草原的〔…〕等待",
+     "qty": 1
+    }
+   ],
+   "targets": [
+    {
+     "kind": "EObj",
+     "id": 2008939,
+     "name": "指定地點",
+     "role": "area-target"
+    }
+   ],
+   "presentActors": 0
+  },
+  {
+   "seq": 2,
+   "type": "quest-battle",
+   "alsoTypes": [],
+   "typeEvidence": "client-sheet",
+   "todos": [
+    {
+     "index": 1,
+     "text": "在太陽神草原的〔…〕等待",
+     "qty": 1
+    }
+   ],
+   "targets": [
+    {
+     "kind": "special",
+     "id": 5020000,
+     "name": null,
+     "role": "content-result"
+    }
+   ],
+   "presentActors": 0
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "alsoTypes": [],
+   "typeEvidence": "client-sheet",
+   "todos": [
+    {
+     "index": 2,
+     "text": "和碼頭小屋的朧對話",
+     "qty": 1
+    }
+   ],
+   "targets": [
+    {
+     "kind": "ENpcResident",
+     "id": 1010139,
+     "name": "朧",
+     "role": "target",
+     "territoryId": 137,
+     "levelRow": 5327230
+    }
+   ],
+   "presentActors": 0
+  }
+ ],
+ "rewards": {
+  "gil": 3500,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 20283,
+    "name": "影隱裝備箱（品級290）",
+    "count": 1
+   }
+  ],
+  "optionalItems": [],
+  "systemRewards": [],
+  "action": {
+   "id": 7403,
+   "name": "天地人"
+  },
+  "otherReward": null,
+  "systemReward": [],
+  "unlocks": [
+   {
+    "kind": "action",
+    "name": "天地人",
+    "basis": "local-sheet Quest reward column"
+   }
+  ],
+  "unlockParams": [],
+  "evidence": "client-sheet (Quest reward columns); expAmount needs the ParamGrow formula, not mapped"
+ },
+ "cutscenes": [
+  1521
+ ],
+ "questBattles": [
+  {
+   "questBattleId": 5022,
+   "instruction": "QUESTBATTLE0",
+   "territoryIds": [],
+   "sheetRow": false,
+   "linkedQuest": null,
+   "servedFile": false
+  }
+ ],
+ "instances": [],
+ "capabilities": [
+  "eobj-interact",
+  "quest-battle"
+ ],
+ "tier": "D",
+ "sceneMapFile": null,
+ "sceneMapReadiness": {
+  "stepsWithoutMapping": [],
+  "stepsWithOrderDpOnly": [],
+  "mappedForPlay": true,
+  "mappedButUnconfirmed": false
+ },
+ "e27": {
+  "lane": "c5-sb-jobs",
+  "registered": false,
+  "enabled": false,
+  "registrationCandidate": false,
+  "decision": "先留",
+  "decisionReason": "structural blockers: capability, data-open, quest-battle-data, territory",
+  "clueCodex": {
+   "status": "OPEN",
+   "abilities": null,
+   "duties": null,
+   "basis": "work/codex/sb-base/quest-status.json (clue only, never a value source)"
+  },
+  "inCodexJobQuestsProposal": false,
+  "blockers": [
+   {
+    "kind": "data-open",
+    "detail": "QUESTBATTLE0 value 5022 is not a QuestBattle sheet row (MEASURED: row absent); what the value names is OPEN"
+   },
+   {
+    "kind": "quest-battle-data",
+    "detail": "no data/original-client/quest-battles/5022.json"
+   },
+   {
+    "kind": "capability",
+    "detail": "eobj-interact"
+   },
+   {
+    "kind": "capability",
+    "detail": "quest-battle"
+   },
+   {
+    "kind": "territory",
+    "territoryId": 614,
+    "uses": [
+     "issuer",
+     "step-target"
+    ]
+   },
+   {
+    "kind": "territory",
+    "territoryId": 622,
+    "uses": [
+     "territory-param TERRITORYTYPE1",
+     "todo-area"
+    ]
+   },
+   {
+    "kind": "territory",
+    "territoryId": 723,
+    "uses": [
+     "territory-param TERRITORYTYPE0"
+    ]
+   },
+   {
+    "kind": "quest-exp-table",
+    "detail": "Lv70 is above data/original-client/quests/quest-exp.json levels 1..60; QuestExpTable.Original clamps the level (src/Reimagined.Runs/ClientQuests.cs:271)"
+   },
+   {
+    "kind": "scene-map-file",
+    "detail": "no data/original-client/quests/scenes/68488.json"
+   },
+   {
+    "kind": "quest-gated-action",
+    "detail": "reward action 天地人 (7403): the client refuses a quest-gated action until a client-side quest-completed flag is set; the packet that sets it is UNKNOWN (data/original-client/progression/MRD.json:1430 questGatedNote)"
+   },
+   {
+    "kind": "level-above-list-cap",
+    "detail": "Lv70 > MAX_LEVEL = 50 of the playable list builder (work/e25d/tools/build_playable_e25d.py:80)"
+   },
+   {
+    "kind": "prerequisite",
+    "detail": "previous quests not in playable.json (all): 68487 in this lane (inert)"
+   }
+  ],
+  "blockerKinds": [
+   "capability",
+   "data-open",
+   "level-above-list-cap",
+   "prerequisite",
+   "quest-battle-data",
+   "quest-exp-table",
+   "quest-gated-action",
+   "scene-map-file",
+   "territory"
+  ],
+  "sceneMapBasis": "work/lane-scenes build_scenes.build_one run in memory on the work/quest-data record (alignment INFERRED); not a client measurement",
+  "note": "Inert proposal. Nothing reads data/original-client/quests/e27-sb-jobs/. Not a playable.json entry; do not load until every blocker is cleared."
+ }
+}

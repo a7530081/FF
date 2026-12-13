@@ -1,0 +1,650 @@
+{
+ "schema": "e27-hw-job-quest/1",
+ "lane": "c5-hw-jobs",
+ "registered": false,
+ "enabled": false,
+ "note": "DRAFT inventory. Not in the definitions-e25d / playable-entry schema and not loadable as a catalog (flags above). Do not load.",
+ "questId": 67229,
+ "name": "龍騎士的使命",
+ "nativeId": "JobDrg560_01693",
+ "level": 56,
+ "expansion": 1,
+ "jobs": [
+  "DRG"
+ ],
+ "genre": {
+  "id": 177,
+  "name": "龍騎士任務"
+ },
+ "chain": {
+  "phase": "job",
+  "kind": "job",
+  "order": 21
+ },
+ "sheet": {
+  "Name": "龍騎士的使命",
+  "ClassJobLevel.0": 56,
+  "Expansion": 1,
+  "JournalGenre": 177,
+  "PreviousQuest": [
+   67228
+  ],
+  "PreviousQuestJoin": 1,
+  "label": "MEASURED Quest sheet (layout hash bda1e52b1ef2...)"
+ },
+ "previous": {
+  "join": "all",
+  "quests": [
+   {
+    "id": 67228,
+    "name": "飛槍遊隼",
+    "isMsq": false,
+    "where": "this-lane"
+   }
+  ]
+ },
+ "issuer": {
+  "id": 1006748,
+  "name": "雅伯里克",
+  "territoryId": 155,
+  "territoryName": "庫爾札斯中央高地",
+  "levelId": 4254173,
+  "position": [
+   217.889,
+   222.0,
+   345.331
+  ],
+  "served": 155
+ },
+ "target": {
+  "id": 1013470,
+  "name": "蒙托爾甘",
+  "territoryId": 155,
+  "territoryName": "庫爾札斯中央高地",
+  "levelId": 5883301,
+  "position": [
+   218.017,
+   222.0,
+   346.486
+  ],
+  "served": 155
+ },
+ "reward": {
+  "gil": 1284,
+  "expFactor": 400,
+  "items": [],
+  "optionalItems": [],
+  "action": {
+   "id": 3554,
+   "name": "龍牙龍爪"
+  }
+ },
+ "unlocks": {
+  "actions": [
+   {
+    "id": 3554,
+    "name": "龍牙龍爪",
+    "classJob": "DRG",
+    "level": 56,
+    "isPlayerAction": true
+   }
+  ],
+  "traits": [],
+  "job": null,
+  "soulCrystal": null,
+  "jobCertificate": null
+ },
+ "objectives": {
+  "todos": [
+   {
+    "index": 0,
+    "completesSeq": 1,
+    "qty": 1,
+    "text": "和交會河營地西側的調查中的神殿騎士會合",
+    "targets": [
+     {
+      "id": 1013467,
+      "kind": "ENpcResident",
+      "role": "target",
+      "name": "調查中的神殿騎士"
+     }
+    ],
+    "territories": [
+     397
+    ]
+   },
+   {
+    "index": 1,
+    "completesSeq": 2,
+    "qty": 2,
+    "text": "尋找並救助厄絲蒂安",
+    "targets": [
+     {
+      "id": 1013466,
+      "kind": "ENpcResident",
+      "role": "area-target",
+      "name": "厄絲蒂安"
+     },
+     {
+      "id": 5049,
+      "kind": "BNpcBase",
+      "role": "enemy",
+      "name": "",
+      "layoutInstanceId": 5883288,
+      "bnpcNameCandidates": [],
+      "bnpcNameBasis": "unknown: no captured spawn for this BNpcBase"
+     },
+     {
+      "id": 4482,
+      "kind": "BNpcBase",
+      "role": "enemy",
+      "name": "",
+      "layoutInstanceId": 5883289,
+      "bnpcNameCandidates": [],
+      "bnpcNameBasis": "unknown: no captured spawn for this BNpcBase"
+     }
+    ],
+    "territories": [
+     397
+    ]
+   },
+   {
+    "index": 2,
+    "completesSeq": 3,
+    "qty": 1,
+    "text": "向神殿騎士團總部的昂德盧報告",
+    "targets": [
+     {
+      "id": 1012163,
+      "kind": "ENpcResident",
+      "role": "target",
+      "name": "昂德盧"
+     }
+    ],
+    "territories": [
+     418
+    ]
+   },
+   {
+    "index": 3,
+    "completesSeq": 255,
+    "qty": 1,
+    "text": "和阿德內爾占星台的蒙托爾甘對話",
+    "targets": [
+     {
+      "id": 1013470,
+      "kind": "ENpcResident",
+      "role": "target",
+      "name": "蒙托爾甘"
+     }
+    ],
+    "territories": [
+     155
+    ]
+   }
+  ],
+  "sequences": [
+   {
+    "seq": 1,
+    "listeners": [
+     {
+      "id": 1013467,
+      "kind": "ENpcResident",
+      "role": "target",
+      "name": "調查中的神殿騎士",
+      "todoIndex": 0
+     },
+     {
+      "id": 1013468,
+      "kind": "ENpcResident",
+      "role": "present",
+      "name": "",
+      "todoIndex": 255
+     },
+     {
+      "id": 1013469,
+      "kind": "ENpcResident",
+      "role": "present",
+      "name": "",
+      "todoIndex": 255
+     },
+     {
+      "id": 1006748,
+      "kind": "ENpcResident",
+      "role": "present",
+      "name": "雅伯里克",
+      "todoIndex": 255
+     }
+    ]
+   },
+   {
+    "seq": 2,
+    "listeners": [
+     {
+      "id": 5000000,
+      "kind": "special",
+      "role": "enemy-group",
+      "name": "enemy group (pseudo listener; see ENEMY# layout instances)",
+      "todoIndex": 255
+     },
+     {
+      "id": 1013466,
+      "kind": "ENpcResident",
+      "role": "area-target",
+      "name": "厄絲蒂安",
+      "todoIndex": 1
+     },
+     {
+      "id": 5049,
+      "kind": "BNpcBase",
+      "role": "enemy",
+      "name": "",
+      "todoIndex": 255
+     },
+     {
+      "id": 4482,
+      "kind": "BNpcBase",
+      "role": "enemy",
+      "name": "",
+      "todoIndex": 255
+     },
+     {
+      "id": 1013467,
+      "kind": "ENpcResident",
+      "role": "present",
+      "name": "調查中的神殿騎士",
+      "todoIndex": 255
+     },
+     {
+      "id": 1013468,
+      "kind": "ENpcResident",
+      "role": "present",
+      "name": "",
+      "todoIndex": 255
+     },
+     {
+      "id": 1013469,
+      "kind": "ENpcResident",
+      "role": "present",
+      "name": "",
+      "todoIndex": 255
+     },
+     {
+      "id": 1006748,
+      "kind": "ENpcResident",
+      "role": "present",
+      "name": "雅伯里克",
+      "todoIndex": 255
+     },
+     {
+      "id": 1014645,
+      "kind": "ENpcResident",
+      "role": "present",
+      "name": "",
+      "todoIndex": 255
+     },
+     {
+      "id": 1014646,
+      "kind": "ENpcResident",
+      "role": "present",
+      "name": "",
+      "todoIndex": 255
+     },
+     {
+      "id": 2005706,
+      "kind": "EObj",
+      "role": "present",
+      "name": "",
+      "todoIndex": 255
+     },
+     {
+      "id": 2005707,
+      "kind": "EObj",
+      "role": "present",
+      "name": "",
+      "todoIndex": 255
+     }
+    ]
+   },
+   {
+    "seq": 3,
+    "listeners": [
+     {
+      "id": 1012163,
+      "kind": "ENpcResident",
+      "role": "target",
+      "name": "昂德盧",
+      "todoIndex": 2
+     },
+     {
+      "id": 1006748,
+      "kind": "ENpcResident",
+      "role": "present",
+      "name": "雅伯里克",
+      "todoIndex": 255
+     },
+     {
+      "id": 1013468,
+      "kind": "ENpcResident",
+      "role": "present",
+      "name": "",
+      "todoIndex": 255
+     },
+     {
+      "id": 1013469,
+      "kind": "ENpcResident",
+      "role": "present",
+      "name": "",
+      "todoIndex": 255
+     },
+     {
+      "id": 1014645,
+      "kind": "ENpcResident",
+      "role": "present",
+      "name": "",
+      "todoIndex": 255
+     },
+     {
+      "id": 1014646,
+      "kind": "ENpcResident",
+      "role": "present",
+      "name": "",
+      "todoIndex": 255
+     },
+     {
+      "id": 2005706,
+      "kind": "EObj",
+      "role": "present",
+      "name": "",
+      "todoIndex": 255
+     }
+    ]
+   },
+   {
+    "seq": 255,
+    "listeners": [
+     {
+      "id": 1013470,
+      "kind": "ENpcResident",
+      "role": "target",
+      "name": "蒙托爾甘",
+      "todoIndex": 3
+     },
+     {
+      "id": 1006748,
+      "kind": "ENpcResident",
+      "role": "present",
+      "name": "雅伯里克",
+      "todoIndex": 255
+     },
+     {
+      "id": 1012163,
+      "kind": "ENpcResident",
+      "role": "present",
+      "name": "昂德盧",
+      "todoIndex": 255
+     }
+    ]
+   }
+  ],
+  "label": "MEASURED data/story/jobquests objectives (project reader of the Quest sheet + Lua)"
+ },
+ "questBattles": [],
+ "instances": [],
+ "cutscenes": [],
+ "itemsUsed": [],
+ "questParams": [
+  {
+   "instruction": "ACTOR0",
+   "value": 1006748
+  },
+  {
+   "instruction": "ACTOR1",
+   "value": 1013467
+  },
+  {
+   "instruction": "ACTOR2",
+   "value": 1013468
+  },
+  {
+   "instruction": "ACTOR3",
+   "value": 1013469
+  },
+  {
+   "instruction": "EVENTRANGE0",
+   "value": 5883286
+  },
+  {
+   "instruction": "EVENT_ACTION_SEARCH",
+   "value": 1
+  },
+  {
+   "instruction": "ACTOR4",
+   "value": 1013466
+  },
+  {
+   "instruction": "EVENT_ACTION_RESCURE",
+   "value": 26
+  },
+  {
+   "instruction": "ENEMY0",
+   "value": 5883288
+  },
+  {
+   "instruction": "ENEMY1",
+   "value": 5883289
+  },
+  {
+   "instruction": "ACTOR5",
+   "value": 1014645
+  },
+  {
+   "instruction": "ACTOR6",
+   "value": 1014646
+  },
+  {
+   "instruction": "EOBJECT0",
+   "value": 2005706
+  },
+  {
+   "instruction": "EOBJECT1",
+   "value": 2005707
+  },
+  {
+   "instruction": "ACTOR7",
+   "value": 1012163
+  },
+  {
+   "instruction": "ACTOR8",
+   "value": 1013470
+  },
+  {
+   "instruction": "LOC_LEVEL_ALB_01",
+   "value": 4254173
+  },
+  {
+   "instruction": "LOC_FACE1",
+   "value": 616
+  },
+  {
+   "instruction": "ACTION_TIMELINE_EVENT_BASE_MUNE_OSAE",
+   "value": 4222
+  },
+  {
+   "instruction": "ACTION_TIMELINE_EVENT_BASE_IDLE",
+   "value": 783
+  },
+  {
+   "instruction": "WS_GET_ACTION",
+   "value": 4225
+  },
+  {
+   "instruction": "WS_GET_VFX",
+   "value": 395
+  },
+  {
+   "instruction": "WS_GET_LOG",
+   "value": 3639
+  },
+  {
+   "instruction": "WS_GET_SKILL",
+   "value": 3554
+  }
+ ],
+ "scene": {
+  "script": "data/story/scenes/67229.json",
+  "scenes": 33,
+  "cutsceneCalls": 0,
+  "mapComplete": false,
+  "mapBasis": null,
+  "accept": {
+   "scenes": [
+    0,
+    1
+   ],
+   "basis": "structure: QuestOffer/QuestAccepted calls"
+  },
+  "turnIn": {
+   "scene": 29,
+   "basis": "structure: QuestReward call"
+  },
+  "steps": [
+   {
+    "todoIndex": 0,
+    "kind": "ENpcResident",
+    "id": 1013467,
+    "name": "調查中的神殿騎士",
+    "scenes": [],
+    "basis": null
+   },
+   {
+    "todoIndex": 1,
+    "kind": "ENpcResident",
+    "id": 1013466,
+    "name": "厄絲蒂安",
+    "scenes": [],
+    "basis": null
+   },
+   {
+    "todoIndex": 2,
+    "kind": "ENpcResident",
+    "id": 1012163,
+    "name": "昂德盧",
+    "scenes": [],
+    "basis": null
+   }
+  ],
+  "unassignedScenes": [
+   2,
+   5,
+   8,
+   11,
+   14,
+   21,
+   22,
+   31,
+   32
+  ]
+ },
+ "runnableMirror": {
+  "ok": false,
+  "category": "kill-unbound",
+  "reason": "kill target unbound: BNpcBase [4482, 5049] has 0 BNpcName candidates, none confirmed by the ToDo text",
+  "basis": "python mirror of StoryBook.Compile blocking rules (not the server's output)"
+ },
+ "e27": {
+  "decision": "先留",
+  "capabilitiesNeeded": [
+   "event-action-undecoded",
+   "event-enemies"
+  ],
+  "capabilitiesUnserved": [
+   "event-action-undecoded",
+   "event-enemies"
+  ],
+  "servedAtBuild": [
+   "cutscene",
+   "event-abort-cleanup",
+   "guild-join",
+   "hand-over",
+   "quest-battle",
+   "quest-var-sync",
+   "scene-zone-move"
+  ],
+  "servedOnly": false,
+  "residualBlockerCodes": [
+   "capability-not-served",
+   "enemy-name-unbound",
+   "event-action-undecoded",
+   "level-above-list-cap",
+   "scene-map-incomplete",
+   "scene-map-unassigned"
+  ],
+  "structuralBlockerCodes": [
+   "capability-not-served",
+   "enemy-name-unbound",
+   "event-action-undecoded",
+   "scene-map-incomplete"
+  ],
+  "switch": "inert: no loader, playable.json row or OF_* flag reads this folder",
+  "blockers": [
+   {
+    "code": "capability-not-served",
+    "detail": "capability event-action-undecoded is needed and is not in FrontServedCapabilities / SUPPORTED_CAPABILITIES ['cutscene', 'event-abort-cleanup', 'guild-join', 'hand-over', 'quest-battle', 'quest-var-sync', 'scene-zone-move']",
+    "label": "MEASURED ClientQuests.FrontServedCapabilities + event_flow.SUPPORTED_CAPABILITIES; INFERRED need from objectives",
+    "refs": [
+     "EVENT_ACTION_SEARCH,EVENT_ACTION_RESCURE"
+    ]
+   },
+   {
+    "code": "capability-not-served",
+    "detail": "capability event-enemies is needed and is not in FrontServedCapabilities / SUPPORTED_CAPABILITIES ['cutscene', 'event-abort-cleanup', 'guild-join', 'hand-over', 'quest-battle', 'quest-var-sync', 'scene-zone-move']",
+    "label": "MEASURED ClientQuests.FrontServedCapabilities + event_flow.SUPPORTED_CAPABILITIES; INFERRED need from objectives",
+    "refs": [
+     "seq 2",
+     "todo 1"
+    ]
+   },
+   {
+    "code": "scene-map-incomplete",
+    "detail": "scene map complete=false (basis ['None']); scene dispatch not determined",
+    "label": "MEASURED data/story/jobquests scene.map"
+   },
+   {
+    "code": "scene-map-unassigned",
+    "detail": "unassigned scenes [2, 5, 8, 11, 14, 21, 22, 31, 32]",
+    "label": "MEASURED scene.map.unassignedScenes"
+   },
+   {
+    "code": "enemy-name-unbound",
+    "detail": "BNpcBase [4482, 5049] have no BNpcName candidate (quest LGB layer not captured); names stay OPEN",
+    "label": "MEASURED data/story/jobquests bnpcNameBasis; OPEN",
+    "refs": [
+     4482,
+     5049
+    ]
+   },
+   {
+    "code": "event-action-undecoded",
+    "detail": "EVENT_ACTION params ['EVENT_ACTION_SEARCH,EVENT_ACTION_RESCURE']: the step type (interact / emote / use-action) is not decoded for this quest",
+    "label": "MEASURED questParams; OPEN"
+   },
+   {
+    "code": "level-above-list-cap",
+    "detail": "Lv56 is above the playable-list builder cap MAX_LEVEL=50",
+    "label": "MEASURED work/e25d/tools/build_playable_e25d.py:80; character cap OPEN"
+   },
+   {
+    "code": "no-e25d-definition",
+    "detail": "no definitions-e25d object / scenes/<id>.json exists for this quest (the e25d builder covers ARR); step types are not decoded here, so a playable-entry shape would invent them",
+    "label": "MEASURED definitions-e25d.json (absent)"
+   }
+  ],
+  "sources": [
+   "data/story/jobquests/DRG.json",
+   "data/story/quests/quests/67229.json",
+   "data/story/scenes/67229.json",
+   "Quest sheet (named_tables/exd/Quest.exh)"
+  ]
+ }
+}

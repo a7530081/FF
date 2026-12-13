@@ -1,0 +1,401 @@
+{
+ "schemaVersion": 1,
+ "lane": "c5-dt-duties",
+ "tool": "e27-c5-dt-duties/2026-12-12",
+ "status": "DEFAULT-OFF candidate data; engineering only; nothing verified in the client; names verbatim from the installed TC sheets",
+ "cfc": 1027,
+ "tcName": "王城遺跡永護塔底",
+ "territoryType": 1266,
+ "territoryName": "x6d7",
+ "placeName": "永護塔底",
+ "instanceContent": 101,
+ "dutyClass": "dungeon",
+ "contentTypeNameTC": "迷宮挑戰",
+ "expansion": "黃金遺產",
+ "party": {
+  "total": 4,
+  "parties": 1,
+  "rolesPerParty": {
+   "tank": 1,
+   "healer": 1,
+   "melee": 1,
+   "ranged": 1
+  },
+  "tier": "MEASURED (ContentMemberType via catalogue/duties.json); role order INFERRED",
+  "companions": "one player + recruited AI companions fill every other slot (project rule); recruited on entry, released after the duty",
+  "dutySupport": [
+   {
+    "dawnContentRow": 33,
+    "memberCount": 3,
+    "members": [
+     {
+      "enpcResidentId": 1053866,
+      "name": "烏克・拉瑪特",
+      "jobLabelTC": "勇士"
+     },
+     {
+      "enpcResidentId": 1053868,
+      "name": "可露兒",
+      "jobLabelTC": "繪靈法師"
+     },
+     {
+      "enpcResidentId": 1053869,
+      "name": "古・拉哈・提亞",
+      "jobLabelTC": "全才"
+     }
+    ]
+   }
+  ],
+  "dutySupportNote": "DawnContent row with member NPC rows (names re-read from ENpcResident Column0, all equal); that this is the Duty Support roster is INFERRED; when memberCount exceeds the free slots the selection rule is OPEN"
+ },
+ "levelRequired": 100,
+ "levelSync": 100,
+ "itemLevelRequired": 705,
+ "itemLevelSync": 0,
+ "levelSyncTier": "MEASURED (ContentFinderCondition via catalogue/duties.json); itemLevelSync 0 = no item-level sync column value",
+ "allowUndersized": false,
+ "timeLimitMin": 90,
+ "entry": {
+  "msqQuests": [
+   {
+    "id": 70840,
+    "tcName": "前往塔底",
+    "instruction": "INSTANCEDUNGEON0",
+    "previousQuests": [
+     {
+      "id": 70839,
+      "tcName": "作戰會議"
+     }
+    ],
+    "classJobLevel": 100,
+    "tier": "MEASURED (Quest sheet via data/story projection); 'the duty is entered through this quest' INFERRED"
+   }
+  ],
+  "cfcUnlockQuest": null,
+  "questsUnlockingViaReward": [],
+  "note": "CFC.UnlockQuest empty and no quest reward unlocks it (catalogue); Duty Finder unlock rule OPEN"
+ },
+ "registration": {
+  "state": "registered-inert",
+  "enabled": false,
+  "registered": false,
+  "note": "inert until an integrator adds it to duties/index.json; held/open = no single final body"
+ },
+ "objectiveText": {
+  "rows": [
+   {
+    "id": 42114,
+    "text": "突破基礎區域"
+   },
+   {
+    "id": 42115,
+    "text": "打倒高康特"
+   },
+   {
+    "id": 42116,
+    "text": "突破王城外圍"
+   },
+   {
+    "id": 42117,
+    "text": "打倒士兵S0"
+   },
+   {
+    "id": 42118,
+    "text": "突破王城內部"
+   },
+   {
+    "id": 42119,
+    "text": "打倒靈變柱"
+   }
+  ],
+  "tier": "MEASURED: first contiguous run of rows inside InstanceContent Column39..Column40 starting with 打倒/突破/到達/殲滅/清除/攻略; battle talk after the run excluded; objective meaning INFERRED"
+ },
+ "boss": {
+  "bnpcNameId": 13749,
+  "displayName": "靈變柱",
+  "nameVerdict": "corroborated",
+  "nameSources": [
+   "objective text 42119 打倒靈變柱 (last objective row)",
+   "BossMod D103ValiaPira NameID 13749 / base 18318",
+   "Lodestone section 2 Valia Pira",
+   "AkuTrack (13749, 18318) MC 4423 rank 2"
+  ],
+  "icLinkColumn38": {
+   "value": 0,
+   "text": null,
+   "note": "0 on every DT InstanceContent row read (dungeons too)"
+  },
+  "finalObjectiveText": {
+   "id": 42119,
+   "text": "打倒靈變柱"
+  },
+  "finalBody": {
+   "bnpcNameId": 13749,
+   "displayName": "靈變柱",
+   "bnpcBase": 18318,
+   "modelChara": 4423,
+   "rank": 2,
+   "akuTrackRows": 6,
+   "kind": "finalBody",
+   "observedSample": {
+    "akuRowId": 314352,
+    "mapId": 999,
+    "position": [
+     0,
+     -190.02,
+     -331
+    ],
+    "tier": "community observation (AkuTrack, Global-collected, _TW_7_3_verified false): one sample position of this body in the arena, not a spawn point"
+   }
+  },
+  "heldBodies": [],
+  "heldReason": null,
+  "helperBodiesWithBossNames": [
+   {
+    "bnpcNameId": 13749,
+    "displayName": "靈變柱",
+    "bnpcBase": 9020,
+    "modelChara": 480,
+    "rank": 0,
+    "akuTrackRows": 12,
+    "kind": "helper-never-credits"
+   },
+   {
+    "bnpcNameId": 13753,
+    "displayName": "高康特",
+    "bnpcBase": 9020,
+    "modelChara": 480,
+    "rank": 0,
+    "akuTrackRows": 20,
+    "kind": "helper-never-credits"
+   },
+   {
+    "bnpcNameId": 13757,
+    "displayName": "士兵S0",
+    "bnpcBase": 9020,
+    "modelChara": 480,
+    "rank": 0,
+    "akuTrackRows": 22,
+    "kind": "helper-never-credits"
+   }
+  ],
+  "otherRank2Bodies": [],
+  "otherBodiesNote": "key kept from the HW/SB format; holds every non-crediting same-name body, whatever its rank",
+  "alsoNameRows": [],
+  "midBosses": [
+   {
+    "bnpcNameId": 13753,
+    "displayName": "高康特",
+    "bnpcBase": 18321,
+    "modelChara": 4415,
+    "rank": 6,
+    "akuTrackRows": 43,
+    "kind": "midBoss",
+    "tier": "(name, base) pair from BossMod (reference tier); akuTrackRows = AkuTrack rows of the same pair in this territory (community observation)"
+   },
+   {
+    "bnpcNameId": 13757,
+    "displayName": "士兵S0",
+    "bnpcBase": 18349,
+    "modelChara": 4416,
+    "rank": 6,
+    "akuTrackRows": 12,
+    "kind": "midBoss",
+    "tier": "(name, base) pair from BossMod (reference tier); akuTrackRows = AkuTrack rows of the same pair in this territory (community observation)"
+   }
+  ],
+  "deathCreditRule": {
+   "requireNameId": 13749,
+   "requireBaseId": 18318,
+   "never": "helper bases (ModelChara 480, e.g. shared base 9020), mid bosses, other bodies, name-only matches"
+  },
+  "placement": {
+   "status": "OPEN",
+   "reason": "no native BattleNpc anchor for the boss: the duty planmap LGB in the asset pack (arenaAnchor.source) has no BattleNPC-type instance (the pack export carries none anywhere; its Bnpc layers hold at most unnamed EventNPC actors, see arenaAnchor.bnpcLayerObjects); data/original-client/spawns/encounters has no file for this territory; the type-51 Level rows are result markers, not spawns; AkuTrack gives a sample arena position only"
+  },
+  "arenaAnchor": {
+   "status": "arena-anchor-only",
+   "reason": null,
+   "source": "local-lgb:scenes/lgb/ex5/020501/b35c7475_0_000095d4dc00.json",
+   "lgbSource": "bg/ex5/01_xkt_x6/dun/x6d7/level/planmap.lgb",
+   "instanceTypes": [
+    "ClientPath",
+    "CollisionBox",
+    "EventNPC",
+    "EventObject",
+    "EventRange",
+    "MapRange",
+    "PopRange",
+    "SharedGroup",
+    "Treasure"
+   ],
+   "bnpcLayerObjects": [],
+   "bnpcLayerNote": "objects found in layers whose name contains 'Bnpc' (MEASURED); unnamed ENpc actors, role INFERRED as boss-fight event actors; they are not BattleNpc spawns",
+   "nearestExitEObj": {
+    "instanceId": 11398529,
+    "eobjBase": 2000139,
+    "layer": "LVD_base",
+    "position": [
+     0.0,
+     -190.0,
+     -345.9
+    ],
+    "distanceToBossSample": 14.9
+   },
+   "nearestTreasure": {
+    "instanceId": 11683238,
+    "layer": "LVD_treasure_01",
+    "position": [
+     -0.015,
+     -190.0,
+     -339.986
+    ],
+    "distanceToBossSample": 8.99,
+    "treasureInstancesInLgb": 7,
+    "note": "Treasure instance nearest the boss sample: chest candidate after the final boss (INFERRED); loot OPEN"
+   },
+   "faithLayoutNpcs": [
+    {
+     "enpcBase": 1054074,
+     "instanceId": 11751631,
+     "position": [
+      -4.0,
+      -190.025,
+      -324.8
+     ]
+    },
+    {
+     "enpcBase": 1054072,
+     "instanceId": 11751633,
+     "position": [
+      6.0,
+      -190.025,
+      -325.19
+     ]
+    },
+    {
+     "enpcBase": 1054073,
+     "instanceId": 11751634,
+     "position": [
+      -5.3,
+      -190.025,
+      -323.3
+     ]
+    }
+   ],
+   "faithLayoutCentroid": [
+    -1.1,
+    -190.02,
+    -324.43
+   ],
+   "faithCentroidDistanceToBossSample": 6.66,
+   "tier": "MEASURED layout instances (client LGB via the read-only layout JSON); 'this is the final arena' INFERRED from distance to the AkuTrack boss sample; LVD_FaithLayout = Duty Support actors (INFERRED from the layer name). The boss's own spawn point is not in the LGB and stays OPEN"
+  },
+  "bossmodReference": [
+   {
+    "moduleClass": "D101Gargant",
+    "nameID": "13753",
+    "recordNameId": 13753,
+    "recordBase": 18321
+   },
+   {
+    "moduleClass": "D101Gargant",
+    "nameID": "13753u",
+    "recordNameId": 13753,
+    "recordBase": 18321
+   },
+   {
+    "moduleClass": "D102SoldierS0",
+    "nameID": "13757",
+    "recordNameId": 13757,
+    "recordBase": 18349
+   },
+   {
+    "moduleClass": "D102SoldierS0",
+    "nameID": "13757u",
+    "recordNameId": 13757,
+    "recordBase": 18349
+   },
+   {
+    "moduleClass": "D103ValiaPira",
+    "nameID": "13749",
+    "recordNameId": 13749,
+    "recordBase": 18318
+   }
+  ],
+  "bossmodNote": null,
+  "lodestoneBosses": [
+   {
+    "section": 0,
+    "en": "Gargant"
+   },
+   {
+    "section": 1,
+    "en": "Soldier S0"
+   },
+   {
+    "section": 2,
+    "en": "Valia Pira"
+   }
+  ],
+  "tiers": "BNpcName text, BNpcBase ModelChara/rank MEASURED (TC sheet); BossMod/Lodestone reference tier; AkuTrack community observation (Global-collected, _TW_7_3_verified false); 'final boss' INFERRED until a live death record"
+ },
+ "completion": {
+  "enabled": false,
+  "mode": "duty-clear-result",
+  "finalDeathBinding": null,
+  "clearSequence": [
+   {
+    "quest": 70840,
+    "questName": "前往塔底",
+    "todoIndex": 1,
+    "completesSeq": 2,
+    "acceptedAtSeq": 2,
+    "advancesToSeq": 3,
+    "listener": 5010000,
+    "levelRow": 11556865,
+    "territory": 1266,
+    "text": "突破王城遺跡永護塔底",
+    "tier": "MEASURED (data/story/msq/quests todo + objectives.sequences: the 5010000 listener of this todo sits in sequence completesSeq, so the clear is accepted while the quest is AT that seq and moves it to the next todo's seq; same reading as DutyQuestResults.cs, which accepts when progress.Seq is in clearSequence)"
+   }
+  ],
+  "postResult": [
+   {
+    "quest": 70840,
+    "todoIndex": 2,
+    "completesSeq": 3,
+    "listener": 5020000,
+    "levelRow": 11556880,
+    "territory": 1275,
+    "text": "突破王城遺跡永護塔底",
+    "tier": "MEASURED todo; meaning 'result after leaving the duty' INFERRED"
+   }
+  ],
+  "requires": [
+   {
+    "kind": "final-boss-death",
+    "status": "OPEN",
+    "reason": "no local source links the boss death to the duty clear; needs one live death record"
+   }
+  ]
+ },
+ "flow": {
+  "bgm": 20153,
+  "winBgm": 18,
+  "cutsceneRow": 3634,
+  "lgbEventRange": 11398005,
+  "clearExp": {
+   "FinalBossExp": 0,
+   "InstanceClearExp": 0,
+   "InstanceClearGil": 4800
+  },
+  "tier": "MEASURED sheet values, column meanings INFERRED (pinned positional reading as duty2x-a / c5-hw-duties; xrev-黃金-a C1: the 56-field story schema does not match the 72-column sheet)",
+  "order": "boss falls -> clear image/sound -> chest -> stay -> exit -> return reward: every step OPEN until seen in the client"
+ },
+ "open": [
+  "final boss death -> duty clear (all)",
+  "boss spawn placement / arrival PopRange (entrance)",
+  "chest loot and exit flow",
+  "Duty Finder unlock and item-level gate behaviour"
+ ]
+}

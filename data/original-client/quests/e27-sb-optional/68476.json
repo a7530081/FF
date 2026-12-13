@@ -1,0 +1,231 @@
+{
+ "questId": 68476,
+ "name": "木人修行",
+ "nativeId": "StmBdy109_02940",
+ "level": 70,
+ "genre": "支線任務：神拳痕",
+ "groups": [
+  "optional:stormblood"
+ ],
+ "requirements": {
+  "categoryName": "戰鬥精英 魔法導師",
+  "categoryId": 34,
+  "startClassJobId": null,
+  "previous": [
+   68089,
+   67654
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1023642,
+  "name": "善良的戰士",
+  "territoryId": 635,
+  "levelRow": 7009059,
+  "position": [
+   53.789,
+   0.0,
+   93.07
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1022849,
+  "name": "滿身傷痕的壯漢",
+  "territoryId": 612,
+  "levelRow": 6938713,
+  "position": [
+   429.374,
+   60.502,
+   -506.798
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1023642,
+     "name": "善良的戰士",
+     "territoryId": 635,
+     "levelRow": 7009059,
+     "position": [
+      53.789,
+      0.0,
+      93.07
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 1,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1023642,
+     "actorName": "善良的戰士",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "神拳痕的善良的戰士有事想要告訴冒險者。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1022849,
+     "name": "滿身傷痕的壯漢",
+     "territoryId": 612,
+     "levelRow": 6938713,
+     "position": [
+      429.374,
+      60.502,
+      -506.798
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "和條紋丘的滿身傷痕的壯漢對話",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1022849,
+     "actorName": "滿身傷痕的壯漢",
+     "trigger": "talk",
+     "headScene": 2,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "和善良的戰士進行了交談。和神拳痕外，條紋丘的滿身傷痕的壯漢談談。"
+  }
+ ],
+ "rewards": {
+  "gil": 533,
+  "expFactor": 0,
+  "expAmount": null,
+  "items": [],
+  "unexpandedLinkRewards": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "sceneDispatch": null,
+ "clientEvidenceComplete": null,
+ "routeOrder": null,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [],
+ "tier": "A",
+ "sceneMapFile": "scenes/68476.json",
+ "sceneSchema": 2,
+ "e27": {
+  "lane": "c5-sb-optional",
+  "status": "DRAFT, NOT REGISTERED (blockers listed in gatesAtSource)",
+  "registered": false,
+  "gatesAtSource": [
+   {
+    "kind": "territory",
+    "territoryId": 612,
+    "uses": [
+     "receiver",
+     "step-target",
+     "todo-area"
+    ]
+   },
+   {
+    "kind": "territory",
+    "territoryId": 635,
+    "uses": [
+     "issuer",
+     "step-target"
+    ]
+   },
+   {
+    "kind": "quest-exp-table",
+    "detail": "Lv70 is above data/original-client/quests/quest-exp.json levels 1..60; QuestExpTable.Original clamps the level (src/Reimagined.Runs/ClientQuests.cs:271), so the reward EXP would be the Lv60 value"
+   }
+  ],
+  "needsTestGrant": [
+   68089
+  ],
+  "prerequisitesInList": false,
+  "station": 271,
+  "sceneMapBasis": "work/lane-scenes/build_scenes.build_one run in scratch on the work/quest-data record (alignment INFERRED)"
+ }
+}

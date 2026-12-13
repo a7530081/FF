@@ -1,0 +1,263 @@
+{
+ "schema": "e27-shb-jobs-definition/1",
+ "registered": false,
+ "enabled": false,
+ "note": "Draft/inventory only. Not a playable-catalog entry and not in the definitions-e25d schema: scene dispatch (which scene plays for which actor at which sequence) is not in the client scripts. Nothing reads this folder. Do not load.",
+ "questId": 68807,
+ "job": "ROLE-HEALER",
+ "jobId": null,
+ "name": "坑道的真相",
+ "nativeId": "LucKba241_03271",
+ "level": 78,
+ "journal": "治療職能任務：漆黑之章",
+ "requirements": {
+  "previous": [
+   68806
+  ],
+  "previousJoin": "all",
+  "classJobCategory": {
+   "id": 157,
+   "name": "治療職業（設限特職除外）"
+  },
+  "classJobRequired": null
+ },
+ "issuer": {
+  "id": 1031158,
+  "name": "喬特",
+  "territory": 819,
+  "levelRow": 8030880,
+  "position": [
+   -26.653,
+   4.0,
+   209.892
+  ],
+  "exactInstance": true
+ },
+ "receiver": {
+  "id": 1030021,
+  "name": "喬特",
+  "territory": 814,
+  "levelRow": 7935432,
+  "position": [
+   -456.634,
+   417.127,
+   -597.087
+  ],
+  "exactInstance": true
+ },
+ "steps": [
+  {
+   "seq": 1,
+   "kinds": [
+    "talk"
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "在特美拉村和喬特會合",
+     "qty": 1
+    }
+   ],
+   "targets": [
+    {
+     "kind": "ENpc",
+     "id": 1030021,
+     "name": "喬特",
+     "placements": [
+      {
+       "territory": 814,
+       "levelRow": 7935432,
+       "position": [
+        -456.634,
+        417.127,
+        -597.087
+       ],
+       "exactInstance": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seq": 2,
+   "kinds": [
+    "talk"
+   ],
+   "todos": [
+    {
+     "index": 1,
+     "text": "和喬特對話",
+     "qty": 1
+    }
+   ],
+   "targets": [
+    {
+     "kind": "ENpc",
+     "id": 1030022,
+     "name": "喬特",
+     "placements": [
+      {
+       "territory": 814,
+       "levelRow": 7935433,
+       "position": [
+        -355.532,
+        415.224,
+        -677.93
+       ],
+       "exactInstance": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seq": 255,
+   "kinds": [
+    "talk"
+   ],
+   "todos": [
+    {
+     "index": 2,
+     "text": "再次和喬特對話",
+     "qty": 1
+    }
+   ],
+   "targets": [
+    {
+     "kind": "ENpc",
+     "id": 1030021,
+     "name": "喬特",
+     "placements": [
+      {
+       "territory": 814,
+       "levelRow": 7935432,
+       "position": [
+        -456.634,
+        417.127,
+        -597.087
+       ],
+       "exactInstance": false
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "territories": [
+  814,
+  819
+ ],
+ "capabilities": [
+  "cutscene"
+ ],
+ "questBattles": [],
+ "instanceContent": [],
+ "kills": [],
+ "enemyLayouts": [],
+ "cutscenes": [
+  {
+   "instruction": "CUT_SCENE_00",
+   "cutsceneId": 2099
+  }
+ ],
+ "itemsUsed": [],
+ "eventActionParams": [],
+ "scriptKinds": {
+  "cutscene": [
+   4
+  ],
+  "menu": [
+   3
+  ],
+  "spawn": [
+   3,
+   5
+  ]
+ },
+ "rewards": {
+  "gil": 1312,
+  "expFactor": 400,
+  "items": [
+   {
+    "itemId": 27872,
+    "name": "馬薩拉奶茶",
+    "count": 1,
+    "stain": 0
+   }
+  ],
+  "optionalItems": [],
+  "action": null,
+  "emote": null,
+  "otherReward": null,
+  "systemReward": [],
+  "instanceContentUnlock": null,
+  "generalActions": []
+ },
+ "unlocks": {
+  "actions": [],
+  "traits": [],
+  "job": null,
+  "rewardUnlocks": [],
+  "rewardAction": null
+ },
+ "unlockParams": [],
+ "sceneMap": {
+  "complete": true,
+  "basis": "speaker-join",
+  "acceptScenes": [
+   0,
+   1
+  ],
+  "turnInScene": 7,
+  "unassignedScenes": [
+   4
+  ],
+  "steps": [
+   {
+    "todoIndex": 0,
+    "kind": "ENpcResident",
+    "id": 1030021,
+    "name": "喬特",
+    "scenes": [
+     2,
+     3,
+     5
+    ],
+    "basis": "speaker-join"
+   },
+   {
+    "todoIndex": 1,
+    "kind": "ENpcResident",
+    "id": 1030022,
+    "name": "喬特",
+    "scenes": [
+     2,
+     3,
+     5
+    ],
+    "basis": "speaker-join"
+   }
+  ]
+ },
+ "runnableMirror": null,
+ "actionUse": [],
+ "e27": {
+  "codexClues": [],
+  "closedCapabilities": [],
+  "blockers": [
+   "role quest: ClassJobCategory {\"id\": 157, \"name\": \"治療職業（設限特職除外）\"} must be matched by the host (CategoryJobs has no role-category rows for this expansion)",
+   "prerequisite(s) inside this lane (reachable only if they register first): [68806]"
+  ],
+  "blockerKinds": [
+   "prerequisite-in-lane",
+   "role-category-open"
+  ],
+  "conditional": false,
+  "evidence": "MEASURED: names, levels, previous quests re-read from the Quest sheet by the builder; steps/targets/placements/rewards from data/story projections of the client scripts; capabilities INFERRED from those projections (same rule as lane x-hw-3); scene dispatch OPEN where complete=false",
+  "sources": [
+   "data/story/jobquests/ROLE-HEALER.json",
+   "data/story/quests/quests/68807.json",
+   "data/story/scenes/68807.json"
+  ]
+ }
+}

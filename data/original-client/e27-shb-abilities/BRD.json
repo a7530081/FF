@@ -1,0 +1,293 @@
+{
+ "schema": "e27-shb-abilities/1",
+ "job": {
+  "abbr": "BRD",
+  "id": 23,
+  "name": "吟遊詩人",
+  "nameEnglish": "Bard",
+  "soulCrystalItem": 4546,
+  "unlockQuest": 66621,
+  "introducedInExpansion": false
+ },
+ "levelRange": {
+  "from_": 71,
+  "to": 80,
+  "rule": "Action.ClassJobLevel 71-80 (previous cap 70); sheet is TC 7.3, so levels of actions moved or added by later expansions are not separated"
+ },
+ "costNote": "Action.PrimaryCostType/Value raw. Type 3 = MP: MP = value x 100 (tools/job_audit/check_kit_action_sheet.py header, client cost function MEASURED there); every other type is kept as the raw id (not decoded here).",
+ "source": {
+  "sheets": [
+   "Action",
+   "Trait",
+   "ActionCategory",
+   "ClassJob",
+   "Quest"
+  ],
+  "generated": "data/jobs/generated/brd/{actions,traits}.json",
+  "engine": [
+   "data/jobs/curated/brd.kit.json",
+   "data/jobs/spec-rotations/brd.json",
+   "data/jobs/curated/brd.json"
+  ]
+ },
+ "engineJob": {
+  "curatedKit": true,
+  "specRotations": true
+ },
+ "potencyLabel": "potencyBrackets: parsed from the TC 7.3 tooltip text in data/jobs/generated (not a sheet column); empty values = the tooltip has no plain potency",
+ "actions": [
+  {
+   "level": 72,
+   "actionId": 16494,
+   "name": "影噬箭",
+   "isPlayerAction": true,
+   "sheetClassJob": 23,
+   "category": {
+    "id": 3,
+    "name": "戰技"
+   },
+   "gcd": true,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "cooldownGroup": 58,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 102,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 62,
+    "value": 598
+   },
+   "rangeRaw": -1,
+   "effectRangeRaw": 5,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 72,
+     "toLevel": 100,
+     "values": {
+      "potency": {
+       "value": 200,
+       "confidence": "high"
+      },
+      "conditionalPotency.紛亂箭狀態中": {
+       "value": 300,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 2617,
+   "combat": {
+    "status": "disposition-only",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": "keep",
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 76,
+   "actionId": 16495,
+   "name": "爆裂射擊",
+   "isPlayerAction": true,
+   "sheetClassJob": 23,
+   "category": {
+    "id": 3,
+    "name": "戰技"
+   },
+   "gcd": true,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "cooldownGroup": 58,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "rangeRaw": -1,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 76,
+     "toLevel": 93,
+     "values": {
+      "potency": {
+       "value": 200,
+       "confidence": "high"
+      },
+      "duration.unattached": {
+       "value": 30,
+       "confidence": "medium"
+      }
+     }
+    },
+    {
+     "fromLevel": 94,
+     "toLevel": 100,
+     "values": {
+      "potency": {
+       "value": 220,
+       "confidence": "high"
+      },
+      "duration.unattached": {
+       "value": 30,
+       "confidence": "medium"
+      }
+     }
+    }
+   ],
+   "icon": 2618,
+   "combat": {
+    "status": "disposition-only",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": "keep",
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 80,
+   "actionId": 16496,
+   "name": "絕峰箭",
+   "isPlayerAction": true,
+   "sheetClassJob": 23,
+   "category": {
+    "id": 3,
+    "name": "戰技"
+   },
+   "gcd": true,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "cooldownGroup": 58,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 59,
+    "value": 20
+   },
+   "secondaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "rangeRaw": 25,
+   "effectRangeRaw": 25,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 80,
+     "toLevel": 85,
+     "values": {
+      "potency": {
+       "value": 100,
+       "confidence": "high",
+       "valueMax": 500
+      }
+     }
+    },
+    {
+     "fromLevel": 86,
+     "toLevel": 93,
+     "values": {
+      "potency": {
+       "value": 100,
+       "confidence": "high",
+       "valueMax": 500
+      },
+      "duration.爆破箭預備": {
+       "value": 10,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 94,
+     "toLevel": 100,
+     "values": {
+      "potency": {
+       "value": 120,
+       "confidence": "high",
+       "valueMax": 600
+      },
+      "duration.爆破箭預備": {
+       "value": 10,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 2619,
+   "combat": {
+    "status": "disposition-only",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": "keep",
+    "inRotationData": true
+   }
+  }
+ ],
+ "relatedActions": [],
+ "relatedNote": "rows that data/jobs/generated attaches to this job, whose sheet level is in range and whose Action.ClassJob is 0 (transform / follow-up / replacement rows, IsPlayerAction false) or -1 (shared role-type actions such as 鐵壁 or 內丹); see sheetClassJob per row",
+ "traits": [
+  {
+   "level": 76,
+   "traitId": 284,
+   "name": "咬蝕精通II",
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "description": "對自身附加鷹眼狀態\n持續時間：30秒\n發動條件：狂風蝕箭、烈毒咬箭、伶牙俐齒命中時（發動機率35%）"
+  },
+  {
+   "level": 76,
+   "traitId": 285,
+   "name": "強力射擊精通",
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "description": "強力射擊變為爆裂射擊"
+  },
+  {
+   "level": 78,
+   "traitId": 286,
+   "name": "軍神的讚美歌效果提高",
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "description": "軍神的讚美歌狀態中且身上有詩心時，使用賢者的敘事謠或放浪神的小步舞曲會對自身附加軍神的加護狀態\n持續時間：10秒\n軍神的加護效果：自動攻擊間隔、戰技與魔法的詠唱及冷卻時間縮短\n\n此外，軍神的讚美歌狀態中且身上有詩心時，如果沒有使用賢者的敘事謠或放浪神的小步舞曲，則在軍神的讚美歌狀態自動結束時對自身附加軍神的契約狀態\n持續時間：30秒\n軍神的契約效果：使用賢者的敘事謠、軍神的讚美歌、放浪神的小步舞曲時，對自身附加軍神的加護狀態\n不論哪種情況，該狀態的效果量都會隨軍神的加護或軍神的契約附加時詩心的階數發生變化\n\n詩心1階時：1%\n詩心2階時：2%\n詩心3階時：4%\n詩心4階時：12%"
+  },
+  {
+   "level": 80,
+   "traitId": 287,
+   "name": "靈魂吟唱",
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "description": "發動時獲得5點靈魂吟唱量值\n發動條件：對自身附加詩心狀態時"
+  },
+  {
+   "level": 72,
+   "traitId": 598,
+   "name": "廣域群射精通",
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "description": "廣域群射變為影噬箭"
+  }
+ ]
+}

@@ -1,0 +1,274 @@
+{
+ "schema": "e27-hw-job-quest/1",
+ "lane": "c5-hw-jobs",
+ "registered": false,
+ "enabled": false,
+ "note": "DRAFT inventory. Not in the definitions-e25d / playable-entry schema and not loadable as a catalog (flags above). Do not load.",
+ "questId": 67227,
+ "name": "騎士的誓言",
+ "nativeId": "JobDrg521_01691",
+ "level": 52,
+ "expansion": 1,
+ "jobs": [
+  "DRG"
+ ],
+ "genre": {
+  "id": 177,
+  "name": "龍騎士任務"
+ },
+ "chain": {
+  "phase": "job",
+  "kind": "job",
+  "order": 19
+ },
+ "sheet": {
+  "Name": "騎士的誓言",
+  "ClassJobLevel.0": 52,
+  "Expansion": 1,
+  "JournalGenre": 177,
+  "PreviousQuest": [
+   67226
+  ],
+  "PreviousQuestJoin": 1,
+  "label": "MEASURED Quest sheet (layout hash bda1e52b1ef2...)"
+ },
+ "previous": {
+  "join": "all",
+  "quests": [
+   {
+    "id": 67226,
+    "name": "與眾不同的力量",
+    "isMsq": false,
+    "where": "this-lane"
+   }
+  ]
+ },
+ "issuer": {
+  "id": 1013445,
+  "name": "厄絲蒂安",
+  "territoryId": 397,
+  "territoryName": "庫爾札斯西部高地",
+  "levelId": 5882902,
+  "position": [
+   202.197,
+   183.66,
+   -96.117
+  ],
+  "served": 397
+ },
+ "target": {
+  "id": 1006748,
+  "name": "雅伯里克",
+  "territoryId": 155,
+  "territoryName": "庫爾札斯中央高地",
+  "levelId": 4254173,
+  "position": [
+   217.889,
+   222.0,
+   345.331
+  ],
+  "served": 155
+ },
+ "reward": {
+  "gil": 876,
+  "expFactor": 200,
+  "items": [],
+  "optionalItems": [],
+  "action": null
+ },
+ "unlocks": {
+  "actions": [],
+  "traits": [],
+  "job": null,
+  "soulCrystal": null,
+  "jobCertificate": null
+ },
+ "objectives": {
+  "todos": [
+   {
+    "index": 0,
+    "completesSeq": 1,
+    "qty": 1,
+    "text": "和神殿騎士團總部附近的厄絲蒂安對話",
+    "targets": [
+     {
+      "id": 1013448,
+      "kind": "ENpcResident",
+      "role": "target",
+      "name": "厄絲蒂安"
+     }
+    ],
+    "territories": [
+     418
+    ]
+   },
+   {
+    "index": 1,
+    "completesSeq": 255,
+    "qty": 1,
+    "text": "和阿德內爾占星台的雅伯里克對話",
+    "targets": [
+     {
+      "id": 1006748,
+      "kind": "ENpcResident",
+      "role": "target",
+      "name": "雅伯里克"
+     }
+    ],
+    "territories": [
+     155
+    ]
+   }
+  ],
+  "sequences": [
+   {
+    "seq": 1,
+    "listeners": [
+     {
+      "id": 1013448,
+      "kind": "ENpcResident",
+      "role": "target",
+      "name": "厄絲蒂安",
+      "todoIndex": 0
+     },
+     {
+      "id": 1013449,
+      "kind": "ENpcResident",
+      "role": "present",
+      "name": "",
+      "todoIndex": 255
+     },
+     {
+      "id": 1006748,
+      "kind": "ENpcResident",
+      "role": "present",
+      "name": "雅伯里克",
+      "todoIndex": 255
+     }
+    ]
+   },
+   {
+    "seq": 255,
+    "listeners": [
+     {
+      "id": 1006748,
+      "kind": "ENpcResident",
+      "role": "target",
+      "name": "雅伯里克",
+      "todoIndex": 1
+     }
+    ]
+   }
+  ],
+  "label": "MEASURED data/story/jobquests objectives (project reader of the Quest sheet + Lua)"
+ },
+ "questBattles": [],
+ "instances": [],
+ "cutscenes": [],
+ "itemsUsed": [],
+ "questParams": [
+  {
+   "instruction": "ACTOR0",
+   "value": 1013445
+  },
+  {
+   "instruction": "ACTOR1",
+   "value": 1013448
+  },
+  {
+   "instruction": "ACTOR2",
+   "value": 1013449
+  },
+  {
+   "instruction": "ACTOR3",
+   "value": 1006748
+  },
+  {
+   "instruction": "LOC_ACTOR_PAPA",
+   "value": 1014384
+  }
+ ],
+ "scene": {
+  "script": "data/story/scenes/67227.json",
+  "scenes": 6,
+  "cutsceneCalls": 0,
+  "mapComplete": true,
+  "mapBasis": "inferred-name",
+  "accept": {
+   "scenes": [
+    0,
+    1
+   ],
+   "basis": "structure: QuestOffer/QuestAccepted calls"
+  },
+  "turnIn": {
+   "scene": 5,
+   "basis": "structure: QuestReward call"
+  },
+  "steps": [
+   {
+    "todoIndex": 0,
+    "kind": "ENpcResident",
+    "id": 1013448,
+    "name": "厄絲蒂安",
+    "scenes": [
+     2
+    ],
+    "basis": "inferred-name"
+   }
+  ],
+  "unassignedScenes": [
+   4
+  ]
+ },
+ "runnableMirror": {
+  "ok": true,
+  "category": "runnable",
+  "reason": null,
+  "basis": "python mirror of StoryBook.Compile blocking rules (not the server's output)"
+ },
+ "e27": {
+  "decision": "要改",
+  "capabilitiesNeeded": [],
+  "capabilitiesUnserved": [],
+  "servedAtBuild": [
+   "cutscene",
+   "event-abort-cleanup",
+   "guild-join",
+   "hand-over",
+   "quest-battle",
+   "quest-var-sync",
+   "scene-zone-move"
+  ],
+  "servedOnly": true,
+  "residualBlockerCodes": [
+   "level-above-list-cap",
+   "scene-map-unassigned"
+  ],
+  "structuralBlockerCodes": [],
+  "switch": "inert: no loader, playable.json row or OF_* flag reads this folder",
+  "blockers": [
+   {
+    "code": "scene-map-unassigned",
+    "detail": "unassigned scenes [4]",
+    "label": "MEASURED scene.map.unassignedScenes"
+   },
+   {
+    "code": "level-above-list-cap",
+    "detail": "Lv52 is above the playable-list builder cap MAX_LEVEL=50",
+    "label": "MEASURED work/e25d/tools/build_playable_e25d.py:80; character cap OPEN"
+   },
+   {
+    "code": "no-e25d-definition",
+    "detail": "no definitions-e25d object / scenes/<id>.json exists for this quest (the e25d builder covers ARR); step types are not decoded here, so a playable-entry shape would invent them",
+    "label": "MEASURED definitions-e25d.json (absent)"
+   }
+  ],
+  "sources": [
+   "data/story/jobquests/DRG.json",
+   "data/story/quests/quests/67227.json",
+   "data/story/scenes/67227.json",
+   "Quest sheet (named_tables/exd/Quest.exh)"
+  ]
+ }
+}

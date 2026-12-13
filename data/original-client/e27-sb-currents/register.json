@@ -1,0 +1,54 @@
+{
+ "schema": "e27-register/1",
+ "lane": "c5-sb-currents",
+ "status": "inert: no code reads these files until the integrator wires them (see HOOKS.md; every hook is default-off)",
+ "data": [
+  {
+   "path": "data/original-client/e27-sb-currents/sb-currents.json",
+   "use": "Stormblood (TerritoryType.ExVersion 2) aether-current table per AetherCurrentCompFlgSet 7-12 (territories 612 613 620 614 621 622): 30 quest currents (quest id, TC name, level, prerequisites, issuer territory, MSQ flag) and 24 field currents (EObj 風脈泉 + Level row + world XYZ), the PlayerSetup bit index of every current, and a notCounted block (sheet rows the six sets do not list)"
+  }
+ ],
+ "checks": [
+  {
+   "cmd": "REPO_ROOT=. python -I -B -X utf8 data/original-client/e27-sb-currents/check_sb_currents.py --selftest",
+   "expect": "last line OK; config/travel/flight.json 54/54, flight-e17.json 6/6 sets, 7/7 mutations DETECTED"
+  }
+ ],
+ "rule": {
+  "chosen": "per-current completion: a zone's flight gate is open when all 9 currents of its set are done (5 quest currents by completed quest id, 4 field currents by attuned current id). Reference model: opens() in check_sb_currents.py. Label INFERRED (from the sheet structure: one set per zone, one bit per AetherCurrent row); the client/server behaviour is unmeasured.",
+  "notChosen": [
+   "E17 FlightUnlock whole-set quest milestone (flight-e17.json milestones): needs one quest per set; none of sets 7-12 has a sheet-linked one, so any pick would be an invented value. No milestone is proposed.",
+   "work/codex/expansion-handoff/flight-currents/CurrentFlight.cs: same per-current idea as above, but its patch edits the existing src/Reimagined.Runs/ClientTravel.cs and its README says the lenient FlightZones path bypasses it. Kept as proposal (先留); this lane ships data only, so there is exactly one rule description (the one above)."
+  ]
+ },
+ "sharedListsNotEdited": [
+  "config/travel/flight.json",
+  "data/original-client/travel/flight.json",
+  "data/original-client/travel/flight-e17.json",
+  "data/original-client/travel/territories.json",
+  "src/Reimagined.Runs/ClientTravel.cs",
+  "work/original-client-run/flight_front.py"
+ ],
+ "hooks": "data/original-client/e27-sb-currents/HOOKS.md",
+ "notRegistered": [
+  {
+   "item": "SB flight milestones (sets 7-12)",
+   "reason": "territories 612 613 614 620 621 622 are not in travel/territories.json (369 ARR rows) and have no npcs/spawns files; the zones are not served, so no unlock can be exercised"
+  },
+  {
+   "item": "field-current attune handler (24 風脈泉)",
+   "reason": "no EObj interaction capability for 風脈泉 exists (capability token eobj-interact is closed); the event id the client sends on interaction is OPEN"
+  },
+  {
+   "item": "6 MSQ quest currents: 68026 68035 (x-sb-2), 68052 68069 68082 68089 (x-sb-3)",
+   "reason": "owned by the x-sb lanes, all OPEN there (territory not served); this lane does not define quests"
+  },
+  {
+   "item": "24 side-quest currents",
+   "reason": "no lane file lists these side quests (only decoded scripts data/story/quests/quests/<id>.json); unowned gap"
+  }
+ ],
+ "enabled": false,
+ "live": false,
+ "registered": false
+}

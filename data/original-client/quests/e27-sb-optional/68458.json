@@ -1,0 +1,251 @@
+{
+ "questId": 68458,
+ "name": "刺魚的方法",
+ "nativeId": "StmBdy104_02922",
+ "level": 61,
+ "genre": "支線任務：紅玉海",
+ "groups": [
+  "optional:stormblood"
+ ],
+ "requirements": {
+  "categoryName": "漁師",
+  "categoryId": 19,
+  "startClassJobId": null,
+  "previous": [
+   68020,
+   66643
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1021362,
+  "name": "墨壺",
+  "territoryId": 613,
+  "levelRow": 7005835,
+  "position": [
+   374.8,
+   -119.993,
+   -277.054
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1023621,
+  "name": "找魚的甲人族",
+  "territoryId": 613,
+  "levelRow": 7005836,
+  "position": [
+   294.198,
+   -98.43,
+   -413.336
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1021362,
+     "name": "墨壺",
+     "territoryId": 613,
+     "levelRow": 7005835,
+     "position": [
+      374.8,
+      -119.993,
+      -277.054
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 1,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1021362,
+     "actorName": "墨壺",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "碧玉水的墨壺想教冒險者如何刺魚。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1023621,
+     "name": "找魚的甲人族",
+     "territoryId": 613,
+     "levelRow": 7005836,
+     "position": [
+      294.198,
+      -98.43,
+      -413.336
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "和找魚的甲人族對話",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1023621,
+     "actorName": "找魚的甲人族",
+     "trigger": "talk",
+     "headScene": 2,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1021362,
+     "actorName": "墨壺",
+     "trigger": "talk",
+     "headScene": 3,
+     "confidence": "order-exact",
+     "playPlan": [
+      {
+       "scene": 3,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": null
+  }
+ ],
+ "rewards": {
+  "gil": 490,
+  "expFactor": 100,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 17726,
+    "name": "魚叉",
+    "count": 1
+   }
+  ],
+  "unexpandedLinkRewards": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "sceneDispatch": null,
+ "clientEvidenceComplete": null,
+ "routeOrder": null,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [],
+ "tier": "A",
+ "sceneMapFile": "scenes/68458.json",
+ "sceneSchema": 2,
+ "e27": {
+  "lane": "c5-sb-optional",
+  "status": "DRAFT, NOT REGISTERED (blockers listed in gatesAtSource)",
+  "registered": false,
+  "gatesAtSource": [
+   {
+    "kind": "territory",
+    "territoryId": 613,
+    "uses": [
+     "issuer",
+     "receiver",
+     "step-target",
+     "todo-area"
+    ]
+   },
+   {
+    "kind": "quest-exp-table",
+    "detail": "Lv61 is above data/original-client/quests/quest-exp.json levels 1..60; QuestExpTable.Original clamps the level (src/Reimagined.Runs/ClientQuests.cs:271), so the reward EXP would be the Lv60 value"
+   },
+   {
+    "kind": "system",
+    "system": "quest-reward-otherReward",
+    "detail": "Quest reward column OtherReward 8 開放刺魚"
+   },
+   {
+    "kind": "system",
+    "system": "crafter-gatherer-model",
+    "detail": "ClassJobCategory 漁師 (no crafter/gatherer ClassJob in the repo rules)"
+   }
+  ],
+  "needsTestGrant": [
+   68020
+  ],
+  "prerequisitesInList": false,
+  "station": 260,
+  "sceneMapBasis": "work/lane-scenes/build_scenes.build_one run in scratch on the work/quest-data record (alignment INFERRED)"
+ }
+}

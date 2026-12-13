@@ -1,0 +1,392 @@
+{
+ "schema": "e27-shb-abilities/1",
+ "job": {
+  "abbr": "WHM",
+  "id": 24,
+  "name": "白魔道士",
+  "nameEnglish": "White Mage",
+  "soulCrystalItem": 4547,
+  "unlockQuest": 66615,
+  "introducedInExpansion": false
+ },
+ "levelRange": {
+  "from_": 71,
+  "to": 80,
+  "rule": "Action.ClassJobLevel 71-80 (previous cap 70); sheet is TC 7.3, so levels of actions moved or added by later expansions are not separated"
+ },
+ "costNote": "Action.PrimaryCostType/Value raw. Type 3 = MP: MP = value x 100 (tools/job_audit/check_kit_action_sheet.py header, client cost function MEASURED there); every other type is kept as the raw id (not decoded here).",
+ "source": {
+  "sheets": [
+   "Action",
+   "Trait",
+   "ActionCategory",
+   "ClassJob",
+   "Quest"
+  ],
+  "generated": "data/jobs/generated/whm/{actions,traits}.json",
+  "engine": [
+   "data/jobs/curated/whm.kit.json",
+   "data/jobs/spec-rotations/whm.json",
+   "data/jobs/curated/whm.json"
+  ]
+ },
+ "engineJob": {
+  "curatedKit": true,
+  "specRotations": true
+ },
+ "potencyLabel": "potencyBrackets: parsed from the TC 7.3 tooltip text in data/jobs/generated (not a sheet column); empty values = the tooltip has no plain potency",
+ "actions": [
+  {
+   "level": 72,
+   "actionId": 16532,
+   "name": "天輝",
+   "isPlayerAction": true,
+   "sheetClassJob": 24,
+   "category": {
+    "id": 2,
+    "name": "魔法"
+   },
+   "gcd": true,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "cooldownGroup": 58,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 3,
+    "value": 4
+   },
+   "secondaryCost": {
+    "type": 62,
+    "value": 307
+   },
+   "rangeRaw": 25,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 72,
+     "toLevel": 93,
+     "values": {
+      "potency": {
+       "value": 65,
+       "confidence": "high"
+      },
+      "dotPotency": {
+       "value": 65,
+       "confidence": "high"
+      },
+      "duration.無屬性持續傷害": {
+       "value": 30,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 94,
+     "toLevel": 100,
+     "values": {
+      "potency": {
+       "value": 85,
+       "confidence": "high"
+      },
+      "dotPotency": {
+       "value": 85,
+       "confidence": "high"
+      },
+      "duration.無屬性持續傷害": {
+       "value": 30,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 2641,
+   "combat": {
+    "status": "disposition-only",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": "keep",
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 72,
+   "actionId": 16533,
+   "name": "閃耀",
+   "isPlayerAction": true,
+   "sheetClassJob": 24,
+   "category": {
+    "id": 2,
+    "name": "魔法"
+   },
+   "gcd": true,
+   "castSeconds": 1.5,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "cooldownGroup": 58,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 3,
+    "value": 4
+   },
+   "secondaryCost": {
+    "type": 63,
+    "value": 487
+   },
+   "rangeRaw": 25,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 72,
+     "toLevel": 100,
+     "values": {
+      "potency": {
+       "value": 290,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 2642,
+   "combat": {
+    "status": "disposition-only",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": "keep",
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 76,
+   "actionId": 16534,
+   "name": "狂喜之心",
+   "isPlayerAction": true,
+   "sheetClassJob": 24,
+   "category": {
+    "id": 2,
+    "name": "魔法"
+   },
+   "gcd": true,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "cooldownGroup": 58,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 57,
+    "value": 1
+   },
+   "secondaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "rangeRaw": 0,
+   "effectRangeRaw": 20,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 76,
+     "toLevel": 84,
+     "values": {
+      "healPotency": {
+       "value": 300,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 85,
+     "toLevel": 100,
+     "values": {
+      "healPotency": {
+       "value": 400,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 2643,
+   "combat": {
+    "status": "implemented",
+    "kitBinding": true,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": "tactical",
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 74,
+   "actionId": 16535,
+   "name": "苦難之心",
+   "isPlayerAction": true,
+   "sheetClassJob": 24,
+   "category": {
+    "id": 2,
+    "name": "魔法"
+   },
+   "gcd": true,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 2.5,
+   "cooldownGroup": 58,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 56,
+    "value": 3
+   },
+   "secondaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "rangeRaw": 25,
+   "effectRangeRaw": 5,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 74,
+     "toLevel": 93,
+     "values": {
+      "potency": {
+       "value": 1240,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 94,
+     "toLevel": 100,
+     "values": {
+      "potency": {
+       "value": 1360,
+       "confidence": "high"
+      }
+     }
+    }
+   ],
+   "icon": 2644,
+   "combat": {
+    "status": "implemented",
+    "kitBinding": true,
+    "specRotation": true,
+    "boundByOtherJobs": [],
+    "curatedDisposition": "tactical",
+    "inRotationData": true
+   }
+  },
+  {
+   "level": 80,
+   "actionId": 16536,
+   "name": "節制",
+   "isPlayerAction": true,
+   "sheetClassJob": 24,
+   "category": {
+    "id": 4,
+    "name": "能力"
+   },
+   "gcd": false,
+   "castSeconds": 0.0,
+   "extraCastSeconds": 0.0,
+   "recastSeconds": 120.0,
+   "cooldownGroup": 22,
+   "maxCharges": 0,
+   "primaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "secondaryCost": {
+    "type": 0,
+    "value": 0
+   },
+   "rangeRaw": 0,
+   "effectRangeRaw": 0,
+   "comboFrom": null,
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "unlockQuestInShbSet": false,
+   "potencyBrackets": [
+    {
+     "fromLevel": 80,
+     "toLevel": 99,
+     "values": {
+      "duration.節制": {
+       "value": 20,
+       "confidence": "high"
+      }
+     }
+    },
+    {
+     "fromLevel": 100,
+     "toLevel": 100,
+     "values": {
+      "duration.unattached": {
+       "value": 20,
+       "confidence": "medium"
+      }
+     }
+    }
+   ],
+   "icon": 2645,
+   "combat": {
+    "status": "disposition-only",
+    "kitBinding": false,
+    "specRotation": false,
+    "boundByOtherJobs": [],
+    "curatedDisposition": "tactical",
+    "inRotationData": true
+   }
+  }
+ ],
+ "relatedActions": [],
+ "relatedNote": "rows that data/jobs/generated attaches to this job, whose sheet level is in range and whose Action.ClassJob is 0 (transform / follow-up / replacement rows, IsPlayerAction false) or -1 (shared role-type actions such as 鐵壁 or 內丹); see sheetClassJob per row",
+ "traits": [
+  {
+   "level": 72,
+   "traitId": 307,
+   "name": "勁風精通II",
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "description": "勁風變為天輝"
+  },
+  {
+   "level": 72,
+   "traitId": 308,
+   "name": "巨岩精通IV",
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "description": "超巨岩變為閃耀"
+  },
+  {
+   "level": 74,
+   "traitId": 309,
+   "name": "安慰之心效果提高",
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "description": "對自身附加血百合狀態\n最多可累積到3階\n發動條件：安慰之心"
+  },
+  {
+   "level": 78,
+   "traitId": 310,
+   "name": "庇護所效果提高",
+   "unlockQuest": null,
+   "unlockQuestName": null,
+   "description": "為庇護所附加區域內的自身和隊員所受的HP恢復效果提高10%的效果"
+  }
+ ]
+}

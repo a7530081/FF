@@ -1,0 +1,261 @@
+{
+ "schema": "e27-shb-jobs-definition/1",
+ "registered": false,
+ "enabled": false,
+ "note": "Draft/inventory only. Not a playable-catalog entry and not in the definitions-e25d schema: scene dispatch (which scene plays for which actor at which sequence) is not in the client scripts. Nothing reads this folder. Do not load.",
+ "questId": 69162,
+ "job": "ROLE-CASTER",
+ "jobId": null,
+ "name": "奈貝爾特的後悔",
+ "nativeId": "LucKba431_03626",
+ "level": 76,
+ "journal": "魔法進攻職能任務：漆黑之章",
+ "requirements": {
+  "previous": [
+   69161
+  ],
+  "previousJoin": "all",
+  "classJobCategory": {
+   "id": 159,
+   "name": "魔法進攻職業（設限特職除外）"
+  },
+  "classJobRequired": null
+ },
+ "issuer": {
+  "id": 1030625,
+  "name": "凱瑞格",
+  "territory": 815,
+  "levelRow": 7951626,
+  "position": [
+   218.759,
+   7.156,
+   -249.126
+  ],
+  "exactInstance": true
+ },
+ "receiver": {
+  "id": 1030625,
+  "name": "凱瑞格",
+  "territory": 815,
+  "levelRow": 7951626,
+  "position": [
+   218.759,
+   7.156,
+   -249.126
+  ],
+  "exactInstance": true
+ },
+ "steps": [
+  {
+   "seq": 1,
+   "kinds": [
+    "talk"
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "和緹納對話",
+     "qty": 1
+    }
+   ],
+   "targets": [
+    {
+     "kind": "ENpc",
+     "id": 1030636,
+     "name": "緹納",
+     "placements": [
+      {
+       "territory": 815,
+       "levelRow": 7951980,
+       "position": [
+        342.889,
+        -35.843,
+        76.601
+       ],
+       "exactInstance": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "seq": 2,
+   "kinds": [
+    "area"
+   ],
+   "todos": [
+    {
+     "index": 1,
+     "text": "和緹納對話",
+     "qty": 1
+    }
+   ],
+   "targets": []
+  },
+  {
+   "seq": 255,
+   "kinds": [
+    "talk"
+   ],
+   "todos": [
+    {
+     "index": 2,
+     "text": "和凱瑞格對話",
+     "qty": 1
+    }
+   ],
+   "targets": [
+    {
+     "kind": "ENpc",
+     "id": 1030625,
+     "name": "凱瑞格",
+     "placements": [
+      {
+       "territory": 815,
+       "levelRow": 7951626,
+       "position": [
+        218.759,
+        7.156,
+        -249.126
+       ],
+       "exactInstance": false
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "territories": [
+  815,
+  876
+ ],
+ "capabilities": [
+  "cutscene",
+  "eobj-interact",
+  "quest-battle"
+ ],
+ "questBattles": [
+  {
+   "instruction": "QUESTBATTLE0",
+   "questBattleId": 5033,
+   "territoryIds": [],
+   "territoryNames": [],
+   "note": "no QuestBattle sheet row with this id",
+   "sheetRow": null
+  }
+ ],
+ "instanceContent": [],
+ "kills": [],
+ "enemyLayouts": [],
+ "cutscenes": [
+  {
+   "instruction": "NCUT_0",
+   "cutsceneId": 2110
+  },
+  {
+   "instruction": "NCUT_1",
+   "cutsceneId": 2111
+  }
+ ],
+ "itemsUsed": [],
+ "eventActionParams": [],
+ "scriptKinds": {
+  "cutscene": [
+   5,
+   8
+  ],
+  "menu": [
+   2,
+   10
+  ],
+  "spawn": [
+   2,
+   9,
+   10
+  ],
+  "yes_no_battle": [
+   4
+  ]
+ },
+ "rewards": {
+  "gil": 2554,
+  "expFactor": 400,
+  "items": [],
+  "optionalItems": [],
+  "action": null,
+  "emote": null,
+  "otherReward": null,
+  "systemReward": [],
+  "instanceContentUnlock": null,
+  "generalActions": []
+ },
+ "unlocks": {
+  "actions": [],
+  "traits": [],
+  "job": null,
+  "rewardUnlocks": [],
+  "rewardAction": null
+ },
+ "unlockParams": [],
+ "sceneMap": {
+  "complete": false,
+  "basis": null,
+  "acceptScenes": [
+   0,
+   2
+  ],
+  "turnInScene": 10,
+  "unassignedScenes": [
+   1,
+   3,
+   5,
+   6,
+   8,
+   9,
+   11
+  ],
+  "steps": [
+   {
+    "todoIndex": 0,
+    "kind": "ENpcResident",
+    "id": 1030636,
+    "name": "緹納",
+    "scenes": [],
+    "basis": null
+   }
+  ]
+ },
+ "runnableMirror": null,
+ "actionUse": [],
+ "e27": {
+  "codexClues": [],
+  "closedCapabilities": [
+   "eobj-interact"
+  ],
+  "blockers": [
+   "role quest: ClassJobCategory {\"id\": 159, \"name\": \"魔法進攻職業（設限特職除外）\"} must be matched by the host (CategoryJobs has no role-category rows for this expansion)",
+   "quest battle {\"instruction\": \"QUESTBATTLE0\", \"questBattleId\": 5033, \"territoryIds\": [], \"territoryNames\": [], \"note\": \"no QuestBattle sheet row with this id\", \"sheetRow\": null}",
+   "quest battle id 5033 has NO row in the QuestBattle sheet (id unresolved, OPEN; not invented)",
+   "scene dispatch not determined (scene map complete=false; steps with no scene: [('緹納', 0)]; 7 unassigned scenes)",
+   "prerequisite(s) inside this lane (reachable only if they register first): [69161]",
+   "closed capability: eobj-interact",
+   "territory without NPC data: 876 拿巴示礦山",
+   "OPEN: quest-battle is switch-gated; entry, completion and return are not verified."
+  ],
+  "blockerKinds": [
+   "prerequisite-in-lane",
+   "quest-battle",
+   "role-category-open",
+   "scene-dispatch-open",
+   "territory-not-served",
+   "unserved-capability"
+  ],
+  "conditional": false,
+  "evidence": "MEASURED: names, levels, previous quests re-read from the Quest sheet by the builder; steps/targets/placements/rewards from data/story projections of the client scripts; capabilities INFERRED from those projections (same rule as lane x-hw-3); scene dispatch OPEN where complete=false",
+  "sources": [
+   "data/story/jobquests/ROLE-CASTER.json",
+   "data/story/quests/quests/69162.json",
+   "data/story/scenes/69162.json"
+  ]
+ }
+}

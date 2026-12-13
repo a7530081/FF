@@ -1,0 +1,189 @@
+{
+ "schema": "e27-ew-optional-definition/1",
+ "questId": 69706,
+ "name": "舊薩雷安理符開放",
+ "nativeId": "AktKyr101_04170",
+ "level": 80,
+ "genre": "",
+ "genreId": 0,
+ "category": "genre 0  (JournalGenre sheet name; grouping label only)",
+ "groups": [
+  "optional:endwalker",
+  "genre:0"
+ ],
+ "requirements": {
+  "categoryName": "能工巧匠 大地使者",
+  "categoryId": 35,
+  "startClassJobId": null,
+  "previous": [
+   69894
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "grandCompany": null,
+  "grandCompanyRank": null,
+  "evidence": "client-sheet"
+ },
+ "previousStatus": [
+  {
+   "id": 69894,
+   "name": "舊薩雷安",
+   "status": "ew-main-scenario"
+  }
+ ],
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1037263,
+  "name": "格里格",
+  "territoryId": 962,
+  "levelRow": 8860714,
+  "position": [
+   46.86,
+   -15.647,
+   107.873
+  ],
+  "exactInstance": false,
+  "evidence": "client-sheet (Quest.IssuerStart/IssuerLocation/TargetEnd -> Level)"
+ },
+ "receiver": {
+  "kind": "ENpcResident",
+  "id": 1037263,
+  "name": "格里格",
+  "territoryId": null,
+  "levelRow": null,
+  "position": null,
+  "exactInstance": false,
+  "evidence": "client-sheet (Quest.IssuerStart/IssuerLocation/TargetEnd -> Level)"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "kinds": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1037263,
+     "name": "格里格",
+     "placements": [
+      {
+       "territoryId": 962,
+       "levelRow": 8860714,
+       "position": [
+        46.86,
+        -15.647,
+        107.873
+       ],
+       "exactInstance": false
+      }
+     ]
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "todos": [],
+   "interactions": [],
+   "scenes": [],
+   "journalText": null
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "kinds": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1037263,
+     "name": "格里格",
+     "placements": [
+      {
+       "territoryId": null,
+       "levelRow": null,
+       "position": null,
+       "exactInstance": false
+      }
+     ]
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "todos": [],
+   "interactions": [],
+   "scenes": [],
+   "journalText": null
+  }
+ ],
+ "rewards": {
+  "gil": 0,
+  "expFactor": 0,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "instances": [],
+ "questBattles": [],
+ "itemsUsed": [],
+ "cutscenes": [],
+ "capabilities": [],
+ "sceneMapFile": null,
+ "sceneSchema": 2,
+ "enabled": false,
+ "clientEvidenceComplete": false,
+ "sceneDispatch": {
+  "complete": false,
+  "basis": null,
+  "acceptScenes": null,
+  "turnInScene": null,
+  "unassignedScenes": [
+   0
+  ],
+  "steps": [],
+  "source": "data/story/quests/scene-map.json (client-lua-static; the dispatch itself is server logic and is not in the client)"
+ },
+ "scriptKinds": {
+  "screen_image": [
+   0
+  ],
+  "system_talk": [
+   0
+  ]
+ },
+ "pendingEffects": [
+  {
+   "kind": "unlock-param",
+   "detail": {
+    "instruction": "UNLOCK_IMAGE_LEVE_600",
+    "value": 1023
+   },
+   "label": "MEASURED (QuestParams instruction); meaning OPEN"
+  }
+ ],
+ "gates": [
+  "OPEN: no front scene plan (data/original-client/quests/scenes/69706.json) and no client evidence"
+ ],
+ "e27ewo": {
+  "lane": "c5-ew-optional",
+  "decision": "要改",
+  "registrable": false,
+  "blockerKinds": [
+   "scene-dispatch-open",
+   "territory-not-served"
+  ],
+  "blockers": [
+   "territory without default NPC visibility: 962 舊薩雷安",
+   "scene-map.json complete=false (steps without scene: []; 1 unassigned scenes)"
+  ],
+  "territories": [
+   962
+  ],
+  "closedCapabilities": [],
+  "unservedTerritories": [
+   962
+  ],
+  "needsTestGrant": [
+   69894
+  ],
+  "frontScenePlan": false,
+  "sourceRule": "Codex ew-base/optional-quests list (clue) re-derived from the Quest sheet; rules = lane x-ew-4 (same rule set as c5-hw-optional)"
+ }
+}

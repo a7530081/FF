@@ -1,0 +1,209 @@
+{
+ "schema": "e27-hw-optional-definition/1",
+ "questId": 67650,
+ "name": "上古之神",
+ "nativeId": "HeaVny201_02114",
+ "level": 60,
+ "genre": "上古眾神",
+ "genreId": 19,
+ "category": "raid-chain: primal / extreme",
+ "groups": [
+  "optional:heavensward",
+  "genre:19"
+ ],
+ "requirements": {
+  "categoryName": "戰鬥精英 魔法導師",
+  "categoryId": 34,
+  "startClassJobId": null,
+  "previous": [
+   67205
+  ],
+  "previousJoin": "all",
+  "questLock": [],
+  "grandCompany": null,
+  "grandCompanyRank": null,
+  "evidence": "client-sheet"
+ },
+ "previousStatus": [
+  {
+   "id": 67205,
+   "name": "蒼天伊修加爾德",
+   "status": "hw-main-scenario"
+  }
+ ],
+ "issuer": {
+  "kind": "ENpcResident",
+  "id": 1012217,
+  "name": "托爾斯費爾",
+  "territoryId": 419,
+  "levelRow": 5841331,
+  "position": [
+   25.927,
+   15.865,
+   19.422
+  ],
+  "exactInstance": true,
+  "evidence": "client-sheet (Quest.IssuerStart/IssuerLocation/TargetEnd -> Level)"
+ },
+ "receiver": {
+  "kind": "EObj",
+  "id": 2006287,
+  "name": "指定地點",
+  "territoryId": 351,
+  "levelRow": 5921870,
+  "position": [
+   0.025,
+   -1.996,
+   -40.901
+  ],
+  "exactInstance": true,
+  "evidence": "client-sheet (Quest.IssuerStart/IssuerLocation/TargetEnd -> Level)"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "kinds": [],
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1012217,
+     "name": "托爾斯費爾",
+     "placements": [
+      {
+       "territoryId": 419,
+       "levelRow": 5841331,
+       "position": [
+        25.927,
+        15.865,
+        19.422
+       ],
+       "exactInstance": true
+      }
+     ]
+    }
+   ],
+   "targetEobj": [],
+   "kills": [],
+   "todos": [],
+   "interactions": [],
+   "scenes": [],
+   "journalText": "伊修加爾德的托爾斯費爾有事情想要告訴冒險者。"
+  },
+  {
+   "seq": 255,
+   "type": "unresolved",
+   "kinds": [
+    "interact-eobj"
+   ],
+   "targetEnpc": [],
+   "targetEobj": [
+    {
+     "eobjId": 2006287,
+     "name": "指定地點",
+     "placements": [
+      {
+       "territoryId": 351,
+       "levelRow": 5921870,
+       "position": [
+        0.025,
+        -1.996,
+        -40.901
+       ]
+      }
+     ]
+    }
+   ],
+   "kills": [],
+   "todos": [
+    {
+     "index": 0,
+     "text": "在石之家的〔…〕等待",
+     "qty": 1
+    }
+   ],
+   "interactions": [],
+   "scenes": [],
+   "journalText": null
+  }
+ ],
+ "rewards": {
+  "gil": 5000,
+  "expFactor": 0,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "instances": [],
+ "dutyClearRequirements": [],
+ "questBattles": [],
+ "itemsUsed": [],
+ "cutscenes": [],
+ "capabilities": [
+  "eobj-interact"
+ ],
+ "sceneMapFile": null,
+ "sceneSchema": 2,
+ "enabled": false,
+ "clientEvidenceComplete": false,
+ "sceneDispatch": {
+  "complete": true,
+  "basis": "structure",
+  "acceptScenes": [
+   0,
+   1
+  ],
+  "turnInScene": 3,
+  "unassignedScenes": [
+   4
+  ],
+  "noUnassignedContent": false,
+  "steps": [],
+  "source": "data/story/quests/scene-map.json (client-lua-static; the dispatch itself is server logic and is not in the client)"
+ },
+ "scriptKinds": {
+  "spawn": [
+   3
+  ]
+ },
+ "pendingEffects": [],
+ "gates": [
+  "OPEN: no front scene plan (data/original-client/quests/scenes/67650.json) and no client evidence"
+ ],
+ "territoriesTouched": [
+  351,
+  419
+ ],
+ "e27hwo": {
+  "lane": "c5-hw-optional",
+  "decision": "先留",
+  "sceneOnlyBlocked": false,
+  "registrable": false,
+  "blockerKinds": [
+   "non-npc-endpoint",
+   "scene-unassigned",
+   "unresolved-step",
+   "unserved-capability"
+  ],
+  "blockers": [
+   "closed capability: eobj-interact (object / area step is not served (no EObj or area-marker dispatch in the front))",
+   "issuer / receiver is not an ENpcResident: [('receiver', 'EObj', '指定地點')]",
+   "steps with no typed rule (area / special / mixed targets): [255]",
+   "scene-map.json noUnassignedContent=false: scenes [4] are not assigned to any step (a content scene with no known trigger)"
+  ],
+  "territories": [
+   351,
+   419
+  ],
+  "closedCapabilities": [
+   "eobj-interact"
+  ],
+  "unservedTerritories": [],
+  "needsTestGrant": [
+   67205
+  ],
+  "frontScenePlan": false,
+  "sourceRule": "Codex hw-base/optional-quests list (clue) re-derived from the Quest sheet; rules = lane x-hw-3"
+ }
+}
