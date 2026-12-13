@@ -857,6 +857,46 @@ for qid,seq,site,scene in [(66463,4,4261551,12),(66474,1,4261609,2),(66474,1,426
     ret(b,qid,scene,[1,0,0] if seq==255 else [0,0])
     check('meals op %d'%site,[m['op'] for m in ops(b)]==['complete' if seq==255 else 'talk'],b.logs[-4:])
 
+guardian = dict(TRIAL, QUEST_TRIAL='69406', QUEST_EOBJ='1', QUEST_EVENT_ENEMIES='1', QUEST_REPORT_TRADE='1')
+for key in ('QUEST_EOBJ','QUEST_EVENT_ENEMIES','QUEST_VARS','QUEST_REPORT_TRADE','QUEST_ALLOW_HANDOVER'):
+    env(**dict(guardian, **{key:'0'}))
+    b=bridge(138,completed=[66503],level=43)
+    check('guardian closed '+key,69406 not in b.evflow.plans.quests)
+env(**guardian)
+for qid,prev,zone,site in [(69406,66503,138,4266607),(66511,69406,133,4265786)]:
+    b=bridge(zone,completed=[prev],level=43)
+    check('guardian offer %d'%qid,available(qid),b.build_logs[-4:])
+    talk(b,obj(site),qid)
+    ret(b,qid,0,[1,0,0])
+    check('guardian accept %d'%qid,[o['op'] for o in ops(b)]==['accept'],b.logs[-4:])
+    if ops(b):
+        answer(b,entry=entry(qid,1 if qid==69406 else 255))
+        ret(b,qid,1,[0,0])
+        check('guardian intro %d'%qid,plays(b)==[0,1] and not b.evflow.open,b.logs[-4:])
+b=bridge(133,active=[(69406,1)],level=43)
+talk(b,obj(4265786),69406)
+ret(b,69406,2,[0,0])
+check('guardian directions',plays(b)==[2] and [o['op'] for o in ops(b)]==['talk'],b.logs[-4:])
+b=bridge(148,active=[(69406,2)],level=43)
+for choice in (0,1,2003020,2003019):
+    talk(b,obj(4300667),69406)
+    ret(b,69406,3,[choice,0,0])
+    check('guardian item %d'%choice,[(o.get('instance'),o.get('eventItem')) for o in ops(b)]==
+          ([(4300667,2003019)] if choice==2003019 else []),b.logs[-4:])
+for qid,zone,site,head,item in [(69406,133,4265786,7,0),(66511,132,4265780,2,3868)]:
+    b=bridge(zone,active=[(qid,255)],level=43)
+    talk(b,obj(site),qid)
+    ret(b,qid,head,[0,0,0])
+    check('guardian cancel %d'%qid,not ops(b) and not b.evflow.open,b.logs[-4:])
+    talk(b,obj(site),qid)
+    ret(b,qid,head,[1,0,0])
+    check('guardian trade %d'%qid,[o['op'] for o in ops(b)]==['hand-over'],b.logs[-4:])
+    if ops(b):
+        answer(b,entry=entry(qid,255))
+        ret(b,qid,head+1,[1,item,0,0])
+        check('guardian report %d'%qid,plays(b)==[head,head,head+1] and ops(b)[-1]['op']=='complete'
+              and ops(b)[-1].get('choice')==item,b.logs[-4:])
+
 song86 = dict(TRIAL, QUEST_TRIAL='66503', QB86='1', QUEST_EOBJ='1', QUEST_REPORT_TRADE='1')
 for key,value in [('QB86','0'),('QB_BIND','strict'),('DUTY','0'),('QB_PROMPT','0'),('QUEST_BATTLE','prompt'),
                   ('QUEST_EOBJ','0'),('QUEST_REPORT_TRADE','0'),('QUEST_VARS_SEED','off')]:

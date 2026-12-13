@@ -1,0 +1,385 @@
+{
+ "questId": 69406,
+ "name": "最後的偏屬性水晶",
+ "nativeId": "XxaUsc307_03870",
+ "level": 43,
+ "genre": "新生艾奧傑亞",
+ "groups": [
+  "msq:uldah",
+  "msq:gridania",
+  "msq:limsa"
+ ],
+ "requirements": {
+  "categoryName": "所有（除設限特職）",
+  "categoryId": 130,
+  "startClassJobId": null,
+  "previous": [
+   66503
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1006497,
+  "name": "西艾娜",
+  "territoryId": 138,
+  "levelRow": 4266607,
+  "position": [
+   321.179,
+   -18.195,
+   276.595
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1006710,
+  "name": "赫丁",
+  "territoryId": 133,
+  "levelRow": 4265786,
+  "position": [
+   -123.705,
+   7.04,
+   -149.957
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006497,
+     "name": "西艾娜",
+     "territoryId": 138,
+     "levelRow": 4266607,
+     "position": [
+      321.179,
+      -18.195,
+      276.595
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 1,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1006497,
+     "actorName": "西艾娜",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "小麥酒港的西艾娜，有情報想要告訴冒險者。"
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006710,
+     "name": "赫丁",
+     "territoryId": 133,
+     "levelRow": 4265786,
+     "position": [
+      -123.705,
+      7.04,
+      -149.957
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "和格里達尼亞的赫丁對話",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1006710,
+     "actorName": "赫丁",
+     "trigger": "talk",
+     "headScene": 2,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "獲得了有關〔…〕的重要線索。向格里達尼亞舊街的赫丁詢問詳情。"
+  },
+  {
+   "seq": 2,
+   "type": "kill",
+   "targetEnpc": [],
+   "todos": [
+    {
+     "index": 1,
+     "text": "在〔…〕使用〔…〕\n從〔…〕身上獲取〔…〕",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [
+    {
+     "bnpcNameId": 1982,
+     "name": "水晶守護者",
+     "qty": 0,
+     "qtySource": "script counter max (Lua GetTodoArgs)",
+     "todoIndex": 255,
+     "counter": null,
+     "eventEnemy": {
+      "levelRow": 4300668,
+      "placement": {
+       "levelId": 4300668,
+       "territoryId": 148,
+       "mapId": 4,
+       "position": [
+        -518.257,
+        23.173,
+        -234.944
+       ],
+       "yaw": -2.0005,
+       "radius": 6.0,
+       "levelType": 9,
+       "object": 1894,
+       "eventId": 0
+      },
+      "evidence": "client-sheet listener (ToDo 255) + Level row"
+     },
+     "bnpcBaseId": 1894,
+     "nameEvidence": "pack-reference",
+     "spawnTerritories": [
+      148
+     ]
+    }
+   ],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 2002195,
+     "actorName": "指定地點",
+     "trigger": "interact-eobj",
+     "headScene": 3,
+     "confidence": "order-exact",
+     "playPlan": [
+      {
+       "scene": 3,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [
+    {
+     "eobjId": 2002195,
+     "name": "指定地點",
+     "territoryId": 148,
+     "levelRow": 4300667,
+     "position": [
+      -528.099,
+      26.263,
+      -239.612
+     ],
+     "radius": 0.992,
+     "evidence": "client-sheet"
+    }
+   ],
+   "areaRows": [],
+   "journalText": "從赫丁那裡聽說了關於擁有偏屬性水晶的魔石精——格吉的事情。在中央林區中魔石精巢穴的〔…〕使用〔…〕，並從出現的〔…〕身上獲取〔…〕。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006710,
+     "name": "赫丁",
+     "territoryId": 133,
+     "levelRow": 4265786,
+     "position": [
+      -123.705,
+      7.04,
+      -149.957
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 2,
+     "text": "將〔…〕交給格里達尼亞的赫丁",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 7,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 8,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1006710,
+     "actorName": "赫丁",
+     "trigger": "talk",
+     "headScene": 7,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 7,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 8,
+       "playAfter": 7,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM1",
+       "eventItemId": 2003020,
+       "name": "偏屬性水晶"
+      }
+     ],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "獲得了〔…〕。將〔…〕交給格里達尼亞的赫丁。"
+  }
+ ],
+ "rewards": {
+  "gil": 1674,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "sceneDispatch": "incomplete",
+ "clientEvidenceComplete": false,
+ "routeOrder": 145,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [
+  "event-enemies",
+  "eobj-interact",
+  "hand-over",
+  "quest-var-sync"
+ ],
+ "tier": "A",
+ "sceneMapFile": "data/original-client/quests/trial/scenes/69406.json",
+ "sceneSchema": 2,
+ "gates": [],
+ "trial": {
+  "switch": "OF_QUEST_TRIAL",
+  "source": "Level 4300667/8 + IsEventItemUsable and 148.quest.QST_GaiUsc307.1982.1894",
+  "status": "TRIAL; live OPEN",
+  "unverified": [
+   "item selection return",
+   "second use on guardian",
+   "pop message and item effect",
+   "nameplate"
+  ]
+ }
+}

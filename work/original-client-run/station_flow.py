@@ -230,7 +230,7 @@ def apply(plans, supported, log=None, path=None):
         log('STATION switches ignored: the trial routes need OF_SCENES_NEW=1 (SceneRun path); nothing waived')
         return changed
     entries = dict(allow_list(path))
-    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 69401):
+    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 69401, 69406):
         pilot = encounter_entry(plans, qid)
         if pilot:
             entries[qid] = pilot
@@ -435,11 +435,14 @@ def encounter_entry(plans, qid):
             return None
         return dict(questId=qid, listed=False, eventObjects=[
             dict(seq=3, eobjBaseId=2002189, placements=[dict(territoryId=138, instanceId=4300218)])])
-    if qid not in (*SEARCH_SITES, *BAIT, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 69401) or not on('eobj') or (qid not in (66384, 66447, 66476, 66492) and not on('event-enemies')):
+    if qid not in (*SEARCH_SITES, *BAIT, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 69401, 69406) or not on('eobj') or (qid not in (66384, 66447, 66476, 66492) and not on('event-enemies')):
         return None
     q = plans.get(qid)
     if not q or not q.get('trial'):
         return None
+    if qid == 69406:
+        return dict(questId=qid, listed=False, eventObjects=[
+            dict(seq=2, eobjBaseId=2002195, placements=[dict(territoryId=148, instanceId=4300667)])])
     if qid == 66492:
         return dict(questId=qid, listed=False, eventObjects=[
             dict(seq=seq, eobjBaseId=obj, placements=[dict(territoryId=145, instanceId=site)])
@@ -658,6 +661,11 @@ def route_quest_eobj(flow, s, step, entry):
         if (not encounter_entry(flow.plans, qid) or (flow.table.territory, seq, base, inst) != (139, 1, 2002086, 4293686)
                 or [sc['scene'] for sc in scenes] != [2]):
             return stop('wrong Titan crystal')
+    if qid == 69406:
+        if (not encounter_entry(flow.plans,qid) or (flow.table.territory,seq,base,inst)!=(148,2,2002195,4300667)
+                or [sc.get('scene') for sc in scenes]!=[3]):
+            return stop('wrong guardian site')
+        it = dict(it, completesStep=True, scenes=[dict(scenes[0], role='select-event-item', requiredItem=2003019)])
     if qid == 66492:
         target = CRYSTALS.get(seq)
         if (not target or not encounter_entry(flow.plans, qid) or flow.table.territory != 145 or

@@ -1138,6 +1138,44 @@ void CheckMeals(string job,string order,QuestCatalog trial)
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(66474),"inquisitor persisted");
 }
 
+void CheckGuardian(string job,string order,QuestCatalog trial)
+{
+    const int id=69406,hedyn=1006710,site=4300667,obj=2002195;
+    var s=Fresh(job,trial,oldTable,true);
+    RouteLevel(s,job,43);
+    QuestEntry Active()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
+    Yes(s.QuestAccept(Op(),id,1006497),"guardian offer");
+    Yes(s.QuestTalk(Op(),id,hedyn),"guardian directions");
+    Need(Active().Seq==2 && Active().Counters["UI8BH"]==1,"guardian item");
+    No(s.QuestInteract(Op(),id,obj,site),"no menu credit");
+    No(s.QuestInteract(Op(),id,obj,site,eventItem:2003020),"wrong guardian item");
+    No(s.QuestInteract(Op(),id,obj,4300668,eventItem:2003019),"enemy not the site");
+    No(s.QuestEventEnemyKill(Op(),id,4300668,1982),"no early guardian");
+    Need(!s.QuestFieldSpawns(Op()).Any(x=>x.QuestId==id),"no early spawn");
+    Yes(s.QuestInteract(Op(),id,obj,site,eventItem:2003019),"guardian item use");
+    No(s.QuestInteract(Op(),id,obj,site,eventItem:2003019),"one guardian only");
+    s=Fresh(job,trial,oldTable,true);
+    var mob=s.QuestFieldSpawns(Op()).Single(x=>x.QuestId==id);
+    Need(mob is {LayoutInstanceId:4300668,BNpcBaseId:1894},"guardian placement");
+    var host=new QuestHost(s,_=>Op(),_=>{}){StationEventEnemies=true,CurrentTerritory=()=>148};
+    var key="q"+mob.Key+".1";
+    No(s.QuestEventEnemyKill(Op(),id,4300668,0),"guardian missing name");
+    Need(host.OnEnemyDefeated(1982,"ambient").Count==0 && host.OnEnemyDefeated(1981,"wrong",key).Count==0 &&
+        Active().Seq==2 && host.OnEnemyDefeated(1982,"guardian",key).Count==1 &&
+        host.OnEnemyDefeated(1982,"duplicate",key).Count==0,"guardian encounter");
+    s=Fresh(job,trial,oldTable,true);
+    Need(Active().Seq==255 && Active().Counters["UI8BH"]==1 && !s.QuestFieldSpawns(Op()).Any(x=>x.QuestId==id),"guardian crystal");
+    No(s.QuestComplete(Op(),id,hedyn,-1),"guardian trade first");
+    Yes(s.QuestHandOver(Op(),id,hedyn),"guardian trade");
+    Yes(s.QuestComplete(Op(),id,hedyn,-1),"guardian report");
+    s=Fresh(job,plain,oldTable,true);
+    Yes(s.QuestAccept(Op(),66511,hedyn),"Enterprise offer");
+    No(s.QuestComplete(Op(),66511,1006492,0),"Enterprise trade first");
+    Yes(s.QuestHandOver(Op(),66511,1006492),"Enterprise trade");
+    Yes(s.QuestComplete(Op(),66511,1006492,"agm".IndexOf(order[0])),"Enterprise reward");
+    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(66511),"Enterprise saved");
+}
+
 void CheckCampfire(string job,QuestCatalog trial,IReadOnlyDictionary<int,QuestBattleInstanceDef> table)
 {
     const int id=66503, fire=2002189, site=4300218;
@@ -3889,6 +3927,9 @@ try
     Environment.SetEnvironmentVariable("OF_DUTY_TITAN_TRIAL","0");
     Need(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"titan-off"),[66393],Console.WriteLine)==original,"Titan off");
     Environment.SetEnvironmentVariable("OF_DUTY_TITAN_TRIAL","1");
+    var guardianPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"guardian"),[69406],Console.WriteLine);
+    var guardianTrial=QuestCatalog.LoadTrial(guardianPath,original);
+    Need(plain.Find(69406)==null && guardianTrial.Find(69406)?.IsTrial==true,"guardian trial");
     var def86=bindings[66503];
     var floor86=manorMaps.FieldMaps[def86.HostTerritoryId].Collision;
     Need(Reimagined.Server.FieldTerritory.Stand(floor86,new((float)def86.StartX,(float)def86.StartY,(float)def86.StartZ))!=null,"QB86 entry ground");
@@ -4211,9 +4252,10 @@ try
             CheckStone11(job,stone11Trial);
             CheckCrystals(job,order,crystalTrial);
             CheckCampfire(job,song86Trial,bindings);
+            CheckGuardian(job,order,guardianTrial);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66503:0,syntheticQB86Result=ul,syntheticVigilDefeat=ul,syntheticQB61Result=ul,syntheticQB60Result=ul,riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66511:0,syntheticQB86Result=ul,syntheticVigilDefeat=ul,syntheticQB61Result=ul,syntheticQB60Result=ul,riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");

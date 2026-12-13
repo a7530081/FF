@@ -644,6 +644,15 @@ public sealed class QuestRules(QuestCatalog catalog)
             else return (false,"wrong-coast-interaction",null);
             return (true,null,View(q.Id,p));
         }
+        if (q.IsTrial && q.Id==69406)
+        {
+            if (st==null || !GuardianStep(st) || (eobj,instance,eventItem)!=(2002195,4300667,2003019) ||
+                !ReportTrades || !QuestVars.On || !QuestVars.SeedOn || p.Counters.GetValueOrDefault("UI8BH")!=1)
+                return (false,"wrong-guardian-item-or-site",null);
+            p.Credited ??= [];
+            if (!p.Credited.Add(eobj)) return (false,"already-searched",null);
+            return (true,null,View(q.Id,p));
+        }
         if (q.SearchTrial && p.Seq==1)
         {
             var site=SearchSite(q.Id);
@@ -883,7 +892,13 @@ public sealed class QuestRules(QuestCatalog catalog)
         && st.Kills.Count==3 && Enumerable.Range(0,3).All(i=>st.Kills.Any(k=>k.IsEventEnemy && k.BNpcNameId==1989
             && k.EventLevelRow==4290078+i && k.Placement?.TerritoryId==155 && k.Placement.BNpcBaseId==724+i));
 
+    private static bool GuardianStep(QuestStepDef st) =>
+        st is {Seq:2,Type:"kill",TargetNpcs:[],Kills:[{EventLevelRow:4300668,
+            BNpcNameId:1982,Placement:{TerritoryId:148,BNpcBaseId:1894}}]} &&
+        st.TargetEobjPlacements.Contains((2002195,4300667));
+
     private static bool SearchReady(QuestDef q,QuestStepDef st,QuestProgress p) =>
+        q.IsTrial && q.Id==69406 ? GuardianStep(st) && p.Credited?.Contains(2002195)==true :
         q.IsTrial && q.Id==66446 ? st is {Seq:1,Type:"kill",TargetNpcs:[],Kills:[{EventLevelRow:4293113,
             BNpcNameId:1991,Placement:{TerritoryId:155,BNpcBaseId:1904}}]} :
         q.IsTrial && q.Id==66475 ? SnowAmbush(q,st) && p.Credited?.Contains(4297079)==true :
@@ -919,7 +934,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         var member = st?.Kills.FirstOrDefault(k => k.IsEventEnemy && k.EventLevelRow == levelRow);
         if (st is null || member is null) return (false, "not-an-event-enemy", null);
         if (!SearchReady(q,st,p)) return (false,"search-first",null);
-        if ((bnpcNameId != 0 || (q.Id is 66422 or 66425 or 66446 or 66475 && q.IsTrial) || q.SearchTrial || q.Bait!=null || q.EggTrial || q.VineyardTrial) && member.BNpcNameId != bnpcNameId) return (false, "wrong-bnpcname", null);
+        if ((bnpcNameId != 0 || (q.Id is 66422 or 66425 or 66446 or 66475 or 69406 && q.IsTrial) || q.SearchTrial || q.Bait!=null || q.EggTrial || q.VineyardTrial) && member.BNpcNameId != bnpcNameId) return (false, "wrong-bnpcname", null);
         p.Credited ??= [];
         if (!p.Credited.Add(levelRow)) return (false, "already-credited", null);
         if (q.Id is 66425 or 66475 && q.IsTrial)
@@ -1046,7 +1061,7 @@ public sealed class QuestRules(QuestCatalog catalog)
             QuestVars.TakeItems(row, p, npc);
             if (!QuestVars.StepDone(row, p)) return (true, null, View(q.Id, p));
         }
-        if (q.Id is 66054 or 66475 or 66503 && q.IsTrial && (!ReportTrades || st.ReportTradeNpc!=npc || p.Counters.GetValueOrDefault("UI8BH")!=1))
+        if (q.Id is 66054 or 66475 or 66503 or 69406 && q.IsTrial && (!ReportTrades || st.ReportTradeNpc!=npc || p.Counters.GetValueOrDefault("UI8BH")!=1))
             return (false,"investigation-item-required",null);
         if (q.VineyardTrial && (!ReportTrades || p.Counters.GetValueOrDefault("UI8BH")!=(q.Id==66384?3:1)))
             return (false,"vineyard-item-required",null);
@@ -1101,7 +1116,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (st is null || st.Type != "report") return "not-ready";
         if (!st.TargetNpcs.Contains(npc)) return "wrong-npc";
         if (q.Trade is not null && TradeMulti.On) return TradeMulti.CompleteBlock(q, p);   // E27-handover: a single report trade comes first
-        if ((q.Id==66336 || q.VineyardTrial || q.Bait!=null || (q.Id is 66054 or 66368 or 66447 or 66463 or 66475 or 66476 or 66492 or 66503 && q.IsTrial)) && (!ReportTrades || st.ReportTradeNpc!=npc)) return "trade-not-configured";
+        if ((q.Id==66336 || q.VineyardTrial || q.Bait!=null || (q.Id is 66054 or 66368 or 66447 or 66463 or 66475 or 66476 or 66492 or 66503 or 69406 && q.IsTrial)) && (!ReportTrades || st.ReportTradeNpc!=npc)) return "trade-not-configured";
         if (q.Id==69399 && !p.ReportEmoteConfirmed) return "soothe-first";
         if (q.Id is 66280 or 66292 or 66323 or 66335 && q.Step(1)?.Type=="station-proof" && !ReportTrades) return "trade-not-configured";
         if ((p.EnvoyAcceptance is not null || (ReportTrades && st.ReportTradeNpc > 0)) && p.ReportTradeConfirmed != npc) return "trade-first";

@@ -138,6 +138,9 @@ def apply(plans, log=None, root=None):
                              or os.environ.get('OF_DUTY_COMBAT') == '0'):
             log('TRIAL 66368 requires the Brayflox duty trial and combat')
             continue
+        if qid == 69406 and not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes', '69406.json')):
+            log('TRIAL missing 69406 trial scene map')
+            continue
         if qid == 69401 and (any(os.environ.get(k) != '1' for k in
                                  ('OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_ALLOW_HANDOVER', 'OF_QUEST_VARS')) or
                              os.environ.get('OF_QUEST_VARS_SEED') == 'off'):
@@ -149,12 +152,12 @@ def apply(plans, log=None, root=None):
         if qid == 66054 and not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes', '66054.json')):
             log('TRIAL 66054 needs concluding scene 7')
             continue
-        if qid in (66054, 66345, 66346, 66348, 66357, 66358, 66386, 66463, 69401) and (os.environ.get('OF_QUEST_EOBJ') != '1' or
+        if qid in (66054, 66345, 66346, 66348, 66357, 66358, 66386, 66463, 69401, 69406) and (os.environ.get('OF_QUEST_EOBJ') != '1' or
                                       os.environ.get('OF_QUEST_EVENT_ENEMIES') != '1' or
                                       not os.path.isfile(os.path.join(root or TRIAL_DIR, '..', 'scenes', '%d.json' % qid))):
             log('TRIAL %d needs quest objects and event enemies' % qid)
             continue
-        if qid in (66054, 66336, 66348, 66357, 66358, 66368, 66384, 66386, 66425, 66447, 66463, 66475, 66476, 66492) and (any(os.environ.get(k) != '1' for k in
+        if qid in (66054, 66336, 66348, 66357, 66358, 66368, 66384, 66386, 66425, 66447, 66463, 66475, 66476, 66492, 69406) and (any(os.environ.get(k) != '1' for k in
                                  ('OF_QUEST_REPORT_TRADE', 'OF_QUEST_ALLOW_HANDOVER', 'OF_QUEST_VARS')) or
                              os.environ.get('OF_QUEST_VARS_SEED') == 'off' or
                              not os.path.isfile(os.path.join(root or TRIAL_DIR, '..', 'scenes', '%d.json' % qid))):
@@ -198,6 +201,8 @@ def apply(plans, log=None, root=None):
             q['banquetIssuer'] = nodes[0]
             q['capabilities'] = [c for c in q['capabilities'] if c != 'event-npc']
         for st in q['steps']:
+            if qid == 69406 and st['seq']==2 and st['type']=='kill' and not st.get('targetEnpc'):
+                continue  # Only the credited guardian advances this objective.
             if (qid == 66446 and st['seq'] == 1 and st['type'] == 'kill' and not st.get('targetEnpc')
                     and [k['eventEnemy']['levelRow'] for k in st['kills']] == [4293113]
                     and not any(i['completesStep'] for i in st['interactions'])):

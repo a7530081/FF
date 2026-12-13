@@ -370,6 +370,14 @@ def milkroot_items(qid, lua, definition, event_vars, interactions):
 
 
 def crystal_items(qid, lua, ev):
+    if qid == 69406:
+        use = [x['condition'] for x in lua['hooks']['IsEventItemUsable']['steps'] if x['args']==[True]]
+        if (len(use)!=2 or not use[0].endswith('== SEQ_2 and p2:GetBaseId() == EOBJECT0 and p3 == ITEM0') or
+                not use[1].endswith('p2:GetLayoutId() == ENEMY0 and p3 == ITEM0') or
+                [(x['eventItemId'],x['var']) for x in ev[2]] != [(2003019,'UI8BH'),(2003020,'UI8BL')] or
+                [(x['eventItemId'],x['var']) for x in ev[255]] != [(2003020,'UI8BH')]):
+            raise ValueError('review guardian item targets')
+        return {(2,2003019):1,(2,2003020):0,(255,2003020):1}
     if qid == 66497:
         trade = [s for s in lua['hooks']['GetEventItems']['steps'] if (s.get('condition') or '').endswith(' == SEQ_3')]
         if len(trade)!=1 or trade[0]['args'] != [
@@ -827,7 +835,9 @@ def build_quest(qid, srcs, trade, intro):
                 continue
             if (seq, x['eventItemId']) in crystals:
                 r.update(seed=crystals[seq,x['eventItemId']],
-                         seedBasis=('One sealed jar after using both quest items' if qid==66492 else 'Golden feather exchanged for special passage at Aleport')+' (INFERRED)')
+                         seedBasis=('One sealed jar after using both quest items' if qid==66492 else
+                                    'One crystal after defeating the guardian' if qid==69406 else
+                                    'Golden feather exchanged for special passage at Aleport')+' (INFERRED)')
                 item_rows.append(r)
                 continue
             if (seq, x['eventItemId']) in evidence:
