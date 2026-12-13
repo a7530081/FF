@@ -4970,7 +4970,7 @@ void CheckOre(string job,string order)
     No(restored.QuestComplete(Op(),id,issuer,3),"ore duplicate reward");
 }
 
-var flags = new[]{"OF_QUEST_RANGE","OF_QUEST_RANGE_FALLBACK","OF_DUTY_TITAN_TRIAL","OF_DUTY_GARUDA_TRIAL","OF_DUTY_VIGIL_TRIAL","OF_DUTY_CASTRUM_TRIAL","OF_DUTY_BRAY_TRIAL","OF_DUTY_COMBAT","OF_QUEST_EOBJ_SPAWN","OF_QUEST_EOBJ","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EMOTE","OF_QB86","OF_QB63","OF_QB65","OF_QB5061","OF_QB64","OF_ROOM_WARP","OF_WORKSHOP_TRIAL","OF_NO_TRAVEL","OF_QB62","OF_QB61","OF_QB60","OF_QB44","OF_QB39",TradeMulti.Switch,TradeMulti.HandOverSwitch,QuestVars.Switch,
+var flags = new[]{"OF_DUTY_PRAETORIUM_TRIAL","OF_DUTY_ULTIMA_TRIAL","OF_QUEST_RANGE","OF_QUEST_RANGE_FALLBACK","OF_DUTY_TITAN_TRIAL","OF_DUTY_GARUDA_TRIAL","OF_DUTY_VIGIL_TRIAL","OF_DUTY_CASTRUM_TRIAL","OF_DUTY_BRAY_TRIAL","OF_DUTY_COMBAT","OF_QUEST_EOBJ_SPAWN","OF_QUEST_EOBJ","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EMOTE","OF_QB86","OF_QB63","OF_QB65","OF_QB5061","OF_QB64","OF_ROOM_WARP","OF_WORKSHOP_TRIAL","OF_NO_TRAVEL","OF_QB62","OF_QB61","OF_QB60","OF_QB44","OF_QB39",TradeMulti.Switch,TradeMulti.HandOverSwitch,QuestVars.Switch,
     "OF_QB_PROMPT","OF_DUTY","OF_QUEST_BATTLE","OF_QB_WIRE","OF_QB_BIND","OF_SCENES_NEW","OF_QUEST_REPORT_TRADE"};
 var before = flags.ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
 int cases=0;
@@ -5062,7 +5062,7 @@ try
         Environment.SetEnvironmentVariable(flag,"1");
     }
     Need(plain.Find(70058)==null && bindings[70058].AllBound,"finale trial only");
-    foreach(var (flag,value) in new[]{("OF_QB5061","0"),("OF_QB_BIND","strict"),("OF_DUTY_COMBAT","0"),("OF_NO_TRAVEL","1")})
+    foreach(var (flag,value) in new[]{("OF_DUTY_PRAETORIUM_TRIAL","0"),("OF_DUTY_ULTIMA_TRIAL","0"),("OF_DUTY","0"),("OF_QB5061","0"),("OF_QB_BIND","strict"),("OF_DUTY_COMBAT","0"),("OF_NO_TRAVEL","1")})
     {
         var saved=Environment.GetEnvironmentVariable(flag);
         Environment.SetEnvironmentVariable(flag,value);

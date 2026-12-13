@@ -117,12 +117,15 @@ public static class QuestTrial
                 continue;
             }
             if (id==70058 && (Environment.GetEnvironmentVariable("OF_SCENES_NEW")!="1" ||
+                Environment.GetEnvironmentVariable("OF_DUTY_PRAETORIUM_TRIAL")!="1" ||
+                Environment.GetEnvironmentVariable("OF_DUTY_ULTIMA_TRIAL")!="1" ||
+                Environment.GetEnvironmentVariable("OF_DUTY")!="1" ||
                 Environment.GetEnvironmentVariable("OF_QB5061")!="1" || Environment.GetEnvironmentVariable("OF_DUTY_COMBAT")=="0" ||
                 Environment.GetEnvironmentVariable("OF_NO_TRAVEL")=="1" || QuestBattlePrompt.StrictBind ||
                 !QuestBattlePrompt.BattleTable.Load(QuestBattlePrompt.Discover(playablePath)).Served(id) ||
                 !File.Exists(Path.Combine(projectRoot,"data/original-client/quests/scenes/70058.json"))))
             {
-                say("QUEST TRIAL: 70058 requires finale scenes, duty combat, travel and the adapted 5061 binding");
+                say("QUEST TRIAL: 70058 requires both duty trials, finale scenes, duty combat, travel and the adapted 5061 binding");
                 continue;
             }
             if (id==66058 && (Environment.GetEnvironmentVariable("OF_SCENES_NEW")!="1" ||

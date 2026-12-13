@@ -397,3 +397,8 @@ OF_QUEST_TRIAL 加入 69409，OF_SCENES_NEW、OF_DUTY、OF_DUTY_COMBAT、OF_DUTY
 ### 69409 南方堡更新（取代上段進退限制）
 
 同一組試驗開關可用改編的三首領擊殺結算。保留同名替代配置不生成。原版機制、完整動線及周邊敵人尚待核對，仍不列入下一次玩家必測。
+
+
+### 70058 終章離線試驗（暫不排入玩家必測）
+
+OF_QUEST_TRIAL 加入 70058，OF_QUEST_BATTLE=instance，OF_SCENES_NEW、OF_DUTY、OF_DUTY_COMBAT、OF_DUTY_PRAETORIUM_TRIAL、OF_DUTY_ULTIMA_TRIAL、OF_QB_PROMPT、OF_QB5061 設 1，使用專案生成資料並開啟移動，非 strict 綁定。兩場副本、單人戰和任務進度目前只有分段離線證據，究極武器兩階段為改編規則。

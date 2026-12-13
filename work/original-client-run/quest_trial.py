@@ -90,11 +90,12 @@ def apply(plans, log=None, root=None):
             continue
         if qid == 70058:
             import qb_prompt
-            if (os.environ.get('OF_QB5061') != '1' or os.environ.get('OF_DUTY_COMBAT') == '0'
+            if (any(os.environ.get(key) != '1' for key in ('OF_DUTY_PRAETORIUM_TRIAL','OF_DUTY_ULTIMA_TRIAL','OF_DUTY','OF_SCENES_NEW'))
+                    or os.environ.get('OF_QB5061') != '1' or os.environ.get('OF_DUTY_COMBAT') == '0'
                     or os.environ.get('OF_NO_TRAVEL') == '1' or not qb_prompt.quest_served(qid)
                     or (os.environ.get('OF_QB_BIND') or '').strip().lower() == 'strict'
                     or not os.path.isfile(os.path.join(root or TRIAL_DIR,'..','scenes','70058.json'))):
-                log('TRIAL 70058 needs finale scenes, duty combat, travel and adapted 5061')
+                log('TRIAL 70058 needs both duty trials, finale scenes, duty combat, travel and adapted 5061')
                 continue
         if qid == 66058 and (os.environ.get('OF_SCENES_NEW') != '1' or
                              not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes', '66058.json'))):
@@ -244,6 +245,12 @@ def apply(plans, log=None, root=None):
         q = copy.deepcopy(q)
         if qid in (66422, 66425, 66446, 66475):
             q['capabilities'] = [c for c in q['capabilities'] if c != 'event-enemies']
+        if qid == 70058:
+            if [(s['seq'],s.get('dutyClearCfcId')) for s in q['steps'] if s['type']=='instance-entry'] != [(2,16),(4,830)]:
+                continue
+            if [s['seq'] for s in q['steps'] if s['type']=='enter-area'] != [3,5,7]:
+                continue
+            q['capabilities'] = [c for c in q['capabilities'] if c not in ('instance-duty','scene-zone-move')]
         if qid == 69409:
             if [(s['seq'],s.get('dutyClearCfcId')) for s in q['steps'] if s['type']=='instance-entry'] != [(2,15)]:
                 continue

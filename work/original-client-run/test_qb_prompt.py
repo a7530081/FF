@@ -31,7 +31,7 @@ def check(name, ok, info=''):
     print(('PASS ' if ok else 'FAIL ') + name + ((' :: ' + str(info)) if info and not ok else ''))
 
 
-LANE = ('OF_DUTY_CASTRUM_TRIAL', 'OF_QB5061', 'OF_WORKSHOP_TRIAL', 'OF_ROOM_WARP', 'OF_QUEST_RANGE', 'OF_QUEST_RANGE_FALLBACK', 'OF_QUEST_VARS_SEED', 'OF_QUEST_VARS_COMPLETE', 'OF_DUTY_TITAN_TRIAL', 'OF_SPARK_REPORT', 'OF_DUTY_GARUDA_TRIAL', 'OF_DUTY_VIGIL_TRIAL', 'OF_DUTY_BRAY_TRIAL', 'OF_DUTY_COMBAT', 'OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB35', 'OF_QB39', 'OF_QB44', 'OF_QB60', 'OF_QB61', 'OF_QB62', 'OF_QB63', 'OF_QB64', 'OF_NO_TRAVEL', 'OF_QB86', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
+LANE = ('OF_DUTY_PRAETORIUM_TRIAL', 'OF_DUTY_ULTIMA_TRIAL', 'OF_DUTY_CASTRUM_TRIAL', 'OF_QB5061', 'OF_WORKSHOP_TRIAL', 'OF_ROOM_WARP', 'OF_QUEST_RANGE', 'OF_QUEST_RANGE_FALLBACK', 'OF_QUEST_VARS_SEED', 'OF_QUEST_VARS_COMPLETE', 'OF_DUTY_TITAN_TRIAL', 'OF_SPARK_REPORT', 'OF_DUTY_GARUDA_TRIAL', 'OF_DUTY_VIGIL_TRIAL', 'OF_DUTY_BRAY_TRIAL', 'OF_DUTY_COMBAT', 'OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB35', 'OF_QB39', 'OF_QB44', 'OF_QB60', 'OF_QB61', 'OF_QB62', 'OF_QB63', 'OF_QB64', 'OF_NO_TRAVEL', 'OF_QB86', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
         'OF_QUEST_EVENT_ENEMIES', 'OF_QUEST_EMOTE', 'OF_QUEST_TRIAL', 'OF_SCENES_NEW', 'OF_QUEST_ALLOW_HANDOVER',
         'OF_QB_PROMPT', 'OF_QB_PROMPT_WIRE', 'OF_DUTY', 'OF_QB_WIRE', 'OF_QB_BIND', 'OF_DUTY_WIRE',
         'OF_OPENING', 'OF_QUEST_INTRO', 'OF_QUEST_SCENE_FLAGS', 'OF_QUEST_VARS', 'OF_QUEST_CUTSCENE_FLAGS')
@@ -1097,7 +1097,21 @@ ret(b,69409,13,[1,0,17,19])
 check('fort report',[(o['op'],o['choice']) for o in ops(b)]==[('complete',0)],b.logs[-4:])
 
 # Use the trial data for arrivals. Never infer a clear from a zone sync.
-final_cfg=dict(TRIAL,QUEST_TRIAL='70058',QB5061='1')
+final_cfg=dict(TRIAL,QUEST_TRIAL='70058',QB5061='1',DUTY_PRAETORIUM_TRIAL='1',DUTY_ULTIMA_TRIAL='1')
+env(**final_cfg)
+b=bridge(147,completed=[69409],level=50)
+check('finale available',available(70058),b.build_logs[-4:])
+talk(b,obj(4270118),70058)
+ret(b,70058,0,[1,0,0])
+check('finale accept',[o['op'] for o in ops(b)]==['accept'],b.logs[-4:])
+b=bridge(147,active=[(70058,1)],level=50)
+talk(b,obj(4270160),70058)
+ret(b,70058,2,[0,0])
+check('finale briefing',[o['op'] for o in ops(b)]==['talk'],b.logs[-4:])
+b=bridge(212,active=[(70058,255)],level=50)
+talk(b,obj(4259227),70058)
+ret(b,70058,36,[1,0,17,19])
+check('finale report',[o['op'] for o in ops(b)]==['complete'],b.logs[-4:])
 for seq,zone,scene in [(3,1053,10),(5,1053,19),(7,212,30)]:
     for status in (0,53):
         env(**TRIAL)
@@ -1142,7 +1156,7 @@ for qid,seq,zone,site,guide,cfc in [(69409,2,147,4374399,1900559,15),
     check('guide single registration %d'%cfc,[(m.get('type'),m.get('op'),m.get('cfc')) for m in b.link.msgs]
           ==[('duty-op','register',cfc)] and not b.evflow.open,b.logs[-5:])
 
-for key,val in [('QB5061','0'),('QB_BIND','strict'),('DUTY_COMBAT','0'),('NO_TRAVEL','1')]:
+for key,val in [('DUTY_PRAETORIUM_TRIAL','0'),('DUTY_ULTIMA_TRIAL','0'),('DUTY','0'),('QB5061','0'),('QB_BIND','strict'),('DUTY_COMBAT','0'),('NO_TRAVEL','1')]:
     env(**dict(final_cfg,**{key:val}))
     check('finale closed '+key,70058 not in bridge(1053,active=[(70058,6)],level=50).evflow.plans.quests)
 env(**final_cfg)
