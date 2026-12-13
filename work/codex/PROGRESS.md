@@ -1,3 +1,7 @@
+## 任務 27 接手（2026-12-13）
+
+Codex 為主樹寫入者。甲類 4 件已推送 19e082b2，乙類 184 件因 fast 失敗已完整保存於本機 stash 65fa3355。見 [當日交接](../../docs/claude/handover-2026-12-13.md)、[第 0 步](takeover3/baseline.md)及[逐檔清單](takeover3/inventory.md)。先處理第三場實機 12 項缺陷，從第 1 項提示逾時重點開始，再依整合清單進行。任務 25 原續點保留於下。
+
 # 任務 25 進度
 
 依據 handbook 5ddf4a1。[本輪 R10 來源、14 份修補的重播與實機優先順序](reference/r10-task25-replay/STATUS.md)・[5,239 筆相容重播](expansion-handoff/stable-books/STATUS.md)・[前次 R10 索引](reference/task25.md)。
