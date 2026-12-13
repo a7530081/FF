@@ -202,3 +202,8 @@ OF_QUEST_TRIAL 清單含 66088、OF_SCENES_NEW=1。工程端查 66177 發獎與�
 ## 69399 浮村怪事（已有進度才順帶觀察）
 
 雙端 OF_QUEST_TRIAL 含 69399、OF_SCENES_NEW=1、OF_QUEST_EMOTE=1。區域 154 的梅德羅德 1006240，位置 4256812。觀察指定動作「安撫」35 是否帶目標、是否自動開啟回報。若未開啟則正常重談一次。工程端核對場景 6 提醒與場景 5 領獎。未實測，不要求額外練等。
+
+
+## 66336 白百合的秘密（已有進度才順路觀察）
+
+雙端 OF_QUEST_TRIAL 含 66336、OF_QUEST_REPORT_TRADE=1、OF_QUEST_ALLOW_HANDOVER=1、OF_SCENES_NEW=1、OF_QUEST_VARS=1，保留預設道具初值。正常出示白百合紐扣，工程端核對 2/3、4/5、6/7、8/9 的場景及每段 UI8BH 是否為 1。毋須特地重練或取消。

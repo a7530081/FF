@@ -66,6 +66,12 @@ def apply(plans, log=None, root=None):
         log('TRIAL %s=%s ignored: trial quests need OF_SCENES_NEW=1 (SceneRun path); nothing added' % (SWITCH, ','.join(map(str, want))))
         return added
     for qid in want:
+        if qid == 66336 and (any(os.environ.get(k) != '1' for k in
+                                 ('OF_QUEST_REPORT_TRADE', 'OF_QUEST_ALLOW_HANDOVER', 'OF_QUEST_VARS')) or
+                             os.environ.get('OF_QUEST_VARS_SEED') == 'off' or
+                             not os.path.isfile(os.path.join(root or TRIAL_DIR, '..', 'scenes', '66336.json'))):
+            log('TRIAL 66336 requires report trades, handovers and seeded quest variables')
+            continue
         if qid == 69399 and (os.environ.get('OF_QUEST_EMOTE') != '1' or
                              not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes', '69399.json'))):
             log('TRIAL 69399 requires targeted emotes and the trial scene map')

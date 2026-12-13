@@ -648,6 +648,37 @@ for choice in (0, 1):
           len(qops(b, 'battle-check')) == choice + 1 and (choice or not b.evflow.open))
 env()
 
+# 66336 reuses the same button at three interviews and the report.
+env(**dict(TRIAL, QUEST_TRIAL='66336', QUEST_REPORT_TRADE='0'))
+b = bridge(154, completed=[66335], level=28)
+check('lily closed without report trades', 66336 not in b.evflow.plans.quests)
+env(**dict(TRIAL, QUEST_TRIAL='66336', QUEST_REPORT_TRADE='1'))
+b = bridge(154, completed=[66335], level=28)
+check('lily available', available(66336), b.build_logs[-5:])
+talk(b, obj(3656535), 66336)
+check('lily offer', plays(b) == [0], b.logs[-4:])
+ret(b, 66336, 0, [1, 0, 0])
+answer(b, entry=entry(66336, 1, counters={'UI8BH': 1}))
+check('lily accepted', plays(b)[-1:] == [1], b.logs[-4:])
+ret(b, 66336, 1, [0, 0])
+for seq, zone, site, npc, head, after in [(1,132,1140490,1000100,2,2), (2,132,1141124,1000146,4,3),
+                                          (3,133,1141267,1000248,6,255), (255,133,4258824,1006263,8,255)]:
+    b = bridge(zone, active=[(66336, seq)], completed=[66335], level=28)
+    talk(b, obj(site), 66336)
+    check('lily trade %d' % seq, plays(b) == [head], b.logs[-4:])
+    ret(b, 66336, head, [0, 0])
+    check('lily cancel %d' % seq, not b.evflow.open and not ops(b))
+    talk(b, obj(site), 66336)
+    ret(b, 66336, head, [1, 0, 0])
+    check('lily handover %d' % seq, [(m['op'], m.get('npc')) for m in ops(b)] == [('hand-over', npc)], b.logs[-4:])
+    answer(b, entry=entry(66336, after, counters={'UI8BH': 1}))
+    check('lily follow-up %d' % seq, plays(b)[-1:] == [head + 1], b.logs[-4:])
+    ret(b, 66336, head + 1, [1, 0, 0] if seq == 255 else [0, 0])
+    if seq == 255:
+        check('lily report', [m['op'] for m in ops(b)] == ['hand-over', 'complete'], b.logs[-4:])
+        answer(b, cleared=True, completeFlag=True)
+    check('lily ends once %d' % seq, not b.evflow.open and len(ops(b)) == (2 if seq == 255 else 1), b.logs[-4:])
+
 # 69399: no report until the host confirms a targeted soothe.
 env(**dict(TRIAL, QUEST_TRIAL='69399', QUEST_EMOTE='0'))
 b = bridge(212, completed=[66319], level=27)

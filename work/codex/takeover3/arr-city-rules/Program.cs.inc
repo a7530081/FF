@@ -791,6 +791,29 @@ void CheckClueOrders()
     Need(tested==120,"clue orders");
 }
 
+void CheckLily(string job,QuestCatalog trial)
+{
+    const int id=66336,report=1006263;
+    var s=Fresh(job,trial,oldTable,true);
+    Yes(s.QuestAccept(Op(),id,1002780),"button offer");
+    int[] actors=[1000100,1000146,1000248,report];
+    for(int i=0;i<actors.Length;i++)
+    {
+        s=Fresh(job,trial,oldTable,true);
+        var e=s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
+        Need(e.Seq==(i==3?255:i+1) && e.Counters["UI8BH"]==1,"one button per interview");
+        No(s.QuestTalk(Op(),id,actors[i]),"must show button");
+        No(s.QuestHandOver(Op(),id,actors[(i+1)%4]),"other recipient");
+        No(s.QuestComplete(Op(),id,report,-1),"interview or final handover missing");
+        Yes(s.QuestHandOver(Op(),id,actors[i]),"show button");
+        if(i<3) No(s.QuestHandOver(Op(),id,actors[i]),"stale interview");
+    }
+    s=Fresh(job,trial,oldTable,true);
+    Yes(s.QuestComplete(Op(),id,report,-1),"button report after reload");
+    No(s.QuestComplete(Op(),id,report,-1),"button already rewarded");
+    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"button persistence");
+}
+
 void CheckFloating(string job,string order)
 {
     const int search=66322,rock=66323,body=66335;
@@ -2573,6 +2596,12 @@ try
     Environment.SetEnvironmentVariable("OF_QUEST_EMOTE","0");
     Need(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"medrod-off"),[69399],Console.WriteLine)==original,"no unfinishable trial");
     Environment.SetEnvironmentVariable("OF_QUEST_EMOTE","1");
+    Environment.SetEnvironmentVariable("OF_QUEST_REPORT_TRADE","0");
+    Need(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"lily-off"),[66336],Console.WriteLine)==original,"button requires final trade");
+    Environment.SetEnvironmentVariable("OF_QUEST_REPORT_TRADE","1");
+    var lilyPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"lily"),[66336],Console.WriteLine);
+    var lilyTrial=QuestCatalog.LoadTrial(lilyPath,original);
+    Need(plain.Find(66336)==null && lilyTrial.Find(66336)?.Step(255)?.ReportTradeNpc==1006263,"opt-in button");
     var medrodPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"medrod"),[69399],Console.WriteLine);
     var medrodTrial=QuestCatalog.LoadTrial(medrodPath,original);
     Need(plain.Find(69399)==null && medrodTrial.Find(69399)?.Step(255)?.EmoteIds.SequenceEqual([35])==true,"opt-in soothe");
@@ -2772,9 +2801,10 @@ try
             CheckWilred(job,order);
             CheckMedrod(job,medrodTrial);
             CheckFloating(job,order);
+            CheckLily(job,lilyTrial);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66335:0,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66336:0,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");
