@@ -1,0 +1,89 @@
+diff --git a/src/Reimagined.Runs/Reunion.cs b/src/Reimagined.Runs/Reunion.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/Reunion.cs
+@@ -0,0 +1,84 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record ReunionArrival(RouteKey Key,int Zone,int Range,int Slot,int Source,int Scene,
++        int[] Movies,bool? PriorFlag,bool? Dispatched,bool? Finished,bool? Advanced,bool? Prior68693,int? Variant);
++    // Stage six must be active already. This never consumes or creates a solo victory.
++    public QuestOutcome ReunionReturned(Operation op,RouteKey k,ReunionArrival? a,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=70000 || !SameRoute(op,k,6) ||
++           a is not {Zone:351,Range:8961365,Slot:17,Source:5020000,Scene:19,
++              Movies:[2726,2727,2728,2799,2803,2729],PriorFlag:false,Dispatched:true,Finished:true,
++              Advanced:true,Prior68693:not null} || a.Key!=k || a.Variant!=(a.Prior68693==true?1:0))
++            return Refuse("interact",70000,"reunion-arrival");
++        return store.Mutate(op,new {kind="reunion-arrival",op.CharacterId,k,a},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(QRules().Catalog.Find(70000) is not {} q || q.Step(6)?.Type!="unresolved" || q.NextSeq(6)!=7 ||
++               q.Step(7)?.Type!="talk" || log.Completed.Contains(70000) ||
++               !log.Active.TryGetValue(70000,out var p) || p.Seq!=6 || p.Credited!=null || p.Counters.Count!=0)
++                return Refuse("interact",70000,"reunion-stage");
++            QuestRules.Advance(q,p);
++            return new QuestOutcome("interact",70000,true,null,QuestRules.View(70000,p),false,false,null,[],p.Slot);
++        });
++    }
++
++    private static readonly int[] ReunionLocations=[8961345,8961346,8961347,8961348,8961350,8961351,8961353,8961354];
++    public sealed record ReunionVisit(RouteKey Key,int Npc,int Area,int Level,int Slot,int Scene,
++        int? BeforeCount,int? BeforeMask,int? AfterCount,int? AfterMask,bool? Active,bool? Dispatched,
++        bool? Finished,bool? Cancelled,bool? Awarded);
++    internal static int ReunionMask(RouteKey k,ReunionVisit? v,int mask)
++    {
++        if(k?.Quest!=70000 || v is not {Area:351,Npc:>=1041181 and <=1041188,Active:true,Dispatched:true,
++           Finished:true,Cancelled:false,Awarded:true} || v.Key!=k || mask is <0 or >=255 || v.BeforeMask!=mask)
++            return -1;
++        int index=v.Npc-1041181, bit=1<<index, count=System.Numerics.BitOperations.PopCount((uint)mask);
++        if(v.Level!=ReunionLocations[index] || v.Slot!=18+index || v.Scene!=20+index*2 ||
++           (mask&bit)!=0 || v.BeforeCount!=count || v.AfterCount!=count+1 || v.AfterMask!=(mask|bit))return -1;
++        return mask|bit;
++    }
++
++    public QuestOutcome ReunionTalk(Operation op,RouteKey k,ReunionVisit? v,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=70000 || !SameRoute(op,k,7) || v==null || ReunionMask(k,v,v.BeforeMask??-1)<0)
++            return Refuse("talk",70000,"reunion-observation");
++        return store.Mutate(op,new {kind="reunion-talk",op.CharacterId,k,v},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(QRules().Catalog.Find(70000) is not {} q || q.Step(7) is not {Type:"talk",Kills.Count:0} step ||
++               !step.TargetNpcs.Order().SequenceEqual(Enumerable.Range(1041181,8)) ||
++               q.NextSeq(7)!=255 || q.Step(255)?.Type!="report" || log.Completed.Contains(70000) ||
++               !log.Active.TryGetValue(70000,out var p) || p.Seq!=7 || p.Counters.Keys.Any(x=>x!="UI8AL"))
++                return Refuse("talk",70000,"reunion-stage");
++            int mask=0;
++            foreach(long n in p.Credited??[])
++            {
++                if(n is <1041181 or >1041188)return Refuse("talk",70000,"reunion-unknown");
++                mask|=1<<((int)n-1041181);
++            }
++            int after=ReunionMask(k,v,mask);
++            if(after<0 || p.Counters.GetValueOrDefault("UI8AL")!=v.BeforeCount)
++                return Refuse("talk",70000,"reunion-stale");
++            p.Credited??=[];
++            p.Credited.Add(v.Npc);
++            p.Counters["UI8AL"]=v.AfterCount!.Value;
++            if(after==255)QuestRules.Advance(q,p);
++            return new QuestOutcome("talk",70000,true,null,QuestRules.View(70000,p),false,false,null,[],p.Slot);
++        });
++    }
++
++    public QuestOutcome ReunionReport(Operation op,RouteKey k,SceneVisit? visit,bool? reward,bool? done,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=70000 || !SameRoute(op,k,255) || reward!=true || done!=true ||
++           visit?.SeqZero!=0 || !SeenAt(visit,k,new(1041189,8962245,351,27),new(37,[],[],[])) ||
++           QRules().Catalog.Find(70000) is not {ReceiverNpc:1041189} q ||
++           q.Rewards.Gil!=5000 || q.Rewards.OptionalItems.Count!=0 ||
++           !q.Rewards.Items.SequenceEqual(new QuestRewardItemDef[]{new(36002,1),new(35989,1),new(36370,1),new(36371,1)}))
++            return Refuse("complete",70000,"reunion-report");
++        return QuestComplete(op,70000,1041189,-1);
++    }
++}
