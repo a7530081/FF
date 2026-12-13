@@ -57,15 +57,15 @@ QuestOutcome Todo(RunService s, IntroTourQuest r, string kind) => kind switch
     _ => s.QuestIntroTodo(Op(), r.QuestId, kind, r.MerchantNpc, 0)
 };
 string CounterOf(IntroTourQuest r, string kind) => kind switch { "aetheryte" => r.AetheryteCounter, "guild" => r.GuildCounter, _ => r.MerchantCounter };
-int[] eight = [65621, 65644, 65645, 65659, 65660, 66104, 66105, 66106];
+int[] seven = [65621, 65644, 65659, 65660, 66104, 66105, 66106];
 string[][] orders = [["aetheryte", "guild", "merchant"], ["aetheryte", "merchant", "guild"], ["guild", "aetheryte", "merchant"], ["guild", "merchant", "aetheryte"],
     ["merchant", "aetheryte", "guild"], ["merchant", "guild", "aetheryte"]];
 
 // ------------------------------------------------------------------------------------------------------ data
-Check("table_lists_the_eight_attune_quests_with_four_distinct_counters_each", () =>
+Check("table_lists_the_seven_attune_quests_with_four_distinct_counters_each", () =>
 {
-    True(table.Quests.Keys.Order().SequenceEqual(eight), string.Join(",", table.Quests.Keys.Order()));
-    True(eight.SequenceEqual(quests.Quests.Values.Where(q => q.Capabilities.Contains("attune")).Select(q => q.Id).Order()), "= playable.json capability attune");
+    True(table.Quests.Keys.Order().SequenceEqual(seven), string.Join(",", table.Quests.Keys.Order()));
+    True(seven.SequenceEqual(quests.Quests.Values.Where(q => q.Capabilities.Contains("attune")).Select(q => q.Id).Order()), "= playable.json capability attune");
     foreach (var r in table.Quests.Values)
     {
         var q = Q(r.QuestId);
@@ -112,14 +112,14 @@ Check("switch_is_read_from_the_environment_on_every_call_and_attach_is_per_servi
     }
     finally { Environment.SetEnvironmentVariable(IntroTourTable.Switch, before); }
     var on = Fresh("attach", "GLA", intro: true);
-    True(on.IntroHandles(66104) && !on.IntroHandles(66130) && on.IntroHandles(65645) && !on.IntroHandles(65643), "table quests only");
+    True(on.IntroHandles(66104) && !on.IntroHandles(66130) && !on.IntroHandles(65645), "table quests only");
     on.AttachIntroTour(null); True(!on.IntroHandles(66104), "detached");
 });
 
 // ------------------------------------------------------------------------------------------------------ accept
 Check("intro_accept_is_one_mutation_that_sets_the_event_item_counter", () =>
 {
-    foreach (var id in eight)
+    foreach (var id in seven)
     {
         var r = table.Find(id)!;
         var s = Ready("accept", id);
@@ -167,11 +167,11 @@ Check("a_repeated_operation_id_replays_the_same_answer_without_a_second_effect",
 });
 
 // ------------------------------------------------------------------------------------------------------ ToDos
-Check("three_todos_in_every_order_reach_255_only_on_the_third_for_all_eight_quests", () =>
+Check("three_todos_in_every_order_reach_255_only_on_the_third_for_all_seven_quests", () =>
 {
     var runs = 0;
-    foreach (var id in eight)
-        foreach (var order in id is 66104 or 65621 or 65644 or 65645 ? orders : [orders[eight.ToList().IndexOf(id) % 6]])
+    foreach (var id in seven)
+        foreach (var order in id is 66104 or 65621 or 65644 ? orders : [orders[seven.ToList().IndexOf(id) % 6]])
         {
             var r = table.Find(id)!;
             var s = Ready("order", id);
@@ -195,7 +195,7 @@ Check("three_todos_in_every_order_reach_255_only_on_the_third_for_all_eight_ques
             True(fin.Accepted && fin.CompleteFlag && fin.Reward is { Gil: 107 }, $"{id} report: {fin.Reason}");
             runs++;
         }
-    Eq(28, runs, "4 quests x 6 orders + 4 quests x 1 order");
+    Eq(22, runs, "3 quests x 6 orders + 4 quests x 1 order");
 });
 
 Check("todo_refusals", () =>
@@ -334,7 +334,7 @@ Check("after_the_intro_quest_station_3_is_blocked_only_by_level_4", () =>
         True(!next.Accepted && next.Reason == "level", $"station {station}: {next.Reason}");
     }
     True(new[] { 66131, 65564, 65998, 65737, 65999 }.All(id => Q(id).Level == 4 && Q(id).Capabilities.Count == 0), "stations 3-4 are level 4 without capabilities");
-    True(quests.Find(65643) is null && quests.Find(65645) is not null && quests.Find(66207) is null, "65645 listed, 65643 / 66207 not listed");
+    True(quests.Find(65643) is null && quests.Find(65645) is null && quests.Find(66207) is null, "65643 / 65645 / 66207 are not listed");
 });
 
 Console.WriteLine($"INTRO TOUR CHECKS {total - failed}/{total}");

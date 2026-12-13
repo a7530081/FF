@@ -22,11 +22,11 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
 OUT = os.path.join(ROOT, 'data', 'original-client', 'quests', 'intro-tour.json')
 
-# Quest ids of the eight listed variants (playable.json capability "attune").
+# quest ids of the seven listed variants (playable.json capability "attune"); 65645 (Limsa ACN) is not in playable.json and is not built
 CITIES = {
     'uldah': dict(quests=[66104, 66105, 66106], cityTerritory=130),
     'gridania': dict(quests=[65621, 65659, 65660], cityTerritory=132),
-    'limsa': dict(quests=[65644, 65645], cityTerritory=128),
+    'limsa': dict(quests=[65644], cityTerritory=128),
 }
 # scene plan per city. Gridania: its SEQ_n defines (checked in derive()). Ul'dah / Limsa: bound by content (checked in derive()):
 #   aetheryte = [the Wait-only scene, the scene with ScreenImage], guild = the Talk-only scene of the guild NPC's speaker,
