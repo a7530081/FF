@@ -1637,6 +1637,45 @@ for pick in (0,1823,1894,1960,5824):
     check('65920 reward %d'%pick,plays(b)==[2] and
           [o['choice'] for o in qops(b,'complete')]==([pick] if pick else []),b.logs[-4:])
 
+cargo_env=dict(bird_env,QUEST_TRIAL=bird_env['QUEST_TRIAL']+',65923')
+for gate in ('QUEST_EOBJ','QUEST_EOBJ_SPAWN','QUEST_EVENT_ENEMIES','QUEST_ALLOW_HANDOVER','QUEST_REPORT_TRADE','QUEST_VARS'):
+    env(**dict(cargo_env,**{gate:'0'}))
+    b=bridge(148,completed=[65920],level=10)
+    check('65923 closed '+gate,65923 not in b.evflow.plans.quests)
+env(**cargo_env)
+b=bridge(148,completed=[65920],active=[(65695,1)],level=10)
+check('65923 conflict',not available(65923))
+b=bridge(148,completed=[65920],level=10)
+talk(b,obj(1146423),65923)
+ret(b,65923,0,[1,0,0])
+if qops(b,'accept'):
+    answer(b,entry=entry(65923,1))
+    ret(b,65923,1,[0,0])
+check('65923 offer',plays(b)==[0,1] and len(qops(b,'accept'))==1,b.logs[-6:])
+for base,site,scene in ((2001016,3842564,2),(2001018,3875402,3)):
+    b=bridge(148,active=[(65923,1)],level=10,keep_entry=True)
+    stn.spawn_objects(b)
+    aid=b.evflow.table.entity_of.get(('eobj',site))
+    check('65923 site %d'%site,aid and stn.spawn_objects(b)==0,b.logs[-4:])
+    if aid:
+        talk(b,aid,65923)
+        ret(b,65923,scene,[0,0])
+        check('65923 search %d'%site,plays(b)==[scene] and
+              [(o['eobj'],o['instance']) for o in qops(b,'interact')]==[(base,site)],b.logs[-6:])
+for confirm in (0,1):
+    b=bridge(148,active=[(65923,255)],level=10)
+    goods=entry(65923,255,counters={'UI8BH':2})
+    b.evmirror.active[65923]=goods
+    talk(b,obj(1145876),65923)
+    ret(b,65923,23,[confirm,0,0])
+    trades=qops(b,'hand-over')
+    check('65923 trade %d'%confirm,len(trades)==confirm and (not trades or
+          [(i['eventItemId'],i['count']) for i in trades[0]['items']]==[(2000237,2)]),b.logs[-5:])
+    if trades:
+        answer(b,entry=goods)
+        ret(b,65923,24,[1,0,0])
+    check('65923 reward %d'%confirm,plays(b)==[23]+[24]*confirm and len(qops(b,'complete'))==confirm,b.logs[-6:])
+
 song86 = dict(TRIAL, QUEST_TRIAL='66503', QB86='1', QUEST_EOBJ='1', QUEST_REPORT_TRADE='1')
 for key,value in [('QB86','0'),('QB_BIND','strict'),('DUTY','0'),('QB_PROMPT','0'),('QUEST_BATTLE','prompt'),
                   ('QUEST_EOBJ','0'),('QUEST_REPORT_TRADE','0'),('QUEST_VARS_SEED','off')]:

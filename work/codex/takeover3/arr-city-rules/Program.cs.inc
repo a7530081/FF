@@ -5382,7 +5382,7 @@ try
     Need(plain.Find(65981)==null && forest.Find(65981)?.IsTrial==true,"QB11 trial");
     var surveyTrial=QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"survey65711"),[65981,65711,69391],Console.WriteLine),original);
     Need(surveyTrial.Find(65711)?.IsTrial==true && plain.Find(65711)==null,"survey trial");
-    var prison=QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"prison"),[65665,65913,65915,65917],Console.WriteLine),original);
+    var prison=QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"prison"),[65665,65913,65915,65917,65923],Console.WriteLine),original);
     Need(prison.Find(65665)?.IsTrial==true && plain.Find(65665)==null,"prison trial");
     var def11=bindings[65981];
     Need(def11.QuestBattleId==11 && def11.TerritoryTypeId==233 && def11.HostTerritoryId==148 &&
@@ -5881,14 +5881,18 @@ try
             Reimagined.Server.FieldWorlds? birds203=null;
             var start203=Reimagined.Server.FieldTerritory.Stand(floor11,new(99.678f,-15.718f,193.019f),1.5f,6f)
                 ?? throw new InvalidDataException("nest ground");
-            if(fight203)
+            Reimagined.Server.FieldWorlds ForestWorld()
             {
                 var travel203=new Reimagined.Server.FieldTravel([],new Reimagined.Server.RideBook([],0),"",[],
                     Reimagined.Server.FieldFlight.Load(Path.Combine(root,"config/travel/flight.json")));
-                birds203=new Reimagined.Server.FieldWorlds(manorMaps,trail,skills,travel203,
+                return new Reimagined.Server.FieldWorlds(manorMaps,trail,skills,travel203,
                     skills.NativeItems.Where(x=>x.Slot!=null).Select(x=>x.AsEquipment()).ToDictionary(x=>x.Id),[],
                     id=>id==148?Path.Combine(root,"data/original-client/spawns/148.json"):null)
                     {ClientLoadingHold=false,AutoAttacks=true,LegacyFieldLoot=false,NaturalRegen=true,SpecRotations=true};
+            }
+            if(fight203)
+            {
+                birds203=ForestWorld();
                 birds203.EnterAt(trail.GetCharacter("test-owner",who203).Career,148,start203,0,1);
             }
             var actors202=new Dictionary<long,string>();
@@ -5986,6 +5990,65 @@ try
             Need(bellPay.Reward is {Gil:200} && bellPay.Reward.Items.Single().ItemId==new[]{1823,1894,1960,5824}[bellChoice],"bell choice");
             Need(Fresh(job,prison,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(65920),"bell saved");
             Console.WriteLine($"PASS 65920 bell {job} {order}");
+            trail=Fresh(job,prison,oldTable,true);
+            Need(prison.Find(65923)?.IsTrial==true,"cargo trial");
+            Yes(trail.QuestAccept(Op(),65923,1000503),"cargo accept");
+            var toad204=trail.QuestFieldSpawns(Op()).Single(x=>x.QuestId==65923);
+            Need(toad204.LayoutInstanceId==3842567 && toad204.BNpcNameId==592 && toad204.BNpcBaseId==26 &&
+                Reimagined.Server.FieldTerritory.Stand(floor11,new((float)toad204.X,(float)toad204.Y,(float)toad204.Z),1.5f,6f)!=null,"toad ground");
+            No(trail.QuestEventEnemyKill(Op(),65923,3842567,590),"wrong toad");
+            No(trail.QuestInteract(Op(),65923,2001016,3875402),"swapped cargo");
+            No(trail.QuestInteract(Op(),65923,2001017,3842564),"wagon is not cargo");
+            var cargo204=new[]{(2001016,3842564),(2001018,3875402)};
+            if(Array.IndexOf(orders,order)%2!=0) Array.Reverse(cargo204);
+            for(int ix204=0;ix204<2;ix204++)
+            {
+                if(choice==ix204)
+                {
+                    if(fight203)
+                    {
+                        var swamp=ForestWorld();
+                        var hunter=trail.GetCharacter("test-owner",who203).Career;
+                        var nearby=Reimagined.Server.FieldTerritory.Stand(floor11,new(152.605f,-23.755f,494.74f),1.5f,6f)
+                            ?? throw new InvalidDataException("cargo ground");
+                        swamp.EnterAt(hunter,148,nearby,0,1);
+                        var host204=new QuestHost(trail,_=>Op(),Console.WriteLine,desired=>swamp.SetQuestSpawns(who203,desired,true))
+                            {StationEventEnemies=true,CurrentTerritory=()=>148,FieldPosition=()=>nearby};
+                        host204.RefreshSpawns();
+                        var frog=swamp.QuestMonsters(who203).Single();
+                        Need(frog.BNpcNameId==592 && frog.Id.StartsWith("qq65923.1.3842567."),"toad placement");
+                        long ticks204=1;
+                        while(ticks204<60*120 && !swamp.KillEvents.Any(x=>x.MonsterId==frog.Id))
+                        {
+                            swamp.Tick(++ticks204);
+                            if(ticks204%30==2)
+                                swamp.Command(hunter,Op(),"field-engage",JsonSerializer.SerializeToElement(new {targetId=frog.Id}),ticks204,out _);
+                        }
+                        var death204=swamp.KillEvents.SingleOrDefault(x=>x.MonsterId==frog.Id);
+                        Need(death204!=null && host204.OnEnemyDefeated(death204.BNpcNameId,death204.MonsterId+"-"+death204.Generation,
+                            death204.MonsterId).Count==1 && !swamp.QuestMonsters(who203).Any(),"field toad defeat "+job);
+                        swamp.Leave(who203,"finished",ticks204);
+                        Console.WriteLine($"65923 field {job} ticks={ticks204}");
+                    }
+                    else Yes(trail.QuestEventEnemyKill(Op(),65923,3842567,592),"toad");
+                    No(trail.QuestEventEnemyKill(Op(),65923,3842567,592),"repeat toad");
+                    var after204=trail.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==65923);
+                    Need(after204.Seq==1 && after204.Counters.GetValueOrDefault("UI8AL")==ix204,"toad not cargo");
+                }
+                var (box204,site204)=cargo204[ix204];
+                Yes(trail.QuestInteract(Op(),65923,box204,site204),"collect cargo");
+                trail=Fresh(job,prison,oldTable,true);
+                No(trail.QuestInteract(Op(),65923,box204,site204),"duplicate cargo");
+                var state204=trail.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==65923);
+                Need(state204.Seq==(ix204==0?1:255) && state204.Counters["UI8BH"]==ix204+1,"cargo saved");
+            }
+            Need(!trail.QuestFieldSpawns(Op()).Any(x=>x.QuestId==65923),"toad removed");
+            No(trail.QuestComplete(Op(),65923,1000470,-1),"cargo trade first");
+            Yes(trail.QuestHandOver(Op(),65923,1000470),"two cargo");
+            var pay204=trail.QuestComplete(Op(),65923,1000470,-1);
+            Yes(pay204,"cargo paid");
+            Need(pay204.Reward?.Gil==160 && Fresh(job,prison,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(65923),"cargo saved reward");
+            Console.WriteLine($"PASS 65923 two cargo {job} {order}");
         }
         if (ul)
         {
@@ -6119,7 +6182,7 @@ try
             CheckUniform(job,order,uniformTrial,bindings);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?70058:65920,isolatedNestCombat=!ul && order=="agm",syntheticFinalResults=ul,isolatedPraetoriumCombat=ul && order=="agm",syntheticCastrumResult=ul && order!="agm",isolatedCastrumCombat=ul && order=="agm",syntheticIC5060Result=ul,syntheticQB65Result=ul,syntheticQB64Result=ul,syntheticQB63Result=ul,saluteAndRelay=ul,syntheticQB62Result=ul && order!="agm",isolatedQB62Combat=ul && order=="agm",syntheticGarudaDefeat=ul && order!="agm",isolatedGarudaCombat=ul && order=="agm",syntheticQB86Result=ul && order!="agm",isolatedQB86Combat=ul && order=="agm",syntheticVigilDefeat=ul && order!="agm",isolatedVigilCombat=ul && order=="agm",syntheticQB61Result=ul && order!="agm",isolatedQB61Combat=ul && order=="agm",syntheticQB60Result=ul && order!="agm",isolatedQB60Combat=ul && order=="agm",riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul && order!="agm",isolatedTitanCombat=ul && order=="agm",banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul && order!="agm",isolatedBrayCombat=ul && order=="agm",desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul && order!="agm",isolatedManorCombat=ul && order=="agm",lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?70058:65923,isolatedNestCombat=!ul && order=="agm",isolatedToadCombat=!ul && order=="agm",syntheticFinalResults=ul,isolatedPraetoriumCombat=ul && order=="agm",syntheticCastrumResult=ul && order!="agm",isolatedCastrumCombat=ul && order=="agm",syntheticIC5060Result=ul,syntheticQB65Result=ul,syntheticQB64Result=ul,syntheticQB63Result=ul,saluteAndRelay=ul,syntheticQB62Result=ul && order!="agm",isolatedQB62Combat=ul && order=="agm",syntheticGarudaDefeat=ul && order!="agm",isolatedGarudaCombat=ul && order=="agm",syntheticQB86Result=ul && order!="agm",isolatedQB86Combat=ul && order=="agm",syntheticVigilDefeat=ul && order!="agm",isolatedVigilCombat=ul && order=="agm",syntheticQB61Result=ul && order!="agm",isolatedQB61Combat=ul && order=="agm",syntheticQB60Result=ul && order!="agm",isolatedQB60Combat=ul && order=="agm",riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul && order!="agm",isolatedTitanCombat=ul && order=="agm",banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul && order!="agm",isolatedBrayCombat=ul && order=="agm",desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul && order!="agm",isolatedManorCombat=ul && order=="agm",lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:forestOnly?18:12),"case count");

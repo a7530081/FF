@@ -490,6 +490,7 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (log.Completed.Contains(q.Id)) return "already-completed";
         if (log.Active.ContainsKey(q.Id)) return "already-active";
+        if (q.Id==65923 && q.IsTrial && log.Active.ContainsKey(65695)) return "cargo-conflict";
         // The three airship rescues are mutually exclusive but cannot satisfy each other's prerequisites.
         if (q.Id is 66216 or 66217 or 66218 &&
             new[]{66216,66217,66218}.Any(id => id != q.Id && (log.Active.ContainsKey(id) || log.Completed.Contains(id))))
@@ -529,6 +530,19 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         var st = q.Step(p.Seq);
+        if (q.IsTrial && q.Id==65923)
+        {
+            if (!ReportTrades || !QuestVars.On || st is not {Seq:1,Type:"kill",Qty:2} || eventItem!=0 ||
+                (eobj,instance) is not ((2001016,3842564) or (2001018,3875402)) ||
+                !st.TargetEobjPlacements.Contains((eobj,instance))) return (false,"wrong-cargo-site",null);
+            p.Credited ??= [];
+            if (!p.Credited.Add(eobj)) return (false,"already-credited",null);
+            int collected=p.Credited.Count(key=>key is 2001016 or 2001018);
+            if (collected==2) Advance(q,p);
+            else p.Counters["UI8AL"]=collected;
+            p.Counters["UI8BH"]=collected;
+            return (true,null,View(q.Id,p));
+        }
         if (q.IsTrial && q.Id==69391)
         {
             // The planner instance has no TC Level row.
@@ -1094,9 +1108,11 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (!SearchReady(q,st,p)) return (false,"search-first",null);
         if (q.IsTrial && q.Id==66537 && p.Credited?.Contains(RelayOwner(levelRow))!=true)
             return (false,"relay-first",null);
-        if ((bnpcNameId != 0 || (q.Id is 66422 or 66425 or 66446 or 66475 or 66518 or 66522 or 66537 or 66538 or 69406 && q.IsTrial) || q.SearchTrial || q.Bait!=null || q.EggTrial || q.VineyardTrial) && member.BNpcNameId != bnpcNameId) return (false, "wrong-bnpcname", null);
+        if ((bnpcNameId != 0 || (q.Id is 65923 or 66422 or 66425 or 66446 or 66475 or 66518 or 66522 or 66537 or 66538 or 69406 && q.IsTrial) || q.SearchTrial || q.Bait!=null || q.EggTrial || q.VineyardTrial) && member.BNpcNameId != bnpcNameId) return (false, "wrong-bnpcname", null);
         p.Credited ??= [];
         if (!p.Credited.Add(levelRow)) return (false, "already-credited", null);
+        // ToDo 255 is a separate field encounter. Only the two cargo objects count.
+        if (q.IsTrial && q.Id==65923) return (true,null,View(q.Id,p));
         if (q.IsTrial && q.Id==66537)
         {
             UpdateRelays(q,st,p);
@@ -1193,6 +1209,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         var st = q.Step(p.Seq);
         if (st is null || st.Type is not ("deliver-item" or "report")) return (false, "not-a-hand-over-step", null);
         if (!st.TargetNpcs.Contains(npc)) return (false, "wrong-npc", null);
+        if (q.Id==65923 && q.IsTrial && (!ReportTrades || st.ReportTradeNpc!=npc ||
+            p.Counters.GetValueOrDefault("UI8BH")!=2)) return (false,"cargo-required",null);
         if (q.Id==65916 && ReportTrades && QuestVars.On && QuestVars.SeedOn)
         {
             var letter=(p.Seq,npc) switch { (1,1001280)=>"UI8BH", (2,1000483)=>"UI8BL",
@@ -1315,7 +1333,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (st is null || st.Type != "report") return "not-ready";
         if (!st.TargetNpcs.Contains(npc)) return "wrong-npc";
         if (q.Trade is not null && TradeMulti.On) return TradeMulti.CompleteBlock(q, p);   // E27-handover: a single report trade comes first
-        if ((q.Id==66336 || q.VineyardTrial || q.Bait!=null || (q.Id is 69391 or 65711 or 65981 or 66054 or 66368 or 66447 or 66463 or 66475 or 66476 or 66492 or 66503 or 66537 or 69406 or 69407 && q.IsTrial)) && (!ReportTrades || st.ReportTradeNpc!=npc)) return "trade-not-configured";
+        if ((q.Id==66336 || q.VineyardTrial || q.Bait!=null || (q.Id is 69391 or 65711 or 65923 or 65981 or 66054 or 66368 or 66447 or 66463 or 66475 or 66476 or 66492 or 66503 or 66537 or 69406 or 69407 && q.IsTrial)) && (!ReportTrades || st.ReportTradeNpc!=npc)) return "trade-not-configured";
         if (q.Id==69399 && !p.ReportEmoteConfirmed) return "soothe-first";
         if (q.Id is 66280 or 66292 or 66323 or 66335 && q.Step(1)?.Type=="station-proof" && !ReportTrades) return "trade-not-configured";
         if ((p.EnvoyAcceptance is not null || (ReportTrades && st.ReportTradeNpc > 0)) && p.ReportTradeConfirmed != npc) return "trade-first";

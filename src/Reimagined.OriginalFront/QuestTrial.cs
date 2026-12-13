@@ -371,7 +371,15 @@ public static class QuestTrial
                 say("QUEST TRIAL: 65917 needs egg interaction and field enemy placements");
                 continue;
             }
-            var file = id == 65917 ? Path.Combine(projectRoot,"data/original-client/quests/e27-gap-cap-2/65917.json")
+            if (id==65923 && (new[]{"OF_SCENES_NEW","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN","OF_QUEST_EVENT_ENEMIES",
+                    "OF_QUEST_REPORT_TRADE","OF_QUEST_ALLOW_HANDOVER","OF_QUEST_VARS"}.Any(key=>Environment.GetEnvironmentVariable(key)!="1") ||
+                !File.Exists(Path.Combine(projectRoot,"data/original-client/quests/scenes/65923.json"))))
+            {
+                say("QUEST TRIAL: 65923 needs two cargo sites, event enemy and report trade");
+                continue;
+            }
+            var file = id == 65923 ? Path.Combine(projectRoot,"data/original-client/quests/e27-gap-cap-3/65923.json")
+                : id == 65917 ? Path.Combine(projectRoot,"data/original-client/quests/e27-gap-cap-2/65917.json")
                 : id == 65665 ? Path.Combine(projectRoot,"data/original-client/quests/e27-gap-order-4/65665.json")
                 : id == 65981 ? Path.Combine(projectRoot,"data/original-client/quest-battles/instance-qb11.json")
                 : id == 65645 ? Path.Combine(projectRoot, IntroTourTable.ArcanistPath)
@@ -381,6 +389,11 @@ public static class QuestTrial
             try
             {
                 var q = JsonNode.Parse(File.ReadAllBytes(file))!.AsObject();
+                if (id == 65923)
+                {
+                    q=q["definition"]!.AsObject();
+                    q["trial"]=new JsonObject { ["status"]="INFERRED cargo search and toad timing" };
+                }
                 if (id == 65917) q["trial"] = new JsonObject { ["status"]="INFERRED nest trigger" };
                 if (id == 65665) q["trial"] = new JsonObject { ["status"]="INFERRED rescue scenes" };
                 if (id == 65981) q = q["questTrial"]!.AsObject();
