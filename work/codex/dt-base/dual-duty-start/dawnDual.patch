@@ -1,0 +1,120 @@
+diff --git a/src/Reimagined.Runs/DawnDualJourney.cs b/src/Reimagined.Runs/DawnDualJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/DawnDualJourney.cs
+@@ -0,0 +1,115 @@
++using S=Reimagined.Runs.StoryDuty;
++using P=Reimagined.Runs.PhysicalDuty;
++using E=Reimagined.Runs.DutyObjective;
++namespace Reimagined.Runs;
++
++public sealed partial class RunService
++{
++    private bool dawnDualEnabled;
++    public void AttachDawnDualRoute(bool enabled=false)=>dawnDualEnabled=enabled;
++    public sealed record DawnDualStep(string Id,SceneVisit Visit,int Marker,int? AL,bool? Flag,
++        int[] Scenes,int? Answer,P.Open? Prompt);
++
++    private sealed record DawnGate(int Previous,SceneActor Issuer,SceneActor[] Friends,SceneActor Target,
++        Appearance Cast,P.Open Prompt,int Cfc,int ArrivalLevel,int[] Movies,P.Open Next);
++    private static DawnGate? DawnRule(int id)=>id switch {
++        70495=>new(70494,new(1048011,10406938,1192,null),
++            [new(1048010,10406937,1192,0),new(1048012,10406939,1192,1),new(1048013,10406940,1192,2)],
++            new(1048014,10406987,1192,3),new(5,[new(1048015,10406988,1192,4),new(1048016,10406989,1192,5),
++                new(1048017,10406990,1192,6)],[],[]),new(5,"LogMessageContentOpen",95,1254),
++            827,10407017,[3517,3402],new(13,"LogMessageContentOpen",20095,1257)),
++        70840=>new(70839,new(1048161,10414091,1207,null),
++            [new(1053860,11547251,1207,0),new(1053861,11547254,1207,1),new(1053862,11547256,1207,2),
++             new(1053863,11547257,1207,3),new(1053864,11547259,1207,4)],
++            new(1053865,11555152,1186,5),new(7,[new(1053866,11555154,1186,6),new(1053867,11555155,1186,7),
++                new(1053868,11555162,1186,8),new(1053869,11555166,1186,9),new(1053870,11555170,1186,10)],[1047302],[]),
++            new(7,"InstanceDungeonOpenDisplay",101,1387),1027,11556880,[3580,3581],new(21,"InstanceDungeonOpenDisplay",20100,1388)),
++        _=>null
++    };
++    public QuestOutcome DawnDualOffer(Operation op,RouteKey k,OpeningVisit? first,bool eligible,bool enabled=false)
++    {
++        if(!enabled || !dawnDualEnabled || !eligible || DawnRule(k.Quest) is not {} rule || !SameRoute(op,k,0) ||
++           first is not {Visit.SeqZero:0,OfferScene:0,Offered:true,Accepted:true,Prompt:null,AL:0,Flag:false} ||
++           !SeenAt(first.Visit,k,rule.Issuer,new(1,rule.Friends,[],[])) ||
++           QRules().Catalog.Find(k.Quest) is not {Level:100} q || q.IssuerNpc!=rule.Issuer.Npc ||
++           q.IssuerTerritory!=rule.Issuer.Area || !q.Previous.SequenceEqual([rule.Previous]) || q.NextSeq(0)!=1)
++            return Refuse("accept",k.Quest,"dawnDual-offer");
++        return HeroCheckedAccept(op,k.Quest,rule.Issuer.Npc);
++    }
++
++    private static object DawnDualRequest(Operation op,RouteKey key,DawnDualStep[] steps)=>
++        new {kind="dawnDual-talk",op.CharacterId,key,steps};
++    private bool DawnDualRecorded(SaveState state,Operation op,RouteKey k,DawnDualStep[] steps)=>
++        steps.Length>0 && steps[^1]!=null &&
++        AfterContactRecord<QuestOutcome>(state,op,steps[^1].Id,DawnDualRequest(op,k,steps))
++            is {Accepted:true,Entry:{} e} && e.Quest==k.Quest && e.Seq==steps.Length+1;
++
++    public QuestOutcome DawnDualTalk(Operation op,RouteKey k,DawnDualStep[] steps,bool enabled=false)
++    {
++        if(!enabled || !dawnDualEnabled || DawnRule(k.Quest) is not {} rule || steps is not {Length:1} ||
++           !SameRoute(op,k,steps.Length) || steps[^1] is not {Visit.SeqZero:0,Scenes:not null} contact ||
++           contact.Id!=op.Id)return Refuse("talk",k.Quest,"dawnDual-stage");
++        var actor=rule.Target;
++        if(contact.Marker!=actor.Level || contact.Scenes is not [var scene] || scene!=rule.Cast.Scene ||
++           !SeenAt(contact.Visit,k,actor,rule.Cast) || contact is not {AL:0,Flag:false} ||
++           (k.Quest==70495?contact.Answer is not (1 or 2):contact.Answer!=null) || contact.Prompt!=rule.Prompt)
++            return Refuse("talk",k.Quest,"dawnDual-unconfirmed");
++        return store.Mutate(op,DawnDualRequest(op,k,steps),state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(!log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=1)
++                return Refuse("talk",k.Quest,"dawnDual-history");
++            var rules=QRules();
++            var (ok,why,entry)=rules.Talk(log,rules.Catalog.Find(k.Quest)!,actor.Npc);
++            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
++                     :Refuse("talk",k.Quest,why??"refused");
++        });
++    }
++
++    public sealed record DawnDualFight(DawnDualStep[] Steps,P.Entry Door,P.Display Display,E.Evidence Proof);
++    private static object DawnDualVictory(Operation op,RouteKey key,DawnDualFight fight)=>
++        new {kind="dawnDual-victory",op.CharacterId,key,fight};
++
++    public S.Ack DawnDualWon(Operation op,RouteKey k,DawnDualFight f,bool enabled=false)
++    {
++        if(!enabled || !dawnDualEnabled || DawnRule(k.Quest) is not {} rule || f is not {Steps.Length:1,Proof:not null} ||
++           f.Door?.Registered is not {Stage:2} t || t.Cfc!=rule.Cfc || !SameRoute(op,k,2,t) ||
++           f.Display?.Message!=f.Steps[0]?.Prompt || P.MatchesDisplay(t.Session,2,f.Display,true)!=true ||
++           !P.SameVictory(t.Session,2,f.Door,f.Proof.Verdict,true) ||
++           E.Consistent(t.Session,2,f.Proof,true)!=true)return S.Refused("dawnDual-admission");
++        return store.Mutate(op,DawnDualVictory(op,k,f),state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var q=QRules().Catalog.Find(k.Quest)!;
++            if(!DawnDualRecorded(state,op,k,f.Steps) || !LogOf(c).Active.TryGetValue(k.Quest,out var p) ||
++               !PairedAdmission.Authorizes(op,q,p.Seq,t.Session,pairedHost?.Invoke(k.Owner,k.Actor,k.Quest),f.Proof.Verdict,null,null))
++                return S.Refused("dawnDual-history");
++            return S.Victory(op,q,p,t.Session,f.Proof.Verdict,true);
++        });
++    }
++
++    public sealed record DawnDualReturn(DawnDualFight Fight,S.Win Win,S.Arrival Arrival,int Level,int[] Scenes,
++        int[] Movies,bool? Finished,P.Open Prompt);
++    public S.Ack DawnDualBack(Operation op,RouteKey k,DawnDualReturn r,bool enabled=false)
++    {
++        if(!enabled || !dawnDualEnabled || DawnRule(k.Quest) is not {} rule ||
++           r is not {Win:not null,Arrival:not null,Scenes:[var scene],Movies:not null,Finished:true} ||
++           r.Level!=rule.ArrivalLevel || scene!=rule.Next.Scene || !r.Movies.SequenceEqual(rule.Movies) ||
++           r.Fight?.Door?.Registered is not {} t || !SameRoute(op,k,3,t,r.Win) ||
++           r.Prompt!=rule.Next)return S.Refused("dawnDual-return");
++        return store.Mutate(op,new {kind="dawnDual-back",op.CharacterId,k,r},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var q=QRules().Catalog.Find(k.Quest)!;
++            var ack=AfterContactRecord<S.Ack>(state,op,r.Win.ReceiptId,DawnDualVictory(op,k,r.Fight));
++            if(ack?.Accepted!=true || ack.Checkpoint!=r.Win || !LogOf(c).Active.TryGetValue(k.Quest,out var p) ||
++               !PairedAdmission.Authorizes(op,q,p.Seq,t.Session,pairedHost?.Invoke(k.Owner,k.Actor,k.Quest),null,r.Win,r.Arrival))
++                return S.Refused("dawnDual-history");
++            return S.Return(op,q,p,t.Session,r.Win,r.Arrival,true);
++        });
++    }
++}

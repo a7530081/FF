@@ -1,0 +1,43 @@
+diff --git a/src/Reimagined.Runs/DutyObjective.cs b/src/Reimagined.Runs/DutyObjective.cs
+--- a/src/Reimagined.Runs/DutyObjective.cs
++++ b/src/Reimagined.Runs/DutyObjective.cs
+@@ -69,2 +69,3 @@
+     {
++        if(dawnDualEnabled && active?.Quest is 70495 or 70840)return StoryDuty.Refused("dawnDual-proof-required");
+         if(lightEnabled && active?.Quest==69179)return StoryDuty.Refused("light-proof-required");
+diff --git a/src/Reimagined.Runs/PairedAdmission.cs b/src/Reimagined.Runs/PairedAdmission.cs
+--- a/src/Reimagined.Runs/PairedAdmission.cs
++++ b/src/Reimagined.Runs/PairedAdmission.cs
+@@ -85,2 +85,3 @@
+     {
++        if(dawnDualEnabled && active?.Quest is 70495 or 70840)return StoryDuty.Refused("dawnDual-proof-required");
+         if(lightEnabled && active?.Quest==69179)return StoryDuty.Refused("light-proof-required");
+diff --git a/src/Reimagined.Runs/PairedObjective.cs b/src/Reimagined.Runs/PairedObjective.cs
+--- a/src/Reimagined.Runs/PairedObjective.cs
++++ b/src/Reimagined.Runs/PairedObjective.cs
+@@ -10,2 +10,3 @@
+     {
++        if(dawnDualEnabled && active?.Quest is 70495 or 70840)return StoryDuty.Refused("dawnDual-proof-required");
+         if(lightEnabled && active?.Quest==69179)return StoryDuty.Refused("light-proof-required");
+diff --git a/src/Reimagined.Runs/RunService.Quests.cs b/src/Reimagined.Runs/RunService.Quests.cs
+--- a/src/Reimagined.Runs/RunService.Quests.cs
++++ b/src/Reimagined.Runs/RunService.Quests.cs
+@@ -62,2 +62,3 @@
+     public QuestOutcome QuestAccept(Operation operation, int questId, int npc) =>
++        dawnDualEnabled && questId is 70495 or 70840 ? Refuse("accept",questId,"dawnDual-proof-required") :
+         lightEnabled && questId==69179 ? Refuse("accept",questId,"light-proof-required") :
+@@ -86,2 +87,3 @@
+     public QuestOutcome QuestTalk(Operation operation, int questId, int npc) =>
++        dawnDualEnabled && questId is 70495 or 70840 ? Refuse("talk",questId,"dawnDual-proof-required") :
+         lightEnabled && questId==69179 ? Refuse("talk",questId,"light-proof-required") :
+@@ -206,2 +208,3 @@
+         var rules = QRules();
++        if (dawnDualEnabled && questId is 70495 or 70840) return Refuse("complete",questId,"dawnDual-proof-required");
+         if (lightEnabled && questId==69179) return Refuse("complete",questId,"light-proof-required");
+diff --git a/src/Reimagined.Runs/StoryDuty.cs b/src/Reimagined.Runs/StoryDuty.cs
+--- a/src/Reimagined.Runs/StoryDuty.cs
++++ b/src/Reimagined.Runs/StoryDuty.cs
+@@ -180,2 +180,3 @@
+     {
++        if(dawnDualEnabled && active?.Quest is 70495 or 70840)return StoryDuty.Refused("dawnDual-proof-required");
+         if(lightEnabled && active?.Quest==69179)return StoryDuty.Refused("light-proof-required");

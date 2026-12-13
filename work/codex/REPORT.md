@@ -1721,3 +1721,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [70000](ew-base/70000-start/STATUS.md)　三答受理與雙場資料核對，73 項檢查，兩場勝利和單人結果 OPEN。
 
 [69179](shb-base/69179-start/STATUS.md)　三答經首場到第 5 段，143 項檢查，第二場勝利 OPEN。
+
+[70495、70840](dt-base/dual-duty-start/STATUS.md)　兩件經首場到第 4 段，111 項檢查，第二場勝利 OPEN。
