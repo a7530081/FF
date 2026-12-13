@@ -1,0 +1,76 @@
+diff --git a/src/Reimagined.Runs/EventSplit.cs b/src/Reimagined.Runs/EventSplit.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/EventSplit.cs
+@@ -0,0 +1,71 @@
++#nullable enable
++namespace Reimagined.Runs;
++
++public sealed partial class RunService
++{
++    private bool splitEnabled;
++    public void AttachSplitRoute(bool enabled=false)=>splitEnabled=enabled;
++    private bool SplitManaged(int quest)=>splitEnabled && quest==67699;
++    public sealed record SplitVisit(RouteKey Key,string Id,int Stage,int Slot,int Actor,int Place,int Area,
++        int Scene,string Films,bool? Finished,bool? Cancelled,bool? Dispatched,
++        BattleTransition.Event? Win=null,LateReturn.Ledger? Back=null,int? AL=null,int? Answer=null,
++        SceneActor? First=null,SceneActor? Second=null,int? Pick=null,bool? PaidScene=null);
++    private static object SplitRequest(Operation op,SplitVisit[] visits)=>new {kind="split-route",op.CharacterId,visits};
++    private static string SplitDigest(SplitVisit[] trail)=>Convert.ToHexString(
++        System.Security.Cryptography.SHA256.HashData(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(trail,Json.Options)));
++    public QuestOutcome SplitRoute(Operation op,SplitVisit[] visits,Func<RouteKey,SplitVisit?>? host,bool enabled=false)
++    {
++        QuestOutcome No()=>Refuse("split-route",67699,"missing-proof");
++        if(!enabled || !splitEnabled || visits is not {Length:>=1 and <=5} ||
++           visits[^1] is not {Key:{Quest:67699,Attempt:>0} k,Finished:true,Cancelled:false,Dispatched:true} e ||
++           k.Owner!=op.OwnerId || k.Actor!=op.CharacterId || e.Id!=op.Id || string.IsNullOrWhiteSpace(e.Id) ||
++           visits.Any(x=>x?.Key!=k) || e.Stage!=(visits.Length==5?255:visits.Length-1) ||
++           (e.Stage==1)!=(e.Win!=null) || (e.Stage==2)!=(e.Back!=null) ||
++           (e.Stage!=3 && e is not {AL:null,Answer:null,First:null,Second:null}) ||
++           (e.Stage!=255 && e is not {Pick:null,PaidScene:null}))return No();
++        if((e.Stage,e.Slot,e.Actor,e.Place,e.Area,e.Scene,e.Films) is not (
++            (0,-1,1016008,6080790,418,1,"1054") or (1,4,1016034,6081113,419,6,"") or
++            (2,20,5020000,10200152,419,22,"1055,1056,1057") or (3,22,1016049,6081134,419,24,"") or
++            (255,32,1016050,6082717,433,35,"1058")))return No();
++        // Scene 24 is a host-confirmed hypothesis only. Never dispatch it from a speaker name.
++        if(e.Stage==3 && (e.AL!=0 || e.Answer is not (1 or 2 or 3) ||
++            e.First!=new SceneActor(1016060,6093732,419,27) || e.Second!=new SceneActor(1016061,6093733,419,28)))return No();
++        return store.Mutate(op,SplitRequest(op,visits),state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            var rules=QRules();
++            if(log.Completed.Contains(k.Quest) || rules.Catalog.Find(k.Quest) is not {Level:60} q ||
++               host?.Invoke(k)!=e)return No();
++            if(e.Stage==0){
++                if(q.IssuerNpc!=e.Actor || !q.Previous.SequenceEqual([67698]) || IsGuildJoin(q) ||
++                   (rules.Catalog.Aliases.TryGetValue(k.Quest,out var sib) && sib.Any(a=>log.Active.ContainsKey(a) || log.Completed.Contains(a))) ||
++                   rules.AcceptBlock(log,q,c.SelectedJobId,Level(c,c.SelectedJobId),OriginalClassJobId(c))!=null)return No();
++                var (accepted,entry)=rules.Accept(log,q,QuestCatalog.ClassJobIds.GetValueOrDefault(c.SelectedJobId,0));
++                accepted.SplitHistory=SplitDigest(visits);
++                return new QuestOutcome("accept",k.Quest,true,null,entry,false,false,null,[],accepted.Slot);
++            }
++            if(!log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=e.Stage ||
++               p.SplitHistory!=SplitDigest(visits[..^1]))return No();
++            switch(e.Stage){
++                case 1:
++                    if(e.Win is not {} win || win.Result!=e.Id ||
++                       BattleTransition.Apply(rules,log,k,win,_=>win,true)==null)return No();
++                    break;
++                case 2:
++                    if(e.Back is not {} ledger || ledger.Current is not {} v || v.EventId!=e.Id ||
++                       ledger.Victory!=visits[1].Win || LateReturn.Apply(rules,log,k,v,_=>ledger,true)==null)return No();
++                    break;
++                case 3:
++                    if(q.NextSeq(3)!=255 || !rules.Talk(log,q,e.Actor).Item1)return No();
++                    break;
++                case 255:
++                    if(e.Pick is not (>=0 and <4) || e.PaidScene!=true)return No();
++                    return PaySplit(c,k.Quest,e.Actor,e.Pick.Value,true);
++                default:return No();
++            }
++            p.SplitHistory=SplitDigest(visits);
++            return new QuestOutcome("split-route",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
++        });
++    }
++}
