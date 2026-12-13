@@ -261,7 +261,9 @@ class SceneRun:
             step.notes.append('guild dialogue scene %d returned %s: %s' % (scene, params, 'join' if joined else 'declined'))
             if joined:
                 step.rules.append({'type': 'quest-op', 'op': 'complete', 'questId': self.q, 'npc': self.npc, 'choice': 0})
-        if sd.get('fadeOutWithoutFadeIn'):
+        # A prompt may contain a fade in the accepted branch. A declined battle
+        # has no destination, even when the static scene metadata includes a fade.
+        if sd.get('fadeOutWithoutFadeIn') and (role != 'quest-battle-prompt' or self.outcome.get('battleAccepted')):
             self.outcome['zoneMoveAfter'] = True
             step.travel.append({'op': 'scene-zone-move', 'questId': self.q, 'scene': scene, 'status': 'MEASURE M3: target not in the scene data'})
         if not stop and self._next(step, scene, params, explicit_only=declined):

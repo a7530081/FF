@@ -108,6 +108,40 @@ check(plays(nx) == [5], 'reward scene follows the cutscene')
 fin = r.on_return(5, [1, 0])
 check(finishes(fin) == 1 and any(m['op'] == 'complete' for m in fin.rules), 'complete after reward')
 
+# QB38: the source binding is ambiguous. Exercise the candidate only in this test.
+import qb38_candidate
+with open(os.path.join(LANE, '..', 'story', 'scenes', '66087.json'), encoding='utf-8') as file:
+    script38 = json.load(file)
+with open(os.path.join(LANE, 'quests', 'e27-gap-cap-3', '66087.json'), encoding='utf-8') as file:
+    lane38 = json.load(file)
+doc38 = qb38_candidate.candidate(DOCS.get(66087), script38, lane38)
+rows38 = {(it['sequence'], it['actor']['id']): it for it in doc38['interactions']}
+check(DOCS.interaction(66087, 1, 1004002)['startsQuestBattle']['questBattleId'] == 38
+      and doc38['pendingAfterWin']['scene']['scene'] == 10 and not doc38['readiness']['mappedForPlay'],
+      'QB38 source unchanged and post-win handler held')
+for answer38 in ([], [0], [1]):
+    trade38 = sf.SceneRun(66087, rows38[1, 1004002], 66087, T, npc=1004002)
+    check(plays(trade38.start()) == [4], 'QB38 trade before briefing')
+    payment = trade38.on_return(4, answer38)
+    if answer38 == [1]:
+        check(plays(payment) == [5] and [m['op'] for m in payment.rules] == ['hand-over'], 'QB38 confirmed letter')
+        brief = trade38.on_return(5, [])
+        check(not brief.rules and not brief.travel and not plays(brief) and finishes(brief) == 1, 'QB38 stop after briefing')
+    else:
+        check(not payment.rules and not plays(payment) and finishes(payment) == 1, 'QB38 decline letter')
+    wait38 = sf.SceneRun(66087, rows38[2, 2001427], 66087, T)
+    check(plays(wait38.start()) == [8], 'QB38 prompt at destination')
+    choice38 = wait38.on_return(8, answer38)
+    check(bool(choice38.travel) == bool(wait38.outcome.get('zoneMoveAfter')) == (answer38 == [1]),
+          'QB38 only an accepted prompt records a zone move')
+    check(finishes(choice38) == 1 and not plays(choice38) and
+          ([(m['op'], m.get('questBattleId'), m['seq']) for m in choice38.rules] == [('battle-enter', 38, 2)]
+           if answer38 == [1] else not choice38.rules and not choice38.travel), 'QB38 wait result %s' % answer38)
+reminder38 = sf.SceneRun(66087, rows38[2, 1004002], 66087, T, npc=1004002)
+check(plays(reminder38.start()) == [9], 'QB38 reminder')
+reply38 = reminder38.on_return(9, [])
+check(not reply38.rules and not plays(reply38) and finishes(reply38) == 1, 'QB38 reminder does not advance')
+
 # --- 6. quest battle: prompt accepted -> battle-enter rule, event finished; prompt declined -> finished, no battle
 qbs = [q for q in (66086, 65856) if DOCS.get(q)]
 itq = None
@@ -186,6 +220,8 @@ for f in main_maps + alternates:
                 if role in ('offer', 'item-hand-over', 'reward', 'quest-battle-prompt') and not params[:1] == [1]:
                     negative += 1
                     check(not action.rules, 'unexpected operation on decline ' + label)
+                    if role == 'quest-battle-prompt':
+                        check(not action.travel, 'declined battle must not request travel ' + label)
             check(r.done and starts(*st) == 1 and finishes(*st) == 1, 'did not close once ' + label)
             stale = r.on_return(m['headScene'], [1])
             check(not stale.rules and not stale.packets and not stale.travel, 'late return ' + label)
