@@ -7,6 +7,10 @@
 - 它 23 時 43 分的回報：同時跑三輪。第一輪是唯一會改主程式的一輪（2.0 全部做到能玩：先修第三場實機量到的共通問題，再逐項補能力、整合修補線、離線整條走查）。6A（15 條線，2.0 加深）和 6B（45 條線，資料片前置）只寫 work/e27/lanes/<線名>/。額度用完時，這三輪都可能停在一半。
 - 它最後一次提交是 b7304c6e（12 月 12 日 23 時 34 分）。之後的修改如果沒有提交，就只在工作樹裡。
 - 12 月 13 日 2 時補記：它在週額度約 99% 時存了一次檔，提交是 23733e7d（各線輸出、work/e28 的規格與計畫、交接文件）；6B 已在 68a7cc67 提交。交接文件最後一節「2026-12-13 凌晨存檔點」列了三輪各做到哪裡，以及主資料夾 39 個改到一半、沒有建置也沒有測試、所以沒提交的檔案，另有根目錄未追蹤的 c5-sys-achievements.patch。這些就是下面的乙類，先讀那一節。它說兩輪進行中的工作沒有手動停，額度用盡會自行中斷，所以第 0 步的「是否真的停了」要實際確認。
+- 12 月 13 日 11 時 30 分補記（提交在 GitHub 上核對過；額度與步驟數是它自己對話裡的紀錄，沒有在這裡重驗）：
+  - 存檔點之後它又提交了兩次。35ea0b67（2 時 43 分，build-3 檢查點）是主程式：任務事件流程、任務變數、事件中止清理、任務戰鬥提示、試玩切換，它的訊息寫 fast 級 77 項全過。ca706a17（3 時 14 分）是 6A 交回與交接文件的補記。所以交接文件存檔點那一節的 39 個檔案清單已經過時，一部分已在 35ea0b67 提交；乙類以你當場的 git status 為準。
+  - 它的週額度在 3 時 56 分起被拒絕，12 月 18 日 20 時重置。主寫入輪 74 步做了 30 步，build-6 檢查點起全部沒做：其餘能力實作、整合第 0 到 8 步、走查 1 到 4、最後報告。build-3 之後到停下之間的修改可能沒有提交，只在工作樹裡；對照 work/e28 底下 w-build 與 w-ck 開頭的紀錄，看每一批停在哪裡、當時有沒有建置過。
+  - 6A 的結論在交接文件最後的「補記：6A 已交回」與 work/e27/lanes/WAVE6A-SUMMARY.md，下面整合一節照它修正了三處。
 - 第三場實機（12 月 12 日晚，擁有者操作）的紀錄在 work/e28/live3.md，最後有依影響排序的 12 項缺陷。
 - 171 條線的整合清單在 work/e27/lanes/INTEGRATION-MANIFEST.md（寫於 HEAD c8bd0532，183 步）。機器可讀版 integration-manifest.json 被 .gitignore 排除，只在這台電腦的磁碟上。
 - 擁有者交給 Claude 決定的五項，結論寫在 docs/claude/handover-2026-12-12.md 的「擁有者交由 Claude 決定的事項」一節，照那一節執行。郵件與市場做 NPC 模擬版，製作採集照原版，都是他 12 月 12 日晚的決定。
@@ -32,10 +36,15 @@
    - 照 INTEGRATION-MANIFEST.md 的組別順序，先處理「共用規則與必做掛鉤」一節。
    - 清單寫於 c8bd0532，之後 HEAD 動過。每一步套用前在現在的 HEAD 重跑 git apply --check，用磁碟上的 integration-manifest.json 取每一步的參數（exclude 與 include）。不過的那一步跳過並記錄，不手動合併。
    - 清單列出「套上就會改變現有行為、沒有開關」的幾步（runs-flake 01、rotation-LNC、rotation-PGL、rotation-ACN 0002 與 0003），各自單獨提交，提交前後各跑一次對應的檢查。
+   - 存檔遺失（6A 補記）：改用 work/e27/lanes/bug-deferred-writer 的 0001，取代 runs-flake FINAL/01，兩者不要並用。先確認 35ea0b67 或工作樹裡是否已經套過其中一個。
+   - .gitignore（6A 補記）：第 121 行的 /data/** 會擋掉 data/original-client/encounters/** 與 data/jobs/role-actions/**。整合首領腳本與職能技能之前，先加這兩個路徑的例外行，單獨提交，並用 git status 確認檔案真的進了索引。存檔、state 與遊戲資料照舊不進儲存庫。
    - 修補檔的換行：GitHub 上沒有 .gitattributes，修補檔在儲存庫裡是 LF。在這台電腦原本的資料夾裡 183 步都過；但在 Windows 上重新取出的副本（新的 clone、worktree，或檔案被 git 重新寫出）裡，修補檔會被轉成 CRLF，其中 rotation-ACN-0003-manifest-line.patch 與 sys-gold-saucer 的 gold-saucer-final.patch 會套不上（12 月 13 日在 Linux 以 core.autocrlf=true 的副本驗過：183 步過 181 步）。整合前先在根目錄新增 .gitattributes，內容兩行「*.patch -text」與「*.patch.txt -text」，單獨提交；加了之後同樣的副本 183 步全過。不要為了這件事重新正規化其他檔案。
    - 不要從 definitions-e25d 重新產生 playable.json，那會洗掉手動合入的條目。合入後重跑各線的 --merged 檢查。
    - 每一組合入後跑 tools/suite 的 fast 級，每個里程碑跑 full 級（docs/claude/handover-2026-12-12.md 第 3 節；已知的基準失敗與間歇失敗在 3.2，以你當場跑的基準為準）。跑 full 級時不要有別的寫入者，也不要開遊戲。
 4. 6A 與 6B 的線：有 READY 或 FINAL 的排進整合清單的對應組別；沒有的在 work/codex/takeover3/<線名>/ 重做或補完，不改原本的線資料夾。
+   - 6A 共 15 條：11 條可直接整合，4 條要先修（bug-geometry-a2f1、data-role-actions、enc-arr-qb、enc-x2-d1），修的版本放 work/codex/takeover3/<線名>/。6A 各線的套用檢查是在較舊的提交上做的，一樣在現在的 HEAD 重跑。
+   - 樵鳴洞（CFC 12）在 enc-arr-d2 與 enc-arr-d3 重複：只整合一份，照 Claude Code 的建議留 d3，並列進給擁有者的清單讓他知道。
+   - 主線重播資料缺順序 146 到 199（54 個任務），而且第三份的格式和前兩份不同：補齊並統一格式後，才把逐任務重播測試排進 fast 級。
 5. 重算 2.0 逐任務狀態表（接續 work/e27/lanes 的 arr-quest-status-v2.json 的格式，另存新檔），更新依城市排序的實機清單。清單開頭寫明：三個城市各自能自然走到第幾站、每站要設哪些開關、看什麼。
 6. 之後照任務 26 情況 B 第 5 點的順序：八個系統包接線、2.1 到 2.55，再回任務 25。
 
