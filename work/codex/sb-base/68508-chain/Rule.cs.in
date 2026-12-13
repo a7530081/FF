@@ -1,0 +1,95 @@
+#nullable enable
+namespace Reimagined.Runs;
+
+public sealed partial class RunService
+{
+    private bool palaceEnabled;
+    public void AttachPalaceRoute(bool enabled=false)=>palaceEnabled=enabled;
+    private bool PalaceManaged(int quest)=>palaceEnabled && quest==68508;
+    public sealed record PalaceContact(RouteKey Key,string Id,int Slot,int Scene,int Actor,int Place,int Area,
+        bool? Yes,bool? Finished,bool? Cancelled,int Before,int After,long Instance,string Result);
+    public sealed record PalaceArrival(RouteKey Key,string Id,int Before,int After,long Instance,string Result,
+        bool? Arrived,bool? InOrder,bool? ObservedTransition,int? SeqZero,bool? ContactObserved,PalaceContact? Contact);
+    public sealed record PalaceVisit(RouteKey Key,string Id,int Stage,int Slot,int Actor,int Place,int Area,
+        int Scene,string Films,bool? Finished,bool? Cancelled,bool? Dispatched,
+        BattleTransition.Event? Win=null,PalaceArrival? Back=null,int? AL=null,bool? Flag=null,bool? Yes=null,bool? PaidScene=null,int? Answer=null,bool? Transition=null);
+    private static object PalaceRequest(Operation op,PalaceVisit[] visits)=>new {kind="palace-route",op.CharacterId,visits};
+    private static string PalaceDigest(PalaceVisit[] trail)=>Convert.ToHexString(
+        System.Security.Cryptography.SHA256.HashData(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(trail,Json.Options)));
+    public QuestOutcome PalaceRoute(Operation op,PalaceVisit[] visits,Func<RouteKey,PalaceVisit?>? host,bool enabled=false)
+    {
+        QuestOutcome No()=>Refuse("palace-route",68508,"missing-proof");
+        if(!enabled || !palaceEnabled || visits is not {Length:>=1 and <=9} ||
+           visits[^1] is not {Key:{Quest:68508,Attempt:>0} k,Finished:true,Cancelled:false,Dispatched:true} e ||
+           k.Owner!=op.OwnerId || k.Actor!=op.CharacterId || e.Id!=op.Id || string.IsNullOrWhiteSpace(e.Id) ||
+           visits.Any(x=>x?.Key!=k) || visits.Select(x=>x.Id).Distinct().Count()!=visits.Length || e.Stage!=(visits.Length==9?255:visits.Length-1) ||
+           (e.Stage==3)!=(e.Win!=null) || (e.Stage==4)!=(e.Back!=null) ||
+           (e.Stage==0?e.Answer is not (1 or 2):e.Answer!=null) ||
+           (e.Stage==2?e.Yes!=true:e.Yes!=null) ||
+           (e.Stage==7?e.Transition!=true:e.Transition!=null) ||
+           (e.Stage is 5 or 6 or 7?e is not {AL:0,Flag:false}:e is not {AL:null,Flag:null}) ||
+           (e.Stage!=255 && e.PaidScene!=null))return No();
+        if((e.Stage,e.Slot,e.Actor,e.Place,e.Area,e.Scene,e.Films) is not (
+            (0,-1,1024063,7074872,621,1,"") or (1,1,2009048,7074922,621,4,"") or
+            (2,2,1024065,7074874,621,5,"1628") or (3,7,1024066,7081665,737,11,"") or
+            (4,10,5020000,7081922,737,15,"1630,1631,1632") or (5,12,1024206,7081796,737,17,"1633") or
+            (6,14,1024068,7074875,621,19,"1634") or (7,17,1024068,7074875,621,22,"") or
+            (255,23,1019468,6865805,635,28,"")))return No();
+        return store.Mutate(op,PalaceRequest(op,visits),state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            var rules=QRules();
+            if(log.Completed.Contains(k.Quest) || rules.Catalog.Find(k.Quest) is not {Level:70} q ||
+               host?.Invoke(k)!=e)return No();
+            if(e.Stage==0){
+                if(q.IssuerNpc!=e.Actor || !q.Previous.SequenceEqual([68507]) || IsGuildJoin(q) ||
+                   (rules.Catalog.Aliases.TryGetValue(k.Quest,out var sib) && sib.Any(a=>log.Active.ContainsKey(a) || log.Completed.Contains(a))) ||
+                   rules.AcceptBlock(log,q,c.SelectedJobId,Level(c,c.SelectedJobId),OriginalClassJobId(c))!=null)return No();
+                var (accepted,entry)=rules.Accept(log,q,QuestCatalog.ClassJobIds.GetValueOrDefault(c.SelectedJobId,0));
+                accepted.PalaceHistory=PalaceDigest(visits);
+                return new QuestOutcome("accept",k.Quest,true,null,entry,false,false,null,[],accepted.Slot);
+            }
+            if(!log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=e.Stage ||
+               p.PalaceHistory!=PalaceDigest(visits[..^1]))return No();
+            switch(e.Stage){
+                case 1:
+                    if(q.NextSeq(1)!=2 || !rules.Interact(log,q,e.Actor,e.Place).Ok)return No();
+                    break;
+                case 2:
+                case 5:
+                case 6:
+                    if(q.NextSeq(e.Stage)!=e.Stage+1 || !rules.Talk(log,q,e.Actor).Item1)return No();
+                    break;
+                case 3:
+                    if(e.Win is not {} win || win.Result!=e.Id ||
+                       BattleTransition.Apply(rules,log,k,win,_=>win,true)==null)return No();
+                    break;
+                case 4:
+                    // A prompt never proves a transfer. Require a distinct observation of 4 -> 5.
+                    if(e.Back is not {Before:4,After:5,Arrived:true,InOrder:true,ObservedTransition:true,SeqZero:0} b ||
+                       b.ContactObserved!=(b.Contact!=null) || b.Key!=k || b.Id!=e.Id || visits[3].Win is not {} w || b.Instance!=w.Instance ||
+                       b.Result!=w.Result || b.Id==w.Result || b.Id==w.Confirmation ||
+                       q.Step(4) is not {Type:"unresolved",TargetNpcs:[1024065],TargetEobjs.Count:0} ||
+                       q.NextSeq(4)!=5)return No();
+                    if(b.Contact is {} x && (x is not {Slot:11,Scene:14 or 16 or 18,Actor:1024065,Place:7074874,Area:621,
+                        Yes:true,Finished:true,Cancelled:false,Before:4,After:4} || x.Key!=k || x.Instance!=w.Instance ||
+                        x.Result!=w.Result || string.IsNullOrWhiteSpace(x.Id) || x.Id==w.Confirmation ||
+                        visits.Any(prior=>prior.Id==x.Id)))return No();
+                    QuestRules.Advance(q,p);
+                    break;
+                case 7:
+                    if(q.Step(7) is not {Type:"unresolved",TargetNpcs:[1024068],TargetEobjs.Count:0} ||
+                       q.NextSeq(7)!=255 || visits[6].Actor!=e.Actor || visits[6].Slot!=14)return No();
+                    QuestRules.Advance(q,p);
+                    break;
+                case 255:
+                    if(e.PaidScene!=true)return No();
+                    return PayPalace(c,k.Quest,e.Actor,-1,true);
+                default:return No();
+            }
+            p.PalaceHistory=PalaceDigest(visits);
+            return new QuestOutcome("palace-route",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+        });
+    }
+}

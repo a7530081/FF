@@ -1733,3 +1733,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [67894](hw-base/67894-chain/STATUS.md)　三路合成領獎，445 項檢查，實際派送與順序 OPEN。
 
 [68483、68069](sb-base/port-feasibility/STATUS.md)　3003 種分配、41 路重播，實際取得量與固定品質 OPEN。
+
+[68508](sb-base/68508-chain/STATUS.md)　八路合成領獎，2017 項檢查，實際派送與轉段 OPEN。
