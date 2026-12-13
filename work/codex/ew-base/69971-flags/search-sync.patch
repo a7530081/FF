@@ -1,0 +1,47 @@
+diff --git a/src/Reimagined.Runs/OrbitObjectJourney.cs b/src/Reimagined.Runs/OrbitObjectJourney.cs
+--- a/src/Reimagined.Runs/OrbitObjectJourney.cs
++++ b/src/Reimagined.Runs/OrbitObjectJourney.cs
+@@ -26,6 +26,28 @@
+     private static (int item,int count)? OrbitTrade(int id)=>id switch {
+         69926=>(2003228,1),_=>null
+     };
++    public sealed record SearchProof(RouteKey Key,string OperationId,long Event,int Stage,SceneActor Actor,
++        int Scene,int Bit,int BeforeAL,int AfterAL,bool? GoalSelected,bool? Progress,bool? Synced,bool? TerminalCredit,int? BeforeMask,int? AfterMask);
++    private Func<RouteKey,int,SearchProof?>? searchLedger,searchCapture;
++    public void AttachSearchProof(Func<RouteKey,int,SearchProof?> ledger,Func<RouteKey,int,SearchProof?> capture){
++        searchLedger=ledger;searchCapture=capture;
++    }
++    private bool SearchConfirmed(Operation op,RouteKey key,int stage,SceneActor actor,SearchProof? proof)
++    {
++        if(key.Quest!=69971 || stage is <1 or >4)return proof==null;
++        if(proof is not {Event:>0,BeforeAL:0,AfterAL:1,GoalSelected:true} ||
++            proof.Key!=key || proof.Stage!=stage || proof.Actor!=actor ||
++            proof.OperationId!=op.Id || string.IsNullOrWhiteSpace(op.Id) ||
++            proof.Scene!=6+10*(stage-1) || proof.Bit!=actor.Npc-2012155-3*(stage-1)+1 ||
++            proof.Bit is <1 or >3 || searchLedger?.Invoke(key,stage)!=proof)return false;
++        // Only the three local candidate flags are represented by these masks.
++        if(proof.BeforeMask is not (>=0 and <=7) || proof.AfterMask is not (>=0 and <=7))return false;
++        int selected=1<<(proof.Bit-1);
++        if((proof.BeforeMask.Value & selected)!=0 || proof.AfterMask!=(proof.BeforeMask.Value | selected))return false;
++        return stage==4 ? proof is {Progress:null,Synced:null,TerminalCredit:true}
++            : proof is {Progress:true,Synced:true,TerminalCredit:null};
++    }
++
+     public QuestOutcome OrbitObjectVisit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)
+     {
+         if(!enabled || k==null || OrbitObject(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
+@@ -58,7 +80,13 @@
+             return Refuse("talk",k?.Quest??0,"unconfirmed-orbitobject");
+         if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
+         if(stage==255)return OrbitObjectPay(op,k,v,path,s.Actor,choice!.Value);
+-        return store.Mutate(op,new {kind="orbitobject-talk",op.CharacterId,k,stage,v,r.Counter,answer,r.Answers},state=>{
++        var proof=k.Quest==69971 ? searchCapture?.Invoke(k,stage) : null;
++        if(!SearchConfirmed(op,k,stage,s.Actor,proof))return Refuse("interact",k.Quest,"missing-search-proof");
++        object payload=k.Quest==69971 ? new {kind="search-sync",op.CharacterId,k,stage,v,proof} :
++            new {kind="orbitobject-talk",op.CharacterId,k,stage,v,r.Counter,answer,r.Answers};
++        return store.Mutate(op,payload,state=>{
++            if(k.Quest==69971 && (!SameRoute(op,k,stage) || !SearchConfirmed(op,k,stage,s.Actor,proof)))
++                return Refuse("interact",k.Quest,"expired-search-proof");
+             var c=Own(state,op);
+             RequireOutsideRunOrField(state,c);
+             if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||

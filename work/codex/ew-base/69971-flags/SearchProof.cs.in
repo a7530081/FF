@@ -1,0 +1,21 @@
+    public sealed record SearchProof(RouteKey Key,string OperationId,long Event,int Stage,SceneActor Actor,
+        int Scene,int Bit,int BeforeAL,int AfterAL,bool? GoalSelected,bool? Progress,bool? Synced,bool? TerminalCredit,int? BeforeMask,int? AfterMask);
+    private Func<RouteKey,int,SearchProof?>? searchLedger,searchCapture;
+    public void AttachSearchProof(Func<RouteKey,int,SearchProof?> ledger,Func<RouteKey,int,SearchProof?> capture){
+        searchLedger=ledger;searchCapture=capture;
+    }
+    private bool SearchConfirmed(Operation op,RouteKey key,int stage,SceneActor actor,SearchProof? proof)
+    {
+        if(key.Quest!=69971 || stage is <1 or >4)return proof==null;
+        if(proof is not {Event:>0,BeforeAL:0,AfterAL:1,GoalSelected:true} ||
+            proof.Key!=key || proof.Stage!=stage || proof.Actor!=actor ||
+            proof.OperationId!=op.Id || string.IsNullOrWhiteSpace(op.Id) ||
+            proof.Scene!=6+10*(stage-1) || proof.Bit!=actor.Npc-2012155-3*(stage-1)+1 ||
+            proof.Bit is <1 or >3 || searchLedger?.Invoke(key,stage)!=proof)return false;
+        // Only the three local candidate flags are represented by these masks.
+        if(proof.BeforeMask is not (>=0 and <=7) || proof.AfterMask is not (>=0 and <=7))return false;
+        int selected=1<<(proof.Bit-1);
+        if((proof.BeforeMask.Value & selected)!=0 || proof.AfterMask!=(proof.BeforeMask.Value | selected))return false;
+        return stage==4 ? proof is {Progress:null,Synced:null,TerminalCredit:true}
+            : proof is {Progress:true,Synced:true,TerminalCredit:null};
+    }
