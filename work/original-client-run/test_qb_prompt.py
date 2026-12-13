@@ -31,7 +31,7 @@ def check(name, ok, info=''):
     print(('PASS ' if ok else 'FAIL ') + name + ((' :: ' + str(info)) if info and not ok else ''))
 
 
-LANE = ('OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB35', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
+LANE = ('OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB35', 'OF_QB39', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
         'OF_QUEST_EVENT_ENEMIES', 'OF_QUEST_EMOTE', 'OF_QUEST_TRIAL', 'OF_SCENES_NEW', 'OF_QUEST_ALLOW_HANDOVER',
         'OF_QB_PROMPT', 'OF_QB_PROMPT_WIRE', 'OF_DUTY', 'OF_QB_WIRE', 'OF_QB_BIND', 'OF_DUTY_WIRE',
         'OF_OPENING', 'OF_QUEST_INTRO', 'OF_QUEST_SCENE_FLAGS', 'OF_QUEST_VARS', 'OF_QUEST_CUTSCENE_FLAGS')
@@ -471,6 +471,20 @@ cmd = open(os.path.join(HERE, '..', '..', 'Play-Trial.cmd'), encoding='utf-8').r
 check('Play-Trial.cmd sets exactly this switch set (the one-line-off switch OF_QB_PROMPT is set to 1)',
       all(('set OF_%s=%s' % (k, v)) in cmd for k, v in TRIAL.items() if k != 'DUTY_WIRE') and 'set OF_DUTY_WIRE=spawnid,acs-late' in cmd)
 GIRL, PAPA = kit_npc = (3970361, 3970164)
+for switches in ({}, dict(QB_BIND='strict', QB39='1'), dict(QB39='1', DUTY=None)):
+    env(**dict(TRIAL, **switches))
+    check('captain closed %s' % switches, 65872 not in qbp.served_quests())
+for selection in (0, 1):
+    env(**dict(TRIAL, QB39='1', QUEST_TRIAL='65872'))
+    b = bridge(140, active=[(65872, 1)], completed=[65870], level=14)
+    talk(b, obj(3931797), 65872)
+    check('captain prompt', 65872 in qbp.served_quests() and plays(b) == [2], b.logs[-4:])
+    client_ct(b, ct(slot=0, kind=10, qb=39, p4=1))
+    captain_checks = qops(b, 'battle-check')
+    check('captain check', len(captain_checks) == 1 and captain_checks[0]['npc'] == 1003816 and not qops(b, 'battle-enter'), captain_checks)
+    check_answer(b, True)
+    ret(b, 65872, 2, [selection])
+    check('captain choice %d' % selection, len(qops(b, 'battle-enter')) == selection and not qops(b, 'talk'))
 for settings in (dict(QB35='1'), dict(QUEST_EOBJ='1'), dict(QB35='1', QUEST_EOBJ='1', QB_BIND='strict')):
     env(**dict(TRIAL, **settings))
     check('QB35 stays gated: %s' % settings, 66079 not in qbp.served_quests())

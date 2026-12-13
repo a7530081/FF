@@ -60,8 +60,10 @@ def rel(p):
     return os.path.relpath(p, ROOT).replace('\\', '/')
 
 
-def build(*, limsa=False):
-    selected = (35,) if limsa else BATTLES
+def build(*, limsa=False, captain=False):
+    if captain and limsa:
+        raise SystemExit('choose one trial')
+    selected = (39,) if captain else (35,) if limsa else BATTLES
     tt = C.rd('TerritoryType')
     qbs = C.rd('QuestBattle')
     cfcs = C.rd('ContentFinderCondition')
@@ -76,7 +78,7 @@ def build(*, limsa=False):
     overlay = {(r['questBattleId'], r['levelRow'], r['param']): r for r in load(OVERLAY)['rows'] if r.get('role') == 'enemy'}
     out = []
     for qb in selected:
-        section = '### QB35 - 66079' if limsa else PLAN_SECTION[qb]
+        section = '### QB39 - 65872' if captain else '### QB35 - 66079' if limsa else PLAN_SECTION[qb]
         d = files[qb]
         t = terr_of[qb]
         trow, qrow = tt[t], qbs[qb]
@@ -85,8 +87,15 @@ def build(*, limsa=False):
         quest_id = int(qrow['Quest'])
         q = defs[quest_id]
         steps = q['steps']
-        bi = next(i for i, s in enumerate(steps) if s['type'] == 'quest-battle' and s.get('questBattleId') == qb)
-        prompt, battle = steps[bi - 1], steps[bi]
+        if captain:
+            # No separate client sequence for QB39. The prompt and battle share seq 1.
+            if quest_id != 65872 or [(s['seq'], s['type']) for s in steps] != [(0,'accept'),(1,'talk'),(255,'report')] or (
+                    d['entry']['promptScene'], d['entry']['actor']['id']) != (2, 1003816):
+                raise SystemExit('QB39: review inline battle')
+            prompt = battle = steps[1]
+        else:
+            bi = next(i for i, s in enumerate(steps) if s['type'] == 'quest-battle' and s.get('questBattleId') == qb)
+            prompt, battle = steps[bi - 1], steps[bi]
         pops = sorted(((lid, r) for lid, r in levels.items() if r.get('Territory') == t and r.get('Type') == 40), key=lambda x: x[0])
         if not pops:
             raise SystemExit('QB%d: no PopRange (Level Type 40) row in territory %d' % (qb, t))
@@ -97,7 +106,7 @@ def build(*, limsa=False):
         entry = d['entry']['actor']
         actors = [dict(kind=entry['listenerKind'], id=int(entry['id']), source='%s entry.actor (%s; confidence %s)' % (
             rel(os.path.join(QB_DIR, '%d.json' % qb)), d['entry'].get('label', ''), d['entry'].get('confidence')))]
-        for kind, aid in ([] if limsa else PROMPT_CLUES[qb]):
+        for kind, aid in ([] if limsa or captain else PROMPT_CLUES[qb]):
             if not any(a['id'] == aid for a in actors):
                 actors.append(dict(kind=kind, id=aid, source='%s section 3.1 (Codex live-support STATUS / R10 route: clue tier)' % SPEC))
         enemies = []
@@ -187,7 +196,16 @@ def text(doc):
 def main():
     limsa = '--limsa' in sys.argv
     target = os.path.join(QB_DIR, 'instance-qb35.json') if limsa else OUT
-    doc = build(limsa=limsa)
+    captain = '--captain' in sys.argv
+    doc = build(limsa=limsa, captain=captain)
+    if captain:
+        target = os.path.join(QB_DIR, 'instance-qb39.json')
+        doc['switch'] = 'OF_QB39=1 with matching instance mode and prompt switches'
+        b, = doc['battles']
+        if (b['territoryTypeId'], b['cfc'], b['start']['levelRow'], b['levelSync']) != (273,337,4093929,18) or [
+                (e['levelRow'], e['bnpcBaseId'], e['bnpcNameId']) for e in b['enemies']] != [
+                (4093955,954,1381), (4093957,955,1380), (4093961,956,1277), (4093962,956,1277)]:
+            raise SystemExit('QB39: review sheet change')
     if limsa:
         doc['switch'] = 'OF_QB35=1 with matching instance mode and prompt switches'
         b, = doc['battles']

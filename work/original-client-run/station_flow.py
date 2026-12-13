@@ -159,11 +159,15 @@ def instance_quests(path=None):
     if battle_mode() != 'instance':
         return {}
     p = path or QB_INSTANCE_PATH
-    extra = os.path.join(os.path.dirname(p), 'instance-qb35.json')
-    trial = (os.environ.get('OF_QB35') == '1' and os.environ.get('OF_QUEST_EOBJ') == '1'
-             and os.path.basename(p) == 'instance-bindings.json' and os.path.isfile(extra))
+    trials = []
+    if os.path.basename(p) == 'instance-bindings.json':
+        for qb, quest in ((35, 66079), (39, 65872)):
+            extra = os.path.join(os.path.dirname(p), 'instance-qb%d.json' % qb)
+            if (os.environ.get('OF_QB%d' % qb) == '1' and os.path.isfile(extra)
+                    and (qb != 35 or os.environ.get('OF_QUEST_EOBJ') == '1')):
+                trials.append((qb, quest, extra))
     try:
-        key = (os.path.abspath(p), os.path.getmtime(p), os.path.getmtime(extra) if trial else None)
+        key = (os.path.abspath(p), os.path.getmtime(p), tuple((qb, os.path.getmtime(f)) for qb, _, f in trials))
     except OSError:
         return {}
     if key not in _qb_cache:
@@ -172,11 +176,13 @@ def instance_quests(path=None):
                 doc = json.load(f)
             _qb_cache.clear()
             entries = {int(b['questId']): b for b in doc.get('battles', [])}
-            if trial and 66079 not in entries:
+            for qb, quest, extra in trials:
+                if quest in entries:
+                    continue
                 with open(extra, encoding='utf-8') as f:
                     rows = json.load(f)['battles']
-                if len(rows) == 1 and rows[0]['questId'] == 66079 and rows[0]['questBattleId'] == 35:
-                    entries[66079] = rows[0]
+                if len(rows) == 1 and rows[0]['questId'] == quest and rows[0]['questBattleId'] == qb:
+                    entries[quest] = rows[0]
             _qb_cache[key] = entries
         except (OSError, ValueError, KeyError, TypeError):
             return {}

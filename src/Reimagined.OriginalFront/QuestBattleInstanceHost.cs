@@ -149,7 +149,10 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
         if (atBattle && entry.Seq != def.BattleSeq) return ("not-a-battle-prompt-step", null, "");
         // spec 3.1: the actor that played the prompt must be one of the battle's candidates (entry actor or the Codex/R10 clue); logged for L-1
         var actor = eobj > 0 ? ("eobj", eobj) : ("npc", npc);
-        if (!atBattle && !def.PromptActors.Contains(actor)) return ("prompt-actor-unconfirmed", null, "");
+        // A battle sharing its prompt sequence has no separate entry stage to bypass the actor check.
+        if (def.PromptSeq == def.BattleSeq && (!atBattle || step.Type != "quest-battle" || npc <= 0 || eobj != 0))
+            return ("not-a-battle-prompt-step", null, "");
+        if ((!atBattle || def.PromptSeq == def.BattleSeq) && !def.PromptActors.Contains(actor)) return ("prompt-actor-unconfirmed", null, "");
         // E28 (E27 review S1): a prompt step the win could not pass is refused before the battle, not after it
         if (!atBattle && !PromptPassable(step, npc, eobj)) return ("prompt-step-not-passable", null, "");
         if (def.TerritoryTypeId <= 0 || def.Cfc <= 0 || def.HostTerritoryId <= 0 || def.LevelSync <= 0 || def.TimeLimitMin <= 0) return ("quest-battle-data-incomplete", null, "");
@@ -229,7 +232,7 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
             var entry = runs.GetQuestSnapshot(op("quest-sync")).Active.FirstOrDefault(e => e.Quest == b.Def.QuestId);
             if (q is not null && entry is not null)
             {
-                if (entry.Seq == b.Def.PromptSeq && q.Step(entry.Seq) is { } step)
+                if (b.Def.PromptSeq != b.Def.BattleSeq && entry.Seq == b.Def.PromptSeq && q.Step(entry.Seq) is { } step)
                 {
                     var passed = PassPrompt(q, step, b.Npc, b.Eobj, b.Instance);
                     applied.Add(passed);

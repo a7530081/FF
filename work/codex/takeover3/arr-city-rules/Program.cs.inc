@@ -103,6 +103,48 @@ var baronTrial=QuestCatalog.LoadTrial(baronPath,original);
 Need(baronTrial.Quests.Keys.Except(plain.Quests.Keys).SequenceEqual([69389]) &&
      baronTrial.Find(69389)?.Step(1)?.Kills is [{EventLevelRow:4142933,BNpcNameId:328}],"baron trial identity");
 
+void CheckCaptain(string job,QuestCatalog cat,IReadOnlyDictionary<int,QuestBattleInstanceDef> table)
+{
+    const int id=65872, npc=1003816;
+    var s=Fresh(job,cat,oldTable,true);
+    s.GrantCareerExperience(Op(),job,Enumerable.Range(1,13).Sum(RunService.CareerExperienceToNext));
+    Yes(s.QuestAccept(Op(),id,1002071),"captain offer");
+    No(s.QuestTalk(Op(),id,npc),"talk cannot bypass QB39");
+    No(s.QuestComplete(Op(),id,1002058,-1),"report before QB39");
+    int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==id).Seq;
+    var battle=new QuestBattleInstanceHost(table,cat,s,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(""))
+    {
+        DutyOn=()=>true,
+        EnterWorld=(def,story,comp)=>
+        {
+            Need(def.TerritoryTypeId==273 && def.Cfc==337 && story.Enemies.Count()==4,"QB39 instance");
+            return (null,new QuestBattleSpot(def.HostTerritoryId,1,2,3,0.5));
+        }
+    };
+    var st=new StationTrial(StationTrial.Parse(null,"instance",""),cat,s,_=>Op(),_=>{}) {Instance=battle};
+    No(st.BattleCheck(id,37,npc,0,0),"foreign battle");
+    No(st.BattleEnter(id,39,1004307,0,0),"foreign actor");
+    No(st.BattleEnter(id,39,0,2001852,0),"object is not captain");
+    Yes(st.BattleCheck(id,39,npc,0,0),"captain check");
+    Need(Seq()==1 && battle.TakePendingEnter()==null,"check is read-only");
+    foreach(var outcome in new[]{"lost","won"})
+    {
+        Yes(st.BattleEnter(id,39,npc,0,0),"captain enter");
+        Need(Seq()==1 && battle.TakePendingEnter()!=null,"captain stays at prompt");
+        var r=battle.Result(outcome)!.Value;
+        Need(r.Quest.Count==(outcome=="won"?1:0) && r.Quest.All(x=>x.Accepted),"captain result");
+        Need(battle.Result("won")==null && battle.Return()!=null && Seq()==(outcome=="won"?255:1),"captain retry");
+    }
+    Yes(s.QuestComplete(Op(),id,1002058,-1),"captain report");
+    s=Fresh(job,plain,oldTable,true);
+    Yes(s.QuestAccept(Op(),66164,1002058),"sunset offer");
+    No(s.QuestComplete(Op(),66164,1001353,-1),"sunset trade required");
+    Yes(s.QuestHandOver(Op(),66164,1001353),"sunset handover");
+    Yes(s.QuestComplete(Op(),66164,1001353,-1),"sunset report");
+    var done=Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op());
+    Need(done.Active.Count==0 && done.Completed.Contains(id) && done.Completed.Contains(66164),"sunset reload");
+}
+
 void CheckBaron(string job)
 {
     // Synthetic death only. Neither entering 8371791 nor touching 2001740 proves a spawn.
@@ -345,7 +387,7 @@ void CheckOre(string job,string order)
     No(restored.QuestComplete(Op(),id,issuer,3),"ore duplicate reward");
 }
 
-var flags = new[]{TradeMulti.Switch,TradeMulti.HandOverSwitch,QuestVars.Switch,
+var flags = new[]{"OF_QB39",TradeMulti.Switch,TradeMulti.HandOverSwitch,QuestVars.Switch,
     "OF_QB_PROMPT","OF_DUTY","OF_QUEST_BATTLE","OF_QB_WIRE","OF_QB_BIND","OF_SCENES_NEW","OF_QUEST_REPORT_TRADE"};
 var before = flags.ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
 int cases=0;
@@ -358,6 +400,9 @@ try
         _ => "1"
     });
     var bindings = QuestBattleInstanceDef.Load(Path.Combine(root,"data/original-client/quest-battles/instance-bindings.json"));
+    var captainPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"captain"),[65872],Console.WriteLine);
+    var captainTrial=QuestCatalog.LoadTrial(captainPath,original);
+    Need(captainTrial.Battles.Served(65872) && bindings.ContainsKey(65872),"QB39 enabled");
     foreach(var (job,intro,starterId,followId) in new[] {
         ("GLA",66104,65789,65822), ("PGL",66105,66069,66089), ("THM",66106,65881,65882),
         ("LNC",65621,65559,65754), ("ARC",65659,65557,65755), ("CNJ",65660,65558,65747)})
@@ -526,9 +571,10 @@ try
             CheckCookie(job);
             CheckStone(job,order);
             CheckBaron(job);
+            CheckCaptain(job,captainTrial,bindings);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?65870:0,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66164:0,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==36,"case count");

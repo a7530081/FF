@@ -43,16 +43,19 @@ public static class QuestBattlePrompt
         using var doc = JsonDocument.Parse(File.ReadAllBytes(path));
         var rows = doc.RootElement.GetProperty("battles");
         foreach (var row in rows.EnumerateArray()) yield return row;
-        if (Environment.GetEnvironmentVariable("OF_QB35") != "1" ||
-            Environment.GetEnvironmentVariable("OF_QUEST_EOBJ") != "1" ||
-            Path.GetFileName(path) != "instance-bindings.json" ||
-            rows.EnumerateArray().Any(b => b.GetProperty("questId").GetInt32() == 66079)) yield break;
-        var extra = Path.Combine(Path.GetDirectoryName(path) ?? "", "instance-qb35.json");
-        if (!File.Exists(extra)) yield break;
-        using var trial = JsonDocument.Parse(File.ReadAllBytes(extra));
-        var entries = trial.RootElement.GetProperty("battles");
-        if (entries.GetArrayLength() == 1 && entries[0].GetProperty("questId").GetInt32() == 66079 &&
-            entries[0].GetProperty("questBattleId").GetInt32() == 35) yield return entries[0];
+        if (Path.GetFileName(path) != "instance-bindings.json") yield break;
+        foreach (var (qb, quest) in new[] { (35,66079), (39,65872) })
+        {
+            if (Environment.GetEnvironmentVariable($"OF_QB{qb}") != "1" ||
+                (qb == 35 && Environment.GetEnvironmentVariable("OF_QUEST_EOBJ") != "1") ||
+                rows.EnumerateArray().Any(b => b.GetProperty("questId").GetInt32() == quest)) continue;
+            var extra = Path.Combine(Path.GetDirectoryName(path) ?? "", $"instance-qb{qb}.json");
+            if (!File.Exists(extra)) continue;
+            using var trial = JsonDocument.Parse(File.ReadAllBytes(extra));
+            var entries = trial.RootElement.GetProperty("battles");
+            if (entries.GetArrayLength() == 1 && entries[0].GetProperty("questId").GetInt32() == quest &&
+                entries[0].GetProperty("questBattleId").GetInt32() == qb) yield return entries[0];
+        }
     }
 
     /// <summary>One battle's gate facts: waive flag, every enemy bound, every enemy with a candidate id and name.</summary>
