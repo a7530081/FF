@@ -1693,3 +1693,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [70000 返區至交件](ew-base/70000-reunion/STATUS.md)　八人 40,320 種順序、兩條重載路徑。第 5 段勝利 OPEN。
 
 [67176 兩種派送](hw-base/67176-service/STATUS.md)　170 項檢查，實際場景仍 OPEN。
+
+[67176 至 67178](hw-base/67176-chain/STATUS.md)　10 路共 1500 項。目錄只有 66086、66284 兩筆替換。
