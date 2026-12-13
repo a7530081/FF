@@ -54,3 +54,7 @@ Launcher: Play-Trial.cmd (sets the trial defaults). Nothing below has been obser
 
 - build-6 開場版 OF_OPENING_ENTER=auto。181、183、182 分別先取消，再重點完成。確認未成功前不記已看、再次進入走場景 40 參數 1，全新角色仍走場景 0。另記畫面是否恢復與後續首次交談。
 - 65575 交件確認 2001659 的場景 4 接 5，65643 記場景 11 接 12 與 HUD。取消時核對無重複交件。
+
+## E28 live3 #5 物件
+
+- 66003 在 134，OF_QUEST_TRIAL=66003、OF_SCENES_NEW=1、OF_QUEST_EOBJ=1、OF_QUEST_VARS=1。OF_QUEST_EOBJ_CAST=3 為候選秒數，未設定為對照。核對 2001237、2001238、2001239 的讀條、取消、重點、計數及最後交件。畫面是否顯示仍 OPEN。

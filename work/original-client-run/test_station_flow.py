@@ -563,6 +563,7 @@ for i, npc in enumerate((1000576, 1000563, 1000587), 1):
         check('69393 first dance event closes without a second operation',
               names(b).count('EventFinish') == 1 and not ops(b) and not b.evflow.open, names(b))
     update = entry(69393, 1, counters={'UI8AL': i}) if i < 3 else entry(69393, 255)
+    update['vars'] = list(evf.quest_vars(update['counters']))
     b.r_quest_update(dict(type='quest-update', entry=update))
     check('69393 update %d does not invent a report' % i, names(b).count('UpdateQuest') == i and not ops(b))
     if i == 1:
@@ -579,6 +580,45 @@ check('69393 synthetic scene acceptance produces exactly one report',
       [(o['op'], o['questId'], o['npc']) for o in ops(b)] == [('complete', 69393, 1006674)])
 answer(b, cleared=True, completeFlag=True)
 check('69393 report closes after the rules acknowledge it', not b.evflow.open and names(b).count('EventFinish') == 2)
+os.environ.pop('OF_QUEST_VARS', None)
+
+# Live3 F23203 used Talk with the quest handler. The timer is driven by the test.
+env(SCENES_NEW='1', QUEST_TRIAL='66003', QUEST_EOBJ='1', QUEST_EOBJ_CAST='3', QUEST_VARS='1')
+b = bridge(134, active=[(66003, 2)], completed=[66002], level=7)
+b.evflow.station_front = None
+b._events_client(766, bytes.fromhex('b2f43b0001000000d301010000000000'))
+stale = b.evflow.open[66003]
+talk(b, obj(3929266), 66003)
+check('66003 a second click replaces the cast; a late timer cannot submit or play',
+      stn.cast_finish(b.evflow, stale) is None and not ops(b) and not plays(b))
+counts = {}
+for i, flag in enumerate(('UI8AL', 'UI8BH', 'UI8BL')):
+    if i:
+        talk(b, obj(3929266 + i), 66003)
+    current = b.evflow.open[66003]
+    check('66003 item %d waits for the cast before a scene' % i,
+          current.waiting == 'cast' and names(b)[-1] == 'ActorControl' and len(ops(b)) == i)
+    b._events_apply(stn.cast_finish(b.evflow, current))
+    check('66003 item %d finishes the cast once' % i,
+          plays(b)[-1] == 2 + i and stn.cast_finish(b.evflow, current) is None)
+    ret(b, 66003, 2 + i, [0, 0])
+    op = ops(b)[-1]
+    check('66003 item %d matched actual object and placement' % i,
+          (op['op'], op['eobj'], op['instance']) == ('interact', 2001237 + i, 3929266 + i))
+    counts[flag] = 1
+    counts['UI8AH'] = counts['UI8CH'] = i + 1
+    if i == 2:
+        counts = {'UI8BH': 3}  # QuestVars.Checks 4/11: clear the step flags at report
+    update = entry(66003, 2 if i < 2 else 255, counters=dict(counts))
+    update['vars'] = list(evf.quest_vars(counts))
+    answer(b, entry=update)
+    if i < 2:
+        start = len(names(b))
+        talk(b, obj(3929266 + i), 66003)
+        check('66003 credited object %d closes without a new cast, scene or operation' % i,
+              names(b)[start:] == ['EventStart', 'EventFinish'] and len(ops(b)) == i + 1, names(b)[start:])
+check('66003 three distinct objects, one interaction each, report ready',
+      len(ops(b)) == 3 and plays(b) == [2, 3, 4] and b.evmirror.active[66003]['seq'] == 255 and not b.evflow.open)
 os.environ.pop('OF_QUEST_VARS', None)
 
 # ---------------------------------------------------------------------------------------------- event enemies on the front
