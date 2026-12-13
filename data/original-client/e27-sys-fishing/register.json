@@ -1,0 +1,23 @@
+{
+ "lane": "c5-sys-fishing",
+ "status": "work/e27/lanes/c5-sys-fishing/STATUS.md",
+ "enabled": false,
+ "switch": null,
+ "switchNote": "No switch: data only. Nothing in src/ or work/original-client-run reads spots.json; no hook is required or proposed.",
+ "files": {
+  "data/original-client/e27-sys-fishing/spots.json": "FishingSpot candidates (placed rows only), quest-fish index, bait items, FSH player actions; built from TC sheets",
+  "work/original-client-run/e27_fishing_data.py": "builder + checker (build | check)",
+  "work/original-client-run/e27_fishing_replay_test.py": "offline unittest; no packets (none documented for fishing)"
+ },
+ "consumers": [],
+ "relatedLanes": {
+  "doh-FSH": "blocker fish-acquisition for 66644..66654: spots.json questFish lists which spots name each fish; it does NOT make the fish obtainable",
+  "sys-gathering": "FSH tool/job check is listed there as a must-exist hook; not duplicated here"
+ },
+ "codexProposal": {
+  "files": "work/codex/systems/solo-round1/fishing/{README.md,fishing.patch,checks.py,sample.json}",
+  "decision": "要改",
+  "adopted": "only the candidate source (FishingSpot TerritoryType + Item[0..9]); rows re-read from the TC sheets, not from sample.json",
+  "notAdopted": "Cast/reel/cancel Python rule (proposals/systems/fishing.py): caller-supplied bait compatibility and bite have no local source; candidate pool includes conditional big fish; wrong layer (rules belong to the .NET host)"
+ }
+}

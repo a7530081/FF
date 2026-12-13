@@ -94,11 +94,16 @@ public sealed class Bridge : IDisposable
     private int shownLevel = 1; private long shownExp;
     private bool playerDown;
     private QuestHost? questHost;   // events lane: quest log / aetherytes / shops (RunService.Quests.cs), see work/lane-events/PATCH.md
+    private E27ShopsWire? e27Shops;     // E27 wire-shops: buy-back shop check, null unless OF_SHOP_BUYBACK_VALIDATE=1 (E27/E27ShopsWire.cs)
     private InventoryHost? inventory;   // items lane: TC container/slot inventory (RunService.Items.cs), see work/lane-items/PATCH.md
     private E27.RepairMateriaHost? e27Repair;   // E27 wire-repair-materia (OF_REPAIR=1, default off): work/e27/lanes/wire-repair-materia/FINAL/HOOKS.md
     private DutyHost? dutyHost;         // E16 lane-duty merge, only with OF_DUTY=1 (default path untouched), see work/lane-duty/PATCH.md
     private QuestBattleInstanceHost? qbInstance;   // E27 quest-battle, only with OF_QUEST_BATTLE=instance (QuestBattleInstanceHost.cs)
     private StoreHost? storeHost;       // store lane (work/lane-store-impl): 水晶商城 (改編), only with OF_STORE=1
+    private E27.GatheringWireHost? gatherHost;   // E27 wire-gathering (work/e27/lanes/wire-gathering): only with OF_GATHER=1
+    private E27.CraftingWireHost? craftHost;   // E27 wire-crafting (E27/CraftingWire.cs), only with OF_CRAFT=1; port unbound = refusals, work/e27/lanes/wire-crafting/HOOKS.md
+    private E27AdaptMarketHost? marketHost;   // E27 adapt-market (改編): NPC-simulated market board, only with OF_E27_MARKET=1
+    private MailHost? mailHost;         // adapt-mail (work/e27/lanes/adapt-mail): 莫古利信箱 (改編), only with OF_ADAPT_MAIL=1
     private E27.ChocoboCompanion? e27Chocobo;   // E27 c5-sys-chocobo-companion (OF_E27_CHOCOBO_COMPANION=1 only), work/e27/lanes/c5-sys-chocobo-companion/HOOKS.md
     private TravelHost? travelHost;     // travel lane (E14 merge): teleport / zone line / mounts (RunService.Travel.cs), see work/lane-travel/PATCH.md
     private E27.TeleportWire? e27Teleport;   // E27 wire-teleport (OF_E27_TELEPORT=1 only): aethernet source-territory guard, work/e27/lanes/wire-teleport/HOOKS.md
@@ -114,6 +119,8 @@ public sealed class Bridge : IDisposable
     private readonly bool rangeOn = QuestRangeTable.SwitchOn;
     private readonly bool roomWarpOn = RoomWarpHost.SwitchOn;
     private RoomWarpHost? roomWarps;
+    private readonly GoldSaucerHost? saucer = GoldSaucerHost.SwitchOn ? new GoldSaucerHost() : null;   // E27 wire-gold-saucer (OF_SAUCER=1, default off; E27/GoldSaucerHost.cs)
+    private readonly E27.HousingHost? housingHost = E27.HousingHost.FromEnvironment(Console.WriteLine);   // E27 wire-housing (OF_HOUSING=1, default off): E27/HousingHost.cs
     private TreasureHuntHost? treasureHunt;   // E27 c5-sys-treasure-hunt (OF_TREASURE_HUNT=1, default off; E27/TreasureHuntHost.cs)
     private E27.BeastTribeHost? e27Tribes;   // E27 c5-sys-beast-tribes (OF_TRIBE=1 only): 友好部族 ledger, work/e27/lanes/c5-sys-beast-tribes/HOOKS.md
     /// <summary>E26-testplay (OF_QUEST_TRIAL, default empty = off): trial quest ids, set by Program.Main only. Empty: nothing below changes.</summary>
@@ -187,6 +194,7 @@ public sealed class Bridge : IDisposable
             quests = QuestCatalog.Load(questData);
             runs.AttachQuests(quests, ShopCatalog.Load(Path.Combine(project, "data/original-client/items/shops.json"), Path.Combine(project, "data/original-client/items/items.json")));
             questHost = new QuestHost(runs, Op, Say, desired => fields.SetQuestSpawns(CharacterId, desired, originalClientEventEnemies: true));
+            e27Shops = E27ShopsWire.Attach(project, runs, Op, Say);   // E27 wire-shops (null unless OF_SHOP_BUYBACK_VALIDATE=1)
             if (TreasureHuntHost.SwitchOn) treasureHunt = TreasureHuntHost.Load(project, q => { try { return runs.ReadCompletedQuests(Owner, CharacterId).Contains(q); } catch (RuleException) { return false; } });   // E27 c5-sys-treasure-hunt: inventory delegates stay unbound (decipher refused, OPEN)
             e27Tribes = E27.BeastTribeHost.Attach(project, Say);   // E27 c5-sys-beast-tribes: null unless OF_TRIBE=1
             if (StationSwitches.Any)     // E26-stations
@@ -230,6 +238,8 @@ public sealed class Bridge : IDisposable
             Environment.GetEnvironmentVariable("OF_NO_LOOT") == "1" ? null : LootTable.Load(Path.Combine(project, "data/original-client/items/loot.json"), itemData),
             testKit: Environment.GetEnvironmentVariable("OF_INV_TEST_KIT") == "1");
         inventory = new InventoryHost(runs, Op, Say);
+        if (Environment.GetEnvironmentVariable(E27.CraftingWireHost.Switch) == "1") craftHost = new E27.CraftingWireHost(true, null, Op, Say);   // E27 wire-crafting: rules port OPEN (HOOKS.md part B)
+        if (Environment.GetEnvironmentVariable("OF_ADAPT_MAIL") == "1") mailHost = new MailHost(runs, Op, Say, absorbStore: Environment.GetEnvironmentVariable("OF_ADAPT_MAIL_STORE") == "1");   // adapt-mail HOOK
         if (E27.RepairMateriaHost.SwitchOn) e27Repair = new E27.RepairMateriaHost(() => E27.RepairMateriaRunsAdapter.View(runs.ReadInventorySlots(Owner, CharacterId)), Say);
         // store lane: data/original-client/store/catalogue.json (+ unlock-items.json). OF_STORE=1 only (default off)
         var storeData = Path.Combine(project, "data/original-client/store/catalogue.json");
@@ -239,6 +249,8 @@ public sealed class Bridge : IDisposable
             storeHost = new StoreHost(runs, Op, Say);
             Console.WriteLine($"STORE attached (OF_STORE=1): {runs.StoreCatalogue!.Items.Count} products, {runs.StoreCatalogue.UnlockItems.Count} unlock items; code only, never run live");
         }
+        gatherHost = E27.GatheringWireHost.TryAttach(runs, Op, Say, () => territory, () => Career().SelectedJobId, project);   // E27 wire-gathering (null unless OF_GATHER=1)
+        marketHost = E27AdaptMarketHost.Attach(runs, project, Op, Say);   // E27 adapt-market (改編): null unless OF_E27_MARKET=1
         if (Environment.GetEnvironmentVariable("OF_CLASS_CHANGE") != "0") inventory.ClassChange = ChangeClassByWeapon;   // E21 scope E
         e27Chocobo = E27.ChocoboCompanion.Attach(project, Console.WriteLine);   // E27 chocobo companion: null unless OF_E27_CHOCOBO_COMPANION=1
         // travel lane (E14 merge): data/original-client/travel (aetherytes, zone lines, mounts, territories, flight). OF_NO_TRAVEL=1 leaves it out.
@@ -271,6 +283,7 @@ public sealed class Bridge : IDisposable
                     var (ok, reason, msg) = inventory.OnCofferItem(item, key);
                     if (msg is not null) Emit(msg);
                     Console.WriteLine($"DUTY coffer item {item} -> inventory lane {(ok ? "granted" : "refused " + reason)} (key {key})");
+                    if (!ok && reason == "bag-full" && mailHost is not null && Environment.GetEnvironmentVariable("OF_ADAPT_MAIL_COMPANION") == "1" && dutyHost?.Active is { } mailDs) Emit(mailHost.CofferOverflow(mailDs.Duty.Cfc, mailDs.Duty.Name, key + "@" + DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), item));   // adapt-mail HOOK (instance ids restart per session: the time keeps the persisted key unique)
                     return (ok, reason);
                 };
             if (storeHost is not null && Environment.GetEnvironmentVariable("OF_STORE_CURRENCY") == "1")
@@ -810,11 +823,15 @@ public sealed class Bridge : IDisposable
                 else { townFeet = feet; townFacing = rot; }
                 break;
             }
+            case "mail-op": Emit(mailHost is not null ? mailHost.Handle(m) : new { type = "mail-result", ctx = (long?)m["ctx"] ?? 0, op = (string?)m["op"] ?? "", accepted = false, reason = "mail-disabled" }); break;   // adapt-mail HOOK
             case "store-sync" or "store-op":
                 Emit(storeHost is not null ? storeHost.Handle(m) : new { type = type == "store-sync" ? "store-state" : "store-result", ctx = (long?)m["ctx"] ?? 0,
                     op = (string?)m["op"] ?? type, accepted = false, reason = "store-disabled", error = "store-disabled" });
                 break;
             case E27.RepairMateriaHost.NpcMessage or E27.RepairMateriaHost.RepairMessage or E27.RepairMateriaHost.MeldMessage when e27Repair is not null: if (e27Repair.Handle(m) is { } e27Answer) Emit(e27Answer); break;
+            case E27.GatheringWireHost.MessageType: Emit(E27.GatheringWireHost.Handle(gatherHost, m)); break;   // E27 wire-gathering (refused gathering-disabled when off)
+            case "craft-sync" or "craft-op": Emit(craftHost?.Handle(m) ?? E27.CraftingWireHost.Disabled(m)); break;   // E27 wire-crafting
+            case "market-op": Emit(marketHost is not null ? marketHost.Handle(m) : E27AdaptMarketHost.Disabled(m)); break;
             case "inv-sync":
                 if (inventory is not null) Emit(inventory.Sync());
                 break;
@@ -825,6 +842,7 @@ public sealed class Bridge : IDisposable
                 if (questHost is null) Say("quests: not attached (data/original-client/quests/playable.json missing or OF_NO_QUESTS=1): empty quest log");
                 Emit(questHost is not null ? questHost.Sync() : QuestHost.EmptyState());
                 break;
+            case "shop-op" when e27Shops?.Guard(m) is { } e27ShopAnswer: Emit(e27ShopAnswer); break;   // E27 wire-shops: stale-shop buy-back refusal, else QuestHost below
             case "quest-op" or "shop-op" or "aetheryte-op":
             case "quest-grant" when Environment.GetEnvironmentVariable("OF_QUEST_TEST_AID") == "1":   // TEST AID, never part of acceptance play
                 if (type == "quest-op" && e27Tribes?.BeforeAccept(m, DateTimeOffset.UtcNow) is { } tribeRefused) { Emit(tribeRefused); break; }   // E27 c5-sys-beast-tribes: allowance / rank refusal
@@ -854,7 +872,7 @@ public sealed class Bridge : IDisposable
                 if (travelHost is null) { Emit(TravelHost.NotAttached(m)); break; }
                 if (e27Teleport?.Before(m, territory) is { } e27Refused) { Emit(e27Refused); Console.WriteLine($"TRAVEL {type} {(string?)m["op"]} -> {JsonSerializer.Serialize(e27Refused, json)} (E27 wire-teleport guard)"); break; }
                 var travelBefore = Career().TownLocation;      // E16: restored with the fee if the arrival is refused
-                if (travelHost.Handle(m) is { } travelAnswer)
+                if (E27MountsMinionsHost.Wrap(runs, Op, m, travelHost.Handle, Say) is { } travelAnswer)   // E27 wire-mounts-minions: same as travelHost.Handle(m) unless OF_E27_MOUNTS_MINIONS=1
                 {
                     Emit(travelAnswer);
                     Console.WriteLine($"TRAVEL {type} {(string?)m["op"]} -> {JsonSerializer.Serialize(travelAnswer, json)}");
@@ -862,9 +880,11 @@ public sealed class Bridge : IDisposable
                 }
                 break;
             case TreasureHuntHost.MessageType when treasureHunt is not null: Emit(treasureHunt.Handle(m)); break;   // E27 c5-sys-treasure-hunt: dig (refusals are results)
+            case GoldSaucerHost.MessageType when saucer is not null: Emit(saucer.Handle(m)); break;   // E27 wire-gold-saucer: triad-talk record / mgp-sync (refusals are results)
             case RoomWarpHost.MessageType when roomWarps is not null:     // E26-ranges part B (OF_ROOM_WARP=1): a door click reported by the front
                 roomWarps.Handle(m, territories, new RoomWarpPorts(RoomWarpNow, ArriveTravel, RoomWarpInside, Say, Console.WriteLine));
                 break;
+            case E27.HousingHost.MessageType when housingHost is not null: housingHost.Handle(m, E27.HousingHost.Served(territories), new RoomWarpPorts(RoomWarpNow, ArriveTravel, RoomWarpInside, Say, Console.WriteLine)); break;   // E27 wire-housing (e27_housing_front.py)
             case "raise-answer":     // E23: the bridge relays the client's answer to the raise prompt (status 148 dialog)
                 if (fields.Present(CharacterId))
                 {
@@ -4497,8 +4517,14 @@ public static class SelfTest
         Environment.SetEnvironmentVariable(IntroTourTable.Switch, introShell);
         Environment.SetEnvironmentVariable(OpeningExitData.Switch, exitShell);
         RangeRoomChecks.Run(a, dir, Check);   // E26-ranges (RangeRoomChecks.cs): sets and restores its own switches
+        E27.HousingChecks.Run(Check);   // E27 wire-housing (E27/HousingHost.cs): sets and restores OF_HOUSING itself
         DutyOpeningChecks.Run(a, dir, Check);   // E26-duty (DutyOpeningChecks.cs): sets and restores its own switches
+        E27ShopsChecks.Run(a.ProjectRoot, Check);   // E27 wire-shops (E27/E27ShopsChecks.cs): sets and restores its own switch
         TrialMoveChecks.Run(a, dir, Check);   // E26-fix (TrialMoveChecks.cs): sets and restores its own switches
+        E27.GatheringWireChecks.Run(a.ProjectRoot, dir, Check);   // E27 wire-gathering (own save, switches passed in, never from the shell)
+        E27.CraftingWireChecks.Run(Check);   // E27 wire-crafting (E27/CraftingWireChecks.cs): stub port, reads no switch
+        GoldSaucerChecks.Run(a.ProjectRoot, Check);   // E27 wire-gold-saucer (E27/GoldSaucerHost.cs): replays work/original-client-run/e27_gold_saucer_replay.json; sets and restores OF_SAUCER
+        E27MountsMinionsChecks.Run(a.ProjectRoot, dir, Check);   // E27 wire-mounts-minions: sets and restores its own switch
         { var e27rf = E27.RepairMateriaChecks.Run(); Check(e27rf.Count == 0, "E27 repair-materia checks " + (e27rf.Count == 0 ? "OK" : string.Join("; ", e27rf))); }   // E27 wire-repair-materia (E27/RepairMateriaChecks.cs, in-memory writer only)
         TreasureHuntChecks.Run(a.ProjectRoot, Check);   // E27 c5-sys-treasure-hunt (E27/TreasureHuntHost.cs): replays work/original-client-run/e27_treasure_hunt_replay.json; sets and restores OF_TREASURE_HUNT
         E27.BeastTribeChecks.Run(a.ProjectRoot, Check);   // E27 c5-sys-beast-tribes (E27/BeastTribeHost.cs): replays e27_beast_tribes_replay.json; sets and restores OF_TRIBE

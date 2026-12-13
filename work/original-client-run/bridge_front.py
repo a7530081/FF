@@ -59,10 +59,12 @@ try:   # E27 quest-battle (qb_front.py / qb_director.py): every hook below is in
     import qb_front as qbf
 except ImportError:   # pragma: no cover
     qbf = None
+import e27_mounts_minions_front as e27mm   # E27 wire-mounts-minions: inert unless OF_E27_MOUNTS_MINIONS=1 (read per call)
 try:   # E17 flight / dive / pillion (work/lane-flight); every use is behind OF_FLIGHT (default on since E19) / OF_DIVE / OF_PILLION read at call time
     import flight_front as ffl
 except ImportError:   # pragma: no cover
     ffl = None
+mkf = __import__('e27_adapt_market_flow') if os.environ.get('OF_E27_MARKET') == '1' else None   # E27 adapt-market (改編): NPC-simulated market board, default off
 try:   # store lane (work/lane-store-impl): 水晶商城 (改編); every use is behind OF_STORE* (default off), read at call time
     import store_flow as stf
 except ImportError:   # pragma: no cover
@@ -91,10 +93,18 @@ try:   # E26-ranges: quest range events 434/364 (OF_QUEST_RANGE=1, default off);
     import range_flow as rgf
 except ImportError:   # pragma: no cover
     rgf = None
+try:   # E27 wire-gathering (HOOKS.md P1): inert unless OF_GATHER=1 and OF_GATHER_HANDLER_TYPE are set; the front runs without it
+    import e27_gathering_wire as e27gather
+except ImportError:   # pragma: no cover
+    e27gather = None
 try:   # E26-ranges: indoor room doors (OF_ROOM_WARP=1, default off); every use below tests rwp.on() / rwp.spawn_on() first
     import room_warp as rwp
 except ImportError:   # pragma: no cover
     rwp = None
+try:   # E27 wire-gold-saucer: Triple Triad talk -> rules host (OF_SAUCER=1, default off); every use below tests gsf.on() first
+    import e27_gold_saucer_front as gsf
+except ImportError:   # pragma: no cover
+    gsf = None
 try:   # E27 wire-repair-materia (OF_REPAIR=1, default off): every use below tests e27rm.on() first
     import e27_repair_materia_front as e27rm
 except ImportError:   # pragma: no cover
@@ -107,6 +117,7 @@ try:
     import e27_beast_tribes_front as btf
 except ImportError:
     btf = None
+import e27_housing_front as ehs   # E27 wire-housing (OF_HOUSING=1, default off): ehs.on_client tests the switch itself
 try:   # E26-stations: quest event objects / battle prompt / event enemies / emote trials (each its own default-off switch); every use below tests stn.on(...) / stn.any_on() first
     import station_flow as stn
 except ImportError:   # pragma: no cover
@@ -124,6 +135,12 @@ try:   # E28 event-abort-cleanup: close the events the front drops (OF_EVENT_ABO
 except ImportError:   # pragma: no cover
     eab = None
 import weather_front as wf
+try:   # E27 wire-crafting (work/e27/lanes/wire-crafting/HOOKS.md P1): every hook tests e27c is not None, then e27c.on() = OF_CRAFT=1
+    import e27_crafting_flow as e27c
+except ImportError:   # pragma: no cover
+    e27c = None
+import adapt_mail as amf          # adapt-mail HOOK (work/e27/lanes/adapt-mail): every use is behind OF_ADAPT_MAIL* (default off)
+import e27_emotes_gate as e27em
 import e27_weather_time_duty as e27wt
 import duty_sastasha as dsas        # E25-A Sastasha director state machine (OF_DUTY_DIRECTOR=0 = off)         # E19 world task 1: InitZone weather + WeatherChange 233 at each 1400 s period (OF_WEATHER=0 = off)
 
@@ -720,11 +737,13 @@ class BridgeConn(e3.E3):
 
     def on_client_ipc(self, op, p):
         super().on_client_ipc(op, p)       # load wait, ping reply, POS log (with --e3-move); action decode is overridden below
+        if amf.on_client_packet(self, op, p): return   # adapt-mail HOOK (OF_ADAPT_MAIL + OF_ADAPT_MAIL_352 for 352)
         if stf is not None and self._store_client(op, p):
             return
         if self._duty_event(op, p):        # E24 duty director EnterTerritory + duty EObj gimmicks (OF_DUTY=1)
             return
         if qbp is not None: qbp.tap(self, op, p)   # E28 qb-entry-ct9003 (OF_QB_PROMPT=1 only): EventReturns awaited by a prompt unlock
+        if e27gather is not None and e27gather.bridge_client(self, op, p): return   # E27 wire-gathering (HOOKS.md P2): False unless OF_GATHER=1 + OF_GATHER_HANDLER_TYPE
         self._events_client(op, p)         # events lane: Talk 766, scene returns/yields, teleport trigger
         if op == e3.C_TRIGGER and len(p) >= 2 and struct.unpack_from('<H', p, 0)[0] == e3.TRIGGER_FINISH_ZONING:
             self.zone_finished = True
@@ -789,6 +808,8 @@ class BridgeConn(e3.E3):
                 if stp is not None and self._store_on() and stp.enabled('OF_STORE_PAGE') and stp.parse_open(ch[1].strip().lstrip('!/')):
                     self._store_page_open('chat')
                     return
+                if amf.on_chat(self, ch[1]): return   # adapt-mail HOOK (`mail ...` chat, OF_ADAPT_MAIL=1)
+                if mkf is not None and text.split()[:1] == ['market']: m_ = mkf.parse_chat(ch[1], self.inv_alloc.next()); (self.link.send(**m_) if m_ else self.L('MARKET usage: ' + mkf.USAGE)); return   # E27 adapt-market
                 if stf is not None and self._store_on() and text.split()[:1] == ['store']:
                     self._store_chat(ch[1].strip().lstrip('!/'))
                     return
@@ -1018,6 +1039,8 @@ class BridgeConn(e3.E3):
             eop.tap(self, op, p)
         if rwp is not None and op == rwp.C_TALK and rwp.on():      # E26-ranges: door click -> room-warp to the rules host; the answer below is unchanged
             rwp.on_client(self, op, p)
+        if gsf is not None and op == gsf.C_TALK and gsf.on(): gsf.on_client(self, op, p)   # E27 wire-gold-saucer: log + rules message only; the answer below is unchanged
+        ehs.on_client(self, op, p)   # E27 wire-housing: a housing Warp click -> housing-warp to the rules host; never answers the client
         if eab is not None and eab.stale_return(self, op, p):      # E28 event-abort-cleanup (OF_EVENT_ABORT only): a return for a dropped event
             return
         if e27rm is not None and e27rm.on(): e27rm.on_client(self, op, p)   # E27 wire-repair-materia: Talk 766 at a repair NPC -> rules (observe only)
@@ -1080,6 +1103,7 @@ class BridgeConn(e3.E3):
         self.evflow = None                 # zone change: actors are deleted by the caller; the next after_spawn builds a new flow
 
     def command(self, cmd, why):
+        if e27c is not None and e27c.on_command(self, cmd): return   # E27 wire-crafting TEST AID (craft start <recipe>|complete|cancel|sync; OF_CRAFT=1 only)
         # control file / script: rules commands go to the .NET host; the E3 free-form probes (ac/acs/raw) still work
         if cmd.split()[0] in ('ac', 'acs', 'raw', 'rawop'):
             return super().command(cmd, why)
@@ -1595,6 +1619,7 @@ class BridgeConn(e3.E3):
             # E26-enter F3 (OF_ZONELINE_RESCUE=1 only, and only for a client 527 still waiting): the client stays in BetweenAreas after a
             # refused zone line (docs/original-client-travel-packets.md:44); rescue at once instead of waiting for the timer
             self._zoneline_rescue('refused: %s' % m.get('reason'))
+        if op == 'water' and os.environ.get(e27mm.SWITCH) == '1' and (e27s := e27mm.water_result_steps(m, self.player, self._travel_actor_ids(), self.__dict__.setdefault('pillion_seats', {}), ffl if ffl is not None and ffl.on('OF_PILLION') else None)): self._tsteps(e27s, e27mm.describe(m))   # E27 wire-mounts-minions
         if op == 'water' and meta.get('dive') is not None and ffl is not None:
             self._dive_answer(m, meta)            # E17 OF_DIVE=1
             return
@@ -2130,6 +2155,7 @@ class BridgeConn(e3.E3):
         elif cmd == self.CT_EMOTE:
             emote = p1 & 0xFFFF
             self.L('CT500 emote %d flags %#x target %#x' % (emote, p3, tgt))
+            if e27em.on(): self.L(e27em.log_line(emote, tgt))   # E27 c5-sys-emotes (log only)
             # REF (Sapphire/Kawari): ActorControlTarget cat 290 {emote, 0, flags} with the target id echoes the emote (the client plays it on
             # the server's answer; without it the emote does not play)
             self.send('ActorControlTarget', e3.p_act(290, emote, 0, p3, 0, target=tgt or INVALID), src=self.player)
@@ -2381,6 +2407,7 @@ class BridgeConn(e3.E3):
             return True
         return False
 
+    def r_market_result(self, m): (m.get('accepted') and self.inv_mirror is not None and m.get('changed') and self.inv_mirror.apply(m['changed'], None)); self._store_send(mkf.result_steps(m, log=self.L) if mkf is not None else [], 'market-result %s' % m.get('op'))   # E27 adapt-market
     def r_store_result(self, m):
         pg = self.__dict__.get('store_page')
         if pg is not None and pg.pending is not None and m.get('ctx') == pg.pending['ctx']:
@@ -2402,6 +2429,7 @@ class BridgeConn(e3.E3):
         if m.get('state'):
             self.store_state = m['state']
 
+    def r_mail_result(self, m): amf.on_result(self, m)   # adapt-mail HOOK
     def r_status_off_result(self, m):
         self.L('STATUSOFF rules removed %s of status %s' % (m.get('removed'), m.get('statusId')))
         self._player_status(force=True)
@@ -2442,6 +2470,7 @@ class BridgeConn(e3.E3):
             return
         if t == 'log':
             self.L('RULES %s' % m.get('text')); return
+        if t == 'saucer-result' and gsf is not None and gsf.on(): gsf.on_host(self, m); return   # E27 wire-gold-saucer: log only (window / MGP display OPEN)
         if t == 'th-result' and thf is not None and thf.on(): thf.on_host(self, m); return   # E27 c5-sys-treasure-hunt: log + SystemLogMessage 488 only (chest/marker OPEN)
         if t == 'tribe-result' and btf is not None and btf.on(): btf.on_host(self, m); return   # E27 c5-sys-beast-tribes: log only (display OPEN)
         if t == 'mode':
@@ -2483,6 +2512,7 @@ class BridgeConn(e3.E3):
                                                  [n for n, _, _ in seq]))
 
     def r_e27_repair_result(self, m): e27rm is not None and e27rm.on_rules(self, m)   # E27 wire-repair-materia: 835 per repaired slot
+    r_gather_result = lambda self, m: e27gather.bridge_host(self, m) if e27gather is not None else self.r_unknown(m)   # E27 wire-gathering (HOOKS.md P3): the rules host gather-result
     def r_inv_loot(self, m):
         if self.inv_mirror is not None and m.get('accepted', True):
             self.inv_mirror.apply(m.get('changed', []), m.get('itemLevel'))
@@ -2537,6 +2567,8 @@ class BridgeConn(e3.E3):
     def r_aetheryte_result(self, m):
         self._events_rules(m)
 
+    def r_craft_result(self, m): return e27c.on_result(self, m) if e27c is not None else self.r_unknown(m)   # E27 wire-crafting (off: r_unknown as before)
+    def r_craft_state(self, m): return e27c.on_state(self, m) if e27c is not None else self.r_unknown(m)     # E27 wire-crafting (off: r_unknown as before)
     def r_unknown(self, m):
         self.L('RULES unhandled %s' % json.dumps(m, ensure_ascii=False)[:300])
 

@@ -14,6 +14,16 @@ Reimagined.OriginalFront.TreasureHuntChecks.Run(root, Check);
 BeastTribeChecks.Run(root, Check);
 foreach (var error in RepairMateriaChecks.Run()) Check(false, error);
 Console.WriteLine($"Passed {checks} treasure and tribe checks plus repair replay");
+var tmp = Path.Combine(Path.GetTempPath(), "e27-offline-" + Guid.NewGuid().ToString("N"));
+Directory.CreateDirectory(tmp);
+checks = 0;
+GatheringWireChecks.Run(root, tmp, Check);
+CraftingWireChecks.Run(Check);
+Reimagined.OriginalFront.GoldSaucerChecks.Run(root, Check);
+HousingChecks.Run(Check);
+Reimagined.OriginalFront.E27MountsMinionsChecks.Run(root, tmp, Check);
+Reimagined.OriginalFront.E27ShopsChecks.Run(root, Check);
+Console.WriteLine($"Passed {checks} gathering, crafting, saucer, housing, mount and shop checks");
 var cat = TravelCatalog.Load(Path.Combine(root, "data/original-client/travel"));
 foreach (var value in new string?[] { null, "0", "true", "1" })
 {

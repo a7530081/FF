@@ -58,6 +58,7 @@ try:
     import station_flow as stn   # noqa: E402  (E26-stations: quest event objects / battle prompt, every hook below tests stn.on(...) first)
 except ImportError:   # pragma: no cover
     stn = None
+e27sh = __import__('e27_shops_wire') if __import__('importlib.util').util.find_spec('e27_shops_wire') else None   # E27 wire-shops probe (every call is a no-op unless OF_E27_SHOPS_PROBE=1)
 try:
     import trade_multi as tm   # noqa: E402  (E27-handover: multi-NPC hand-over, every hook below is a no-op unless OF_QUEST_TRADE_MULTI=1)
 except ImportError:   # pragma: no cover
@@ -1226,6 +1227,7 @@ class EventFlow:
         [1, index, count] (MEASURED). Sell [2, container, slot] (E19, MEASURED play-1796683808 on EventReturn 486, handler 0x40047 scene 10:
         [2, 0, 1] is bag 0 slot 1, [2, 0, 0] bag 0 slot 0, [2, 3500, 17] armoury main-hand slot 17); the window sends no quantity, so the
         whole stack is sold (INFERRED). The rules check the container (bags 0-3 and armoury, never equipped 1000). Carrier family is U3."""
+        if e27sh is not None: e27sh.on_request(self, s, step, params, via)   # E27 wire-shops probe (OF_E27_SHOPS_PROBE=1 only)
         mode, a, b = (list(params) + [0, 0, 0])[:3]
         shop = s.ctx.get('shop')
         if mode == ep.SHOP_MODE_BUYBACK:
@@ -1267,6 +1269,7 @@ class EventFlow:
             step.packets.append(pk('EventResume', ep.event_resume(s.handler, sc, 0, params)))
         else:
             step.packets.append(pk('EventPlay', ep.event_play(s.target, s.handler, sc, params, SCENE_FLAG_SHOP)))
+        if e27sh is not None: e27sh.on_reply(self, s, step, params)   # E27 wire-shops probe (OF_E27_SHOPS_PROBE=1 only)
 
     def _shop_result(self, s, step, msg):
         if isinstance(msg.get('buyback'), list):

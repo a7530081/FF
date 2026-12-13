@@ -1,0 +1,17 @@
+{"step":"quest delivery with items and gil","deliver":{"source":"quest","key":"quest/65564","category":"reward","items":[[5056,3,false]],"gil":500,"subject":{"sheet":"Item","row":5056,"column":"Name","text":"青銅錠"}},"expect":{"accepted":true,"logRows":[],"status":{"reward":1,"unread":1,"pending":0}}}
+{"step":"same key is not mailed twice","deliver":{"source":"quest","key":"quest/65564","category":"reward","items":[[5056,3,false]],"gil":500},"expect":{"accepted":false,"reason":"duplicate","status":{"reward":1}}}
+{"step":"friend mail is refused (no player-to-player mail)","deliver":{"source":"system","key":"friend/1","category":"friend","items":[[5056,1,false]],"gil":0},"expect":{"accepted":false,"reason":"friend-mail-not-supported"}}
+{"step":"sync lists the letter","msg":{"type":"mail-op","ctx":1,"op":"sync"},"expect":{"accepted":true,"letters":1,"status":{"unread":1}}}
+{"step":"view marks read","msg":{"type":"mail-op","ctx":2,"op":"view","id":1},"expect":{"accepted":true,"status":{"unread":0}}}
+{"step":"delete with items left is refused (LogMessage 377)","msg":{"type":"mail-op","ctx":3,"op":"delete","id":1},"expect":{"accepted":false,"reason":"items-left","logRows":[377]}}
+{"step":"take moves item and gil (LogMessage 27, 28)","msg":{"type":"mail-op","ctx":4,"op":"take","id":1},"expect":{"accepted":true,"logRows":[27,28],"taken":1,"gil":500,"changedMin":2}}
+{"step":"second take has nothing","msg":{"type":"mail-op","ctx":5,"op":"take","id":1},"expect":{"accepted":false,"reason":"nothing-to-take"}}
+{"step":"delete after take (LogMessage 26)","msg":{"type":"mail-op","ctx":6,"op":"delete","id":1},"expect":{"accepted":true,"logRows":[26],"letters":0}}
+{"step":"store-like delivery waits for the 1810 request and splits by 5","deliver":{"source":"store","key":"store/test/1","category":"reward","items":[[5106,1,false],[5106,1,false],[5106,1,false],[5333,1,false],[5333,1,false],[5333,1,false],[4551,1,false]],"gil":0,"wait":true},"expect":{"accepted":true,"logRows":[],"status":{"reward":0,"pending":2}}}
+{"step":"client 352 request with take","msg":{"type":"mail-op","ctx":7,"op":"request","take":true},"expect":{"accepted":true,"logRows":[27,27,27,27,27,27,27],"taken":7,"status":{"reward":2,"pending":0}}}
+{"step":"system letter with gil only","deliver":{"source":"system","key":"system/1","category":"system","items":[],"gil":100},"expect":{"accepted":true,"status":{"system":1}}}
+{"step":"take all (Addon 430) takes the remaining gil","msg":{"type":"mail-op","ctx":8,"op":"take","id":0},"expect":{"accepted":true,"logRows":[28],"gil":100}}
+{"step":"delete all read letters without attachments","msg":{"type":"mail-op","ctx":9,"op":"delete","id":0},"expect":{"accepted":true,"logRows":[26],"letters":0}}
+{"step":"unknown op is a refusal (LogMessage 370)","msg":{"type":"mail-op","ctx":10,"op":"send"},"expect":{"accepted":false,"reason":"unknown-op","logRows":[370]}}
+{"step":"view of a missing letter (LogMessage 482)","msg":{"type":"mail-op","ctx":11,"op":"view","id":999},"expect":{"accepted":false,"reason":"no-letter","logRows":[482]}}
+{"step":"unknown item id is refused","deliver":{"source":"quest","key":"quest/bad","category":"reward","items":[[999999999,1,false]],"gil":0},"expect":{"accepted":false,"reason":"unknown-item"}}

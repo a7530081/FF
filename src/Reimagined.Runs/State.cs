@@ -56,6 +56,8 @@ public sealed class Career
     /// <summary>水晶商城 (改編) unlock lists, mailbox and award keys of the original-client route (ClientStore.cs). Null until first used.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public ClientStoreState? ClientStore { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public ClientMailState? ClientMail { get; set; }   // adapt-mail HOOK
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public E27MarketState? E27Market { get; set; }   // E27 adapt-market (改編): NPC-simulated market board state. Null until first used.
     public SortedSet<int> RewardedQuestIds { get; set; } = [];
     public SortedSet<int> PendingRewardChoices { get; set; } = [];
     public SortedSet<string> Wardrobe { get; set; } = new(StringComparer.Ordinal);

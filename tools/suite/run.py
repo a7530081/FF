@@ -156,7 +156,17 @@ def suites(args, rundir):
                              needs_dll=[front], protects='Opt-in disconnect with pending combat timers'))
     out.append(Suite('suite-selection', 'fast', [PY, '-B', os.path.join(HERE, 'check_selection.py')],
                      protects='Changed-path coverage and explicit suite selection'))
-    dotnet('travel-wire', 'Reimagined.TravelChecks', 'fast', 'Teleport and companion opt-in guards', [ROOT])
+    dotnet('travel-wire', 'Reimagined.TravelChecks', 'fast', 'Travel and optional system guards', [ROOT],
+           env={'TEMP': os.path.abspath(rundir), 'TMP': os.path.abspath(rundir)})
+    dotnet('Gathering', 'Reimagined.Gathering.Checks', 'fast', 'Static gathering points and journal')
+    dotnet('AdaptMail', 'Reimagined.AdaptMail.Checks', 'fast', 'Synthetic mailbox isolation and claims',
+           env={'REIMAGINED_PROJECT': ROOT, 'REIMAGINED_MAIL_DUMP': '',
+                'REIMAGINED_MAIL_TMP': os.path.join(tmp, 'adapt-mail')})
+    for suffix in ('', '.Glue'):
+        dotnet('AdaptMarket' + suffix, 'Reimagined.E27AdaptMarket' + suffix + '.Checks', 'fast',
+               'Synthetic market state and inventory',
+               env={'E27_MARKET_ROOT': ROOT, 'E27_MARKET_DATA_ROOT': ROOT,
+                    'E27_MARKET_TMP': os.path.join(tmp, 'adapt-market' + suffix)})
     out.append(Suite('glamour-wire', 'fast', [PY, '-I', '-B', '-X', 'utf8',
                      os.path.join(FRONT, 'e27_glamour_test.py'), '--applied'], protects='Installed glamour hooks and default parity'))
     dotnet('journals', 'Reimagined.JournalChecks', 'fast', 'Isolated leve and FATE catalog replay', [ROOT])
@@ -165,8 +175,14 @@ def suites(args, rundir):
     for script in ('e27_weather_time_check', 'e27_loot_coffers_test', 'e27_loot_coffers_check',
                    'e27_fates_replay_test', 'e27_leves_replay', 'e27_chocobo_companion_check',
                    'e27_chocobo_companion_replay', 'e27_repair_materia_test', 'e27_retainers_test',
-                   'e27_treasure_hunt_test', 'e27_beast_tribes_test', 'e27_collections_check'):
-        out.append(Suite(script, 'fast', [PY, '-I', '-B', '-X', 'utf8', os.path.join(FRONT, script + '.py')],
+                   'e27_treasure_hunt_test', 'e27_beast_tribes_test', 'e27_collections_check',
+                   'e27_achievements_check', 'e27_emotes_test', 'e27_npc_check', 'e27_fishing_replay_test',
+                   'e27_gathering_test_wire', 'e27_crafting_replay', 'e27_gold_saucer_test',
+                   'e27_housing_replay_check', 'e27_mounts_minions_replay_test',
+                   'e27_mounts_minions_hook_test', 'e27_shops_replay_test'):
+        installed = script in ('e27_gathering_test_wire', 'e27_crafting_replay', 'e27_shops_replay_test')
+        argv = [PY, '-I', '-B', '-X', 'utf8', os.path.join(FRONT, script + '.py')]
+        out.append(Suite(script, 'fast', argv + (['--applied'] if installed else []),
                          protects='Offline replay and local data consistency: ' + script))
     out.append(Suite('combat-close', 'fast', [PY, '-B', 'work/codex/takeover3/check_combat_close.py'],
                      protects='Deferred combat events before and after connection close'))
