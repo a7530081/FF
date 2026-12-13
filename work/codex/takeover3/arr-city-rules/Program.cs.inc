@@ -489,16 +489,21 @@ chaseRow["steps"]![4]!["type"]="quest-battle";
 chaseRow["steps"]![4]!["questBattleId"]=13;
 sylphDoc["quests"]!.AsArray().Add(chaseRow);
 var chaseDef=QuestBattleInstanceDef.Load(Path.Combine(root,"work/codex/takeover3/arr-city-rules/qb13-trial.json"))[69398];
-// Keep the unregistered CFC 6 candidate local to this test. No changes to the live index or enemy bases.
-var manorDir=Directory.CreateDirectory(Path.Combine(sandbox,"manor")).FullName;
+// Use the trial catalogue and the original front's actual encounter loader without changing any spawns.
 var dutyRoot=Path.Combine(root,"data/original-client/duties");
 var manorContract=JsonNode.Parse(File.ReadAllBytes(Path.Combine(dutyRoot,"result-contracts/6.json")))!;
 Need(!dutyData.Duties.ContainsKey(6) && manorContract["finalDeathBinding"]==null &&
     (int)manorContract["clearSequence"]!.AsArray().Single()! ==2 &&
     (int)manorContract["objectives"]![1]!["territories"]![0]! ==148,"unregistered manor, return listener");
-File.Copy(Path.Combine(dutyRoot,"cfc-6.json"),Path.Combine(manorDir,"cfc-6.json"),true);
-File.WriteAllText(Path.Combine(manorDir,"index.json"),"""{"duties":[{"file":"cfc-6.json"}]}""");
-var manorCatalog=DutyCatalog.Load(manorDir);
+var manorCatalog=DutyCatalog.Load(dutyRoot,true);
+var manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+Need(manorMaps.RegisterInstance(1040,"f1d2","Haukke Manor"),"manor collision");
+var manorField=Reimagined.Server.FieldTerritory.Load(manorMaps.FieldMaps[1040],root,[],
+    datasetPath:Path.Combine(root,"data/original-client/spawns/encounters/1040.json"));
+var manorBoss=manorField.Spawns.Single(x=>x.BNpcNameId==422);
+Need(manorBoss.InstanceId==3632938 && manorBoss.BNpcBaseId==255 &&
+    manorField.Spawns.Count(x=>x.InstanceId==manorBoss.InstanceId)==1,"unique manor boss placement");
+Console.WriteLine($"manor field spawns={manorField.Spawns.Count} final={manorBoss.BNpcNameId}/{manorBoss.BNpcBaseId}/{manorBoss.InstanceId}");
 Need(manorCatalog.Duties[6].UnlockQuest==66337 && manorCatalog.Duties[6].Bosses.Single() is {Role:"final",BNpcNameId:422},"candidate manor name");
 var manorRow=companyDefs.Single(x=>(int)x!["questId"]! ==66337)!.DeepClone();
 var manorSteps=manorRow["steps"]!;
@@ -1299,13 +1304,25 @@ void CheckForestDuty(string job,bool manor)
     Need((int)enter["territory"]! ==territory && enter["party"]!.AsArray().Count==4,"forest duty party");
     Need(host.OnInstanceDefeat(1038,finalName,false,++tick)==null && host.OnInstanceDefeat(territory,finalName,true,++tick)==null &&
         host.OnInstanceDefeat(territory,101,false,++tick)==null && Seq()==2,"invalid final");
-    var award=JsonSerializer.SerializeToNode(host.OnInstanceDefeat(territory,finalName,false,++tick))!;
+    if(manor)
+    {
+        var raw=JsonSerializer.SerializeToNode(host.Handle(new JsonObject {["type"]="duty-op",["op"]="event",
+            ["kind"]="boss-down",["bnpcName"]=422},++tick));
+        Need((string?)raw!["reason"]=="manor-placement-required" &&
+            host.OnInstanceDefeat(1040,422,false,++tick)==null &&
+            host.OnInstanceDefeat(1040,422,false,++tick,3632938,14504)==null &&
+            host.OnInstanceDefeat(1040,422,false,++tick,3632939,255)==null &&
+            host.OnInstanceDefeat(1040,422,true,++tick,3632938,255)==null && Seq()==2,"manor identity");
+    }
+    object? Final()=>host.OnInstanceDefeat(territory,finalName,false,++tick,
+        manor?manorBoss.InstanceId:0,manor?manorBoss.BNpcBaseId:0);
+    var award=JsonSerializer.SerializeToNode(Final())!;
     Need((string?)award["action"]=="award" && (int)award["cfc"]! ==cfc && host.Active?.Phase==DutyPhase.Cleared,"forest duty final");
     var quests=new QuestHost(s,_=>Op(),_=>{});
     JsonNode Credit()=>JsonSerializer.SerializeToNode(quests.Handle(new JsonObject
         {["type"]="quest-op",["ctx"]=0L,["op"]="duty-cleared",["cfcId"]=(int)award["cfc"]!}))!;
     Need((bool)Credit()["accepted"]! && Seq()==3 && !(bool)Credit()["accepted"]! &&
-        host.OnInstanceDefeat(territory,finalName,false,++tick)==null,"one forest duty clear");
+        Final()==null,"one forest duty clear");
     var exit=Duty("leave");
     Need((string?)exit["action"]=="return" && (int)exit["returnTerritory"]! ==outside &&
         (double)exit["x"]! ==(manor?-576.115:-89.464) && host.Active==null,"Shroud return");

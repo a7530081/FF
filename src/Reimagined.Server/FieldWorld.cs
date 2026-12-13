@@ -1957,6 +1957,11 @@ public sealed partial class FieldWorlds
     }
 
     internal CombatWorld WorldOf(string characterId) => sessions[characterId].World;
+    // A recently defeated monster may already be absent from the visible set.
+    internal FieldSpawn? DefeatedSpawn(string characterId, string monsterId) =>
+        sessions.TryGetValue(characterId,out var s) && s.ById.TryGetValue(monsterId,out var m) &&
+        m.State==MonsterState.Dead && !m.Held ? m.Spawn : null;
+
     internal string? MonsterState_(string characterId, string monsterId) =>
         sessions.TryGetValue(characterId, out var s) && s.ById.TryGetValue(monsterId, out var m) ? m.State.ToString() : null;
     internal Vector3? MonsterPosition(string characterId, string monsterId) =>

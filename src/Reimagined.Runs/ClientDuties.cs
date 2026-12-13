@@ -21,13 +21,17 @@ public sealed class DutyCatalog
     public IReadOnlyDictionary<int, DutyDef> Duties { get; }
     private DutyCatalog(Dictionary<int, DutyDef> d) => Duties = d;
 
-    public static DutyCatalog Load(string dir)
+    public static DutyCatalog Load(string dir) => Load(dir,false);
+
+    public static DutyCatalog Load(string dir, bool manorTrial)
     {
         var res = new Dictionary<int, DutyDef>();
         using var index = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(dir, "index.json")));
-        foreach (var e in index.RootElement.GetProperty("duties").EnumerateArray())
+        var files = index.RootElement.GetProperty("duties").EnumerateArray().Select(e=>e.GetProperty("file").GetString()!).ToList();
+        if (manorTrial && !files.Contains("cfc-6.json")) files.Add("cfc-6.json");
+        foreach (var file in files)
         {
-            using var doc = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(dir, e.GetProperty("file").GetString()!)));
+            using var doc = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(dir,file)));
             var r = doc.RootElement; var duty = r.GetProperty("duty");
             static int I(JsonElement o, string k) => o.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetInt32() : 0;
             static double[]? P(JsonElement o) => o.ValueKind == JsonValueKind.Array ? o.EnumerateArray().Select(x => x.GetDouble()).ToArray() : null;
@@ -45,6 +49,9 @@ public sealed class DutyCatalog
             long gil = r.TryGetProperty("rewards", out var rw) && rw.TryGetProperty("exp_gil", out var eg) && eg.TryGetProperty("InstanceClearGil", out var g) && g.ValueKind == JsonValueKind.Number ? g.GetInt64() : 0;
             var def = new DutyDef(I(duty, "cfc"), duty.GetProperty("tcName").GetString() ?? "", I(duty, "territoryType"), I(duty, "totalPlayers"), I(duty, "levelRequired"),
                 I(duty, "levelSync"), I(duty, "timeLimitMin"), unlock, bosses, coffers, entrance, exit, gil);
+            if (manorTrial && file=="cfc-6.json" && (def is not {Cfc:6,Territory:1040,UnlockQuest:66337,TotalPlayers:4,LevelRequired:28}
+                || def.Bosses is not [{ Role:"final", BNpcNameId:422 }] || def.Entrance is not {Length:3}))
+                throw new InvalidDataException("CFC 6 trial data changed");
             res[def.Cfc] = def;
         }
         return new DutyCatalog(res);

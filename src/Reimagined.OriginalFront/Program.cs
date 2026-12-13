@@ -279,7 +279,11 @@ public sealed class Bridge : IDisposable
         var dutyData = Path.Combine(project, "data/original-client/duties");
         if (Environment.GetEnvironmentVariable("OF_DUTY") == "1" && File.Exists(Path.Combine(dutyData, "index.json")))
         {
-            dutyHost = new DutyHost(DutyCatalog.Load(dutyData), runs, Op, Say, DutyWho) { ClearExp = DutyHost.LoadClearExp(dutyData) };
+            bool manorTrial = DutyCombat && a.SpawnDataset && Environment.GetEnvironmentVariable("OF_DUTY_MANOR_TRIAL")=="1"
+                && File.Exists(Path.Combine(project,"data/original-client/spawns/encounters/1040.json"))
+                && !File.Exists(Path.Combine(project,"data/original-client/spawns/1040.json"))
+                && territories.RegisterInstance(1040,"f1d2","靜語莊園");
+            dutyHost = new DutyHost(DutyCatalog.Load(dutyData,manorTrial), runs, Op, Say, DutyWho) { ClearExp = DutyHost.LoadClearExp(dutyData) };
             if (inventory is not null)
                 dutyHost.CofferGrant = (item, key) =>
                 {
@@ -2851,6 +2855,14 @@ public sealed class Bridge : IDisposable
     private readonly List<CombatEvent> events = [];
     private readonly List<(string? Id, object Msg)> deferredIntents = [];
 
+    private object? DutyDefeat(string slain, int nameId)
+    {
+        var spawn = fields.DefeatedSpawn(CharacterId,slain);
+        if (dutyHost!.Active?.Duty.Cfc==6 && spawn?.BNpcNameId!=nameId) return null;
+        return dutyHost.OnInstanceDefeat(fields.TerritoryOf(CharacterId),nameId,fields.RetreatedIds.Contains(slain),tick,
+            spawn?.InstanceId ?? 0,spawn?.BNpcBaseId ?? 0);
+    }
+
     /// <summary>E13: BNpcName and generation of a monster defeated this tick (view first, else the field's recent kill record).</summary>
     private static (int BNpcNameId, int Generation)? Defeated(FieldWorldView v, string slain) =>
         v.Monsters.FirstOrDefault(x => x.Id == slain) is { } m ? (m.BNpcNameId, m.Generation) :
@@ -2915,7 +2927,7 @@ public sealed class Bridge : IDisposable
         if (InDutyWorld)
             foreach (var e in events)
                 if (e.Kind == "enemy-defeated" && e.TargetId is { } slainD && Defeated(v, slainD) is { } corpseD &&
-                    dutyHost!.OnInstanceDefeat(fields.TerritoryOf(CharacterId), corpseD.BNpcNameId, fields.RetreatedIds.Contains(slainD), tick) is { } ans)
+                    DutyDefeat(slainD,corpseD.BNpcNameId) is { } ans)
                 {
                     Console.WriteLine($"DUTY WORLD boss down {corpseD.BNpcNameId} (tick {tick})");
                     DutyAnswer(ans);

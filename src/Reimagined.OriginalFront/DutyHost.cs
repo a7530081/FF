@@ -55,12 +55,14 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
         ["tank"] = ["GLA", "MRD"], ["healer"] = ["CNJ", "ACN"], ["damage"] = ["ARC", "LNC", "PGL", "ROG", "THM"]
     };
 
-    public object? OnInstanceDefeat(int? territory, int nameId, bool retreated, long tick)
+    public object? OnInstanceDefeat(int? territory, int nameId, bool retreated, long tick, long placement=0, int baseId=0)
     {
         if (retreated || Active is not { Phase: DutyPhase.Entered } session || session.Duty.Territory != territory
             || session.BossesDown.Contains(nameId) || !session.Duty.Bosses.Any(b => b.BNpcNameId == nameId)) return null;
-        return Handle(new JsonObject { ["type"] = "duty-op", ["ctx"] = 0L, ["op"] = "event",
-            ["kind"] = "boss-down", ["bnpcName"] = nameId }, tick);
+        // The trial uses the installed legacy placement. No base substitution from other builds.
+        if (session.Duty.Cfc==6 && (territory!=1040 || nameId!=422 || placement!=3632938 || baseId!=255)) return null;
+        return HandleCore(new JsonObject { ["type"] = "duty-op", ["ctx"] = 0L, ["op"] = "event",
+            ["kind"] = "boss-down", ["bnpcName"] = nameId }, tick, false, true);
     }
 
     // LogMessageContentOpen occurs in the briefing scene, before the instance step.
@@ -113,7 +115,9 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
     }
 
     /// <summary>Handles duty-sync and duty-op (null for another type). Never throws.</summary>
-    public object? Handle(JsonObject m, long tick, bool skipUnlock = false)
+    public object? Handle(JsonObject m, long tick, bool skipUnlock = false) => HandleCore(m,tick,skipUnlock,false);
+
+    private object? HandleCore(JsonObject m, long tick, bool skipUnlock, bool fieldDeath)
     {
         var type = (string?)m["type"] ?? "";
         if (type == "duty-sync") return Sync();
@@ -151,6 +155,7 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
                 case "event" when (string?)m["kind"] == "boss-down":
                 {
                     if (Active is not { } s) return Result(ctx, name, false, "not-in-duty");
+                    if (s.Duty.Cfc==6 && !fieldDeath) return Result(ctx,name,false,"manor-placement-required");
                     if (s.BossDown((int?)m["bnpcName"] ?? 0) is { } why) return Result(ctx, name, false, why);
                     if (s.Phase != DutyPhase.Cleared) return Result(ctx, name, true, null, "state");
                     var first = Cleared.Add(s.Duty.Cfc);
