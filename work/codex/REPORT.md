@@ -1743,3 +1743,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [68841](shb-base/68841-chain/STATUS.md)　交易、戰後斥候與回報合成重播 24 路。場景 43 派送 OPEN。
 
 [68872](shb-base/68872-statues/STATUS.md)　十二組範圍與石像已核，派送與重置 OPEN。
+
+[69151](shb-base/69151-active/STATUS.md)　兩種入圈前狀態已驗，實際啟用 OPEN。
