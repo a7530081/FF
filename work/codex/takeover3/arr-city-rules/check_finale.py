@@ -55,4 +55,22 @@ for i, rid in enumerate((9168838,9163576,9163577,4332881)):
         assert all(abs(row[k]-p)<0.01 for k,p in zip('XYZ',pops[rid]['matrix'][12:15]))
 assert any(x['method']=='PlayStaffRoll' for x in scenes[30])
 assert any(x['method']=='QuestReward' for x in scenes[36])
+# Guide and companion paths independently refer to the same CFC.
+dawn = C.S.read(C.EXD,'DawnContent')
+objects = C.S.read(C.EXD,'EObj',rows={2002710,2002711,2012614,2002544,2012580})
+groups = C.S.read(C.EXD,'ArrayEventHandler',rows={854588,854589,854623})
+guides = C.S.read(C.EXD,'InstanceContentGuide')
+for zone_id,site,obj,group,guide,companion,finder in [
+        (147,4374399,2002710,854623,1900559,210,15),
+        (147,4374400,2002711,854588,1900806,211,16),
+        (1053,9168841,2012614,854589,1900807,212,830)]:
+    local = read(f'data/original-client/npcs/{zone_id}.json')
+    assert any(o['instanceId']==site and o['eobjBaseId']==obj for o in local['eobjs'])
+    assert (levels[site]['Type'],levels[site]['Territory'],levels[site]['Object'])==(45,zone_id,obj)
+    assert objects[obj]['Column9']==group and guide in groups[group].values()
+    assert guides[guide]['Column0']==cfc[finder]['Content']
+    assert (dawn[companion]['Column0'],dawn[companion]['Column10'])==(finder,obj)
+    print('guide',site,obj,group,guide,finder)
+assert 1900839 in groups[854588].values() and guides[1900839]['Column0']==20013
+assert all(objects[k]['Column9']==70058 for k in (2002544,2012580))
 print('OPEN: exact pop selection, scene order, encounter controllers, client transitions.')

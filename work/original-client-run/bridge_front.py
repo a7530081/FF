@@ -1007,6 +1007,10 @@ class BridgeConn(e3.E3):
         if oex is not None and oex.on():           # E26-cutflags: ask the host to hold the opening exit until this event is finished
             oex.tag_rules(step)
         for r in step.rules:
+            if r.get('type') == 'trial-duty-guide':
+                if dwr is not None and dwr.dfn is not None:
+                    dwr.dfn.register_guide(self,r['cfc'],dwr.tokens())
+                continue
             self.link.send(**r)
         for n in step.notes:
             self.L('EVENTS %s' % n)

@@ -1099,6 +1099,31 @@ for seq,zone,scene in [(3,1053,10),(5,1053,19),(7,212,30)]:
     b.evflow.plans.quests[70058]=dict(questId=70058,trial=True,steps=[st])
     check('finale wrong room %d'%seq,b.evflow.finale_arrival() is None and not ops(b))
 
+for qid,seq,zone,site,guide,cfc in [(69409,2,147,4374399,1900559,15),
+                                     (70058,2,147,4374400,1900806,16),
+                                     (70058,4,1053,9168841,1900807,830)]:
+    def guide_bridge(stage, wire='finder'):
+        env(**dict(TRIAL,DUTY_WIRE=wire,DUTY='1'))
+        conn=bridge(zone,active=[(qid,stage)],level=50)
+        conn.evflow.plans.quests[qid]=dict(questId=qid,trial=True,steps=[
+            dict(type='instance-entry',seq=seq,dutyClearCfcId=cfc)])
+        return conn
+    for wire in ('','finder-auto,finder','finder-log'):
+        b=guide_bridge(seq,wire)
+        talk(b,obj(site),guide)
+        check('guide off %d/%s'%(cfc,wire),not b.link.msgs and not b.evflow.open,b.logs[-4:])
+    b=guide_bridge(seq-1)
+    talk(b,obj(site),guide)
+    check('guide early %d'%cfc,not b.link.msgs and not b.evflow.open,b.logs[-4:])
+    b=guide_bridge(seq)
+    talk(b,obj(site+1),guide)
+    talk(b,obj(site),1900839)
+    check('guide wrong target or other duty %d'%cfc,not b.link.msgs and not b.evflow.open,b.logs[-4:])
+    talk(b,obj(site),guide)
+    talk(b,obj(site),guide)
+    check('guide single registration %d'%cfc,[(m.get('type'),m.get('op'),m.get('cfc')) for m in b.link.msgs]
+          ==[('duty-op','register',cfc)] and not b.evflow.open,b.logs[-5:])
+
 core64 = dict(TRIAL, QUEST_TRIAL='66541', QB64='1', ROOM_WARP='1', WORKSHOP_TRIAL='1', QUEST_EMOTE='1', QUEST_RANGE='1')
 def core_bridge(seq,done=(66540,)):
     return bridge(156,active=[(66541,seq)] if seq else [],completed=done,level=46)

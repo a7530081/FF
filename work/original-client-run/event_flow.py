@@ -948,6 +948,25 @@ class EventFlow:
         if handler in self.open:   # a repeated start of an open event: close the old one first so the pair stays matched
             step.notes.append('talk on open handler %#x: previous session closed' % handler)
             self._finish(self.open[handler], step)
+        # Only the matching InstanceContentGuide, never the shared CustomTalk
+        # or its ArrayEventHandler. No quest credit or automatic commencement.
+        guide = {1900559:(69409,2,147,4374399,2002710,15),
+                 1900806:(70058,2,147,4374400,2002711,16),
+                 1900807:(70058,4,1053,9168841,2012614,830)}.get(handler)
+        if guide and not self.open:
+            qid, seq, zone, site, base_id, cfc = guide
+            plan = self.plans.get(qid)
+            active = self.mirror.active.get(qid)
+            st = self.plans.step(qid,seq) if plan and plan.get('trial') and active and active.get('seq')==seq else None
+            if (st and st['type']=='instance-entry' and st.get('dutyClearCfcId')==cfc
+                    and self.table.territory==zone and target==(site | (1<<32))
+                    and any(x.get('instanceId')==site and x.get('eobjBaseId')==base_id
+                            for x in self.table.doc.get('eobjs',[]))):
+                event = Session(ep.handler_kind(handler),handler,target)
+                self._start(event,step)
+                self._finish(event,step)
+                step.rules.append(dict(type='trial-duty-guide',cfc=cfc))
+                return step
         kind = ep.handler_kind(handler)
         resolved = self.table.resolve_target(target)
         if resolved is None and stn is not None and stn.on('eobj'):   # E26-stations: a client-placed quest event object (INFERRED carrier)

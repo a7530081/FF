@@ -174,6 +174,17 @@ def on_client(b, op, p, tk):
         return _on_client(b, op, p, tk)
 
 
+def register_guide(b, cfc, tk):
+    """Called under the event bridge lock. Require the regular manual ready check."""
+    if (cfc not in (15,16,830) or 'finder' not in tk or 'finder-auto' in tk
+            or b.__dict__.get('duty_director') is not None or state(b)!=IDLE
+            or getattr(b,'link',None) is None or getattr(b,'zoning',False)):
+        return False
+    b.duty_finder = dict(state=REGISTERING, cfc=cfc, settings=0, timer=None)
+    b.link.send(type='duty-op', ctx=FINDER_CTX, op='register', cfc=cfc)
+    return True
+
+
 def _on_client(b, op, p, tk):
     act = 'finder' in tk
     if op == C_QUEUE_DUTIES:
