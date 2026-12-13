@@ -1,0 +1,30 @@
+--- a/work/quest-data/build_quest_steps.py
++++ b/work/quest-data/build_quest_steps.py
+@@ -403,10 +403,15 @@
+                     k["bnpcNameNote"] = "Quest listener ConditionType=1 value read as a BNpcName row id (value is a valid BNpcName row; meaning of ConditionType 1 is derived, not documented)"
+                 else:
+                     ct3 = [x for x in rl if x["conditionType"] == 3]
+-                    if ct3:
+-                        k["layoutLevelRow"] = ct3[0]["conditionValue"]
++                    # A base can repeat across waves and stages. Match the explicit layout, never the first sibling.
++                    layouts = {x["conditionValue"] for x in ct3}
++                    layout = l.get("layoutInstanceId")
++                    if not layout and len(layouts) == 1:
++                        layout = next(iter(layouts))
++                    if layout and layout in layouts:
++                        k["layoutLevelRow"] = layout
+                         k["layoutLabel"] = L_INFER
+-                        lr = level_row(ctx, ct3[0]["conditionValue"])
++                        lr = level_row(ctx, layout)
+                         if lr:
+                             k["layoutLevelRowDetail"] = lr
+                     k["bnpcNameId"] = None
+@@ -415,7 +420,7 @@
+                     if cands:
+                         k["bnpcNameCandidates"] = [{"bnpcNameId": x["bnpcNameId"], "name": x["name"], "territoryId": x["territoryId"], "label": L_PACK} for x in cands]
+                 bind = [e for e in ctx.enemyBind.get(qid, []) if (k.get("layoutLevelRow") and e.get("layoutInstanceId") == k["layoutLevelRow"])]
+-                if not bind and not k.get("layoutLevelRow"):
++                if not bind and not k.get("layoutLevelRow") and not any(x["conditionType"] == 3 for x in rl):
+                     bind = [e for e in ctx.enemyBind.get(qid, []) if e.get("bNpcBaseId") == l["id"] and e.get("status", "").startswith("name-bound")]
+                 if bind:
+                     e = bind[0]

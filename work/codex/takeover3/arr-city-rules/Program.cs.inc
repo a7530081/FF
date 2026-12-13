@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 
 var root = Path.GetFullPath(args[0]);
+OreCheck.Run(root);
 var tmp = Path.GetFullPath(args[1]);
 if (!tmp.StartsWith(Path.Combine(root, "work", "e27", "suite", "results") + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
     || Path.GetFileName(tmp) != "tmp") throw new ArgumentException("Expected suite scratch path.");
