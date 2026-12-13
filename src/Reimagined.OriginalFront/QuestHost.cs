@@ -50,7 +50,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     private readonly HashSet<string> killKeys = new(StringComparer.Ordinal);
 
     private static object Slot(SlotChange c) => new { c = c.Container, s = c.Slot, item = c.ItemId, qty = c.Quantity, hq = c.Hq, cond = c.Condition, primary = c.Primary };
-    private static object Entry(QuestEntry e) => new { slot = e.Slot, quest = e.Quest, seq = e.Seq, flags = e.Flags, acceptJob = e.AcceptJob, vars = e.Vars, counters = e.Counters };
+    private static object Entry(QuestEntry e) => new { slot = e.Slot, quest = e.Quest, seq = e.Seq, flags = e.Flags, acceptJob = e.AcceptJob, vars = e.Vars, counters = e.Counters, reportEmoteConfirmed = e.ReportEmoteConfirmed };
 
     private static object State(QuestSnapshot s) => new
     {

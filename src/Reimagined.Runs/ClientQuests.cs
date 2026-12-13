@@ -389,6 +389,9 @@ public sealed class QuestProgress
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public int ReportTradeConfirmed { get; set; }
 
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool ReportEmoteConfirmed { get; set; }
+
     /// <summary>The six variable bytes (+0xa..+0xf of the QuestWork entry): twelve 4-bit counters, low nibble first.</summary>
     public int[] VarBytes()
     {
@@ -421,7 +424,10 @@ public sealed class ClientQuestLog
 }
 
 /// <summary>JSON-safe views (the save store round-trips operation results through JSON).</summary>
-public sealed record QuestEntry(int Slot, int Quest, int Seq, int Flags, int AcceptJob, int[] Vars, SortedDictionary<string, int> Counters);
+public sealed record QuestEntry(int Slot, int Quest, int Seq, int Flags, int AcceptJob, int[] Vars, SortedDictionary<string, int> Counters)
+{
+    public bool ReportEmoteConfirmed { get; init; }
+}
 /// <summary>E25-D: one uncredited event enemy of the current step (JSON-safe view for the front).</summary>
 public sealed record QuestEventEnemyView(int LevelRow, int BNpcNameId, string Name);
 public sealed record QuestRewardOutcome(long Exp, long Gil, List<QuestRewardItemDef> Items, List<SlotChange> Changed, long GilAfter, List<string> Notes);
@@ -440,7 +446,7 @@ public sealed class QuestRules(QuestCatalog catalog)
 {
     public QuestCatalog Catalog { get; } = catalog;
 
-    public static QuestEntry View(int questId, QuestProgress p) => new(p.Slot, questId, p.Seq, p.Flags, p.AcceptJob, p.VarBytes(), new(p.Counters));
+    public static QuestEntry View(int questId, QuestProgress p) => new(p.Slot, questId, p.Seq, p.Flags, p.AcceptJob, p.VarBytes(), new(p.Counters)) { ReportEmoteConfirmed = p.ReportEmoteConfirmed };
 
     // Initial enlistment only. A transfer or conflicting history cannot be inferred from these flags.
     public static int InitialCompany(IEnumerable<int>? completed)
@@ -584,6 +590,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (p.Station != null && (RunService.ReceiptRoute(q.Id) is not { } route ||
             p.Seq > route.Seq || q.Step(route.Seq)?.Type != "station-proof")) p.Station = null;
         p.ReportTradeConfirmed = 0;
+        p.ReportEmoteConfirmed = false;
         InitCounters(q, p);
         if (q.Trade is not null && TradeMulti.On) TradeMulti.Seed(q, p);   // E27-handover (off: unchanged)
         QuestVars.Seed(q, p);                                                // E28 quest-var-sync (off: unchanged)
@@ -596,6 +603,14 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         var st = q.Step(p.Seq);
+        if (q.Id==69399 && p.Seq==255 && st?.Type=="report")
+        {
+            if (npc!=1006240 || !st.TargetNpcs.SequenceEqual([npc])) return (false,"wrong-npc",null);
+            if (emote!=35 || !st.EmoteIds.SequenceEqual([35])) return (false,"wrong-emote",null);
+            if (p.ReportEmoteConfirmed) return (false,"already-credited",null);
+            p.ReportEmoteConfirmed=true;
+            return (true,null,View(q.Id,p));
+        }
         if (st is null || st.Type != "use-emote") return (false, "not-an-emote-step", null);
         if (!st.TargetNpcs.Contains(npc)) return (false, "wrong-npc", null);
         if (st.EmoteIds.Count == 0) return (false, "no-emote-data", null);
@@ -807,6 +822,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (st is null || st.Type != "report") return "not-ready";
         if (!st.TargetNpcs.Contains(npc)) return "wrong-npc";
         if (q.Trade is not null && TradeMulti.On) return TradeMulti.CompleteBlock(q, p);   // E27-handover: a single report trade comes first
+        if (q.Id==69399 && !p.ReportEmoteConfirmed) return "soothe-first";
         if (q.Id is 66280 or 66292 && q.Step(1)?.Type=="station-proof" && !ReportTrades) return "trade-not-configured";
         if ((p.EnvoyAcceptance is not null || (ReportTrades && st.ReportTradeNpc > 0)) && p.ReportTradeConfirmed != npc) return "trade-first";
         return null;

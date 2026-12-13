@@ -81,6 +81,13 @@ public static class QuestTrial
         var added = new List<int>();
         foreach (var id in ids)
         {
+            if (id==69399 && (Environment.GetEnvironmentVariable("OF_QUEST_EMOTE")!="1" ||
+                Environment.GetEnvironmentVariable("OF_SCENES_NEW")!="1" ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","69399.json"))))
+            {
+                say("QUEST TRIAL: 69399 needs its trial scene map, OF_QUEST_EMOTE=1 and OF_SCENES_NEW=1");
+                continue;
+            }
             var file = Path.Combine(projectRoot, TrialDirectory, id + ".json");
             if (listed.Contains(id)) { say($"QUEST TRIAL: {id} is already in playable.json; trial file not used"); continue; }
             if (!File.Exists(file)) { say($"QUEST TRIAL: {id} has no trial file {TrialDirectory}/{id}.json; not added"); continue; }

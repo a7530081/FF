@@ -230,6 +230,10 @@ def apply(plans, supported, log=None, path=None):
         log('STATION switches ignored: the trial routes need OF_SCENES_NEW=1 (SceneRun path); nothing waived')
         return changed
     entries = dict(allow_list(path))
+    # Only the explicitly installed Medrod trial supports a targeted emote at report.
+    medrod = plans.quests.get(69399)
+    if medrod and medrod.get('trial') and on('emote') and medrod.get('capabilities') == ['emote']:
+        entries[69399] = dict(questId=69399, listed=False)
     for qid, b in instance_quests().items():     # E27 quest-battle (instance mode only): the battle capability of the instance quests
         if b.get('waive') is False:              # E28 (E27 review S7): a battle marked waive:false keeps its quest closed (e.g. 65856 seq 3 has no scene)
             log('STATION quest %d: instance battle QB%d is marked waive:false (%s); its capability is not waived'

@@ -764,6 +764,40 @@ void CheckClueOrders()
     Need(tested==120,"clue orders");
 }
 
+void CheckMedrod(string job,QuestCatalog trial)
+{
+    var s=Fresh(job,trial,oldTable,true);
+    const int id=69399,npc=1006240;
+    Yes(s.QuestAccept(Op(),66319,1006215),"swift return");
+    Yes(s.QuestComplete(Op(),66319,1006688,-1),"return to Minfilia");
+    Yes(s.QuestAccept(Op(),id,1006688),"mystery offer");
+    Yes(s.QuestTalk(Op(),id,1007417),"Noraxia");
+    No(s.QuestEmote(Op(),id,npc,35),"no pre-credit");
+    Yes(s.QuestTalk(Op(),id,npc),"Medrod frightened");
+    No(s.QuestComplete(Op(),id,npc,-1),"soothe before reward");
+    var host=new QuestHost(s,_=>Op(),_=>{});
+    Need(host.OnEmote(35,"1007417")==null && host.OnEmote(11,"1006240")==null &&
+        host.OnEmote(35,null)==null,"wrong emote or target");
+    No(s.QuestComplete(Op(),id,npc,-1),"still frightened");
+    var answer=JsonSerializer.SerializeToNode(host.OnEmote(35,"1006240"))!["entry"]!;
+    Need((int)answer["seq"]! ==255 && (bool)answer["reportEmoteConfirmed"]!,"targeted soothe");
+    Need(host.OnEmote(35,"1006240")==null,"one soothe");
+    s=Fresh(job,trial,oldTable,true);
+    var sync=JsonSerializer.SerializeToNode(new QuestHost(s,_=>Op(),_=>{}).Sync())!;
+    Need((bool)sync["active"]!.AsArray().Single(x=>(int)x!["quest"]! ==id)!["reportEmoteConfirmed"]!,"soothe reload");
+    Yes(s.QuestComplete(Op(),id,npc,-1),"Medrod reward");
+    No(s.QuestComplete(Op(),id,npc,-1),"no duplicate reward");
+    s=Fresh(job,plain,oldTable,true);
+    Yes(s.QuestAccept(Op(),69400,1006241),"Ziz offer");
+    for(int i=1;i<=3;i++)
+    {
+        var e=s.QuestKill(Op(),224).Single(x=>x.Quest==69400);
+        Need(e.Seq==(i==3?255:1),"Ziz count");
+    }
+    Yes(s.QuestComplete(Op(),69400,1006241,-1),"Ziz report");
+    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(69400),"Ziz persistence");
+}
+
 void CheckWilred(string job,string order)
 {
     const int id=66318,elder=1006215,npc=1006230,site=4253834;
@@ -2413,7 +2447,7 @@ void CheckOre(string job,string order)
     No(restored.QuestComplete(Op(),id,issuer,3),"ore duplicate reward");
 }
 
-var flags = new[]{"OF_QB44","OF_QB39",TradeMulti.Switch,TradeMulti.HandOverSwitch,QuestVars.Switch,
+var flags = new[]{"OF_QUEST_EMOTE","OF_QB44","OF_QB39",TradeMulti.Switch,TradeMulti.HandOverSwitch,QuestVars.Switch,
     "OF_QB_PROMPT","OF_DUTY","OF_QUEST_BATTLE","OF_QB_WIRE","OF_QB_BIND","OF_SCENES_NEW","OF_QUEST_REPORT_TRADE"};
 var before = flags.ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
 int cases=0;
@@ -2429,6 +2463,12 @@ try
     var bindings = QuestBattleInstanceDef.Load(Path.Combine(root,"data/original-client/quest-battles/instance-bindings.json"));
     var banquetPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"banquet"),[66088],Console.WriteLine);
     var banquetTrial=QuestCatalog.LoadTrial(banquetPath,original);
+    Environment.SetEnvironmentVariable("OF_QUEST_EMOTE","0");
+    Need(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"medrod-off"),[69399],Console.WriteLine)==original,"no unfinishable trial");
+    Environment.SetEnvironmentVariable("OF_QUEST_EMOTE","1");
+    var medrodPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"medrod"),[69399],Console.WriteLine);
+    var medrodTrial=QuestCatalog.LoadTrial(medrodPath,original);
+    Need(plain.Find(69399)==null && medrodTrial.Find(69399)?.Step(255)?.EmoteIds.SequenceEqual([35])==true,"opt-in soothe");
     Need(plain.Find(66088)==null && banquetTrial.Find(66088)!=null,"opt-in banquet");
     var captainPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"captain"),[65872],Console.WriteLine);
     var captainTrial=QuestCatalog.LoadTrial(captainPath,original);
@@ -2623,9 +2663,10 @@ try
             CheckBeacon(job,order);
             CheckAmbushes(job,order);
             CheckWilred(job,order);
+            CheckMedrod(job,medrodTrial);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66318:0,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?69400:0,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");

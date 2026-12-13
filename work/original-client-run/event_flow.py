@@ -293,7 +293,8 @@ class QuestMirror:
         q = int(e['quest'])
         if q == 0:
             return
-        self.active[q] = dict(slot=int(e['slot']), seq=int(e['seq']), flags=int(e.get('flags', 0)), acceptJob=int(e.get('acceptJob', 0)),
+        self.active[q] = dict(slot=int(e['slot']), seq=int(e['seq']),
+                              reportEmoteConfirmed=e.get('reportEmoteConfirmed') is True, flags=int(e.get('flags', 0)), acceptJob=int(e.get('acceptJob', 0)),
                               vars=list(e.get('vars') if not isinstance(e.get('vars'), dict) else quest_vars(e['vars'])) or [0] * 6,
                               markerA=int(e.get('markerA', 0)), markerB=int(e.get('markerB', 0)))
 
@@ -1162,6 +1163,19 @@ class EventFlow:
             self._play_next(s, step)
             return
         st = self.plans.step(qid, act['seq'])
+        if qid == 69399 and act['seq'] == 255 and base == 1006240:
+            # Medrod's reminder must never dispatch the reward until rules confirm the targeted emote.
+            ready = act.get('reportEmoteConfirmed') is True
+            doc = self.scene_docs.get(qid) if self.scene_docs else None
+            matches = [it for it in (doc or {}).get('interactions', []) if it['sequence'] == 255
+                       and it['actor']['id'] == base and it['headScene'] == (5 if ready else 6)]
+            if len(matches) != 1 or bool(matches[0].get('completesStep')) != ready:
+                step.notes.append('69399: missing trial report scene')
+                self._finish(s, step)
+                return
+            s.ctx.update(quest=qid, seq=255)
+            self._scene_begin(s, step, matches[0], 'report' if ready else 'talk')
+            return
         if qid == 66088 and act['seq'] == 1 and base == 1001821:
             source = self.scene_docs.interaction(qid, 1, actor_id=base) if self.scene_docs else None
             if source is None or source['headScene'] != 5:
