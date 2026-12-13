@@ -86,6 +86,35 @@ def gate_of(q: dict, level_row: int):
     return "no-accept-branch", None, None, (names[0] if names else None)
 
 
+def scene_gate(qid, seq, level_row, define):
+    """Recover missing summary entries only from matching direct IsAcceptEvent returns."""
+    if not define or not re.fullmatch(r"EVENTRANGE\d+", define):
+        return None
+    path = PROJECT / "data/story/scenes" / ("%d.json" % qid)
+    if not path.is_file():
+        return None
+    doc = json.loads(path.read_text("utf-8"))
+    if doc.get("questId") != qid or doc.get("defines", {}).get(define, {}).get("value") != level_row:
+        return None
+    steps = doc.get("hooks", {}).get("IsAcceptEvent", {}).get("steps", [])
+    hits = [s for s in steps if positive_term(s.get("condition") or "", define)]
+    if len(hits) not in (1, 2) or any(s.get("kind") != "return" for s in hits):
+        return None
+    accept = hits[-1]["condition"]
+    terms = accept.split(" and ")
+    stage = "p1:GetQuestSequence(p0:GetQuestId()) == SEQ_%d" % seq
+    if (hits[-1].get("args") != [True] or stage not in terms or terms[-1] != "p4 == " + define or
+            any(t != stage and not re.fullmatch(r"not \((?:p[34] == [A-Z0-9_]+|p1:GetQuestSequence\(p0:GetQuestId\(\)\) == SEQ_\w+)\)", t)
+                for t in terms[:-1])):
+        return None
+    if len(hits) == 1:
+        return "accept-no-counter", None, None, define
+    gate = re.fullmatch(re.escape(accept) + r" and 1 <= p1:GetQuest(UI8[A-H][LH])\(p0:GetQuestId\(\)\)", hits[0]["condition"])
+    if gate and hits[0].get("args") == [False]:
+        return "counter-gated", gate[1], 1, define
+    return None
+
+
 def marker_shapes() -> dict[int, dict]:
     out: dict[int, dict] = {}
     for f in sorted(glob.glob(str(MARKERS / "*" / "scene" / "markers.json"))):
@@ -124,6 +153,9 @@ def build() -> dict:
             raise SystemExit("quest %d row %d: unexpected range event type %d" % (qid, row, ev))
         seq = int(r["actorSpawnSeq"])
         klass, counter, threshold, define = gate_of(q, row)
+        recovered = scene_gate(qid, seq, row, define) if klass == "no-accept-branch" else None
+        if recovered:
+            klass, counter, threshold, define = recovered
         step = next((s for s in (defs.get(qid) or {}).get("steps", []) if int(s.get("seq", -1)) == seq), None)
         todo = [(t.get("counter"), int(t.get("qty") or 0)) for t in (step or {}).get("todos", []) if t.get("counter")]
         kills = sorted({k.get("counter") for k in (step or {}).get("kills", []) if k.get("counter")})
@@ -148,6 +180,7 @@ def build() -> dict:
             "levelRadius": round(float(lv["Radius"]), 3),
             "shape": shape, "matrix": matrix, "halfHeight": None if matrix is not None else LEVEL_ONLY_HALF_HEIGHT,
             "layer": None if m is None else m.get("layer"), "bg": None if m is None else m["_bg"],
+            **({"gateSource": "data/story/scenes/%d.json" % qid} if recovered else {}),
             "define": define, "gateClass": klass, "counter": counter, "threshold": threshold,
             "stepType": None if step is None else step.get("type"),
             "stepTodoCounters": [c for c, _ in todo], "stepKillCounters": kills, "counterInUse": in_use,

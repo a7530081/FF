@@ -78,7 +78,13 @@ Check("table_has_91_rows_of_55_quests_21_with_the_trial_counter_effect", () =>
     Eq(55, table.Rows.Select(r => r.QuestId).Distinct().Count(), "quests");
     Eq(70, table.Rows.Select(r => (r.QuestId, r.Seq)).Distinct().Count(), "steps");
     Eq(1, table.Rows.Count(r => r.EventType == 11), "outside-range rows");
-    Eq(21, table.Rows.Count(r => r.ServerEffect == "set-counter"), "set-counter rows");
+    foreach (var (id,level,gate) in new[]{(65628,4195892,"UI8BL"),(66218,4126799,"UI8BH"),(66448,4333660,"UI8BH"),(66519,4330077,"UI8BH")})
+    {
+        var direct=table.Find(id,level).Single();
+        True(direct.Counter==gate && direct.Threshold==1 && direct.ServerEffect=="set-counter","direct IsAcceptEvent "+id);
+    }
+    True(table.Find(65589,5046024).Single().ServerEffect=="none","bare accept does not set a counter");
+    Eq(25, table.Rows.Count(r => r.ServerEffect == "set-counter"), "set-counter rows");
     True(table.Rows.Where(r => r.ServerEffect == "set-counter").All(r => r.EventType == QuestRangeTable.WithinRange && r.Counter is not null && r.Threshold == 1), "every effect row is a within row with a counter and threshold 1");
     True(table.Rows.Where(r => r.ServerEffect != "set-counter").All(r => r.Counter is null), "rows without the effect have no counter");
     var r728 = table.Find(66728, 4502916).Single();
@@ -198,7 +204,7 @@ Check("a_gate_counter_that_the_step_itself_counts_with_is_refused", () =>
     var b = Fresh("kill", killOn, table);
     True(b.QuestAccept(Op(), Quest, Issuer).Accepted, "accept (kill counter on the gate counter)");
     Eq("counter-in-use", b.QuestRange(Op(), Quest, Row).Reason, "kill counter");
-    // the real data never needs this refusal: none of the 21 effect rows sits on a kill step counter (generator: counterInUse 0)
+    // the real data never needs this refusal: none of the 25 effect rows sits on a kill step counter (generator: counterInUse 0)
     using var doc = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(project, QuestRangeTable.RelativePath)));
     Eq(0, doc.RootElement.GetProperty("counts").GetProperty("counterInUse").GetInt32(), "generator counterInUse");
 });

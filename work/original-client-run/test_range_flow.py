@@ -6,7 +6,7 @@ Run: python -B test_range_flow.py (the suite runner does). Nothing here proves c
 The C2S 434 / 364 packets used here are built with the INFERRED layout of event_packets.decode_client (arg u32, handler u32, pos 3 x f32);
 neither packet has ever been seen in a log.
 
-Covered: switch parsing; the table is what its builder writes (91 rows / 70 steps / 55 quests / 21 counter-gated); cylinder, box,
+Covered: switch parsing; the table is what its builder writes (91 rows / 70 steps / 55 quests / 25 counter-gated); cylinder, box,
 rotated and level-only containment; off (and the fallback half-switch alone) is identical to the module being absent for 434, 364 and
 position reports; on: the client's reply bytes are the safety-net bytes, one rules op per (quest, seq, Level row), none at the wrong
 sequence / territory / for records without a counter effect / while an event of the quest is open / after a relog with the counter set;
@@ -136,9 +136,14 @@ check('import has no side effects; on() is OF_QUEST_RANGE == 1 and fallback_on()
 
 # ============================================================================================== 2. table
 c = table.counts
-check('table: 91 rows (90 within, 1 outside), 70 steps, 55 quests, 21 counter-gated rows on 19 steps (UI8AL 14, UI8BH 6, UI8BL 1), 21 with the trial effect',
+check('table: 91 rows (90 within, 1 outside), 70 steps, 55 quests, 25 counter-gated rows on 23 steps (UI8AL 14, UI8BH 9, UI8BL 2), 25 with the trial effect',
       (len(table.rows), c.get('type10'), c.get('type11'), c.get('steps'), c.get('quests'), c.get('counterGated'), c.get('counterGatedSteps'), c.get('setCounter'))
-      == (91, 90, 1, 70, 55, 21, 19, 21) and c.get('counterGatedByCounter') == {'UI8AL': 14, 'UI8BH': 6, 'UI8BL': 1}, c)
+      == (91, 90, 1, 70, 55, 25, 23, 25) and c.get('counterGatedByCounter') == {'UI8AL': 14, 'UI8BH': 9, 'UI8BL': 2}, c)
+direct = [r for r in table.rows if r.get('gateSource')]
+check('direct scene returns only change four counter effects',
+      len(direct) == 17 and {(r['questId'], r['levelRow'], r['counter']) for r in direct if r['serverEffect']=='set-counter'} ==
+      {(65628,4195892,'UI8BL'),(66218,4126799,'UI8BH'),(66448,4333660,'UI8BH'),(66519,4330077,'UI8BH')}
+      and all(r['serverEffect']=='none' for r in direct if r['gateClass']=='accept-no-counter'), len(direct))
 check('table: step types of the 70 steps (kill 47, enter-area 10, talk 10, use-action-at-location 2, interact-eobj 1); all 10 enter-area steps are counter-gated; '
       '73 cylinders, 10 boxes, 8 level-only; no gate counter is a kill or multi-ToDo counter; only 66608 is playable',
       c.get('stepsByType') == {'enter-area': 10, 'interact-eobj': 1, 'kill': 47, 'talk': 10, 'use-action-at-location': 2}
@@ -210,7 +215,7 @@ off_packets = replay()[0]
 # ============================================================================================== 5. on: client 434
 env(range=1)
 b = bridge(140, state(entry(Q, 2)))
-check('on: the flow build logs one ranges line (91 records, 21 with the trial effect, fallback on)', sum('ranges: OF_QUEST_RANGE=1, 91 range records (21 ' in x for x in b.build_logs) == 1, b.build_logs)
+check('on: the flow build logs one ranges line (91 records, 25 with the trial effect, fallback on)', sum('ranges: OF_QUEST_RANGE=1, 91 range records (25 ' in x for x in b.build_logs) == 1, b.build_logs)
 within(b, ROW, Q, CENTRE)
 net = evf.unhandled_start_step(ep.decode_client(434, range_packet(ROW, Q, CENTRE)), b.player)
 check('on: the reply to 434 is the safety net, byte for byte (EventStart type 10 + EventFinish), exactly as with the switch off',
