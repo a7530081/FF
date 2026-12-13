@@ -976,6 +976,61 @@ void CheckVineyard(string job,string order,QuestCatalog trial)
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(66386),"wine chain persisted");
 }
 
+void CheckInquest(string job,QuestCatalog trial,IReadOnlyDictionary<int,QuestBattleInstanceDef> table)
+{
+    const int id=66448, knight=1006384, npc=1006416;
+    var s=Fresh(job,trial,oldTable,true);
+    int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id).Seq;
+    var dir=Path.Combine(root,"data/original-client/quest-battles");
+    var battle=new QuestBattleInstanceHost(table,trial,s,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(""))
+    {
+        DutyOn=()=>true,
+        WavesOf=qb=>QuestBattleInstanceHost.FileWaves(dir,qb),
+        EnterWorld=(def,story,comp)=>
+        {
+            Need(def.TerritoryTypeId==301 && def.HostTerritoryId==155 && def.Cfc==343 && def.LevelSync==42 &&
+                def.PromptScene==4 && story.Enemies.Count()==10 &&
+                story.Enemies.GroupBy(x=>x.Wave).OrderBy(g=>g.Key).Select(g=>g.Count()).SequenceEqual(new[]{4,2,3,1}),"QB60 adapted waves");
+            return (null,new QuestBattleSpot(155,1,2,3,0.5));
+        }
+    };
+    var st=new StationTrial(StationTrial.Parse(null,"instance",""),trial,s,_=>Op(),_=>{}) {Instance=battle};
+    Yes(s.QuestAccept(Op(),id,knight),"inquest offer");
+    Yes(s.QuestTalk(Op(),id,1006415),"inquest witness");
+    No(st.BattleEnter(id,60,knight,0,0),"inquest early scene");
+    Yes(s.QuestTalk(Op(),id,knight),"inquest report");
+    No(s.QuestTalk(Op(),id,npc),"no talk bypass");
+    No(st.BattleEnter(id,60,1006425,0,0),"inquest alternate actor OPEN");
+    No(st.BattleEnter(id,60,knight,0,0),"inquest wrong actor");
+    No(st.BattleEnter(id,59,npc,0,0),"inquest wrong battle");
+    Yes(st.BattleCheck(id,60,npc,0,0),"inquest check");
+    Need(Seq()==3 && battle.TakePendingEnter()==null,"inquest check only");
+    foreach(string outcome in new[]{"lost","abandoned","won"})
+    {
+        Yes(st.BattleEnter(id,60,npc,0,0),"inquest enter");
+        Need(Seq()==3 && battle.TakePendingEnter()!=null,"inquest pending");
+        var result=battle.Result(outcome)!.Value;
+        Need(result.Quest.Count==(outcome=="won"?1:0) && result.Quest.All(x=>x.Accepted),"inquest outcome");
+        Need(battle.Result("won")==null && battle.Return()!=null && Seq()==(outcome=="won"?255:3),"inquest retry");
+    }
+    Yes(s.QuestComplete(Op(),id,knight,-1),"inquest reward");
+    s=Fresh(job,plain,oldTable,true);
+    foreach(var (qid,issuer,targets,report) in new[]{
+        (69404,knight,new[]{1006434,knight,1006383},1006435),
+        (66460,1006435,new[]{1006441,1006442,1006443},1006444)})
+    {
+        Yes(s.QuestAccept(Op(),qid,issuer),"post-inquest offer");
+        foreach(int target in targets) Yes(s.QuestTalk(Op(),qid,target),"post-inquest talk");
+        var a=s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==qid);
+        Need(a.Seq==255 && a.Counters["UI8BH"]==1 && a.Counters["UI8BL"]==1,"post-inquest two items");
+        No(s.QuestComplete(Op(),qid,report,-1),"post-inquest premature reward");
+        Yes(s.QuestHandOver(Op(),qid,report),"post-inquest delivery");
+        Yes(s.QuestComplete(Op(),qid,report,-1),"post-inquest report");
+        s=Fresh(job,plain,oldTable,true);
+        Need(s.GetQuestSnapshot(Op()).Completed.Contains(qid),"post-inquest persisted");
+    }
+}
+
 void CheckRosaries(string job,string order,QuestCatalog trial)
 {
     const int id=66447, knight=1006384, driver=1006413;
@@ -3406,7 +3461,7 @@ void CheckOre(string job,string order)
     No(restored.QuestComplete(Op(),id,issuer,3),"ore duplicate reward");
 }
 
-var flags = new[]{"OF_QUEST_RANGE","OF_QUEST_RANGE_FALLBACK","OF_DUTY_TITAN_TRIAL","OF_DUTY_BRAY_TRIAL","OF_DUTY_COMBAT","OF_QUEST_EOBJ_SPAWN","OF_QUEST_EOBJ","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EMOTE","OF_QB44","OF_QB39",TradeMulti.Switch,TradeMulti.HandOverSwitch,QuestVars.Switch,
+var flags = new[]{"OF_QUEST_RANGE","OF_QUEST_RANGE_FALLBACK","OF_DUTY_TITAN_TRIAL","OF_DUTY_BRAY_TRIAL","OF_DUTY_COMBAT","OF_QUEST_EOBJ_SPAWN","OF_QUEST_EOBJ","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EMOTE","OF_QB60","OF_QB44","OF_QB39",TradeMulti.Switch,TradeMulti.HandOverSwitch,QuestVars.Switch,
     "OF_QB_PROMPT","OF_DUTY","OF_QUEST_BATTLE","OF_QB_WIRE","OF_QB_BIND","OF_SCENES_NEW","OF_QUEST_REPORT_TRADE"};
 var before = flags.ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
 int cases=0;
@@ -3451,6 +3506,9 @@ try
     Environment.SetEnvironmentVariable("OF_DUTY_TITAN_TRIAL","0");
     Need(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"titan-off"),[66393],Console.WriteLine)==original,"Titan off");
     Environment.SetEnvironmentVariable("OF_DUTY_TITAN_TRIAL","1");
+    var inquestPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"inquest"),[66448],Console.WriteLine);
+    var inquestTrial=QuestCatalog.LoadTrial(inquestPath,original);
+    Need(plain.Find(66448)==null && inquestTrial.Find(66448)?.IsTrial==true,"inquest trial");
     var cluePath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"clues"),[66447],Console.WriteLine);
     var clueTrial=QuestCatalog.LoadTrial(cluePath,original);
     Need(plain.Find(66447)==null && clueTrial.Find(66447)?.IsTrial==true,"clues trial");
@@ -3711,9 +3769,10 @@ try
             CheckHouses(job,order,letterTrial);
             CheckSteelVigil(job,order,vigilTrial);
             CheckRosaries(job,order,clueTrial);
+            CheckInquest(job,inquestTrial,bindings);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66447:0,riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66460:0,syntheticQB60Result=ul,riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");

@@ -72,6 +72,13 @@ def apply(plans, log=None, root=None):
                 or not os.path.isfile(os.path.join(root or TRIAL_DIR, '..', 'range-triggers.json'))):
             log('TRIAL %d requires range positions, event enemies and ambush scenes' % qid)
             continue
+        if qid == 66448:
+            import qb_prompt
+            if (os.environ.get('OF_QB60') != '1' or (os.environ.get('OF_QB_BIND') or '').strip().lower() == 'strict'
+                    or not qb_prompt.quest_served(qid)
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes', '66448.json'))):
+                log('TRIAL 66448 needs QB60 instance, data bindings and corrected scene 4')
+                continue
         if qid == 66447 and (os.environ.get('OF_QUEST_EOBJ') != '1' or os.environ.get('OF_QUEST_VARS_COMPLETE') == 'first'
                 or not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes', '66447.json'))):
             log('TRIAL 66447 needs three crates and the trial scene map')

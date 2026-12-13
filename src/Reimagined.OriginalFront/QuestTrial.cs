@@ -89,6 +89,14 @@ public static class QuestTrial
                 say($"QUEST TRIAL: {id} needs range positions, event enemies and ambush scenes");
                 continue;
             }
+            if (id==66448 && (Environment.GetEnvironmentVariable("OF_SCENES_NEW")!="1"
+                || Environment.GetEnvironmentVariable("OF_QB60")!="1" || QuestBattlePrompt.StrictBind
+                || !QuestBattlePrompt.BattleTable.Load(QuestBattlePrompt.Discover(playablePath)).Served(id)
+                || !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66448.json"))))
+            {
+                say("QUEST TRIAL: 66448 needs QB60 instance, data bindings and corrected scene 4");
+                continue;
+            }
             if (id==66447 && (Environment.GetEnvironmentVariable("OF_QUEST_EOBJ")!="1"
                 || Environment.GetEnvironmentVariable("OF_QUEST_VARS_COMPLETE")=="first"
                 || !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66447.json"))))

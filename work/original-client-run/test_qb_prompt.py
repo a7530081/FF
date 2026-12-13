@@ -31,7 +31,7 @@ def check(name, ok, info=''):
     print(('PASS ' if ok else 'FAIL ') + name + ((' :: ' + str(info)) if info and not ok else ''))
 
 
-LANE = ('OF_QUEST_RANGE', 'OF_QUEST_RANGE_FALLBACK', 'OF_QUEST_VARS_SEED', 'OF_QUEST_VARS_COMPLETE', 'OF_DUTY_TITAN_TRIAL', 'OF_DUTY_BRAY_TRIAL', 'OF_DUTY_COMBAT', 'OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB35', 'OF_QB39', 'OF_QB44', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
+LANE = ('OF_QUEST_RANGE', 'OF_QUEST_RANGE_FALLBACK', 'OF_QUEST_VARS_SEED', 'OF_QUEST_VARS_COMPLETE', 'OF_DUTY_TITAN_TRIAL', 'OF_DUTY_BRAY_TRIAL', 'OF_DUTY_COMBAT', 'OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB35', 'OF_QB39', 'OF_QB44', 'OF_QB60', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
         'OF_QUEST_EVENT_ENEMIES', 'OF_QUEST_EMOTE', 'OF_QUEST_TRIAL', 'OF_SCENES_NEW', 'OF_QUEST_ALLOW_HANDOVER',
         'OF_QB_PROMPT', 'OF_QB_PROMPT_WIRE', 'OF_DUTY', 'OF_QB_WIRE', 'OF_QB_BIND', 'OF_DUTY_WIRE',
         'OF_OPENING', 'OF_QUEST_INTRO', 'OF_QUEST_SCENE_FLAGS', 'OF_QUEST_VARS', 'OF_QUEST_CUTSCENE_FLAGS')
@@ -758,6 +758,49 @@ for seq,site,scene,after in [(1,8371789,2,2),(2,4248257,4,255),(255,4100772,7,25
     else:
         ret(b,69403,scene+1,[0,0])
     check('watch closed %d' % seq,not b.evflow.open,b.logs[-4:])
+
+inquest = dict(TRIAL, QUEST_TRIAL='66448', QB60='1')
+for key,value in [('QB60','0'),('QB_BIND','strict'),('DUTY','0'),('QB_PROMPT','0'),('QUEST_BATTLE','prompt')]:
+    env(**dict(inquest, **{key:value}))
+    b = bridge(155,completed=[66447],level=38)
+    check('QB60 closed '+key,66448 not in b.evflow.plans.quests)
+env(**inquest)
+b = bridge(155,completed=[66447],level=38)
+check('QB60 offer',available(66448),b.build_logs[-4:])
+for seq,site,scene in [(1,4261384,2),(2,4261335,3)]:
+    b = bridge(155,active=[(66448,seq)],level=38)
+    talk(b,obj(site),66448)
+    ret(b,66448,scene,[0,0])
+    check('QB60 no early entry %d'%seq,plays(b)==[scene] and [m['op'] for m in ops(b)]==['talk'],b.logs[-4:])
+for selection in (0,1):
+    b = bridge(155,active=[(66448,3)],level=38)
+    talk(b,obj(4261528),66448)
+    check('QB60 Hourlinet',plays(b)==[4],b.logs[-4:])
+    client_ct(b,ct(slot=0,kind=10,qb=60,p4=1))
+    req=qops(b,'battle-check')
+    check('QB60 check',len(req)==1 and req[0]['seq']==3 and req[0]['npc']==1006416 and not qops(b,'battle-enter'),req)
+    check_answer(b,True)
+    ret(b,66448,4,[selection])
+    check('QB60 selection %d'%selection,len(qops(b,'battle-enter'))==selection and not qops(b,'talk'),b.logs[-4:])
+b = bridge(155,active=[(66448,255)],level=38)
+talk(b,obj(4261335),66448)
+ret(b,66448,19,[1,0,0])
+check('QB60 report',[m['op'] for m in ops(b)]==['complete'],b.logs[-4:])
+env(**dict(TRIAL, QUEST_REPORT_TRADE='1'))
+for qid,level,prev,sites in [(69404,38,66448,[4261535,4261335,4261319,4261544]),(66460,39,69404,[4261590,4261579,4261565,4261568])]:
+    b=bridge(155,completed=[prev],level=level)
+    check('post-inquest offer %d'%qid,available(qid),b.build_logs[-4:])
+    for seq,site,scene in zip((1,2,3,255),sites,(2,3,4,5)):
+        b=bridge(155,active=[(qid,seq)],level=level)
+        talk(b,obj(site),qid)
+        check('post-inquest scene %d/%d'%(qid,seq),plays(b)==[scene],b.logs[-4:])
+        ret(b,qid,scene,[1,0,0] if seq==255 else [0,0])
+        check('post-inquest op %d/%d'%(qid,seq),[m['op'] for m in ops(b)]==['hand-over' if seq==255 else 'talk'],b.logs[-4:])
+        if seq==255:
+            answer(b,entry=entry(qid,255,counters={'UI8BH':1,'UI8BL':1}))
+            check('post-inquest reward scene %d'%qid,plays(b)==[5,6],b.logs[-4:])
+            ret(b,qid,6,[1,0,0])
+            check('post-inquest completion %d'%qid,[m['op'] for m in ops(b)]==['hand-over','complete'],b.logs[-4:])
 
 clues = dict(TRIAL, QUEST_TRIAL='66447', QUEST_EOBJ='1', QUEST_REPORT_TRADE='1')
 for key in ('QUEST_EOBJ','QUEST_VARS','QUEST_REPORT_TRADE','QUEST_ALLOW_HANDOVER'):
