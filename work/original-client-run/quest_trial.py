@@ -72,6 +72,14 @@ def apply(plans, log=None, root=None):
                 or not os.path.isfile(os.path.join(root or TRIAL_DIR, '..', 'range-triggers.json'))):
             log('TRIAL %d requires range positions, event enemies and ambush scenes' % qid)
             continue
+        if qid == 66503:
+            import qb_prompt
+            if (any(os.environ.get(k) != '1' for k in ('OF_SCENES_NEW','OF_QB86','OF_QUEST_EOBJ','OF_QUEST_REPORT_TRADE',
+                    'OF_QUEST_ALLOW_HANDOVER','OF_QUEST_VARS')) or os.environ.get('OF_QUEST_VARS_SEED') == 'off'
+                    or (os.environ.get('OF_QB_BIND') or '').strip().lower() == 'strict' or not qb_prompt.quest_served(qid)
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes', '66503.json'))):
+                log('TRIAL 66503 needs QB86 campfire, scenes and seeded handover')
+                continue
         if qid == 66477:
             import qb_prompt
             if (os.environ.get('OF_QB61') != '1' or (os.environ.get('OF_QB_BIND') or '').strip().lower() == 'strict'
@@ -199,6 +207,8 @@ def apply(plans, log=None, root=None):
                 continue  # The snowdrift is an object, not an NPC.
             if qid == 66447 and st['seq'] == 3 and st['type'] == 'interact-eobj':
                 continue  # Three distinct objects, not an NPC scene.
+            if qid == 66503 and st['seq'] == 3 and st.get('questBattleId') == 86:
+                continue  # Only the campfire starts the battle.
             if qid == 66488 and st['seq'] in (3,4):
                 continue  # Handled by duty clear and the Gridania arrival event.
             plans._scenes_from_interactions(st)

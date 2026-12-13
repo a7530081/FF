@@ -161,10 +161,10 @@ def instance_quests(path=None):
     p = path or QB_INSTANCE_PATH
     trials = []
     if os.path.basename(p) == 'instance-bindings.json':
-        for qb, quest in ((35, 66079), (39, 65872), (44, 66196), (60, 66448), (61, 66477)):
+        for qb, quest in ((35, 66079), (39, 65872), (44, 66196), (60, 66448), (61, 66477), (86, 66503)):
             extra = os.path.join(os.path.dirname(p), 'instance-qb%d.json' % qb)
             if (os.environ.get('OF_QB%d' % qb) == '1' and os.path.isfile(extra)
-                    and (qb != 35 or os.environ.get('OF_QUEST_EOBJ') == '1')):
+                    and (qb not in (35,86) or os.environ.get('OF_QUEST_EOBJ') == '1')):
                 trials.append((qb, quest, extra))
     try:
         key = (os.path.abspath(p), os.path.getmtime(p), tuple((qb, os.path.getmtime(f)) for qb, _, f in trials))
@@ -230,7 +230,7 @@ def apply(plans, supported, log=None, path=None):
         log('STATION switches ignored: the trial routes need OF_SCENES_NEW=1 (SceneRun path); nothing waived')
         return changed
     entries = dict(allow_list(path))
-    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 69401):
+    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 69401):
         pilot = encounter_entry(plans, qid)
         if pilot:
             entries[qid] = pilot
@@ -429,6 +429,12 @@ def encounter_entry(plans, qid):
         return dict(questId=qid, listed=False, eventObjects=[
             dict(seq=seq, eobjBaseId=base, placements=[dict(territoryId=zone, instanceId=site)])
             for zone, seq, base, site, _ in BANQUET[qid]])
+    if qid == 66503:
+        q = plans.get(qid)
+        if not q or not q.get('trial') or not on('eobj') or qid not in instance_quests():
+            return None
+        return dict(questId=qid, listed=False, eventObjects=[
+            dict(seq=3, eobjBaseId=2002189, placements=[dict(territoryId=138, instanceId=4300218)])])
     if qid not in (*SEARCH_SITES, *BAIT, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 69401) or not on('eobj') or (qid not in (66384, 66447, 66476, 66492) and not on('event-enemies')):
         return None
     q = plans.get(qid)
@@ -637,7 +643,12 @@ def route_quest_eobj(flow, s, step, entry):
     prompt = any(sc.get('startsQuestBattle') for sc in scenes)
     if (it.get('handsOverItems') or any(sc.get('handsOverItems') for sc in scenes)) and not evf.handover_allowed():
         return stop('hand-over interaction needs OF_QUEST_ALLOW_HANDOVER=1')
-    if any(sc.get('fadeOutWithoutFadeIn') for sc in scenes):
+    if qid == 66503:
+        # Only scene 9 has a YesNoQuestBattle. The instance transition consumes its fade.
+        if (not encounter_entry(flow.plans,qid) or (flow.table.territory,seq,base,inst)!=(138,3,2002189,4300218)
+                or [sc.get('scene') for sc in scenes]!=[9] or not instance_prompt(qid,st,it)):
+            return stop('wrong campfire or unavailable battle')
+    elif any(sc.get('fadeOutWithoutFadeIn') for sc in scenes):
         return stop('fade-out without fade-in (zone move not in the scene data, M3) is not served')
     if prompt and battle_mode() == 'instance' and not instance_prompt(qid, st, it):
         return stop('unavailable instance prompt')

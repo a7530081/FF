@@ -154,7 +154,12 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
         if (def.PromptSeq == def.BattleSeq)
         {
             if (!atBattle || step.Type != "quest-battle") return ("not-a-battle-prompt-step", null, "");
-            if (id == 65879 && questBattleId == 45)
+            if (id == 66503)
+            {
+                if (!q.IsTrial || entry.Seq!=3 || questBattleId!=86 || npc!=0 || eobj!=2002189 || instance!=4300218 ||
+                    !step.TargetEobjPlacements.Contains((eobj,instance))) return ("wrong-campfire",null,"");
+            }
+            else if (id == 65879 && questBattleId == 45)
             {
                 if (entry.Seq != 2 || npc != 0 || eobj != 2001592 || instance != 4092602 ||
                     !step.TargetEobjPlacements.Contains((eobj,instance))) return ("wrong-ambush-placement", null, "");
