@@ -1,0 +1,22 @@
+{
+ "lane": "c5-sys-hunts",
+ "status": "Inert. No bill acceptance or kill listener until the client board protocol is verified.",
+ "switch": {
+  "name": "OF_E27_HUNTS",
+  "default": "off",
+  "effect": "HuntBills.Attach returns non-null only when OF_E27_HUNTS=1; no hook calls it until HOOKS.md is applied"
+ },
+ "files": {
+  "data/original-client/e27-sys-hunts/build_hunts_table.py": "builder (TC sheets read-only -> hunts-table.json)",
+  "data/original-client/e27-sys-hunts/hunts-table.json": "generated table: 22 order types, 316 bills, 810 targets, 267 ARR lines",
+  "data/original-client/e27-sys-hunts/check_hunts.py": "Offline rebuild, ARR facts and disabled registration checks",
+  "src/Reimagined.OriginalFront/E27/HuntBills.cs": "Default-off ARR bill rules with offline daily and weekly replay"
+ },
+ "offlineTests": [
+  "work/original-client-study/venv/Scripts/python.exe -I -B -X utf8 data/original-client/e27-sys-hunts/check_hunts.py",
+  "HuntBills.SelfCheck(\"data/original-client/e27-sys-hunts/hunts-table.json\")"
+ ],
+ "supersedes": "work/codex/systems/solo-round2/hunts (proposal; its Python Bill is not used)",
+ "enabled": false,
+ "register": []
+}

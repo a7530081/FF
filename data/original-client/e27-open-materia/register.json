@@ -1,0 +1,65 @@
+{
+ "schema": "e27-register/1",
+ "lane": "open-materia",
+ "status": "inert: nothing in src/ or the front reads this folder; register is intentionally empty",
+ "register": [],
+ "held": {
+  "66174": "plain accept+report (capabilities []), but its reward scene calls LearningAction(general action 14 精製魔晶石) + ScreenImage + HowTo and no server code grants a GeneralAction UnlockLink; also needs a playable.json entry, a scenes/66174.json and the 精製魔晶石 window/packets to be of any use",
+  "66999": "plain talk quest (capabilities []); UNLOCK_MATERIA_TRANSMUTATION 211 has no known server effect; same missing playable.json entry / scene map",
+  "66175": "ClassJobCategory 33 crafter eligibility and GeneralAction 12 unlock remain OPEN",
+  "66176": "needs 66175 and a meld-event listener (5010000, uint8A 19)",
+  "65808": "already in playable.json (hand-over: needs OF_QUEST_ALLOW_HANDOVER=1); nothing to add"
+ },
+ "data": [
+  {
+   "path": "data/original-client/e27-open-materia/materia-table.json",
+   "use": "Materia sheet: 33 materia rows x grade items (TC names), values, BaseParam names"
+  },
+  {
+   "path": "data/original-client/e27-open-materia/meld-rate-tables.json",
+   "use": "MateriaGrade / MateriaJoinRate / MateriaJoinRateGatherCraft / MateriaParam raw columns (+ cross-checks)"
+  },
+  {
+   "path": "data/original-client/e27-open-materia/item-materia-slots.json",
+   "use": "item ids grouped by MateriaSlotCount (col 86) and bool col 87"
+  },
+  {
+   "path": "data/original-client/e27-open-materia/general-actions.json",
+   "use": "GeneralAction 5/7/8/12/13/14 and the candidate UnlockLink column"
+  },
+  {
+   "path": "data/original-client/e27-open-materia/addon-texts.json",
+   "use": "TC UI strings for meld / extract / 精煉度"
+  },
+  {
+   "path": "data/original-client/e27-open-materia/unlock-quests.json",
+   "use": "unlock chain, NPCs, blockers"
+  },
+  {
+   "path": "data/original-client/e27-open-materia/npc-services.json",
+   "use": "materia handler NPCs (CustomTalk labels)"
+  },
+  {
+   "path": "data/original-client/e27-open-materia/candidates/66174.json",
+   "use": "DISABLED playable-shaped definition + scene map"
+  },
+  {
+   "path": "data/original-client/e27-open-materia/candidates/66999.json",
+   "use": "DISABLED playable-shaped definition + scene map"
+  }
+ ],
+ "checks": [
+  {
+   "cmd": "REPO_ROOT=. python -I -B -X utf8 data/original-client/e27-open-materia/check_open_materia.py",
+   "expect": "OK <n> checks"
+  }
+ ],
+ "sharedListsNotEdited": [
+  "playable.json",
+  "definitions-e25d.json",
+  "ClientQuests.cs",
+  "items.json",
+  "unlocks.json"
+ ],
+ "enabled": false
+}

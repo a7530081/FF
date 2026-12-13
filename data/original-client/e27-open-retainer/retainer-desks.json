@@ -1,0 +1,148 @@
+{
+ "schema": "e27-open-retainer/1/desks",
+ "status": "DATA ONLY; nothing here was run in the client or the server",
+ "customTalk": {
+  "rows": {
+   "720905": {
+    "script": "CmnDefRetainerDesk_00009",
+    "text65": "管理僱員"
+   },
+   "720906": {
+    "script": "CmnDefRetainerCall_00010",
+    "text65": "傳喚僱員"
+   },
+   "720907": {
+    "script": "CmnDefRetainerRemove_00011",
+    "text65": "解雇僱員"
+   }
+  },
+  "deskArgs": {
+   "deskNpcs(args 41-43)": [
+    1003275,
+    1000233,
+    1001963
+   ],
+   "note": "Args 41/42/43 are NPC_OF_LIMSA / NPC_OF_GRIDANIA / NPC_OF_ULDAH in the decoded script defines; the other args (Ishgard 1011198, 1018983, 1037056, 1048384) belong to later expansions"
+  }
+ },
+ "defaultTalkRows": {
+  "589871": [
+   "你好。\n這裡是僱員的聘用窗口。",
+   "非常抱歉，\n現在窗口暫停受理聘用申請。"
+  ],
+  "589966": [
+   "歡迎光臨。\n這裡是僱員接待窗口。",
+   "不過很抱歉，目前停止服務。"
+  ],
+  "589967": [
+   "我是負責僱員公告板的解說。"
+  ]
+ },
+ "desks": [
+  {
+   "enpcBaseId": 1003275,
+   "name": "弗里德維布",
+   "title": "僱員窗口",
+   "territoryId": 129,
+   "instanceId": 4082176,
+   "position": [
+    -147.0882,
+    18.2,
+    14.382
+   ],
+   "yaw": 0.32762,
+   "layer": "QST_ENPC02",
+   "spawnPolicy": "standing",
+   "handlers": [
+    {
+     "kind": "Quest",
+     "handlerId": 65648,
+     "questId": 65648,
+     "name": "漂泊的水手",
+     "role": "target"
+    },
+    {
+     "kind": "CustomTalk",
+     "handlerId": 720905,
+     "label": "CmnDefRetainerDesk_00009"
+    },
+    {
+     "kind": "Quest",
+     "handlerId": 66969,
+     "questId": 66969,
+     "name": "僱員大探險（利姆薩・羅敏薩）",
+     "role": "target"
+    }
+   ],
+   "source": "data/original-client/npcs/129.json"
+  },
+  {
+   "enpcBaseId": 1000233,
+   "name": "帕內爾",
+   "title": "僱員窗口",
+   "territoryId": 133,
+   "instanceId": 1141249,
+   "position": [
+    168.6579,
+    15.4573,
+    -95.9855
+   ],
+   "yaw": -1.73031,
+   "layer": "QST_ENPC_002",
+   "spawnPolicy": "standing",
+   "handlers": [
+    {
+     "kind": "Quest",
+     "handlerId": 65560,
+     "questId": 65560,
+     "name": "強人所難",
+     "role": "target"
+    },
+    {
+     "kind": "Quest",
+     "handlerId": 66968,
+     "questId": 66968,
+     "name": "僱員大探險（格里達尼亞）",
+     "role": "target"
+    },
+    {
+     "kind": "CustomTalk",
+     "handlerId": 720905,
+     "label": "CmnDefRetainerDesk_00009"
+    }
+   ],
+   "source": "data/original-client/npcs/133.json"
+  },
+  {
+   "enpcBaseId": 1001963,
+   "name": "恰恰比",
+   "title": "僱員窗口",
+   "territoryId": 131,
+   "instanceId": 3642867,
+   "position": [
+    106.0654,
+    4.6234,
+    -71.9768
+   ],
+   "yaw": 2.14238,
+   "layer": "QST_ENPC_013",
+   "spawnPolicy": "standing",
+   "handlers": [
+    {
+     "kind": "CustomTalk",
+     "handlerId": 720905,
+     "label": "CmnDefRetainerDesk_00009"
+    },
+    {
+     "kind": "Quest",
+     "handlerId": 66970,
+     "questId": 66970,
+     "name": "僱員大探險（烏爾達哈）",
+     "role": "target"
+    }
+   ],
+   "source": "data/original-client/npcs/131.json"
+  }
+ ],
+ "menuEntriesFromScript": "main menu = [create/hire, register-market-in-this-city (city specific), ...]; per-city register strings LIMSA/GRIDANIA/ULDAH; full list in data/story/scenes/custom/cmndefretainerdesk_00009.json scene 0"
+}

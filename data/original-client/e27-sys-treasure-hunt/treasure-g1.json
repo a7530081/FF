@@ -1,0 +1,758 @@
+{
+ "schema": "e27-sys-treasure-hunt/1",
+ "status": "default-off data (OF_TREASURE_HUNT); engineering data only, nothing here was seen in the client",
+ "generator": "work/e27/lanes/c5-sys-treasure-hunt/build_treasure_data.py",
+ "rank": {
+  "row": 1,
+  "icon": 60356,
+  "mapItem": 6688,
+  "mapItemName": "陳舊的地圖G1",
+  "mapItemDescription": "裝在瓶子裡的陳舊地圖。 / 可以透過「解讀」來破譯上面的具體內容。 / 推薦等級：40級",
+  "mapItemStackSize": 1,
+  "mapItemIsUnique": true,
+  "keyItem": 2001087,
+  "keyItemName": "寶物地圖G1",
+  "instanceMap": 0,
+  "maxPartySize": 1,
+  "treasureHuntTexture": 0,
+  "note": "TreasureHuntRank rows 0 and 1 are identical; TreasureSpot row 0 has one empty subrow (Location 0), row 1 has the spots"
+ },
+ "unlock": {
+  "quest": 66747,
+  "questName": "浪漫的寶藏獵人",
+  "questId": "SubCts802_01211",
+  "generalActionReward": [
+   19,
+   20
+  ]
+ },
+ "actions": {
+  "decipher": {
+   "generalAction": 19,
+   "name": "解讀",
+   "description": "解讀陳舊的地圖。",
+   "action": 1694,
+   "cast100ms": 20,
+   "recast100ms": 0,
+   "unlockLink": 25
+  },
+  "dig": {
+   "generalAction": 20,
+   "name": "挖掘",
+   "description": "探索周圍環境以確認地圖上記載的寶物是否存在。 / <><>範圍：<><>半徑30米",
+   "action": 1695,
+   "cast100ms": 0,
+   "recast100ms": 100,
+   "cooldownGroup": 67,
+   "canUseWhileMounted": true,
+   "unlockLink": 25,
+   "radiusMetres": 30
+  }
+ },
+ "howTo": {
+  "1411": "「陳舊的地圖」可以使用<><>「解讀」<><>指令來進行解讀。 /  / 另外，採集完「陳舊的地圖」後， / 一段時間內無法再次採集。 /  / 再次採集「陳舊的地圖」的時間 / 可以在<><>「任務情報」<><>裡確認。",
+  "1420": "共通技能<><>「解讀」<><>可以用來分析<><>「陳舊的地圖」<><>的具體內容。 /  / 解讀清楚之後，<><>「陳舊的地圖」<><>會變成任務道具<><>「寶物地圖」<><>，並且會標記出埋藏有寶物的地點。",
+  "1421": "寶物地圖一次只能持有一張。 /  / 要解讀其他「陳舊的地圖」時必須要先尋找到手中已有的「寶物地圖」所記載的寶物，或者將「寶物地圖」丟棄掉。",
+  "1431": "到達推定地點之後使用共通技能<><>「挖掘」<><>可以嘗試尋找是否埋藏著寶物。 /  / 如果位置推定正確則一定會挖到寶箱。"
+ },
+ "logMessages": {
+  "3750": {
+   "text": "「<>」解讀成功。 / 獲得了任務道具「<>」！",
+   "textHex": "e3808c02280aff054974656de8020103e3808de8a7a3e8ae80e68890e58a9fe3808202100103e78db2e5be97e4ba86e4bbbbe58b99e98193e585b7e3808c02280fff0a4576656e744974656de8030103e3808defbc81"
+  },
+  "3751": {
+   "text": "附近好像沒有<>……",
+   "textHex": "e99984e8bf91e5a5bde5838fe6b292e69c8902081be4e80201ff07e5afb6e7aeb1ff0de582b3e98081e9ad94e7b48b03e280a6e280a6"
+  },
+  "3752": {
+   "text": "限制時間已過，<>消失了……",
+   "textHex": "e99990e588b6e69982e99693e5b7b2e9818eefbc8c020930e802ff07e5afb6e7aeb1ff0de582b3e98081e9ad94e7b48bff16e5afb6e7aeb1e5928ce582b3e98081e9ad94e7b48b03e6b688e5a4b1e4ba86e280a6e280a6"
+  },
+  "3753": {
+   "text": "沒有持有寶物地圖，寶箱消失了……",
+   "textHex": "e6b292e69c89e68c81e69c89e5afb6e789a9e59cb0e59c96efbc8ce5afb6e7aeb1e6b688e5a4b1e4ba86e280a6e280a6"
+  },
+  "3754": {
+   "text": "寶箱被嚴密地封鎖著。",
+   "textHex": "e5afb6e7aeb1e8a2abe59ab4e5af86e59cb0e5b081e98e96e89197e38082"
+  },
+  "3755": {
+   "text": "成功打開了寶箱的鎖！",
+   "textHex": "e68890e58a9fe68993e9968be4ba86e5afb6e7aeb1e79a84e98e96efbc81"
+  },
+  "3758": {
+   "text": "手中沒有能夠解讀的地圖。",
+   "textHex": "e6898be4b8ade6b292e69c89e883bde5a4a0e8a7a3e8ae80e79a84e59cb0e59c96e38082"
+  },
+  "3759": {
+   "text": "發現<>！",
+   "textHex": "e799bce78fbe020824e4e80201ff10e99ab1e8978fe79a84e5afb6e7aeb1ff0de582b3e98081e9ad94e7b48b03efbc81"
+  },
+  "3760": {
+   "text": "手中沒有能夠挖掘的地圖。",
+   "textHex": "e6898be4b8ade6b292e69c89e883bde5a4a0e68c96e68e98e79a84e59cb0e59c96e38082"
+  },
+  "3761": {
+   "text": "已經找到<>了。",
+   "textHex": "e5b7b2e7b693e689bee588b002081be4e80201ff07e5afb6e7aeb1ff0de582b3e98081e9ad94e7b48b03e4ba86e38082"
+  },
+  "3767": {
+   "text": "已經解讀出「<>」了，無法解讀其他古地圖。",
+   "textHex": "e5b7b2e7b693e8a7a3e8ae80e587bae3808c02280fff0a4576656e744974656de8020103e3808de4ba86efbc8ce784a1e6b395e8a7a3e8ae80e585b6e4bb96e58fa4e59cb0e59c96e38082"
+  },
+  "3788": {
+   "text": "無法解讀，目前處於任務中。",
+   "textHex": "e784a1e6b395e8a7a3e8ae80efbc8ce79baee5898de89995e696bce4bbbbe58b99e4b8ade38082"
+  }
+ },
+ "spots": [
+  {
+   "rank": 1,
+   "sub": 0,
+   "level": 4512071,
+   "territory": 148,
+   "map": 4,
+   "levelType": 40,
+   "x": 364.934,
+   "y": 6.7462,
+   "z": 60.0566,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 1,
+   "level": 4520393,
+   "territory": 148,
+   "map": 4,
+   "levelType": 40,
+   "x": -105.506,
+   "y": 6.1314,
+   "z": -161.929,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 2,
+   "level": 4520394,
+   "territory": 148,
+   "map": 4,
+   "levelType": 40,
+   "x": 63.1538,
+   "y": -23.5674,
+   "z": 272.073,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 3,
+   "level": 4512095,
+   "territory": 152,
+   "map": 5,
+   "levelType": 40,
+   "x": -408.017,
+   "y": 0.3151,
+   "z": 87.4662,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 4,
+   "level": 4520424,
+   "territory": 152,
+   "map": 5,
+   "levelType": 40,
+   "x": -315.02,
+   "y": 18.015,
+   "z": 384.054,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 5,
+   "level": 4520426,
+   "territory": 152,
+   "map": 5,
+   "levelType": 40,
+   "x": 57.8906,
+   "y": 1.9795,
+   "z": 182.674,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 6,
+   "level": 4512105,
+   "territory": 153,
+   "map": 6,
+   "levelType": 40,
+   "x": -209.145,
+   "y": 8.8392,
+   "z": 8.1775,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 7,
+   "level": 4520449,
+   "territory": 153,
+   "map": 6,
+   "levelType": 40,
+   "x": -308.58,
+   "y": 0.1701,
+   "z": 405.546,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 8,
+   "level": 4520451,
+   "territory": 153,
+   "map": 6,
+   "levelType": 40,
+   "x": 307.057,
+   "y": 10.8318,
+   "z": -191.707,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 9,
+   "level": 4512117,
+   "territory": 154,
+   "map": 7,
+   "levelType": 40,
+   "x": 246.609,
+   "y": -7.3055,
+   "z": -3.19,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 10,
+   "level": 4520460,
+   "territory": 154,
+   "map": 7,
+   "levelType": 40,
+   "x": 290.621,
+   "y": -25.5615,
+   "z": 166.391,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 11,
+   "level": 4520462,
+   "territory": 154,
+   "map": 7,
+   "levelType": 40,
+   "x": -59.166,
+   "y": -47.319,
+   "z": 335.308,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 12,
+   "level": 4512320,
+   "territory": 134,
+   "map": 15,
+   "levelType": 40,
+   "x": 55.807,
+   "y": 66.0787,
+   "z": -293.423,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 13,
+   "level": 4520494,
+   "territory": 134,
+   "map": 15,
+   "levelType": 40,
+   "x": 138.935,
+   "y": 62.4758,
+   "z": 303.391,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 14,
+   "level": 4520504,
+   "territory": 134,
+   "map": 15,
+   "levelType": 40,
+   "x": 49.6777,
+   "y": 53.3,
+   "z": -119.06,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 15,
+   "level": 4517195,
+   "territory": 135,
+   "map": 16,
+   "levelType": 40,
+   "x": 62.6732,
+   "y": 54.253,
+   "z": 180.864,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 16,
+   "level": 4520505,
+   "territory": 135,
+   "map": 16,
+   "levelType": 40,
+   "x": 448.652,
+   "y": 57.2935,
+   "z": -6.4468,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 17,
+   "level": 4520506,
+   "territory": 135,
+   "map": 16,
+   "levelType": 40,
+   "x": -72.3428,
+   "y": 51.5504,
+   "z": 542.036,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 18,
+   "level": 4512323,
+   "territory": 137,
+   "map": 17,
+   "levelType": 40,
+   "x": 269.083,
+   "y": 43.1796,
+   "z": 524.073,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 19,
+   "level": 4520517,
+   "territory": 137,
+   "map": 17,
+   "levelType": 40,
+   "x": 52.8726,
+   "y": 57.2123,
+   "z": 105.626,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 20,
+   "level": 4520518,
+   "territory": 137,
+   "map": 17,
+   "levelType": 40,
+   "x": -199.386,
+   "y": 48.7056,
+   "z": 590.497,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 21,
+   "level": 4512324,
+   "territory": 138,
+   "map": 18,
+   "levelType": 40,
+   "x": 638.56,
+   "y": 40.3041,
+   "z": 333.233,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 22,
+   "level": 4520525,
+   "territory": 138,
+   "map": 18,
+   "levelType": 40,
+   "x": 159.819,
+   "y": -11.9404,
+   "z": 106.249,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 23,
+   "level": 4520526,
+   "territory": 138,
+   "map": 18,
+   "levelType": 40,
+   "x": 451.34,
+   "y": 5.2966,
+   "z": 277.006,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 24,
+   "level": 4512325,
+   "territory": 139,
+   "map": 19,
+   "levelType": 40,
+   "x": 688.531,
+   "y": -0.9926,
+   "z": 163.217,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 25,
+   "level": 4520535,
+   "territory": 139,
+   "map": 19,
+   "levelType": 40,
+   "x": -350.379,
+   "y": -0.8243,
+   "z": 143.891,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 26,
+   "level": 4520540,
+   "territory": 139,
+   "map": 19,
+   "levelType": 40,
+   "x": 414.888,
+   "y": -1.4329,
+   "z": 184.304,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 27,
+   "level": 4512326,
+   "territory": 180,
+   "map": 30,
+   "levelType": 40,
+   "x": -361.894,
+   "y": 52.0276,
+   "z": -264.042,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 28,
+   "level": 4520566,
+   "territory": 180,
+   "map": 30,
+   "levelType": 40,
+   "x": -64.0125,
+   "y": 63.8216,
+   "z": -280.704,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 29,
+   "level": 4520567,
+   "territory": 180,
+   "map": 30,
+   "levelType": 40,
+   "x": -52.9031,
+   "y": 63.7635,
+   "z": -219.639,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 30,
+   "level": 4512327,
+   "territory": 140,
+   "map": 20,
+   "levelType": 40,
+   "x": 91.55,
+   "y": 16.5844,
+   "z": 129.485,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 31,
+   "level": 4520608,
+   "territory": 140,
+   "map": 20,
+   "levelType": 40,
+   "x": 140.352,
+   "y": 57.2015,
+   "z": 270.127,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 32,
+   "level": 4520609,
+   "territory": 140,
+   "map": 20,
+   "levelType": 40,
+   "x": -250.317,
+   "y": 15.8229,
+   "z": -338.87,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 33,
+   "level": 4512328,
+   "territory": 141,
+   "map": 21,
+   "levelType": 40,
+   "x": 141.407,
+   "y": 4.5644,
+   "z": 639.668,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 34,
+   "level": 4520619,
+   "territory": 141,
+   "map": 21,
+   "levelType": 40,
+   "x": 191.67,
+   "y": 4.3937,
+   "z": -171.487,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 35,
+   "level": 4520618,
+   "territory": 141,
+   "map": 21,
+   "levelType": 40,
+   "x": -199.26,
+   "y": 24.8136,
+   "z": -124.013,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 36,
+   "level": 4512329,
+   "territory": 145,
+   "map": 22,
+   "levelType": 40,
+   "x": 261.33,
+   "y": 7.7598,
+   "z": -119.245,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 37,
+   "level": 4520628,
+   "territory": 145,
+   "map": 22,
+   "levelType": 40,
+   "x": 127.007,
+   "y": 10.7836,
+   "z": -147.529,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 38,
+   "level": 4520629,
+   "territory": 145,
+   "map": 22,
+   "levelType": 40,
+   "x": -331.017,
+   "y": -19.2263,
+   "z": -110.556,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 39,
+   "level": 4515973,
+   "territory": 146,
+   "map": 23,
+   "levelType": 40,
+   "x": 56.5806,
+   "y": 9.9631,
+   "z": -417.987,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 40,
+   "level": 4520638,
+   "territory": 146,
+   "map": 23,
+   "levelType": 40,
+   "x": -176.007,
+   "y": 7.5534,
+   "z": 416.237,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 41,
+   "level": 4520639,
+   "territory": 146,
+   "map": 23,
+   "levelType": 40,
+   "x": -343.255,
+   "y": 12.6414,
+   "z": -276.047,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 42,
+   "level": 4512332,
+   "territory": 155,
+   "map": 53,
+   "levelType": 40,
+   "x": 327.26,
+   "y": 257.967,
+   "z": 117.762,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 43,
+   "level": 4520585,
+   "territory": 155,
+   "map": 53,
+   "levelType": 40,
+   "x": 155.287,
+   "y": 227.363,
+   "z": 289.091,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  },
+  {
+   "rank": 1,
+   "sub": 44,
+   "level": 4520586,
+   "territory": 155,
+   "map": 53,
+   "levelType": 40,
+   "x": 111.416,
+   "y": 292.578,
+   "z": -76.1487,
+   "mapOffsetX": 0.0,
+   "mapOffsetY": 0.0
+  }
+ ],
+ "sources": {
+  "Action": [
+   {
+    "page": "Action_0_tc.exd",
+    "sha256": "4d797f79c8011cb63fc9bb0e8cb894e5929f18096bd863a5ae3665c93df98dcf"
+   }
+  ],
+  "EventItem": [
+   {
+    "page": "EventItem_2000000_tc.exd",
+    "sha256": "eb1bb72ab51897b8253b0eefd9a867478b8a20bd5222b319ed5685a30746debb"
+   }
+  ],
+  "GeneralAction": [
+   {
+    "page": "GeneralAction_0_tc.exd",
+    "sha256": "56df76b23351c538bf1547e10d3ebbc435b619e4368989265b984a716a574aa7"
+   }
+  ],
+  "HowToPage": [
+   {
+    "page": "HowToPage_0_tc.exd",
+    "sha256": "8e9efb2b356803ff8dad722a9cb6f56be3ba0fa2589861a06b56f6d5547d5670"
+   }
+  ],
+  "Item": [
+   {
+    "page": "Item_6500_tc.exd",
+    "sha256": "a809ffc0d3ad61da4050f0a0fc44df6f8c588deda55fa50816003a5d13199b37"
+   }
+  ],
+  "Level": [
+   {
+    "page": "Level_1034660.exd",
+    "sha256": "a72ed22d32780f879e5c49fccf2d0ee896be55660902dc6a543221493cd09362"
+   }
+  ],
+  "LogMessage": [
+   {
+    "page": "LogMessage_0_tc.exd",
+    "sha256": "4d6992c7f5d050289f6527c86fec02617a890a45c354989f845f07982f58d0c4"
+   }
+  ],
+  "Quest": [
+   {
+    "page": "Quest_65536_tc.exd",
+    "sha256": "e2deefb3a6e7bfb1b2a406e940c7264d77993344f42b11bc66573bbc6529faad"
+   }
+  ],
+  "TreasureHuntRank": [
+   {
+    "page": "TreasureHuntRank_0.exd",
+    "sha256": "12077fce60daf8acd413185a8db9380d79d0b3a74d2b5e2f719575f855b34b45"
+   }
+  ],
+  "TreasureSpot": [
+   {
+    "page": "TreasureSpot_0.exd",
+    "sha256": "aea4980dd8cce8f5264676347839e3132261d8ce9aec9c49fe56efe9c129b1f1"
+   }
+  ]
+ },
+ "schemaSource": "FFXIV_TW73_R10_2026-12-10/legacy/r6/catalog/schema/*.json (column names; community schema, physical type/offset re-checked against EXH)"
+}

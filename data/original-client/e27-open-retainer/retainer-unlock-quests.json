@@ -1,0 +1,1178 @@
+{
+ "schema": "e27-open-retainer/1/quests",
+ "status": "DATA ONLY; nothing here was run in the client or the server",
+ "installedBuild": "2026.11.05.0000.0000",
+ "evidence": "MEASURED: local TC sheets via data/story (quest rows, text, QuestParams) and data/original-client/npcs (placements). INFERRED/OPEN labels are on the individual fields.",
+ "openQuestions": [
+  "The sheet says the three 僱員大探險 quests (Lv17, no previous quest, mutually exclusive via questLock) carry UNLOCK_RETAINER; docs/references/tw-7-3/FFXIV_TW_7_3_Reference.md:732 says 'after 拂曉血盟 66045'. Whether the hire menu is gated by these quests, by 66045 or by neither is OPEN (the desk script decode contains no quest check, scene 0 menu is unconditional).",
+  "Quest.json PreviousQuest for the three rows is empty in our decode; an in-client acceptance check beyond Lv17 (e.g. main-scenario progress) is OPEN.",
+  "Which city's quest a player gets is by city of the issuer (player picks any of the three; the other two lock). Starting-city lock behaviour is MEASURED from questLock only."
+ ],
+ "quests": [
+  {
+   "questId": 66968,
+   "name": "僱員大探險（格里達尼亞）",
+   "nativeId": "SubCts811_01432",
+   "level": 17,
+   "classJobCategory": "所有職業",
+   "journal": "黑衣森林支線任務",
+   "previousQuests": [],
+   "questLock": [
+    66969,
+    66970
+   ],
+   "acceptChecks": [],
+   "issuer": {
+    "enpcBaseId": 1008950,
+    "name": "很困惑的冒險者",
+    "territoryId": 132,
+    "levelRow": 4696190,
+    "position": [
+     29.193,
+     -1.412,
+     52.66
+    ]
+   },
+   "target": {
+    "enpcBaseId": 1000233,
+    "name": "帕內爾",
+    "title": "僱員窗口",
+    "territoryId": 133,
+    "levelRow": 1141249,
+    "position": [
+     168.658,
+     15.457,
+     -95.985
+    ]
+   },
+   "eventNpc": {
+    "enpcBaseId": 1008951,
+    "name": "新人僱員",
+    "territoryId": 152,
+    "position": [
+     -51.639,
+     -9.001,
+     296.95
+    ],
+    "levelRow": 4696191,
+    "spawnPolicy": "quest-gated (npcs/152.json)"
+   },
+   "eobj": {
+    "eobjBaseId": 2004103,
+    "territory": 152,
+    "instanceId": 4696198,
+    "layer": "QST_SubCts811_001",
+    "position": [
+     -51.7923,
+     -8.994,
+     296.9874
+    ],
+    "nameInSheet": null
+   },
+   "eventRange": {
+    "instruction": "EVENTRANGE0",
+    "levelRow": 4696194
+   },
+   "enemies": [
+    {
+     "instruction": "ENEMY0",
+     "layoutInstanceId": 4696192,
+     "bnpcNameId": 2757,
+     "name": "飢餓禿鷲",
+     "bnpcBaseId": 12,
+     "territoryId": 152,
+     "position": [
+      -54.7515,
+      -9.1944,
+      295.9792
+     ],
+     "layer": "QST_SubCts811_001",
+     "basis": "BNpcName verbatim from the TC sheet; instance->name pairing is 'reference-derived (Sapphire spawn capture)' in data/story, not an in-client reading"
+    },
+    {
+     "instruction": "ENEMY1",
+     "layoutInstanceId": 4696193,
+     "bnpcNameId": 2757,
+     "name": "飢餓禿鷲",
+     "bnpcBaseId": 12,
+     "territoryId": 152,
+     "position": [
+      -54.302,
+      -8.7582,
+      301.2893
+     ],
+     "layer": "QST_SubCts811_001",
+     "basis": "BNpcName verbatim from the TC sheet; instance->name pairing is 'reference-derived (Sapphire spawn capture)' in data/story, not an in-client reading"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "qty": 2,
+     "text": "在九藤救助新人僱員",
+     "levelRows": [
+      4696199
+     ],
+     "area": [
+      {
+       "territoryId": 152,
+       "position": [
+        -53.77,
+        -18.284,
+        301.69
+       ],
+       "radius": 203.0,
+       "levelType": 51
+      }
+     ]
+    },
+    {
+     "index": 1,
+     "qty": 1,
+     "text": "和格里達尼亞僱員窗口的帕內爾對話",
+     "levelRows": [
+      1141249
+     ],
+     "area": [
+      {
+       "territoryId": 133,
+       "position": [
+        168.658,
+        15.457,
+        -95.985
+       ],
+       "radius": 1.0,
+       "levelType": 8
+      }
+     ]
+    }
+   ],
+   "sequences": [
+    1,
+    255
+   ],
+   "rewards": {
+    "gil": 418,
+    "expFactor": 100,
+    "items": [
+     {
+      "itemId": 21072,
+      "name": "探險幣",
+      "count": 6,
+      "stain": 0
+     }
+    ],
+    "systemReward": [
+     93
+    ],
+    "optionalItems": []
+   },
+   "unlock": {
+    "instruction": "UNLOCK_RETAINER",
+    "value": 179,
+    "label": "INFERRED",
+    "basis": "QuestParams instruction NAME is MEASURED (sheet); that value 179 is the ScreenImage id passed by ScreenImage(UNLOCK_RETAINER) in scene 10 is INFERRED from the script call; what the client does to enable hiring is OPEN"
+   },
+   "journalText": [
+    {
+     "row": 0,
+     "text": "格里達尼亞的很困惑的冒險者有很在意的事情。"
+    },
+    {
+     "row": 1,
+     "text": "接受了很困惑的冒險者的委託，去尋找他的僱員。在東部林區的九藤尋找新人僱員，救助她脫離困境。"
+    },
+    {
+     "row": 2,
+     "text": "救助了新人僱員。她給冒險者準備了謝禮，前往格里達尼亞的僱員窗口找帕內爾領取。"
+    },
+    {
+     "row": 3,
+     "text": "帕內爾將謝禮「探險幣」轉交給了冒險者。使用傳喚鈴叫出自己的僱員，支付探險幣就可以委託他們去執行「僱員探險」。"
+    },
+    {
+     "row": 4,
+     "text": "空欄"
+    },
+    {
+     "row": 5,
+     "text": "空欄"
+    },
+    {
+     "row": 6,
+     "text": "空欄"
+    },
+    {
+     "row": 7,
+     "text": "空欄"
+    },
+    {
+     "row": 8,
+     "text": "空欄"
+    },
+    {
+     "row": 9,
+     "text": "空欄"
+    },
+    {
+     "row": 10,
+     "text": "空欄"
+    },
+    {
+     "row": 11,
+     "text": "空欄"
+    },
+    {
+     "row": 12,
+     "text": "空欄"
+    },
+    {
+     "row": 13,
+     "text": "空欄"
+    },
+    {
+     "row": 14,
+     "text": "空欄"
+    },
+    {
+     "row": 15,
+     "text": "空欄"
+    },
+    {
+     "row": 16,
+     "text": "空欄"
+    },
+    {
+     "row": 17,
+     "text": "空欄"
+    },
+    {
+     "row": 18,
+     "text": "空欄"
+    },
+    {
+     "row": 19,
+     "text": "空欄"
+    },
+    {
+     "row": 20,
+     "text": "空欄"
+    },
+    {
+     "row": 21,
+     "text": "空欄"
+    },
+    {
+     "row": 22,
+     "text": "空欄"
+    }
+   ],
+   "sceneStepKinds": {
+    "0": [
+     "system_talkx2",
+     "quest_offer",
+     "returnx3"
+    ],
+    "1": [
+     "animation",
+     "talk",
+     "turn",
+     "wait",
+     "animation",
+     "talkx3",
+     "quest_accepted",
+     "return"
+    ],
+    "2": [
+     "popup_message",
+     "return"
+    ],
+    "3": [
+     "popup_message",
+     "return",
+     "jmp",
+     "log_message",
+     "return"
+    ],
+    "4": [
+     "position",
+     "turn",
+     "wait",
+     "animation",
+     "turn",
+     "wait",
+     "turnx2",
+     "wait",
+     "camerax3",
+     "wait",
+     "bgm",
+     "fade",
+     "waitx2",
+     "animation",
+     "wait",
+     "animation",
+     "talk",
+     "animation",
+     "wait",
+     "animation",
+     "wait",
+     "animation",
+     "talk",
+     "animation",
+     "wait",
+     "animation",
+     "talk",
+     "animation",
+     "wait",
+     "sound",
+     "wait",
+     "animation",
+     "talk",
+     "animation",
+     "wait",
+     "camera",
+     "animation",
+     "wait",
+     "talk",
+     "wait",
+     "camera",
+     "wait",
+     "camerax3",
+     "animation",
+     "talkx3",
+     "animation",
+     "wait",
+     "animation",
+     "wait",
+     "turn",
+     "wait",
+     "animation",
+     "wait",
+     "visibility",
+     "wait",
+     "fade",
+     "waitx2",
+     "return"
+    ],
+    "9": [
+     "turn",
+     "wait",
+     "animation",
+     "talk",
+     "return"
+    ],
+    "10": [
+     "turn",
+     "wait",
+     "animation",
+     "talkx4",
+     "animation",
+     "talkx2",
+     "quest_reward",
+     "quest_completed",
+     "wait",
+     "screen_image",
+     "system_talkx2",
+     "returnx2"
+    ]
+   },
+   "sceneNotes": {
+    "0": "SystemTalk x2 ('available in all three city-states', 'same reward from any city') then QuestOffer",
+    "2": "ScenarioMessage 察覺到了敵人的氣息！ (condition: enemy-owner checks)",
+    "3": "ScenarioMessage 打倒出現的敵人之後才能進行下一步動作。 while UI8AL < 2 else LogMessage EVENT_NOT_TALK",
+    "4": "cutscene-style scene (Position/camera/Fade/Transparency), the rescue",
+    "10": "QuestReward, QuestCompleted, ScreenImage(UNLOCK_RETAINER), SystemTalk x2"
+   },
+   "capabilitiesNeeded": [
+    "event-npc",
+    "event-enemies",
+    "eobj-interact",
+    "cutscene",
+    "unlock-screen-image"
+   ],
+   "sourceFiles": [
+    "data/story/quests/quests/66968.json",
+    "data/story/scenes/66968.json",
+    "data/original-client/npcs/152.json"
+   ],
+   "listed": false
+  },
+  {
+   "questId": 66969,
+   "name": "僱員大探險（利姆薩・羅敏薩）",
+   "nativeId": "SubCts812_01433",
+   "level": 17,
+   "classJobCategory": "所有職業",
+   "journal": "拉諾西亞支線任務",
+   "previousQuests": [],
+   "questLock": [
+    66968,
+    66970
+   ],
+   "acceptChecks": [],
+   "issuer": {
+    "enpcBaseId": 1005412,
+    "name": "很困惑的冒險者",
+    "territoryId": 129,
+    "levelRow": 4696180,
+    "position": [
+     -108.116,
+     18.0,
+     -0.213
+    ]
+   },
+   "target": {
+    "enpcBaseId": 1003275,
+    "name": "弗里德維布",
+    "title": "僱員窗口",
+    "territoryId": 129,
+    "levelRow": 4082176,
+    "position": [
+     -147.088,
+     18.2,
+     14.382
+    ]
+   },
+   "eventNpc": {
+    "enpcBaseId": 1005413,
+    "name": "新人僱員",
+    "territoryId": 138,
+    "position": [
+     248.497,
+     -11.807,
+     97.459
+    ],
+    "levelRow": 4696183,
+    "spawnPolicy": "quest-gated (npcs/138.json)"
+   },
+   "eobj": {
+    "eobjBaseId": 2004104,
+    "territory": 138,
+    "instanceId": 4696188,
+    "layer": "QST_SubCts812_001",
+    "position": [
+     248.7252,
+     -11.8708,
+     97.9581
+    ],
+    "nameInSheet": null
+   },
+   "eventRange": {
+    "instruction": "EVENTRANGE0",
+    "levelRow": 4696186
+   },
+   "enemies": [
+    {
+     "instruction": "ENEMY0",
+     "layoutInstanceId": 4696184,
+     "bnpcNameId": 2755,
+     "name": "凶殘螳螂",
+     "bnpcBaseId": 397,
+     "territoryId": 138,
+     "position": [
+      247.835,
+      -12.3379,
+      102.2792
+     ],
+     "layer": "QST_SubCts812_001",
+     "basis": "BNpcName verbatim from the TC sheet; instance->name pairing is 'reference-derived (Sapphire spawn capture)' in data/story, not an in-client reading"
+    },
+    {
+     "instruction": "ENEMY1",
+     "layoutInstanceId": 4696185,
+     "bnpcNameId": 2755,
+     "name": "凶殘螳螂",
+     "bnpcBaseId": 397,
+     "territoryId": 138,
+     "position": [
+      253.5558,
+      -11.8359,
+      99.2885
+     ],
+     "layer": "QST_SubCts812_001",
+     "basis": "BNpcName verbatim from the TC sheet; instance->name pairing is 'reference-derived (Sapphire spawn capture)' in data/story, not an in-client reading"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "qty": 2,
+     "text": "在骷髏谷救助新人僱員",
+     "levelRows": [
+      4696189
+     ],
+     "area": [
+      {
+       "territoryId": 138,
+       "position": [
+        257.236,
+        -20.867,
+        103.995
+       ],
+       "radius": 203.0,
+       "levelType": 51
+      }
+     ]
+    },
+    {
+     "index": 1,
+     "qty": 1,
+     "text": "和利姆薩・羅敏薩僱員窗口的弗里德維布對話",
+     "levelRows": [
+      4082176
+     ],
+     "area": [
+      {
+       "territoryId": 129,
+       "position": [
+        -147.088,
+        18.2,
+        14.382
+       ],
+       "radius": 1.0,
+       "levelType": 8
+      }
+     ]
+    }
+   ],
+   "sequences": [
+    1,
+    255
+   ],
+   "rewards": {
+    "gil": 418,
+    "expFactor": 100,
+    "items": [
+     {
+      "itemId": 21072,
+      "name": "探險幣",
+      "count": 6,
+      "stain": 0
+     }
+    ],
+    "systemReward": [
+     93
+    ],
+    "optionalItems": []
+   },
+   "unlock": {
+    "instruction": "UNLOCK_RETAINER",
+    "value": 179,
+    "label": "INFERRED",
+    "basis": "QuestParams instruction NAME is MEASURED (sheet); that value 179 is the ScreenImage id passed by ScreenImage(UNLOCK_RETAINER) in scene 10 is INFERRED from the script call; what the client does to enable hiring is OPEN"
+   },
+   "journalText": [
+    {
+     "row": 0,
+     "text": "利姆薩・羅敏薩的很困惑的冒險者有很在意的事情。"
+    },
+    {
+     "row": 1,
+     "text": "接受了很困惑的冒險者的委託，去尋找他的僱員。在西拉諾西亞的骷髏谷尋找新人僱員，救助他脫離困境。"
+    },
+    {
+     "row": 2,
+     "text": "救助了新人僱員。他給冒險者準備了謝禮，前往利姆薩・羅敏薩的僱員窗口找弗里德維布領取。"
+    },
+    {
+     "row": 3,
+     "text": "弗里德維布將謝禮「探險幣」轉交給了冒險者。使用傳喚鈴叫出自己的僱員，支付探險幣就可以委託他們去執行「僱員探險」。"
+    },
+    {
+     "row": 4,
+     "text": "空欄"
+    },
+    {
+     "row": 5,
+     "text": "空欄"
+    },
+    {
+     "row": 6,
+     "text": "空欄"
+    },
+    {
+     "row": 7,
+     "text": "空欄"
+    },
+    {
+     "row": 8,
+     "text": "空欄"
+    },
+    {
+     "row": 9,
+     "text": "空欄"
+    },
+    {
+     "row": 10,
+     "text": "空欄"
+    },
+    {
+     "row": 11,
+     "text": "空欄"
+    },
+    {
+     "row": 12,
+     "text": "空欄"
+    },
+    {
+     "row": 13,
+     "text": "空欄"
+    },
+    {
+     "row": 14,
+     "text": "空欄"
+    },
+    {
+     "row": 15,
+     "text": "空欄"
+    },
+    {
+     "row": 16,
+     "text": "空欄"
+    },
+    {
+     "row": 17,
+     "text": "空欄"
+    },
+    {
+     "row": 18,
+     "text": "空欄"
+    },
+    {
+     "row": 19,
+     "text": "空欄"
+    },
+    {
+     "row": 20,
+     "text": "空欄"
+    },
+    {
+     "row": 21,
+     "text": "空欄"
+    },
+    {
+     "row": 22,
+     "text": "空欄"
+    }
+   ],
+   "sceneStepKinds": {
+    "0": [
+     "system_talkx2",
+     "quest_offer",
+     "returnx3"
+    ],
+    "1": [
+     "animation",
+     "talk",
+     "turn",
+     "wait",
+     "animation",
+     "talkx3",
+     "quest_accepted",
+     "return"
+    ],
+    "2": [
+     "popup_message",
+     "return"
+    ],
+    "3": [
+     "popup_message",
+     "return",
+     "jmp",
+     "log_message",
+     "return"
+    ],
+    "4": [
+     "position",
+     "turn",
+     "wait",
+     "animation",
+     "turn",
+     "wait",
+     "turnx2",
+     "wait",
+     "camerax3",
+     "wait",
+     "bgm",
+     "fade",
+     "waitx2",
+     "animation",
+     "wait",
+     "animation",
+     "talk",
+     "animation",
+     "wait",
+     "animation",
+     "wait",
+     "camerax2",
+     "animation",
+     "talk",
+     "animation",
+     "wait",
+     "animation",
+     "talk",
+     "animation",
+     "wait",
+     "sound",
+     "wait",
+     "animation",
+     "talk",
+     "animation",
+     "wait",
+     "camera",
+     "animation",
+     "wait",
+     "talk",
+     "wait",
+     "camera",
+     "wait",
+     "camerax3",
+     "animation",
+     "talkx3",
+     "animation",
+     "wait",
+     "animation",
+     "wait",
+     "turn",
+     "wait",
+     "animation",
+     "wait",
+     "visibility",
+     "wait",
+     "fade",
+     "waitx2",
+     "return"
+    ],
+    "9": [
+     "turn",
+     "wait",
+     "animation",
+     "talk",
+     "return"
+    ],
+    "10": [
+     "turn",
+     "wait",
+     "animation",
+     "talkx4",
+     "animation",
+     "talkx2",
+     "quest_reward",
+     "quest_completed",
+     "wait",
+     "screen_image",
+     "system_talkx2",
+     "returnx2"
+    ]
+   },
+   "sceneNotes": {
+    "0": "SystemTalk x2 ('available in all three city-states', 'same reward from any city') then QuestOffer",
+    "2": "ScenarioMessage 察覺到了敵人的氣息！ (condition: enemy-owner checks)",
+    "3": "ScenarioMessage 打倒出現的敵人之後才能進行下一步動作。 while UI8AL < 2 else LogMessage EVENT_NOT_TALK",
+    "4": "cutscene-style scene (Position/camera/Fade/Transparency), the rescue",
+    "10": "QuestReward, QuestCompleted, ScreenImage(UNLOCK_RETAINER), SystemTalk x2"
+   },
+   "capabilitiesNeeded": [
+    "event-npc",
+    "event-enemies",
+    "eobj-interact",
+    "cutscene",
+    "unlock-screen-image"
+   ],
+   "sourceFiles": [
+    "data/story/quests/quests/66969.json",
+    "data/story/scenes/66969.json",
+    "data/original-client/npcs/138.json"
+   ],
+   "listed": false
+  },
+  {
+   "questId": 66970,
+   "name": "僱員大探險（烏爾達哈）",
+   "nativeId": "SubCts813_01434",
+   "level": 17,
+   "classJobCategory": "所有職業",
+   "journal": "薩納蘭支線任務",
+   "previousQuests": [],
+   "questLock": [
+    66968,
+    66969
+   ],
+   "acceptChecks": [],
+   "issuer": {
+    "enpcBaseId": 1008798,
+    "name": "很困惑的冒險者",
+    "territoryId": 130,
+    "levelRow": 4696200,
+    "position": [
+     -93.048,
+     4.0,
+     -124.707
+    ]
+   },
+   "target": {
+    "enpcBaseId": 1001963,
+    "name": "恰恰比",
+    "title": "僱員窗口",
+    "territoryId": 131,
+    "levelRow": 3642867,
+    "position": [
+     106.065,
+     4.623,
+     -71.977
+    ]
+   },
+   "eventNpc": {
+    "enpcBaseId": 1008799,
+    "name": "新人僱員",
+    "territoryId": 145,
+    "position": [
+     -237.704,
+     -37.772,
+     103.425
+    ],
+    "levelRow": 4696203,
+    "spawnPolicy": "quest-gated (npcs/145.json)"
+   },
+   "eobj": {
+    "eobjBaseId": 2004105,
+    "territory": 145,
+    "instanceId": 4696208,
+    "layer": "QST_SubCts813_001",
+    "position": [
+     -239.3627,
+     -37.792,
+     104.3047
+    ],
+    "nameInSheet": null
+   },
+   "eventRange": {
+    "instruction": "EVENTRANGE0",
+    "levelRow": 4696207
+   },
+   "enemies": [
+    {
+     "instruction": "ENEMY0",
+     "layoutInstanceId": 4696205,
+     "bnpcNameId": 2756,
+     "name": "狂熱土狗",
+     "bnpcBaseId": 138,
+     "territoryId": 145,
+     "position": [
+      -241.3531,
+      -37.775,
+      102.3703
+     ],
+     "layer": "QST_SubCts813_001",
+     "basis": "BNpcName verbatim from the TC sheet; instance->name pairing is 'reference-derived (Sapphire spawn capture)' in data/story, not an in-client reading"
+    },
+    {
+     "instruction": "ENEMY1",
+     "layoutInstanceId": 4696206,
+     "bnpcNameId": 2756,
+     "name": "狂熱土狗",
+     "bnpcBaseId": 138,
+     "territoryId": 145,
+     "position": [
+      -238.3262,
+      -37.8187,
+      107.4043
+     ],
+     "layer": "QST_SubCts813_001",
+     "basis": "BNpcName verbatim from the TC sheet; instance->name pairing is 'reference-derived (Sapphire spawn capture)' in data/story, not an in-client reading"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "qty": 2,
+     "text": "在枯骨救助新人僱員",
+     "levelRows": [
+      4696209
+     ],
+     "area": [
+      {
+       "territoryId": 145,
+       "position": [
+        -240.726,
+        -46.021,
+        107.886
+       ],
+       "radius": 203.0,
+       "levelType": 51
+      }
+     ]
+    },
+    {
+     "index": 1,
+     "qty": 1,
+     "text": "和烏爾達哈僱員窗口的恰恰比對話",
+     "levelRows": [
+      3642867
+     ],
+     "area": [
+      {
+       "territoryId": 131,
+       "position": [
+        106.065,
+        4.623,
+        -71.977
+       ],
+       "radius": 1.0,
+       "levelType": 8
+      }
+     ]
+    }
+   ],
+   "sequences": [
+    1,
+    255
+   ],
+   "rewards": {
+    "gil": 418,
+    "expFactor": 100,
+    "items": [
+     {
+      "itemId": 21072,
+      "name": "探險幣",
+      "count": 6,
+      "stain": 0
+     }
+    ],
+    "systemReward": [
+     93
+    ],
+    "optionalItems": []
+   },
+   "unlock": {
+    "instruction": "UNLOCK_RETAINER",
+    "value": 179,
+    "label": "INFERRED",
+    "basis": "QuestParams instruction NAME is MEASURED (sheet); that value 179 is the ScreenImage id passed by ScreenImage(UNLOCK_RETAINER) in scene 10 is INFERRED from the script call; what the client does to enable hiring is OPEN"
+   },
+   "journalText": [
+    {
+     "row": 0,
+     "text": "烏爾達哈的很困惑的冒險者有很在意的事情。"
+    },
+    {
+     "row": 1,
+     "text": "接受了很困惑的冒險者的委託，去尋找他的僱員。在東薩納蘭的枯骨尋找新人僱員，救助她脫離困境。"
+    },
+    {
+     "row": 2,
+     "text": "救助了新人僱員。她給冒險者準備了謝禮，前往烏爾達哈的僱員窗口找恰恰比領取。"
+    },
+    {
+     "row": 3,
+     "text": "恰恰比將謝禮「探險幣」轉交給了冒險者。使用傳喚鈴叫出自己的僱員，支付探險幣就可以委託他們去執行「僱員探險」。"
+    },
+    {
+     "row": 4,
+     "text": "空欄"
+    },
+    {
+     "row": 5,
+     "text": "空欄"
+    },
+    {
+     "row": 6,
+     "text": "空欄"
+    },
+    {
+     "row": 7,
+     "text": "空欄"
+    },
+    {
+     "row": 8,
+     "text": "空欄"
+    },
+    {
+     "row": 9,
+     "text": "空欄"
+    },
+    {
+     "row": 10,
+     "text": "空欄"
+    },
+    {
+     "row": 11,
+     "text": "空欄"
+    },
+    {
+     "row": 12,
+     "text": "空欄"
+    },
+    {
+     "row": 13,
+     "text": "空欄"
+    },
+    {
+     "row": 14,
+     "text": "空欄"
+    },
+    {
+     "row": 15,
+     "text": "空欄"
+    },
+    {
+     "row": 16,
+     "text": "空欄"
+    },
+    {
+     "row": 17,
+     "text": "空欄"
+    },
+    {
+     "row": 18,
+     "text": "空欄"
+    },
+    {
+     "row": 19,
+     "text": "空欄"
+    },
+    {
+     "row": 20,
+     "text": "空欄"
+    },
+    {
+     "row": 21,
+     "text": "空欄"
+    },
+    {
+     "row": 22,
+     "text": "空欄"
+    }
+   ],
+   "sceneStepKinds": {
+    "0": [
+     "system_talkx2",
+     "quest_offer",
+     "returnx3"
+    ],
+    "1": [
+     "animation",
+     "talk",
+     "turn",
+     "wait",
+     "animation",
+     "talkx3",
+     "quest_accepted",
+     "return"
+    ],
+    "2": [
+     "popup_message",
+     "return"
+    ],
+    "3": [
+     "popup_message",
+     "return",
+     "jmp",
+     "log_message",
+     "return"
+    ],
+    "4": [
+     "position",
+     "turn",
+     "wait",
+     "animation",
+     "turn",
+     "wait",
+     "turnx2",
+     "wait",
+     "camerax3",
+     "wait",
+     "bgm",
+     "fade",
+     "waitx2",
+     "animation",
+     "wait",
+     "animation",
+     "talk",
+     "animation",
+     "wait",
+     "animation",
+     "wait",
+     "animation",
+     "talk",
+     "animation",
+     "wait",
+     "animation",
+     "talk",
+     "animation",
+     "wait",
+     "sound",
+     "wait",
+     "animation",
+     "talk",
+     "animation",
+     "wait",
+     "camera",
+     "animation",
+     "wait",
+     "talk",
+     "wait",
+     "camera",
+     "wait",
+     "camerax3",
+     "animation",
+     "talkx3",
+     "animation",
+     "wait",
+     "animation",
+     "wait",
+     "turn",
+     "wait",
+     "animation",
+     "wait",
+     "visibility",
+     "wait",
+     "fade",
+     "waitx2",
+     "return"
+    ],
+    "9": [
+     "turn",
+     "wait",
+     "animation",
+     "talk",
+     "return"
+    ],
+    "10": [
+     "turn",
+     "wait",
+     "animation",
+     "talkx4",
+     "animation",
+     "talkx2",
+     "quest_reward",
+     "quest_completed",
+     "wait",
+     "screen_image",
+     "system_talkx2",
+     "returnx2"
+    ]
+   },
+   "sceneNotes": {
+    "0": "SystemTalk x2 ('available in all three city-states', 'same reward from any city') then QuestOffer",
+    "2": "ScenarioMessage 察覺到了敵人的氣息！ (condition: enemy-owner checks)",
+    "3": "ScenarioMessage 打倒出現的敵人之後才能進行下一步動作。 while UI8AL < 2 else LogMessage EVENT_NOT_TALK",
+    "4": "cutscene-style scene (Position/camera/Fade/Transparency), the rescue",
+    "10": "QuestReward, QuestCompleted, ScreenImage(UNLOCK_RETAINER), SystemTalk x2"
+   },
+   "capabilitiesNeeded": [
+    "event-npc",
+    "event-enemies",
+    "eobj-interact",
+    "cutscene",
+    "unlock-screen-image"
+   ],
+   "sourceFiles": [
+    "data/story/quests/quests/66970.json",
+    "data/story/scenes/66970.json",
+    "data/original-client/npcs/145.json"
+   ],
+   "listed": false
+  }
+ ]
+}

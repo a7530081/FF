@@ -164,7 +164,8 @@ def suites(args, rundir):
                      'data/original-client/e27-sys-fates/check_overlap.py'], protects='Regional FATE overlaps and refusal tests'))
     for script in ('e27_weather_time_check', 'e27_loot_coffers_test', 'e27_loot_coffers_check',
                    'e27_fates_replay_test', 'e27_leves_replay', 'e27_chocobo_companion_check',
-                   'e27_chocobo_companion_replay'):
+                   'e27_chocobo_companion_replay', 'e27_repair_materia_test', 'e27_retainers_test',
+                   'e27_treasure_hunt_test', 'e27_beast_tribes_test', 'e27_collections_check'):
         out.append(Suite(script, 'fast', [PY, '-I', '-B', '-X', 'utf8', os.path.join(FRONT, script + '.py')],
                          protects='Offline replay and local data consistency: ' + script))
     out.append(Suite('combat-close', 'fast', [PY, '-B', 'work/codex/takeover3/check_combat_close.py'],

@@ -1,0 +1,23 @@
+{
+ "schema": "e27-sys-retainers/1/register",
+ "enabled": false,
+ "register": [],
+ "lane": "c5-sys-retainers",
+ "status": "INERT. Nothing reads this file. Do not wire until the OPEN packets in work/e27/lanes/c5-sys-retainers/STATUS.md are measured.",
+ "switch": {"env": "OF_E27_RETAINERS", "enable": "1", "default": "off"},
+ "files": {
+  "catalogue": "data/original-client/e27-sys-retainers/ventures.json",
+  "build": "work/original-client-run/e27_retainers_build.py",
+  "rules": "work/original-client-run/e27_retainers_rules.py",
+  "test": "work/original-client-run/e27_retainers_test.py"
+ },
+ "dependsOn": {
+  "open-retainer": "data/original-client/e27-open-retainer/* (unlock quests 66968/66969/66970, desks, items, gap list); this lane does not repeat them"
+ },
+ "hostContract": {
+  "persistence": "host roster store, saved in the same transaction as the bag operations",
+  "bagOps": "('debit'|'credit', itemId, qty) applied through the existing player inventory path, bag containers 0..3 only",
+  "requiredInputs": ["now (epoch s)", "venture token count", "retainer item level", "retainer gathering", "reward tier 0..4", "fits(item, qty)"]
+ },
+ "playable": false
+}

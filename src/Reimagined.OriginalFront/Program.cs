@@ -95,6 +95,7 @@ public sealed class Bridge : IDisposable
     private bool playerDown;
     private QuestHost? questHost;   // events lane: quest log / aetherytes / shops (RunService.Quests.cs), see work/lane-events/PATCH.md
     private InventoryHost? inventory;   // items lane: TC container/slot inventory (RunService.Items.cs), see work/lane-items/PATCH.md
+    private E27.RepairMateriaHost? e27Repair;   // E27 wire-repair-materia (OF_REPAIR=1, default off): work/e27/lanes/wire-repair-materia/FINAL/HOOKS.md
     private DutyHost? dutyHost;         // E16 lane-duty merge, only with OF_DUTY=1 (default path untouched), see work/lane-duty/PATCH.md
     private QuestBattleInstanceHost? qbInstance;   // E27 quest-battle, only with OF_QUEST_BATTLE=instance (QuestBattleInstanceHost.cs)
     private StoreHost? storeHost;       // store lane (work/lane-store-impl): 水晶商城 (改編), only with OF_STORE=1
@@ -113,6 +114,8 @@ public sealed class Bridge : IDisposable
     private readonly bool rangeOn = QuestRangeTable.SwitchOn;
     private readonly bool roomWarpOn = RoomWarpHost.SwitchOn;
     private RoomWarpHost? roomWarps;
+    private TreasureHuntHost? treasureHunt;   // E27 c5-sys-treasure-hunt (OF_TREASURE_HUNT=1, default off; E27/TreasureHuntHost.cs)
+    private E27.BeastTribeHost? e27Tribes;   // E27 c5-sys-beast-tribes (OF_TRIBE=1 only): 友好部族 ledger, work/e27/lanes/c5-sys-beast-tribes/HOOKS.md
     /// <summary>E26-testplay (OF_QUEST_TRIAL, default empty = off): trial quest ids, set by Program.Main only. Empty: nothing below changes.</summary>
     public IReadOnlyList<int> QuestTrialIds { get; init; } = [];
     /// <summary>E26-fix (OF_OPENING_NO_EXIT=1, default off, effective only with OF_OPENING=1; set by Program.Main only before Load): the two E26-duty
@@ -184,6 +187,8 @@ public sealed class Bridge : IDisposable
             quests = QuestCatalog.Load(questData);
             runs.AttachQuests(quests, ShopCatalog.Load(Path.Combine(project, "data/original-client/items/shops.json"), Path.Combine(project, "data/original-client/items/items.json")));
             questHost = new QuestHost(runs, Op, Say, desired => fields.SetQuestSpawns(CharacterId, desired, originalClientEventEnemies: true));
+            if (TreasureHuntHost.SwitchOn) treasureHunt = TreasureHuntHost.Load(project, q => { try { return runs.ReadCompletedQuests(Owner, CharacterId).Contains(q); } catch (RuleException) { return false; } });   // E27 c5-sys-treasure-hunt: inventory delegates stay unbound (decipher refused, OPEN)
+            e27Tribes = E27.BeastTribeHost.Attach(project, Say);   // E27 c5-sys-beast-tribes: null unless OF_TRIBE=1
             if (StationSwitches.Any)     // E26-stations
             {
                 if (StationSwitches.BattleMode == StationTrial.BattleInstance) qbInstance = QuestBattleInstanceAttach(project);     // E27 quest-battle
@@ -225,6 +230,7 @@ public sealed class Bridge : IDisposable
             Environment.GetEnvironmentVariable("OF_NO_LOOT") == "1" ? null : LootTable.Load(Path.Combine(project, "data/original-client/items/loot.json"), itemData),
             testKit: Environment.GetEnvironmentVariable("OF_INV_TEST_KIT") == "1");
         inventory = new InventoryHost(runs, Op, Say);
+        if (E27.RepairMateriaHost.SwitchOn) e27Repair = new E27.RepairMateriaHost(() => E27.RepairMateriaRunsAdapter.View(runs.ReadInventorySlots(Owner, CharacterId)), Say);
         // store lane: data/original-client/store/catalogue.json (+ unlock-items.json). OF_STORE=1 only (default off)
         var storeData = Path.Combine(project, "data/original-client/store/catalogue.json");
         if (Environment.GetEnvironmentVariable("OF_STORE") == "1" && File.Exists(storeData))
@@ -808,6 +814,7 @@ public sealed class Bridge : IDisposable
                 Emit(storeHost is not null ? storeHost.Handle(m) : new { type = type == "store-sync" ? "store-state" : "store-result", ctx = (long?)m["ctx"] ?? 0,
                     op = (string?)m["op"] ?? type, accepted = false, reason = "store-disabled", error = "store-disabled" });
                 break;
+            case E27.RepairMateriaHost.NpcMessage or E27.RepairMateriaHost.RepairMessage or E27.RepairMateriaHost.MeldMessage when e27Repair is not null: if (e27Repair.Handle(m) is { } e27Answer) Emit(e27Answer); break;
             case "inv-sync":
                 if (inventory is not null) Emit(inventory.Sync());
                 break;
@@ -820,9 +827,11 @@ public sealed class Bridge : IDisposable
                 break;
             case "quest-op" or "shop-op" or "aetheryte-op":
             case "quest-grant" when Environment.GetEnvironmentVariable("OF_QUEST_TEST_AID") == "1":   // TEST AID, never part of acceptance play
+                if (type == "quest-op" && e27Tribes?.BeforeAccept(m, DateTimeOffset.UtcNow) is { } tribeRefused) { Emit(tribeRefused); break; }   // E27 c5-sys-beast-tribes: allowance / rank refusal
                 if ((questHost is not null ? questHost.Handle(m) : QuestHost.NotAttached(m)) is { } questAnswer)
                 {
                     Emit(questAnswer);
+                    if (type == "quest-op" && e27Tribes?.AfterQuest(m, questAnswer, DateTimeOffset.UtcNow) is { } tribeResult) Emit(tribeResult);   // E27 c5-sys-beast-tribes: ledger after the quest host
                     // E26-opening: the quest-result goes out first (front: UpdateQuest and the event's EventFinish), then the zone change
                     if (openingOn && type == "quest-op" && (string?)m["op"] == "accept") OpeningExitOnAccept(m, questAnswer);
                     // E27 quest-battle: an accepted instance entry is followed by the zone-in request (after the quest-result: the prompt's EventFinish first)
@@ -852,6 +861,7 @@ public sealed class Bridge : IDisposable
                     ArriveIfMoved(travelAnswer, "travel " + ((string?)m["op"] ?? type), (bool?)m["commit"] ?? true, travelBefore);
                 }
                 break;
+            case TreasureHuntHost.MessageType when treasureHunt is not null: Emit(treasureHunt.Handle(m)); break;   // E27 c5-sys-treasure-hunt: dig (refusals are results)
             case RoomWarpHost.MessageType when roomWarps is not null:     // E26-ranges part B (OF_ROOM_WARP=1): a door click reported by the front
                 roomWarps.Handle(m, territories, new RoomWarpPorts(RoomWarpNow, ArriveTravel, RoomWarpInside, Say, Console.WriteLine));
                 break;
@@ -897,7 +907,7 @@ public sealed class Bridge : IDisposable
                 PlayerTarget((string?)m["target"]);
                 break;
             case "item-use":
-                if (e27Chocobo?.ItemUse(m, () => { try { return runs.GetQuestSnapshot(Op("e27-chocobo-unlock")).Completed; } catch (RuleException) { return System.Array.Empty<int>(); } }, InDuty, wantAllies, Now()) is { } e27Bird) { Emit(e27Bird); break; }   // E27 chocobo companion (summon item only; always a refusal while the spawn is OPEN; a failed snapshot = not unlocked)
+                if (e27Chocobo?.ItemUse(m, () => { try { return runs.ReadCompletedQuests(Owner, CharacterId); } catch (RuleException) { return System.Array.Empty<int>(); } }, InDuty, wantAllies, Now()) is { } e27Bird) { Emit(e27Bird); break; }   // E27 chocobo companion (summon item only; always a refusal while the spawn is OPEN; a failed snapshot = not unlocked)
                 if (storeHost?.ItemUse(m) is { } storeUse) { Console.WriteLine($"TIMELINE item-use store {JsonSerializer.Serialize(storeUse, json)}"); Emit(storeUse); break; }
                 ItemUse(m);
                 break;
@@ -4489,6 +4499,9 @@ public static class SelfTest
         RangeRoomChecks.Run(a, dir, Check);   // E26-ranges (RangeRoomChecks.cs): sets and restores its own switches
         DutyOpeningChecks.Run(a, dir, Check);   // E26-duty (DutyOpeningChecks.cs): sets and restores its own switches
         TrialMoveChecks.Run(a, dir, Check);   // E26-fix (TrialMoveChecks.cs): sets and restores its own switches
+        { var e27rf = E27.RepairMateriaChecks.Run(); Check(e27rf.Count == 0, "E27 repair-materia checks " + (e27rf.Count == 0 ? "OK" : string.Join("; ", e27rf))); }   // E27 wire-repair-materia (E27/RepairMateriaChecks.cs, in-memory writer only)
+        TreasureHuntChecks.Run(a.ProjectRoot, Check);   // E27 c5-sys-treasure-hunt (E27/TreasureHuntHost.cs): replays work/original-client-run/e27_treasure_hunt_replay.json; sets and restores OF_TREASURE_HUNT
+        E27.BeastTribeChecks.Run(a.ProjectRoot, Check);   // E27 c5-sys-beast-tribes (E27/BeastTribeHost.cs): replays e27_beast_tribes_replay.json; sets and restores OF_TRIBE
         Environment.SetEnvironmentVariable(QuestRangeTable.Switch, rangeShell);
         Environment.SetEnvironmentVariable(RoomWarpHost.Switch, roomShell);
         try { Directory.Delete(dir, true); } catch (IOException) { }

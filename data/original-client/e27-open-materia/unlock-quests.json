@@ -1,0 +1,727 @@
+{
+ "schema": "e27-open-materia-unlock-quests/1",
+ "label": "MEASURED: quest/scene fields from data/story (TC Quest sheet + decoded Lua); INFERRED: capability analysis (reads the step shapes against ClientQuests.FrontServedCapabilities = guild-join, scene-zone-move, hand-over, cutscene, quest-var-sync, quest-battle, event-abort-cleanup; static support only)",
+ "chain": "65808 (MSQ Lv19, prev 66110) -> 66174 (all classes Lv19, no previous) -> 66175 (crafters Lv19, prev 66174) -> 66176 (Lv25, prev 66175); 66999 (Lv19, prev 65808)",
+ "outOfLane": {
+  "65688": "分解 (desynthesis, GeneralAction 5): other lane",
+  "66998": "天球的光芒 (weapon enhancement chain, Lv50): other lane",
+  "65897": "大器晚成 (weapon enhancement chain, Lv50): other lane",
+  "67633": "生命、精選，另一個答案 (Lv56, 酷酷薩姆, 精選): other lane"
+ },
+ "quests": [
+  {
+   "questId": 65808,
+   "nativeId": "ManFst208_00272",
+   "name": "生命、魔晶石，萬物的答案",
+   "level": 19,
+   "journal": "新生艾奧傑亞主線任務",
+   "previous": [
+    {
+     "id": 66110,
+     "name": "消失之人的下落"
+    }
+   ],
+   "previousJoin": "all",
+   "classJobCategory": {
+    "id": 130,
+    "name": "所有（除設限特職）"
+   },
+   "classJobRequired": null,
+   "issuer": {
+    "enpcBaseId": 1005116,
+    "name": "敏菲利亞",
+    "title": null,
+    "territoryId": 212,
+    "levelRow": 4170055,
+    "position": [
+     39.315,
+     1.215,
+     0.823
+    ]
+   },
+   "target": {
+    "enpcBaseId": 1005116,
+    "name": "敏菲利亞",
+    "title": null,
+    "territoryId": 212,
+    "levelRow": 4170055,
+    "position": [
+     39.315,
+     1.215,
+     0.823
+    ]
+   },
+   "rewards": {
+    "gil": 215,
+    "expFactor": 400,
+    "items": [
+     {
+      "itemId": 31329,
+      "name": "武器箱（18～21級）",
+      "count": 1,
+      "stain": 0
+     }
+    ],
+    "generalActions": []
+   },
+   "unlockParams": [],
+   "todos": [
+    "將敏菲利亞的短劍交給狼煙丘的繆塔米克斯",
+    "將鑲有魔晶石的短劍交給砂之家的敏菲利亞"
+   ],
+   "listeners": [
+    {
+     "seq": 1,
+     "listeners": [
+      [
+       1001425,
+       "繆塔米克斯",
+       "target",
+       1
+      ]
+     ]
+    },
+    {
+     "seq": 255,
+     "listeners": [
+      [
+       1005116,
+       "敏菲利亞",
+       "target",
+       1
+      ]
+     ]
+    }
+   ],
+   "sceneCalls": [
+    {
+     "scene": 0,
+     "calls": [
+      {
+       "method": "QuestOffer",
+       "args": [
+        null,
+        null
+       ]
+      },
+      {
+       "method": "QuestAccepted",
+       "args": []
+      }
+     ]
+    },
+    {
+     "scene": 4,
+     "calls": [
+      {
+       "method": "QuestReward",
+       "args": [
+        null,
+        null
+       ]
+      },
+      {
+       "method": "QuestCompleted",
+       "args": []
+      }
+     ]
+    }
+   ],
+   "inPlayableJson": true,
+   "source": [
+    "data/story/quests/quests/65808.json",
+    "data/story/scenes/65808.json"
+   ],
+   "capabilityAnalysis": {
+    "capabilitiesInDefinitions": [
+     "hand-over"
+    ],
+    "note": "already in playable.json (e25d definition), deliver-item 敏菲利亞的短劍 -> 繆塔米克斯, report with 鑲有魔晶石的短劍; served only with OF_QUEST_ALLOW_HANDOVER=1 (+ trade-multi); grants no GeneralAction"
+   }
+  },
+  {
+   "questId": 66174,
+   "nativeId": "SubWil500_00638",
+   "name": "情感培育之力",
+   "level": 19,
+   "journal": "薩納蘭支線任務",
+   "previous": [],
+   "previousJoin": "all",
+   "classJobCategory": {
+    "id": 1,
+    "name": "所有職業"
+   },
+   "classJobRequired": null,
+   "issuer": {
+    "enpcBaseId": 1001426,
+    "name": "斯維因布魯斯",
+    "title": null,
+    "territoryId": 141,
+    "levelRow": 2465083,
+    "position": [
+     123.347,
+     31.0,
+     -384.914
+    ]
+   },
+   "target": {
+    "enpcBaseId": 1001426,
+    "name": "斯維因布魯斯",
+    "title": null,
+    "territoryId": 141,
+    "levelRow": 2465083,
+    "position": [
+     123.347,
+     31.0,
+     -384.914
+    ]
+   },
+   "rewards": {
+    "gil": 0,
+    "expFactor": 100,
+    "items": [
+     {
+      "itemId": 5594,
+      "name": "1級黑暗物質",
+      "count": 3,
+      "stain": 0
+     }
+    ],
+    "generalActions": [
+     {
+      "id": 14,
+      "name": "精製魔晶石",
+      "candidateUnlockLink": 13
+     }
+    ]
+   },
+   "unlockParams": [
+    {
+     "instruction": "HOW_TO_01",
+     "value": 97
+    },
+    {
+     "instruction": "UNLOCK_IMAGE_MATERIA",
+     "value": 246
+    }
+   ],
+   "todos": [
+    "和斯維因布魯斯對話"
+   ],
+   "listeners": [
+    {
+     "seq": 255,
+     "listeners": [
+      [
+       1001426,
+       "斯維因布魯斯",
+       "target",
+       1
+      ]
+     ]
+    }
+   ],
+   "sceneCalls": [
+    {
+     "scene": 0,
+     "calls": [
+      {
+       "method": "QuestOffer",
+       "args": [
+        null,
+        null
+       ]
+      },
+      {
+       "method": "QuestAccepted",
+       "args": []
+      }
+     ]
+    },
+    {
+     "scene": 1,
+     "calls": [
+      {
+       "method": "QuestReward",
+       "args": [
+        null,
+        null
+       ]
+      },
+      {
+       "method": "QuestCompleted",
+       "args": []
+      },
+      {
+       "method": "LearningAction",
+       "args": [
+        "ACTION_KIND_GENERAL",
+        "LOC_GENERAL_ACTION"
+       ]
+      },
+      {
+       "method": "ScreenImage",
+       "args": [
+        "UNLOCK_IMAGE_MATERIA"
+       ]
+      },
+      {
+       "method": "HowTo",
+       "args": [
+        "HOW_TO_01"
+       ]
+      }
+     ]
+    }
+   ],
+   "inPlayableJson": false,
+   "source": [
+    "data/story/quests/quests/66174.json",
+    "data/story/scenes/66174.json"
+   ],
+   "capabilityAnalysis": {
+    "capabilitiesNeeded": [],
+    "unservedNew": [
+     "general-action-unlock: LearningAction(ACTION_KIND_GENERAL, 14) + ScreenImage UNLOCK_IMAGE_MATERIA 246 + HowTo 97 at the reward scene; no server code grants the GeneralAction UnlockLink"
+    ],
+    "note": "accept + report at the same NPC (斯維因布魯斯 1001426 @141); reward 1級黑暗物質 x3; every playable-shaped step is plain talk"
+   }
+  },
+  {
+   "questId": 66175,
+   "nativeId": "SubWil501_00639",
+   "name": "情感傳遞之力",
+   "level": 19,
+   "journal": "薩納蘭支線任務",
+   "previous": [
+    {
+     "id": 66174,
+     "name": "情感培育之力"
+    }
+   ],
+   "previousJoin": "all",
+   "classJobCategory": {
+    "id": 33,
+    "name": "能工巧匠"
+   },
+   "classJobRequired": null,
+   "issuer": {
+    "enpcBaseId": 1001427,
+    "name": "芙・霍芭絲",
+    "title": null,
+    "territoryId": 141,
+    "levelRow": 2465084,
+    "position": [
+     102.92,
+     30.939,
+     -377.95
+    ]
+   },
+   "target": {
+    "enpcBaseId": 1001427,
+    "name": "芙・霍芭絲",
+    "title": null,
+    "territoryId": 141,
+    "levelRow": 2465084,
+    "position": [
+     102.92,
+     30.939,
+     -377.95
+    ]
+   },
+   "rewards": {
+    "gil": 0,
+    "expFactor": 100,
+    "items": [],
+    "generalActions": [
+     {
+      "id": 12,
+      "name": "鑲嵌魔晶石",
+      "candidateUnlockLink": 11
+     }
+    ]
+   },
+   "unlockParams": [
+    {
+     "instruction": "HOW_TO_01",
+     "value": 98
+    },
+    {
+     "instruction": "UNLOCK_IMAGE_MATERIA_EQUIP",
+     "value": 247
+    }
+   ],
+   "todos": [
+    "和芙・霍芭絲對話"
+   ],
+   "listeners": [
+    {
+     "seq": 255,
+     "listeners": [
+      [
+       1001427,
+       "芙・霍芭絲",
+       "target",
+       1
+      ]
+     ]
+    }
+   ],
+   "sceneCalls": [
+    {
+     "scene": 0,
+     "calls": [
+      {
+       "method": "QuestOffer",
+       "args": [
+        null,
+        null
+       ]
+      },
+      {
+       "method": "QuestAccepted",
+       "args": []
+      }
+     ]
+    },
+    {
+     "scene": 1,
+     "calls": [
+      {
+       "method": "QuestReward",
+       "args": [
+        null,
+        null
+       ]
+      },
+      {
+       "method": "QuestCompleted",
+       "args": []
+      },
+      {
+       "method": "LearningAction",
+       "args": [
+        "ACTION_KIND_GENERAL",
+        "LOC_GENERAL_ACTION"
+       ]
+      },
+      {
+       "method": "ScreenImage",
+       "args": [
+        "UNLOCK_IMAGE_MATERIA_EQUIP"
+       ]
+      },
+      {
+       "method": "HowTo",
+       "args": [
+        "HOW_TO_01"
+       ]
+      }
+     ]
+    }
+   ],
+   "inPlayableJson": false,
+   "source": [
+    "data/story/quests/quests/66175.json",
+    "data/story/scenes/66175.json"
+   ],
+   "capabilityAnalysis": {
+    "capabilitiesNeeded": [],
+    "unservedNew": [
+     "crafter class (ClassJobCategory 33 能工巧匠; route eligibility OPEN)",
+     "general-action-unlock (GA 12 鑲嵌魔晶石)"
+    ],
+    "note": "accept + report at 芙・霍芭絲 1001427 @141; needs 66174 and a crafter at Lv19"
+   }
+  },
+  {
+   "questId": 66176,
+   "nativeId": "SubWil502_00640",
+   "name": "禁忌鑲嵌",
+   "level": 25,
+   "journal": "薩納蘭支線任務",
+   "previous": [
+    {
+     "id": 66175,
+     "name": "情感傳遞之力"
+    }
+   ],
+   "previousJoin": "all",
+   "classJobCategory": {
+    "id": 1,
+    "name": "所有職業"
+   },
+   "classJobRequired": null,
+   "issuer": {
+    "enpcBaseId": 1001425,
+    "name": "繆塔米克斯",
+    "title": "魔晶石鑲嵌",
+    "territoryId": 141,
+    "levelRow": 2465082,
+    "position": [
+     115.156,
+     31.9,
+     -392.182
+    ]
+   },
+   "target": {
+    "enpcBaseId": 1001425,
+    "name": "繆塔米克斯",
+    "title": "魔晶石鑲嵌",
+    "territoryId": 141,
+    "levelRow": 2465082,
+    "position": [
+     115.156,
+     31.9,
+     -392.182
+    ]
+   },
+   "rewards": {
+    "gil": 5157,
+    "expFactor": 100,
+    "items": [],
+    "generalActions": [
+     {
+      "id": 13,
+      "name": "鑲嵌魔晶石II",
+      "candidateUnlockLink": 12
+     }
+    ]
+   },
+   "unlockParams": [
+    {
+     "instruction": "HOW_TO_01",
+     "value": 99
+    },
+    {
+     "instruction": "UNLOCK_IMAGE_MATERIA_FORBIDDEN",
+     "value": 248
+    }
+   ],
+   "todos": [
+    "在繆塔米克斯附近鑲嵌魔晶石到裝備上",
+    "向繆塔米克斯報告"
+   ],
+   "listeners": [
+    {
+     "seq": 1,
+     "listeners": [
+      [
+       5010000,
+       "duty-or-battle-entry (pseudo listener)",
+       "content-result",
+       19
+      ]
+     ]
+    },
+    {
+     "seq": 255,
+     "listeners": [
+      [
+       1001425,
+       "繆塔米克斯",
+       "target",
+       1
+      ]
+     ]
+    }
+   ],
+   "sceneCalls": [
+    {
+     "scene": 0,
+     "calls": [
+      {
+       "method": "QuestOffer",
+       "args": [
+        null,
+        null
+       ]
+      },
+      {
+       "method": "QuestAccepted",
+       "args": []
+      }
+     ]
+    },
+    {
+     "scene": 1,
+     "calls": [
+      {
+       "method": "QuestReward",
+       "args": [
+        null,
+        null
+       ]
+      },
+      {
+       "method": "QuestCompleted",
+       "args": []
+      },
+      {
+       "method": "LearningAction",
+       "args": [
+        "ACTION_KIND_GENERAL",
+        "LOC_GENERAL_ACTION"
+       ]
+      },
+      {
+       "method": "ScreenImage",
+       "args": [
+        "UNLOCK_IMAGE_MATERIA_FORBIDDEN"
+       ]
+      },
+      {
+       "method": "HowTo",
+       "args": [
+        "HOW_TO_01"
+       ]
+      }
+     ]
+    }
+   ],
+   "inPlayableJson": false,
+   "source": [
+    "data/story/quests/quests/66176.json",
+    "data/story/scenes/66176.json"
+   ],
+   "capabilityAnalysis": {
+    "capabilitiesNeeded": [
+     "meld-event: step listener 5010000 'content-result' pseudo listener uint8A=19 = the client reports a materia meld near 繆塔米克斯 (area Level row 4333204 type 51 radius 202)"
+    ],
+    "unservedNew": [
+     "meld request/result packets",
+     "general-action-unlock (GA 13 鑲嵌魔晶石II)"
+    ],
+    "note": "Lv25; requires 66175 so it also needs a crafter"
+   }
+  },
+  {
+   "questId": 66999,
+   "nativeId": "SubCts814_01463",
+   "name": "情感凝聚之力",
+   "level": 19,
+   "journal": "薩納蘭支線任務",
+   "previous": [
+    {
+     "id": 65808,
+     "name": "生命、魔晶石，萬物的答案"
+    }
+   ],
+   "previousJoin": "all",
+   "classJobCategory": {
+    "id": 1,
+    "name": "所有職業"
+   },
+   "classJobRequired": null,
+   "issuer": {
+    "enpcBaseId": 1001428,
+    "name": "酷酷薩姆",
+    "title": null,
+    "territoryId": 141,
+    "levelRow": 2465085,
+    "position": [
+     116.808,
+     30.909,
+     -359.615
+    ]
+   },
+   "target": {
+    "enpcBaseId": 1001425,
+    "name": "繆塔米克斯",
+    "title": "魔晶石鑲嵌",
+    "territoryId": 141,
+    "levelRow": 2465082,
+    "position": [
+     115.156,
+     31.9,
+     -392.182
+    ]
+   },
+   "rewards": {
+    "gil": 227,
+    "expFactor": 50,
+    "items": [],
+    "generalActions": []
+   },
+   "unlockParams": [
+    {
+     "instruction": "UNLOCK_MATERIA_TRANSMUTATION",
+     "value": 211
+    }
+   ],
+   "todos": [
+    "和繆塔米克斯對話"
+   ],
+   "listeners": [
+    {
+     "seq": 255,
+     "listeners": [
+      [
+       1001425,
+       "繆塔米克斯",
+       "target",
+       1
+      ]
+     ]
+    }
+   ],
+   "sceneCalls": [
+    {
+     "scene": 0,
+     "calls": [
+      {
+       "method": "QuestOffer",
+       "args": [
+        null,
+        null
+       ]
+      }
+     ]
+    },
+    {
+     "scene": 1,
+     "calls": [
+      {
+       "method": "QuestAccepted",
+       "args": []
+      }
+     ]
+    },
+    {
+     "scene": 2,
+     "calls": [
+      {
+       "method": "QuestReward",
+       "args": [
+        null,
+        null
+       ]
+      },
+      {
+       "method": "QuestCompleted",
+       "args": []
+      },
+      {
+       "method": "ScreenImage",
+       "args": [
+        "UNLOCK_MATERIA_TRANSMUTATION"
+       ]
+      }
+     ]
+    }
+   ],
+   "inPlayableJson": false,
+   "source": [
+    "data/story/quests/quests/66999.json",
+    "data/story/scenes/66999.json"
+   ],
+   "capabilityAnalysis": {
+    "capabilitiesNeeded": [],
+    "unservedNew": [
+     "unlock effect of UNLOCK_MATERIA_TRANSMUTATION 211 unknown (screen image only; no GeneralAction reward)"
+    ],
+    "note": "酷酷薩姆 1001428 -> 繆塔米克斯 1001425, three scenes (offer 0, accept talk 1, reward 2); talk only"
+   }
+  }
+ ]
+}

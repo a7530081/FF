@@ -95,6 +95,18 @@ try:   # E26-ranges: indoor room doors (OF_ROOM_WARP=1, default off); every use 
     import room_warp as rwp
 except ImportError:   # pragma: no cover
     rwp = None
+try:   # E27 wire-repair-materia (OF_REPAIR=1, default off): every use below tests e27rm.on() first
+    import e27_repair_materia_front as e27rm
+except ImportError:   # pragma: no cover
+    e27rm = None
+try:
+    import e27_treasure_hunt_front as thf
+except ImportError:
+    thf = None
+try:
+    import e27_beast_tribes_front as btf
+except ImportError:
+    btf = None
 try:   # E26-stations: quest event objects / battle prompt / event enemies / emote trials (each its own default-off switch); every use below tests stn.on(...) / stn.any_on() first
     import station_flow as stn
 except ImportError:   # pragma: no cover
@@ -1008,6 +1020,7 @@ class BridgeConn(e3.E3):
             rwp.on_client(self, op, p)
         if eab is not None and eab.stale_return(self, op, p):      # E28 event-abort-cleanup (OF_EVENT_ABORT only): a return for a dropped event
             return
+        if e27rm is not None and e27rm.on(): e27rm.on_client(self, op, p)   # E27 wire-repair-materia: Talk 766 at a repair NPC -> rules (observe only)
         if self.evflow is None and evf is not None and self.in_world and not self.zoning:
             # E14 Bug B safety net: no flow for this territory (no placement file, OF_EVENTS=0, quest-sync not answered yet): a client event
             # start would otherwise stay unanswered and the player locked. Answer it with start + finish.
@@ -1894,6 +1907,7 @@ class BridgeConn(e3.E3):
 
     # ---- client action requests (E3.5 decode) validated by the rules
     def on_action(self, op, p):
+        if thf is not None and thf.on(): thf.on_client(self, op, p)   # E27 c5-sys-treasure-hunt: observe only (log + rules message); the 473 still goes down the existing path
         if self._travel_action(op, p):
             return
         if self._sprint_action(op, p):
@@ -2428,6 +2442,8 @@ class BridgeConn(e3.E3):
             return
         if t == 'log':
             self.L('RULES %s' % m.get('text')); return
+        if t == 'th-result' and thf is not None and thf.on(): thf.on_host(self, m); return   # E27 c5-sys-treasure-hunt: log + SystemLogMessage 488 only (chest/marker OPEN)
+        if t == 'tribe-result' and btf is not None and btf.on(): btf.on_host(self, m); return   # E27 c5-sys-beast-tribes: log only (display OPEN)
         if t == 'mode':
             self.L('RULES mode auto=%s allies=%s' % (m.get('auto'), m.get('allies'))); return
         if t == 'level' and os.environ.get('OF_ZONE_LEVEL') == '1':
@@ -2466,6 +2482,7 @@ class BridgeConn(e3.E3):
         self.L('INVENTORY %s ctx %#x %s -> %s' % (op['kind_name'], op['ctx'], 'accepted' if m.get('accepted') else 'refused: %s' % m.get('reason'),
                                                  [n for n, _, _ in seq]))
 
+    def r_e27_repair_result(self, m): e27rm is not None and e27rm.on_rules(self, m)   # E27 wire-repair-materia: 835 per repaired slot
     def r_inv_loot(self, m):
         if self.inv_mirror is not None and m.get('accepted', True):
             self.inv_mirror.apply(m.get('changed', []), m.get('itemLevel'))

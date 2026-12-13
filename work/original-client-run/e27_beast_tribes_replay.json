@@ -1,0 +1,1218 @@
+{
+ "schema": "e27-beast-tribes-replay/1",
+ "status": "engineering fixture; nothing here was sent to or seen in the client",
+ "sources": {
+  "table": "data/original-client/e27-sys-beast-tribes/beast-tribes.json (TC BeastTribe / BeastReputationRank / Quest / HowToPage)",
+  "questOp": "src/Reimagined.OriginalFront/QuestHost.cs quest-op / quest-result contract (accept, complete, abandon)",
+  "packet419": "docs/original-client-event-packets.md section 5: QuestCompleteFlag 419, 8 B, +0 quest u16 = row - 0x10000",
+  "dayClock": "case day k = unix 15:00 UTC + k days + 60 s (default reset hour 15, INFERRED)"
+ },
+ "hostCases": [
+  {
+   "name": "tribe 1 unlock, rank gate, first daily, duplicate",
+   "steps": [
+    {
+     "op": "accept",
+     "questId": 66758,
+     "day": 0,
+     "expect": {
+      "type": "quest-result",
+      "accepted": false,
+      "reason": "tribe-locked",
+      "questId": 66758
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66754,
+     "day": 0,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66754,
+      "quest": "灰燼一黨",
+      "tribe": 1,
+      "rank": 0,
+      "reputation": 0,
+      "allowancesLeft": 12
+     }
+    },
+    {
+     "op": "complete",
+     "questId": 66754,
+     "day": 0,
+     "expect": {
+      "type": "tribe-result",
+      "op": "complete",
+      "questId": 66754,
+      "quest": "灰燼一黨",
+      "tribe": 1,
+      "credited": true,
+      "rankBefore": 0,
+      "rank": 1,
+      "reputation": 0,
+      "cap": 150
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66768,
+     "day": 0,
+     "expect": {
+      "type": "quest-result",
+      "accepted": false,
+      "reason": "tribe-rank-too-low",
+      "questId": 66768
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66758,
+     "day": 0,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66758,
+      "quest": "收集占卜凶吉之物",
+      "tribe": 1,
+      "rank": 1,
+      "allowancesLeft": 11
+     }
+    },
+    {
+     "op": "complete",
+     "questId": 66758,
+     "day": 0,
+     "expect": {
+      "type": "tribe-result",
+      "op": "complete",
+      "questId": 66758,
+      "quest": "收集占卜凶吉之物",
+      "tribe": 1,
+      "credited": true,
+      "gained": 10,
+      "reputation": 10,
+      "cap": 150
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66758,
+     "day": 0,
+     "expect": {
+      "type": "quest-result",
+      "accepted": false,
+      "reason": "tribe-quest-done-today",
+      "questId": 66758
+     }
+    },
+    {
+     "op": "complete",
+     "questId": 66759,
+     "day": 0,
+     "expect": {
+      "type": "tribe-result",
+      "op": "complete",
+      "questId": 66759,
+      "quest": "討伐不悔戰陣的斥候",
+      "tribe": 1,
+      "credited": false,
+      "reason": "tribe-accept-not-recorded",
+      "gained": 0,
+      "reputation": 10
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66755,
+     "day": 0,
+     "expect": {
+      "type": "quest-result",
+      "accepted": false,
+      "reason": "tribe-reputation-not-full",
+      "questId": 66755
+     }
+    }
+   ]
+  },
+  {
+   "name": "tribe 1 bar fills to 150 in 15 days, caps, rank quest to 承認",
+   "steps": [
+    {
+     "op": "accept",
+     "questId": 66754,
+     "day": 0,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66754,
+      "quest": "灰燼一黨",
+      "tribe": 1
+     }
+    },
+    {
+     "op": "complete",
+     "questId": 66754,
+     "day": 0,
+     "expect": {
+      "type": "tribe-result",
+      "op": "complete",
+      "questId": 66754,
+      "quest": "灰燼一黨",
+      "tribe": 1,
+      "rank": 1
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66758,
+     "day": 0,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66758,
+      "quest": "收集占卜凶吉之物",
+      "tribe": 1,
+      "allowancesLeft": 11
+     }
+    },
+    {
+     "op": "complete",
+     "questId": 66758,
+     "day": 0,
+     "expect": {
+      "type": "tribe-result",
+      "op": "complete",
+      "questId": 66758,
+      "quest": "收集占卜凶吉之物",
+      "tribe": 1,
+      "credited": true,
+      "gained": 10,
+      "reputation": 10
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66758,
+     "day": 1,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66758,
+      "quest": "收集占卜凶吉之物",
+      "tribe": 1,
+      "allowancesLeft": 11
+     }
+    },
+    {
+     "op": "complete",
+     "questId": 66758,
+     "day": 1,
+     "expect": {
+      "type": "tribe-result",
+      "op": "complete",
+      "questId": 66758,
+      "quest": "收集占卜凶吉之物",
+      "tribe": 1,
+      "credited": true,
+      "gained": 10,
+      "reputation": 20
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66758,
+     "day": 2,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66758,
+      "quest": "收集占卜凶吉之物",
+      "tribe": 1,
+      "allowancesLeft": 11
+     }
+    },
+    {
+     "op": "complete",
+     "questId": 66758,
+     "day": 2,
+     "expect": {
+      "type": "tribe-result",
+      "op": "complete",
+      "questId": 66758,
+      "quest": "收集占卜凶吉之物",
+      "tribe": 1,
+      "credited": true,
+      "gained": 10,
+      "reputation": 30
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66758,
+     "day": 3,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66758,
+      "quest": "收集占卜凶吉之物",
+      "tribe": 1,
+      "allowancesLeft": 11
+     }
+    },
+    {
+     "op": "complete",
+     "questId": 66758,
+     "day": 3,
+     "expect": {
+      "type": "tribe-result",
+      "op": "complete",
+      "questId": 66758,
+      "quest": "收集占卜凶吉之物",
+      "tribe": 1,
+      "credited": true,
+      "gained": 10,
+      "reputation": 40
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66758,
+     "day": 4,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66758,
+      "quest": "收集占卜凶吉之物",
+      "tribe": 1,
+      "allowancesLeft": 11
+     }
+    },
+    {
+     "op": "complete",
+     "questId": 66758,
+     "day": 4,
+     "expect": {
+      "type": "tribe-result",
+      "op": "complete",
+      "questId": 66758,
+      "quest": "收集占卜凶吉之物",
+      "tribe": 1,
+      "credited": true,
+      "gained": 10,
+      "reputation": 50
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66758,
+     "day": 5,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66758,
+      "quest": "收集占卜凶吉之物",
+      "tribe": 1,
+      "allowancesLeft": 11
+     }
+    },
+    {
+     "op": "complete",
+     "questId": 66758,
+     "day": 5,
+     "expect": {
+      "type": "tribe-result",
+      "op": "complete",
+      "questId": 66758,
+      "quest": "收集占卜凶吉之物",
+      "tribe": 1,
+      "credited": true,
+      "gained": 10,
+      "reputation": 60
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66758,
+     "day": 6,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66758,
+      "quest": "收集占卜凶吉之物",
+      "tribe": 1,
+      "allowancesLeft": 11
+     }
+    },
+    {
+     "op": "complete",
+     "questId": 66758,
+     "day": 6,
+     "expect": {
+      "type": "tribe-result",
+      "op": "complete",
+      "questId": 66758,
+      "quest": "收集占卜凶吉之物",
+      "tribe": 1,
+      "credited": true,
+      "gained": 10,
+      "reputation": 70
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66758,
+     "day": 7,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66758,
+      "quest": "收集占卜凶吉之物",
+      "tribe": 1,
+      "allowancesLeft": 11
+     }
+    },
+    {
+     "op": "complete",
+     "questId": 66758,
+     "day": 7,
+     "expect": {
+      "type": "tribe-result",
+      "op": "complete",
+      "questId": 66758,
+      "quest": "收集占卜凶吉之物",
+      "tribe": 1,
+      "credited": true,
+      "gained": 10,
+      "reputation": 80
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66758,
+     "day": 8,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66758,
+      "quest": "收集占卜凶吉之物",
+      "tribe": 1,
+      "allowancesLeft": 11
+     }
+    },
+    {
+     "op": "complete",
+     "questId": 66758,
+     "day": 8,
+     "expect": {
+      "type": "tribe-result",
+      "op": "complete",
+      "questId": 66758,
+      "quest": "收集占卜凶吉之物",
+      "tribe": 1,
+      "credited": true,
+      "gained": 10,
+      "reputation": 90
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66758,
+     "day": 9,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66758,
+      "quest": "收集占卜凶吉之物",
+      "tribe": 1,
+      "allowancesLeft": 11
+     }
+    },
+    {
+     "op": "complete",
+     "questId": 66758,
+     "day": 9,
+     "expect": {
+      "type": "tribe-result",
+      "op": "complete",
+      "questId": 66758,
+      "quest": "收集占卜凶吉之物",
+      "tribe": 1,
+      "credited": true,
+      "gained": 10,
+      "reputation": 100
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66758,
+     "day": 10,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66758,
+      "quest": "收集占卜凶吉之物",
+      "tribe": 1,
+      "allowancesLeft": 11
+     }
+    },
+    {
+     "op": "complete",
+     "questId": 66758,
+     "day": 10,
+     "expect": {
+      "type": "tribe-result",
+      "op": "complete",
+      "questId": 66758,
+      "quest": "收集占卜凶吉之物",
+      "tribe": 1,
+      "credited": true,
+      "gained": 10,
+      "reputation": 110
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66758,
+     "day": 11,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66758,
+      "quest": "收集占卜凶吉之物",
+      "tribe": 1,
+      "allowancesLeft": 11
+     }
+    },
+    {
+     "op": "complete",
+     "questId": 66758,
+     "day": 11,
+     "expect": {
+      "type": "tribe-result",
+      "op": "complete",
+      "questId": 66758,
+      "quest": "收集占卜凶吉之物",
+      "tribe": 1,
+      "credited": true,
+      "gained": 10,
+      "reputation": 120
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66758,
+     "day": 12,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66758,
+      "quest": "收集占卜凶吉之物",
+      "tribe": 1,
+      "allowancesLeft": 11
+     }
+    },
+    {
+     "op": "complete",
+     "questId": 66758,
+     "day": 12,
+     "expect": {
+      "type": "tribe-result",
+      "op": "complete",
+      "questId": 66758,
+      "quest": "收集占卜凶吉之物",
+      "tribe": 1,
+      "credited": true,
+      "gained": 10,
+      "reputation": 130
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66758,
+     "day": 13,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66758,
+      "quest": "收集占卜凶吉之物",
+      "tribe": 1,
+      "allowancesLeft": 11
+     }
+    },
+    {
+     "op": "complete",
+     "questId": 66758,
+     "day": 13,
+     "expect": {
+      "type": "tribe-result",
+      "op": "complete",
+      "questId": 66758,
+      "quest": "收集占卜凶吉之物",
+      "tribe": 1,
+      "credited": true,
+      "gained": 10,
+      "reputation": 140
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66758,
+     "day": 14,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66758,
+      "quest": "收集占卜凶吉之物",
+      "tribe": 1,
+      "allowancesLeft": 11
+     }
+    },
+    {
+     "op": "complete",
+     "questId": 66758,
+     "day": 14,
+     "expect": {
+      "type": "tribe-result",
+      "op": "complete",
+      "questId": 66758,
+      "quest": "收集占卜凶吉之物",
+      "tribe": 1,
+      "credited": true,
+      "gained": 10,
+      "reputation": 150
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66758,
+     "day": 15,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66758,
+      "quest": "收集占卜凶吉之物",
+      "tribe": 1
+     }
+    },
+    {
+     "op": "complete",
+     "questId": 66758,
+     "day": 15,
+     "expect": {
+      "type": "tribe-result",
+      "op": "complete",
+      "questId": 66758,
+      "quest": "收集占卜凶吉之物",
+      "tribe": 1,
+      "credited": true,
+      "gained": 0,
+      "reputation": 150,
+      "cap": 150
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66755,
+     "day": 15,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66755,
+      "quest": "孤獨的復仇",
+      "tribe": 1,
+      "allowancesLeft": 11
+     }
+    },
+    {
+     "op": "complete",
+     "questId": 66755,
+     "day": 15,
+     "expect": {
+      "type": "tribe-result",
+      "op": "complete",
+      "questId": 66755,
+      "quest": "孤獨的復仇",
+      "tribe": 1,
+      "credited": true,
+      "rankBefore": 1,
+      "rank": 2,
+      "reputation": 0,
+      "cap": 360
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66768,
+     "day": 16,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66768,
+      "quest": "強奪邪惡的祭器",
+      "tribe": 1,
+      "rank": 2,
+      "allowancesLeft": 11
+     }
+    },
+    {
+     "op": "complete",
+     "questId": 66768,
+     "day": 16,
+     "expect": {
+      "type": "tribe-result",
+      "op": "complete",
+      "questId": 66768,
+      "quest": "強奪邪惡的祭器",
+      "tribe": 1,
+      "credited": true,
+      "gained": 14,
+      "reputation": 14,
+      "cap": 360
+     }
+    }
+   ]
+  },
+  {
+   "name": "12 accepts per day across tribes (HowToPage 1441)",
+   "steps": [
+    {
+     "op": "accept",
+     "questId": 66754,
+     "day": 0,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66754,
+      "quest": "灰燼一黨",
+      "tribe": 1
+     }
+    },
+    {
+     "op": "complete",
+     "questId": 66754,
+     "day": 0,
+     "expect": {
+      "type": "tribe-result",
+      "op": "complete",
+      "questId": 66754,
+      "quest": "灰燼一黨",
+      "tribe": 1
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66789,
+     "day": 0,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66789,
+      "quest": "某博物學家的煩惱",
+      "tribe": 2
+     }
+    },
+    {
+     "op": "complete",
+     "questId": 66789,
+     "day": 0,
+     "expect": {
+      "type": "tribe-result",
+      "op": "complete",
+      "questId": 66789,
+      "quest": "某博物學家的煩惱",
+      "tribe": 2,
+      "rank": 1
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66758,
+     "day": 0,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66758,
+      "quest": "收集占卜凶吉之物",
+      "tribe": 1,
+      "allowancesLeft": 11
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66759,
+     "day": 0,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66759,
+      "quest": "討伐不悔戰陣的斥候",
+      "tribe": 1,
+      "allowancesLeft": 10
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66760,
+     "day": 0,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66760,
+      "quest": "收集澄淨的藥液",
+      "tribe": 1,
+      "allowancesLeft": 9
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66761,
+     "day": 0,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66761,
+      "quest": "討伐巨龜拉刻維",
+      "tribe": 1,
+      "allowancesLeft": 8
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66762,
+     "day": 0,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66762,
+      "quest": "燒毀卑鄙的陷阱",
+      "tribe": 1,
+      "allowancesLeft": 7
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66763,
+     "day": 0,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66763,
+      "quest": "撲滅邪惡的篝火",
+      "tribe": 1,
+      "allowancesLeft": 6
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66764,
+     "day": 0,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66764,
+      "quest": "淨化受邪火所侵之人",
+      "tribe": 1,
+      "allowancesLeft": 5
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66765,
+     "day": 0,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66765,
+      "quest": "解救被囚的貓魅族",
+      "tribe": 1,
+      "allowancesLeft": 4
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66766,
+     "day": 0,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66766,
+      "quest": "尋回被奪走的榮譽",
+      "tribe": 1,
+      "allowancesLeft": 3
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66767,
+     "day": 0,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66767,
+      "quest": "破壞聖火台",
+      "tribe": 1,
+      "allowancesLeft": 2
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66793,
+     "day": 0,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66793,
+      "quest": "「美妙」的禮物",
+      "tribe": 2,
+      "allowancesLeft": 1
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66794,
+     "day": 0,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66794,
+      "quest": "臭氣熏天的惡作劇",
+      "tribe": 2,
+      "allowancesLeft": 0
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66795,
+     "day": 0,
+     "expect": {
+      "type": "quest-result",
+      "accepted": false,
+      "reason": "tribe-allowances-spent",
+      "questId": 66795
+     }
+    }
+   ]
+  },
+  {
+   "name": "unfinished quest of an earlier day blocks new accepts (HowToPage 1441)",
+   "steps": [
+    {
+     "op": "accept",
+     "questId": 66754,
+     "day": 0,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66754,
+      "quest": "灰燼一黨",
+      "tribe": 1
+     }
+    },
+    {
+     "op": "complete",
+     "questId": 66754,
+     "day": 0,
+     "expect": {
+      "type": "tribe-result",
+      "op": "complete",
+      "questId": 66754,
+      "quest": "灰燼一黨",
+      "tribe": 1
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66758,
+     "day": 0,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66758,
+      "quest": "收集占卜凶吉之物",
+      "tribe": 1
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66759,
+     "day": 1,
+     "expect": {
+      "type": "quest-result",
+      "accepted": false,
+      "reason": "tribe-previous-day-unfinished",
+      "questId": 66759
+     }
+    },
+    {
+     "op": "complete",
+     "questId": 66758,
+     "day": 1,
+     "expect": {
+      "type": "tribe-result",
+      "op": "complete",
+      "questId": 66758,
+      "quest": "收集占卜凶吉之物",
+      "tribe": 1,
+      "credited": true,
+      "gained": 10
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66759,
+     "day": 1,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66759,
+      "quest": "討伐不悔戰陣的斥候",
+      "tribe": 1,
+      "allowancesLeft": 11
+     }
+    }
+   ]
+  },
+  {
+   "name": "optional per-tribe cap (OF_TRIBE_PER_TRIBE_DAILY=3, value OPEN)",
+   "perTribeDaily": 3,
+   "steps": [
+    {
+     "op": "accept",
+     "questId": 66754,
+     "day": 0,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66754,
+      "quest": "灰燼一黨",
+      "tribe": 1
+     }
+    },
+    {
+     "op": "complete",
+     "questId": 66754,
+     "day": 0,
+     "expect": {
+      "type": "tribe-result",
+      "op": "complete",
+      "questId": 66754,
+      "quest": "灰燼一黨",
+      "tribe": 1
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66758,
+     "day": 0,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66758,
+      "quest": "收集占卜凶吉之物",
+      "tribe": 1
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66759,
+     "day": 0,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66759,
+      "quest": "討伐不悔戰陣的斥候",
+      "tribe": 1
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66760,
+     "day": 0,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66760,
+      "quest": "收集澄淨的藥液",
+      "tribe": 1
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66761,
+     "day": 0,
+     "expect": {
+      "type": "quest-result",
+      "accepted": false,
+      "reason": "tribe-daily-spent",
+      "questId": 66761
+     }
+    }
+   ]
+  },
+  {
+   "name": "quest host refusal, non-tribe quest, abandon keeps the allowance spent",
+   "steps": [
+    {
+     "op": "accept",
+     "questId": 66754,
+     "day": 0,
+     "questHostAccepts": false,
+     "expect": null
+    },
+    {
+     "op": "accept",
+     "questId": 66758,
+     "day": 0,
+     "expect": {
+      "type": "quest-result",
+      "accepted": false,
+      "reason": "tribe-locked",
+      "questId": 66758
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 65685,
+     "day": 0,
+     "expect": null
+    },
+    {
+     "op": "accept",
+     "questId": 66754,
+     "day": 0,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66754,
+      "quest": "灰燼一黨",
+      "tribe": 1
+     }
+    },
+    {
+     "op": "complete",
+     "questId": 66754,
+     "day": 0,
+     "expect": {
+      "type": "tribe-result",
+      "op": "complete",
+      "questId": 66754,
+      "quest": "灰燼一黨",
+      "tribe": 1
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66758,
+     "day": 0,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66758,
+      "quest": "收集占卜凶吉之物",
+      "tribe": 1,
+      "allowancesLeft": 11
+     }
+    },
+    {
+     "op": "abandon",
+     "questId": 66758,
+     "day": 0,
+     "expect": {
+      "type": "tribe-result",
+      "op": "abandon",
+      "questId": 66758,
+      "quest": "收集占卜凶吉之物",
+      "tribe": 1,
+      "allowancesLeft": 11
+     }
+    },
+    {
+     "op": "accept",
+     "questId": 66758,
+     "day": 0,
+     "expect": {
+      "type": "tribe-result",
+      "op": "accept",
+      "questId": 66758,
+      "quest": "收集占卜凶吉之物",
+      "tribe": 1,
+      "allowancesLeft": 10
+     }
+    }
+   ]
+  }
+ ],
+ "frontCases": [
+  {
+   "name": "complete credited",
+   "msg": {
+    "type": "tribe-result",
+    "op": "complete",
+    "questId": 66758,
+    "quest": "收集占卜凶吉之物",
+    "tribe": 1,
+    "credited": true,
+    "gained": 10,
+    "reputation": 10,
+    "cap": 150,
+    "day": 0,
+    "rank": 1,
+    "rankBefore": 1,
+    "allowancesLeft": 11,
+    "shown": false,
+    "tribeName": "蜥蜴人族：灰黨"
+   },
+   "log": "TRIBE complete 66758 收集占卜凶吉之物 tribe 1 蜥蜴人族：灰黨 credited +10 rank 1 10/150 left 11 (not shown: display OPEN)"
+  },
+  {
+   "name": "rank up",
+   "msg": {
+    "type": "tribe-result",
+    "op": "complete",
+    "questId": 66755,
+    "quest": "孤獨的復仇",
+    "tribe": 1,
+    "credited": true,
+    "rankBefore": 1,
+    "rank": 2,
+    "reputation": 0,
+    "cap": 360,
+    "day": 15,
+    "allowancesLeft": 11,
+    "gained": 0,
+    "shown": false,
+    "tribeName": "蜥蜴人族：灰黨"
+   },
+   "log": "TRIBE complete 66755 孤獨的復仇 tribe 1 蜥蜴人族：灰黨 credited +0 rank 1->2 0/360 left 11 (not shown: display OPEN)"
+  },
+  {
+   "name": "accept",
+   "msg": {
+    "type": "tribe-result",
+    "op": "accept",
+    "questId": 66758,
+    "quest": "收集占卜凶吉之物",
+    "tribe": 1,
+    "rank": 1,
+    "allowancesLeft": 11,
+    "day": 0,
+    "reputation": 0,
+    "cap": 150,
+    "shown": false,
+    "tribeName": "蜥蜴人族：灰黨"
+   },
+   "log": "TRIBE accept 66758 收集占卜凶吉之物 tribe 1 蜥蜴人族：灰黨 rank 1 0/150 left 11 (not shown: display OPEN)"
+  }
+ ],
+ "packet419": [
+  {
+   "quest": 66758,
+   "payloadHex": "c604010100000000"
+  },
+  {
+   "quest": 66755,
+   "payloadHex": "c304010100000000"
+  }
+ ]
+}

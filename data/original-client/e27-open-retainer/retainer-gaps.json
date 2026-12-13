@@ -1,0 +1,96 @@
+{
+ "schema": "e27-open-retainer/1/gaps",
+ "status": "DATA ONLY; nothing here was run in the client or the server",
+ "gaps": [
+  {
+   "id": "quest-event-npc",
+   "need": "event-npc capability (spawn the rescued 新人僱員 1008951/1005413/1008799 in 152/138/145 while the step is active)",
+   "state": "MISSING",
+   "evidence": "ClientQuests.cs:140 FrontServedCapabilities has no 'event-npc' (docs/original-client-play.md:3576 names the capability, R10)"
+  },
+  {
+   "id": "quest-event-enemies",
+   "need": "kill 2 enemies per quest (飢餓禿鷲 2757 / 凶殘螳螂 2755 / 狂熱土狗 2756)",
+   "state": "TRIAL-ONLY",
+   "evidence": "QuestHost.cs:24-26 EventEnemiesEnabled needs the served capability; StationTrial.cs:29 OF_QUEST_EVENT_ENEMIES=1 enables it for a trial; never run live"
+  },
+  {
+   "id": "quest-eobj",
+   "need": "eobj-interact: search the EObj 2004103/2004104/2004105 inside EVENTRANGE0 (EVENT_ACTION_SEARCH 1)",
+   "state": "MISSING",
+   "evidence": "not in FrontServedCapabilities; wp-handover-eobj.md covers the packet side offline only"
+  },
+  {
+   "id": "quest-cutscene-scene4",
+   "need": "scene 4 camera/fade rescue scene",
+   "state": "PARTLY",
+   "evidence": "'cutscene' is a served capability but the camera ops of this scene are not audited"
+  },
+  {
+   "id": "quest-unlock-screen-image",
+   "need": "ScreenImage(UNLOCK_RETAINER) in scene 10 + the retainer unlock flag the client reads",
+   "state": "MISSING",
+   "evidence": "The unlock scene and the retainer flag have no verified client replay."
+  },
+  {
+   "id": "catalog-listing",
+   "need": "the three quests are not in playable.json / index-quests.json (521 rows) / definitions-e25d.json",
+   "state": "MISSING",
+   "evidence": "grep 66968 in those files = 0; register.json hands them to the integrator as data-ready (waits for front)"
+  },
+  {
+   "id": "desk-customtalk-720905",
+   "need": "CustomTalk 0xB0000|720905 (CmnDefRetainerDesk_00009): menu, hire / remove / market-register scenes",
+   "state": "MISSING",
+   "evidence": "CustomTalk 720905 and bell flows need verified retainer messages and menu results."
+  },
+  {
+   "id": "desk-engine-calls",
+   "need": "player-state queries and actions the desk script performs (GetAvailableRetainerSlots, GetRetainerEmployedCount, LoadRetainerCreation, MakeRetainer, SendRetainerCharaMake, CreateRetainer, SelectRetainer, RemoveRetainer, SetCurrentRetainerIndex, MarketRegister, LoadRetainerRemake, RemakeRetainer)",
+   "state": "MISSING",
+   "evidence": "retainer-script-calls.json lists the exact counts from the decoded scripts"
+  },
+  {
+   "id": "retainer-charamake",
+   "need": "hiring uses the lobby-style character maker for the retainer (script calls LoadRetainerCreation, SendRetainerCharaMake, PromptName)",
+   "state": "MISSING",
+   "evidence": "chara_lobby.py:35 / lobby_b.py:105 name action 6 RemakeRetainer only as a table entry; the in-game retainer maker packet is not in opcodes-tc-7.3.json (no entry named for it)"
+  },
+  {
+   "id": "retainer-state-store",
+   "need": "persistent retainer roster (name, race/appearance, personality, class/job, level, venture state, bag, gil, market)",
+   "state": "MISSING",
+   "evidence": "Offline Python rules have no persistent roster or host storage transaction."
+  },
+  {
+   "id": "lobby-retainer-list",
+   "need": "DistRetainerInfo 23 (sent all-zero) + UpdateRetainerSlots 16",
+   "state": "STUB",
+   "evidence": "lobby_b.py:188-189 sends 536 zero bytes; opcodes-tc-7.3.json:61/:64 name 16 and 23; enough for 0 retainers only"
+  },
+  {
+   "id": "zone-retainer-information",
+   "need": "RetainerInformation 693 (zone, verified opcode) and the retainer inventory packets (docs/original-client-inventory-packets.md:246 lists 0x170..0x194 as 'retainer, market, gearset, armoury and housing' code paths, not named)",
+   "state": "MISSING",
+   "evidence": "docs/original-client-features.md:233 plans 'RetainerInformation 693 empty'; opcodes-tc-7.3.json:4716 'verified' name only; payload layout OPEN"
+  },
+  {
+   "id": "bell-item-and-housing",
+   "need": "傳喚鈴 7064 bell (CmnDefRetainerBell_00544 is the bell script (placed-object nature INFERRED) with ~40 calls: OpenRetainerBag, RetainerTaskAccept, ...)",
+   "state": "MISSING",
+   "evidence": "bell needs an owned placeable (housing) or an ItemAction row; neither is served; the bell script is the retainer menu (sell, venture, class, level-up)"
+  },
+  {
+   "id": "ventures",
+   "need": "探索委託 (RetainerTask*, RetainerTaskRandom 30001..., 探險幣 21072 cost) with timers, results, rewards",
+   "state": "PARTLY",
+   "evidence": "e27_retainers_rules.py replays eligible ventures offline. Persistent roster, inventory settlement and client result packets remain OPEN."
+  },
+  {
+   "id": "market-board",
+   "need": "retainer sells on the market board (MarketRegister, OpenMarketFromRetainer)",
+   "state": "MISSING",
+   "evidence": "docs/original-client-features.md:147 'Retainers, market board: stub only'; docs/original-client-store.md covers the Gil/store adaptation only"
+  }
+ ]
+}

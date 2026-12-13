@@ -3,6 +3,17 @@ using Reimagined.Runs;
 
 // This process only loads static tables. Never start the front or touch a run.
 var root = Path.GetFullPath(args.Single());
+Console.WriteLine(HuntBills.SelfCheck(Path.Combine(root, "data/original-client/e27-sys-hunts/hunts-table.json")));
+var checks = 0;
+void Check(bool ok, string why)
+{
+    if (!ok) throw new InvalidOperationException(why);
+    checks++;
+}
+Reimagined.OriginalFront.TreasureHuntChecks.Run(root, Check);
+BeastTribeChecks.Run(root, Check);
+foreach (var error in RepairMateriaChecks.Run()) Check(false, error);
+Console.WriteLine($"Passed {checks} treasure and tribe checks plus repair replay");
 var cat = TravelCatalog.Load(Path.Combine(root, "data/original-client/travel"));
 foreach (var value in new string?[] { null, "0", "true", "1" })
 {

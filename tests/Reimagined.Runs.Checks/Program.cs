@@ -261,6 +261,18 @@ Check("permanent_promotion_requirements_and_shared_track", () =>
     Equal(30, fixture.Service.PermanentLevel(selected.Career, "BLM"));
     Equal(30, fixture.Service.PermanentLevel(selected.Career, "THM"));
 });
+Check("observers_never_seed_inventory_or_write_quest_receipts", () =>
+{
+    using var fixture = new Fixture(project);
+    fixture.Create();
+    var before = File.ReadAllBytes(fixture.SavePath);
+    var svc = fixture.Service;
+    Equal(0, svc.ReadCompletedQuests("owner", "character").Count);
+    Equal(0, svc.ReadInventorySlots("owner", "character").Slots.Count);
+    Reject("character-owner-mismatch", () => svc.ReadCompletedQuests("other", "character"));
+    Reject("character-owner-mismatch", () => svc.ReadInventorySlots("other", "character"));
+    Equal(true, before.SequenceEqual(File.ReadAllBytes(fixture.SavePath)));
+});
 Check("appearance_persists_across_restart_and_changes_only_outside_runs", () =>
 {
     using var fixture = new Fixture(project);
