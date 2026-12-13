@@ -159,8 +159,11 @@ def instance_quests(path=None):
     if battle_mode() != 'instance':
         return {}
     p = path or QB_INSTANCE_PATH
+    extra = os.path.join(os.path.dirname(p), 'instance-qb35.json')
+    trial = (os.environ.get('OF_QB35') == '1' and os.environ.get('OF_QUEST_EOBJ') == '1'
+             and os.path.basename(p) == 'instance-bindings.json' and os.path.isfile(extra))
     try:
-        key = (os.path.abspath(p), os.path.getmtime(p))
+        key = (os.path.abspath(p), os.path.getmtime(p), os.path.getmtime(extra) if trial else None)
     except OSError:
         return {}
     if key not in _qb_cache:
@@ -168,7 +171,13 @@ def instance_quests(path=None):
             with open(p, encoding='utf-8') as f:
                 doc = json.load(f)
             _qb_cache.clear()
-            _qb_cache[key] = {int(b['questId']): b for b in doc.get('battles', [])}
+            entries = {int(b['questId']): b for b in doc.get('battles', [])}
+            if trial and 66079 not in entries:
+                with open(extra, encoding='utf-8') as f:
+                    rows = json.load(f)['battles']
+                if len(rows) == 1 and rows[0]['questId'] == 66079 and rows[0]['questBattleId'] == 35:
+                    entries[66079] = rows[0]
+            _qb_cache[key] = entries
         except (OSError, ValueError, KeyError, TypeError):
             return {}
     return _qb_cache[key]

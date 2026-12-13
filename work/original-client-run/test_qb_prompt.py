@@ -31,7 +31,7 @@ def check(name, ok, info=''):
     print(('PASS ' if ok else 'FAIL ') + name + ((' :: ' + str(info)) if info and not ok else ''))
 
 
-LANE = ('OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
+LANE = ('OF_QB35', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
         'OF_QUEST_EVENT_ENEMIES', 'OF_QUEST_EMOTE', 'OF_QUEST_TRIAL', 'OF_SCENES_NEW', 'OF_QUEST_ALLOW_HANDOVER',
         'OF_QB_PROMPT', 'OF_QB_PROMPT_WIRE', 'OF_DUTY', 'OF_QB_WIRE', 'OF_QB_BIND', 'OF_DUTY_WIRE',
         'OF_OPENING', 'OF_QUEST_INTRO', 'OF_QUEST_SCENE_FLAGS', 'OF_QUEST_VARS', 'OF_QUEST_CUTSCENE_FLAGS')
@@ -471,6 +471,17 @@ cmd = open(os.path.join(HERE, '..', '..', 'Play-Trial.cmd'), encoding='utf-8').r
 check('Play-Trial.cmd sets exactly this switch set (the one-line-off switch OF_QB_PROMPT is set to 1)',
       all(('set OF_%s=%s' % (k, v)) in cmd for k, v in TRIAL.items() if k != 'DUTY_WIRE') and 'set OF_DUTY_WIRE=spawnid,acs-late' in cmd)
 GIRL, PAPA = kit_npc = (3970361, 3970164)
+for settings in (dict(QB35='1'), dict(QUEST_EOBJ='1'), dict(QB35='1', QUEST_EOBJ='1', QB_BIND='strict')):
+    env(**dict(TRIAL, **settings))
+    check('QB35 stays gated: %s' % settings, 66079 not in qbp.served_quests())
+for answer in (0, 1):
+    b = prompt_bridge(**dict(TRIAL, QB35='1', QUEST_EOBJ='1'))
+    check('trial QB35: installed with real stele prompt', 66079 in qbp.served_quests() and plays(b) == [3])
+    client_ct(b, LIVE_CT)
+    check('trial QB35: check precedes entry', len(qops(b, 'battle-check')) == 1 and not qops(b, 'battle-enter'))
+    check_answer(b, True)
+    ret(b, 66079, 3, [answer])
+    check('trial QB35: entry follows choice %d' % answer, len(qops(b, 'battle-enter')) == answer)
 env(**TRIAL)
 b = bridge(134, active=[(66079, 1)], completed=[65999])
 talk(b, obj(TABLET), 66079)

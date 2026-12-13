@@ -36,8 +36,7 @@ public sealed record QuestBattleInstanceDef(int QuestBattleId, int QuestId, stri
     {
         var result = new Dictionary<int, QuestBattleInstanceDef>();
         if (!File.Exists(path)) return result;
-        using var doc = JsonDocument.Parse(File.ReadAllBytes(path));
-        foreach (var b in doc.RootElement.GetProperty("battles").EnumerateArray())
+        foreach (var b in QuestBattlePrompt.Rows(path))
         {
             static string? S(JsonElement e, string k) => e.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
             static int N(JsonElement e, string k) => e.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetInt32() : 0;

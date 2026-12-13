@@ -27,7 +27,7 @@ docs/original-client-play.md (E28 build-2): the hosts accept a data-level `bound
 checklist); OF_QB_BIND=strict restores the earlier gate (a data-level row counts as a candidate only). QB18 (65856) is written `waive: false`
 (E27 review S7: its seq 3 has no scene; hand-over-multi is still closed), so neither end waives its capability.
 
-Usage: work/original-client-study/venv/Scripts/python.exe -I -B work/e26/tools/build_qb_bindings.py [--check]
+Usage: work/original-client-study/venv/Scripts/python.exe -I -B work/e26/tools/build_qb_bindings.py [--limsa] [--check]
 """
 import json
 import os
@@ -60,21 +60,23 @@ def rel(p):
     return os.path.relpath(p, ROOT).replace('\\', '/')
 
 
-def build():
+def build(*, limsa=False):
+    selected = (35,) if limsa else BATTLES
     tt = C.rd('TerritoryType')
     qbs = C.rd('QuestBattle')
     cfcs = C.rd('ContentFinderCondition')
     names = C.S.read(C.EXD, 'BNpcName', None)
     defs = {q['questId']: q for q in load(DEFS)['quests']}
-    files = {qb: load(os.path.join(QB_DIR, '%d.json' % qb)) for qb in BATTLES}
-    terr_of = {qb: next(t for t, r in tt.items() if r.get('QuestBattle') == qb) for qb in BATTLES}
+    files = {qb: load(os.path.join(QB_DIR, '%d.json' % qb)) for qb in selected}
+    terr_of = {qb: next(t for t, r in tt.items() if r.get('QuestBattle') == qb) for qb in selected}
     level_ids = set()
     for d in files.values():
         level_ids.update(e['levelRow'] for e in d['enemies']['layout'])
     levels = C.S.read(C.EXD, 'Level', C.SCHEMAS['Level'])     # whole sheet: the PopRange rows of each battle territory are looked up by Territory
     overlay = {(r['questBattleId'], r['levelRow'], r['param']): r for r in load(OVERLAY)['rows'] if r.get('role') == 'enemy'}
     out = []
-    for qb in BATTLES:
+    for qb in selected:
+        section = '### QB35 - 66079' if limsa else PLAN_SECTION[qb]
         d = files[qb]
         t = terr_of[qb]
         trow, qrow = tt[t], qbs[qb]
@@ -95,7 +97,7 @@ def build():
         entry = d['entry']['actor']
         actors = [dict(kind=entry['listenerKind'], id=int(entry['id']), source='%s entry.actor (%s; confidence %s)' % (
             rel(os.path.join(QB_DIR, '%d.json' % qb)), d['entry'].get('label', ''), d['entry'].get('confidence')))]
-        for kind, aid in PROMPT_CLUES[qb]:
+        for kind, aid in ([] if limsa else PROMPT_CLUES[qb]):
             if not any(a['id'] == aid for a in actors):
                 actors.append(dict(kind=kind, id=aid, source='%s section 3.1 (Codex live-support STATUS / R10 route: clue tier)' % SPEC))
         enemies = []
@@ -121,7 +123,7 @@ def build():
                 candidate=dict(bnpcNameId=nid, name=tc_name, tier=nc.get('tier')) if nid else None,
                 alternatives=alt,
                 evidenceTier='REF candidate (Sapphire 3.3 layout matched by BNpcBase) + MEASURED-local Level row; no placement-name evidence',
-                evidencePaths=[rel(os.path.join(QB_DIR, '%d.json' % qb)), '%s "%s"' % (PLAN, PLAN_SECTION[qb])],
+                evidencePaths=[rel(os.path.join(QB_DIR, '%d.json' % qb)), '%s "%s"' % (PLAN, section)],
                 status='candidate' if nid else 'open')
             ov = overlay.get((qb, int(e['levelRow']), e['param']))
             if ov is not None and ov.get('status') == 'bound':
@@ -152,7 +154,7 @@ def build():
             enemies=enemies,
             **(dict(waive=False, waiveReason=NO_WAIVE[qb]) if qb in NO_WAIVE else {}),
             sources=['TC TerritoryType %d, QuestBattle %d, ContentFinderCondition %d, Level, BNpcName (MEASURED-local)' % (t, qb, cfc),
-                     rel(os.path.join(QB_DIR, '%d.json' % qb)), rel(DEFS), '%s "%s"' % (PLAN, PLAN_SECTION[qb]), SPEC]))
+                     rel(os.path.join(QB_DIR, '%d.json' % qb)), rel(DEFS), '%s "%s"' % (PLAN, section), SPEC]))
     for b in out:
         c = b['cfcCheck']
         if c['territoryType'] != b['territoryTypeId'] or c['classJobLevelSync'] != b['levelSync'] or c['contentMemberType'] != 1:
@@ -183,18 +185,26 @@ def text(doc):
 
 
 def main():
-    t = text(build())
+    limsa = '--limsa' in sys.argv
+    target = os.path.join(QB_DIR, 'instance-qb35.json') if limsa else OUT
+    doc = build(limsa=limsa)
+    if limsa:
+        doc['switch'] = 'OF_QB35=1 with matching instance mode and prompt switches'
+        b, = doc['battles']
+        if (b['questId'], b['territoryTypeId'], b['cfc'], b['start']['levelRow'], len(b['enemies'])) != (66079, 252, 332, 4083620, 7):
+            raise SystemExit('QB35: review sheet change')
+    t = text(doc)
     if '--check' in sys.argv:
         try:
-            with open(OUT, encoding='utf-8') as f:
+            with open(target, encoding='utf-8') as f:
                 same = f.read() == t
         except OSError:
             same = False
-        print('instance-bindings.json %s' % ('up to date' if same else 'DIFFERS'))
+        print(os.path.basename(target) + ' %s' % ('up to date' if same else 'DIFFERS'))
         return 0 if same else 1
-    with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
+    with open(target, 'w', encoding='utf-8', newline='\n') as f:
         f.write(t)
-    print('wrote %s' % rel(OUT))
+    print('wrote %s' % rel(target))
     return 0
 
 

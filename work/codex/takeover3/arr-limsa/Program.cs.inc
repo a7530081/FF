@@ -3,6 +3,7 @@
 using Reimagined.Runs;
 using Reimagined.OriginalFront;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 
 var root = Path.GetFullPath(args[0]);
 #if ARR_SUITE
@@ -33,6 +34,7 @@ var shops = ShopCatalog.Load(Path.Combine(root, "data/original-client/items/shop
 var skills = JobData.LoadManifest(Path.Combine(root, "data/jobs"));
 var towns = OpeningData.Load(root).ToDictionary(t => t.OpeningTerritory, t => t.CityTerritory);
 var original = Path.Combine(root, "data/original-client/quests/playable.json");
+Environment.SetEnvironmentVariable("OF_QB35",null);
 var plain = QuestCatalog.Load(original);
 var oldTable = IntroTourTable.Load(root);
 var candidate = IntroTourTable.Load(sandbox);
@@ -210,6 +212,77 @@ foreach (var job in new[]{"MRD","ACN"})
              "review QB35 registration");
         Yes(final.QuestAccept(Op(),66079,1002626),"predecessor and level met for 66079");
         No(final.QuestComplete(Op(),66079,1002626,0),"cannot skip QB35");
+#if ARR_SUITE
+        {
+            foreach (var k in new[]{"OF_QB35","OF_QB_PROMPT","OF_DUTY","OF_QUEST_EOBJ"})
+                Environment.SetEnvironmentVariable(k,"1");
+            Environment.SetEnvironmentVariable("OF_QUEST_BATTLE","instance");
+            Environment.SetEnvironmentVariable("OF_QB_WIRE",null);
+            Environment.SetEnvironmentVariable("OF_QB_BIND","strict");
+            var variant=job=="MRD";
+            var staged35=QuestTrial.Resolve(original,variant?root:sandbox,Path.Combine(sandbox,"trial35-"+token),
+                variant ? [65643] : [65643,65645], _ => {});
+            var trial35=QuestCatalog.LoadTrial(staged35,original);
+            Need(trial35.Quests.Keys.Order().SequenceEqual(cat.Quests.Keys.Order()),"changed starter catalog");
+            var quest35=trial35.Find(66079)!;
+            var bindings=QuestBattleInstanceDef.Load(QuestBattlePrompt.Discover(original)!);
+            Need(bindings.Count==5 && !bindings[66079].AllBound && !trial35.ServedFor(quest35,"quest-battle"),"strict gate");
+            Environment.SetEnvironmentVariable("OF_QB_BIND",null);
+            Need(bindings[66079].AllBound && trial35.ServedFor(quest35,"quest-battle"),"QB35 served");
+            var resume35=Fresh(job,trial35,job=="MRD"?oldTable:candidate,true);
+            var questHost = new QuestHost(resume35, _ => Op(), _ => {}, _ => {});
+            var sw = StationTrial.Parse(null, "instance", "");
+            int starts = 0;
+            var battle = new QuestBattleInstanceHost(bindings, trial35, resume35, _ => Op(), _ => {},
+                QuestBattleInstanceHost.ParseTokens(sw.QbWire))
+            {
+                DutyOn = () => true,
+                EnterWorld = (def,story,comp) =>
+                {
+                    Need(story.Enemies.Count() == 7, "invalid roster");
+                    starts++;
+                    return (null,new QuestBattleSpot(def.HostTerritoryId,1,2,3,0.5));
+                }
+            };
+            var stationHost = new StationTrial(sw,trial35,resume35,_ => Op(),_ => {}) {Instance=battle};
+            questHost.StationBattleEnter=stationHost.BattleEnter;
+            questHost.StationBattleCheck=stationHost.BattleCheck;
+            JsonObject Reply(object value) => JsonSerializer.SerializeToNode(value)!.AsObject();
+            JsonObject Request(string action,int obj=2001582) => Reply(questHost.Handle(new JsonObject {
+                ["type"]="quest-op",["ctx"]=5L,["op"]=action,["questId"]=66079,
+                ["questBattleId"]=35,["npc"]=0,["eobj"]=obj,["instance"]=4081044,["kind"]=10 })!);
+            int Seq() => resume35.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==66079).Seq;
+            var denied=Request("battle-enter",1000740);
+            Need(!(bool)denied["accepted"]! && (string)denied["reason"]! == "prompt-actor-unconfirmed",denied.ToJsonString());
+            var prompt = Request("battle-check");
+            Need((bool)prompt["accepted"]!, prompt.ToJsonString());
+            Need(starts==0 && Seq()==1
+                 && battle.TakePendingEnter()==null, "unanswered prompt must not enter");
+            foreach(var outcome in new[]{"abandoned","lost","timeout","won"})
+            {
+                Need((bool)Request("battle-check")["accepted"]! && Seq()==1, "retry check");
+                var entered=Request("battle-enter");
+                Need((bool)entered["accepted"]!, entered.ToJsonString());
+                var enteredZone=Reply(battle.TakePendingEnter()!);
+                Need((int)enteredZone["territory"]! ==252 && (int)enteredZone["cfc"]! ==332
+                     && (string)enteredZone["enemies"]! =="bound", "unexpected destination");
+                var repeated = Request("battle-enter");
+                Need(!(bool)repeated["accepted"]! && (string)repeated["reason"]! == "quest-battle-busy", repeated.ToJsonString());
+                var outcome35=battle.Result(outcome)!.Value;
+                Need(outcome35.Quest.Count==(outcome=="won"?2:0) && outcome35.Quest.All(x=>x.Accepted), "outcome35 application");
+                Need(battle.Result("won")==null, "duplicate outcome35");
+                Need((int)Reply(battle.Return()!)["returnTerritory"]! ==134, "return");
+                Need(Seq()==(outcome=="won"?255:1), "wrong sequence");
+            }
+            Need(starts==4, "duplicate world creation");
+            No(resume35.QuestComplete(Op(),66079,1002626,-1),"mandatory choice");
+            Yes(resume35.QuestComplete(Op(),66079,1002626,0),"report after QB35");
+            var again=Fresh(job,trial35,job=="MRD"?oldTable:candidate,true);
+            No(again.QuestComplete(Op(),66079,1002626,0),"duplicate QB35 after reload");
+            Need(again.GetQuestSnapshot(Op()).Completed.Order().SequenceEqual(frozen.Completed.Append(66079).Order()),"completion drift after reload");
+            Environment.SetEnvironmentVariable("OF_QB35",null);
+        }
+#endif
         var result=new {job,order,initial,firstLevel,firstExp=a.Reward?.Exp,intro,introLevel,introExp=b.Reward?.Exp,side,sideExp,classLevel,blockedAfterStarter,follow,followExp,finalLevel,
             next=next.Accepted?"accepted":next.Reason,complete65998=done.Contains(65998)};
         results.Add(result);

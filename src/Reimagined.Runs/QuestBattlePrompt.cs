@@ -37,6 +37,24 @@ public static class QuestBattlePrompt
         return File.Exists(p) ? p : null;
     }
 
+    // The catalog and the instance host must load the same optional placements at startup.
+    public static IEnumerable<JsonElement> Rows(string path)
+    {
+        using var doc = JsonDocument.Parse(File.ReadAllBytes(path));
+        var rows = doc.RootElement.GetProperty("battles");
+        foreach (var row in rows.EnumerateArray()) yield return row;
+        if (Environment.GetEnvironmentVariable("OF_QB35") != "1" ||
+            Environment.GetEnvironmentVariable("OF_QUEST_EOBJ") != "1" ||
+            Path.GetFileName(path) != "instance-bindings.json" ||
+            rows.EnumerateArray().Any(b => b.GetProperty("questId").GetInt32() == 66079)) yield break;
+        var extra = Path.Combine(Path.GetDirectoryName(path) ?? "", "instance-qb35.json");
+        if (!File.Exists(extra)) yield break;
+        using var trial = JsonDocument.Parse(File.ReadAllBytes(extra));
+        var entries = trial.RootElement.GetProperty("battles");
+        if (entries.GetArrayLength() == 1 && entries[0].GetProperty("questId").GetInt32() == 66079 &&
+            entries[0].GetProperty("questBattleId").GetInt32() == 35) yield return entries[0];
+    }
+
     /// <summary>One battle's gate facts: waive flag, every enemy bound, every enemy with a candidate id and name.</summary>
     public sealed record BattleGate(int QuestId, int QuestBattleId, bool Waive, bool AllBoundAnyLevel, bool AllBoundStrict, bool AllCandidate)
     {
@@ -58,9 +76,8 @@ public static class QuestBattlePrompt
         public static BattleTable Load(string? path)
         {
             if (path is null || !File.Exists(path)) return Empty;
-            using var doc = JsonDocument.Parse(File.ReadAllBytes(path));
             var d = new Dictionary<int, BattleGate>();
-            foreach (var b in doc.RootElement.GetProperty("battles").EnumerateArray())
+            foreach (var b in Rows(path))
             {
                 static int N(JsonElement e, string k) => e.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetInt32() : 0;
                 var enemies = b.TryGetProperty("enemies", out var en) && en.ValueKind == JsonValueKind.Array ? en.EnumerateArray().ToArray() : [];
