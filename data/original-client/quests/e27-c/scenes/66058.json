@@ -1,0 +1,435 @@
+{
+ "schema": "original-client-quest-scenes/1",
+ "questId": 66058,
+ "nativeId": "ManFst408_00522",
+ "name": "王狼的最後通牒",
+ "level": 46,
+ "method": "work/lane-scenes/scene_mapper.py (slot/unit monotone alignment); see PATCH.md; e27c rebinding: tools/quest-e27c/build_e27c.py",
+ "evidence": {
+  "slots": "client-sheet",
+  "scenes": "client-lua-static",
+  "alignment": "INFERRED",
+  "validationKeys": "SapphireServer 3.3 (reference tier) and previous build map; neither is TC 7.3 truth"
+ },
+ "sequences": [
+  0,
+  1,
+  255
+ ],
+ "interactions": [
+  {
+   "sequence": 0,
+   "actor": {
+    "id": 1006573,
+    "define": "ACTOR0",
+    "name": "敏菲利亞",
+    "listenerKind": "offer",
+    "listenerRow": null,
+    "condition": null
+   },
+   "trigger": "talk-issuer",
+   "stepType": "accept",
+   "headScene": 0,
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer",
+     "returns": [
+      {
+       "cond": "ret#1",
+       "args": "[1]"
+      },
+      {
+       "cond": "not (ret#1)",
+       "args": "[0]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    },
+    {
+     "scene": 1,
+     "role": "accepted",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "MINFILIA"
+     ],
+     "talkLines": 3,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "structure",
+   "basis": [
+    "structure:offer",
+    "join:speaker-name"
+   ],
+   "alignCost": -1.5,
+   "completesStep": true,
+   "nextSequenceOnComplete": 1,
+   "playPlan": [
+    {
+     "scene": 0,
+     "playAfter": null,
+     "when": null
+    },
+    {
+     "scene": 1,
+     "playAfter": 0,
+     "when": {
+      "returnIndex": 0,
+      "op": "==",
+      "value": 1,
+      "meaning": "offer accepted"
+     }
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 1,
+   "actor": {
+    "id": 1001821,
+    "define": "ACTOR2",
+    "name": "巴薩羅繆",
+    "listenerKind": "npc",
+    "listenerRow": 1,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 3,
+   "scenes": [
+    {
+     "scene": 3,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "BARTHOLOMEW"
+     ],
+     "talkLines": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    },
+    {
+     "scene": 4,
+     "role": "cutscene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": true,
+     "cutscenes": [
+      {
+       "define": "CUT_MANFST40810",
+       "id": 115
+      }
+     ],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false,
+     "suggestedSceneFlags": {
+      "value": 3073,
+      "label": "REFERENCE (Kawari SceneFlags); not measured on TC"
+     }
+    }
+   ],
+   "confidence": "join",
+   "basis": [
+    "e27c: speaker BARTHOLOMEW (scene 3) = 巴薩羅繆: cross-quest join (QuestReward scene of another decoded quest)",
+    "e27c: reference: SapphireServer 3.3 onTalk Actor2 Seq1 -> Scene00003; Scene00003Return -> Scene00004"
+   ],
+   "alignCost": 0.0,
+   "completesStep": true,
+   "nextSequenceOnComplete": 255,
+   "playPlan": [
+    {
+     "scene": 3,
+     "playAfter": null,
+     "when": null
+    },
+    {
+     "scene": 4,
+     "playAfter": 3,
+     "when": {
+      "returnIndex": null,
+      "op": "any",
+      "value": null,
+      "meaning": "after the previous scene returns"
+     }
+    }
+   ],
+   "hasCutscene": true,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene, speaker join) + reference (SapphireServer 3.3) + INFERRED (chain); e27c"
+  },
+  {
+   "sequence": 255,
+   "actor": {
+    "id": 1006690,
+    "define": "ACTOR3",
+    "name": "敏菲利亞",
+    "listenerKind": "npc",
+    "listenerRow": 2,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "report",
+   "headScene": 5,
+   "scenes": [
+    {
+     "scene": 5,
+     "role": "cutscene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": true,
+     "cutscenes": [
+      {
+       "define": "CUT_MANFST40820",
+       "id": 116
+      }
+     ],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false,
+     "suggestedSceneFlags": {
+      "value": 3073,
+      "label": "REFERENCE (Kawari SceneFlags); not measured on TC"
+     }
+    },
+    {
+     "scene": 6,
+     "role": "reward",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[{\"result\": 1}, {\"expr\": \"ret#1[1]\"}]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "MINFILIA",
+      "SISTEM",
+      "SYSTEM"
+     ],
+     "talkLines": 9,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true,
+     "empty": false
+    }
+   ],
+   "confidence": "reference",
+   "basis": [
+    "e27c: head scene 5 is a cutscene without speaker: bound by the reference script only; scene 6 QuestReward (structure), speaker MINFILIA",
+    "e27c: reference: SapphireServer 3.3 onTalk Actor3 SeqFinish -> Scene00005; Scene00005Return -> Scene00006"
+   ],
+   "alignCost": -1.5,
+   "completesStep": true,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 5,
+     "playAfter": null,
+     "when": null
+    },
+    {
+     "scene": 6,
+     "playAfter": 5,
+     "when": {
+      "returnIndex": null,
+      "op": "any",
+      "value": null,
+      "meaning": "after the previous scene returns"
+     }
+    }
+   ],
+   "hasCutscene": true,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene, speaker join) + reference (SapphireServer 3.3) + INFERRED (chain); e27c"
+  }
+ ],
+ "noScene": [],
+ "unusedScenes": [
+  {
+   "scene": 2,
+   "role": "talk"
+  }
+ ],
+ "readiness": {
+  "stepsWithoutMapping": [],
+  "stepsWithOrderDpOnly": [],
+  "mappedForPlay": true,
+  "mappedButUnconfirmed": false
+ },
+ "alignCost": 3.2,
+ "previousBuildDisagreements": [],
+ "override": null,
+ "sapphireReferenceChain": {
+  "0": [
+   1
+  ],
+  "3": [
+   4
+  ],
+  "5": [
+   6
+  ]
+ },
+ "questBattleIds": [],
+ "eventItemVars": [],
+ "e27c": {
+  "changes": [
+   {
+    "seq": 0,
+    "actorId": 1004433,
+    "action": "dropped",
+    "why": "艾麗艾諾拉 (登艇接待員, Level row 4077455, territory 130) is idle at seq 0 (completesStep false). definitions-e25d bound her to scene 4, which is the seq 1 cutscene manfst40810. Her own scene is 2 (reference: onTalk Actor1 Seq0 -> Scene00002): a YesNo 「您要進入烏爾達哈飛艇坪的登艇大廳嗎？」 whose result asks for a move into the airship landing lobby, a target that is not in the scene data. Dropped, not rebound; she is not needed to finish the quest (OPEN)"
+   },
+   {
+    "seq": 1,
+    "actorId": 1001821,
+    "actorName": "巴薩羅繆",
+    "action": "rebound",
+    "before": {
+     "headScene": 5,
+     "scenes": [
+      5
+     ],
+     "confidence": "order-dp"
+    },
+    "after": {
+     "headScene": 3,
+     "scenes": [
+      3,
+      4
+     ],
+     "confidence": "join"
+    },
+    "basis": [
+     "speaker BARTHOLOMEW (scene 3) = 巴薩羅繆: cross-quest join (QuestReward scene of another decoded quest)",
+     "reference: SapphireServer 3.3 onTalk Actor2 Seq1 -> Scene00003; Scene00003Return -> Scene00004"
+    ],
+    "chain": "INFERRED op any: scene 4 = cutscene manfst40810 (Cutscene 115) after the guard lets the player through"
+   },
+   {
+    "seq": 255,
+    "actorId": 1006690,
+    "actorName": "敏菲利亞",
+    "action": "rebound",
+    "before": {
+     "headScene": 6,
+     "scenes": [
+      6
+     ],
+     "confidence": "structure"
+    },
+    "after": {
+     "headScene": 5,
+     "scenes": [
+      5,
+      6
+     ],
+     "confidence": "reference"
+    },
+    "basis": [
+     "head scene 5 is a cutscene without speaker: bound by the reference script only; scene 6 QuestReward (structure), speaker MINFILIA",
+     "reference: SapphireServer 3.3 onTalk Actor3 SeqFinish -> Scene00005; Scene00005Return -> Scene00006"
+    ],
+    "chain": "INFERRED op any: scene 5 = cutscene manfst40820 (Cutscene 116), then the reward scene"
+   }
+  ]
+ }
+}

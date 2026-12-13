@@ -1,0 +1,105 @@
+{
+ "schema": "e27-lane-register/1",
+ "lane": "c5-arr-post",
+ "status": "engineering data only; nothing played in the client",
+ "scope": {
+  "stations": [
+   142,
+   221
+  ],
+  "from": "msq-arr.json convergenceSuffix",
+  "quests": 80
+ },
+ "quests": [],
+ "questsNote": "no new definition: all 80 have definitions-e25d records; the 4 that can be registered are authored by the owning lanes (see stations.json laneDetail)",
+ "stations": "stations.json",
+ "owners": [
+  {
+   "stations": [
+    142,
+    179
+   ],
+   "lane": "msq2x-21-23"
+  },
+  {
+   "stations": [
+    180,
+    205
+   ],
+   "lane": "msq2x-24-25"
+  },
+  {
+   "stations": [
+    206,
+    221
+   ],
+   "lane": "msq2x-255"
+  }
+ ],
+ "superseded": [
+  {
+   "lane": "msq2x-24-25",
+   "stations": [
+    206,
+    221
+   ],
+   "by": "msq2x-255",
+   "questIds": [
+    65963
+   ],
+   "action": "drop 65963 from e27-msq2x-24-25/register.json open[] at merge (msq2x-255 registers it); the other 206-221 rows of msq2x-24-25 (inventory/open/installed) are a duplicate listing, not used"
+  }
+ ],
+ "counts": {
+  "installed": 37,
+  "registered": 4,
+  "open": 39
+ },
+ "codexDecisions": [
+  {
+   "questId": 65588,
+   "decision": "接 lane msq2x-24-25: Codex OPEN \"steps [2] have no scene mapping\"; lane maps seq 2 伊爾伯德 -> scene 6 from the IsAcceptEvent order (10 branches = 10 scenes)"
+  },
+  {
+   "questId": 65614,
+   "decision": "先留 (lane msq2x-24-25 OPEN): Codex 等實機; seq 3 YesNo scene 6 + cutscene scene 7 in one talk and SEQ_4 absent from IsAcceptEvent"
+  },
+  {
+   "questId": 65963,
+   "decision": "接 lane msq2x-255 (over msq2x-24-25 OPEN): every decoded scene 0-12 used once, event-order rule; relocation POPRANGE0/1 and YesNo No-status stay OPEN"
+  },
+  {
+   "questId": 66979,
+   "decision": "先留 (lane msq2x-21-23 OPEN): Codex 等實機 says only scene order; local ToDo of seq 255 is an emote (安撫) objective and the map contradicts speaker keys"
+  },
+  {
+   "questId": 66993,
+   "decision": "接 lane msq2x-21-23: Codex 等實機; lane remaps seq 2/5/8 by speaker keys + actor define order and registers it"
+  },
+  {
+   "questId": 66996,
+   "decision": "先留 (lane msq2x-21-23 OPEN): Codex 等實機; seq 2 deliver-item qty 8 to 8 NPCs ends on the first trade in HEAD rules; QuestTradeMulti.cs is working-tree only, not in HEAD"
+  },
+  {
+   "questId": 69415,
+   "decision": "接 lane msq2x-21-23: Codex 等實機 (scene order only); lane grounds seq 2 on speaker key FUFULUPA (data/story/scenes/69415.json) and registers it"
+  }
+ ],
+ "notAdopted": [
+  {
+   "source": "work/codex/arr-post/five-sages (FiveSages.cs)",
+   "questId": 66711,
+   "decision": "要改 (rule) / 先留 (code): HEAD Talk() advances 66711 seq 1 after the first of five talks (todos qty 0, five counters); a quest-specific FiveSages.cs would be a second rule set beside Credit/IC-QSTEP-1 and lane msq-b counterMax proposal; owner decision"
+  },
+  {
+   "source": "work/codex/arr-post/{two-talks,three-talks,two-step-zero,65855-objects,ultima*,waking-sands-doors,duty-867,solo-*,optional-quests}",
+   "decision": "out of range (2.0 quests or other genres); not reconciled here"
+  }
+ ],
+ "switches": [],
+ "merge": [
+  "nothing to append: this folder only carries the reconciled table",
+  "apply the three lane merges (msq2x-21-23, msq2x-24-25, msq2x-255) with the superseded entry dropped",
+  "rerun arr_post.py check --merged --lanes <applied lane folder>"
+ ]
+}

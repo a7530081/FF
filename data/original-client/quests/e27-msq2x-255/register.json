@@ -1,0 +1,61 @@
+{
+ "schema": "e27-msq2x-255-register/1",
+ "lane": "msq2x-255",
+ "plan": "main story after the 2.0 credits, patch 2.55 block: stations 206-221 of the msq-arr.json convergenceSuffix (work/e26/plan/msq-c.md numbering), 65906 伊達的決心 .. 65964 希望的燈火",
+ "blockBasis": "Quest.Id (nativeId) prefixes: stations 198-205 are GaiUse501..508, stations 206-221 are GaiUse601..616 (70127 XxcUse607); the 6xx block is taken as patch 2.55 (INFERRED; the client sheets carry no patch field). External list (consolegameswiki User:Blackskye/sandbox/msq) gives 16 quests for 2.55 starting after the last 2.5 quest; count and position agree.",
+ "status": "candidate data, never played in the client; nothing here is loaded by any code until the integrator merges it",
+ "merge": [
+  "append e27-msq2x-255/65963.json to playable.json quests (set 'order' between 65961 (181) and 65964 (182)); drop the 'e27_255' block if the list schema forbids extra keys",
+  "replace data/original-client/quests/scenes/65963.json with e27-msq2x-255/scenes/65963.json (SceneDocs reads only scenes/<id>.json; without this the generated order-dp scenes 4/7/8 play and scenes 2/3/6 never play)",
+  "in playable.json 65964: needsTestGrant [65963] -> [] and prerequisitesInList false -> true (65963 is now listed; 65964 stays unreachable naturally because 65963 still needs 65962)",
+  "update derived lists that still describe 65963 as order-dp / not installed: data/original-client/quests/scenes/index.json, playable-blocked-e25d.json (and coverage files if kept current)",
+  "confidence 'speaker-pair' ranks 0 in scene_flow/station_flow; work/e25c/tools/live_list.py reports completing interactions below rank 2 as weak, so it will list 娜娜莫的侍女 and 皮平",
+  "regenerating playable.json with the e25c/e26 generators would drop this merge (they read definitions-e25d.json)",
+  "rerun tools/quest_e27_255/check_e27_255.py --merged and test_e27_255.py with E27_255_MERGED=1 against the merged tree"
+ ],
+ "register": [
+  {
+   "questId": 65963,
+   "station": 220,
+   "name": "漫長的慶功會",
+   "previous": [65962],
+   "needsTestGrant": [65962],
+   "capabilities": ["cutscene"],
+   "stepTypes": ["accept", "talk", "report"],
+   "definition": "65963.json",
+   "sceneMap": "scenes/65963.json",
+   "evidence": "names/placements/previous/POPRANGE Level rows client-sheet; scenes client-lua-static; actor->scene chains INFERRED (speaker keys + cutscene line continuity)",
+   "open": "relocation after scene 4 (POPRANGE0 Level 5608625, T141) and after scene 8 (POPRANGE1 Level 5608535, T155) is not served; YesNo No-branch of scene 3 unmeasured; cutscene flags M1"
+  }
+ ],
+ "proposals": [
+  {
+   "questId": 65964,
+   "name": "希望的燈火",
+   "file": "proposals/scenes/65964.json",
+   "replaces": "data/original-client/quests/scenes/65964.json",
+   "why": "installed scene map plays the reward scene 4 only; scene 5 (cutscenes CUT_SCENE_N_02..N_07 + PlayStaffRoll 1) is in no interaction (unusedScenes [5]). Proposal appends 5 after 4 ('any').",
+   "evidence": "client-lua-static (scene 5 content); order INFERRED (script numbering; reward before the staff roll); never played",
+   "registered": false
+  }
+ ],
+ "installed": [
+  {"questId": 65906, "station": 206, "name": "伊達的決心", "note": "listed (order 176, needsTestGrant [65965]); hand-over 買花的錢/梅茵菲娜雛菊 needs OF_QUEST_ALLOW_HANDOVER=1 (M2 OPEN)"},
+  {"questId": 65907, "station": 207, "name": "來自伊修加爾德的請求", "note": "listed (order 177); no static blocker"},
+  {"questId": 65908, "station": 208, "name": "邪龍狂嘯", "note": "listed (order 178); cutscene; POPRANGE0 relocation not served"},
+  {"questId": 65909, "station": 209, "name": "投身戰場", "note": "listed (order 179); no static blocker"},
+  {"questId": 65927, "station": 210, "name": "召集義勇兵", "note": "listed (order 180); no static blocker"},
+  {"questId": 65961, "station": 218, "name": "慶功會為誰而開", "note": "listed (order 181, needsTestGrant [65958, 65960]); cutscene; POPRANGE0 relocation not served"},
+  {"questId": 65964, "station": 221, "name": "希望的燈火", "note": "listed (order 182, needsTestGrant [65963]); scene 5 staff roll unmapped (see proposals)"}
+ ],
+ "open": [
+  {"questId": 65954, "station": 211, "name": "交錯的思緒", "blocker": "event-enemies capability closed: seq 4 kill 蜻蜓飛蜥 x3 + 突擊雙足飛龍 x3, seq 5 kill 丘崗龍鳥 x5 + 部落之首 (spawn tier legacy_layout_candidate); EObj 指定地點 per kill step"},
+  {"questId": 70127, "station": 212, "name": "皇都伊修加爾德保衛戰", "blocker": "instance duty: content 5063 is InstanceContent (ContentFinderCondition 885, ec045, TerritoryType 1068; work/e26/plan/questbattle-enemies.md appendix C), not a QuestBattle row; quest-battles/5063.json has null territory/entry, 0 enemies; no entry interaction aligned; seq 2 no scene mapping; seq 1 and 3 order-dp (seq 3 has 7 order-dp actors)"},
+  {"questId": 65956, "station": 213, "name": "塔塔露的憂鬱", "blocker": "eobj-interact capability closed: seq 1 interact-eobj 指定地點 (Level 5607483, eobjBaseId null)"},
+  {"questId": 65957, "station": 214, "name": "進擊的塔塔露", "blocker": "eobj-interact capability closed: seq 3 interact-eobj 指定地點 Level 5583562 (+1 unnamed EObj), seq 3 order-dp"},
+  {"questId": 65958, "station": 215, "name": "大家都愛塔塔露", "blocker": "event-enemies capability closed: seq 3 kill 莫高海蛇 (BNpcName 3340 / BNpcBase 3660, Garland-only binding) at 指定地點 Level 5584487"},
+  {"questId": 65959, "station": 216, "name": "臨時護衛", "blocker": "event-enemies capability closed: three kill steps (飛虻陷阱草 x3; BNpcBase 130 x2 + 樹妖; 亡魂 x5); BNpcBase 130 has no BNpcName (name unknown, stays closed)"},
+  {"questId": 65960, "station": 217, "name": "乙太學者的再次調查", "blocker": "eobj-interact capability closed: seq 2 指定地點 Level 5607547; seq 1, 2 and the report talks order-dp"},
+  {"questId": 65962, "station": 219, "name": "廢棄月臺的偶遇", "blocker": "eobj-interact capability closed: seq 2/3 wait-at-location 指定地點 Level 5608173/5608174, seq 4 interact-eobj 微弱的光芒 Level 5572886 (order-dp); report hands over event item 微髒的瓶子 2001545 (hand-over M2)"}
+ ]
+}

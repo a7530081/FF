@@ -1,0 +1,58 @@
+{
+ "schema": 1,
+ "lane": "msq-c",
+ "enabled": false,
+ "registered": false,
+ "live": false,
+ "generatedBy": "tools/quest-e27c/build_e27c.py",
+ "checkedBy": "tools/quest-e27c/check_e27c.py",
+ "merge": [
+  "integrator: append each quest object to playable.json quests and copy scenes/<id>.json to quests/scenes/<id>.json, then set sceneMapFile to scenes/<id>.json; nothing reads this folder before that",
+  "work/lane-scenes/build_scenes.py regenerates quests/scenes/<id>.json: carry the bindings of e27c.changes into its OVERRIDES or the next regeneration restores the order-dp heads",
+  "scene-flags.json has no rows for these quests: work/original-client-run/test_scene_flag_table.py requires a row for every cutscene scene of a playable quest (66058 scenes 4, 5; 65614 scene 7), so rebuild that table with its builder after the merge",
+  "quest-exp.json is per level (no per-quest rows): nothing to add"
+ ],
+ "note": "stations from work/e26/plan/msq-c.md; every quest still needs its predecessor (requirements.previous), none of which is in playable.json",
+ "quests": [
+  {
+   "questId": 66426,
+   "name": "艾因哈特家遇難",
+   "level": 36,
+   "station": 96,
+   "previous": [
+    66425
+   ],
+   "capabilities": [],
+   "file": "e27-c/66426.json",
+   "sceneMapFile": "e27-c/scenes/66426.json"
+  },
+  {
+   "questId": 66058,
+   "name": "王狼的最後通牒",
+   "level": 46,
+   "station": 136,
+   "previous": [
+    66057
+   ],
+   "capabilities": [
+    "cutscene"
+   ],
+   "file": "e27-c/66058.json",
+   "sceneMapFile": "e27-c/scenes/66058.json"
+  },
+  {
+   "questId": 65614,
+   "name": "交織的陰謀",
+   "level": 50,
+   "station": 189,
+   "previous": [
+    65613
+   ],
+   "capabilities": [
+    "cutscene"
+   ],
+   "file": "e27-c/65614.json",
+   "sceneMapFile": "e27-c/scenes/65614.json"
+  }
+ ]
+}
