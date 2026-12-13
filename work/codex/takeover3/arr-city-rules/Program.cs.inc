@@ -3,6 +3,7 @@
 using Reimagined.Runs;
 using Reimagined.OriginalFront;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 
 var root = Path.GetFullPath(args[0]);
 var tmp = Path.GetFullPath(args[1]);
@@ -57,12 +58,19 @@ Need(trial.Find(66207) is { Trade: not null, Vars: not null } &&
 Need(trial.Quests.Keys.Except(plain.Quests.Keys).SequenceEqual(new[]{66207}) &&
     !plain.Quests.Keys.Except(trial.Quests.Keys).Any(),"unexpected trial delta");
 
-var flags = new[]{TradeMulti.Switch,TradeMulti.HandOverSwitch,QuestVars.Switch};
+var flags = new[]{TradeMulti.Switch,TradeMulti.HandOverSwitch,QuestVars.Switch,
+    "OF_QB_PROMPT","OF_DUTY","OF_QUEST_BATTLE","OF_QB_WIRE","OF_QB_BIND"};
 var before = flags.ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
 int cases=0;
 try
 {
-    foreach(var flag in flags) Environment.SetEnvironmentVariable(flag,"1");
+    foreach(var flag in flags) Environment.SetEnvironmentVariable(flag,flag switch
+    {
+        "OF_QUEST_BATTLE" => "instance",
+        "OF_QB_WIRE" or "OF_QB_BIND" => null,
+        _ => "1"
+    });
+    var bindings = QuestBattleInstanceDef.Load(Path.Combine(root,"data/original-client/quest-battles/instance-bindings.json"));
     foreach(var (job,intro,starterId,followId) in new[] {
         ("GLA",66104,65789,65822), ("PGL",66105,66069,66089), ("THM",66106,65881,65882),
         ("LNC",65621,65559,65754), ("ARC",65659,65557,65755), ("CNJ",65660,65558,65747)})
@@ -158,8 +166,78 @@ try
              && after.Active.Select(e => (e.Quest,e.Seq)).SequenceEqual(end.Active.Select(e => (e.Quest,e.Seq))), "reload drift");
         No(restored.QuestComplete(Op(),next,outpost,0), "double report after reload");
         Need(done.Order().SequenceEqual(new[]{first,intro,starterId,followId,station,next}.Order()),"completed set");
+        if (ul)
+        {
+            // Keep this route's character. Only the world response is synthetic.
+            var questHost = new QuestHost(restored, _ => Op(), _ => {}, _ => {});
+            var sw = StationTrial.Parse(null, "instance", "");
+            int starts = 0;
+            var battle = new QuestBattleInstanceHost(bindings, cat, restored, _ => Op(), _ => {},
+                QuestBattleInstanceHost.ParseTokens(sw.QbWire))
+            {
+                DutyOn = () => true,
+                EnterWorld = (def,story,comp) =>
+                {
+                    Need(story.Enemies.Count() == 7 && story.Enemies.Count(e=>e.Boss)==1, "invalid roster");
+                    starts++;
+                    return (null,new QuestBattleSpot(def.HostTerritoryId,1,2,3,0.5));
+                }
+            };
+            var stationHost = new StationTrial(sw,cat,restored,_ => Op(),_ => {}) {Instance=battle};
+            questHost.StationBattleEnter=stationHost.BattleEnter;
+            questHost.StationBattleCheck=stationHost.BattleCheck;
+            JsonObject Reply(object value) => JsonSerializer.SerializeToNode(value)!.AsObject();
+            JsonObject Request(string action,int npc=1003996) => Reply(questHost.Handle(new JsonObject {
+                ["type"]="quest-op",["ctx"]=5L,["op"]=action,["questId"]=66086,
+                ["questBattleId"]=37,["npc"]=npc,["eobj"]=0,["instance"]=0,["kind"]=10 })!);
+            int Seq() => restored.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==66086).Seq;
+            var denied=Request("battle-enter",1000740);
+            Need(!(bool)denied["accepted"]! && (string)denied["reason"]! == "prompt-actor-unconfirmed",denied.ToJsonString());
+            var prompt = Request("battle-check");
+            Need((bool)prompt["accepted"]!, prompt.ToJsonString());
+            Need(starts==0 && Seq()==1
+                 && battle.TakePendingEnter()==null, "unanswered prompt must not enter");
+            foreach(var outcome in new[]{"abandoned","lost","timeout","won"})
+            {
+                Need((bool)Request("battle-check")["accepted"]! && Seq()==1, "retry check");
+                var entered=Request("battle-enter");
+                Need((bool)entered["accepted"]!, entered.ToJsonString());
+                var enteredZone=Reply(battle.TakePendingEnter()!);
+                Need((int)enteredZone["territory"]! ==270 && (int)enteredZone["cfc"]! ==335
+                     && (string)enteredZone["enemies"]! =="bound", "unexpected destination");
+                var repeated = Request("battle-enter");
+                Need(!(bool)repeated["accepted"]! && (string)repeated["reason"]! == "quest-battle-busy", repeated.ToJsonString());
+                var result=battle.Result(outcome)!.Value;
+                Need(result.Quest.Count==(outcome=="won"?2:0) && result.Quest.All(x=>x.Accepted), "result application");
+                Need(battle.Result("won")==null, "duplicate result");
+                Need((int)Reply(battle.Return()!)["returnTerritory"]! ==141, "return");
+                Need(Seq()==(outcome=="won"?255:1), "wrong sequence");
+            }
+            Need(starts==4, "duplicate world creation");
+            Yes(restored.QuestComplete(Op(),66086,outpost,0),"report after synthetic result");
+            var final=Fresh(job,cat,oldTable,true);
+            No(final.QuestComplete(Op(),66086,outpost,0),"duplicate report after second reload");
+            var last=final.GetQuestSnapshot(Op());
+            Need(last.Active.Count==0 && last.Completed.Order().SequenceEqual(done.Append(66086).Order()),"final completion");
+            Yes(final.QuestAccept(Op(),65839,1001500),"post-battle handover");
+            No(final.QuestHandOver(Op(),65839,1001541),"receiver before first delivery");
+            Yes(final.QuestHandOver(Op(),65839,1001455),"first delivery");
+            No(final.QuestHandOver(Op(),65839,1001455),"duplicate first delivery");
+            Yes(final.QuestHandOver(Op(),65839,1001541),"report delivery");
+            Yes(final.QuestComplete(Op(),65839,1001541,0),"report delivery");
+            Yes(final.QuestAccept(Op(),69388,1001541),"next after handover");
+            No(final.QuestComplete(Op(),69388,1001447,0),"cannot skip talk");
+            Yes(final.QuestTalk(Op(),69388,1001447),"talk");
+            No(final.QuestComplete(Op(),69388,1001447,-1),"missing choice");
+            Yes(final.QuestComplete(Op(),69388,1001447,0),"report talk");
+            var saved = Fresh(job,cat,oldTable,true);
+            var proof = saved.GetQuestSnapshot(Op());
+            Need(proof.Active.Count==0 && proof.Completed.Order().SequenceEqual(
+                 done.Concat(new[]{66086,65839,69388}).Order()),"post-battle reload");
+            No(saved.QuestComplete(Op(),69388,1001447,0),"double claim after reload");
+        }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticKills=true,completed=done}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737}));
         cases++;
     }
     Need(cases==36,"case count");

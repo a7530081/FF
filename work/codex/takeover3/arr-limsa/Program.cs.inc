@@ -199,6 +199,17 @@ foreach (var job in new[]{"MRD","ACN"})
         if(order=="agm") Console.WriteLine($"reload {job}: entry {finalLevel}, saved {saved.Level}, restored {after.Level}");
         No(resumed.QuestComplete(Op(),65998,1002626,0),"duplicate reward after reload");
         Need(done.Contains(65643)&&done.Contains(intro)&&!done.Contains(job=="MRD"?65645:65644),"only one variant");
+        No(resumed.QuestComplete(Op(),65999,1002626,-1),"65999 requires choice");
+        Yes(resumed.QuestComplete(Op(),65999,1002626,0),"65999 completion");
+        var final=Fresh(job,cat,job=="MRD"?oldTable:candidate,true);
+        var frozen=final.GetQuestSnapshot(Op());
+        Need(frozen.Active.Count==0 && frozen.Completed.Order().SequenceEqual(done.Append(65999).Order()),"65999 reload");
+        No(final.QuestComplete(Op(),65999,1002626,0),"duplicate 65999");
+        // Eligibility is separate from front capability checks. Verify both with an isolated synthetic role.
+        Need(!cat.Battles.ByQuest.ContainsKey(66079) && !cat.ServedFor(cat.Find(66079)!,"quest-battle"),
+             "review QB35 registration");
+        Yes(final.QuestAccept(Op(),66079,1002626),"predecessor and level met for 66079");
+        No(final.QuestComplete(Op(),66079,1002626,0),"cannot skip QB35");
         var result=new {job,order,initial,firstLevel,firstExp=a.Reward?.Exp,intro,introLevel,introExp=b.Reward?.Exp,side,sideExp,classLevel,blockedAfterStarter,follow,followExp,finalLevel,
             next=next.Accepted?"accepted":next.Reason,complete65998=done.Contains(65998)};
         results.Add(result);
