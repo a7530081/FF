@@ -118,7 +118,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         "accept" => runs.QuestAccept(op("quest-accept"), q, npc),
                         "talk" => runs.QuestTalk(op("quest-talk"), q, npc),
                         // E26-ranges (host switch OF_QUEST_RANGE=1 attaches the table; without it RangeAttached is false and the op stays "unknown-op" as before)
-                        "room-arrival" when q is 66053 or 66488 or 66055 && CurrentTerritory!=null =>
+                        "room-arrival" when q is 66053 or 66488 or 66055 or 66057 && CurrentTerritory!=null =>
                             runs.QuestRoomArrival(op("quest-room-arrival"),q,CurrentTerritory()),
                         "range" when q==66541 && runs.RangeAttached =>
                             runs.QuestRange(op("quest-range"),q,I("levelRow"),CurrentTerritory?.Invoke() ?? 0,FieldPosition?.Invoke()),

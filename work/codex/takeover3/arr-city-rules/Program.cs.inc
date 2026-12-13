@@ -2134,6 +2134,44 @@ void CheckUniform(string job,string order,QuestCatalog trial,IReadOnlyDictionary
     No(s.QuestHandOver(Op(),escape,biggs),"duplicate key");
     s=Fresh(job,trial,oldTable,true);
     Need(Active(escape).Seq==5 && Active(escape).Counters.GetValueOrDefault("UI8BH")==0,"key spent");
+    const int tower=2002376, door=4305420, minfilia=1006573;
+    var siege=new QuestBattleInstanceHost(table,trial,s,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(""))
+    {
+        DutyOn=()=>true,
+        WavesOf=qb=>QuestBattleInstanceHost.FileWaves(dir,qb),
+        EnterWorld=(def,story,comp)=>
+        {
+            Need(def.TerritoryTypeId==305 && def.HostTerritoryId==156 && def.Cfc==352 && def.LevelSync==50 &&
+                def.PromptScene==35 && story.Enemies.Count()==21 &&
+                story.Enemies.GroupBy(x=>x.Wave).OrderBy(g=>g.Key).Select(g=>g.Count()).SequenceEqual(new[]{6,15}),"QB65 adapted waves");
+            return (null,new QuestBattleSpot(335,-427.737,-0.763,-273.819,0.5));
+        }
+    };
+    var host65=new StationTrial(StationTrial.Parse(null,"instance",""),trial,s,_=>Op(),_=>{}) {Instance=siege};
+    No(s.QuestInteract(Op(),escape,tower,door),"tower cannot bypass battle");
+    No(s.QuestRoomArrival(Op(),escape,130),"tower no early arrival");
+    No(host65.BattleEnter(escape,65,1006531,0,0),"tower wrong actor");
+    No(host65.BattleEnter(escape,65,0,tower,door+1),"tower wrong placement");
+    No(host65.BattleEnter(escape,64,0,tower,door),"tower wrong battle");
+    Yes(host65.BattleCheck(escape,65,0,tower,door),"QB65 check");
+    Need(siege.TakePendingEnter()==null,"QB65 check only");
+    foreach(string outcome in new[]{"lost","abandoned","timeout","won"})
+    {
+        Yes(host65.BattleEnter(escape,65,0,tower,door),"QB65 enter");
+        Need(Active(escape).Seq==5 && siege.TakePendingEnter()!=null,"QB65 pending");
+        var award=siege.Result(outcome)!.Value;
+        Need(award.Quest.Count==(outcome=="won"?1:0) && award.Quest.All(x=>x.Accepted),"QB65 outcome");
+        Need(siege.Result("won")==null && siege.Return()!=null && Active(escape).Seq==(outcome=="won"?6:5),"QB65 retry");
+    }
+    s=Fresh(job,trial,oldTable,true);
+    No(s.QuestComplete(Op(),escape,minfilia,-1),"arrival before report");
+    No(s.QuestRoomArrival(Op(),escape,335),"no report at tower");
+    Yes(s.QuestRoomArrival(Op(),escape,130),"airship landing");
+    No(s.QuestRoomArrival(Op(),escape,130),"landing once");
+    No(s.QuestComplete(Op(),escape,cid,-1),"wrong report");
+    Yes(s.QuestComplete(Op(),escape,minfilia,-1),"escape report");
+    No(s.QuestComplete(Op(),escape,minfilia,-1),"escape duplicate");
+    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(escape),"escape saved");
 }
 
 void CheckRelays(string job,string order,QuestCatalog trial)
@@ -4479,7 +4517,7 @@ void CheckOre(string job,string order)
     No(restored.QuestComplete(Op(),id,issuer,3),"ore duplicate reward");
 }
 
-var flags = new[]{"OF_QUEST_RANGE","OF_QUEST_RANGE_FALLBACK","OF_DUTY_TITAN_TRIAL","OF_DUTY_GARUDA_TRIAL","OF_DUTY_VIGIL_TRIAL","OF_DUTY_BRAY_TRIAL","OF_DUTY_COMBAT","OF_QUEST_EOBJ_SPAWN","OF_QUEST_EOBJ","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EMOTE","OF_QB86","OF_QB63","OF_QB64","OF_ROOM_WARP","OF_WORKSHOP_TRIAL","OF_NO_TRAVEL","OF_QB62","OF_QB61","OF_QB60","OF_QB44","OF_QB39",TradeMulti.Switch,TradeMulti.HandOverSwitch,QuestVars.Switch,
+var flags = new[]{"OF_QUEST_RANGE","OF_QUEST_RANGE_FALLBACK","OF_DUTY_TITAN_TRIAL","OF_DUTY_GARUDA_TRIAL","OF_DUTY_VIGIL_TRIAL","OF_DUTY_BRAY_TRIAL","OF_DUTY_COMBAT","OF_QUEST_EOBJ_SPAWN","OF_QUEST_EOBJ","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EMOTE","OF_QB86","OF_QB63","OF_QB65","OF_QB64","OF_ROOM_WARP","OF_WORKSHOP_TRIAL","OF_NO_TRAVEL","OF_QB62","OF_QB61","OF_QB60","OF_QB44","OF_QB39",TradeMulti.Switch,TradeMulti.HandOverSwitch,QuestVars.Switch,
     "OF_QB_PROMPT","OF_DUTY","OF_QUEST_BATTLE","OF_QB_WIRE","OF_QB_BIND","OF_SCENES_NEW","OF_QUEST_REPORT_TRADE"};
 var before = flags.ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
 int cases=0;
@@ -4543,7 +4581,15 @@ try
     var escapeDoc=JsonNode.Parse(File.ReadAllBytes(uniformPath))!.AsObject();
     var escapeRow=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/quests/definitions-e25d.json")))!
         ["quests"]!.AsArray().Single(x=>(int)x!["questId"]! == 66057)!.DeepClone();
-    escapeRow["trial"]=new JsonObject{["basis"]="isolated escape through key handover"};
+    escapeRow["trial"]=new JsonObject{["basis"]="isolated escape and tower trial"};
+    var towerSteps=escapeRow["steps"]!.AsArray();
+    var gateStep=towerSteps.Single(row=>(int)row!["seq"]! == 5)!;
+    gateStep["type"]="quest-battle";
+    gateStep["questBattleId"]=65;
+    var afterBattle=towerSteps.Single(row=>(int)row!["seq"]! == 6)!;
+    afterBattle["type"]="enter-area";
+    afterBattle["arrivalTerritory"]=130;
+    escapeRow["questBattles"]=new JsonArray(new JsonObject{["questBattleId"]=65});
     escapeDoc["quests"]!.AsArray().Add(escapeRow);
     var escapePath=Path.Combine(sandbox,"escape-catalog.json");
     File.WriteAllText(escapePath,escapeDoc.ToJsonString());
@@ -4600,6 +4646,17 @@ try
         Need(!workshop.Resolve(atDoor,131137,4321644,manorMaps).Ok,"workshop wrong instance");
     }
     finally { foreach(var flag in roomFlags) Environment.SetEnvironmentVariable(flag.Key,flag.Value); }
+    var def65=bindings[66057];
+    var floor65=manorMaps.FieldMaps[def65.HostTerritoryId].Collision;
+    Need(Reimagined.Server.FieldTerritory.Stand(floor65,new((float)def65.StartX,(float)def65.StartY,(float)def65.StartZ))!=null,"QB65 entry ground");
+    foreach(var e in def65.Enemies)
+        Need(Reimagined.Server.FieldTerritory.Stand(floor65,new((float)e.X,(float)e.Y,(float)e.Z),1.5f,6f)!=null,"QB65 enemy floor "+e.Param);
+    foreach(var flag in new[]{"OF_QB65","OF_QUEST_EOBJ"})
+    {
+        Environment.SetEnvironmentVariable(flag,"0");
+        Need(!QuestBattleInstanceDef.Load(Path.Combine(root,"data/original-client/quest-battles/instance-bindings.json")).ContainsKey(66057),"QB65 closed "+flag);
+        Environment.SetEnvironmentVariable(flag,"1");
+    }
     var def64=bindings[66541];
     var floor64=manorMaps.FieldMaps[def64.HostTerritoryId].Collision;
     Need(Reimagined.Server.FieldTerritory.Stand(floor64,new((float)def64.StartX,(float)def64.StartY,(float)def64.StartZ))!=null,"QB64 entry ground");
@@ -4973,7 +5030,7 @@ try
             CheckUniform(job,order,uniformTrial,bindings);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66541:0,isolatedEscapeSeq=ul?5:0,syntheticQB64Result=ul,syntheticQB63Result=ul,saluteAndRelay=ul,syntheticQB62Result=ul,syntheticGarudaDefeat=ul,syntheticQB86Result=ul,syntheticVigilDefeat=ul,syntheticQB61Result=ul,syntheticQB60Result=ul,riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66057:0,syntheticQB65Result=ul,syntheticQB64Result=ul,syntheticQB63Result=ul,saluteAndRelay=ul,syntheticQB62Result=ul,syntheticGarudaDefeat=ul,syntheticQB86Result=ul,syntheticVigilDefeat=ul,syntheticQB61Result=ul,syntheticQB60Result=ul,riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");
