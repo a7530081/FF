@@ -1,0 +1,25 @@
+namespace Reimagined.Runs;
+
+// Inspection only. No mutation, credit or inference that a use produced an item.
+public static class JobItemObservation
+{
+    private static int? Bit(int quest,int seq,int zone,int item,int target) =>
+        (quest,seq,zone,item,target) switch
+    {
+{{ROWS}}
+        _ => null
+    };
+    public static bool Matches(int quest,int seq,int zone,int item,int actorBase,int layout,
+        Func<int,bool?> bitSet,bool enabled=false)
+    {
+        if (!enabled || actorBase<=0 || layout<=0) return false;
+        if (Bit(quest,seq,zone,item,actorBase) is >0 and int bit) return bitSet(bit)==false;
+        return Bit(quest,seq,zone,item,layout)==0;
+    }
+    public static int? ObservedIncrease(int quest,int seq,int item,int before,int after,bool enabled=false)
+    {
+        if (!enabled || before<0 || after>15 || after<=before ||
+            (quest,seq,item) is not ((69611,2,2003078) or (70393,3,2003502))) return null;
+        return after-before;
+    }
+}

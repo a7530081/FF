@@ -1,0 +1,49 @@
+diff --git a/src/Reimagined.Runs/JobItemObservation.cs b/src/Reimagined.Runs/JobItemObservation.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/JobItemObservation.cs
+@@ -0,0 +1,44 @@
++namespace Reimagined.Runs;
++
++// Inspection only. No mutation, credit or inference that a use produced an item.
++public static class JobItemObservation
++{
++    private static int? Bit(int quest,int seq,int zone,int item,int target) =>
++        (quest,seq,zone,item,target) switch
++    {
++        (69611,2,148,2003077,2011546) => 1,
++        (69611,2,148,2003077,8791725) => 0,
++        (69611,2,148,2003077,2011693) => 2,
++        (69611,2,148,2003077,2011694) => 3,
++        (70393,3,613,2003559,2013742) => 1,
++        (70393,3,613,2003559,10407110) => 0,
++        (70393,3,613,2003559,2013743) => 2,
++        (70393,3,613,2003559,10407113) => 0,
++        (70393,3,613,2003559,10407114) => 0,
++        (70393,3,613,2003559,2013744) => 3,
++        (70393,3,613,2003559,10407120) => 0,
++        (70393,3,613,2003559,10407121) => 0,
++        (70393,3,613,2003559,2013745) => 4,
++        (70393,3,613,2003559,10407124) => 0,
++        (70393,3,613,2003559,10407125) => 0,
++        (70393,3,613,2003559,10407126) => 0,
++        (70393,3,613,2003559,2013746) => 5,
++        (70393,3,613,2003559,10407136) => 0,
++        (70393,3,613,2003559,10407137) => 0,
++        (70393,3,613,2003559,10407138) => 0,
++        _ => null
++    };
++    public static bool Matches(int quest,int seq,int zone,int item,int actorBase,int layout,
++        Func<int,bool?> bitSet,bool enabled=false)
++    {
++        if (!enabled || actorBase<=0 || layout<=0) return false;
++        if (Bit(quest,seq,zone,item,actorBase) is >0 and int bit) return bitSet(bit)==false;
++        return Bit(quest,seq,zone,item,layout)==0;
++    }
++    public static int? ObservedIncrease(int quest,int seq,int item,int before,int after,bool enabled=false)
++    {
++        if (!enabled || before<0 || after>15 || after<=before ||
++            (quest,seq,item) is not ((69611,2,2003078) or (70393,3,2003502))) return null;
++        return after-before;
++    }
++}
