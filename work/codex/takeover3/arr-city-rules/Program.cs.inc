@@ -240,6 +240,100 @@ File.WriteAllText(speechPath,speechDoc.ToJsonString());
 var speechTrial=QuestCatalog.LoadTrial(speechPath,original);
 Need(plain.Find(66047)==null && speechTrial.Find(66047)?.Vars!=null,"isolated speeches");
 
+var branches=new[]{
+    (Id:66216,Battle:46,Issuer:1004884,Officer:1002394,Crew:1004886,Site:4126725,Range:4126642,Zone:152,Territory:277),
+    (Id:66217,Battle:48,Issuer:1004885,Officer:1002388,Crew:1004888,Site:4126875,Range:4126868,Zone:135,Territory:279),
+    (Id:66218,Battle:47,Issuer:1004883,Officer:1002391,Crew:1004887,Site:4126792,Range:4126799,Zone:140,Territory:278)};
+var companyDoc=JsonNode.Parse(File.ReadAllBytes(original))!.AsObject();
+var companyDefs=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/quests/definitions-e25d.json")))!
+    ["quests"]!.AsArray();
+var companyRanges=QuestRangeTable.Load(root);
+var companyBindings=QuestBattleInstanceDef.Load(Path.Combine(root,"work/codex/takeover3/arr-city-rules/qb-company-trial.json"));
+foreach(var b in branches)
+{
+    var record=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,$"data/story/msq/quests/{b.Id}.json")))!;
+    Need(record["requirements"]!["questLock"]!.AsArray().Select(x=>(int)x!).Order()
+        .SequenceEqual(branches.Where(x=>x.Id!=b.Id).Select(x=>x.Id)),"company quest locks");
+    var row=companyDefs.Single(x=>(int)x!["questId"]! == b.Id)!.DeepClone();
+    var step=row["steps"]![2]!;
+    var crew=step["targetEnpc"]!.AsArray().Single()!;
+    Need((int)crew["enpcBaseId"]! == b.Crew && (int)crew["levelRow"]! == b.Site &&
+        (int)crew["territoryId"]! == b.Zone && (string)step["type"]! == "talk" &&
+        companyRanges.Find(b.Id,b.Range).Single() is { Seq:2, Counter:"UI8BH", Threshold:1, ServerEffect:"set-counter" },
+        "crew and rescue area");
+    step["type"]="quest-battle";
+    step["questBattleId"]=b.Battle;
+    companyDoc["quests"]!.AsArray().Add(row);
+    Need(plain.Find(b.Id)==null && plain.Find(b.Id+3)!.Previous.SequenceEqual([b.Id]),"company follow-up");
+}
+var companyPath=Path.Combine(sandbox,"companies.json");
+File.WriteAllText(companyPath,companyDoc.ToJsonString());
+var companyTrial=QuestCatalog.LoadTrial(companyPath,original);
+
+void CheckCompanies(string job,string order)
+{
+    var b=branches["agm".IndexOf(order[0])];
+    int id=b.Id, qb=b.Battle;
+    var s=Fresh(job,companyTrial,oldTable,true);
+    s.AttachQuestRange(companyRanges);
+    int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==id).Seq;
+    void OtherBranches()
+    {
+        foreach(var other in branches.Where(o=>o.Id!=id))
+        {
+            Need(s.QuestAccept(Op(),other.Id,other.Issuer).Reason=="company-quest-locked","exclusive company");
+            No(s.QuestAccept(Op(),other.Id+3,other.Officer),"no cross-company prerequisite credit");
+        }
+    }
+    Yes(s.QuestAccept(Op(),id,b.Issuer),"rescue offer");
+    OtherBranches();
+    No(s.QuestRange(Op(),id,b.Range),"briefing first");
+    Yes(s.QuestTalk(Op(),id,b.Officer),"airship briefing");
+    No(s.QuestBattleResult(Op(),id,qb,true),"no win without range");
+    No(s.QuestRange(Op(),id,branches.First(o=>o.Id!=id).Range),"wrong crash site");
+    foreach(string outcome in new[]{"lost","won"})
+    {
+        var battle=new QuestBattleInstanceHost(companyBindings,companyTrial,s,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(""))
+        {
+            DutyOn=()=>true,
+            EnterWorld=(def,story,comp)=>
+            {
+                Need(def.TerritoryTypeId==b.Territory && def.HostTerritoryId==b.Zone &&
+                    def.QuestBattleId==qb && story.Enemies.Count()==9,"nine rescue enemies");
+                return (null,new QuestBattleSpot(b.Zone,1,2,3,0));
+            }
+        };
+        var st=new StationTrial(StationTrial.Parse(null,"instance",""),companyTrial,s,_=>Op(),_=>{}) {Instance=battle};
+        if(outcome=="lost")
+        {
+            No(st.BattleCheck(id,qb,b.Crew,0,b.Site),"not at crash site");
+            var range=s.QuestRange(Op(),id,b.Range);
+            Yes(range,"crash site");
+            Need(range.Entry!.Counters["UI8BH"]==1 && Seq()==2,"range does not finish rescue");
+        }
+        No(s.QuestRange(Op(),id,b.Range),"repeat crash site");
+        No(s.QuestTalk(Op(),id,b.Crew),"talk alone does not win");
+        No(st.BattleEnter(id,qb,b.Issuer,0,b.Site),"issuer is not crew");
+        No(st.BattleEnter(id,qb,b.Crew,0,b.Range),"range is not NPC placement");
+        Yes(st.BattleCheck(id,qb,b.Crew,0,b.Site),"rescue prompt");
+        Yes(st.BattleEnter(id,qb,b.Crew,0,b.Site),"rescue entry");
+        Need(battle.TakePendingEnter()!=null && Seq()==2,"rescue pending");
+        var result=battle.Result(outcome)!.Value;
+        Need(result.Quest.Count==(outcome=="won"?1:0) && result.Quest.All(x=>x.Accepted),"rescue result");
+        Need(battle.Return()!=null,"return from rescue");
+        s=Fresh(job,companyTrial,oldTable,true);
+        s.AttachQuestRange(companyRanges);
+        Need(Seq()==(outcome=="won"?255:2),"rescue persistence");
+    }
+    Yes(s.QuestComplete(Op(),id,b.Officer,-1),"report rescue");
+    s=Fresh(job,companyTrial,oldTable,true);
+    OtherBranches();
+    Yes(s.QuestAccept(Op(),id+3,b.Officer),"matching follow-up");
+    Yes(s.QuestComplete(Op(),id+3,1005012,-1),"company follow-up report");
+    var snap=Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op());
+    Need(snap.Completed.Contains(id) && snap.Completed.Contains(id+3) && snap.Active.Count==0,"company persisted");
+}
+
 void CheckSpeeches(string job,string order)
 {
     const int id=66047;
@@ -1335,9 +1429,10 @@ try
             CheckExchange(Fresh(job,plain,oldTable,true),65808,1005116,1001425,1005116,-1);
             CheckIfrit(job);
             CheckSpeeches(job,order);
+            CheckCompanies(job,order);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66047:0,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==36,"case count");

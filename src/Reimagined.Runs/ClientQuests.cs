@@ -442,6 +442,10 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (log.Completed.Contains(q.Id)) return "already-completed";
         if (log.Active.ContainsKey(q.Id)) return "already-active";
+        // The three airship rescues are mutually exclusive but cannot satisfy each other's prerequisites.
+        if (q.Id is 66216 or 66217 or 66218 &&
+            new[]{66216,66217,66218}.Any(id => id != q.Id && (log.Active.ContainsKey(id) || log.Completed.Contains(id))))
+            return "company-quest-locked";
         if (level < q.Level) return "level";
         if (q.Previous.Count > 0)
         {
@@ -580,6 +584,9 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (st is null || st.Type != "quest-battle") return (false, "not-a-battle-step", null);
         var known = st.QuestBattleId != 0 ? [st.QuestBattleId] : q.QuestBattleIds;
         if (questBattleId <= 0 || !known.Contains(questBattleId)) return (false, "wrong-battle", null);
+        if (q.Id is 66216 or 66217 or 66218 && (p.Seq != 2 || p.Counters.GetValueOrDefault("UI8BH") != 1 ||
+            (q.Id,questBattleId) is not ((66216,46) or (66217,48) or (66218,47))))
+            return (false, "company-range-required", null);
         if (!won) return (false, "battle-lost", View(q.Id, p));
         Advance(q, p);
         return (true, null, View(q.Id, p));

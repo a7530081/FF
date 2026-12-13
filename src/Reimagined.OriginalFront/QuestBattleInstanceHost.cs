@@ -158,6 +158,13 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
                 if (entry.Seq != 2 || npc != 0 || eobj != 2001592 || instance != 4092602 ||
                     !step.TargetEobjPlacements.Contains((eobj,instance))) return ("wrong-ambush-placement", null, "");
             }
+            else if (id is 66216 or 66217 or 66218)
+            {
+                if (entry.Seq != 2 || entry.Counters.GetValueOrDefault("UI8BH") != 1 || eobj != 0 ||
+                    !step.TargetNpcs.Contains(npc) || (id,questBattleId,npc,instance) is not
+                        ((66216,46,1004886,4126725) or (66217,48,1004888,4126875) or (66218,47,1004887,4126792)))
+                    return ("company-rescue-not-ready", null, "");
+            }
             else if (npc <= 0 || eobj != 0) return ("not-a-battle-prompt-step", null, "");
         }
         if ((!atBattle || def.PromptSeq == def.BattleSeq) && !def.PromptActors.Contains(actor)) return ("prompt-actor-unconfirmed", null, "");
