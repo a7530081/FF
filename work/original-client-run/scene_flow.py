@@ -208,6 +208,10 @@ class SceneRun:
         step.outcome = self.outcome
         stop = False
         declined = False
+        if role == 'confirm' and params[:1] != [1]:
+            # Explicit opt-in confirmation. A missing answer is not a successful check-in.
+            self._finish(step, FINISH_OK)
+            return step
         if role == 'offer':
             accepted = bool(params) and params[0] == 1
             self.outcome['offerAccepted'] = accepted

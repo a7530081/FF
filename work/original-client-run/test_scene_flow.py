@@ -108,6 +108,57 @@ check(plays(nx) == [5], 'reward scene follows the cutscene')
 fin = r.on_return(5, [1, 0])
 check(finishes(fin) == 1 and any(m['op'] == 'complete' for m in fin.rules), 'complete after reward')
 
+# Paired envoy documents. Exercise refusal, confirmed boarding without automatic
+# credit, both appraisals and reward cancellation across the three routes.
+import envoy_scenes
+with open(os.path.join(LANE, 'quests', 'definitions-e25d.json'), encoding='utf-8') as file:
+    envoy_defs = {q['questId']: q for q in json.load(file)['quests'] if q['questId'] in (66064,66043,66082)}
+for envoy_id, letters in ((66064,(2000445,2000446)),(66043,(2000456,2000457)),(66082,(2000458,2000459))):
+    with open(os.path.join(LANE, '..', 'story', 'scenes', '%d.json' % envoy_id), encoding='utf-8') as file:
+        envoy_script = json.load(file)
+    envoy_source = DOCS.get(envoy_id)
+    if envoy_id == 66064:
+        with open(os.path.join(LANE,'quests','e27-gap-order-5','scenes','66064.json'), encoding='utf-8') as file:
+            envoy_source = json.load(file)
+    projected = envoy_scenes.project(envoy_source, envoy_script, envoy_defs[envoy_id])
+    for phase, head in ((2,4),(3,7),(5,16),(6,24),(7,29),(255,42)):
+        it, = [x for x in projected['interactions'] if x['sequence']==phase and x['headScene']==head and
+               x.get('basis') and x['basis'][0].startswith('INFERRED: paired')]
+        for reply in ([], [0], [1]):
+            actor = it['actor']['id']
+            run = sf.SceneRun(envoy_id,it,envoy_id,T,npc=actor)
+            check(plays(run.start())==[head], 'envoy opens')
+            first = run.on_return(head, reply)
+            if reply != [1]:
+                check(not first.rules and not plays(first) and not first.travel and finishes(first)==1, 'envoy stop on no')
+                continue
+            if phase in (2,6):
+                check([m['op'] for m in first.rules]==['talk'] and finishes(first)==1,'envoy check-in')
+            elif phase in (3,7):
+                end = run.on_return(head+1, [])
+                check(plays(first)==[head+1] and not first.rules and not end.rules and finishes(end)==1 and
+                      it['pendingArrival']['origin'] != it['pendingArrival']['destination'], 'envoy await host arrival')
+            else:
+                check(plays(first)==[head+1] and [m['op'] for m in first.rules]==['hand-over'] and
+                      first.rules[0]['items'][0]['eventItemId']==letters[int(phase==255)], 'envoy letter')
+                mid = run.on_return(head+1, [])
+                end = run.on_return(head+2, [])
+                check(plays(mid)==[head+2] and not mid.rules and not end.rules, 'appraisal then audience')
+                if phase == 255:
+                    check(plays(end)==[45], 'envoy reward after second audience')
+                    last = run.on_return(45,[1,0])
+                    check([m['op'] for m in last.rules]==['complete'] and finishes(last)==1,'envoy complete')
+                    retry = sf.SceneRun(envoy_id,it,envoy_id,T,npc=actor)
+                    retry.start()
+                    retry.on_return(42,[1])
+                    retry.on_return(43,[])
+                    retry.on_return(44,[])
+                    cancel = retry.on_return(45,[0])
+                    check(not cancel.rules and finishes(cancel)==1,'envoy reward cancelled')
+                else:
+                    check(finishes(end)==1,'first audience closes')
+            check(run.done and not run.on_return(head,[1]).rules, 'envoy ignores late confirmation')
+
 # 66088 uses a branch selected from the equipment mirror; verify that the
 # installed script still distinguishes admission and refusal before replay.
 with open(os.path.join(LANE, '..', 'story', 'scenes', '66088.json'), encoding='utf-8') as file:
