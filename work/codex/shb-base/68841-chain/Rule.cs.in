@@ -1,0 +1,105 @@
+#nullable enable
+namespace Reimagined.Runs;
+
+public sealed partial class RunService
+{
+    private bool scoutEnabled;
+    public void AttachScoutRoute(bool enabled=false)=>scoutEnabled=enabled;
+    private bool ScoutManaged(int quest)=>scoutEnabled && quest==68841;
+    public sealed record Feed(RouteKey Key,string Token,int Area,int Npc,int Level,int Scene,
+        int EventItem,int Before,int After,int TotalBefore,string Counter,int Bit,bool? Already,
+        int Result,bool? Committed,bool? Cancelled,bool? Finished);
+    private static readonly (int Npc,int Level,int Scene,string Field,int Bit)[] FeedTargets=[
+        (1028951,7921460,13,"UI8CH",1),(1028952,7921461,16,"UI8AL",2),
+        (1028953,7921463,19,"UI8BH",3),(1028954,7921465,22,"UI8BL",4)];
+    private static int FeedCredit(QuestDef q,QuestProgress p,Feed e,bool enabled=false)
+    {
+        if(!enabled || q.Id!=68841 || e.Key.Quest!=q.Id || e.Key.Attempt<1 || p.Seq!=2 ||
+            q.Step(2) is not {Type:"unresolved"} step || q.NextSeq(2)!=3 || e.Area!=813 ||
+            !step.TargetNpcs.ToHashSet().SetEquals(FeedTargets.Select(x=>x.Npc)) ||
+            !FeedTargets.Contains((e.Npc,e.Level,e.Scene,e.Counter,e.Bit)) ||
+            string.IsNullOrWhiteSpace(e.Token) || e.EventItem!=2002532 || e.Before is <1 or >15 ||
+            e.After!=e.Before-1 || e.Result!=1 || e.Committed!=true || e.Already!=false ||
+            e.Cancelled!=false || e.Finished!=true)return -1;
+        var seen=p.Credited??[];
+        if(seen.Count>=4 || seen.Count!=e.TotalBefore || seen.Contains(e.Npc) ||
+            seen.Any(x=>!FeedTargets.Any(t=>t.Npc==x)) ||
+            p.Counters.GetValueOrDefault("UI8AH")!=seen.Count ||
+            (seen.Count>0 && p.Counters.GetValueOrDefault("UI8CL")!=e.Before) ||
+            p.Counters.Keys.Any(k=>k!="UI8AH" && k!="UI8CL" && !FeedTargets.Any(t=>t.Field==k)) ||
+            FeedTargets.Any(t=>p.Counters.GetValueOrDefault(t.Field)!=(seen.Contains(t.Npc)?1:0)))return -1;
+        if(seen.Count==3)QuestRules.Advance(q,p);
+        else{
+            seen.Add(e.Npc);p.Credited=seen;
+            p.Counters[e.Counter]=1;p.Counters["UI8AH"]=seen.Count;p.Counters["UI8CL"]=e.After;
+        }
+        return p.Seq;
+    }
+    public sealed record ScoutReturn(long Instance,string Won,int Area,int Range,int Actor,int Placement,
+        bool? Arrived,bool? Talked,int Scene,bool? Answer,bool? Moved,int Destination,bool? Observed255);
+    public sealed record ScoutVisit(RouteKey Key,string Id,int Stage,int Actor,int Place,int Area,
+        bool? Finished,bool? Cancelled,bool? Dispatched,Feed? Trade=null,BattleTransition.Event? Win=null,
+        ScoutReturn? Back=null,int? Scene=null,bool? PaidScene=null);
+    private static object ScoutRequest(Operation op,ScoutVisit[] visits)=>new {kind="scout-route",op.CharacterId,visits};
+    private static string ScoutDigest(ScoutVisit[] trail)=>Convert.ToHexString(
+        System.Security.Cryptography.SHA256.HashData(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(trail,Json.Options)));
+    public QuestOutcome ScoutRoute(Operation op,ScoutVisit[] visits,Func<RouteKey,ScoutVisit?>? host,bool enabled=false)
+    {
+        QuestOutcome No()=>Refuse("scout-route",68841,"missing-proof");
+        if(!enabled || !scoutEnabled || visits is not {Length:>=1 and <=10} ||
+           visits[^1] is not {Key:{Quest:68841,Attempt:>0} k,Finished:true,Cancelled:false,Dispatched:true} e ||
+           k.Owner!=op.OwnerId || k.Actor!=op.CharacterId || e.Id!=op.Id || string.IsNullOrWhiteSpace(e.Id) ||
+           visits.Any(x=>x?.Key!=k) || visits.Select(x=>x.Id).Distinct().Count()!=visits.Length || e.Stage!=new[]{0,1,2,2,2,2,3,4,5,255}[visits.Length-1] ||
+           (e.Stage==2)!=(e.Trade!=null) || (e.Stage==4)!=(e.Win!=null) ||
+           (e.Stage==5)!=(e.Back!=null) || (e.Stage!=255 && e.PaidScene!=null) ||
+           e.Scene!=(e.Stage switch{4=>31,255=>44,_=>(int?)null}))return No();
+        if((e.Stage,e.Actor,e.Place,e.Area) is not (
+            (0 or 3,1028947,7921385,813) or (1,2009814,7935371,813) or (2,_,_,813) or
+            (4 or 5,1028955,7921433,813) or (255,1028956,7921472,816)))return No();
+        return store.Mutate(op,ScoutRequest(op,visits),state=>{
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var log=LogOf(c);
+            var rules=QRules();
+            if(log.Completed.Contains(k.Quest) || rules.Catalog.Find(k.Quest) is not {Level:72} q ||
+               host?.Invoke(k)!=e)return No();
+            if(e.Stage==0){
+                if(q.IssuerNpc!=e.Actor || !q.Previous.SequenceEqual([68840]) || IsGuildJoin(q) ||
+                   (rules.Catalog.Aliases.TryGetValue(k.Quest,out var sib) && sib.Any(a=>log.Active.ContainsKey(a) || log.Completed.Contains(a))) ||
+                   rules.AcceptBlock(log,q,c.SelectedJobId,Level(c,c.SelectedJobId),OriginalClassJobId(c))!=null)return No();
+                var (accepted,entry)=rules.Accept(log,q,QuestCatalog.ClassJobIds.GetValueOrDefault(c.SelectedJobId,0));
+                accepted.ScoutHistory=ScoutDigest(visits);
+                return new QuestOutcome("accept",k.Quest,true,null,entry,false,false,null,[],accepted.Slot);
+            }
+            if(!log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=e.Stage ||
+               p.ScoutHistory!=ScoutDigest(visits[..^1]))return No();
+            switch(e.Stage){
+                case 1:
+                case 3:
+                    if(q.NextSeq(e.Stage)!=e.Stage+1)return No();
+                    QuestRules.Advance(q,p);break;
+                case 2:
+                    if(e.Trade is not {} t || t.Token!=e.Id || t.Key!=k || t.TotalBefore!=visits.Length-3 ||
+                       e.Actor!=t.Npc || e.Place!=t.Level || FeedCredit(q,p,t,true)<0)return No();
+                    break;
+                case 4:
+                    if(e.Win is not {} win || win.Result!=e.Id || win.Key!=k ||
+                       visits.Any(v=>v.Id==win.Confirmation) ||
+                       BattleTransition.Apply(rules,log,k,win,_=>win,true)==null)return No();
+                    break;
+                case 5:
+                    if(visits[^2].Win is not {} w || e.Back is not {Area:813,Range:7935372,Actor:1028955,
+                       Placement:7921433,Arrived:true,Talked:true,Scene:43,Answer:true,Moved:true,
+                       Destination:816,Observed255:true} back || back.Instance!=w.Instance || back.Won!=w.Result ||
+                       q.NextSeq(5)!=255)return No();
+                    QuestRules.Advance(q,p);break;
+                case 255:
+                    if(e.PaidScene!=true)return No();
+                    return PayScout(c,k.Quest,e.Actor,-1,true);
+                default:return No();
+            }
+            p.ScoutHistory=ScoutDigest(visits);
+            return new QuestOutcome("scout-route",k.Quest,true,null,QuestRules.View(q.Id,p),false,false,null,[],p.Slot);
+        });
+    }
+}

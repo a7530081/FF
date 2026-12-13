@@ -1739,3 +1739,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [68721](sb-base/68721-chain/STATUS.md)　雙返區 16 路，3009 項檢查，實際派送與順序 OPEN。
 
 [68829、68852](shb-base/memo-trade/STATUS.md)　筆記與交易 42 路、收集 60 路，實際派送與增量 OPEN。
+
+[68841](shb-base/68841-chain/STATUS.md)　交易、戰後斥候與回報合成重播 24 路。場景 43 派送 OPEN。
