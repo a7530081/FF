@@ -329,6 +329,20 @@ class NpcTable:
     def load(cls, path):
         return cls(load_json(path))
 
+    @staticmethod
+    def runtime_path(data, territory):
+        # These placements have no confirmed standalone served map. Keep the pre-import missing-file behaviour.
+        if territory in (144, 250, 339, 340, 341, 388) and os.environ.get('OF_BLK_TERRITORIES_ARR') != '1':
+            return None
+        return os.path.join(data, 'npcs', '%d.json' % territory)
+
+    @classmethod
+    def load_runtime(cls, data, territory):
+        path = cls.runtime_path(data, territory)
+        if path is None:
+            raise FileNotFoundError('trial placement disabled for territory %d' % territory)
+        return cls.load(path)
+
     def visible(self, mirror, plans=None, decor=False):
         """Entries to spawn now. standing: always; decor: only when asked; quest-gated: while one of the entry's quests is available, active
         or ready to be reported (implementation_choice; the raw layer-set ids are not interpreted)."""

@@ -442,7 +442,7 @@ class RealWorld:
     def flow(self, t):
         if t not in self.flows:
             F = self.F
-            fl = F.EventFlow(F.NpcTable.load(os.path.join(self.data, 'npcs', '%d.json' % t)), self.plans, self.mirror, self.shops,
+            fl = F.EventFlow(F.NpcTable.load_runtime(self.data, t), self.plans, self.mirror, self.shops,
                              scene_docs=self.docs, log=self.logs.append)
             fl.player_id = self.player_id
             self.flows[t] = fl

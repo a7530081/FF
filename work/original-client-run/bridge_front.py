@@ -837,8 +837,8 @@ class BridgeConn(e3.E3):
 
     def _events_build(self):
         terr = int(self.a.territory)
-        path = os.path.join(DATA, 'npcs', '%d.json' % terr)
-        if not os.path.exists(path):
+        path = evf.NpcTable.runtime_path(DATA, terr)
+        if path is None or not os.path.exists(path):
             self.L('EVENTS no NPC placement file for territory %d: no NPC spawn, no event flow' % terr)
             return None
         shops = evf.load_shops(os.path.join(DATA, 'items', 'shops.json'))
