@@ -89,12 +89,14 @@ public sealed partial class RunService
         if (!log.Active.TryGetValue(questId, out var p)) return Refuse(name, questId, "not-active");
         var atSeq = candidates.Where(r => r.Seq == p.Seq).ToList();
         if (atSeq.Count == 0) return Refuse(name, questId, "wrong-seq");
-        if (q.IsTrial && questId is 66422 or 66425 or 66475)
+        if (q.IsTrial && questId is 66422 or 66425 or 66475 or 66538)
         {
-            // TC planevent cylinders in r1f1. Check host feet before arming an encounter.
+            // TC planevent cylinders in r1f1 and l1f1. Check host feet before arming an encounter.
             var stage=q.Step(p.Seq);
             var (site,x,y,z,radius,halfHeight,valid,reason)=questId switch
             {
+                66538 => (4324033,-502.7407,-2.016007,-470.709,5.418401,3.0,
+                    stage!=null && QuestRules.SaluteAmbush(q,stage),"outside-salute-range"),
                 66422 => (4289908,50.78757,234.9147,348.7843,3.480394,3.139927,
                     stage!=null && QuestRules.RiderAmbush(q,stage),"outside-rider-range"),
                 66425 => (4290068,4.62256,206.3307,465.748,6.430131,4.405188,
@@ -102,8 +104,9 @@ public sealed partial class RunService
                 _ => (4297079,-486.5804,150.0723,-315.8756,8.533482,4.212479,
                     stage!=null && QuestRules.SnowAmbush(q,stage),"outside-snow-range")
             };
-            if (!valid || levelRow!=site || atSeq is not [{Territory:155,EventType:QuestRangeTable.WithinRange}] ||
-                territory!=155 || feet is not {} v || !(Math.Abs(v.Y-y)<=halfHeight &&
+            int zone=questId==66538 ? 156 : 155;
+            if (!valid || levelRow!=site || atSeq is not [{EventType:QuestRangeTable.WithinRange}] || atSeq[0].Territory!=zone ||
+                territory!=zone || feet is not {} v || !(Math.Abs(v.Y-y)<=halfHeight &&
                 Math.Pow(v.X-x,2)+Math.Pow(v.Z-z,2)<=radius*radius))
                 return Refuse(name,questId,reason);
             p.Credited ??= [];

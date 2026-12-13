@@ -652,6 +652,14 @@ public sealed class QuestRules(QuestCatalog catalog)
             else return (false,"wrong-coast-interaction",null);
             return (true,null,View(q.Id,p));
         }
+        if (q.IsTrial && q.Id==66538)
+        {
+            if (st==null || !SaluteAmbush(q,st) || (eobj,instance)!=(2002238,4300142) ||
+                !SearchReady(q,st,p) || !K1Done(st,p) || p.Counters.GetValueOrDefault("UI8AL")!=2)
+                return (false,"salute-not-ready",null);
+            Advance(q,p);
+            return (true,null,View(q.Id,p));
+        }
         if (q.IsTrial && q.Id==66537)
         {
             if (st==null || !RelayStep(st) || !st.TargetEobjPlacements.Contains((eobj,instance)) ||
@@ -919,6 +927,12 @@ public sealed class QuestRules(QuestCatalog catalog)
         && st.Kills.Any(k=>k.EventLevelRow==4289901 && k.Placement?.BNpcBaseId==724)
         && st.Kills.Any(k=>k.EventLevelRow==4289905 && k.Placement?.BNpcBaseId==725);
 
+    internal static bool SaluteAmbush(QuestDef q,QuestStepDef st) =>
+        q.IsTrial && q.Id==66538 && st is {Seq:1,Type:"kill",TargetNpcs:[],TargetEobjs:[2002238]} &&
+        st.TargetEobjPlacements.Contains((2002238,4300142)) &&
+        st.Kills.Select(k=>k.EventLevelRow).Order().SequenceEqual(new[]{4300144,4300145}) &&
+        st.Kills.All(k=>k is {IsEventEnemy:true,BNpcNameId:57,Placement:{TerritoryId:156,BNpcBaseId:55}});
+
     internal static bool SnowAmbush(QuestDef q,QuestStepDef st) =>
         q.IsTrial && q.Id==66475 && st is {Seq:1,Type:"kill",TargetNpcs:[],TargetEobjs:[2002170]} &&
         st.TargetEobjPlacements.Contains((2002170,4297129)) &&
@@ -981,6 +995,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         q.IsTrial && q.Id==69406 ? GuardianStep(st) && p.Credited?.Contains(2002195)==true :
         q.IsTrial && q.Id==66446 ? st is {Seq:1,Type:"kill",TargetNpcs:[],Kills:[{EventLevelRow:4293113,
             BNpcNameId:1991,Placement:{TerritoryId:155,BNpcBaseId:1904}}]} :
+        q.IsTrial && q.Id==66538 ? SaluteAmbush(q,st) && p.Credited?.Contains(4324033)==true :
         q.IsTrial && q.Id==66475 ? SnowAmbush(q,st) && p.Credited?.Contains(4297079)==true :
         q.IsTrial && q.Id==66425 ? CargoAmbush(q,st) && p.Credited?.Contains(4290068)==true :
         q.IsTrial && q.Id==66422 ? RiderAmbush(q,st) && p.Credited?.Contains(4289908)==true :
@@ -1017,7 +1032,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (!SearchReady(q,st,p)) return (false,"search-first",null);
         if (q.IsTrial && q.Id==66537 && p.Credited?.Contains(RelayOwner(levelRow))!=true)
             return (false,"relay-first",null);
-        if ((bnpcNameId != 0 || (q.Id is 66422 or 66425 or 66446 or 66475 or 66518 or 66522 or 66537 or 69406 && q.IsTrial) || q.SearchTrial || q.Bait!=null || q.EggTrial || q.VineyardTrial) && member.BNpcNameId != bnpcNameId) return (false, "wrong-bnpcname", null);
+        if ((bnpcNameId != 0 || (q.Id is 66422 or 66425 or 66446 or 66475 or 66518 or 66522 or 66537 or 66538 or 69406 && q.IsTrial) || q.SearchTrial || q.Bait!=null || q.EggTrial || q.VineyardTrial) && member.BNpcNameId != bnpcNameId) return (false, "wrong-bnpcname", null);
         p.Credited ??= [];
         if (!p.Credited.Add(levelRow)) return (false, "already-credited", null);
         if (q.IsTrial && q.Id==66537)
@@ -1025,9 +1040,9 @@ public sealed class QuestRules(QuestCatalog catalog)
             UpdateRelays(q,st,p);
             return (true,null,View(q.Id,p));
         }
-        if (q.Id is 66425 or 66475 && q.IsTrial)
+        if (q.Id is 66425 or 66475 or 66538 && q.IsTrial)
         {
-            p.Counters[q.Id==66475?"UI8AL":"UI8BL"]=st.Kills.Count(k=>p.Credited.Contains(k.EventLevelRow));
+            p.Counters[q.Id==66425?"UI8BL":"UI8AL"]=st.Kills.Count(k=>p.Credited.Contains(k.EventLevelRow));
             return (true,null,View(q.Id,p));
         }
         if (st.TodoCounter is { } c) p.Counters[c] = Math.Min(15, st.Kills.Count(k => k.IsEventEnemy && p.Credited.Contains(k.EventLevelRow)));
@@ -1149,6 +1164,10 @@ public sealed class QuestRules(QuestCatalog catalog)
             QuestVars.TakeItems(row, p, npc);
             if (!QuestVars.StepDone(row, p)) return (true, null, View(q.Id, p));
         }
+        if (q.IsTrial && q.Id==69407 && (!QuestVars.On || !QuestVars.SeedOn || !ReportTrades ||
+            p.Counters.GetValueOrDefault("UI8BH")!=1 || p.Counters.GetValueOrDefault("UI8BL")!=1 ||
+            (p.Seq==255 && st.ReportTradeNpc!=npc)))
+            return (false,"uniform-pair-required",null);
         if (q.Id is 66054 or 66475 or 66503 or 66537 or 69406 && q.IsTrial && (!ReportTrades || st.ReportTradeNpc!=npc || p.Counters.GetValueOrDefault("UI8BH")!=1))
             return (false,"investigation-item-required",null);
         if (q.VineyardTrial && (!ReportTrades || p.Counters.GetValueOrDefault("UI8BH")!=(q.Id==66384?3:1)))
@@ -1204,7 +1223,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (st is null || st.Type != "report") return "not-ready";
         if (!st.TargetNpcs.Contains(npc)) return "wrong-npc";
         if (q.Trade is not null && TradeMulti.On) return TradeMulti.CompleteBlock(q, p);   // E27-handover: a single report trade comes first
-        if ((q.Id==66336 || q.VineyardTrial || q.Bait!=null || (q.Id is 66054 or 66368 or 66447 or 66463 or 66475 or 66476 or 66492 or 66503 or 66537 or 69406 && q.IsTrial)) && (!ReportTrades || st.ReportTradeNpc!=npc)) return "trade-not-configured";
+        if ((q.Id==66336 || q.VineyardTrial || q.Bait!=null || (q.Id is 66054 or 66368 or 66447 or 66463 or 66475 or 66476 or 66492 or 66503 or 66537 or 69406 or 69407 && q.IsTrial)) && (!ReportTrades || st.ReportTradeNpc!=npc)) return "trade-not-configured";
         if (q.Id==69399 && !p.ReportEmoteConfirmed) return "soothe-first";
         if (q.Id is 66280 or 66292 or 66323 or 66335 && q.Step(1)?.Type=="station-proof" && !ReportTrades) return "trade-not-configured";
         if ((p.EnvoyAcceptance is not null || (ReportTrades && st.ReportTradeNpc > 0)) && p.ReportTradeConfirmed != npc) return "trade-first";

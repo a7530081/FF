@@ -1864,6 +1864,58 @@ void CheckCrystals(string job,string order,QuestCatalog trial)
     Need(new[]{66489,66491,66492,66495,66496,66497,66498,66499}.All(done.Contains),"crystal chain saved");
 }
 
+void CheckUniform(string job,string order,QuestCatalog trial)
+{
+    const int salute=66538,uniform=69407,giver=1006552,smith=1006988;
+    var s=Fresh(job,trial,oldTable,true);
+    s.AttachQuestRange(companyRanges);
+    var pos=new System.Numerics.Vector3(-502.741f,-2.016f,-470.709f);
+    QuestEntry Active(int id)=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
+    No(s.QuestAccept(Op(),uniform,giver),"salute first");
+    Yes(s.QuestAccept(Op(),salute,1006531),"salute offer");
+    No(s.QuestRange(Op(),salute,4324033,155,pos),"salute wrong zone");
+    No(s.QuestRange(Op(),salute,4324033,156,pos+new System.Numerics.Vector3(6,0,0)),"salute radius");
+    No(s.QuestRange(Op(),salute,4324033,156,pos+new System.Numerics.Vector3(0,4,0)),"salute height");
+    No(s.QuestEventEnemyKill(Op(),salute,4300144,57),"salute dormant");
+    var host=new QuestHost(s,_=>Op(),_=>{}){StationEventEnemies=true,CurrentTerritory=()=>156,FieldPosition=()=>pos};
+    Need((bool)JsonSerializer.SerializeToNode(host.Handle(new JsonObject
+        {["type"]="quest-op",["op"]="range",["questId"]=salute,["levelRow"]=4324033}))!["accepted"]!,"salute range");
+    No(s.QuestRange(Op(),salute,4324033,156,pos),"salute repeat");
+    Need(s.QuestFieldSpawns(Op()).Count(x=>x.QuestId==salute && x.BNpcBaseId==55)==2,"salute group");
+    No(s.QuestEventEnemyKill(Op(),salute,4300144,1809),"ambient name");
+    int i=0;
+    foreach(int site in order.IndexOf('a')<order.IndexOf('m')?new[]{4300144,4300145}:new[]{4300145,4300144})
+    {
+        No(s.QuestInteract(Op(),salute,2002238,4300142),"wait blocked");
+        Yes(s.QuestEventEnemyKill(Op(),salute,site,57),"salute defeat");
+        No(s.QuestEventEnemyKill(Op(),salute,site,57),"salute duplicate");
+        s=Fresh(job,trial,oldTable,true);
+        Need(Active(salute).Counters["UI8AL"]==++i,"salute retained");
+    }
+    No(s.QuestInteract(Op(),salute,2002546,4325071),"hidden patrol");
+    Yes(s.QuestInteract(Op(),salute,2002238,4300142),"observe salute");
+    Yes(s.QuestComplete(Op(),salute,1006531,-1),"salute report");
+    Yes(s.QuestAccept(Op(),uniform,giver),"uniform offer");
+    No(s.QuestHandOver(Op(),uniform,giver),"missing gear");
+    Need(!s.QuestKill(Op(),57).Any(x=>x.Quest==uniform),"patrol cannot drop gear");
+    foreach(char ch in order) s.QuestKill(Op(),1811+"agm".IndexOf(ch));
+    Need(Active(uniform).Seq==1 && Active(uniform).Counters["UI8BL"]==3 && Active(uniform).Counters["UI8CH"]==0,"three coats");
+    foreach(int mob in new[]{1809,1810,1809}) s.QuestKill(Op(),mob);
+    Need(Active(uniform).Seq==2,"three helmets");
+    No(s.QuestHandOver(Op(),uniform,smith),"inspection first");
+    Yes(s.QuestHandOver(Op(),uniform,giver),"inspection");
+    Yes(s.QuestHandOver(Op(),uniform,smith),"repair");
+    s=Fresh(job,trial,oldTable,true);
+    No(s.QuestComplete(Op(),uniform,giver,-1),"trade before reward");
+    Yes(s.QuestHandOver(Op(),uniform,giver),"return repaired pair");
+    var result=s.QuestComplete(Op(),uniform,giver,-1);
+    Yes(result,"uniform report");
+    Need(result.Reward!.Items.Select(x=>x.ItemId).Order().SequenceEqual([6223,6224]),"uniform reward pair");
+    No(s.QuestComplete(Op(),uniform,giver,-1),"no duplicate pair");
+    var done=Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed;
+    Need(done.Contains(66537) && done.Contains(uniform),"both branches saved");
+}
+
 void CheckRelays(string job,string order,QuestCatalog trial)
 {
     const int id=66537,cid=1006535,meter=2000766;
@@ -4255,6 +4307,9 @@ try
     Environment.SetEnvironmentVariable("OF_QUEST_EVENT_ENEMIES","0");
     Need(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"cave-off"),[66518],Console.WriteLine)==original,"cave off");
     Environment.SetEnvironmentVariable("OF_QUEST_EVENT_ENEMIES","1");
+    var uniformPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"uniform"),[66538,69407],Console.WriteLine);
+    var uniformTrial=QuestCatalog.LoadTrial(uniformPath,original);
+    Need(uniformTrial.Find(66538)?.IsTrial==true && uniformTrial.Find(69407)?.IsTrial==true,"uniform trials");
     var relayPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"relay"),[66537],Console.WriteLine);
     var relayTrial=QuestCatalog.LoadTrial(relayPath,original);
     Need(plain.Find(66537)==null && relayTrial.Find(66537)?.IsTrial==true,"relay trial");
@@ -4620,9 +4675,10 @@ try
             CheckRescue62Trial(job,rescue62Trial,bindings);
             CheckMarsh(job,order,marshTrial);
             CheckRelays(job,order,relayTrial);
+            CheckUniform(job,order,uniformTrial);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66537:0,syntheticQB62Result=ul,syntheticGarudaDefeat=ul,syntheticQB86Result=ul,syntheticVigilDefeat=ul,syntheticQB61Result=ul,syntheticQB60Result=ul,riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?69407:0,saluteAndRelay=ul,syntheticQB62Result=ul,syntheticGarudaDefeat=ul,syntheticQB86Result=ul,syntheticVigilDefeat=ul,syntheticQB61Result=ul,syntheticQB60Result=ul,riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");

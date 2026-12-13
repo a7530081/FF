@@ -378,9 +378,9 @@ env(None)
 # ---------------------------------------------------------------------------------------------- hooks in bridge_front.py
 src = open(os.path.join(HERE, 'bridge_front.py'), encoding='utf-8').read()
 lines = src.splitlines()
-uses = [i for i, ln in enumerate(lines) if 'qtr.apply(' in ln or 'qtr.scene_docs(' in ln or 'qtr.before_client(' in ln or 'qtr.after_rules(' in ln]
-check('bridge_front.py: the four uses of quest_trial each sit right under a line that tests `qtr is not None and qtr.enabled()`',
-      len(uses) == 4 and all('qtr is not None and qtr.enabled()' in lines[i - 1] for i in uses) and src.count('qtr.') == 4 + 4 + 1, (uses, src.count('qtr.')))
+uses = [i for i, ln in enumerate(lines) if 'qtr.apply(' in ln or 'qtr.scene_docs(' in ln or 'qtr.before_client(' in ln or 'qtr.after_rules(' in ln or 'qtr.ids(' in ln]
+check('bridge_front.py: the five uses of quest_trial each sit right under a line that tests `qtr is not None and qtr.enabled()`',
+      len(uses) == 5 and all('qtr is not None and qtr.enabled()' in lines[i - 1] for i in uses) and src.count('qtr.') == 5 + 5 + 1, (uses, src.count('qtr.')))
 check('no Codex-owned file names the trial: event_flow.py, scene_flow.py and ClientQuests.cs do not mention quest_trial / OF_QUEST_TRIAL',
       all('quest_trial' not in open(p, encoding='utf-8').read() and 'OF_QUEST_TRIAL' not in open(p, encoding='utf-8').read()
           for p in (os.path.join(HERE, 'event_flow.py'), os.path.join(HERE, 'scene_flow.py'), os.path.join(ROOT, 'src', 'Reimagined.Runs', 'ClientQuests.cs'))))

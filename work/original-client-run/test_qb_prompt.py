@@ -1559,6 +1559,68 @@ if ops(b):
     ret(b,66537,13,[1,0,0])
     check('relay reward',plays(b)==[12,12,13] and ops(b)[-1]['op']=='complete',b.logs[-4:])
 
+uniform = dict(TRIAL, QUEST_TRIAL='66538,69407', QUEST_RANGE='1', QUEST_EOBJ='1',
+               QUEST_EVENT_ENEMIES='1', QUEST_REPORT_TRADE='1')
+for off in ('QUEST_RANGE','QUEST_RANGE_FALLBACK','QUEST_EVENT_ENEMIES','QUEST_EOBJ','SCENES_NEW'):
+    env(**dict(uniform, **{off:'0'}))
+    b=bridge(156,completed=[66522],level=45)
+    check('salute closed '+off,not available(66538))
+def salute_links(b):
+    return sum(name=='ActorControlSelf' and data==bf.e3.p_acs(41,23,1) for name,_,data,_ in b.c.sent)
+
+env(**TRIAL)
+check('salute trial off',salute_links(bridge(156,completed=[66538],level=45,keep_entry=True))==0)
+env(**uniform)
+b=bridge(156,active=[(66538,255)],level=45,keep_entry=True)
+check('salute not granted before report',salute_links(b)==0)
+for _ in range(2):
+    b.r_quest_state(dict(type='quest-state',active=[],completed=[66538],attuned=[],level=45,jobId=3))
+check('salute once on completion',salute_links(b)==1,b.logs[-5:])
+check('salute restored on login',salute_links(bridge(156,completed=[66538],level=45,keep_entry=True))==1)
+b=bridge(156,active=[(66539,1)],completed=[66538],level=45)
+check('uniform legacy conflict',not available(69407))
+for qid,prev,site in [(66538,66522,4264515),(69407,66538,4264516)]:
+    b=bridge(156,completed=[prev],level=45)
+    check('salute offer %d'%qid,available(qid),b.build_logs[-4:])
+    talk(b,obj(site),qid)
+    ret(b,qid,0,[1,0,0])
+    check('salute accept %d'%qid,[o['op'] for o in ops(b)]==['accept'],b.logs[-4:])
+    if ops(b):
+        answer(b,entry=entry(qid,1))
+        ret(b,qid,1,[0,0])
+        check('salute intro %d'%qid,plays(b)==[0,1] and not b.evflow.open,b.logs[-4:])
+b=bridge(156,active=[(66538,1)],level=45)
+bf.rgf.on_pos(b,(-502.741,-2.016,-470.709),1)
+check('salute range',[o.get('levelRow') for o in ops(b)]==[4324033],b.logs[-4:])
+if ops(b):
+    answer(b,entry=entry(66538,1))
+    check('salute notice',plays(b)==[2],b.logs[-4:])
+for n in range(3):
+    b=bridge(156,active=[(66538,1)],level=45)
+    b.r_quest_update(dict(type='quest-update',entry=entry(66538,1,counters={'UI8AL':n})))
+    talk(b,obj(4300142),66538)
+    scene=4 if n==2 else 3
+    check('salute observation %d'%n,plays(b)==[scene],b.logs[-4:])
+    ret(b,66538,scene,[0,0])
+    check('salute credit %d'%n,[o['op'] for o in ops(b)]==(['interact'] if n==2 else []),b.logs[-4:])
+b=bridge(156,active=[(66538,255)],level=45)
+talk(b,obj(4264515),66538)
+ret(b,66538,7,[1,0,0])
+check('salute reward',[o['op'] for o in ops(b)]==['complete'],b.logs[-4:])
+for seq,site,head,target in [(2,4264516,2,3),(3,4880816,4,255),(255,4264516,6,255)]:
+    b=bridge(156,active=[(69407,seq)],level=45)
+    talk(b,obj(site),69407)
+    ret(b,69407,head,[0,0])
+    check('uniform cancel %d'%seq,not ops(b) and not b.evflow.open,b.logs[-4:])
+    talk(b,obj(site),69407)
+    ret(b,69407,head,[1,0,0])
+    check('uniform trade %d'%seq,[o['op'] for o in ops(b)]==['hand-over'],b.logs[-4:])
+    if ops(b):
+        answer(b,entry=entry(69407,target))
+        ret(b,69407,head+1,[1,0,0] if seq==255 else [0,0])
+        check('uniform follow-up %d'%seq,plays(b)==[head,head,head+1] and
+              [o['op'] for o in ops(b)]==(['hand-over','complete'] if seq==255 else ['hand-over']),b.logs[-4:])
+
 wind58 = dict(TRIAL, QUEST_TRIAL='66055', DUTY_GARUDA_TRIAL='1')
 for off in ('DUTY','DUTY_GARUDA_TRIAL','DUTY_COMBAT','SCENES_NEW'):
     env(**dict(wind58, **{off:'0'}))

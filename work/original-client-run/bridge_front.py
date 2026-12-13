@@ -1382,6 +1382,13 @@ class BridgeConn(e3.E3):
             column 2, which is not a speed): the value when the current territory's row is met, else 0, sent when it changes (PlayerSetup reset it to 0)."""
         self.quest_states = self.__dict__.get('quest_states', 0) + 1
         completed = {int(q) for q in m.get('completed') or []}
+        # TC 66538 rewards emote 59 (UnlockLink 23). Rebuild on each new connection
+        # from the completed list; an active lookout alone never grants the salute.
+        if (66538 in completed and qtr is not None and qtr.enabled()
+                and 66538 in qtr.ids() and 23 not in self.__dict__.setdefault('links_sent', set())):
+            self.c.ipc('ActorControlSelf', e3.p_acs(self.ACS_UNLOCK_LINK, 23, 1))
+            self.links_sent.add(23)
+            self.L('TRIAL 66538 imperial salute 59 UnlockLink 23')
         zs = getattr(self.c, 'zs', None)
         level = int(m.get('level') or (zs.chara.get('level', 1) if zs is not None else 1) or 1)
         cls = int(getattr(self.a, 'char_class', 0) or 0)
@@ -2575,7 +2582,7 @@ class BridgeConn(e3.E3):
         if qbp is not None and qbp.on_rules(self, m): return   # E28 qb-entry-ct9003 (OF_QB_PROMPT=1 only): the battle-check answer
         self._events_rules(m)
         if (rgf is not None and self.evflow is not None and m.get('questId') in rgf.AMBUSHES and m.get('op') == 'range'
-                and self.evflow.table.territory == 155 and (self.evflow.plans.get(m['questId']) or {}).get('trial')):
+                and self.evflow.table.territory == (156 if m['questId']==66538 else 155) and (self.evflow.plans.get(m['questId']) or {}).get('trial')):
             tracker = rgf.tracker_of(self.evflow)
             key = (m['questId'], 1, rgf.AMBUSHES[m['questId']][0])
             if m.get('accepted') and tracker.sent.get(key) == 'server-pos':

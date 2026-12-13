@@ -81,6 +81,13 @@ public static class QuestTrial
         var added = new List<int>();
         foreach (var id in ids)
         {
+            if (id==66538 && (Environment.GetEnvironmentVariable("OF_QUEST_RANGE")!="1" ||
+                Environment.GetEnvironmentVariable("OF_QUEST_RANGE_FALLBACK")=="0" ||
+                !File.Exists(Path.Combine(projectRoot,"data/original-client/quests/range-triggers.json"))))
+            {
+                say("QUEST TRIAL: 66538 needs the waiting range");
+                continue;
+            }
             if (id is 66422 or 66425 or 66475 && (new[]{"OF_SCENES_NEW","OF_QUEST_RANGE","OF_QUEST_EVENT_ENEMIES"}.Any(k=>Environment.GetEnvironmentVariable(k)!="1")
                 || Environment.GetEnvironmentVariable("OF_QUEST_RANGE_FALLBACK")=="0"
                 || !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes",$"{id}.json"))
@@ -232,14 +239,14 @@ public static class QuestTrial
                 say("QUEST TRIAL: 66054 needs concluding scene 7");
                 continue;
             }
-            if (id is 66054 or 66345 or 66346 or 66348 or 66357 or 66358 or 66386 or 66463 or 66537 or 69401 or 69406 && (new[]{"OF_SCENES_NEW","OF_QUEST_EOBJ","OF_QUEST_EVENT_ENEMIES"}
+            if (id is 66054 or 66345 or 66346 or 66348 or 66357 or 66358 or 66386 or 66463 or 66537 or 66538 or 69401 or 69406 && (new[]{"OF_SCENES_NEW","OF_QUEST_EOBJ","OF_QUEST_EVENT_ENEMIES"}
                 .Any(k=>Environment.GetEnvironmentVariable(k)!="1") ||
                 !File.Exists(Path.Combine(projectRoot,"data/original-client/quests/scenes",id+".json"))))
             {
                 say($"QUEST TRIAL: {id} needs search objects, event enemies and new scenes");
                 continue;
             }
-            if (id is 66054 or 66336 or 66348 or 66357 or 66358 or 66368 or 66384 or 66386 or 66425 or 66447 or 66463 or 66475 or 66476 or 66492 or 66537 or 69406 && (new[]{"OF_QUEST_REPORT_TRADE","OF_QUEST_ALLOW_HANDOVER","OF_SCENES_NEW","OF_QUEST_VARS"}
+            if (id is 66054 or 66336 or 66348 or 66357 or 66358 or 66368 or 66384 or 66386 or 66425 or 66447 or 66463 or 66475 or 66476 or 66492 or 66537 or 69406 or 69407 && (new[]{"OF_QUEST_REPORT_TRADE","OF_QUEST_ALLOW_HANDOVER","OF_SCENES_NEW","OF_QUEST_VARS"}
                 .Any(k=>Environment.GetEnvironmentVariable(k)!="1") || Environment.GetEnvironmentVariable("OF_QUEST_VARS_SEED")=="off" ||
                 !File.Exists(Path.Combine(projectRoot,"data/original-client/quests/scenes",id+".json"))))
             {

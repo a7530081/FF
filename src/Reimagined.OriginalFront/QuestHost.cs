@@ -120,7 +120,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                         // E26-ranges (host switch OF_QUEST_RANGE=1 attaches the table; without it RangeAttached is false and the op stays "unknown-op" as before)
                         "room-arrival" when q is 66053 or 66488 or 66055 && CurrentTerritory!=null =>
                             runs.QuestRoomArrival(op("quest-room-arrival"),q,CurrentTerritory()),
-                        "range" when q is 66422 or 66425 or 66475 && runs.RangeAttached && EventEnemiesOn =>
+                        "range" when q is 66422 or 66425 or 66475 or 66538 && runs.RangeAttached && EventEnemiesOn =>
                             runs.QuestRange(op("quest-range"),q,I("levelRow"),CurrentTerritory?.Invoke() ?? 0,FieldPosition?.Invoke()),
                         "range" when runs.RangeAttached => runs.QuestRange(op("quest-range"), q, I("levelRow")),
                         "interact" => runs.QuestInteract(op("quest-interact"), q, I("eobj"), I("instance"), I("action"), I("eventItem")),   // E24: EObj / location objectives (front routing: OPEN); E25-B instance/action

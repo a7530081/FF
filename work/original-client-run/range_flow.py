@@ -255,7 +255,7 @@ def on_client(bridge, op, payload, table=None):
             pass
 
 
-AMBUSHES = {66422: (4289908, 'UI8AL'), 66425: (4290068, 'UI8BL'), 66475: (4297079, 'UI8AL')}
+AMBUSHES = {66538: (4324033, 'UI8AL'), 66422: (4289908, 'UI8AL'), 66425: (4290068, 'UI8BL'), 66475: (4297079, 'UI8AL')}
 
 
 def on_pos(bridge, pos, now, table=None):
@@ -295,7 +295,7 @@ def _evaluate(bridge, pos, now, table):
     territory = int(bridge.a.territory)
     rows = armed(table, flow.mirror, territory)
     for qid, (site, counter) in AMBUSHES.items():
-        if territory != 155 or qid not in flow.mirror.active or not (flow.plans.get(qid) or {}).get('trial'):
+        if territory != (156 if qid == 66538 else 155) or qid not in flow.mirror.active or not (flow.plans.get(qid) or {}).get('trial'):
             continue
         ambush = next((r for r in rows if key_of(r) == (qid, 1, site) and r['eventType'] == TYPE_WITHIN), None)
         if ambush and not flow.open and contains(ambush, pos) and counter_value(flow.mirror, qid, counter) == 0:

@@ -81,6 +81,7 @@ public sealed partial class RunService
         if (q.IssuerNpc != npc) return Refuse("accept", questId, "wrong-npc");
         if (IsGuildJoin(q)) return Refuse("accept", questId, "guild-join-completes-directly");
         // E19: sibling variants (65880 join variant / 65881 start-class variant) are both listed; only one of them may ever be taken (IC-QUEST-ALIAS)
+        if (questId==69407 && q.IsTrial && log.Active.ContainsKey(66539)) return Refuse("accept",questId,"legacy-uniform-active");
         if (rules.Catalog.Aliases.TryGetValue(questId, out var sib) && sib.Any(a => log.Active.ContainsKey(a) || log.Completed.Contains(a))) return Refuse("accept", questId, "alias-taken");
         if (rules.AcceptBlock(log, q, career.SelectedJobId, Level(career, career.SelectedJobId), OriginalClassJobId(career)) is { } why) return Refuse("accept", questId, why);
         bool envoy = q.Steps.Any(step => step.Type == "envoy-flight");
