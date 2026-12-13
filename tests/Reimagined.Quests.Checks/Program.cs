@@ -27,6 +27,39 @@ void Check(string name, Action body)
 void True(bool c, string what = "condition") { if (!c) throw new Exception("expected true: " + what); }
 void Eq<T>(T expected, T actual, string what = "") { if (!EqualityComparer<T>.Default.Equals(expected, actual)) throw new Exception($"{what} expected {expected} got {actual}"); }
 
+Check("doh_class_ids_and_category_filters_are_opt_in_and_match_the_local_sheet", () =>
+{
+    var saved = Environment.GetEnvironmentVariable("OF_DOH");
+    try
+    {
+        Environment.SetEnvironmentVariable("OF_DOH", null);
+        var ids = QuestCatalog.ClassJobIds;
+        var categories = QuestRules.CategoryJobs;
+        var rows = JsonNode.Parse(File.ReadAllBytes(Path.Combine(project, "data/original-client/systems/doh-stage1/stage1.json")))!["classes"]!.AsArray();
+        Eq(11, rows.Count);
+        Environment.SetEnvironmentVariable("OF_DOH", "1");
+        Eq(ids.Count + 11, QuestCatalog.ClassJobIds.Count);
+        Eq(categories.Count + 11, QuestRules.CategoryJobs.Count);
+        foreach (var row in rows)
+        {
+            var abbr = (string)row!["abbr"]!;
+            True(!ids.ContainsKey(abbr));
+            Eq((int)row["classJob"]!, QuestCatalog.ClassJobIds[abbr]);
+            foreach (var entry in row["ownCategories"]!.AsArray())
+            {
+                var name = (string)entry!["name"]!;
+                True(!categories.ContainsKey(name));
+                True(QuestRules.CategoryJobs[name].SequenceEqual(new[] { abbr }));
+            }
+        }
+        True(ids.All(p => QuestCatalog.ClassJobIds[p.Key] == p.Value));
+        True(categories.All(p => QuestRules.CategoryJobs[p.Key].SequenceEqual(p.Value)));
+        Environment.SetEnvironmentVariable("OF_DOH", "0");
+        True(ReferenceEquals(ids, QuestCatalog.ClassJobIds) && ReferenceEquals(categories, QuestRules.CategoryJobs));
+    }
+    finally { Environment.SetEnvironmentVariable("OF_DOH", saved); }
+});
+
 JsonObject J(string s) => JsonNode.Parse(s)!.AsObject();
 string Js(object o) => System.Text.Json.JsonSerializer.Serialize(o);
 JsonNode Jn(object o) => JsonNode.Parse(Js(o))!;

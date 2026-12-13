@@ -111,9 +111,19 @@ public sealed class QuestCatalog
     /// <summary>Sibling variants satisfy each other's prerequisites (implementation_choice IC-QUEST-ALIAS: same name and issuer, one is the start-class variant).</summary>
     public IReadOnlyDictionary<int, HashSet<int>> Aliases => aliases;
     /// <summary>ClassJob ids by abbreviation (standard numbering; THM 7 is sheet-checked in E1, the rest INFERRED for TC).</summary>
-    public static readonly IReadOnlyDictionary<string, int> ClassJobIds = new Dictionary<string, int>
+    public static IReadOnlyDictionary<string, int> ClassJobIds => DohEnabled ? AllClassIds : CombatClassIds;
+    internal static bool DohEnabled => Environment.GetEnvironmentVariable("OF_DOH") == "1";
+    internal static readonly (string Abbr, int Id, string Name)[] DohClasses =
+    [
+        ("CRP", 8, "木工師"), ("BSM", 9, "鍛造師"), ("ARM", 10, "甲冑師"), ("GSM", 11, "金工師"),
+        ("LTW", 12, "皮革師"), ("WVR", 13, "裁縫師"), ("ALC", 14, "鍊金術師"), ("CUL", 15, "烹調師"),
+        ("MIN", 16, "採掘師"), ("BTN", 17, "園藝師"), ("FSH", 18, "漁師")
+    ];
+    private static readonly IReadOnlyDictionary<string, int> CombatClassIds = new Dictionary<string, int>
     { ["GLA"] = 1, ["PGL"] = 2, ["MRD"] = 3, ["LNC"] = 4, ["ARC"] = 5, ["CNJ"] = 6, ["THM"] = 7, ["PLD"] = 19, ["MNK"] = 20, ["WAR"] = 21, ["DRG"] = 22,
       ["BRD"] = 23, ["WHM"] = 24, ["BLM"] = 25, ["ACN"] = 26, ["SMN"] = 27, ["SCH"] = 28, ["ROG"] = 29, ["NIN"] = 30 };
+    private static readonly IReadOnlyDictionary<string, int> AllClassIds = CombatClassIds
+        .Concat(DohClasses.Select(c => KeyValuePair.Create(c.Abbr, c.Id))).ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal);
     /// <summary>The 12 counter names of the six variable bytes, low nibble first (REFERENCE Sapphire Common.h QuestData.b).</summary>
     public static readonly string[] CounterNames = ["UI8AL", "UI8AH", "UI8BL", "UI8BH", "UI8CL", "UI8CH", "UI8DL", "UI8DH", "UI8EL", "UI8EH", "UI8FL", "UI8FH"];
 
@@ -410,13 +420,17 @@ public sealed class QuestRules(QuestCatalog catalog)
     /// data/original-client/quests/class-*.json requirements.classJobCategory) and the jobs each admits. Membership INFERRED: a class category admits the
     /// class and the job(s) it becomes (as the E14 咒術士 -> THM/BLM rule); the per-class columns of ClassJobCategory were not re-read. Other names
     /// (所有職業, 所有（除設限特職）...) do not restrict.</summary>
-    public static readonly IReadOnlyDictionary<string, string[]> CategoryJobs = new Dictionary<string, string[]>(StringComparer.Ordinal)
+    public static IReadOnlyDictionary<string, string[]> CategoryJobs => QuestCatalog.DohEnabled ? AllCategories : CombatCategories;
+    private static readonly IReadOnlyDictionary<string, string[]> CombatCategories = new Dictionary<string, string[]>(StringComparer.Ordinal)
     {
         ["劍術士"] = ["GLA", "PLD"], ["格鬥士"] = ["PGL", "MNK"], ["斧術士"] = ["MRD", "WAR"], ["槍術士"] = ["LNC", "DRG"], ["弓術士"] = ["ARC", "BRD"],
         ["幻術士"] = ["CNJ", "WHM"], ["咒術士"] = ["THM", "BLM"], ["巴術士"] = ["ACN", "SMN", "SCH"], ["雙劍士"] = ["ROG", "NIN"],
         ["騎士"] = ["PLD"], ["武僧"] = ["MNK"], ["戰士"] = ["WAR"], ["龍騎士"] = ["DRG"], ["吟遊詩人"] = ["BRD"], ["白魔道士"] = ["WHM"],
         ["黑魔道士"] = ["BLM"], ["召喚士"] = ["SMN"], ["學者"] = ["SCH"], ["忍者"] = ["NIN"]
     };
+    private static readonly IReadOnlyDictionary<string, string[]> AllCategories = CombatCategories
+        .Concat(QuestCatalog.DohClasses.Select(c => KeyValuePair.Create(c.Name, new[] { c.Abbr })))
+        .ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal);
 
     /// <summary>E24 EObj / location objective (interact-eobj, wait-at-location, investigate, enter-area): the EObj must be a target of the current
     /// step. Advances to the next sequence. The front decides when the objective happened (client EventStart on the EObj, or the server-side
