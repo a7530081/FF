@@ -478,6 +478,16 @@ public sealed class Bridge : IDisposable
             { r = fields.FindWalkPathToward(CharacterId, at, goal, wp); if (r == PcbCombatGeometry.TowardResult.Pending) Thread.Sleep(50); }
             Console.Error.WriteLine($"E12 hop {hop+1} tile {RegionalWalkGraphs.Tile(at)} {r} after {elapsed.ElapsedMilliseconds}ms " +
                 $"region before [{before}] after [{fields.RegionsDebug(CharacterId)}]");
+            // Observe late completion without retrying the assertion or moving the recorded endpoint.
+            if (r == PcbCombatGeometry.TowardResult.Pending && Environment.GetEnvironmentVariable("SUITE_TRACE_E12") == "1"
+                && fields.Territories.TryGetValue(territory, out var area))
+            {
+                area.Regions.WaitIdle(TimeSpan.FromSeconds(60));
+                var latePath = new List<Vector3>();
+                var late = fields.FindWalkPathToward(CharacterId, at, goal, latePath);
+                Console.Error.WriteLine($"E12 diagnostic only: {late} after {elapsed.ElapsedMilliseconds}ms, " +
+                    $"remaining {(latePath.Count > 0 ? Planar(latePath[^1], goal) : Planar(at, goal)):F1}m [{fields.RegionsDebug(CharacterId)}]");
+            }
             hops.Add(r.ToString());
             if (r is not (PcbCombatGeometry.TowardResult.Full or PcbCombatGeometry.TowardResult.Partial) || wp.Count == 0) break;
             at = wp[^1];
