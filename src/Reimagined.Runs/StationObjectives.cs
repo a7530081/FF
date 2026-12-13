@@ -6,15 +6,57 @@ public static class StationObjectives
 {
     public readonly record struct Stage(long Owner, long Attempt, int Quest, int Sequence, int Zone);
     public enum ActionKind { Search, CollectEgg, Defeat, Rescue, PlaceOre, Recover }
-    // Instance is a placement id, not necessarily a Level row. Life is unique per confirmed defeat.
+    // Instance is a placement id, not necessarily a Level row. Life is unique per confirmed defeat and ties its recovery to it.
     public readonly record struct Proof(Stage Context, int Ordinal, bool Confirmed, ActionKind Kind,
         int Slot, int Target, int Instance, int Name = 0, int Item = 0, long Life = 0);
     public readonly record struct Projection(bool Supported, bool ThresholdReached, int AL, int BH, int BL,
         int Seen, bool PlacedOre);
 
+    // Trial only. A search and a defeat do not prove recovery. The host must separately
+    // confirm one recovered item for that exact life. Sites can be interleaved.
+    private static Projection Malachite(Stage stage, IReadOnlyList<Proof> log)
+    {
+        if (stage is not { Sequence: 1, Zone: 140 } || log.Count > 9) return default;
+        ReadOnlySpan<int> objects = [2001368, 2001369, 2001735];
+        ReadOnlySpan<int> placements = [3951891, 3951893, 4161181];
+        ReadOnlySpan<int> enemies = [3952090, 3952281, 3952286];
+        long[] deaths = new long[3];
+        int searched = 0, recovered = 0;
+        for (int i = 0; i < log.Count; i++)
+        {
+            var p = log[i];
+            if (p.Context != stage || p.Ordinal != i + 1 || !p.Confirmed || p.Slot is < 0 or > 5)
+                return default;
+            int site = p.Slot / 2, flag = 1 << site;
+            switch (p.Kind)
+            {
+                case ActionKind.Search when p.Slot % 2 == 0 && p.Target == objects[site] &&
+                    p.Instance == placements[site] && p.Name == 0 && p.Item == 0 && p.Life == 0 &&
+                    (searched & flag) == 0:
+                    searched |= flag;
+                    break;
+                case ActionKind.Defeat when p.Slot % 2 == 1 && p.Target == 187 && p.Name == 901 &&
+                    p.Instance == enemies[site] && p.Item == 0 && (searched & flag) != 0 &&
+                    p.Life > 0 && deaths[site] == 0 && !deaths.Contains(p.Life):
+                    deaths[site] = p.Life;
+                    break;
+                case ActionKind.Recover when p.Slot % 2 == 0 && p.Target == objects[site] &&
+                    p.Instance == placements[site] && p.Name == 0 && p.Item == 2000369 &&
+                    p.Life > 0 && p.Life == deaths[site] && (recovered & flag) == 0:
+                    recovered |= flag;
+                    break;
+                default: return default;
+            }
+        }
+        return new(true, recovered == 7, recovered & 1, (recovered >> 1) & 1, recovered >> 2, recovered, false);
+    }
+
     public static Projection Project(Stage stage, IReadOnlyList<Proof>? log, bool enabled = false)
     {
-        if (!enabled || stage.Owner <= 0 || stage.Attempt <= 0 || log is null || log.Count is < 1 or > 4)
+        if (!enabled || stage.Owner <= 0 || stage.Attempt <= 0 || log is null || log.Count < 1)
+            return default;
+        if (stage.Quest == 66039) return Malachite(stage, log);
+        if (log.Count > 4)
             return default;
         int al = 0, bh = 0, bl = 0, seen = 0;
         bool placed = false;

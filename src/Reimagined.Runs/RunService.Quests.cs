@@ -72,7 +72,7 @@ public sealed partial class RunService
         if (rules.Catalog.Aliases.TryGetValue(questId, out var sib) && sib.Any(a => log.Active.ContainsKey(a) || log.Completed.Contains(a))) return Refuse("accept", questId, "alias-taken");
         if (rules.AcceptBlock(log, q, career.SelectedJobId, Level(career, career.SelectedJobId), OriginalClassJobId(career)) is { } why) return Refuse("accept", questId, why);
         bool station = q.Step(q.NextSeq(0) ?? 255)?.Type == "station-proof";
-        if (station && (stationRead is null || !IsOreStation(q))) return Refuse("accept",questId,"station-not-configured");
+        if (station && (stationRead is null || !IsReceiptStation(q))) return Refuse("accept",questId,"station-not-configured");
         var (p, entry) = rules.Accept(log, q, QuestCatalog.ClassJobIds.GetValueOrDefault(career.SelectedJobId, 0));
         if (station) p.Station = new StationJournal(operation.Id, []);
         return new QuestOutcome("accept", questId, true, null, entry, false, false, null, [], p.Slot);

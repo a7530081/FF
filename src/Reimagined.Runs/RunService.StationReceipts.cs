@@ -18,17 +18,24 @@ public sealed partial class RunService
         stationRead = read ?? throw new ArgumentNullException(nameof(read));
     }
 
-    private static bool IsOreStation(QuestDef q) =>
-        q.Id == 65843 && q.NextSeq(0) == 1 && q.NextSeq(1) == 255 &&
+    private static bool IsReceiptStation(QuestDef q) =>
+        q.NextSeq(0) == 1 && q.NextSeq(1) == 255 &&
         q.Step(1) is { Type: "station-proof", Kills.Count: 0 } step &&
-        step.TargetEobjPlacements.SetEquals([(2000268,3505674)]);
+        (q.Id switch
+        {
+            65843 => step.TargetEobjPlacements.SetEquals([(2000268,3505674)]),
+            66039 => q.IssuerNpc == 1002061 && q.ReceiverNpc == 1002061 && q.Previous.SequenceEqual([65864]) &&
+                step.TargetEobjPlacements.SetEquals([(2001368,3951891),(2001369,3951893),(2001735,4161181)]),
+            _ => false
+        });
 
     public QuestOutcome QuestStationReceipt(Operation op, int questId)
     {
         const string kind = "station-receipt";
-        if (questId != 65843 || stationRead?.Invoke(op,questId) is not { } receipt ||
+        if (questId is not (65843 or 66039) || stationRead?.Invoke(op,questId) is not { } receipt ||
             receipt.Owner != op.OwnerId || receipt.Character != op.CharacterId ||
-            receipt.Evidence.Context is not { Quest: 65843, Sequence: 1, Zone: 141 })
+            receipt.Evidence.Context.Quest != questId || receipt.Evidence.Context.Sequence != 1 ||
+            receipt.Evidence.Context.Zone != (questId == 65843 ? 141 : 140))
             return Refuse(kind,questId,"missing-station-receipt");
 
         return store.Mutate(op,new {kind,op.CharacterId,questId,receipt},state =>
@@ -37,19 +44,25 @@ public sealed partial class RunService
             RequireOutsideRunOrField(state,career);
             var log = LogOf(career);
             if (!log.Active.TryGetValue(questId,out var p) || p.Seq != 1 ||
-                p.Station is not { History.Length: < 4 } journal ||
+                p.Station is not { History: not null } journal || journal.History.Length >= (questId == 65843 ? 4 : 9) ||
                 journal.Acceptance != receipt.Acceptance || log.Completed.Contains(questId) ||
-                QRules().Catalog.Find(questId) is not { } q || !IsOreStation(q))
+                QRules().Catalog.Find(questId) is not { } q || !IsReceiptStation(q))
                 return Refuse(kind,questId,"station-not-current");
 
             Proof[] history = [..journal.History, receipt.Evidence];
             var result = Project(receipt.Evidence.Context,history,true);
-            if (!result.Supported || !result.PlacedOre)
+            if (!result.Supported || (questId == 65843 && !result.PlacedOre))
                 return Refuse(kind,questId,"invalid-station-proof");
 
-            // BH and item consumption remain unknown. Never infer a wave from an interaction.
+            // No item deduction or spawn inferred. Only confirmed recoveries affect 66039.
             p.Station = journal with { History = history };
             p.Counters["UI8AL"] = result.AL;
+            if (questId == 66039)
+            {
+                p.Counters["UI8BH"] = result.BH;
+                p.Counters["UI8BL"] = result.BL;
+                p.Counters["UI8AH"] = p.Counters["UI8CH"] = result.AL + result.BH + result.BL;
+            }
             if (result.ThresholdReached) QuestRules.Advance(q,p);
             return new QuestOutcome(kind,questId,true,null,QuestRules.View(questId,p),false,false,null,[],p.Slot);
         });

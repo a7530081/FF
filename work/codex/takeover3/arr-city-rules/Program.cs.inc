@@ -82,6 +82,107 @@ File.WriteAllText(cookiePath,baseDoc.ToJsonString());
 var cookieTrial=QuestCatalog.LoadTrial(cookiePath,original);
 Need(cookieTrial.Find(65856)?.Trade!=null && !cookieTrial.Battles.ByQuest[65856].Waive,"QB18 candidate only");
 
+// The source has three repeated eventEnemy rows. Validate the independent placements
+// and replace only the synthetic catalog's ordinary kill step, never the base table.
+var stone=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/quests/e27-gap-data-3/66039.json")))!;
+var quarry=stone["steps"]!.AsArray().Single(x=>(int)x!["seq"]! == 1)!;
+Need((string)quarry["type"]! == "kill" && (int)quarry["todos"]![0]!["qty"]! == 2 &&
+     (int)quarry["todos"]![0]!["counterMax"]! == 3 &&
+     quarry["e27EnemyRows"]!.AsArray().Select(x=>((int)x!["levelRow"]!,(int)x["object"]!,(int)x["territoryId"]!))
+       .SequenceEqual([(3952090,187,140),(3952281,187,140),(3952286,187,140)]),"review malachite sources");
+quarry["type"]="station-proof";
+quarry["kills"]=new JsonArray();
+baseDoc["quests"]!.AsArray().Add(stone);
+var stonePath=Path.Combine(sandbox,"stone-catalog.json");
+File.WriteAllText(stonePath,baseDoc.ToJsonString());
+var stoneTrial=QuestCatalog.LoadTrial(stonePath,original);
+Need(cookieTrial.Find(66039)==null && stoneTrial.Find(66039)?.Vars!=null,"isolated malachite catalog");
+
+void CheckStone(string job,string order)
+{
+    const int id=66039, npc=1002061;
+    var s=Fresh(job,stoneTrial,oldTable,true);
+    No(s.QuestAccept(Op(),id,npc),"no host attached");
+    RunService.StationReceipt? receipt=null;
+    void Attach()=>s.AttachStationReceipts((op,qid)=>receipt,true);
+    Attach();
+    var accept=Op();
+    Yes(s.QuestAccept(accept,id,npc),"malachite offer after 65864");
+    Need(s.QuestKill(Op(),901).Count==0,"ambient kill cannot bypass station");
+    No(s.QuestEventEnemyKill(Op(),id,3952090,901),"plain event kill cannot bypass station");
+    No(s.QuestAccept(Op(),65865,npc),"next quest locked before recovery");
+    var stage=new Stage(1,2,id,1,140);
+    QuestOutcome Send(Proof p)
+    {
+        receipt=new(accept.OwnerId,accept.CharacterId,accept.Id,p);
+        return s.QuestStationReceipt(Op(),id);
+    }
+    int n=0;
+    foreach(char member in order)
+    {
+        int i="agm".IndexOf(member);
+        var search=new Proof(stage,++n,true,ActionKind.Search,2*i,
+            new[]{2001368,2001369,2001735}[i],new[]{3951891,3951893,4161181}[i]);
+        var kill=new Proof(stage,n+1,true,ActionKind.Defeat,2*i+1,187,
+            new[]{3952090,3952281,3952286}[i],901,Life:101+i);
+        var item=search with {Kind=ActionKind.Recover,Item=2000369,Life=kill.Life,Ordinal=n+2};
+        No(Send(kill with {Ordinal=n}),"no blind kill");
+        No(Send(search with {Confirmed=false}),"unconfirmed search");
+        Yes(Send(search),"site search");
+        No(Send(item with {Ordinal=n+1}),"item before defeat");
+        No(Send(kill with {Name=575}),"other ore enemy");
+        if(n>1) No(Send(kill with {Life=101+"agm".IndexOf(order[0])}),"reused life");
+        var defeat=Send(kill);
+        Yes(defeat,"site defeat");
+        Need(defeat.Entry!.Seq==1 && defeat.Entry.Counters["UI8AH"]==n/3,"defeat is not recovery");
+        s=Fresh(job,stoneTrial,oldTable,true);
+        Attach();
+        No(Send(item with {Life=999}),"unrelated recovery");
+        No(Send(item with {Item=2000212}),"wrong item");
+        No(Send(item with {Context=stage with {Attempt=3}}),"other attempt");
+        var recovered=Send(item);
+        Yes(recovered,"confirmed recovery");
+        n+=2;
+        No(Send(item with {Ordinal=n+1}),"duplicate recovery");
+        var entry=recovered.Entry!;
+        if(n<9)
+        {
+            Need(entry.Seq==1 && entry.Counters["UI8AH"]==n/3 && entry.Counters["UI8CH"]==n/3 &&
+                 entry.Counters[new[]{"UI8AL","UI8BH","UI8BL"}[i]]==1,"partial recovery");
+            No(s.QuestHandOver(Op(),id,npc),"not enough stones");
+        }
+        else Need(entry.Seq==255 && entry.Counters["UI8BH"]==3,"report holds three stones");
+    }
+    No(s.QuestComplete(Op(),id,npc,2),"must trade stones");
+    Yes(s.QuestHandOver(Op(),id,npc),"hand over stones");
+    No(s.QuestComplete(Op(),id,npc,-1),"cancel stone reward");
+    s=Fresh(job,stoneTrial,oldTable,true);
+    Yes(s.QuestComplete(Op(),id,npc,2),"stone reward after reload");
+    No(s.QuestComplete(Op(),id,npc,2),"duplicate stone reward");
+    // Back on the unmodified catalog. Neither follow-up requires an overlay.
+    s=Fresh(job,plain,oldTable,true);
+    Yes(s.QuestAccept(Op(),65865,npc),"swarm offer");
+    Need(s.QuestKill(Op(),901).Count==0,"wrong swarm");
+    for(int i=1;i<=4;i++)
+    {
+        var death=Op();
+        var entry=s.QuestKill(death,298).Single();
+        Need(entry.Quest==65865 && entry.Seq==(i==4?255:1),"four swarms");
+        Need(s.QuestKill(death,298).Single().Seq==entry.Seq,"repeated swarm receipt");
+        if(i<4) No(s.QuestComplete(Op(),65865,1002058,0),"swarm incomplete");
+    }
+    Yes(s.QuestComplete(Op(),65865,1002058,0),"swarm report");
+    Yes(s.QuestAccept(Op(),65866,1002058),"dispatch");
+    No(s.QuestComplete(Op(),65866,1001605,-1),"talk required");
+    Yes(s.QuestTalk(Op(),65866,1001604),"dispatch talk");
+    No(s.QuestComplete(Op(),65866,1001605,-1),"dispatch trade required");
+    No(s.QuestHandOver(Op(),65866,1001604),"wrong dispatch recipient");
+    Yes(s.QuestHandOver(Op(),65866,1001605),"deliver letter");
+    Yes(s.QuestComplete(Op(),65866,1001605,-1),"dispatch report");
+    var done=Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op());
+    Need(done.Active.Count==0 && new[]{66039,65865,65866}.All(done.Completed.Contains),"dispatch reload");
+}
+
 void CheckCookie(string job)
 {
     const int id=65856;
@@ -384,10 +485,11 @@ try
                  done.Concat(new[]{66086,65839,69388}).Order()),"post-battle reload");
             No(saved.QuestComplete(Op(),69388,1001447,0),"double claim after reload");
             CheckOre(job,order);
-            if(order=="agm") CheckCookie(job);
+            CheckCookie(job);
+            CheckStone(job,order);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?65866:0}));
         cases++;
     }
     Need(cases==36,"case count");
