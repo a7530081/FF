@@ -864,9 +864,9 @@ class EventFlow:
         if (s.ctx.get('sceneMode') == 'escape-entry' and run.done and sst.outcome.get('escapeConfirmed')
                 and not sst.rules and sst.finished):
             step.rules.append(dict(type='escape-move'))
-        if (s.ctx.get('sceneMode') == 'workshop-entry' and run.done and sst.outcome.get('workshopConfirmed')
+        if (s.ctx.get('sceneMode') in ('workshop-entry','command-room-entry') and run.done and sst.outcome.get('guideConfirmed')
                 and not sst.rules and sst.finished):
-            step.rules.append(dict(type='workshop-entry', questId=s.ctx['quest'], scene=run.it['headScene']))
+            step.rules.append(dict(type=s.ctx['sceneMode'], questId=s.ctx['quest'], scene=run.it['headScene']))
         step.notes += sst.notes
         for t in sst.travel:   # M3: the zone-move target is not in the scene data, nothing is sent to the travel lane
             step.notes.append('scene travel request not sent (%s)' % (t,))
@@ -1244,6 +1244,20 @@ class EventFlow:
                     self._scene_begin(s,step,it,'finale-prompt')
                     return
             self._finish(s,step)
+            return
+        if qid == 65983 and base == 1000423:
+            seq = act['seq'] if act else 0
+            scene = {1:5,255:22}.get(seq)
+            if (plan.get('trial') and scene and self.table.territory == 132 and
+                    (s.target & 0xffffffff) == 3861082 and os.environ.get('OF_ROOM_WARP') == '1'):
+                # Both TC scenes ask the doorman's YesNo. Scene 4 is an empty return.
+                it = dict(sequence=seq,actor=dict(id=base),headScene=scene,completesStep=False,
+                          scenes=[dict(scene=scene,role='command-room-entry',isCutscene=False,handsOverItems=False)],
+                          playPlan=[dict(scene=scene,playAfter=None,when=None)])
+                s.ctx.update(quest=qid,seq=seq)
+                self._scene_begin(s,step,it,'command-room-entry')
+            else:
+                self._finish(s,step)
             return
         if qid in (66540, 66541, 66057) and base == 1006530:
             seq = act['seq'] if act is not None else 0

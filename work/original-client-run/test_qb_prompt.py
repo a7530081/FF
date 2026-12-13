@@ -1745,6 +1745,38 @@ b=bridge(132,active=[(65982,255)],level=14)
 talk(b,obj(1140490),65982)
 check('65982 legacy report',plays(b)==[100] and not qops(b,'hand-over'),b.logs[-4:])
 
+command_env=dict(relic_env,QUEST_TRIAL=relic_env['QUEST_TRIAL']+',65983',ROOM_WARP='1')
+env(**command_env)
+b=bridge(132,completed=[65982],level=14)
+talk(b,obj(1140490),65983)
+check('65983 no offer without QB12',not plays(b) and not ops(b) and not b.evflow.open and
+      'quest-battle' in evf.unsupported_capabilities(b.evflow.plans.quests[65983]),b.logs[-6:])
+for confirm in (0,1):
+    b=bridge(204,active=[(65983,1)],level=14)
+    b.evmirror.active[65983]=entry(65983,1,counters={'UI8BH':1})
+    talk(b,obj(3883960),65983)
+    ret(b,65983,2,[confirm,0,0])
+    trades=qops(b,'hand-over')
+    if trades:
+        answer(b,entry=entry(65983,2))
+        ret(b,65983,3,[0,0])
+    check('65983 trade %d'%confirm,plays(b)==[2]+[3]*confirm and len(trades)==confirm and not b.evflow.open and
+          (not trades or (trades[0]['npc']==1003061 and trades[0]['items'][0]['eventItemId']==2000249)),b.logs[-6:])
+for seq,scene in [(1,5),(255,22)]:
+    for params,status,expected in [([],0,0),([0],0,0),([1,1],0,0),([1],53,0),([1],0,1)]:
+        b=bridge(132,active=[(65983,seq)],level=14)
+        talk(b,obj(3861082),65983)
+        ret(b,65983,scene,params+[0,0],status)
+        ret(b,65983,scene,[1,0,0])
+        moves=[m for m in b.link.msgs if m.get('type')=='command-room-entry']
+        check('65983 guide %d %s/%d'%(seq,params,status),plays(b)==[scene] and not ops(b) and not b.evflow.open and
+              moves==[dict(type='command-room-entry',questId=65983,scene=scene)]*expected,b.logs[-5:])
+for seq,on in [(1,'0'),(2,'1'),(3,'1')]:
+    env(**dict(command_env,ROOM_WARP=on))
+    b=bridge(132,active=[(65983,seq)],level=14)
+    talk(b,obj(3861082),65983)
+    check('65983 closed %d'%seq,not plays(b) and not ops(b) and not b.evflow.open,b.logs[-4:])
+
 song86 = dict(TRIAL, QUEST_TRIAL='66503', QB86='1', QUEST_EOBJ='1', QUEST_REPORT_TRADE='1')
 for key,value in [('QB86','0'),('QB_BIND','strict'),('DUTY','0'),('QB_PROMPT','0'),('QUEST_BATTLE','prompt'),
                   ('QUEST_EOBJ','0'),('QUEST_REPORT_TRADE','0'),('QUEST_VARS_SEED','off')]:

@@ -1005,6 +1005,19 @@ public sealed class Bridge : IDisposable
                 ArriveTravel(move.Territory,pos.X,pos.Y,pos.Z,move.Pop.Facing,"escape staging");
                 break;
             }
+            case "command-room-entry" when roomWarps is not null:
+            {
+                if ((int?)m["questId"] != 65983 || quests?.Find(65983)?.IsTrial != true ||
+                    Career().ClientQuests?.Active.TryGetValue(65983,out var activeGuide) != true || activeGuide is null) break;
+                var decision = roomWarps.CommandRoomEntry(RoomWarpNow(),activeGuide.Seq,(int?)m["scene"] ?? -1,territories);
+                if (decision.Ok && decision.Record is { } entry)
+                {
+                    if (!ArriveTravel(entry.DestTerritory,entry.Dest.X,entry.Dest.Y,entry.Dest.Z,entry.DestFacing,"65983 command room"))
+                        Console.WriteLine("65983 command room arrival refused");
+                }
+                else Console.WriteLine($"65983 command room refused: {decision.Reason}");
+                break;
+            }
             case "workshop-entry" when roomWarps is not null:
             {
                 int guideQuest = (int?)m["questId"] ?? 0;

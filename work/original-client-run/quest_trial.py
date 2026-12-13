@@ -84,8 +84,8 @@ def load(qid, root=None):
         p=os.path.join(root or TRIAL_DIR,'..','..','quest-battles','instance-qb14.json')
     if qid==65923:
         p=os.path.join(root or TRIAL_DIR,'..','e27-gap-cap-3','65923.json')
-    if qid==65917:
-        p=os.path.join(root or TRIAL_DIR,'..','e27-gap-cap-2','65917.json')
+    if qid in (65917,65983):
+        p=os.path.join(root or TRIAL_DIR,'..','e27-gap-cap-2',f'{qid}.json')
     if qid==65665:
         p=os.path.join(root or TRIAL_DIR,'..','e27-gap-order-4','65665.json')
     if not os.path.isfile(p):
@@ -105,6 +105,8 @@ def load(qid, root=None):
                 q['steps'][-1]['targetEobj']=[]
                 q['capabilities']=['eobj-interact','event-enemies']
                 q['trial']=dict(order='INFERRED',source='e27-gap-cap-3',unverified=['cargo scene order and toad timing'])
+            if qid==65983 and isinstance(q,dict):
+                q['trial']=dict(order='INFERRED',source='e27-gap-cap-2',unverified=['guide and QB12'])
             if qid==65917 and isinstance(q,dict):
                 sites=[o for o in q.get('e27',{}).get('resolvedPlacements',[]) if
                        (o.get('id'),o.get('seq'),o.get('levelRow'),o.get('territoryId'))==(2001006,1,3838947,148)]
@@ -198,6 +200,10 @@ def apply(plans, log=None, root=None):
                     or not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes', '66540.json'))):
                 log('TRIAL 66540 needs QB63 patrol, targeted emote and seeded item')
                 continue
+        if qid==65983 and (any(os.environ.get(k)!='1' for k in ('OF_ROOM_WARP','OF_SCENES_NEW','OF_QUEST_ALLOW_HANDOVER'))
+                or not os.path.isfile(os.path.join(root or TRIAL_DIR,'..','scenes','65983.json'))):
+            log('TRIAL 65983 needs guide, scenes and trade')
+            continue
         if qid==65923 and (any(os.environ.get(k)!='1' for k in ('OF_SCENES_NEW','OF_QUEST_EOBJ','OF_QUEST_EOBJ_SPAWN',
                 'OF_QUEST_EVENT_ENEMIES','OF_QUEST_REPORT_TRADE','OF_QUEST_ALLOW_HANDOVER','OF_QUEST_VARS'))
                 or not os.path.isfile(os.path.join(root or TRIAL_DIR,'..','scenes','65923.json'))):

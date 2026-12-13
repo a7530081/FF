@@ -236,8 +236,8 @@ class SceneRun:
             self.outcome['escapeConfirmed'] = params == [1]
         if self.q == 66057 and self.npc == 1006562 and scene == 30 and self.outcome.get('handOverConfirmed'):
             self.outcome['towerReady'] = True
-        if role == 'workshop-entry':
-            self.outcome['workshopConfirmed'] = params == [1]
+        if role in ('workshop-entry','command-room-entry'):
+            self.outcome['guideConfirmed'] = params == [1]
         if role == 'select-event-item':
             # Trial shape only. A generic success, missing return or another item cannot confirm selection.
             if not sd.get('requiredItem') or params != [sd['requiredItem']]:

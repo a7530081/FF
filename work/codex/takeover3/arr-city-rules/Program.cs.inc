@@ -5247,6 +5247,20 @@ try
         Need(RoomWarpHost.Load(root).Find(131137,4321649)==null,"workshop off");
         Environment.SetEnvironmentVariable("OF_WORKSHOP_TRIAL","1");
         var workshop=RoomWarpHost.Load(root);
+        var guard204=new RoomWarpState(132,new(232.0706f,1.9999f,45.6078f),false,false,false,false,false,new HashSet<int>());
+        foreach(var (seq204,scene204) in new[]{(1,5),(255,22)})
+        {
+            var visit=workshop.CommandRoomEntry(guard204,seq204,scene204,manorMaps);
+            Need(visit.Ok && visit.Record is {DestTerritory:204,PopRange:3884000,SameTerritory:false},"65983 guide "+visit.Reason);
+            Need(!workshop.CommandRoomEntry(guard204,seq204,27-scene204,manorMaps).Ok &&
+                !workshop.CommandRoomEntry(guard204 with {Feet=default},seq204,scene204,manorMaps).Ok &&
+                !workshop.CommandRoomEntry(guard204 with {ZonePending=true},seq204,scene204,manorMaps).Ok &&
+                !workshop.CommandRoomEntry(guard204 with {Territory=204},seq204,scene204,manorMaps).Ok,"65983 refuse");
+        }
+        var exit204=workshop.Find(131075,3891797)!;
+        Need(workshop.Resolve(guard204 with {Territory=204,Feet=exit204.Position},131075,3891797,manorMaps).Ok &&
+            !workshop.CommandRoomEntry(guard204,2,5,manorMaps).Ok && workshop.Find(131074,3861082)==null,"65983 return");
+        Console.WriteLine("PASS 65983 command room");
         var door=workshop.Find(131137,4321649)!;
         var map=manorMaps.FieldMaps[156];
         Need(door.BaseId==2002502 && door.SameTerritory && door.DestTerritory==156 && door.PopRange==4321669 &&
@@ -5382,7 +5396,7 @@ try
     Need(plain.Find(65981)==null && forest.Find(65981)?.IsTrial==true,"QB11 trial");
     var surveyTrial=QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"survey65711"),[65981,65711,69391],Console.WriteLine),original);
     Need(surveyTrial.Find(65711)?.IsTrial==true && plain.Find(65711)==null,"survey trial");
-    var prison=QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"prison"),[65665,65913,65915,65917,65923,65697],Console.WriteLine),original);
+    var prison=QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"prison"),[65665,65913,65915,65917,65923,65697,65983],Console.WriteLine),original);
     Need(prison.Find(65665)?.IsTrial==true && plain.Find(65665)==null,"prison trial");
     var def11=bindings[65981];
     Need(def11.QuestBattleId==11 && def11.TerritoryTypeId==233 && def11.HostTerritoryId==148 &&
@@ -6117,6 +6131,17 @@ try
             Need(paid206.Reward?.Gil==230 && note206.GetQuestSnapshot(Op()).Completed.Contains(65982),"sealed letter saved");
             No(note206.QuestComplete(Op(),65982,1000100,-1),"duplicate sealed letter payment");
             Console.WriteLine($"PASS 65982 sealed letter {job} {order}");
+            Need(prison.Find(65983)?.IsTrial==true && plain.Find(65983)==null,"65983 trial");
+            Yes(note206.QuestAccept(Op(),65983,1000100),"65983 accept");
+            var order207=Fresh(job,prison,oldTable,true);
+            var held207=order207.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==65983);
+            Need(held207.Seq==1 && held207.Counters.GetValueOrDefault("UI8BH")==1,"65983 letter quantity");
+            No(order207.QuestHandOver(Op(),65983,1000423),"65983 guide cannot receive");
+            Yes(order207.QuestHandOver(Op(),65983,1003061),"65983 deliver");
+            order207=Fresh(job,prison,oldTable,true);
+            Need(order207.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==65983).Seq==2,"65983 delivery saved");
+            No(order207.QuestHandOver(Op(),65983,1003061),"65983 no second delivery");
+            Console.WriteLine($"PASS 65983 delivery {job} {order}");
         }
         if (ul)
         {
