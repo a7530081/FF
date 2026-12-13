@@ -489,6 +489,17 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         var st = q.Step(p.Seq);
+        if (q.Id == 69394 && p.Seq == 2)
+        {
+            if (st is null || !MushroomStage(st) || eobj is < 2001913 or > 2001915 ||
+                instance != 4268626 + (eobj - 2001913))
+                return (false, "wrong-mushroom-site", null);
+            p.Credited ??= [];
+            if (!p.Credited.Add(eobj)) return (false, "already-credited", null);
+            p.Counters["UI8CH"] = p.Counters["UI8AL"] = st.TargetEobjs.Count(t => p.Credited.Contains(t));
+            if (KillStepDone(q,st,p)) Advance(q,p);
+            return (true,null,View(q.Id,p));
+        }
         if (st is null || st.Type is not ("interact-eobj" or "wait-at-location" or "investigate" or "enter-area" or "use-action-at-location")) return (false, "not-an-interact-step", null);
         if (!st.TargetEobjs.Contains(eobj)) return (false, "wrong-eobj", null);
         // E25-B: use-action-at-location also names the action (records actionIds, client-lua-static); no ids in the data = refused, not guessed
@@ -637,7 +648,15 @@ public sealed class QuestRules(QuestCatalog catalog)
 
     private static bool IsObjectiveType(string t) => t is "talk" or "use-emote" or "interact-eobj" or "wait-at-location" or "investigate" or "enter-area" or "use-action-at-location";
 
-    private static bool KillStepDone(QuestStepDef st, QuestProgress p) => st.Kills.Count > 0 && !st.Kills.Any(k => k.IsEventEnemy)
+    private static bool MushroomStage(QuestStepDef st) =>
+        st.Type == "kill" && st.Qty == 3 && st.TodoCounter == "UI8AL" &&
+        st.TargetEobjs.Order().SequenceEqual([2001913,2001914,2001915]) &&
+        st.Kills.Count == 2 && st.Kills.Any(k => k is { BNpcNameId:223, Counter:"UI8BL", Qty:1 }) &&
+        st.Kills.Any(k => k is { BNpcNameId:2157, Counter:"UI8BH", Qty:1 });
+
+    private static bool KillStepDone(QuestDef q, QuestStepDef st, QuestProgress p) =>
+        (q.Id != 69394 || p.Seq != 2 || (MushroomStage(st) && st.TargetEobjs.All(t => p.Credited?.Contains(t) == true)))
+        && st.Kills.Count > 0 && !st.Kills.Any(k => k.IsEventEnemy)
         && st.Kills.All(k => p.Counters.GetValueOrDefault(k.Counter) >= k.Qty);
 
     /// <summary>E25-D rule K1 (IC-E25D-K1-1; INFERRED from Sapphire 3.3 ManFst401 onBNpcKill: layout Enemy0 -> setUI8 + setSeq, reference): a step
@@ -759,7 +778,7 @@ public sealed class QuestRules(QuestCatalog catalog)
             }
             if (!changed) continue;
             var advanced = false;
-            if (KillStepDone(st, p) || K1Done(st, p)) { Advance(q, p); advanced = true; }
+            if (KillStepDone(q, st, p) || K1Done(st, p)) { Advance(q, p); advanced = true; }
             res.Add((qid, View(qid, p), advanced));
         }
         return res;

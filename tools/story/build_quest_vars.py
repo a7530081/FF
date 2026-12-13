@@ -629,10 +629,19 @@ def build_quest(qid, srcs, trade, intro):
             if st is None:
                 reasons.append('no definition step for seq %d (%s)' % (seq, dsrc or 'no definition'))
             else:
-                if st.get('type') not in SERVED_STEP:
+                mushrooms = qid == 69394 and seq == 2 and st.get('type') == 'kill'
+                if mushrooms:
+                    if (best != ('UI8AL', 3) or var != 'UI8AL' or
+                            {t['id'] for t in targets} != {2001913, 2001914, 2001915} or
+                            not all(t.get('announceOffWhenSet') and t.get('acceptOffWhenSet') for t in targets) or
+                            {(k['bnpcNameId'], k['qty'], k['counter']) for k in st['kills']} != {(223, 1, 'UI8BL'), (2157, 1, 'UI8BH')} or
+                            [(x['eventItemId'], x['var']) for x in items] != [(2003005, 'UI8CH')]):
+                        raise ValueError('review mixed mushroom objectives')
+                    item_rows[0].update(perCredit=1, seed=0, seedBasis='three distinct mushroom sites alongside two kills (INFERRED)')
+                if st.get('type') not in SERVED_STEP and not mushrooms:
                     reasons.append('step type %s has no shared credit path' % st.get('type'))
                 ids = {n['enpcBaseId'] for n in st.get('targetEnpc', [])} | set(eobj_ids(st))
-                want = 'eobj' if st.get('type') == 'interact-eobj' else 'enpc'
+                want = 'eobj' if mushrooms or st.get('type') == 'interact-eobj' else 'enpc'
                 for t in targets:
                     if t['kind'] != want:
                         reasons.append('%s is a %s target, a %s step credits only %s targets' % (t['define'], t['kind'], st.get('type'), want))

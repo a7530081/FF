@@ -398,6 +398,15 @@ void CheckCompanies(string job,string order)
 }
 
 var sylphDoc=JsonNode.Parse(File.ReadAllBytes(original))!.AsObject();
+var mushroomRow=companyDefs.Single(x=>(int)x!["questId"]! ==69394)!;
+sylphDoc["quests"]!.AsArray().Add(mushroomRow.DeepClone());
+var mushroomSites=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/npcs/152.json")))!
+    ["eobjs"]!.AsArray();
+for(int i=0;i<3;i++)
+{
+    var point=mushroomSites.Single(x=>(int)x!["eobjBaseId"]! ==2001913+i)!;
+    Need((int)point["instanceId"]! ==4268626+i && (string)point["layer"]! == "QST_GaiUsa104","mushroom layout");
+}
 var rootRow=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/quests/e27-gap-order-4/66246.json")))!;
 var liquid=rootRow["steps"]![2]!;
 Need((string)liquid["type"]! == "kill" && liquid["kills"]!.AsArray().Single() is { } beast &&
@@ -411,6 +420,85 @@ var sylphPath=Path.Combine(sandbox,"sylph.json");
 File.WriteAllText(sylphPath,sylphDoc.ToJsonString());
 var sylphTrial=QuestCatalog.LoadTrial(sylphPath,original);
 Need(plain.Find(66246)==null && plain.Find(66251)==null && sylphTrial.Find(66246)?.Vars!=null,"isolated sylph trial");
+
+void CheckMushroomOrders()
+{
+    var rules=new QuestRules(sylphTrial);
+    var q=sylphTrial.Find(69394)!;
+    Need(plain.Find(69394)==null && q.Vars?.At(2)?.Status=="sheet-counted","mixed objective trial");
+    IEnumerable<string> Orders(string rest)
+    {
+        if(rest.Length==0) yield return "";
+        for(int i=0;i<rest.Length;i++)
+            foreach(string suffix in Orders(rest.Remove(i,1))) yield return rest[i]+suffix;
+    }
+    var tested=new HashSet<string>();
+    foreach(var permutation in Orders("012AB"))
+    {
+        var log=new ClientQuestLog();
+        var p=rules.Accept(log,q,1).Progress;
+        Need(rules.Talk(log,q,1000584).Ok && p.Seq==2,"mushroom briefing");
+        int count=0;
+        foreach(char action in permutation)
+        {
+            if(action=='A' || action=='B')
+            {
+                int enemy=action=='A'?223:2157;
+                Need(rules.Kill(log,enemy).Count==1 && rules.Kill(log,enemy).Count==0,"one kill per species");
+            }
+            else
+            {
+                int i=action-'0';
+                Need(rules.Interact(log,q,2001913+i,4268626+i).Ok &&
+                    !rules.Interact(log,q,2001913+i,4268626+i).Ok,"one credit per mushroom site");
+            }
+            Need(p.Seq==(++count==5?255:2),"mixed credit order "+permutation);
+        }
+        Need(p.Counters["UI8BH"]==3 && p.Credited==null,"report inventory after mixed objectives");
+        tested.Add(permutation);
+    }
+    Need(tested.Count==120,"all mixed objective orders");
+    Console.WriteLine("PASS 120 mushroom action orders");
+}
+
+void CheckMushrooms(string job,string order)
+{
+    const int id=69394;
+    var s=Fresh(job,sylphTrial,oldTable,true);
+    Yes(s.QuestAccept(Op(),id,1006675),"forest friend");
+    Yes(s.QuestTalk(Op(),id,1000584),"forest objectives");
+    No(s.QuestInteract(Op(),id,2001913,4268627),"crossed mushroom site");
+    No(s.QuestInteract(Op(),id,2001914),"missing mushroom site");
+    int n=0;
+    void Kill(int enemy)
+    {
+        var result=s.QuestKill(Op(),enemy).Single(x=>x.Quest==id);
+        Need(result.Seq==(++n==5?255:2) && !s.QuestKill(Op(),enemy).Any(x=>x.Quest==id),"species count");
+    }
+    int before=job=="GLA"?2:job=="THM"?1:0;
+    if(before>0) Kill(223);
+    if(before==2) Kill(2157);
+    int collected=0;
+    foreach(char c in order)
+    {
+        int i="agm".IndexOf(c);
+        var get=s.QuestInteract(Op(),id,2001913+i,4268626+i);
+        Yes(get,"collect mushroom");
+        var e=get.Entry!;
+        Need(e.Seq==(++n==5?255:2),"still missing kills or mushrooms");
+        collected++;
+        if(n<5) Need(e.Counters["UI8AL"]==collected && e.Counters["UI8CH"]==collected,"mushroom quantity");
+        s=Fresh(job,sylphTrial,oldTable,true);
+        No(s.QuestInteract(Op(),id,2001913+i,4268626+i),"repeat after reload");
+        if(n<5) No(s.QuestHandOver(Op(),id,1000580),"missing objective");
+    }
+    if(before==0) Kill(223);
+    if(before<2) Kill(2157);
+    No(s.QuestComplete(Op(),id,1000580,-1),"must hand over three mushrooms");
+    Yes(s.QuestHandOver(Op(),id,1000580),"three mushrooms");
+    Yes(s.QuestComplete(Op(),id,1000580,-1),"forest friend report");
+    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"forest persisted");
+}
 
 void CheckSylph(string job,string order)
 {
@@ -1434,6 +1522,7 @@ try
         "OF_QB_WIRE" or "OF_QB_BIND" => null,
         _ => "1"
     });
+    if(selectedJobs==null || selectedJobs.Contains("GLA")) CheckMushroomOrders();
     var bindings = QuestBattleInstanceDef.Load(Path.Combine(root,"data/original-client/quest-battles/instance-bindings.json"));
     var banquetPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"banquet"),[66088],Console.WriteLine);
     var banquetTrial=QuestCatalog.LoadTrial(banquetPath,original);
@@ -1620,9 +1709,10 @@ try
             CheckCompanies(job,order);
             CheckHawthorne(job,order);
             CheckSylph(job,order);
+            CheckMushrooms(job,order);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?69393:0,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?69394:0,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");
