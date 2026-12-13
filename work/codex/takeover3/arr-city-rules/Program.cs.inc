@@ -571,6 +571,36 @@ foreach(var (quest,seq,zone,actor,site,scene) in new[]{(66311,3,153,1006679,4255
     step["kills"]=new JsonArray();
     sylphDoc["quests"]!.AsArray().Add(row);
 }
+var wilredRow=companyDefs.Single(x=>(int)x!["questId"]! ==66318)!.DeepClone();
+var clues=wilredRow["steps"]![1]!;
+var wilredLua=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/story/scenes/66318.json")))!;
+string[] clueFlags=["UI8AL","UI8BH","UI8BL","UI8CH","UI8CL"];
+int[] clueIds=[1006225,1007616,1007617,2001980,2001981], clueSites=[4253205,4322405,4322409,4272326,4272327];
+int[] clueItems=[0,0,0,2000974,2000973];
+var clueTotal=wilredLua["hooks"]!["GetTodoArgs"]!["steps"]![1]!["args"]!;
+Need((int)clueTotal[1]! ==5 && ((string)clueTotal[0]!["expr"]!).Contains("GetQuestUI8AH") &&
+    (int)clues["todos"]![0]!["counterMax"]! ==5,"five clues");
+for(int i=0;i<5;i++)
+{
+    var key=i<3?"ACTOR"+(i+1):"EOBJECT"+(i-3);
+    Need((int)wilredLua["defines"]![key]!["value"]! ==clueIds[i] &&
+        wilredLua["hooks"]!["IsAcceptEvent"]!["steps"]!.AsArray().Any(x=>
+            (string?)x!["condition"] is string c && c.Contains("and p3 == "+key+" and 1 <= p1:GetQuest"+clueFlags[i]) &&
+            (bool)x["args"]![0]! ==false),"clue flag "+key);
+    if(i<3) continue;
+    var obj=clues["targetEobj"]!.AsArray().Single(x=>(int)x!["eobjId"]! ==clueIds[i])!;
+    obj["levelRow"]=clueSites[i];
+    obj["territoryId"]=146;
+}
+var evidenceTrade=wilredRow["steps"]![2]!["interactions"]!.AsArray().Single(x=>(int)x!["actorId"]! ==1006215)!;
+Need((bool)evidenceTrade["handsOverItems"]! && evidenceTrade["tradeItems"]!.AsArray()
+    .Select(x=>(int)x!["eventItemId"]!).Order().SequenceEqual([2000973,2000974]),"both evidence items");
+clues["type"]="station-proof";
+clues["todos"]![0]!["qty"]=5;
+wilredRow["steps"]![3]!["type"]="quest-battle";
+wilredRow["steps"]![3]!["questBattleId"]=58;
+sylphDoc["quests"]!.AsArray().Add(wilredRow);
+var wilredDef=QuestBattleInstanceDef.Load(Path.Combine(root,"work/codex/takeover3/arr-city-rules/qb58-trial.json"))[66318];
 var sylphPath=Path.Combine(sandbox,"sylph.json");
 File.WriteAllText(sylphPath,sylphDoc.ToJsonString());
 var sylphTrial=QuestCatalog.LoadTrial(sylphPath,original);
@@ -702,6 +732,109 @@ void CheckSurvey(string job,string order)
     }
     Yes(s.QuestComplete(Op(),id,npc,0),"survey report");
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"survey reload");
+}
+
+Proof Clue(int i,int ordinal)=>new(new Stage(1,15,66318,1,146),ordinal,true,
+    i<3?ActionKind.Talk:ActionKind.Recover,i,clueIds[i],clueSites[i],Item:clueItems[i]);
+
+void CheckClueOrders()
+{
+    int tested=0;
+    var log=new List<Proof>();
+    void Visit(int mask)
+    {
+        if(mask==31){tested++;return;}
+        for(int i=0;i<5;i++)
+        {
+            var proof=Clue(i,log.Count+1);
+            log.Add(proof);
+            var v=Project(proof.Context,log,true);
+            int next=mask|(1<<i);
+            if(next==mask) Need(!v.Supported,"duplicate clue");
+            else
+            {
+                Need(v.Supported && v.Seen==next && v.ThresholdReached==(next==31) &&
+                    v.AL+2*v.BH+4*v.BL==(next&7),"clue projection");
+                Visit(next);
+            }
+            log.RemoveAt(log.Count-1);
+        }
+    }
+    Visit(0);
+    Need(tested==120,"clue orders");
+}
+
+void CheckWilred(string job,string order)
+{
+    const int id=66318,elder=1006215,npc=1006230,site=4253834;
+    var s=Fresh(job,sylphTrial,oldTable,true);
+    var accept=Op();
+    RunService.StationReceipt? receipt=null;
+    void Attach()=>s.AttachStationReceipts((op,qid)=>receipt,true);
+    Attach();
+    QuestOutcome Send(Proof p)
+    {
+        receipt=new(accept.OwnerId,accept.CharacterId,accept.Id,p);
+        return s.QuestStationReceipt(Op(),id);
+    }
+    int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id).Seq;
+    Yes(s.QuestAccept(accept,id,elder),"investigation offer");
+    No(Send(Clue(0,1) with {Target=1007635}),"Bertliana is not an interview target");
+    No(Send(Clue(3,1) with {Item=2000973}),"wrong evidence");
+    No(Send(Clue(4,1) with {Instance=4272326}),"wrong placement");
+    No(Send(Clue(3,1) with {Confirmed=false}),"cancel search");
+    var interviews=order.Select(c=>"agm".IndexOf(c)).ToList();
+    interviews.Insert(job=="GLA"?0:2,3);
+    interviews.Insert(job=="THM"?0:4,4);
+    int mask=0,n=0;
+    foreach(int i in interviews)
+    {
+        var answer=Send(Clue(i,++n));
+        Yes(answer,"find clue");
+        mask|=1<<i;
+        if(n==5) break;
+        Need(Seq()==1 && answer.Entry!.Counters["UI8AH"]==n &&
+            Enumerable.Range(0,5).All(j=>answer.Entry.Counters[clueFlags[j]]==((mask>>j)&1)),"clue flags");
+        No(Send(Clue(i,n+1)),"repeat clue");
+        No(s.QuestHandOver(Op(),id,elder),"incomplete evidence");
+        if(n==3){s=Fresh(job,sylphTrial,oldTable,true);Attach();}
+    }
+    Need(Seq()==2,"ready to deliver");
+    No(s.QuestHandOver(Op(),id,npc),"wrong recipient");
+    No(s.QuestBattleResult(Op(),id,58,true),"before delivery");
+    Yes(s.QuestHandOver(Op(),id,elder),"map and dagger");
+    No(s.QuestTalk(Op(),id,npc),"no QB58 bypass");
+    var table=new Dictionary<int,QuestBattleInstanceDef>{{id,wilredDef}};
+    QuestBattleInstanceHost Host(string tokens)=>new(table,sylphTrial,s,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(tokens))
+    {
+        DutyOn=()=>true,
+        EnterWorld=(def,story,comp)=>
+        {
+            Need(def.TerritoryTypeId==306 && def.Cfc==353 && def.HostTerritoryId==146 &&
+                story.Enemies.Count()==16,"QB58 instance");
+            return (null,new QuestBattleSpot(146,1,2,3,0));
+        }
+    };
+    StationTrial Trial(QuestBattleInstanceHost h)=>new(StationTrial.Parse(null,"instance",""),sylphTrial,s,_=>Op(),_=>{}) {Instance=h};
+    Need(Trial(Host("")).BattleCheck(id,58,npc,0,site).Reason=="quest-battle-disabled","QB58 disabled");
+    table[id]=wilredDef with {Waive=true};
+    Need(Trial(Host("")).BattleCheck(id,58,npc,0,site).Reason=="quest-battle-enemies-unbound","QB58 name gate");
+    foreach(string outcome in new[]{"lost","won"})
+    {
+        var battle=Host("names=candidate");
+        var st=Trial(battle);
+        No(st.BattleEnter(id,58,1007635,0,4328978),"not scene 12 speaker");
+        No(st.BattleEnter(id,58,npc,0,4253223),"old Wilred placement");
+        Yes(st.BattleEnter(id,58,npc,0,site),"QB58 entry");
+        Need(battle.TakePendingEnter()!=null && Seq()==3,"QB58 pending");
+        var r=battle.Result(outcome)!.Value;
+        Need(r.Quest.Count==(outcome=="won"?1:0) && r.Quest.All(x=>x.Accepted),"QB58 result");
+        Need(battle.Result("won")==null && battle.Return()!=null,"QB58 return");
+        s=Fresh(job,sylphTrial,oldTable,true);
+        Need(Seq()==(outcome=="won"?255:3),"QB58 reload");
+    }
+    Yes(s.QuestComplete(Op(),id,elder,0),"QB58 report");
+    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"investigation persisted");
 }
 
 void CheckAmbushes(string job,string order)
@@ -2292,7 +2425,7 @@ try
         "OF_QB_WIRE" or "OF_QB_BIND" => null,
         _ => "1"
     });
-    if(selectedJobs==null || selectedJobs.Contains("GLA")) { CheckMushroomOrders(); SurveyOrders(); }
+    if(selectedJobs==null || selectedJobs.Contains("GLA")) { CheckMushroomOrders(); SurveyOrders(); CheckClueOrders(); }
     var bindings = QuestBattleInstanceDef.Load(Path.Combine(root,"data/original-client/quest-battles/instance-bindings.json"));
     var banquetPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"banquet"),[66088],Console.WriteLine);
     var banquetTrial=QuestCatalog.LoadTrial(banquetPath,original);
@@ -2489,9 +2622,10 @@ try
             CheckForestReturn(job,order);
             CheckBeacon(job,order);
             CheckAmbushes(job,order);
+            CheckWilred(job,order);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66314:0,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66318:0,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");

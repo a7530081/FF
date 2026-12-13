@@ -32,6 +32,7 @@ public sealed partial class RunService
         69398 => (2,153,2),
         66311 => (3,153,2),
         66314 => (1,146,3),
+        66318 => (1,146,5),
         66050 => (3,153,1),
         66280 => (1,152,1),
         66282 => (2,212,2),
@@ -40,7 +41,7 @@ public sealed partial class RunService
 
     private static bool IsReceiptStation(QuestDef q)
     {
-        if (ReceiptRoute(q.Id) is not { } route || q.NextSeq(0) != 1 || q.NextSeq(route.Seq) != (q.Id switch {69398=>3,66311=>4,66314=>2,_=>255}) ||
+        if (ReceiptRoute(q.Id) is not { } route || q.NextSeq(0) != 1 || q.NextSeq(route.Seq) != (q.Id switch {69398=>3,66311=>4,66314 or 66318=>2,_=>255}) ||
             q.Step(route.Seq) is not { Type:"station-proof", Kills.Count:0 } step) return false;
         for(int i=1;i<route.Seq;i++)
             if(q.NextSeq(i)!=i+1 || q.Step(i)?.Type!=(q.Id==66050 && i==2?"instance-entry":"talk")) return false;
@@ -57,6 +58,12 @@ public sealed partial class RunService
                 q.Step(1)!.TargetNpcs.SequenceEqual([1006219]) && q.Step(2)!.TargetNpcs.SequenceEqual([1000332]) &&
                 step.TargetNpcs.SequenceEqual([1006679]) && q.NextSeq(4)==255 &&
                 q.Step(4) is {Type:"talk"} rescued && rescued.TargetNpcs.SequenceEqual([1006679]),
+            66318 => q.IssuerNpc==1006215 && q.ReceiverNpc==1006215 && q.Previous.SequenceEqual([66314]) &&
+                step.Qty==5 && step.TodoCounter=="UI8AH" && step.TargetNpcs.Order().SequenceEqual([1006225,1007616,1007617]) &&
+                step.TargetEobjPlacements.SetEquals([(2001980,4272326),(2001981,4272327)]) &&
+                q.NextSeq(2)==3 && q.Step(2) is {Type:"deliver-item"} trade && trade.TargetNpcs.SequenceEqual([1006215]) &&
+                q.NextSeq(3)==255 && q.Step(3) is {Type:"quest-battle",QuestBattleId:58} encounter &&
+                encounter.TargetNpcs.SequenceEqual([1006230]),
             66314 => q.IssuerNpc==1006226 && q.ReceiverNpc==1006215 && q.Previous.SequenceEqual([66313]) &&
                 step.TargetNpcs.SequenceEqual([1006228]) && q.NextSeq(2)==255 &&
                 q.Step(2) is {Type:"talk"} wilred && wilred.TargetNpcs.SequenceEqual([1006228]),
@@ -118,11 +125,16 @@ public sealed partial class RunService
             // No item deduction or spawn inferred. Only confirmed recoveries count toward the trade.
             p.Station = journal with { History = history };
             if (questId is not (66157 or 66255 or 69398 or 66050 or 66282 or 66311 or 66314)) p.Counters["UI8AL"] = result.AL;
-            if (questId == 66274)
+            if (questId is 66274 or 66318)
             {
                 p.Counters["UI8BH"] = result.BH;
                 p.Counters["UI8BL"] = result.BL;
                 p.Counters["UI8AH"] = System.Numerics.BitOperations.PopCount((uint)result.Seen);
+            }
+            if (questId == 66318)
+            {
+                p.Counters["UI8CH"] = (result.Seen>>3)&1;
+                p.Counters["UI8CL"] = (result.Seen>>4)&1;
             }
             if (questId == 66246) p.Counters["UI8BH"] = result.BH;
             if (questId is 66039 or 66154)

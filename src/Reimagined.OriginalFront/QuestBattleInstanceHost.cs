@@ -158,6 +158,11 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
                 if (entry.Seq != 2 || npc != 0 || eobj != 2001592 || instance != 4092602 ||
                     !step.TargetEobjPlacements.Contains((eobj,instance))) return ("wrong-ambush-placement", null, "");
             }
+            else if (id == 66318)
+            {
+                if (entry.Seq!=3 || questBattleId!=58 || npc!=1006230 || instance!=4253834 ||
+                    eobj!=0 || !step.TargetNpcs.Contains(npc)) return ("wrong-wilred-placement", null, "");
+            }
             else if (id is 66216 or 66217 or 66218)
             {
                 if (entry.Seq != 2 || entry.Counters.GetValueOrDefault("UI8BH") != 1 || eobj != 0 ||

@@ -128,6 +128,26 @@ public static class StationObjectives
         return new(true,log.Count==3,0,0,log.Count==3?1:0,(1<<log.Count)-1,false);
     }
 
+    // 66318: three interviews and two distinct recovered items, in any order.
+    private static Projection WilredEvidence(Stage stage, IReadOnlyList<Proof> log)
+    {
+        if(stage is not {Sequence:1,Zone:146} || log.Count>5) return default;
+        ReadOnlySpan<int> targets=[1006225,1007616,1007617,2001980,2001981];
+        ReadOnlySpan<int> sites=[4253205,4322405,4322409,4272326,4272327];
+        ReadOnlySpan<int> items=[0,0,0,2000974,2000973];
+        int mask=0;
+        for(int i=0;i<log.Count;i++)
+        {
+            var p=log[i];
+            int k=p.Slot;
+            if(k is <0 or >4 || (mask & (1<<k))!=0 ||
+                p!=new Proof(stage,i+1,true,k<3?ActionKind.Talk:ActionKind.Recover,k,targets[k],sites[k],Item:items[k]))
+                return default;
+            mask|=1<<k;
+        }
+        return new(true,mask==31,mask&1,(mask>>1)&1,(mask>>2)&1,mask,false);
+    }
+
     public static Projection Project(Stage stage, IReadOnlyList<Proof>? log, bool enabled = false)
     {
         if (!enabled || stage.Owner <= 0 || stage.Attempt <= 0 || log is null || log.Count < 1)
@@ -179,6 +199,7 @@ public static class StationObjectives
             }
             return new(true,attackers==3,0,0,0,attackers,false);
         }
+        if (stage.Quest == 66318) return WilredEvidence(stage,log);
         if (stage.Quest == 66274) return ForestSurvey(stage,log);
         if (stage.Quest == 69395)
         {
