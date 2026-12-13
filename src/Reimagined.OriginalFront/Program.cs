@@ -488,6 +488,25 @@ public sealed class Bridge : IDisposable
                 Console.Error.WriteLine($"E12 diagnostic only: {late} after {elapsed.ElapsedMilliseconds}ms, " +
                     $"remaining {(latePath.Count > 0 ? Planar(latePath[^1], goal) : Planar(at, goal)):F1}m [{fields.RegionsDebug(CharacterId)}]");
             }
+            if (Environment.GetEnvironmentVariable("SUITE_COMPARE_E12") == "1" &&
+                r is PcbCombatGeometry.TowardResult.Full or PcbCombatGeometry.TowardResult.Partial)
+            {
+                var region = fields.Territories[territory];
+                var observed = region.Regions.For(at) ?? throw new InvalidOperationException("E12 missing graph");
+                var serial = Reimagined.Geometry.PcbDerivedWalkGraph.Flood(region.Map.Collision.Mover,
+                    [at + new Vector3(0, 0.5f, 0)], out _, maxRadius: RegionalWalkGraphs.Radius);
+                if (serial.NodeCount != observed.NodeCount || serial.Truncated != observed.Truncated)
+                    throw new InvalidOperationException("E12 graph size drift");
+                var edgeCount = 0;
+                for (var node = 0; node < serial.NodeCount; node++)
+                {
+                    if (serial.NodePosition(node) != observed.NodePosition(node) ||
+                        !serial.Successors(node).SequenceEqual(observed.Successors(node)))
+                        throw new InvalidOperationException($"E12 graph mismatch at node {node}");
+                    edgeCount += serial.Successors(node).Length;
+                }
+                Console.Error.WriteLine($"E12 serial parity: hop {hop+1} nodes {observed.NodeCount}, directed edges {edgeCount}");
+            }
             hops.Add(r.ToString());
             if (r is not (PcbCombatGeometry.TowardResult.Full or PcbCombatGeometry.TowardResult.Partial) || wp.Count == 0) break;
             at = wp[^1];

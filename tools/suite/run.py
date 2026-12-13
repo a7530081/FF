@@ -121,7 +121,10 @@ def suites(args, rundir):
     dotnet('ArcanistRotation', 'Reimagined.ArcanistRotation.Checks', 'fast', 'Offline ArcanistRotation rules', [ROOT],
            env={'TEMP': os.path.abspath(rundir), 'TMP': os.path.abspath(rundir)})
     dotnet('selftest', 'Reimagined.OriginalFront', 'fast', '規則主機本體自我測試（怪物、數值、野外戰鬥、任務、副本、開場離場、道具欄、傳送、商城）',
-           ['--self-test', '--project-root', ROOT], env={'SUITE_TRACE_E12': os.environ.get('SUITE_TRACE_E12', '0')})
+           ['--self-test', '--project-root', ROOT],
+           env={'SUITE_TRACE_E12': os.environ.get('SUITE_TRACE_E12', '0'),
+                'SUITE_COMPARE_E12': os.environ.get('SUITE_COMPARE_E12', '0'),
+                'OF_PARALLEL_WALK_GRAPH': os.environ.get('SUITE_PARALLEL_WALK', '0')})
     dotnet('route-rotation', 'Reimagined.RouteRotation', 'fast', '新：起始職業以前端實際的 OriginalKit＋SpecRotations＋client-timed 路徑自動施放的合法性',
            [ROOT, os.path.join(rundir, 'route-rotation.json')])
     host = bin_dll('Reimagined.ReplayHost')

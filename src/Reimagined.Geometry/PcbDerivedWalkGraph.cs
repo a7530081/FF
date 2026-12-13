@@ -198,7 +198,7 @@ public sealed class PcbDerivedWalkGraph
     /// can be flooded only around the area that is actually used (for example a boss arena).
     /// </summary>
     public static PcbDerivedWalkGraph Flood(CharacterMover mover, IReadOnlyList<Vector3> starts, out int[] startNodes,
-        float cellSize = 0.5f, int maxNodes = 3_000_000, float maxRadius = float.PositiveInfinity, IReadOnlyList<float>? validateSteps = null)
+        float cellSize = 0.5f, int maxNodes = 3_000_000, float maxRadius = float.PositiveInfinity, IReadOnlyList<float>? validateSteps = null, int workers = 1)
     {
         var steps = validateSteps ?? PlayValidationSteps;
         var world = mover.World;
@@ -250,22 +250,72 @@ public sealed class PcbDerivedWalkGraph
                 break;
             }
         }
-        while (queue.Count > 0)
+        if (workers <= 1 || Environment.ProcessorCount == 1)
         {
-            var n = queue.Dequeue();
-            var from = Centre(cx[n], cz[n], ys[n]);
-            foreach (var (dx, dz) in Neighbours)
+            while (queue.Count > 0)
             {
-                if (!Inside(cx[n] + dx, cz[n] + dz)) continue;
-                var target = Centre(cx[n] + dx, cz[n] + dz, from.Y);
-                var r = mover.Move(from, target - from);
-                if (MathF.Abs(r.Position.X - target.X) + MathF.Abs(r.Position.Z - target.Z) > 0.02f) continue;
-                // Every edge is re-walked: a flat-edge shortcut (|dy| <= 5 mm) was measured to let 1-3 snagging edges through.
-                var walkable = true;
-                foreach (var step in steps) if (!WalksInSteps(mover, from, target, step)) { walkable = false; break; }
-                if (!walkable) continue;
-                var m = NodeFor(cx[n] + dx, cz[n] + dz, r.Position.Y);
-                if (m >= 0 && m != n) edges[n].Add(m);
+                var n = queue.Dequeue();
+                var from = Centre(cx[n], cz[n], ys[n]);
+                foreach (var (dx, dz) in Neighbours)
+                {
+                    if (!Inside(cx[n] + dx, cz[n] + dz)) continue;
+                    var target = Centre(cx[n] + dx, cz[n] + dz, from.Y);
+                    var r = mover.Move(from, target - from);
+                    if (MathF.Abs(r.Position.X - target.X) + MathF.Abs(r.Position.Z - target.Z) > 0.02f) continue;
+                    // Every edge is re-walked: a flat-edge shortcut (|dy| <= 5 mm) was measured to let 1-3 snagging edges through.
+                    var walkable = true;
+                    foreach (var step in steps) if (!WalksInSteps(mover, from, target, step)) { walkable = false; break; }
+                    if (!walkable) continue;
+                    var m = NodeFor(cx[n] + dx, cz[n] + dz, r.Position.Y);
+                    if (m >= 0 && m != n) edges[n].Add(m);
+                }
+            }
+        }
+        else
+        {
+            // Workers read only the current FIFO batch. Commit in the original node and neighbour
+            // order so equal-height collisions, node ids, ties in path searches and truncation stay deterministic.
+            var width = Neighbours.Length;
+            var degree = Math.Clamp(workers, 1, Math.Min(4, Environment.ProcessorCount));
+            var options = new ParallelOptions { MaxDegreeOfParallelism = degree };
+            var batch = new int[256];
+            var heights = new float?[batch.Length * width];
+            void Probe(int slot)
+            {
+                var n = batch[slot];
+                var from = Centre(cx[n], cz[n], ys[n]);
+                for (var i = 0; i < width; i++)
+                {
+                    var (dx, dz) = Neighbours[i];
+                    heights[slot * width + i] = null;
+                    if (!Inside(cx[n] + dx, cz[n] + dz)) continue;
+                    var target = Centre(cx[n] + dx, cz[n] + dz, from.Y);
+                    var r = mover.Move(from, target - from);
+                    if (MathF.Abs(r.Position.X - target.X) + MathF.Abs(r.Position.Z - target.Z) > 0.02f) continue;
+                    // Every edge is re-walked, even on apparently flat terrain.
+                    var walkable = true;
+                    foreach (var step in steps) if (!WalksInSteps(mover, from, target, step)) { walkable = false; break; }
+                    if (walkable) heights[slot * width + i] = r.Position.Y;
+                }
+            }
+            while (queue.Count > 0)
+            {
+                var count = Math.Min(queue.Count, batch.Length);
+                for (var slot = 0; slot < count; slot++) batch[slot] = queue.Dequeue();
+                if (count < 8)
+                    for (var slot = 0; slot < count; slot++) Probe(slot);
+                else Parallel.For(0, count, options, Probe);
+                for (var slot = 0; slot < count; slot++)
+                {
+                    var n = batch[slot];
+                    for (var i = 0; i < width; i++)
+                    {
+                        if (heights[slot * width + i] is not { } height) continue;
+                        var (dx, dz) = Neighbours[i];
+                        var m = NodeFor(cx[n] + dx, cz[n] + dz, height);
+                        if (m >= 0 && m != n) edges[n].Add(m);
+                    }
+                }
             }
         }
         return new PcbDerivedWalkGraph(cellSize, ox, oz, cx, cz, ys, edges, truncated);

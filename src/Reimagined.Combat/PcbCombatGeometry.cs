@@ -381,7 +381,8 @@ public sealed class RegionalWalkGraphs
         try
         {
             var watch = System.Diagnostics.Stopwatch.StartNew();
-            var graph = PcbDerivedWalkGraph.Flood(territory.Mover, [anchor], out _, maxRadius: Radius);
+            var workers = Environment.GetEnvironmentVariable("OF_PARALLEL_WALK_GRAPH") == "1" ? 4 : 1;
+            var graph = PcbDerivedWalkGraph.Flood(territory.Mover, [anchor], out _, maxRadius: Radius, workers: workers);
             var ms = watch.Elapsed.TotalMilliseconds;
             lock (sync)
             {

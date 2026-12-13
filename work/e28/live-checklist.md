@@ -124,3 +124,6 @@ OF_SCENES_NEW=1、OF_QUEST_TRIAL=65949，僅隔離試玩。先確認 65951 前�
 
 ## 第 91–92 步
 OF_BLK_TERRITORIES_ARR=1 只開啟 6 個候選擺放檔。144 的 NPC 與兩筆座標待驗。缺區域包或獨立地圖的情形仍 OPEN，不能據此試傳送。
+
+## 區域建圖
+OF_PARALLEL_WALK_GRAPH=1 才開啟，預設循序。離線三區塊相同。實機待比對長距離自動行走的延遲、停滯、CPU 負載。
