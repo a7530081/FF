@@ -233,6 +233,14 @@ public sealed class Bridge : IDisposable
             { Say("TITAN trial rejected: "+ex.Message); }
         }
         if (QuestTrialIds.Contains(66393)) Say(titanTrial==null ? "TITAN trial disabled" : $"TITAN trial INFERRED {titanTrial.RequiredSpawn}");
+        bool castrumTrial = QuestTrialIds.Contains(69409) && DutyCombat && a.SpawnDataset &&
+            Environment.GetEnvironmentVariable("OF_DUTY")=="1" && Environment.GetEnvironmentVariable("OF_DUTY_CASTRUM_TRIAL")=="1" &&
+            Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
+            File.Exists(Path.Combine(project,"data/original-client/duties/cfc-15.json")) &&
+            File.Exists(Path.Combine(project,"data/original-client/spawns/encounters/1043.json")) &&
+            !File.Exists(Path.Combine(project,"data/original-client/spawns/1043.json")) &&
+            territories.RegisterInstance(1043,"w1d4","Castrum");
+        if (QuestTrialIds.Contains(69409)) Say(castrumTrial ? "Castrum trial: entry only, terminal phase OPEN" : "Castrum trial disabled");
         bool vigilTrial = QuestTrialIds.Contains(66488) && DutyCombat && a.SpawnDataset &&
             Environment.GetEnvironmentVariable("OF_DUTY")=="1" && Environment.GetEnvironmentVariable("OF_DUTY_VIGIL_TRIAL")=="1" &&
             Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1" &&
@@ -252,7 +260,7 @@ public sealed class Bridge : IDisposable
             territories.RegisterEscapeStaging();
         if (QuestTrialIds.Contains(66057) && !escapeTrial) Say("QUEST TRIAL: 66057 disabled, check OF_QB65 and staging terrain");
         if (QuestTrialIds.Count > 0) questData = QuestTrial.Resolve(originalQuestData, project, a.StateDir,
-            QuestTrialIds.Where(id=>(id!=66057 || escapeTrial) && (id!=66055 || garudaTrial!=null) && (id!=66488 || vigilTrial) && (id!=66368 || brayTrial) && (id!=66393 || titanTrial!=null)).ToArray(), Console.WriteLine);   // E26-testplay (INFERRED trial quests)
+            QuestTrialIds.Where(id=>(id!=69409 || castrumTrial) && (id!=66057 || escapeTrial) && (id!=66055 || garudaTrial!=null) && (id!=66488 || vigilTrial) && (id!=66368 || brayTrial) && (id!=66393 || titanTrial!=null)).ToArray(), Console.WriteLine);   // E26-testplay (INFERRED trial quests)
         if (Environment.GetEnvironmentVariable("OF_NO_QUESTS") != "1" && File.Exists(questData))
         {
             quests = questData == originalQuestData ? QuestCatalog.Load(questData) : QuestCatalog.LoadTrial(questData, originalQuestData);
@@ -346,7 +354,7 @@ public sealed class Bridge : IDisposable
                 && File.Exists(Path.Combine(project,"data/original-client/spawns/encounters/1040.json"))
                 && !File.Exists(Path.Combine(project,"data/original-client/spawns/1040.json"))
                 && territories.RegisterInstance(1040,"f1d2","靜語莊園");
-            dutyHost = new DutyHost(DutyCatalog.Load(dutyData,manorTrial,brayTrial,titanTrial,vigilTrial,garudaTrial), runs, Op, Say, DutyWho) { ClearExp = DutyHost.LoadClearExp(dutyData) };
+            dutyHost = new DutyHost(DutyCatalog.Load(dutyData,manorTrial,brayTrial,titanTrial,vigilTrial,garudaTrial,castrumTrial && quests?.Find(69409)?.IsTrial==true), runs, Op, Say, DutyWho) { ClearExp = DutyHost.LoadClearExp(dutyData) };
             if (inventory is not null)
                 dutyHost.CofferGrant = (item, key) =>
                 {

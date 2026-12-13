@@ -496,8 +496,13 @@ var manorContract=JsonNode.Parse(File.ReadAllBytes(Path.Combine(dutyRoot,"result
 Need(!dutyData.Duties.ContainsKey(6) && manorContract["finalDeathBinding"]==null &&
     (int)manorContract["clearSequence"]!.AsArray().Single()! ==2 &&
     (int)manorContract["objectives"]![1]!["territories"]![0]! ==148,"unregistered manor, return listener");
+var castrumCatalog=DutyCatalog.Load(dutyRoot,false,castrumTrial:true);
 var manorCatalog=DutyCatalog.Load(dutyRoot,true);
 var manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
+Need(manorMaps.RegisterInstance(1043,"w1d4","Castrum"),"Castrum terrain");
+var fortEntrance=castrumCatalog.Duties[15].Entrance!;
+Need(Reimagined.Server.FieldTerritory.Stand(manorMaps.FieldMaps[1043].Collision,
+    new((float)fortEntrance[0],(float)fortEntrance[1],(float)fortEntrance[2]))!=null,"Castrum arrival floor");
 Need(manorMaps.RegisterInstance(1040,"f1d2","Haukke Manor"),"manor collision");
 Need(manorMaps.RegisterInstance(1041,"s1d2","Brayflox"),"Bray collision");
 Need(manorMaps.RegisterInstance(1046,"s1fa","Titan") && manorMaps.FieldMaps[1046].Pops.Count==0,"Titan arena with no pop ranges");
@@ -2248,31 +2253,42 @@ void CheckUniform(string job,string order,QuestCatalog trial,IReadOnlyDictionary
     RouteLevel(s,job,50);
     Yes(s.QuestAccept(Op(),fort,reporter),"Castrum offer");
     bool FortOpen()=>DutyHost.UnlockQuests(s.GetQuestSnapshot(Op())).Contains(fort);
-    Need(!FortOpen(),"Castrum locked before briefing");
+    var castrum=new DutyHost(castrumCatalog,s,_=>Op(),_=>{},()=>
+    {
+        var snap=s.GetQuestSnapshot(Op());
+        return (job,job=="GLA"?"tank":"damage",snap.Level,DutyHost.UnlockQuests(snap).ToList(),(147,-294.79,88,-225.148,0.0));
+    });
+    long clock15=0;
+    JsonNode FortOp(string op)=>JsonSerializer.SerializeToNode(castrum.Handle(new JsonObject
+        {["type"]="duty-op",["op"]=op,["cfc"]=15},++clock15))!;
+    Need(!FortOpen() && (string?)FortOp("register")["reason"]=="duty-locked","Castrum locked before briefing");
     No(s.QuestDutyCleared(Op(),15),"Castrum no early advance");
     Yes(s.QuestTalk(Op(),fort,raubahn),"Castrum briefing");
     Need(FortOpen() && Active(fort).Seq==2,"Castrum unlocked");
     No(s.QuestTalk(Op(),fort,raubahn),"Castrum no reminder clear");
     No(s.QuestDutyCleared(Op(),16),"Castrum wrong duty");
-    var def15=new DutyDef(15,"Castrum",1043,4,50,50,90,fort,[new DutyBoss("final",2118,"candidate")],[],null,null,0);
-    var party15=DutyParty.Plan(4,job=="GLA"?"tank":"damage")!;
-    var fortSession=new DutySession(def15,51,party15,(147,-294.79,88,-225.148,0));
+    Need((string?)FortOp("register")["action"]=="ready" && (int)FortOp("commence")["territory"]! ==1043 &&
+        (int)FortOp("abandon")["returnTerritory"]! ==147 && Active(fort).Seq==2,"Castrum abandon");
+    Need((string?)FortOp("register")["action"]=="ready","Castrum retry");
+    var fortSession=castrum.Active!;
+    int serial15=fortSession.Instance;
+    var party15=fortSession.Party;
     var fortHost=new QuestHost(s,_=>Op(),_=>{});
     bool FortCredit()=> (bool)JsonSerializer.SerializeToNode(fortHost.OnDutyAward(15,fortSession))!["accepted"]!;
-    Need(!fortSession.DirectorCleared(51,1043,15) && !FortCredit(),"Castrum must enter");
-    Need(fortSession.Enter(1)==null && party15.Count==4 && party15.Count(x=>x.Player)==1,"Castrum party");
+    Need(!fortSession.DirectorCleared(serial15,1043,15) && !FortCredit(),"Castrum must enter");
+    Need((string?)FortOp("commence")["action"]=="enter" && party15.Count==4 && party15.Count(x=>x.Player)==1,"Castrum party");
     Need(fortSession.BossDown(2118,4302710,1438)=="castrum-result-required" &&
         fortSession.BossDown(2118,4249676,2027)=="castrum-result-required" &&
         fortSession.BossDown(2118,4302710,14542)=="castrum-result-required" &&
         fortSession.BossesDown.Count==0 && !FortCredit(),"Castrum ambiguous deaths");
-    Need(!fortSession.DirectorCleared(52,1043,15) && !fortSession.DirectorCleared(51,1044,15) &&
-        !fortSession.DirectorCleared(51,1043,16) && !FortCredit(),"Castrum foreign result");
+    Need(!fortSession.DirectorCleared(serial15+1,1043,15) && !fortSession.DirectorCleared(serial15,1044,15) &&
+        !fortSession.DirectorCleared(serial15,1043,16) && !FortCredit(),"Castrum foreign result");
     Need(!(bool)JsonSerializer.SerializeToNode(fortHost.Handle(new JsonObject
         {["type"]="quest-op",["op"]="duty-cleared",["cfcId"]=15}))!["accepted"]!,"Castrum raw clear refused");
     No(s.QuestComplete(Op(),fort,raubahn,westChoice),"Castrum incomplete");
-    Need(fortSession.DirectorCleared(51,1043,15) && !fortSession.DirectorCleared(51,1043,15) &&
+    Need(fortSession.DirectorCleared(serial15,1043,15) && !fortSession.DirectorCleared(serial15,1043,15) &&
         FortCredit() && !FortCredit() && Active(fort).Seq==255,"Castrum synthetic clear once");
-    Need(fortSession.Leave()==null && fortSession.Launch.Territory==147 && !FortCredit(),"Castrum exit");
+    Need((int)FortOp("leave")["returnTerritory"]! ==147 && castrum.Active==null && !FortCredit(),"Castrum exit");
     s=Fresh(job,trial,oldTable,true);
     No(s.QuestComplete(Op(),fort,reporter,westChoice),"Castrum wrong recipient");
     No(s.QuestComplete(Op(),fort,raubahn,-1),"Castrum choose reward");
@@ -4767,7 +4783,7 @@ void CheckOre(string job,string order)
     No(restored.QuestComplete(Op(),id,issuer,3),"ore duplicate reward");
 }
 
-var flags = new[]{"OF_QUEST_RANGE","OF_QUEST_RANGE_FALLBACK","OF_DUTY_TITAN_TRIAL","OF_DUTY_GARUDA_TRIAL","OF_DUTY_VIGIL_TRIAL","OF_DUTY_BRAY_TRIAL","OF_DUTY_COMBAT","OF_QUEST_EOBJ_SPAWN","OF_QUEST_EOBJ","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EMOTE","OF_QB86","OF_QB63","OF_QB65","OF_QB5061","OF_QB64","OF_ROOM_WARP","OF_WORKSHOP_TRIAL","OF_NO_TRAVEL","OF_QB62","OF_QB61","OF_QB60","OF_QB44","OF_QB39",TradeMulti.Switch,TradeMulti.HandOverSwitch,QuestVars.Switch,
+var flags = new[]{"OF_QUEST_RANGE","OF_QUEST_RANGE_FALLBACK","OF_DUTY_TITAN_TRIAL","OF_DUTY_GARUDA_TRIAL","OF_DUTY_VIGIL_TRIAL","OF_DUTY_CASTRUM_TRIAL","OF_DUTY_BRAY_TRIAL","OF_DUTY_COMBAT","OF_QUEST_EOBJ_SPAWN","OF_QUEST_EOBJ","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EMOTE","OF_QB86","OF_QB63","OF_QB65","OF_QB5061","OF_QB64","OF_ROOM_WARP","OF_WORKSHOP_TRIAL","OF_NO_TRAVEL","OF_QB62","OF_QB61","OF_QB60","OF_QB44","OF_QB39",TradeMulti.Switch,TradeMulti.HandOverSwitch,QuestVars.Switch,
     "OF_QB_PROMPT","OF_DUTY","OF_QUEST_BATTLE","OF_QB_WIRE","OF_QB_BIND","OF_SCENES_NEW","OF_QUEST_REPORT_TRADE"};
 var before = flags.ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
 int cases=0;
@@ -4833,7 +4849,7 @@ try
         Need(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"escape-off"),[66057],Console.WriteLine)==original,"QB65 closed "+gate65);
         Environment.SetEnvironmentVariable(gate65,"1");
     }
-    var uniformPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"uniform"),[66538,69407,66540,66541,66057,66058,69408,70058],Console.WriteLine);
+    var uniformPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"uniform"),[66538,69407,66540,66541,66057,66058,69408,69409,70058],Console.WriteLine);
     // TC IsAcceptDirectorResult checks SEQ_3 despite the static result listener on 4.
     // No playable registration until the battle world and encounter are bound.
     var westDoc=JsonNode.Parse(File.ReadAllBytes(uniformPath))!.AsObject();
@@ -4851,14 +4867,13 @@ try
     westReturn["type"]="enter-area";
     westReturn["arrivalTerritory"]=140;
     westDoc["quests"]!.AsArray().Add(westRow);
-    var fortRow=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/quests/definitions-e25d.json")))!
-        ["quests"]!.AsArray().Single(x=>(int)x!["questId"]! == 69409)!.DeepClone();
-    fortRow["trial"]=new JsonObject{["basis"]="isolated CFC15 director result"};
-    var fortStep=fortRow["steps"]!.AsArray().Single(x=>(int)x!["seq"]! == 2)!;
-    Need((string?)fortStep["type"]=="instance-entry" && (int)fortRow["instances"]![0]!["cfcId"]! == 15 &&
-        (int)fortRow["instances"]![0]!["territoryId"]! == 1043,"Castrum source");
-    fortStep["dutyClearCfcId"]=15;
-    westDoc["quests"]!.AsArray().Add(fortRow);
+    Need(plain.Find(69409)==null && !dutyData.Duties.ContainsKey(15),"Castrum closed by default");
+    foreach(var flag in new[]{"OF_DUTY","OF_DUTY_COMBAT","OF_DUTY_CASTRUM_TRIAL","OF_SCENES_NEW"})
+    {
+        Environment.SetEnvironmentVariable(flag,"0");
+        Need(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"castrum-off"),[69409],Console.WriteLine)==original,"Castrum closed "+flag);
+        Environment.SetEnvironmentVariable(flag,"1");
+    }
     Need(plain.Find(70058)==null && bindings[70058].AllBound,"finale trial only");
     foreach(var (flag,value) in new[]{("OF_QB5061","0"),("OF_QB_BIND","strict"),("OF_DUTY_COMBAT","0"),("OF_NO_TRAVEL","1")})
     {

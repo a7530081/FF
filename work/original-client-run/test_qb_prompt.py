@@ -31,7 +31,7 @@ def check(name, ok, info=''):
     print(('PASS ' if ok else 'FAIL ') + name + ((' :: ' + str(info)) if info and not ok else ''))
 
 
-LANE = ('OF_QB5061', 'OF_WORKSHOP_TRIAL', 'OF_ROOM_WARP', 'OF_QUEST_RANGE', 'OF_QUEST_RANGE_FALLBACK', 'OF_QUEST_VARS_SEED', 'OF_QUEST_VARS_COMPLETE', 'OF_DUTY_TITAN_TRIAL', 'OF_SPARK_REPORT', 'OF_DUTY_GARUDA_TRIAL', 'OF_DUTY_VIGIL_TRIAL', 'OF_DUTY_BRAY_TRIAL', 'OF_DUTY_COMBAT', 'OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB35', 'OF_QB39', 'OF_QB44', 'OF_QB60', 'OF_QB61', 'OF_QB62', 'OF_QB63', 'OF_QB64', 'OF_NO_TRAVEL', 'OF_QB86', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
+LANE = ('OF_DUTY_CASTRUM_TRIAL', 'OF_QB5061', 'OF_WORKSHOP_TRIAL', 'OF_ROOM_WARP', 'OF_QUEST_RANGE', 'OF_QUEST_RANGE_FALLBACK', 'OF_QUEST_VARS_SEED', 'OF_QUEST_VARS_COMPLETE', 'OF_DUTY_TITAN_TRIAL', 'OF_SPARK_REPORT', 'OF_DUTY_GARUDA_TRIAL', 'OF_DUTY_VIGIL_TRIAL', 'OF_DUTY_BRAY_TRIAL', 'OF_DUTY_COMBAT', 'OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB35', 'OF_QB39', 'OF_QB44', 'OF_QB60', 'OF_QB61', 'OF_QB62', 'OF_QB63', 'OF_QB64', 'OF_NO_TRAVEL', 'OF_QB86', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
         'OF_QUEST_EVENT_ENEMIES', 'OF_QUEST_EMOTE', 'OF_QUEST_TRIAL', 'OF_SCENES_NEW', 'OF_QUEST_ALLOW_HANDOVER',
         'OF_QB_PROMPT', 'OF_QB_PROMPT_WIRE', 'OF_DUTY', 'OF_QB_WIRE', 'OF_QB_BIND', 'OF_DUTY_WIRE',
         'OF_OPENING', 'OF_QUEST_INTRO', 'OF_QUEST_SCENE_FLAGS', 'OF_QUEST_VARS', 'OF_QUEST_CUTSCENE_FLAGS')
@@ -1077,6 +1077,25 @@ for option in range(4):
     ret(b,69408,25,[1,option,17,19])
     check('morale reward %d'%option,[(o['op'],o['choice']) for o in ops(b)]==[('complete',option)],b.logs[-3:])
 
+fort_cfg=dict(TRIAL,QUEST_TRIAL='69409',DUTY_CASTRUM_TRIAL='1')
+for off in ('DUTY_CASTRUM_TRIAL','DUTY_COMBAT','DUTY','SCENES_NEW'):
+    env(**dict(fort_cfg,**{off:'0'}))
+    check('fort closed '+off,69409 not in bridge(147,level=50).evflow.plans.quests)
+env(**fort_cfg)
+b=bridge(147,completed=[69408],level=50)
+check('fort available',available(69409),b.build_logs[-4:])
+talk(b,obj(4269938),69409)
+ret(b,69409,0,[1,0,0])
+check('fort accept',[o['op'] for o in ops(b)]==['accept'],b.logs[-4:])
+b=bridge(147,active=[(69409,1)],level=50)
+talk(b,obj(4270118),69409)
+ret(b,69409,2,[0,0])
+check('fort briefing',[o['op'] for o in ops(b)]==['talk'],b.logs[-4:])
+b=bridge(147,active=[(69409,255)],level=50)
+talk(b,obj(4270118),69409)
+ret(b,69409,13,[1,0,17,19])
+check('fort report',[(o['op'],o['choice']) for o in ops(b)]==[('complete',0)],b.logs[-4:])
+
 # Use the trial data for arrivals. Never infer a clear from a zone sync.
 final_cfg=dict(TRIAL,QUEST_TRIAL='70058',QB5061='1')
 for seq,zone,scene in [(3,1053,10),(5,1053,19),(7,212,30)]:
@@ -1101,11 +1120,8 @@ for qid,seq,zone,site,guide,cfc in [(69409,2,147,4374399,1900559,15),
                                      (70058,2,147,4374400,1900806,16),
                                      (70058,4,1053,9168841,1900807,830)]:
     def guide_bridge(stage, wire='finder'):
-        env(**dict(final_cfg if qid==70058 else TRIAL,DUTY_WIRE=wire,DUTY='1'))
+        env(**dict(final_cfg if qid==70058 else fort_cfg,DUTY_WIRE=wire,DUTY='1'))
         conn=bridge(zone,active=[(qid,stage)],level=50)
-        if qid==69409:
-            conn.evflow.plans.quests[qid]=dict(questId=qid,trial=True,steps=[
-                dict(type='instance-entry',seq=seq,dutyClearCfcId=cfc)])
         return conn
     for wire in ('','finder-auto,finder','finder-log'):
         b=guide_bridge(seq,wire)

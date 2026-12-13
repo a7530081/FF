@@ -64,11 +64,12 @@ public sealed class DutyCatalog
             { RequiredSpawn=(instance,id) };
     }
 
-    public static DutyCatalog Load(string dir, bool manorTrial, bool brayTrial=false, DutyBoss? titanTrial=null, bool vigilTrial=false, DutyBoss? garudaTrial=null)
+    public static DutyCatalog Load(string dir, bool manorTrial, bool brayTrial=false, DutyBoss? titanTrial=null, bool vigilTrial=false, DutyBoss? garudaTrial=null, bool castrumTrial=false)
     {
         var res = new Dictionary<int, DutyDef>();
         using var index = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(dir, "index.json")));
         var files = index.RootElement.GetProperty("duties").EnumerateArray().Select(e=>e.GetProperty("file").GetString()!).ToList();
+        if (castrumTrial && !files.Contains("cfc-15.json")) files.Add("cfc-15.json");
         if (manorTrial && !files.Contains("cfc-6.json")) files.Add("cfc-6.json");
         if (titanTrial!=null && !files.Contains("cfc-57.json")) files.Add("cfc-57.json");
         if (garudaTrial!=null && !files.Contains("cfc-58.json")) files.Add("cfc-58.json");
@@ -121,6 +122,10 @@ public sealed class DutyCatalog
                 // Adapted staging position from r1fa event object 4247837. Not a measured entrance.
                 def=def with { Bosses=[garudaTrial], Entrance=[0.5065472,-1.935848,14.11057] };
             }
+            if (castrumTrial && file=="cfc-15.json" &&
+                (def is not {Cfc:15,Territory:1043,UnlockQuest:69409,TotalPlayers:4,LevelRequired:50,LevelSync:50,TimeLimitMin:90}
+                 || def.Bosses.Count!=0 || def.Entrance is not [264.95,87.4489,-95.4456]))
+                throw new InvalidDataException("CFC 15 trial data changed");
             res[def.Cfc] = def;
         }
         return new DutyCatalog(res);

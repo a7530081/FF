@@ -108,6 +108,14 @@ public static class QuestTrial
                 say("QUEST TRIAL: 66517 requires footprint objects and scenes");
                 continue;
             }
+            if (id==69409 && (Environment.GetEnvironmentVariable("OF_SCENES_NEW")!="1" ||
+                Environment.GetEnvironmentVariable("OF_DUTY_CASTRUM_TRIAL")!="1" || Environment.GetEnvironmentVariable("OF_DUTY")!="1" ||
+                Environment.GetEnvironmentVariable("OF_DUTY_COMBAT")=="0" ||
+                !File.Exists(Path.Combine(projectRoot,"data/original-client/quests/scenes/69409.json"))))
+            {
+                say("QUEST TRIAL: 69409 needs Castrum combat and scenes");
+                continue;
+            }
             if (id==70058 && (Environment.GetEnvironmentVariable("OF_SCENES_NEW")!="1" ||
                 Environment.GetEnvironmentVariable("OF_QB5061")!="1" || Environment.GetEnvironmentVariable("OF_DUTY_COMBAT")=="0" ||
                 Environment.GetEnvironmentVariable("OF_NO_TRAVEL")=="1" || QuestBattlePrompt.StrictBind ||

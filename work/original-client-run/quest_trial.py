@@ -83,6 +83,11 @@ def apply(plans, log=None, root=None):
         if qid == 66517 and any(os.environ.get(k) != '1' for k in ('OF_QUEST_EOBJ','OF_SCENES_NEW')):
             log('TRIAL 66517 requires footprint objects and scenes')
             continue
+        if qid == 69409 and (os.environ.get('OF_DUTY_CASTRUM_TRIAL') != '1' or os.environ.get('OF_DUTY') != '1'
+                             or os.environ.get('OF_DUTY_COMBAT') == '0'
+                             or not os.path.isfile(os.path.join(root or TRIAL_DIR,'..','scenes','69409.json'))):
+            log('TRIAL 69409 needs Castrum combat and scenes')
+            continue
         if qid == 70058:
             import qb_prompt
             if (os.environ.get('OF_QB5061') != '1' or os.environ.get('OF_DUTY_COMBAT') == '0'
@@ -239,6 +244,11 @@ def apply(plans, log=None, root=None):
         q = copy.deepcopy(q)
         if qid in (66422, 66425, 66446, 66475):
             q['capabilities'] = [c for c in q['capabilities'] if c != 'event-enemies']
+        if qid == 69409:
+            if [(s['seq'],s.get('dutyClearCfcId')) for s in q['steps'] if s['type']=='instance-entry'] != [(2,15)]:
+                continue
+            log('TRIAL 69409 entry only, terminal boss phase OPEN')
+            q['capabilities'] = [c for c in q['capabilities'] if c != 'instance-duty']
         if qid == 66055:
             if not any(s['seq']==2 and s.get('dutyClearCfcId')==58 for s in q['steps']):
                 continue
@@ -267,6 +277,8 @@ def apply(plans, log=None, root=None):
             q['banquetIssuer'] = nodes[0]
             q['capabilities'] = [c for c in q['capabilities'] if c != 'event-npc']
         for st in q['steps']:
+            if qid == 69409 and st['seq'] == 2:
+                continue  # Duty guide only, no talk credit.
             if qid == 70058 and st['seq'] in (2,3,4,5,6,7):
                 continue  # Guide, arrival and exact ACTOR5 prompt have dedicated handlers.
             if qid == 69406 and st['seq']==2 and st['type']=='kill' and not st.get('targetEnpc'):
