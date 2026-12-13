@@ -194,6 +194,14 @@ var rescuePath=Path.Combine(sandbox,"rescue.json");
 File.WriteAllText(rescuePath,rescueDoc.ToJsonString());
 var rescueTrial=QuestCatalog.LoadTrial(rescuePath,original);
 Need(plain.Find(66157)==null && plain.Find(66158)==null && rescueTrial.Find(66158)?.Vars!=null,"rescue trial only");
+var disguiseDoc=JsonNode.Parse(File.ReadAllBytes(original))!.AsObject();
+var disguiseRow=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/quests/definitions-e25d.json")))!
+    ["quests"]!.AsArray().Single(x=>(int)x!["questId"]! == 66110)!;
+disguiseDoc["quests"]!.AsArray().Add(disguiseRow.DeepClone());
+var disguisePath=Path.Combine(sandbox,"disguise.json");
+File.WriteAllText(disguisePath,disguiseDoc.ToJsonString());
+var disguiseTrial=QuestCatalog.LoadTrial(disguisePath,original);
+Need(plain.Find(66110)==null && disguiseTrial.Find(66110)?.Vars!=null,"isolated disguise catalog");
 var dutyRows=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/quests/definitions-e25d.json")))!
     ["quests"]!.AsArray().Where(x=>(int)x!["questId"]! is 65781 or 66213 or 66196).ToArray();
 Need(dutyRows.Length==3,"three opening duties");
@@ -526,6 +534,69 @@ void CheckBaron(string job)
     Yes(s.QuestComplete(Op(),65870,1002068,0),"65870 report");
     var done=Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op());
     Need(done.Active.Count==0 && new[]{id,65868,65869,65870}.All(done.Completed.Contains),"baron chain persisted");
+}
+
+void CheckDisguise(string job,string order)
+{
+    const int id=66110, giver=1003929;
+    var s=Fresh(job,disguiseTrial,oldTable,true);
+    Need(s.QuestAccept(Op(),id,giver).Reason=="disguise-not-configured","outfit opt-in only");
+    s.EnableDisguiseTrial();
+    var offer=Op();
+    var issued=s.QuestAccept(offer,id,giver);
+    Yes(issued,"disguise offer");
+    Need(issued.Reward!.Items.Select(x=>x.ItemId).SequenceEqual([2995,3306]),"issue outfit together");
+    Yes(s.QuestAccept(offer,id,giver),"replay disguise offer");
+    No(s.QuestAccept(Op(),id,giver),"cannot reaccept for gear");
+    SlotChange Find(int item)=>s.GetInventorySnapshot(Op()).Slots.Single(x=>x.ItemId==item);
+    void Wear(int item,int slot)
+    {
+        var src=Find(item);
+        var worn=s.GetInventorySnapshot(Op()).Slots.SingleOrDefault(x=>x.Container==1000 && x.Slot==slot)?.ItemId ?? 0;
+        var move=s.InventoryOperate(Op(),new InventoryRequest(worn==0 ? "move" : "exchange",src.Container,src.Slot,
+            SrcItem:item,DstContainer:1000,DstSlot:slot,DstItem:worn));
+        Need(move.Result.Accepted,"wear outfit: "+move.Result.Reason);
+    }
+    int[] villagers=[1003947,1004325,1004327,1004506,1004556];
+    var route=order.Select(c=>villagers["agm".IndexOf(c)]).Concat(villagers.Skip(3)).ToArray();
+    No(s.QuestTalk(Op(),id,route[0]),"owning disguise");
+    Wear(2995,3);
+    No(s.QuestTalk(Op(),id,route[0]),"shirt alone");
+    Wear(3306,6);
+    void RemoveShirt()
+    {
+        var used=s.GetInventorySnapshot(Op()).Slots.Where(x=>x.Container==0 && x.ItemId!=0).Select(x=>x.Slot).ToHashSet();
+        int empty=Enumerable.Range(0,35).First(i=>!used.Contains(i));
+        Need(s.InventoryOperate(Op(),new InventoryRequest("move",1000,3,SrcItem:2995,
+            DstContainer:0,DstSlot:empty)).Result.Accepted,"take shirt off");
+    }
+    for(int i=0;i<5;i++)
+    {
+        if(i==2)
+        {
+            RemoveShirt();
+            No(s.QuestTalk(Op(),id,route[i]),"trousers alone");
+            Wear(2995,3);
+        }
+        var talk=s.QuestTalk(Op(),id,route[i]);
+        Yes(talk,"villager");
+        if(i<4) Need(talk.Entry!.Seq==1 && talk.Entry.Counters["UI8AL"]==i+1,"villager credit");
+        else Need(talk.Entry!.Seq==2,"all five villagers");
+        if(i==1)
+        {
+            s=Fresh(job,disguiseTrial,oldTable,true);
+            No(s.QuestTalk(Op(),id,route[2]),"disabled host after reload");
+            s.EnableDisguiseTrial();
+        }
+        No(s.QuestTalk(Op(),id,route[i]),"repeat villager");
+    }
+    RemoveShirt();
+    Yes(s.QuestTalk(Op(),id,1004324),"camp briefing without disguise");
+    No(s.QuestTalk(Op(),id,1004330),"must dress again");
+    Wear(2995,3);
+    Yes(s.QuestTalk(Op(),id,1004330),"second meeting");
+    Yes(s.QuestComplete(Op(),id,1005116,-1),"report to Minfilia");
+    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"disguise persisted");
 }
 
 void CheckRescue(string job,string order)
@@ -1088,9 +1159,10 @@ try
             CheckRecovery(job,order);
             CheckBurial(job);
             CheckRescue(job,order);
+            CheckDisguise(job,order);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66158:0,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66110:0,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==36,"case count");

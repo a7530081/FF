@@ -59,6 +59,18 @@ public sealed partial class RunService
     public QuestSnapshot GetQuestSnapshot(Operation operation) => store.Mutate(operation, new { kind = "quest-snapshot", operation.CharacterId }, state =>
         Snap(Own(state, operation)));
 
+    // Host opt-in for the isolated 66110 catalog. No grants on login or repeat dialogue.
+    private bool disguiseTrial;
+    public void EnableDisguiseTrial() => disguiseTrial = true;
+
+    private bool DisguiseReady(QuestDef q) =>
+        disguiseTrial && q.Previous.SequenceEqual([66158]) && q.IssuerNpc == 1003929 && q.ReceiverNpc == 1005116 &&
+        q.NextSeq(0) == 1 && q.NextSeq(1) == 2 && q.NextSeq(2) == 3 && q.NextSeq(3) == 255 &&
+        QuestVars.Rule8(q,1) is { Kind: "shared" } row &&
+        row.Targets.All(t => t.Var == "UI8AL" && t.Threshold == 5) &&
+        row.Targets.Select(t => t.Id).Order().SequenceEqual([1003947,1004325,1004327,1004506,1004556]) &&
+        q.Step(2)?.TargetNpcs.SequenceEqual([1004324]) == true && q.Step(3)?.TargetNpcs.SequenceEqual([1004330]) == true;
+
     public QuestOutcome QuestAccept(Operation operation, int questId, int npc) => store.Mutate(operation, new { kind = "quest-accept", operation.CharacterId, questId, npc }, state =>
     {
         var career = Own(state, operation);
@@ -76,10 +88,30 @@ public sealed partial class RunService
         bool station = q.Step(q.NextSeq(0) ?? 255)?.Type == "station-proof" ||
             (q.Id == 66157 && q.Step(2)?.Type == "station-proof");
         if (station && (stationRead is null || !IsReceiptStation(q))) return Refuse("accept",questId,"station-not-configured");
+        QuestRewardOutcome? outfit = null;
+        if (questId == 66110)
+        {
+            if (!DisguiseReady(q)) return Refuse("accept",questId,"disguise-not-configured");
+            var itemRules = ItemRules();
+            var notes = new List<string>();
+            var inv = InventoryOf(career,itemRules,notes).Clone();
+            var changes = new List<SlotChange>();
+            var issued = new List<QuestRewardItemDef>();
+            foreach (var id in new[] {2995,3306})
+            {
+                if (inv.Count(id) > 0) continue;
+                var result = itemRules.Add(inv,id,1);
+                if (!result.Accepted) return Refuse("accept",questId,"disguise-" + result.Reason);
+                changes.AddRange(result.Changed);
+                issued.Add(new(id,1));
+            }
+            career.ClientInventory = inv;
+            outfit = new(0,0,issued,changes,career.Gil,notes);
+        }
         var (p, entry) = rules.Accept(log, q, QuestCatalog.ClassJobIds.GetValueOrDefault(career.SelectedJobId, 0));
         if (envoy) p.EnvoyAcceptance = operation.Id;
         if (station) p.Station = new StationJournal(operation.Id, []);
-        return new QuestOutcome("accept", questId, true, null, entry, false, false, null, [], p.Slot);
+        return new QuestOutcome("accept", questId, true, null, entry, false, false, outfit, [], p.Slot);
     });
 
     public QuestOutcome QuestTalk(Operation operation, int questId, int npc) => store.Mutate(operation, new { kind = "quest-talk", operation.CharacterId, questId, npc }, state =>
@@ -88,6 +120,13 @@ public sealed partial class RunService
         RequireOutsideRunOrField(state, career);
         var rules = QRules();
         if (rules.Catalog.Find(questId) is not { } q) return Refuse("talk", questId, "unknown-quest");
+        if (questId == 66110 && LogOf(career).Active.TryGetValue(questId,out var disguise))
+        {
+            if (!DisguiseReady(q)) return Refuse("talk",questId,"disguise-not-configured");
+            if (disguise.Seq is 1 or 3 && (career.ClientInventory?.Get(InvContainers.Equipped,3)?.ItemId != 2995 ||
+                career.ClientInventory.Get(InvContainers.Equipped,6)?.ItemId != 3306))
+                return Refuse("talk",questId,"disguise-not-equipped");
+        }
         // ManWil009_00552 IsQualified: ACTOR1 at SEQ_1 requires RITEM0 equipped, not merely owned.
         if (questId == 66088 && npc == 1001821 && LogOf(career).Active.GetValueOrDefault(questId)?.Seq == 1 &&
             career.ClientInventory?.Get(InvContainers.Equipped, 8)?.ItemId != 4196)
