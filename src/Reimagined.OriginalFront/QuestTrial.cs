@@ -34,7 +34,7 @@ public static class QuestTrial
             if ((int)q["questId"]! != id || q["trial"] is not JsonObject t || t["afterStep"] is not JsonArray rows) return null;
             foreach (var r in rows)
             {
-                if (r is not JsonObject o || (string?)o["op"] != "talk" || (int)o["nextSeq"]! != seqNow || o["warp"] is not JsonObject w || w["position"] is not JsonArray { Count: 3 } p) continue;
+                if (r is not JsonObject o || (string?)o["op"] != (id==66055 ? "accept" : "talk") || (int)o["nextSeq"]! != seqNow || o["warp"] is not JsonObject w || w["position"] is not JsonArray { Count: 3 } p) continue;
                 return new Move(id, (int)o["seq"]!, seqNow, (int)w["territory"]!, (long)w["popRange"]!, (double)p[0]!, (double)p[1]!, (double)p[2]!);
             }
             return null;
@@ -167,6 +167,14 @@ public static class QuestTrial
                 !File.Exists(Path.Combine(projectRoot,"data/original-client/quests/scenes/66393.json"))))
             {
                 say("QUEST TRIAL: 66393 needs Titan duty combat and object scenes");
+                continue;
+            }
+            if (id==66055 && (Environment.GetEnvironmentVariable("OF_DUTY")!="1" ||
+                Environment.GetEnvironmentVariable("OF_DUTY_GARUDA_TRIAL")!="1" || Environment.GetEnvironmentVariable("OF_DUTY_COMBAT")=="0" ||
+                Environment.GetEnvironmentVariable("OF_SCENES_NEW")!="1" ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66055.json"))))
+            {
+                say("QUEST TRIAL: 66055 requires the Garuda combat trial and arrival scenes");
                 continue;
             }
             if (id==66488 && (Environment.GetEnvironmentVariable("OF_DUTY")!="1" ||

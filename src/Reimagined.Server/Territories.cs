@@ -210,6 +210,19 @@ public sealed class TerritoryCatalog
         { Issues.Add($"{territoryId} {bgName}: instance markers unreadable ({error.Message})"); return false; }
     }
 
+    // The quest staging area shares r1fa terrain with the arena but has no combat world.
+    public bool RegisterGarudaStaging()
+    {
+        if (!fieldMaps.TryGetValue(1047,out var arena) || arena.Kind!="instance" || arena.BgName!="r1fa" ||
+            fieldMaps.ContainsKey(331) || !collisions.TryGetValue("r1fa",out var pack)) return false;
+        if (maps.TryGetValue(331,out var existing)) return existing.Kind=="town" && existing.BgName=="r1fa";
+        if (FieldTerritory.Stand(arena.Collision,new(-110.703f,6.36321f,-36.2384f)) is not {} floor ||
+            Math.Abs(floor.Y-6.36321f)>1) return false;
+        maps[331]=new TerritoryMap { TerritoryId=331, BgPath=arena.BgPath, BgName=arena.BgName, CollisionSource=pack,
+            Exits=[], Pops=arena.Pops, CityId=null, Kind="town", PlaceName=arena.PlaceName, Defects=arena.Defects };
+        return true;
+    }
+
     private readonly Dictionary<int, int> openingCities = [];
     /// <summary>E26-opening: opening TerritoryType -> the city TerritoryType of the same bg pack (only what RegisterOpening accepted).</summary>
     public IReadOnlyDictionary<int, int> OpeningCities => openingCities;

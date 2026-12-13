@@ -60,6 +60,8 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
         if (retreated || Active is not { Phase: DutyPhase.Entered } session || session.Duty.Territory != territory
             || session.BossesDown.Contains(nameId) || !session.Duty.Bosses.Any(b => b.BNpcNameId == nameId)) return null;
         // The trial uses the installed legacy placement. No base substitution from other builds.
+        if (session.Duty.Cfc==58 && (session.Duty.Bosses is not [{ RequiredSpawn:{} expected }] ||
+            expected!=(placement,baseId))) return null;
         if (session.Duty.Cfc==6 && (territory!=1040 || nameId!=422 || placement!=3632938 || baseId!=255)) return null;
         // Three placements share the same name. Only the upper chamber is a trial clear.
         if (session.Duty.Cfc==11 && (territory!=1042 || nameId!=1680 || placement!=4001014 || baseId!=1455)) return null;
@@ -76,6 +78,7 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
             65781 => a.Seq is 4 or 255,
             66213 => a.Seq is 2 or 255,
             66196 => a.Seq is 3 or 4 or 5 or 255,
+            66055 => a.Seq is 2 or 3 or 255,
             66393 => a.Seq is 2 or 255,
             66368 or 66488 => a.Seq is 3 or 4 or 255,
             66337 => a.Seq is 2 or 3 or 4 or 255,
@@ -160,6 +163,7 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
                 case "event" when (string?)m["kind"] == "boss-down":
                 {
                     if (Active is not { } s) return Result(ctx, name, false, "not-in-duty");
+                    if (s.Duty.Cfc==58 && !fieldDeath) return Result(ctx,name,false,"garuda-placement-required");
                     if (s.Duty.Cfc==11 && !fieldDeath) return Result(ctx,name,false,"vigil-placement-required");
                     if (s.Duty.Cfc==8 && !fieldDeath) return Result(ctx,name,false,"bray-placement-required");
                     if (s.Duty.Cfc==6 && !fieldDeath) return Result(ctx,name,false,"manor-placement-required");
@@ -205,11 +209,14 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
                 case "leave" or "abandon":
                 {
                     if (Active is not { } s) return Result(ctx, name, false, "not-in-duty");
+                    bool windReturn = s.Duty.Cfc==58 && s.Phase==DutyPhase.Cleared && name=="leave" &&
+                        runs.GetQuestSnapshot(op("garuda-return")).Active.Any(x=>x.Quest==66055 && x.Seq==3);
                     bool airship = s.Duty.Cfc==11 && s.Phase==DutyPhase.Cleared && name=="leave" &&
                         runs.GetQuestSnapshot(op("vigil-return")).Active.Any(x=>x.Quest==66488 && x.Seq==4);
                     if (s.Leave() is { } why) return Result(ctx, name, false, why);
                     var l = s.Launch; Active = null;
                     // Trial arrival at the airship landing, TC Level 4332874 (inferred).
+                    if (windReturn) l=(130,-40.7974,84,-1.47258,-1.91366); // TC POPRANGE2
                     if (airship) l=(132,10.1149,-21.9709,119.751,-1.57826);
                     var r = Result(ctx, name, true, null, "return", new { cfc = s.Duty.Cfc, instance = s.Instance, returnTerritory = l.Territory, x = l.X, y = l.Y, z = l.Z, rot = l.Rot, mode = (string?)m["mode"] ?? "alone" });
                     return r;

@@ -440,6 +440,9 @@ def scene_interaction(docs, qid, st, base=None):
             continue
         if stn is not None and stn.instance_prompt(qid, st, it):   # E27 quest-battle (OF_QUEST_BATTLE=instance only): the battle prompt of an instance battle
             return it
+        if (qid == 66055 and st['seq'] == 2 and b == 1007690 and it.get('headScene') == 6
+                and not it.get('completesStep') and os.environ.get('OF_DUTY_GARUDA_TRIAL') == '1'):
+            return it
         if (qid == 66488 and st['seq'] == 3 and b == 1006490 and it.get('headScene') == 6
                 and not it.get('completesStep') and os.environ.get('OF_DUTY_VIGIL_TRIAL') == '1'):
             return it
@@ -1505,6 +1508,9 @@ class EventFlow:
     def sands_arrival(self):
         # Trial 66053. Scene 3 is FadeIn only. Do not advance on zone sync alone.
         return self._trial_arrival(66053, 212, 2, 3)
+
+    def garuda_arrival(self):
+        return self._trial_arrival(66055, 130, 3, 7)
 
     def vigil_arrival(self):
         return self._trial_arrival(66488, 132, 4, 7)

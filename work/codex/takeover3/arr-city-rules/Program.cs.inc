@@ -538,6 +538,8 @@ var windArena=Reimagined.Server.FieldTerritory.Load(manorMaps.FieldMaps[1047],ro
 var windTargets=windArena.Spawns.Where(x=>x.BNpcNameId==1644).OrderBy(x=>x.InstanceId).ToArray();
 Need(!dutyData.Duties.ContainsKey(58) && !windCatalog.Duties.ContainsKey(57) &&
     windTargets.Select(x=>(x.InstanceId,x.BNpcBaseId)).SequenceEqual([(4246177L,239),(4246419L,1570)]),"Garuda same-name placements");
+Need(manorMaps.RegisterGarudaStaging() && manorMaps.Maps.ContainsKey(331) && !manorMaps.FieldMaps.ContainsKey(331) &&
+    QuestTrial.AfterStepMove(root,66055,1) is { Territory:331,PopRange:4313619 } && QuestTrial.AfterStepMove(root,66055,2)==null,"Garuda staging");
 var windDuty=windCatalog.Duties[58];
 var windEntry=windDuty.Entrance!;
 using(var markers58=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(root,"state/conversion-cache/territories/r1fa/scene/markers.json"))))
@@ -1815,6 +1817,59 @@ void CheckCrystals(string job,string order,QuestCatalog trial)
     Survey(66499,1006503,[1006506,1007639,1006505]);
     var done=Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed;
     Need(new[]{66489,66491,66492,66495,66496,66497,66498,66499}.All(done.Contains),"crystal chain saved");
+}
+
+void CheckWind58(string job,QuestCatalog trial)
+{
+    const int id=66055,npc=1007690;
+    var s=Fresh(job,trial,oldTable,true);
+    RouteLevel(s,job,44);
+    var host=new DutyHost(windCatalog,s,_=>Op(),_=>{},()=>
+    {
+        var snap=s.GetQuestSnapshot(Op());
+        return (job,job=="GLA"?"tank":"damage",snap.Level,DutyHost.UnlockQuests(snap).ToList(),
+            (331,-110.703,6.36321,-36.2384,0.0));
+    });
+    long tick=0;
+    JsonNode Duty(string op)=>JsonSerializer.SerializeToNode(host.Handle(new JsonObject
+        {["type"]="duty-op",["op"]=op,["cfc"]=58},++tick))!;
+    var quests=new QuestHost(s,_=>Op(),_=>{});
+    bool Credit()=> (bool)JsonSerializer.SerializeToNode(quests.OnDutyAward(58,host.Active))!["accepted"]!;
+    int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id).Seq;
+    Yes(s.QuestAccept(Op(),id,1006492),"Garuda offer");
+    Need((string?)Duty("register")["reason"]=="duty-locked","Garuda locked");
+    Yes(s.QuestTalk(Op(),id,npc),"Garuda open");
+    No(s.QuestTalk(Op(),id,npc),"Garuda reminder");
+    No(s.QuestRoomArrival(Op(),id,130),"no early landing");
+    No(s.QuestDutyCleared(Op(),8),"wrong dungeon");
+    void Enter()
+    {
+        Need((string?)Duty("register")["action"]=="ready","Garuda ready");
+        var enter=Duty("commence");
+        Need((int)enter["territory"]! ==1047 && enter["party"]!.AsArray().Count==4,"Garuda party");
+    }
+    Enter();
+    Need(!Credit() && (int)Duty("abandon")["returnTerritory"]! ==331 && Seq()==2,"Garuda abandoned");
+    Enter();
+    var raw=JsonSerializer.SerializeToNode(host.Handle(new JsonObject {["type"]="duty-op",["op"]="event",
+        ["kind"]="boss-down",["bnpcName"]=1644},++tick))!;
+    Need((string?)raw["reason"]=="garuda-placement-required","no raw wind credit");
+    Need(host.OnInstanceDefeat(1047,1644,true,++tick,4246177,239)==null &&
+        host.OnInstanceDefeat(1041,1644,false,++tick,4246177,239)==null &&
+        host.OnInstanceDefeat(1047,1644,false,++tick,4246177,1570)==null &&
+        host.OnInstanceDefeat(1047,1644,false,++tick,4246419,239)==null && !Credit(),"wrong wind identity");
+    var award=JsonSerializer.SerializeToNode(host.OnInstanceDefeat(1047,windTargets[0].BNpcNameId,false,++tick,windTargets[0].InstanceId,windTargets[0].BNpcBaseId))!;
+    Need((string?)award["action"]=="award" && Credit() && !Credit() && Seq()==3,"Garuda one award");
+    var exit=Duty("leave");
+    Need((int)exit["returnTerritory"]! ==130 && (double)exit["x"]! ==-40.7974 && !Credit(),"Garuda airship");
+    s=Fresh(job,trial,oldTable,true);
+    No(s.QuestComplete(Op(),id,1006730,0),"Garuda no early report");
+    No(s.QuestRoomArrival(Op(),id,331),"Garuda wrong arrival");
+    Yes(s.QuestRoomArrival(Op(),id,130),"Garuda arrival");
+    No(s.QuestRoomArrival(Op(),id,130),"Garuda arrival once");
+    Need(Seq()==255,"Garuda report ready");
+    Yes(s.QuestComplete(Op(),id,1006730,0),"Garuda report");
+    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"Garuda persisted");
 }
 
 void CheckStone11(string job,QuestCatalog trial)
@@ -3924,7 +3979,7 @@ void CheckOre(string job,string order)
     No(restored.QuestComplete(Op(),id,issuer,3),"ore duplicate reward");
 }
 
-var flags = new[]{"OF_QUEST_RANGE","OF_QUEST_RANGE_FALLBACK","OF_DUTY_TITAN_TRIAL","OF_DUTY_VIGIL_TRIAL","OF_DUTY_BRAY_TRIAL","OF_DUTY_COMBAT","OF_QUEST_EOBJ_SPAWN","OF_QUEST_EOBJ","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EMOTE","OF_QB86","OF_QB61","OF_QB60","OF_QB44","OF_QB39",TradeMulti.Switch,TradeMulti.HandOverSwitch,QuestVars.Switch,
+var flags = new[]{"OF_QUEST_RANGE","OF_QUEST_RANGE_FALLBACK","OF_DUTY_TITAN_TRIAL","OF_DUTY_GARUDA_TRIAL","OF_DUTY_VIGIL_TRIAL","OF_DUTY_BRAY_TRIAL","OF_DUTY_COMBAT","OF_QUEST_EOBJ_SPAWN","OF_QUEST_EOBJ","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EMOTE","OF_QB86","OF_QB61","OF_QB60","OF_QB44","OF_QB39",TradeMulti.Switch,TradeMulti.HandOverSwitch,QuestVars.Switch,
     "OF_QB_PROMPT","OF_DUTY","OF_QUEST_BATTLE","OF_QB_WIRE","OF_QB_BIND","OF_SCENES_NEW","OF_QUEST_REPORT_TRADE"};
 var before = flags.ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
 int cases=0;
@@ -3993,6 +4048,12 @@ try
     Environment.SetEnvironmentVariable("OF_QB61","0");
     Need(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"dragon-off"),[66477],Console.WriteLine)==original,"QB61 disabled");
     Environment.SetEnvironmentVariable("OF_QB61","1");
+    Environment.SetEnvironmentVariable("OF_DUTY_GARUDA_TRIAL","0");
+    Need(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"wind58-off"),[66055],Console.WriteLine)==original,"Stone Garuda disabled");
+    Environment.SetEnvironmentVariable("OF_DUTY_GARUDA_TRIAL","1");
+    var wind58Path=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"wind58"),[66055],Console.WriteLine);
+    var wind58Trial=QuestCatalog.LoadTrial(wind58Path,original);
+    Need(plain.Find(66055)==null && wind58Trial.Find(66055)?.Step(2)?.DutyClearCfcId==58,"Stone Garuda trial");
     Environment.SetEnvironmentVariable("OF_DUTY_VIGIL_TRIAL","0");
     Need(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"stone11-off"),[66488],Console.WriteLine)==original,"Stone Vigil disabled");
     Environment.SetEnvironmentVariable("OF_DUTY_VIGIL_TRIAL","1");
@@ -4295,9 +4356,10 @@ try
             CheckCrystals(job,order,crystalTrial);
             CheckCampfire(job,song86Trial,bindings);
             CheckGuardian(job,order,guardianTrial);
+            CheckWind58(job,wind58Trial);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66511:0,syntheticQB86Result=ul,syntheticVigilDefeat=ul,syntheticQB61Result=ul,syntheticQB60Result=ul,riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66055:0,syntheticGarudaDefeat=ul,syntheticQB86Result=ul,syntheticVigilDefeat=ul,syntheticQB61Result=ul,syntheticQB60Result=ul,riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");

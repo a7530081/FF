@@ -31,7 +31,7 @@ def check(name, ok, info=''):
     print(('PASS ' if ok else 'FAIL ') + name + ((' :: ' + str(info)) if info and not ok else ''))
 
 
-LANE = ('OF_QUEST_RANGE', 'OF_QUEST_RANGE_FALLBACK', 'OF_QUEST_VARS_SEED', 'OF_QUEST_VARS_COMPLETE', 'OF_DUTY_TITAN_TRIAL', 'OF_DUTY_VIGIL_TRIAL', 'OF_DUTY_BRAY_TRIAL', 'OF_DUTY_COMBAT', 'OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB35', 'OF_QB39', 'OF_QB44', 'OF_QB60', 'OF_QB61', 'OF_QB86', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
+LANE = ('OF_QUEST_RANGE', 'OF_QUEST_RANGE_FALLBACK', 'OF_QUEST_VARS_SEED', 'OF_QUEST_VARS_COMPLETE', 'OF_DUTY_TITAN_TRIAL', 'OF_DUTY_GARUDA_TRIAL', 'OF_DUTY_VIGIL_TRIAL', 'OF_DUTY_BRAY_TRIAL', 'OF_DUTY_COMBAT', 'OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB35', 'OF_QB39', 'OF_QB44', 'OF_QB60', 'OF_QB61', 'OF_QB86', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
         'OF_QUEST_EVENT_ENEMIES', 'OF_QUEST_EMOTE', 'OF_QUEST_TRIAL', 'OF_SCENES_NEW', 'OF_QUEST_ALLOW_HANDOVER',
         'OF_QB_PROMPT', 'OF_QB_PROMPT_WIRE', 'OF_DUTY', 'OF_QB_WIRE', 'OF_QB_BIND', 'OF_DUTY_WIRE',
         'OF_OPENING', 'OF_QUEST_INTRO', 'OF_QUEST_SCENE_FLAGS', 'OF_QUEST_VARS', 'OF_QUEST_CUTSCENE_FLAGS')
@@ -1363,6 +1363,42 @@ for qid,seq,site,scene in [(66489,255,4260889,3),(66496,1,4268434,2),(66496,1,42
     ret(b,qid,scene,[1,2812 if qid==66489 else 0,0,0] if seq==255 else [0,0])
     check('crystal scene %d/%d'%(qid,scene),plays(b)==[scene] and [o['op'] for o in ops(b)]==
           ['complete' if seq==255 else 'talk'],b.logs[-4:])
+
+wind58 = dict(TRIAL, QUEST_TRIAL='66055', DUTY_GARUDA_TRIAL='1')
+for off in ('DUTY','DUTY_GARUDA_TRIAL','DUTY_COMBAT','SCENES_NEW'):
+    env(**dict(wind58, **{off:'0'}))
+    b = bridge(132,completed=[66511],level=44)
+    check('Garuda closed '+off,not available(66055))
+env(**wind58)
+b = bridge(132,completed=[66511],level=44)
+check('Garuda offer',available(66055),b.build_logs[-4:])
+for approved in (False,True):
+    b = bridge(132,completed=[66511],level=44)
+    talk(b,obj(4265780),66055)
+    check('Garuda Cid offer scene',plays(b)==[0],b.logs[-4:])
+    ret(b,66055,0,[1,0,0])
+    check('Garuda Cid request',[m['op'] for m in ops(b)]==['accept'],b.logs[-4:])
+    answer(b,accepted=approved,entry=entry(66055,1) if approved else None)
+    check('Garuda departure after accept %s'%approved,not b.evflow.open and
+          [m['name'] for m in b.link.msgs if m.get('type')=='command' and m.get('name','').startswith('trial move ')]
+          ==(['trial move 66055'] if approved else []),b.logs[-5:])
+for seq,site,scene in [(1,4332319,3),(2,4332319,6),(255,4277023,8)]:
+    b = bridge(130 if seq==255 else 331,active=[(66055,seq)],level=44)
+    talk(b,obj(site),66055)
+    check('Garuda scene %d'%scene,plays(b)==[scene],b.logs[-4:])
+    ret(b,66055,scene,[1,0,0] if seq==255 else [0,0])
+    check('Garuda action %d'%seq,[m['op'] for m in ops(b)]==([] if seq==2 else ['complete' if seq==255 else 'talk']),b.logs[-4:])
+for zone,seq in [(331,3),(130,2),(130,255)]:
+    b=bridge(zone,active=[(66055,seq)],level=44,keep_entry=True)
+    check('Garuda no arrival %d/%d'%(zone,seq),not plays(b) and not ops(b))
+for status in (0x32,0):
+    b=bridge(130,active=[(66055,3)],level=44,keep_entry=True)
+    check('Garuda landing',plays(b)==[7] and not ops(b) and b.evflow.garuda_arrival() is None,b.logs[-4:])
+    ret(b,66055,7,[0,0],status=status)
+    check('Garuda landing result %d'%status,[(m['op'],m['questId']) for m in ops(b)]==([] if status else [('room-arrival',66055)]),b.logs[-4:])
+    if not status:
+        answer(b,entry=entry(66055,255))
+    check('Garuda landing close',not b.evflow.open and b.evmirror.active[66055]['seq']==(3 if status else 255))
 
 stone11 = dict(TRIAL, QUEST_TRIAL='66488', DUTY_VIGIL_TRIAL='1')
 for off in ('DUTY','DUTY_VIGIL_TRIAL','DUTY_COMBAT','SCENES_NEW'):
