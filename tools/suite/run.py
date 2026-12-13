@@ -151,7 +151,7 @@ def suites(args, rundir):
                          retry='any' if 'py:' + path in RETRY_ANY else None, needs_dll=[front] if path in SHIM_TESTS else (),
                          protects=PY_TEXT.get(path, '前端模組 %s 的封包與流程' % path[5:-3])))
         if path == 'test_bridge.py':
-            out.append(Suite('bridge-close-guard', 'extra', argv, cwd=FRONT, group=PORT_GROUP,
+            out.append(Suite('bridge-close-guard', 'full', argv, cwd=FRONT, group=PORT_GROUP,
                              env={'SUITE_FRONT_DLL': front, 'OF_COMBAT_CLOSE_GUARD': '1'},
                              needs_dll=[front], protects='Opt-in disconnect with pending combat timers'))
     out.append(Suite('suite-selection', 'fast', [PY, '-B', os.path.join(HERE, 'check_selection.py')],
@@ -734,7 +734,10 @@ def main():
         counts = {}
         for r in results:
             counts[r['status']] = counts.get(r['status'], 0) + 1
-        doc = dict(tier=args.tier, started=stamp, wall_seconds=round(wall, 1), test_seconds=round(time.time() - t1, 1),
+        from pathlib import Path
+        from compare_runs import background_errors
+        background = background_errors(Path(rundir) / 'result.json')
+        doc = dict(background_errors=background, tier=args.tier, started=stamp, wall_seconds=round(wall, 1), test_seconds=round(time.time() - t1, 1),
                    build=b, workers=workers, counts=counts, foreign_processes=foreign, changed_unknown=unknown, changed_reason=why,
                    isolated_timing=[s.name for s in timed],
                    test_options={name: os.environ.get(name) == '1' for name in
@@ -748,6 +751,9 @@ def main():
             first = (r.get('first') or [r.get('reason', '')])[0] if r['status'] != 'pass' else ''
             table.append('%-28s %-10s %7.1f  %s' % (r['name'], r['status'], r.get('seconds', 0), first[:120]))
         table.append('')
+        for log_name, lines in background.items():
+            table.append('BACKGROUND ERROR %s lines %s (reported separately from exit status)' %
+                         (log_name, ', '.join(map(str, lines))))
         table.append('tier %s: wall %.1f min (build %.1f s), %s; result %s' % (
             args.tier, wall / 60, b.get('seconds', 0), ', '.join('%s %d' % kv for kv in sorted(counts.items())),
             os.path.relpath(os.path.join(rundir, 'result.json'), ROOT)))
