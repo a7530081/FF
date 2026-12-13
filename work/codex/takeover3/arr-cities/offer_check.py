@@ -1,0 +1,54 @@
+"""Read-only front offer probe, from project root. No character or server."""
+import json, os, re, sys
+from pathlib import Path
+from types import SimpleNamespace
+
+sys.path.insert(0,'work/original-client-run')
+import event_flow as ev
+import bridge_front as bf
+
+def probe():
+    rows=json.loads(Path('work/codex/takeover3/arr-status/arr-quest-status-v3.json').read_bytes())['quests']
+    cmd=Path('Play-Trial.cmd').read_text(encoding='utf-8-sig')
+    base=dict(re.findall(r'(?im)^set (OF_\w+)=(.*)$',cmd))
+    live=dict(re.findall(r'(?im)^\s+set "(OF_\w+)=(.*)"$',cmd.split('if "%OF_ARR_LIVE_ULDAH%"=="1" (')[1].split(')')[0]))
+    base['OF_DUTY_WIRE']=re.search(r'if not defined OF_DUTY_WIRE set OF_DUTY_WIRE=(.*)',cmd)[1]
+    configs={'default':{},'uldah':live,'limsa':{'OF_QUEST_TRIAL':'65643','OF_QB35':'1','OF_QUEST_EOBJ':'1'}}
+    jobs={'uldah':{1:66104,2:66105,7:66106},'gridania':{4:65621,5:65659,6:65660},'limsa':{3:65644,26:65645}}
+    expected={('default','uldah'):(3,66207), ('default','gridania'):(4,65981),
+              ('default','limsa'):(0,65643), ('uldah','uldah'):(7,65843), ('limsa','limsa'):(6,66002)}
+    checked=0
+    for profile,extra in configs.items():
+        for key in list(os.environ):
+            if key.startswith('OF_'): del os.environ[key]
+        os.environ.update(base)
+        os.environ.update(extra)
+        for city,variants in jobs.items():
+            if profile not in ('default',city):continue
+            seq={x['cities'][city]:x['id'] for x in rows if x['cities'].get(city)}
+            b=object.__new__(bf.BridgeConn)
+            b.L=lambda msg:None
+            b.a=SimpleNamespace(territory={'uldah':130,'gridania':132,'limsa':128}[city])
+            b.evmirror=ev.QuestMirror()
+            plans=b._events_build().plans
+            for job,intro in variants.items():
+                route=[seq[1],intro]+[seq[x] for x in range(3,13)]
+                done=[]
+                for qid in route:
+                    q=plans.get(qid)
+                    mirror=ev.QuestMirror()
+                    mirror.apply_sync(dict(active=[],completed=done,attuned=[],level=50,jobId=job))
+                    if not ev._available(plans,mirror,qid):
+                        reason='unlisted' if not q else ev.unsupported_capabilities(q) or q['requirements']['previous']
+                        break
+                    done.append(qid)
+                else:
+                    raise AssertionError('all ten stations now offered, refresh checklist')
+                print(profile,city,job,done,'stop',qid,reason)
+                want=(1,65645) if profile=='limsa' and job==26 else expected[profile,city]
+                assert (len(done),qid)==want and reason=='unlisted', 'review the city offer checklist'
+                checked+=1
+    assert checked==13
+    print('PASS 13 front-only offer prefixes. Synthetic prerequisites and level 50. No gameplay tested.')
+
+if __name__=='__main__':probe()
