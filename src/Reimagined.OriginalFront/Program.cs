@@ -471,8 +471,12 @@ public sealed class Bridge : IDisposable
         for (var hop = 0; hop < 8; hop++)
         {
             var r = PcbCombatGeometry.TowardResult.Pending;
+            var elapsed = System.Diagnostics.Stopwatch.StartNew();
+            var before = fields.RegionsDebug(CharacterId);
             for (var w = 0; w < 600 && r == PcbCombatGeometry.TowardResult.Pending; w++)
             { r = fields.FindWalkPathToward(CharacterId, at, goal, wp); if (r == PcbCombatGeometry.TowardResult.Pending) Thread.Sleep(50); }
+            Console.Error.WriteLine($"E12 hop {hop+1} tile {RegionalWalkGraphs.Tile(at)} {r} after {elapsed.ElapsedMilliseconds}ms " +
+                $"region before [{before}] after [{fields.RegionsDebug(CharacterId)}]");
             hops.Add(r.ToString());
             if (r is not (PcbCombatGeometry.TowardResult.Full or PcbCombatGeometry.TowardResult.Partial) || wp.Count == 0) break;
             at = wp[^1];

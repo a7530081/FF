@@ -98,7 +98,8 @@ def suites(args, rundir):
     dotnet('JobEngine', 'Reimagined.JobEngine.Checks', 'fast', '各職業技能等級與任務鎖、威力表對 TC 表、Lv1/30/50 腳本戰鬥', [ROOT])
     dotnet('JobQuests', 'Reimagined.JobQuests.Checks', 'fast', '職業任務編號與其解鎖的技能', [ROOT])
     dotnet('Server', 'Reimagined.Server.Checks', 'fast', 'Server 行程內：territory／field／pacing／limit（＋town，無旗標可關）；不跑 story 與 HTTP',
-           env={'FFXIV_SERVER_CHECKS_SKIP_STORY': '1', 'FFXIV_SERVER_CHECKS_IN_PROCESS_ONLY': '1', 'FFXIV_SERVER_CHECKS_SKIP_WALK': '1'})
+           env={'FFXIV_SERVER_CHECKS_SKIP_STORY': '1', 'FFXIV_SERVER_CHECKS_IN_PROCESS_ONLY': '1', 'FFXIV_SERVER_CHECKS_SKIP_WALK': '1',
+                'FFXIV_SERVER_CHECKS_PARALLEL': os.environ.get('SUITE_PARALLEL_SERVER', '0')})
     for name, var, marker, rootarg, extra in LANES:
         env = dict(extra)
         if var:

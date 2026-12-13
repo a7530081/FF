@@ -29,11 +29,33 @@ var observations = new List<object>();
 var log = new StringBuilder();
 var failed = 0;
 var watch = Stopwatch.StartNew();
+// Schedule only the five independent offline checks. Each has a distinct synthetic store.
+// Consume results below in the same order and with the same error handling as the serial run.
+bool Flag(string key) => Environment.GetEnvironmentVariable("FFXIV_SERVER_CHECKS_" + key) == "1";
+var parallelChecks = Flag("PARALLEL") && Flag("IN_PROCESS_ONLY") && Flag("SKIP_STORY")
+    && !Flag("ONLY_TERRITORY") && !Flag("ONLY_PACING") && !Flag("ONLY_STORY");
+Func<Task<List<object>>> Schedule(string name, Func<string, string, Task<List<object>>> run)
+{
+    async Task<List<object>> Measure()
+    {
+        var elapsed = Stopwatch.StartNew();
+        try { return await run(project, Path.Combine(data, name)); }
+        finally { Console.WriteLine($"server timing {name} {elapsed.ElapsedMilliseconds} ms"); }
+    }
+    if (!parallelChecks) return Measure;
+    var started = Task.Run(Measure);
+    return () => started;
+}
+var checkTerritory = Schedule("territory", TerritoryChecks.RunAsync);
+var checkTown = Schedule("town", TownChecks.RunAsync);
+var checkField = Schedule("field", FieldChecks.RunAsync);
+var checkPacing = Schedule("pacing", PacingChecks.RunAsync);
+var checkLimitBreak = Schedule("limit", LimitBreakChecks.RunAsync);
 // In-process data-driven territory serving and travel checks (served index, exit walk, teleport, airship warp, settle).
 if (Environment.GetEnvironmentVariable("FFXIV_SERVER_CHECKS_ONLY_STORY") != "1" && Environment.GetEnvironmentVariable("FFXIV_SERVER_CHECKS_ONLY_PACING") != "1")
 try
 {
-    foreach (var result in await TerritoryChecks.RunAsync(project, Path.Combine(data, "territory")))
+    foreach (var result in await checkTerritory())
     {
         observations.Add(result);
         if (result.GetType().GetProperty("passed")?.GetValue(result) is false) failed++;
@@ -51,7 +73,7 @@ if (Environment.GetEnvironmentVariable("FFXIV_SERVER_CHECKS_ONLY_TERRITORY") == 
 if (Environment.GetEnvironmentVariable("FFXIV_SERVER_CHECKS_ONLY_STORY") != "1" && Environment.GetEnvironmentVariable("FFXIV_SERVER_CHECKS_ONLY_PACING") != "1")
 try
 {
-    foreach (var result in await TownChecks.RunAsync(project, Path.Combine(data, "town")))
+    foreach (var result in await checkTown())
     {
         observations.Add(result);
         if (result.GetType().GetProperty("passed")?.GetValue(result) is false) failed++;
@@ -63,7 +85,7 @@ catch (Exception error) { failed++; observations.Add(new { name = "town_territor
 if (Environment.GetEnvironmentVariable("FFXIV_SERVER_CHECKS_ONLY_STORY") != "1" && Environment.GetEnvironmentVariable("FFXIV_SERVER_CHECKS_ONLY_PACING") != "1")
 try
 {
-    foreach (var result in await FieldChecks.RunAsync(project, Path.Combine(data, "field")))
+    foreach (var result in await checkField())
     {
         observations.Add(result);
         if (result.GetType().GetProperty("passed")?.GetValue(result) is false) failed++;
@@ -74,7 +96,7 @@ catch (Exception error) { failed++; observations.Add(new { name = "field_world_i
 if (Environment.GetEnvironmentVariable("FFXIV_SERVER_CHECKS_ONLY_STORY") != "1")
 try
 {
-    foreach (var result in await PacingChecks.RunAsync(project, Path.Combine(data, "pacing")))
+    foreach (var result in await checkPacing())
     {
         observations.Add(result);
         if (result.GetType().GetProperty("passed")?.GetValue(result) is false) failed++;
@@ -98,7 +120,7 @@ try
     }
 }
 catch (Exception error) { failed++; observations.Add(new { name = "story_in_process_setup", passed = false, error = error.ToString() }); }
-foreach (var result in await LimitBreakChecks.RunAsync(project, Path.Combine(data, "limit"))) { observations.Add(result); if (result.GetType().GetProperty("passed")?.GetValue(result) is false) failed++; }
+foreach (var result in await checkLimitBreak()) { observations.Add(result); if (result.GetType().GetProperty("passed")?.GetValue(result) is false) failed++; }
 if (Environment.GetEnvironmentVariable("FFXIV_SERVER_CHECKS_IN_PROCESS_ONLY") == "1")
 {
     Directory.CreateDirectory(data);
