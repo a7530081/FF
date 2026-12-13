@@ -1461,6 +1461,38 @@ for accepted in (0,1):
         ret(b,69391,6,[1,5824,0,0])
     check('69391 reward',plays(b)==[5]+[6]*accepted and [o['choice'] for o in qops(b,'complete')]==[5824]*accepted,b.logs[-4:])
 
+rescue15=dict(TRIAL,QUEST_TRIAL='65665')
+for change in (dict(QB_PROMPT='0'),dict(QUEST_VARS='0'),dict(QB_BIND='strict'),dict(QB_WIRE='seq=early'),dict(QB_WIRE='noenemies')):
+    env(**dict(rescue15,**change))
+    b=bridge(148,completed=[69391],level=9)
+    check('QB15 closed '+str(change),65665 not in b.evflow.plans.quests)
+env(**rescue15)
+b=bridge(148,completed=[69391],level=9)
+check('QB15 available',available(65665),b.build_logs[-5:])
+for i in range(5):
+    b=bridge(148,active=[(65665,2)],level=9)
+    scene=4+3*i
+    talk(b,obj(1475678+i),65665)
+    ret(b,65665,scene,[0,0])
+    check('QB15 rescue %d'%i,plays(b)==[scene] and [o['npc'] for o in qops(b,'talk')]==[1000512+i],b.logs[-5:])
+b=bridge(148,active=[(65665,2)],level=9)
+talk(b,obj(1699226),65665)
+check('QB15 no early battle',not ops(b) and 19 not in plays(b),b.logs[-4:])
+for selection in (0,1):
+    b=bridge(148,active=[(65665,3)],level=9)
+    talk(b,obj(1699226),65665)
+    check('QB15 prompt',plays(b)==[19],b.logs[-5:])
+    client_ct(b,ct(qb=15))
+    check('QB15 precheck',len(qops(b,'battle-check'))==1 and not qops(b,'battle-enter'),b.logs[-4:])
+    if qops(b,'battle-check'): check_answer(b,True)
+    ret(b,65665,19,[selection,0,0])
+    check('QB15 answer %d'%selection,len(qops(b,'battle-enter'))==selection and not qops(b,'talk'),b.logs[-4:])
+for area,seq,site,scene,action in [(148,1,1145864,2,'talk'),(148,5,1145864,24,'talk'),(132,255,1140490,25,'complete')]:
+    b=bridge(area,active=[(65665,seq)],level=9)
+    talk(b,obj(site),65665)
+    ret(b,65665,scene,[1,0,0])
+    check('QB15 report %d'%seq,plays(b)==[scene] and len(qops(b,action))==1,b.logs[-5:])
+
 song86 = dict(TRIAL, QUEST_TRIAL='66503', QB86='1', QUEST_EOBJ='1', QUEST_REPORT_TRADE='1')
 for key,value in [('QB86','0'),('QB_BIND','strict'),('DUTY','0'),('QB_PROMPT','0'),('QUEST_BATTLE','prompt'),
                   ('QUEST_EOBJ','0'),('QUEST_REPORT_TRADE','0'),('QUEST_VARS_SEED','off')]:

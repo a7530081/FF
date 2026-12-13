@@ -178,6 +178,15 @@ public static class QuestTrial
                 say("QUEST TRIAL: 66540 needs QB63 patrol, targeted emote and seeded item");
                 continue;
             }
+            if (id==65665 && (Environment.GetEnvironmentVariable("OF_SCENES_NEW")!="1" ||
+                Environment.GetEnvironmentVariable("OF_QUEST_VARS")!="1" || QuestBattlePrompt.StrictBind ||
+                QuestBattlePrompt.ParseWire(Environment.GetEnvironmentVariable("OF_QB_WIRE")).Overlaps(["noenemies","seq=early"]) ||
+                !QuestBattlePrompt.BattleTable.Load(QuestBattlePrompt.Discover(playablePath)).Served(id) ||
+                !File.Exists(Path.Combine(projectRoot,"data/original-client/quests/e27-gap-order-4/scenes/65665.json"))))
+            {
+                say("QUEST TRIAL: 65665 needs the five rescue scenes and a bound QB15 instance with credit on victory");
+                continue;
+            }
             if (id is 65711 or 69391 && (new[]{"OF_SCENES_NEW","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN","OF_QUEST_VARS","OF_QUEST_ALLOW_HANDOVER","OF_QUEST_REPORT_TRADE"}
                 .Any(k=>Environment.GetEnvironmentVariable(k)!="1") ||
                 !File.Exists(Path.Combine(projectRoot,id==65711 ? TrialDirectory : "data/original-client/quests","scenes",id+".json"))))
@@ -354,7 +363,8 @@ public static class QuestTrial
                 say("QUEST TRIAL: 65645 requires 65643, intro, handover, new scenes and the Arcanist tour");
                 continue;
             }
-            var file = id == 65981 ? Path.Combine(projectRoot,"data/original-client/quest-battles/instance-qb11.json")
+            var file = id == 65665 ? Path.Combine(projectRoot,"data/original-client/quests/e27-gap-order-4/65665.json")
+                : id == 65981 ? Path.Combine(projectRoot,"data/original-client/quest-battles/instance-qb11.json")
                 : id == 65645 ? Path.Combine(projectRoot, IntroTourTable.ArcanistPath)
                 : Path.Combine(projectRoot, TrialDirectory, id + ".json");
             if (listed.Contains(id)) { say($"QUEST TRIAL: {id} is already in playable.json; trial file not used"); continue; }
@@ -362,6 +372,7 @@ public static class QuestTrial
             try
             {
                 var q = JsonNode.Parse(File.ReadAllBytes(file))!.AsObject();
+                if (id == 65665) q["trial"] = new JsonObject { ["status"]="INFERRED rescue scenes" };
                 if (id == 65981) q = q["questTrial"]!.AsObject();
                 if (id == 65645)
                 {

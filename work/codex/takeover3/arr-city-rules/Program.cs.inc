@@ -5381,6 +5381,8 @@ try
     Need(plain.Find(65981)==null && forest.Find(65981)?.IsTrial==true,"QB11 trial");
     var surveyTrial=QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"survey65711"),[65981,65711,69391],Console.WriteLine),original);
     Need(surveyTrial.Find(65711)?.IsTrial==true && plain.Find(65711)==null,"survey trial");
+    var prison=QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"prison"),[65665],Console.WriteLine),original);
+    Need(prison.Find(65665)?.IsTrial==true && plain.Find(65665)==null,"prison trial");
     var def11=bindings[65981];
     Need(def11.QuestBattleId==11 && def11.TerritoryTypeId==233 && def11.HostTerritoryId==148 &&
          def11.Cfc==296 && def11.LevelSync==9 && def11.PromptSeq==1 && def11.BattleSeq==2 &&
@@ -5755,6 +5757,47 @@ try
             Need(nestReward.Reward is {Gil:186,Items:[{ItemId:5824,Count:2}]},"egg reward amount");
             Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(eggQuest),"egg saved");
             Console.WriteLine($"PASS 69391 {job} egg after {insertion} defeats");
+            var rescue15=Fresh(job,prison,oldTable,true);
+            const int prisonId=65665;
+            RouteLevel(rescue15,job,9);
+            Yes(rescue15.QuestAccept(Op(),prisonId,outpost),"rescue accept");
+            Yes(rescue15.QuestTalk(Op(),prisonId,1000465),"rescue briefing");
+            int RescueSeq()=>rescue15.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==prisonId).Seq;
+            for(int i=0;i<5;i++)
+            {
+                No(rescue15.QuestTalk(Op(),prisonId,1000740),"no early mage");
+                int prisoner=1000512+(Array.IndexOf(orders,order)+i*2)%5;
+                var freed=rescue15.QuestTalk(Op(),prisonId,prisoner);
+                Yes(freed,"rescue "+prisoner);
+                rescue15=Fresh(job,prison,oldTable,true);
+                No(rescue15.QuestTalk(Op(),prisonId,prisoner),"rescue duplicate");
+                Need(i==4?RescueSeq()==3:RescueSeq()==2 && freed.Entry!.Counters["UI8AL"]==i+1,"rescue count");
+            }
+            var host15=new QuestBattleInstanceHost(bindings,prison,rescue15,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(""))
+            {
+                DutyOn=()=>true, SourceTerritory=()=>148,
+                EnterWorld=(def,story,comp)=>{
+                    Need(def.TerritoryTypeId==225 && def.HostTerritoryId==148 && story.Enemies.Count()==1,"QB15 instance");
+                    return (null,new QuestBattleSpot(148,1,2,3,0));
+                }
+            };
+            var station15=new StationTrial(StationTrial.Parse(null,"instance",""),prison,rescue15,_=>Op(),_=>{}) {Instance=host15};
+            No(station15.BattleEnter(prisonId,15,1000516,0,0),"wrong rescue actor");
+            foreach(string outcome in new[]{"lost","timeout","abandoned","won"})
+            {
+                Yes(station15.BattleCheck(prisonId,15,1000740,0,0),"QB15 check");
+                Need(RescueSeq()==3 && host15.TakePendingEnter()==null,"QB15 check only");
+                Yes(station15.BattleEnter(prisonId,15,1000740,0,0),"QB15 enter");
+                Need(host15.TakePendingEnter()!=null && RescueSeq()==3,"QB15 pending");
+                var outcome15=host15.Result(outcome)!.Value;
+                Need(outcome15.Quest.Count==(outcome=="won"?2:0) && outcome15.Quest.All(x=>x.Accepted) &&
+                    host15.Result("won")==null && host15.Return()!=null && RescueSeq()==(outcome=="won"?5:3),"QB15 result");
+            }
+            Yes(rescue15.QuestTalk(Op(),prisonId,1000465),"rescue return");
+            var prisonPay=rescue15.QuestComplete(Op(),prisonId,1000100,-1);
+            Yes(prisonPay,"rescue report");
+            Need(prisonPay.Reward?.Gil==206 && Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(prisonId),"rescue saved");
+            Console.WriteLine($"PASS 65665 five rescues and synthetic QB15 {job} {order}");
         }
         if (ul)
         {

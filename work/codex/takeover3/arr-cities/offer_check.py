@@ -14,12 +14,12 @@ def probe():
     live=dict(re.findall(r'(?im)^\s+set "(OF_\w+)=(.*)"$',cmd.split('if "%OF_ARR_LIVE_ULDAH%"=="1" (')[1].split(')')[0]))
     base['OF_DUTY_WIRE']=re.search(r'if not defined OF_DUTY_WIRE set OF_DUTY_WIRE=(.*)',cmd)[1]
     configs={'default':{},'uldah':live,'limsa':{'OF_QUEST_TRIAL':'65643','OF_QB35':'1','OF_QUEST_EOBJ':'1'}}
-    configs['gridania-forest'] = dict(OF_QUEST_TRIAL='65981,65711,69391', OF_QB11='1', OF_QUEST_EOBJ='1',
+    configs['gridania-forest'] = dict(OF_QUEST_TRIAL='65981,65711,69391,65665', OF_QB11='1', OF_QUEST_EOBJ='1',
                                       OF_QUEST_EOBJ_SPAWN='1', OF_QUEST_REPORT_TRADE='1')
     configs['limsa-acn'] = dict(configs['limsa'], OF_QUEST_TRIAL='65645,65643')
     jobs={'uldah':{1:66104,2:66105,7:66106},'gridania':{4:65621,5:65659,6:65660},'limsa':{3:65644,26:65645}}
     expected={('default','uldah'):(3,66207), ('default','gridania'):(4,65981),
-              ('default','limsa'):(0,65643), ('uldah','uldah'):(7,65843), ('gridania','gridania'):(8,65665), ('limsa','limsa'):(6,66002)}
+              ('default','limsa'):(0,65643), ('uldah','uldah'):(7,65843), ('gridania','gridania'):(11,65913), ('limsa','limsa'):(6,66002)}
     checked=0
     for profile,extra in configs.items():
         for key in list(os.environ):

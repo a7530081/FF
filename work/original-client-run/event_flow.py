@@ -1368,6 +1368,10 @@ class EventFlow:
             s.ctx.update(quest=qid, seq=act['seq'])
             self._scene_begin(s, step, it, st['type'])
             return
+        if qid==65665 and plan.get('trial') and act['seq'] in (2,3):
+            # A missing actor mapping must never play a sibling scene or advance the prompt by talk.
+            self._finish(s,step)
+            return
         if qid == 66196 and act['seq'] == 4 and base == 1004621:
             step.notes.append('QB44 prompt unavailable; keep the post-duty step')
             self._finish(s, step)
