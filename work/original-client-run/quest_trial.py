@@ -83,6 +83,16 @@ def apply(plans, log=None, root=None):
         if qid == 66517 and any(os.environ.get(k) != '1' for k in ('OF_QUEST_EOBJ','OF_SCENES_NEW')):
             log('TRIAL 66517 requires footprint objects and scenes')
             continue
+        if qid == 66541:
+            import qb_prompt
+            if (any(os.environ.get(k) != '1' for k in ('OF_SCENES_NEW','OF_QB64','OF_QUEST_RANGE','OF_QUEST_EMOTE',
+                    'OF_QUEST_VARS','OF_ROOM_WARP','OF_WORKSHOP_TRIAL','OF_QUEST_ALLOW_HANDOVER'))
+                    or os.environ.get('OF_QUEST_VARS_SEED') == 'off' or os.environ.get('OF_NO_TRAVEL') == '1'
+                    or os.environ.get('OF_QUEST_RANGE_FALLBACK') == '0'
+                    or (os.environ.get('OF_QB_BIND') or '').strip().lower() == 'strict' or not qb_prompt.quest_served(qid)
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes', '66541.json'))):
+                log('TRIAL 66541 needs workshop travel, core trade, ride ranges and QB64')
+                continue
         if qid == 66540:
             import qb_prompt
             if (any(os.environ.get(k) != '1' for k in ('OF_SCENES_NEW','OF_QB63','OF_QUEST_EOBJ','OF_QUEST_EMOTE',

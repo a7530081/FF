@@ -31,7 +31,7 @@ def check(name, ok, info=''):
     print(('PASS ' if ok else 'FAIL ') + name + ((' :: ' + str(info)) if info and not ok else ''))
 
 
-LANE = ('OF_WORKSHOP_TRIAL', 'OF_ROOM_WARP', 'OF_QUEST_RANGE', 'OF_QUEST_RANGE_FALLBACK', 'OF_QUEST_VARS_SEED', 'OF_QUEST_VARS_COMPLETE', 'OF_DUTY_TITAN_TRIAL', 'OF_SPARK_REPORT', 'OF_DUTY_GARUDA_TRIAL', 'OF_DUTY_VIGIL_TRIAL', 'OF_DUTY_BRAY_TRIAL', 'OF_DUTY_COMBAT', 'OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB35', 'OF_QB39', 'OF_QB44', 'OF_QB60', 'OF_QB61', 'OF_QB62', 'OF_QB63', 'OF_QB86', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
+LANE = ('OF_WORKSHOP_TRIAL', 'OF_ROOM_WARP', 'OF_QUEST_RANGE', 'OF_QUEST_RANGE_FALLBACK', 'OF_QUEST_VARS_SEED', 'OF_QUEST_VARS_COMPLETE', 'OF_DUTY_TITAN_TRIAL', 'OF_SPARK_REPORT', 'OF_DUTY_GARUDA_TRIAL', 'OF_DUTY_VIGIL_TRIAL', 'OF_DUTY_BRAY_TRIAL', 'OF_DUTY_COMBAT', 'OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB35', 'OF_QB39', 'OF_QB44', 'OF_QB60', 'OF_QB61', 'OF_QB62', 'OF_QB63', 'OF_QB64', 'OF_NO_TRAVEL', 'OF_QB86', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
         'OF_QUEST_EVENT_ENEMIES', 'OF_QUEST_EMOTE', 'OF_QUEST_TRIAL', 'OF_SCENES_NEW', 'OF_QUEST_ALLOW_HANDOVER',
         'OF_QB_PROMPT', 'OF_QB_PROMPT_WIRE', 'OF_DUTY', 'OF_QB_WIRE', 'OF_QB_BIND', 'OF_DUTY_WIRE',
         'OF_OPENING', 'OF_QUEST_INTRO', 'OF_QUEST_SCENE_FLAGS', 'OF_QUEST_VARS', 'OF_QUEST_CUTSCENE_FLAGS')
@@ -949,14 +949,19 @@ for params,status,expected in [([],0,0),([0],0,0),([1,1],0,0),([1],53,0),([1],0,
     check('workshop decision %s/%d'%(params,status),len(moves)==expected and not ops(b) and not b.evflow.open,b.logs[-4:])
 env(**patrol63)
 
-# Source-only fixture. Do not offer the ride until the three route checks are available.
-core_source = next(q for q in evf.load_json(os.path.join(bf.DATA,'quests','definitions-e25d.json'))['quests'] if q['questId']==66541)
+core64 = dict(TRIAL, QUEST_TRIAL='66541', QB64='1', ROOM_WARP='1', WORKSHOP_TRIAL='1', QUEST_EMOTE='1', QUEST_RANGE='1')
 def core_bridge(seq,done=(66540,)):
-    b=bridge(156,active=[(66541,seq)] if seq else [],completed=done,level=46)
-    b.evflow.plans.quests[66541]=dict(core_source,trial={'fixture':True},capabilities=['hand-over'])
-    return b
+    return bridge(156,active=[(66541,seq)] if seq else [],completed=done,level=46)
 
-env(**workshop63)
+for key,value in [('QB64','0'),('QUEST_RANGE','0'),('QUEST_RANGE_FALLBACK','0'),('QB_BIND','strict'),('DUTY','0'),
+                  ('QUEST_ALLOW_HANDOVER','0'),('QUEST_EMOTE','0'),('QUEST_VARS_SEED','off'),('NO_TRAVEL','1'),
+                  ('ROOM_WARP','0'),('WORKSHOP_TRIAL','0'),('QB_PROMPT','0')]:
+    env(**dict(core64,**{key:value}))
+    b=core_bridge(0)
+    check('QB64 closed '+key,66541 not in b.evflow.plans.quests)
+env(**core64)
+b=core_bridge(0)
+check('QB64 offer',available(66541),b.build_logs[-5:])
 for seq,scene in [(0,2),(1,4),(3,8),(255,51)]:
     for choice in (0,1):
         b=core_bridge(seq)
@@ -979,7 +984,7 @@ for choice in (0,1):
         answer(b,entry=entry(66541,4))
         check('core trade continuation',plays(b)==[6,7],b.logs[-4:])
 
-env(**dict(workshop63, QUEST_RANGE='1', QUEST_RANGE_FALLBACK='1'))
+env(**core64)
 for seq,scene in [(4,9),(5,17),(6,23),(7,30)]:
     b=core_bridge(seq)
     talk(b,obj(4265704),66541)
@@ -1008,6 +1013,23 @@ for seq,centre in enumerate([(-169.747,14.219,-610.08),(-227.004,13.919,-669.496
     b.r_travel_update(dict(type='travel-update',reason='workshop',mounted=0,released=[]))
     check('ride end %d'%seq,b.ride_mount==0 and 'ActorControl' in names(b),b.logs[-4:])
 env(**patrol63)
+
+env(**core64)
+for selection in (0,1):
+    b=core_bridge(10)
+    talk(b,obj(4265705),66541)
+    check('QB64 prompt',plays(b)==[44],b.logs[-5:])
+    client_ct(b,ct(slot=0,kind=10,qb=64,p4=1))
+    req=qops(b,'battle-check')
+    check('QB64 check',len(req)==1 and (req[0]['seq'],req[0]['npc'])==(10,1006560),b.logs[-4:])
+    if not req: continue
+    check_answer(b,True)
+    ret(b,66541,44,[selection,0,0])
+    check('QB64 choice %d'%selection,[(x['npc'],x['questBattleId']) for x in qops(b,'battle-enter')]==[(1006560,64)]*selection and not qops(b,'talk'),b.logs[-4:])
+b=core_bridge(255)
+talk(b,obj(4321520),66541)
+ret(b,66541,50,[1,0,0])
+check('QB64 report',[m['op'] for m in ops(b)]==['complete'],b.logs[-5:])
 
 song86 = dict(TRIAL, QUEST_TRIAL='66503', QB86='1', QUEST_EOBJ='1', QUEST_REPORT_TRADE='1')
 for key,value in [('QB86','0'),('QB_BIND','strict'),('DUTY','0'),('QB_PROMPT','0'),('QUEST_BATTLE','prompt'),

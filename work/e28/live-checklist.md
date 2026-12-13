@@ -362,3 +362,8 @@ OF_QUEST_TRIAL=66538,69407、OF_SCENES_NEW=1、OF_QUEST_EOBJ=1、OF_QUEST_EVENT_
 ### 66540 回報前工坊入口
 
 沿用 66540 和工坊出口開關，戰後與斯拉佛伯恩交談。觀察場景 21 確認後是否到達室內、能否找希德回報及離開。未實機。
+
+
+### 66541（自然到站再驗）
+
+OF_QUEST_TRIAL 加入 66541。OF_SCENES_NEW、OF_QB64、OF_QUEST_RANGE、OF_QUEST_EMOTE、OF_QUEST_VARS、OF_ROOM_WARP、OF_WORKSHOP_TRIAL、OF_QUEST_ALLOW_HANDOVER、OF_DUTY、OF_QB_PROMPT 設 1。OF_QUEST_BATTLE=instance，保留旅行、位置偵測、物品初值與預設名稱綁定。觀察交件場景 7 後位置、試騎與三站、歡迎後畢格斯進場、戰後返回工坊。實機 OPEN。

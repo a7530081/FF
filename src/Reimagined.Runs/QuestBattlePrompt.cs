@@ -44,7 +44,7 @@ public static class QuestBattlePrompt
         var rows = doc.RootElement.GetProperty("battles");
         foreach (var row in rows.EnumerateArray()) yield return row;
         if (Path.GetFileName(path) != "instance-bindings.json") yield break;
-        foreach (var (qb, quest) in new[] { (35,66079), (39,65872), (44,66196), (60,66448), (61,66477), (62,66519), (63,66540), (86,66503) })
+        foreach (var (qb, quest) in new[] { (35,66079), (39,65872), (44,66196), (60,66448), (61,66477), (62,66519), (63,66540), (64,66541), (86,66503) })
         {
             if (Environment.GetEnvironmentVariable($"OF_QB{qb}") != "1" ||
                 (qb is 35 or 63 or 86 && Environment.GetEnvironmentVariable("OF_QUEST_EOBJ") != "1") ||
