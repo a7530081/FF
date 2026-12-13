@@ -1,0 +1,85 @@
+diff --git a/src/Reimagined.Runs/HermitJourney.cs b/src/Reimagined.Runs/HermitJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/HermitJourney.cs
+@@ -0,0 +1,80 @@
++using S=Reimagined.Runs.StoryDuty;
++using P=Reimagined.Runs.PhysicalDuty;
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public QuestOutcome TakeHermit(Operation op,RouteKey k,OpeningVisit? first,bool eligible,bool enabled=false)
++    {
++        if(!enabled || !eligible || k?.Quest!=69210 || !SameRoute(op,k,0) ||
++           first is not {Visit.SeqZero:0,OfferScene:0,Offered:true,Accepted:true,Prompt:null,AL:0,Flag:false} ||
++           !SeenAt(first.Visit,k,new(1032121,8147080,844,null),new(1,[new(1029566,8153168,844,0),new(1029567,8153169,844,1),new(1032218,8153170,844,2),new(1032219,8153171,844,3)],[],[])) ||
++           QRules().Catalog.Find(69210) is not {Level:80,IssuerNpc:1032121,IssuerTerritory:844} q ||
++           !q.Previous.SequenceEqual([69209]) || q.NextSeq(0)!=1)
++            return Refuse("accept",69210,"hermit-offer");
++        return QuestAccept(op,69210,1032121);
++    }
++
++    public QuestOutcome HermitTalk(Operation op,RouteKey k,SceneVisit? talk,int? al,bool? flag,
++                                    P.Open? prompt,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=69210 || !SameRoute(op,k,1) || al!=0 || flag!=false ||
++           talk?.SeqZero!=0 || !SeenAt(talk,k,new(1031726,8132062,813,4),new(6,[new(1031727,8132063,813,5),new(1031728,8132064,813,6),new(1031729,8132065,813,7)],[],[])) ||
++           prompt!=new P.Open(6,"LogMessageContentOpen",73,834))
++            return Refuse("talk",69210,"hermit-talk");
++        return QuestTalk(op,69210,1031726);
++    }
++
++    public S.Ack HermitWon(Operation op,RouteKey k,P.Entry? at,P.Display? display,S.Result? verdict,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=69210 || at?.Registered is not {Stage:2,Cfc:692} t ||
++           !SameRoute(op,k,2,t) || !P.SameVictory(t.Session,2,at,verdict,true) ||
++           P.MatchesDisplay(t.Session,2,display,true)!=true)return S.Refused("hermit-admission");
++        return StoryDutyWon(op,t.Session,verdict!,true);
++    }
++
++    public S.Ack HermitBack(Operation op,RouteKey k,S.Win win,S.Arrival arrival,int level,
++        int scene,int movie,int argument,bool? ended,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=69210 || level!=8136666 || arrival is not {Stage:3,Slot:14,SeqZero:>=0 and <=255 and not 3} ||
++           scene!=15 || movie!=2187 || ended!=true ||
++           win?.Evidence?.Registered is not {} t || !SameRoute(op,k,3,t,win) || arrival.Session!=t.Session ||
++           argument!=store.Read(state=>LogOf(Own(state,op)).Completed.Contains(68784)?1:0))
++            return S.Refused("hermit-arrival");
++        return StoryDutyReturned(op,t.Session,win,arrival,true);
++    }
++
++    public QuestOutcome HermitReport(Operation op,S.Win win,S.Arrival arrival,string back,RouteKey key,SceneVisit? visit,
++        Func<RouteKey,string,SingleSlotProof?>? host,bool enabled=false)
++    {
++        const int id=69210;
++        var rule=SingleSlotRules[id];
++        if(!enabled || key?.Quest!=id || string.IsNullOrWhiteSpace(back) || win?.Evidence?.Registered is not {} t ||
++           arrival?.Session!=t.Session || !SameRoute(op,key,255,t,win,back) ||
++           visit==null || visit.SeqZero!=null || !SeenAt(visit,key,rule.Receiver,new(16,[],[],[])) ||
++           host?.Invoke(key,op.Id) is not {DefaultHandled:true,CalledAccept:false,CalledAnnounce:false,
++             Active:true,Aborted:false,Reached:>0,Hidden:[],Positions:[],Reply:null,Choice:-1,Item:0,High:null} p ||
++           p.Key!=key || p.Operation!=op.Id || p.Target!=rule.Receiver || p.Scene!=rule.Scene ||
++           p.Reached>=p.Interacted || p.Interacted>=p.Dispatched || p.Dispatched>=p.RewardAccepted ||
++           p.RewardAccepted>=p.Completed || p.Completed>=p.Finished)
++            return Refuse("complete",id,"hermit-proof");
++        return store.Mutate(op,new {kind="hermit-report",win,arrival,back,op.CharacterId,key,visit,p},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(!CommittedArrival(state,op,t.Session,back,win,arrival,255))return Refuse("complete",id,"hermit-return");
++            return PayCheckedDuty(c,id,rule.Receiver.Npc,-1,rule.Rewards);
++        });
++    }
++
++    public QuestOutcome TakePatientBriefing(Operation op,RouteKey k,OpeningVisit? first,bool eligible,
++                                           bool? walkedOut,bool? transparency,bool enabled=false)
++    {
++        if(!enabled || !eligible || k?.Quest!=69211 || !SameRoute(op,k,0) || walkedOut!=true || transparency!=true ||
++           first is not {Visit.SeqZero:null,OfferScene:0,Offered:true,Accepted:true,Prompt:null,AL:null,Flag:null} ||
++           !SeenAt(first.Visit,k,new(1032451,8227883,813,null),new(1,[],[],[])) ||
++           QRules().Catalog.Find(69211) is not {IssuerNpc:1032451,IssuerTerritory:813} q ||
++           !q.Previous.SequenceEqual([69210]) || q.NextSeq(0)!=1)
++            return Refuse("accept",69211,"briefing-offer");
++        return QuestAccept(op,69211,1032451);
++    }
++}
