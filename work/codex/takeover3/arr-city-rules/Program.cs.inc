@@ -1946,6 +1946,22 @@ void CheckUniform(string job,string order,QuestCatalog trial)
     No(s.QuestEmote(Op(),patrol,centurion,59),"duplicate salute");
     s=Fresh(job,trial,oldTable,true);
     Need(Active(patrol).Seq==2,"salute persisted");
+    No(s.QuestInteract(Op(),patrol,2002329,4302067,0,2000771),"bait alone cannot clear battle");
+    var station=new StationTrial(StationTrial.Parse(null,"instance",""),trial,s,_=>Op(),_=>{});
+    var gate=new QuestHost(s,_=>Op(),_=>{}){StationBattleEnter=station.BattleEnter};
+    void Probe(int item,int obj,int row,string reason)
+    {
+        var msg=new JsonObject{["type"]="quest-op",["op"]="battle-enter",["questId"]=patrol,["questBattleId"]=63,
+            ["eobj"]=obj,["instance"]=row};
+        if(item!=0) msg["eventItem"]=item;
+        var reply=JsonSerializer.SerializeToNode(gate.Handle(msg))!;
+        Need(!(bool)reply["accepted"]! && (string?)reply["reason"]==reason && Active(patrol).Seq==2,"bait gate "+reply);
+    }
+    Probe(0,2002329,4302067,"patrol-item-or-site");
+    Probe(2000766,2002329,4302067,"patrol-item-or-site");
+    Probe(2000771,2002328,4302067,"patrol-item-or-site");
+    Probe(2000771,2002329,4302068,"patrol-item-or-site");
+    Probe(2000771,2002329,4302067,"quest-battle-data-incomplete");
     var done=Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed;
     Need(done.Contains(66537) && done.Contains(uniform),"both branches saved");
 }
@@ -4346,6 +4362,9 @@ try
     var patrolDoc=JsonNode.Parse(File.ReadAllBytes(uniformPath))!.AsObject();
     var patrolRow=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/quests/definitions-e25d.json")))!
         ["quests"]!.AsArray().Single(x=>(int)x!["questId"]! == 66540)!.DeepClone();
+    var baitStep=patrolRow["steps"]!.AsArray().Single(x=>(int)x!["seq"]! == 2)!;
+    baitStep["type"]="quest-battle";
+    baitStep["questBattleId"]=63;
     patrolDoc["quests"]!.AsArray().Add(patrolRow);
     var patrolPath=Path.Combine(sandbox,"patrol-catalog.json");
     File.WriteAllText(patrolPath,patrolDoc.ToJsonString());

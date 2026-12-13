@@ -809,6 +809,8 @@ def rewrite_rules(s, sst):
                 r['eventItem'] = sst.outcome['selectedEventItem']
         elif r.get('type') == 'quest-op' and r.get('op') == 'battle-enter':
             r = dict(r, eobj=s.ctx.get('eobj'), instance=s.ctx.get('eobjInstance') or 0)
+            if sst.outcome.get('selectedEventItem'):
+                r['eventItem'] = sst.outcome['selectedEventItem']
         out.append(r)
     sst.rules = out
     return sst

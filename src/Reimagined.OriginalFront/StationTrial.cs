@@ -102,11 +102,18 @@ public sealed class StationTrial(StationTrial.Switches switches, QuestCatalog qu
         return new("battle-check", questId, true, null, null, false, false, null, []);
     }
 
-    public QuestOutcome BattleEnter(int questId, int questBattleId, int npc, int eobj, int instance)
+    public QuestOutcome BattleEnter(int questId, int questBattleId, int npc, int eobj, int instance, int eventItem = 0)
     {
         if (switches.BattleMode is not { } mode) return new("battle-enter", questId, false, "unknown-op", null, false, false, null, []);
         var (refused, q, entry, step, atBattle) = Shared("battle-enter", questId, questBattleId);
         if (refused is not null) return refused;
+        if (questId == 66540)
+        {
+            if (mode != BattleInstance || !atBattle || entry.Seq != 2 || questBattleId != 63)
+                return No(questId, "patrol-instance-required");
+            if (eobj != 2002329 || instance != 4302067 || eventItem != 2000771)
+                return No(questId, "patrol-item-or-site");
+        }
         if (mode == BattleInstance)      // E27 quest-battle: the instance host answers (refusals never change the quest)
             return Instance is { } host ? host.Enter(q, entry, step, atBattle, questBattleId, npc, eobj, instance) : No(questId, "quest-battle-data-incomplete");
         if (mode == BattlePrompt)

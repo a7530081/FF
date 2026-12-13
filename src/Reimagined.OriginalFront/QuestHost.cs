@@ -26,11 +26,11 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
     public static bool EventEnemiesEnabled => QuestCatalog.FrontServedCapabilities.Contains(EventEnemyCapability);
     /// <summary>E26-stations (StationTrial.cs; both default off = every line below behaves as before; set by the live Bridge only, as plain
     /// members so this file needs no other type). EventEnemiesOn = the served capability OR the trial switch OF_QUEST_EVENT_ENEMIES=1 of this
-    /// host instance. StationBattleEnter (questId, questBattleId, npc, eobj, instance) answers the op "battle-enter" (OF_QUEST_BATTLE).</summary>
+    /// host instance. StationBattleEnter (questId, questBattleId, npc, eobj, instance, eventItem) answers the op "battle-enter" (OF_QUEST_BATTLE).</summary>
     public Func<System.Numerics.Vector3?>? FieldPosition { get; set; }
     public Func<int>? CurrentTerritory { get; set; }
     public bool StationEventEnemies { get; set; }
-    public Func<int, int, int, int, int, QuestOutcome>? StationBattleEnter { get; set; }
+    public Func<int, int, int, int, int, int, QuestOutcome>? StationBattleEnter { get; set; }
     /// <summary>E28 qb-entry-ct9003: quest-op "battle-check" (questId, questBattleId, npc, eobj, instance), side-effect free (StationTrial.BattleCheck);
     /// set together with StationBattleEnter. Without it the op stays "unknown-op".</summary>
     public Func<int, int, int, int, int, QuestOutcome>? StationBattleCheck { get; set; }
@@ -108,7 +108,7 @@ public sealed class QuestHost(RunService runs, Func<string, Operation> op, Actio
                     {
                         "abandon" when EventEnemiesOn => runs.QuestAbandon(op("quest-abandon"), q),
                         // E26-stations (OF_QUEST_BATTLE=prompt|aid-win on this host; without it the op stays "unknown-op" as before)
-                        "battle-enter" when StationBattleEnter is not null => StationBattleEnter(q, I("questBattleId"), npc, I("eobj"), I("instance")),
+                        "battle-enter" when StationBattleEnter is not null => StationBattleEnter(q, I("questBattleId"), npc, I("eobj"), I("instance"), I("eventItem")),
                         // E28 qb-entry-ct9003: asked by the front at the client's CT 9003, before it answers the prompt; never changes the quest
                         "battle-check" when StationBattleCheck is not null => StationBattleCheck(q, I("questBattleId"), npc, I("eobj"), I("instance")),
                         // E26-intro (host switch OF_QUEST_INTRO=1 attaches the table; without it IntroHandles is false and the arms below answer as before)

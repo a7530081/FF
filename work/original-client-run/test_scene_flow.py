@@ -240,6 +240,29 @@ while r.cur != prompt:
 res = r.on_return(prompt, [0])
 check(not res.rules and finishes(res) == 1, 'battle declined -> finish only')
 
+# Isolated hypothesis only: Inventory() does not prove the live return payload.
+from copy import deepcopy
+from types import SimpleNamespace
+import station_flow
+patrol = deepcopy(next(row for row in DOCS.get(66540)['interactions'] if row['headScene'] == 11))
+patrol['scenes'][0].update(role='select-event-item', requiredItem=2000771)
+site = SimpleNamespace(ctx={'eobj': 2002329, 'eobjInstance': 4302067})
+for selection in ([], [0], [2000766], [2000771, 1]):
+    trial = sf.SceneRun(66540, patrol, 66540, T)
+    trial.start()
+    denied = trial.on_return(11, selection)
+    check(not denied.rules and finishes(denied) == 1 and not plays(denied), 'QB63 reject selection %r' % selection)
+for answer in (0, 1):
+    trial = sf.SceneRun(66540, patrol, 66540, T)
+    trial.start()
+    selected = trial.on_return(11, [2000771])
+    check(plays(selected) == [12] and not selected.rules, 'QB63 selection alone does not enter')
+    decision = station_flow.rewrite_rules(site, trial.on_return(12, [answer]))
+    check(finishes(decision) == 1 and len(decision.rules) == answer, 'QB63 prompt decision')
+    if answer:
+        check([(op['op'], op['questBattleId'], op.get('eventItem'), op['eobj'], op['instance']) for op in decision.rules]
+              == [('battle-enter', 63, 2000771, 2002329, 4302067)], 'QB63 keep selected item on entry')
+
 bd = json.load(open(os.path.join(LANE, 'quest-battles', '%d.json' % (itq['startsQuestBattle']['questBattleId'])), encoding='utf-8'))
 qr = sf.QuestBattleRun(bd, qq, return_to={'territoryId': 141})
 e = qr.enter()
