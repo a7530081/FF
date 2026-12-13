@@ -1819,6 +1819,42 @@ void CheckCrystals(string job,string order,QuestCatalog trial)
     Need(new[]{66489,66491,66492,66495,66496,66497,66498,66499}.All(done.Contains),"crystal chain saved");
 }
 
+void CheckFootprints(string job,string order,QuestCatalog snow)
+{
+    var s=Fresh(job,plain,oldTable,true);
+    RouteLevel(s,job,44);
+    int choice="agm".IndexOf(order[0]);
+    No(s.QuestAccept(Op(),66514,1007473),"spark first");
+    Yes(s.QuestAccept(Op(),66056,1006730),"spark");
+    No(s.QuestComplete(Op(),66056,1006730,choice),"wrong Alphinaud");
+    Yes(s.QuestComplete(Op(),66056,1007630,choice),"Sands reward");
+    Yes(s.QuestAccept(Op(),66514,1007473),"counterattack");
+    Yes(s.QuestComplete(Op(),66514,1006380,choice),"observatory");
+    Yes(s.QuestAccept(Op(),66516,1006380),"letter");
+    No(s.QuestComplete(Op(),66516,1006518,choice),"letter missing");
+    No(s.QuestHandOver(Op(),66516,1006518),"wrong recipient");
+    Yes(s.QuestHandOver(Op(),66516,1006517),"letter received");
+    No(s.QuestHandOver(Op(),66516,1006517),"duplicate letter");
+    Yes(s.QuestComplete(Op(),66516,1006518,choice),"letter reward");
+    s=Fresh(job,snow,oldTable,true);
+    Yes(s.QuestAccept(Op(),66517,1006518),"snow offer");
+    int[] sites=[4301694,4301697,4301701,4301704,4301713];
+    for(int i=0;i<sites.Length;i++)
+    {
+        if(i==2) s=Fresh(job,snow,oldTable,true);
+        int obj=2002196+i;
+        No(s.QuestInteract(Op(),66517,2002681+i,4358197+i),"snow incidental");
+        No(s.QuestInteract(Op(),66517,obj,sites[(i+1)%5]),"snow wrong site");
+        No(s.QuestInteract(Op(),66517,2002196+(i+1)%5,sites[(i+1)%5]),"snow wrong order");
+        Yes(s.QuestInteract(Op(),66517,obj,sites[i]),"snow step "+i);
+        No(s.QuestInteract(Op(),66517,obj,sites[i]),"snow repeat");
+    }
+    No(s.QuestComplete(Op(),66517,1006521,-1),"snow talk first");
+    Yes(s.QuestTalk(Op(),66517,1006519),"under bridge");
+    Yes(s.QuestComplete(Op(),66517,1006521,-1),"snow report");
+    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(66517),"snow saved");
+}
+
 void CheckWind58(string job,QuestCatalog trial)
 {
     const int id=66055,npc=1007690;
@@ -4051,6 +4087,12 @@ try
     Environment.SetEnvironmentVariable("OF_DUTY_GARUDA_TRIAL","0");
     Need(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"wind58-off"),[66055],Console.WriteLine)==original,"Stone Garuda disabled");
     Environment.SetEnvironmentVariable("OF_DUTY_GARUDA_TRIAL","1");
+    Environment.SetEnvironmentVariable("OF_QUEST_EOBJ","0");
+    Need(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"footprint-off"),[66517],Console.WriteLine)==original,"footprint off");
+    Environment.SetEnvironmentVariable("OF_QUEST_EOBJ","1");
+    var footprintPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"footprint"),[66517],Console.WriteLine);
+    var footprintTrial=QuestCatalog.LoadTrial(footprintPath,original);
+    Need(plain.Find(66517)==null && footprintTrial.Find(66517)?.IsTrial==true,"footprint opt in");
     var wind58Path=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"wind58"),[66055],Console.WriteLine);
     var wind58Trial=QuestCatalog.LoadTrial(wind58Path,original);
     Need(plain.Find(66055)==null && wind58Trial.Find(66055)?.Step(2)?.DutyClearCfcId==58,"Stone Garuda trial");
@@ -4357,9 +4399,10 @@ try
             CheckCampfire(job,song86Trial,bindings);
             CheckGuardian(job,order,guardianTrial);
             CheckWind58(job,wind58Trial);
+            CheckFootprints(job,order,footprintTrial);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66055:0,syntheticGarudaDefeat=ul,syntheticQB86Result=ul,syntheticVigilDefeat=ul,syntheticQB61Result=ul,syntheticQB60Result=ul,riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66517:0,syntheticGarudaDefeat=ul,syntheticQB86Result=ul,syntheticVigilDefeat=ul,syntheticQB61Result=ul,syntheticQB60Result=ul,riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");

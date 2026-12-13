@@ -31,7 +31,7 @@ def check(name, ok, info=''):
     print(('PASS ' if ok else 'FAIL ') + name + ((' :: ' + str(info)) if info and not ok else ''))
 
 
-LANE = ('OF_QUEST_RANGE', 'OF_QUEST_RANGE_FALLBACK', 'OF_QUEST_VARS_SEED', 'OF_QUEST_VARS_COMPLETE', 'OF_DUTY_TITAN_TRIAL', 'OF_DUTY_GARUDA_TRIAL', 'OF_DUTY_VIGIL_TRIAL', 'OF_DUTY_BRAY_TRIAL', 'OF_DUTY_COMBAT', 'OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB35', 'OF_QB39', 'OF_QB44', 'OF_QB60', 'OF_QB61', 'OF_QB86', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
+LANE = ('OF_QUEST_RANGE', 'OF_QUEST_RANGE_FALLBACK', 'OF_QUEST_VARS_SEED', 'OF_QUEST_VARS_COMPLETE', 'OF_DUTY_TITAN_TRIAL', 'OF_SPARK_REPORT', 'OF_DUTY_GARUDA_TRIAL', 'OF_DUTY_VIGIL_TRIAL', 'OF_DUTY_BRAY_TRIAL', 'OF_DUTY_COMBAT', 'OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB35', 'OF_QB39', 'OF_QB44', 'OF_QB60', 'OF_QB61', 'OF_QB86', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
         'OF_QUEST_EVENT_ENEMIES', 'OF_QUEST_EMOTE', 'OF_QUEST_TRIAL', 'OF_SCENES_NEW', 'OF_QUEST_ALLOW_HANDOVER',
         'OF_QB_PROMPT', 'OF_QB_PROMPT_WIRE', 'OF_DUTY', 'OF_QB_WIRE', 'OF_QB_BIND', 'OF_DUTY_WIRE',
         'OF_OPENING', 'OF_QUEST_INTRO', 'OF_QUEST_SCENE_FLAGS', 'OF_QUEST_VARS', 'OF_QUEST_CUTSCENE_FLAGS')
@@ -100,7 +100,7 @@ def talk(b, target, handler):
 
 
 def ret(b, handler, scene, params, status=0):
-    op = 710 if len(params) <= 2 else 486
+    op = next(code for capacity,code,_ in ep.EVENT_RETURN if len(params) <= capacity)
     b._events_client(op, ep.encode_client(op, (handler, scene, status, params)))
 
 
@@ -1363,6 +1363,66 @@ for qid,seq,site,scene in [(66489,255,4260889,3),(66496,1,4268434,2),(66496,1,42
     ret(b,qid,scene,[1,2812 if qid==66489 else 0,0,0] if seq==255 else [0,0])
     check('crystal scene %d/%d'%(qid,scene),plays(b)==[scene] and [o['op'] for o in ops(b)]==
           ['complete' if seq==255 else 'talk'],b.logs[-4:])
+
+snow = dict(TRIAL, QUEST_TRIAL='66517', QUEST_EOBJ='1', SPARK_REPORT='1')
+for off in ('QUEST_EOBJ','SCENES_NEW'):
+    env(**dict(snow, **{off:'0'}))
+    b=bridge(155,completed=[66516],level=44)
+    check('snow closed '+off,not available(66517))
+env(**dict(snow, SPARK_REPORT='0'))
+b=bridge(130,completed=[66055],level=44)
+check('spark stays closed without report trial',not available(66056))
+env(**snow)
+b=bridge(212,active=[(66056,255)],level=44)
+talk(b,obj(4326395),66056)
+ret(b,66056,3,[0,0,0])
+check('spark decline skips cutscene',plays(b)==[3] and not ops(b) and not b.evflow.open,b.logs[-4:])
+for qid,prev,zone,site in [(66056,66055,130,4277023),(66514,66056,212,4309241),(66516,66514,155,4260908),(66517,66516,155,4273884)]:
+    b=bridge(zone,completed=[prev],level=44)
+    check('snow offer %d'%qid,available(qid),b.build_logs[-4:])
+    talk(b,obj(site),qid)
+    ret(b,qid,0,[1,0,0])
+    check('snow accept %d'%qid,[o['op'] for o in ops(b)]==['accept'],b.logs[-4:])
+    if ops(b):
+        answer(b,entry=entry(qid,1 if qid in (66516,66517) else 255))
+        ret(b,qid,1,[0,0])
+        check('snow intro %d'%qid,plays(b)==[0,1] and not b.evflow.open,b.logs[-4:])
+b=bridge(155,active=[(66516,1)],level=44)
+for ok in (0,1):
+    talk(b,obj(4273882),66516)
+    ret(b,66516,2,[ok,2000842,1,0,0] if ok else [0,0])
+    check('snow letter %d'%ok,[o['op'] for o in ops(b)]==(['hand-over'] if ok else []),b.logs[-4:])
+if ops(b):
+    answer(b,entry=entry(66516,255))
+    ret(b,66516,3,[0,0])
+    check('snow letter finish',plays(b)==[2,2,3] and not b.evflow.open,b.logs[-4:])
+for seq,(site,scene) in enumerate([(4301694,2),(4301697,10),(4301701,16),(4301704,22),(4301713,28)],1):
+    b=bridge(155,active=[(66517,seq)],level=44)
+    talk(b,obj(site),66517)
+    ret(b,66517,scene,[0,0],status=0x32)
+    check('snow cancelled %d'%seq,plays(b)==[scene] and not ops(b) and not b.evflow.open,b.logs[-4:])
+    talk(b,obj(site),66517)
+    ret(b,66517,scene,[0,0])
+    check('snow footprint %d'%seq,[(o['op'],o.get('instance')) for o in ops(b)]==[('interact',site)],b.logs[-4:])
+b=bridge(155,active=[(66517,6)],level=44)
+talk(b,obj(4274654),66517)
+ret(b,66517,62,[0,0])
+check('snow bridge',plays(b)==[62] and [o['op'] for o in ops(b)]==['talk'],b.logs[-4:])
+for qid,zone,site,head,item,tail in [(66056,212,4326395,3,27644,4),(66514,155,4260908,2,3649,3),
+                                     (66516,155,4273884,4,3431,None),(66517,155,4273900,73,0,None)]:
+    b=bridge(zone,active=[(qid,255)],level=44)
+    talk(b,obj(site),qid)
+    ret(b,qid,head,[1,item,0,0])
+    check('snow report %d'%qid,[(o['op'],o.get('choice')) for o in ops(b)]==[('complete',item)],b.logs[-4:])
+    if ops(b):
+        answer(b,cleared=True,completeFlag=True)
+        if tail:
+            ret(b,qid,tail,[0,0])
+        if qid==66056:
+            check('spark does not issue speculative travel',not any('scene travel request' in line for line in b.logs)
+                  and [m['name'] for m in b.link.msgs if m.get('type')=='command']==['scene on','scene off']
+                  and not any(m.get('type')=='travel-op' for m in b.link.msgs),b.logs[-4:])
+        check('snow close %d'%qid,plays(b)==([head,tail] if tail else [head]) and not b.evflow.open,b.logs[-4:])
 
 wind58 = dict(TRIAL, QUEST_TRIAL='66055', DUTY_GARUDA_TRIAL='1')
 for off in ('DUTY','DUTY_GARUDA_TRIAL','DUTY_COMBAT','SCENES_NEW'):

@@ -72,6 +72,9 @@ def apply(plans, log=None, root=None):
                 or not os.path.isfile(os.path.join(root or TRIAL_DIR, '..', 'range-triggers.json'))):
             log('TRIAL %d requires range positions, event enemies and ambush scenes' % qid)
             continue
+        if qid == 66517 and any(os.environ.get(k) != '1' for k in ('OF_QUEST_EOBJ','OF_SCENES_NEW')):
+            log('TRIAL 66517 requires footprint objects and scenes')
+            continue
         if qid == 66503:
             import qb_prompt
             if (any(os.environ.get(k) != '1' for k in ('OF_SCENES_NEW','OF_QB86','OF_QUEST_EOBJ','OF_QUEST_REPORT_TRADE',
@@ -219,6 +222,8 @@ def apply(plans, log=None, root=None):
                 continue
             if qid == 66475 and st['seq'] == 1 and st['type'] == 'kill':
                 continue  # The snowdrift is an object, not an NPC.
+            if qid == 66517 and st['type'] == 'interact-eobj':
+                continue  # The footprint object supplies the scene.
             if qid == 66447 and st['seq'] == 3 and st['type'] == 'interact-eobj':
                 continue  # Three distinct objects, not an NPC scene.
             if qid == 66503 and st['seq'] == 3 and st.get('questBattleId') == 86:

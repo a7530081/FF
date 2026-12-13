@@ -230,7 +230,7 @@ def apply(plans, supported, log=None, path=None):
         log('STATION switches ignored: the trial routes need OF_SCENES_NEW=1 (SceneRun path); nothing waived')
         return changed
     entries = dict(allow_list(path))
-    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 69401, 69406):
+    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66517, 69401, 69406):
         pilot = encounter_entry(plans, qid)
         if pilot:
             entries[qid] = pilot
@@ -416,6 +416,10 @@ BANQUET = {66391: [(137, 2, 2002598, 4331560, 27)],
            66392: [(139, 1, 2002083+i, 4293527+i, head) for i, head in enumerate((2, 3, 7))]}
 
 
+FOOTPRINTS = [(1,2002196,4301694,2),(2,2002197,4301697,10),(3,2002198,4301701,16),
+              (4,2002199,4301704,22),(5,2002200,4301713,28)]
+
+
 def encounter_entry(plans, qid):
     if qid == 66393:
         if not on('eobj') or not (plans.get(qid) or {}).get('trial') or os.environ.get('OF_DUTY_TITAN_TRIAL') != '1':
@@ -435,7 +439,7 @@ def encounter_entry(plans, qid):
             return None
         return dict(questId=qid, listed=False, eventObjects=[
             dict(seq=3, eobjBaseId=2002189, placements=[dict(territoryId=138, instanceId=4300218)])])
-    if qid not in (*SEARCH_SITES, *BAIT, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 69401, 69406) or not on('eobj') or (qid not in (66384, 66447, 66476, 66492) and not on('event-enemies')):
+    if qid not in (*SEARCH_SITES, *BAIT, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66517, 69401, 69406) or not on('eobj') or (qid not in (66384, 66447, 66476, 66492, 66517) and not on('event-enemies')):
         return None
     q = plans.get(qid)
     if not q or not q.get('trial'):
@@ -457,6 +461,10 @@ def encounter_entry(plans, qid):
         return dict(questId=qid, listed=False, eventObjects=[
             dict(seq=seq, eobjBaseId=obj, placements=[dict(territoryId=155, instanceId=site)])
             for seq,obj,site in ((1,2002170,4297129),(2,2002590,4330878))])
+    if qid == 66517:
+        return dict(questId=qid, listed=False, eventObjects=[
+            dict(seq=seq, eobjBaseId=obj, placements=[dict(territoryId=155, instanceId=site)])
+            for seq,obj,site,_ in FOOTPRINTS])
     if qid == 66447:
         return dict(questId=qid, listed=False, eventObjects=[
             dict(seq=3, eobjBaseId=2002139+i, placements=[dict(territoryId=155, instanceId=4293141+i)])
@@ -681,6 +689,10 @@ def route_quest_eobj(flow, s, step, entry):
                 (seq, base, inst, scenes[0]['scene']) not in ((1,2002170,4297129,3),(2,2002590,4330878,6))):
             return stop('wrong snow search')
         it = dict(it, completesStep=seq == 2 or (int(act['vars'][0]) & 15) == 3)
+    if qid == 66517:
+        if (not encounter_entry(flow.plans, qid) or flow.table.territory != 155 or len(scenes) != 1 or
+                (seq, base, inst, scenes[0]['scene']) not in FOOTPRINTS):
+            return stop('wrong footprint')
     if qid == 66447:
         if (not encounter_entry(flow.plans, qid) or flow.table.territory != 155 or seq != 3 or len(scenes) != 1 or
                 (base, inst, scenes[0]['scene']) not in ((2002139,4293141,10),(2002140,4293142,14),(2002141,4293143,12))):

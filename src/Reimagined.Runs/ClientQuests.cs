@@ -555,6 +555,14 @@ public sealed class QuestRules(QuestCatalog catalog)
             if (p.Seq==2 && (eobj,instance)==(2002590,4330878)) return Credit(q,p,st,eobj,1);
             return (false,"wrong-snow-stage",null);
         }
+        if (q.IsTrial && q.Id==66517)
+        {
+            if (st is not {Type:"interact-eobj"} || !st.TargetEobjPlacements.Contains((eobj,instance)) ||
+                (p.Seq,eobj,instance) is not ((1,2002196,4301694) or (2,2002197,4301697) or (3,2002198,4301701)
+                    or (4,2002199,4301704) or (5,2002200,4301713)))
+                return (false,"wrong-footprint",null);
+            return Credit(q,p,st,eobj,1);
+        }
         if (q.IsTrial && q.Id==66447)
         {
             if (p.Seq!=3 || st==null || !ReportTrades || !QuestVars.SeedOn || eobj is <2002139 or >2002141 ||

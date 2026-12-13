@@ -451,6 +451,12 @@ def scene_interaction(docs, qid, st, base=None):
             return it  # Reminder only. The field clear advances the quest.
         if st['seq'] != 0 and not it.get('completesStep'):
             continue
+        # 66056 scene 4 ends the quest inside the Sands. The script requests
+        # SKIP_FINALIZE_AUTO_FADEIN. It does not move the player on acceptance.
+        if (qid == 66056 and st['seq'] == 255 and b == 1007630 and os.environ.get('OF_SPARK_REPORT') == '1'
+                and [sc['scene'] for sc in it['scenes']] == [3, 4]
+                and [c['id'] for c in it['scenes'][1].get('cutscenes', [])] == [109,110,111,112]):
+            return dict(it, scenes=[it['scenes'][0], dict(it['scenes'][1], fadeOutWithoutFadeIn=False)])
         # unmeasured scene kinds stay on the E15 path: a fade-out without fade-in needs a zone move whose target is not in the scene data
         # (M3; 65881 seq 1) and a quest-battle prompt has no host side yet. Cutscene flags (M1) are sent as 0, like every E14/E15 scene.
         if any(sc.get('fadeOutWithoutFadeIn') or sc.get('startsQuestBattle') for sc in it.get('scenes', [])):
