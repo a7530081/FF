@@ -293,6 +293,43 @@ Check("emote_credit_names_the_npc_by_its_enpc_base_id_string", () =>
     }
 });
 
+// Live3 counted three different sylphs, but only a target selection at the receiver.
+// A valid server report here does not establish that the client sent a Talk.
+Check("69393_all_orders_distinct_dances_then_single_report", () =>
+{
+    const int quest = 69393, receiver = 1006674;
+    var q = merged.Find(quest)!;
+    Eq(receiver, q.ReceiverNpc);
+    int[] targets = [1000576, 1000563, 1000587];
+    int routes = 0;
+    foreach (int first in targets)
+    foreach (int second in targets.Where(x => x != first))
+    {
+        int last = targets.Single(x => x != first && x != second);
+        using var service = Fresh("dance", merged, q.Level, q.Previous.ToArray());
+        var (host, _, _) = Host(service, merged, StationTrial.Switches.Off);
+        True((bool)Msg(host, "accept", quest, ",\"npc\":" + q.IssuerNpc)["accepted"]!, "accept");
+        JsonObject Report() => Msg(host, "complete", quest, ",\"npc\":" + receiver);
+        int count = 0;
+        foreach (int target in new[] { first, second, last })
+        {
+            True(!(bool)Report()["accepted"]!, "report before all three");
+            var update = host.OnEmote(11, target.ToString());
+            True(update is not null, $"missing credit for {target}");
+            var step = J(update!)["entry"]!;
+            Eq(++count < 3 ? 1 : 255, (int)step["seq"]!, "dance sequence");
+            if (count < 3) Eq(count, (int)step["counters"]!["UI8AL"]!, "shared counter");
+            True(host.OnEmote(11, target.ToString()) is null, "repeated dance");
+        }
+        Eq(255, Seq(service, quest), "await report");
+        True(!(bool)Msg(host, "complete", quest, ",\"npc\":" + first)["accepted"]!, "wrong receiver");
+        True((bool)Report()["accepted"]!, "receiver");
+        True(!(bool)Report()["accepted"]!, "second report");
+        routes++;
+    }
+    Eq(6, routes);
+});
+
 // E27 quest-battle (OF_QUEST_BATTLE=instance): QuestBattleInstanceChecks.cs
 var (qbPassed, qbTotal) = QuestBattleInstanceChecks.Run(project, tmpRoot); total += qbTotal; failed += qbTotal - qbPassed;
 

@@ -549,6 +549,38 @@ b = bridge(152, active=[(69393, 1)], completed=[66251], level=21)
 b._e19_trigger(emote_ct(11, obj(ami['instanceId'])))
 check('without OF_QUEST_EMOTE the same emote names no target (today\'s behaviour)', [m for m in b.link.msgs if m.get('type') == 'emote'] == [dict(type='emote', emote=11, target=None)])
 
+# Live3 F87531/F88143: only the first /dance also produced event 994.
+# The rules own distinct-target credit. No Talk was recorded at the report marker.
+env(SCENES_NEW='1', QUEST_EMOTE='1', QUEST_VARS='1')
+b = bridge(152, active=[(69393, 1)], completed=[66251], level=21)
+first_dance = bytes.fromhex('f40100000b00000000000000000000000000000070020000907e110001000000')
+for i, npc in enumerate((1000576, 1000563, 1000587), 1):
+    target = obj(NPC[152][npc]['instanceId'])
+    b._e19_trigger(first_dance if i == 1 else emote_ct(11, target))
+    check('69393 dance %d names its actual target' % i, b.link.msgs[-1] == dict(type='emote', emote=11, target=str(npc)))
+    if i == 1:
+        b._events_client(994, bytes.fromhex('907e110001000000110f01000b000000'))
+        check('69393 first dance event closes without a second operation',
+              names(b).count('EventFinish') == 1 and not ops(b) and not b.evflow.open, names(b))
+    update = entry(69393, 1, counters={'UI8AL': i}) if i < 3 else entry(69393, 255)
+    b.r_quest_update(dict(type='quest-update', entry=update))
+    check('69393 update %d does not invent a report' % i, names(b).count('UpdateQuest') == i and not ops(b))
+    if i == 1:
+        b._e19_trigger(first_dance)
+        check('69393 repeated dance cannot locally advance without rules credit',
+              names(b).count('UpdateQuest') == 1 and b.evmirror.active[69393]['seq'] == 1)
+check('69393 report-ready with no Talk does not submit a reward',
+      b.evmirror.active[69393]['seq'] == 255 and not ops(b) and not b.evflow.open)
+# Counterfactual: simulate the missing Talk, not a credit from selection alone.
+talk(b, obj(4250366), 69393)
+check('69393 synthetic Talk to 1006674 offers scene 11 first', plays(b) == [11] and not ops(b))
+ret(b, 69393, 11, [1])
+check('69393 synthetic scene acceptance produces exactly one report',
+      [(o['op'], o['questId'], o['npc']) for o in ops(b)] == [('complete', 69393, 1006674)])
+answer(b, cleared=True, completeFlag=True)
+check('69393 report closes after the rules acknowledge it', not b.evflow.open and names(b).count('EventFinish') == 2)
+os.environ.pop('OF_QUEST_VARS', None)
+
 # ---------------------------------------------------------------------------------------------- event enemies on the front
 env(SCENES_NEW='1', QUEST_TRIAL=TRIAL_IDS, QUEST_EVENT_ENEMIES='1')
 k = PILOT[65938]['eventEnemies'][0]
