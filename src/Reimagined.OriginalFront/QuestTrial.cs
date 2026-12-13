@@ -178,6 +178,13 @@ public static class QuestTrial
                 say("QUEST TRIAL: 66540 needs QB63 patrol, targeted emote and seeded item");
                 continue;
             }
+            if (id==65711 && (new[]{"OF_SCENES_NEW","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN","OF_QUEST_VARS","OF_QUEST_ALLOW_HANDOVER","OF_QUEST_REPORT_TRADE"}
+                .Any(k=>Environment.GetEnvironmentVariable(k)!="1") ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","65711.json"))))
+            {
+                say("QUEST TRIAL: 65711 needs survey placements, counters and report trade");
+                continue;
+            }
             if (id==65981 && (new[]{"OF_SCENES_NEW","OF_QB11","OF_QUEST_EOBJ","OF_QUEST_EOBJ_SPAWN","OF_QUEST_REPORT_TRADE","OF_QUEST_ALLOW_HANDOVER","OF_QUEST_VARS"}
                 .Any(k=>Environment.GetEnvironmentVariable(k)!="1") || Environment.GetEnvironmentVariable("OF_QUEST_VARS_SEED")=="off" ||
                 QuestBattlePrompt.StrictBind || QuestBattlePrompt.ParseWire(Environment.GetEnvironmentVariable("OF_QB_WIRE")).Contains("noenemies") ||

@@ -524,6 +524,30 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         var st = q.Step(p.Seq);
+        if (q.IsTrial && q.Id==65711)
+        {
+            if (p.Seq!=1 || st==null || !st.TargetEobjPlacements.Contains((eobj,instance)) ||
+                !ReportTrades || !QuestVars.On || eventItem!=0) return (false,"wrong-survey-site",null);
+            p.Credited ??= [];
+            if (!p.Credited.Add(eobj)) return (false,"already-credited",null);
+            int book=p.Credited.Contains(2000141)?1:0, rope=p.Credited.Contains(2000149)?1:0;
+            int boxes=p.Credited.Count(id=>id is 2000147 or 2000148);
+            if (book==1 && boxes==2 && rope==1)
+            {
+                Advance(q,p);
+                // GetEventItems switches to a different set of counters at report.
+                p.Counters["UI8BH"]=book;
+                p.Counters["UI8BL"]=boxes;
+                p.Counters["UI8CH"]=rope;
+            }
+            else
+            {
+                p.Counters["UI8AL"]=p.Counters["UI8CH"]=book;
+                p.Counters["UI8BH"]=p.Counters["UI8CL"]=boxes;
+                p.Counters["UI8BL"]=p.Counters["UI8DH"]=rope;
+            }
+            return (true,null,View(q.Id,p));
+        }
         if (q.IsTrial && q.Id==65981 && (st==null || !st.TargetEobjPlacements.Contains((eobj,instance)) ||
             (p.Seq,eobj,instance) is not ((1,2000953,3802075) or (3,2001194,4202446)) ||
             !ReportTrades || !QuestVars.On || !QuestVars.SeedOn)) return (false,"wrong-qb11-object",null);
@@ -1147,6 +1171,9 @@ public sealed class QuestRules(QuestCatalog catalog)
         var st = q.Step(p.Seq);
         if (st is null || st.Type is not ("deliver-item" or "report")) return (false, "not-a-hand-over-step", null);
         if (!st.TargetNpcs.Contains(npc)) return (false, "wrong-npc", null);
+        if (q.IsTrial && q.Id==65711 && (!ReportTrades || p.Seq!=255 || st.ReportTradeNpc!=npc ||
+            p.Counters.GetValueOrDefault("UI8BH")!=1 || p.Counters.GetValueOrDefault("UI8BL")!=2 ||
+            p.Counters.GetValueOrDefault("UI8CH")!=1)) return (false,"survey-items-required",null);
         if (q.Id==69390 && ReportTrades && (p.Seq!=255 || st.ReportTradeNpc!=npc ||
             p.Counters.GetValueOrDefault("UI8BH")!=3)) return (false,"three-egg-sacs-required",null);
         if (q.IsTrial && q.Id==66057)
@@ -1258,7 +1285,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (st is null || st.Type != "report") return "not-ready";
         if (!st.TargetNpcs.Contains(npc)) return "wrong-npc";
         if (q.Trade is not null && TradeMulti.On) return TradeMulti.CompleteBlock(q, p);   // E27-handover: a single report trade comes first
-        if ((q.Id==66336 || q.VineyardTrial || q.Bait!=null || (q.Id is 65981 or 66054 or 66368 or 66447 or 66463 or 66475 or 66476 or 66492 or 66503 or 66537 or 69406 or 69407 && q.IsTrial)) && (!ReportTrades || st.ReportTradeNpc!=npc)) return "trade-not-configured";
+        if ((q.Id==66336 || q.VineyardTrial || q.Bait!=null || (q.Id is 65711 or 65981 or 66054 or 66368 or 66447 or 66463 or 66475 or 66476 or 66492 or 66503 or 66537 or 69406 or 69407 && q.IsTrial)) && (!ReportTrades || st.ReportTradeNpc!=npc)) return "trade-not-configured";
         if (q.Id==69399 && !p.ReportEmoteConfirmed) return "soothe-first";
         if (q.Id is 66280 or 66292 or 66323 or 66335 && q.Step(1)?.Type=="station-proof" && !ReportTrades) return "trade-not-configured";
         if ((p.EnvoyAcceptance is not null || (ReportTrades && st.ReportTradeNpc > 0)) && p.ReportTradeConfirmed != npc) return "trade-first";

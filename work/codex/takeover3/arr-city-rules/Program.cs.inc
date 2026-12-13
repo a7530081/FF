@@ -5379,6 +5379,8 @@ try
     Environment.SetEnvironmentVariable("OF_QB11","1");
     var forest=QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"forest"),[65981],Console.WriteLine),original);
     Need(plain.Find(65981)==null && forest.Find(65981)?.IsTrial==true,"QB11 trial");
+    var surveyTrial=QuestCatalog.LoadTrial(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"survey65711"),[65981,65711],Console.WriteLine),original);
+    Need(surveyTrial.Find(65711)?.IsTrial==true && plain.Find(65711)==null,"survey trial");
     var def11=bindings[65981];
     Need(def11.QuestBattleId==11 && def11.TerritoryTypeId==233 && def11.HostTerritoryId==148 &&
          def11.Cfc==296 && def11.LevelSync==9 && def11.PromptSeq==1 && def11.BattleSeq==2 &&
@@ -5687,6 +5689,35 @@ try
             Need(payment.Reward is {Gil:151,Items:[{ItemId:4552,Count:1}]},"egg reward");
             No(Fresh(job,plain,oldTable,true).QuestComplete(Op(),sacs,recipient,-1),"duplicate egg payment");
             Console.WriteLine($"PASS 69390 collection, handover and reward {job} {order}");
+            var survey=Fresh(job,surveyTrial,oldTable,true);
+            Yes(survey.QuestAccept(Op(),65711,recipient),"survey accept");
+            int[] bases=[2000141,2000147,2000148,2000149], surveySites=[2538891,2648853,2648854,2648855];
+            var indexes=order.Select(c=>"agm".IndexOf(c)).ToList();
+            indexes.Insert(Array.IndexOf(orders,order)%4,3);
+            No(survey.QuestInteract(Op(),65711,bases[1],surveySites[2]),"swapped toolboxes");
+            int books=0,boxes=0,ropes=0;
+            foreach(int index in indexes)
+            {
+                Yes(survey.QuestInteract(Op(),65711,bases[index],surveySites[index]),"survey item "+index);
+                if(index==0) books++; else if(index==3) ropes++; else boxes++;
+                survey=Fresh(job,surveyTrial,oldTable,true);
+                No(survey.QuestInteract(Op(),65711,bases[index],surveySites[index]),"duplicate survey");
+                var found=survey.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==65711);
+                int Count(string key)=>found.Counters.GetValueOrDefault("UI8"+key);
+                Need(books+boxes+ropes==4 ?
+                    found.Seq==255 && Count("BH")==1 && Count("BL")==2 && Count("CH")==1 :
+                    found.Seq==1 && Count("AL")==books && Count("BH")==boxes && Count("BL")==ropes &&
+                    Count("CH")==books && Count("CL")==boxes && Count("DH")==ropes,"survey counters");
+            }
+            No(survey.QuestComplete(Op(),65711,1000685,0),"survey trade first");
+            Yes(survey.QuestHandOver(Op(),65711,1000685),"survey trade");
+            No(survey.QuestComplete(Op(),65711,1000685,-1),"survey reward choice");
+            int choice=Array.IndexOf(orders,order)%3;
+            var paid=survey.QuestComplete(Op(),65711,1000685,choice);
+            Yes(paid,"survey reward");
+            Need(paid.Reward is {Gil:179} && paid.Reward.Items.Single().ItemId==new[]{3008,3000,5824}[choice],"survey selected gear");
+            No(Fresh(job,plain,oldTable,true).QuestComplete(Op(),65711,1000685,choice),"duplicate survey");
+            Console.WriteLine($"PASS 65711 survey {job} {order}");
         }
         if (ul)
         {

@@ -823,6 +823,14 @@ def build_quest(qid, srcs, trade, intro):
                 r.update(seed=None, seedBasis='refused: nibble %s also used by a counter or target gate of the seq' % x['var'])
                 item_rows.append(r)
                 continue
+            if qid == 65711 and seq == 255:
+                trade, = [s['args'] for s in lua_scene(lua,5)['steps'] if s.get('method')=='NpcTrade']
+                counts = {a['define']: n for a,n in zip(trade[3::3],trade[4::3],strict=True)}
+                if counts != {'ITEM0':1,'ITEM1':2,'ITEM2':1}:
+                    raise ValueError('65711 survey report items changed')
+                r.update(seed=counts[x['define']],seedBasis='Scene 5 NpcTrade literal quantities, report timing INFERRED')
+                item_rows.append(r)
+                continue
             if (seq, x['eventItemId']) in exchange:
                 r.update(seed=exchange[seq, x['eventItemId']],
                          seedBasis='exchange: one ITEM0 at first trade, one ITEM1 at report (held counts INFERRED)')

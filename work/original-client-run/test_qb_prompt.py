@@ -1380,6 +1380,42 @@ for confirm,reward in [(0,0),(1,0),(1,1)]:
     check('69390 report %d/%d'%(confirm,reward),plays(b)==[2]+[3]*confirm and
           [o['op'] for o in ops(b)]==['hand-over']*confirm+['complete']*reward,b.logs[-5:])
 
+survey65711=dict(forest11,QUEST_TRIAL='65981,65711')
+for key in ('QUEST_EOBJ','QUEST_EOBJ_SPAWN','QUEST_VARS','QUEST_REPORT_TRADE','QUEST_ALLOW_HANDOVER'):
+    env(**dict(survey65711,**{key:'0'}))
+    b=bridge(148,completed=[69390],level=5)
+    check('65711 closed '+key,65711 not in b.evflow.plans.quests)
+env(**survey65711)
+b=bridge(148,completed=[69390],level=5)
+check('65711 available',available(65711),b.build_logs[-6:])
+talk(b,obj(1145816),65711)
+ret(b,65711,0,[1,0,0])
+check('65711 offer',plays(b)==[0] and len(qops(b,'accept'))==1,b.logs[-4:])
+for site,base,scene in [(2538891,2000141,1),(2648853,2000147,2),(2648854,2000148,99),(2648855,2000149,100)]:
+    b=bridge(148,active=[(65711,1)],level=5,keep_entry=True)
+    stn.spawn_objects(b)
+    aid=b.evflow.table.entity_of.get(('eobj',site))
+    check('65711 placement %d'%site,aid and stn.spawn_objects(b)==0,b.logs[-4:])
+    if aid:
+        talk(b,aid,65711)
+        ret(b,65711,scene,[0,0])
+        check('65711 search %d'%site,plays(b)==[scene] and
+              [(x['eobj'],x['instance']) for x in qops(b,'interact')]==[(base,site)],b.logs[-5:])
+for accepted,pick in ((0,0),(1,3008),(1,3000),(1,5824)):
+    b=bridge(148,active=[(65711,255)],level=5)
+    goods=entry(65711,255,counters={'UI8BH':1,'UI8BL':2,'UI8CH':1})
+    b.evmirror.active[65711]=goods
+    talk(b,obj(1161162),65711)
+    ret(b,65711,5,[accepted,0,0])
+    trades=qops(b,'hand-over')
+    check('65711 trade %d'%accepted,len(trades)==accepted and (not trades or
+          [(i['eventItemId'],i['count']) for i in trades[0]['items']]==[(2000141,1),(2000146,2),(2000147,1)]),b.logs[-4:])
+    if trades:
+        answer(b,entry=goods)
+        ret(b,65711,92,[1,pick,0,0])
+    check('65711 report %d'%accepted,plays(b)==[5]+[92]*accepted and
+          [o['choice'] for o in qops(b,'complete')]==[pick]*accepted,b.logs[-5:])
+
 song86 = dict(TRIAL, QUEST_TRIAL='66503', QB86='1', QUEST_EOBJ='1', QUEST_REPORT_TRADE='1')
 for key,value in [('QB86','0'),('QB_BIND','strict'),('DUTY','0'),('QB_PROMPT','0'),('QUEST_BATTLE','prompt'),
                   ('QUEST_EOBJ','0'),('QUEST_REPORT_TRADE','0'),('QUEST_VARS_SEED','off')]:

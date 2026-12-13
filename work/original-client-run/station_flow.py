@@ -230,7 +230,7 @@ def apply(plans, supported, log=None, path=None):
         log('STATION switches ignored: the trial routes need OF_SCENES_NEW=1 (SceneRun path); nothing waived')
         return changed
     entries = dict(allow_list(path))
-    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66540, 66057, 66517, 66518, 66522, 66537, 66538, 69401, 69406):
+    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 65711, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66540, 66057, 66517, 66518, 66522, 66537, 66538, 69401, 69406):
         pilot = encounter_entry(plans, qid)
         if pilot:
             entries[qid] = pilot
@@ -323,10 +323,11 @@ def level_row_placement(flow, oid):
     position (no npcs table row), as a placement-table-like entry; None otherwise."""
     terr = int(getattr(flow.table, 'territory', 0) or 0)
     entries = allow_list()
-    if 65981 in flow.mirror.active:
-        site = encounter_entry(flow.plans, 65981)
-        if site:
-            entries = {**entries, 65981: site}
+    for qid in (65711,65981):
+        if qid in flow.mirror.active:
+            site = encounter_entry(flow.plans, qid)
+            if site:
+                entries = {**entries, qid: site}
     if 69401 in flow.mirror.active:
         egg = encounter_entry(flow.plans, 69401)
         if egg:
@@ -431,13 +432,13 @@ FOOTPRINTS = [(1,2002196,4301694,2),(2,2002197,4301697,10),(3,2002198,4301701,16
 
 
 def encounter_entry(plans, qid):
-    if qid == 65981:
+    if qid in (65711,65981):
         q = plans.get(qid)
-        if not q or not q.get('trial') or not eobj_spawn_on() or qid not in instance_quests():
+        if not q or not q.get('trial') or not eobj_spawn_on() or (qid==65981 and qid not in instance_quests()):
             return None
         objects = [dict(seq=s['seq'], eobjBaseId=o['eobjId'], name=o['name'],
                         placements=[dict(territoryId=o['territoryId'], instanceId=o['levelRow'], position=o['position'],
-                                         yaw=o['yaw'], layer=o['layer'])])
+                                         yaw=o['yaw'], layer=o.get('layer'))])
                    for s in q['steps'] for o in s.get('targetEobj', [])]
         return dict(questId=qid, listed=False, eventObjects=objects)
     if qid == 66393:
@@ -724,7 +725,11 @@ def route_quest_eobj(flow, s, step, entry):
         scenes = [dict(pair[0],role='select-event-item',requiredItem=2000766),pair[1]]
         it = dict(it, completesStep=True, headScene=first, scenes=scenes, playPlan=[
             dict(scene=first,playAfter=None,when=None),dict(scene=first+1,playAfter=first,when=None)])
-    if qid == 65981:
+    if qid == 65711:
+        if (seq!=1 or flow.table.territory!=148 or not encounter_entry(flow.plans,qid) or
+                not any(o['eobjId']==base and o['levelRow']==inst for o in st['targetEobj'])):
+            return stop('wrong survey placement')
+    elif qid == 65981:
         if (not encounter_entry(flow.plans,qid) or flow.table.territory!=148 or len(scenes)!=1 or
                 (seq,base,inst,scenes[0]['scene']) not in ((1,2000953,3802075,3),(3,2001194,4202446,5)) or
                 (seq==1 and not instance_prompt(qid,st,it))):
