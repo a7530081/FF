@@ -18,6 +18,16 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
     Func<(string JobId, string Role, int Level, IReadOnlyCollection<int> QuestsSeen, (int Territory, double X, double Y, double Z, double Rot) Here)> who)
 {
     public DutyCatalog Catalog => catalog;
+    public Func<int,int,int,(int Territory,double X,double Y,double Z,double Rot)?>? FinaleLanding { get; set; }
+
+    public static (int Territory,double X,double Y,double Z,double Rot)? FinaleExit(
+        DutySession session,string operation,int seq,
+        Func<int,int,int,(int Territory,double X,double Y,double Z,double Rot)?> resolve)
+    {
+        if (operation!="leave" || session.Phase!=DutyPhase.Cleared || session.Duty.UnlockQuest!=70058 ||
+            (session.Duty.Cfc,session.Duty.Territory,seq) is not ((16,1044,3) or (830,1048,5))) return null;
+        return resolve(seq,session.Duty.Cfc,session.Duty.Territory);
+    }
     public DutySession? Active { get; private set; }
     public HashSet<int> Cleared { get; } = [];
     /// <summary>store lane: called once per clear with (duty, first clear, clear key); Program.cs awards 戰利水晶 (OF_STORE_CURRENCY=1).</summary>
@@ -218,8 +228,11 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
                         runs.GetQuestSnapshot(op("garuda-return")).Active.Any(x=>x.Quest==66055 && x.Seq==3);
                     bool airship = s.Duty.Cfc==11 && s.Phase==DutyPhase.Cleared && name=="leave" &&
                         runs.GetQuestSnapshot(op("vigil-return")).Active.Any(x=>x.Quest==66488 && x.Seq==4);
+                    var finale=FinaleLanding is {} resolve && s.Duty.Cfc is 16 or 830
+                        ? FinaleExit(s,name,runs.GetQuestSnapshot(op("finale-return")).Active.FirstOrDefault(x=>x.Quest==70058)?.Seq ?? 0,resolve)
+                        : null;
                     if (s.Leave() is { } why) return Result(ctx, name, false, why);
-                    var l = s.Launch; Active = null;
+                    var l = finale ?? s.Launch; Active = null;
                     // Trial arrival at the airship landing, TC Level 4332874 (inferred).
                     if (windReturn) l=(130,-40.7974,84,-1.47258,-1.91366); // TC POPRANGE2
                     if (airship) l=(132,10.1149,-21.9709,119.751,-1.57826);

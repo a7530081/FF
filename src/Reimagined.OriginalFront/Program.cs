@@ -380,6 +380,14 @@ public sealed class Bridge : IDisposable
                 }
                 catch (Exception error) when (error is JsonException or KeyNotFoundException or InvalidOperationException) { Say($"duty combat world {d.Territory}: {error.Message}"); }
             }
+        if (DutyCombat && dutyHost!=null && quests?.Find(70058)?.IsTrial==true &&
+            territories.RegisterFinaleStaging())
+            dutyHost.FinaleLanding=(seq,cfc,source)=>
+            {
+                if (territories.FinaleReturn(seq,cfc,source) is not {} target) return null;
+                var point=target.Pop.Position;
+                return (target.Territory,point.X,point.Y,point.Z,target.Pop.Facing);
+            };
         Func<int, string?>? dataset = a.SpawnDataset
             ? id => File.Exists(Path.Combine(project, "data/original-client/spawns", $"{id}.json")) ? Path.Combine(project, "data/original-client/spawns", $"{id}.json")   // E8: every dataset territory (16 ARR field maps)
                 : territories.FieldMaps.TryGetValue(id, out var im) && im.Kind == "instance" && File.Exists(Path.Combine(project, "data/original-client/spawns/encounters", $"{id}.json"))
@@ -2520,6 +2528,13 @@ public sealed class Bridge : IDisposable
         Console.WriteLine($"QB return {JsonSerializer.Serialize(end, json)}");
         if (fields.Present(CharacterId)) fields.Leave(CharacterId, "quest-battle-" + outcome, tick, launch);
         if (battle!=null) fields.LevelSync.Remove(battle.Def.TerritoryTypeId);
+        if (outcome=="won" && launch.TerritoryId==1053 && battle is {Phase:"won",Def.QuestBattleId:5061,Def.QuestId:70058} &&
+            quests?.Find(70058)?.IsTrial==true && Career().ClientQuests?.Active.TryGetValue(70058,out var final)==true &&
+            territories.FinaleReturn(final.Seq,battle.Def.Cfc,battle.Def.TerritoryTypeId) is {} sands)
+        {
+            var pos=sands.Pop.Position;
+            if (ArriveTravel(sands.Territory,pos.X,pos.Y,pos.Z,sands.Pop.Facing,"finale victory")) return;
+        }
         if (outcome=="won" && battle is {Phase:"won",Def.QuestBattleId:65,Def.QuestId:66057} &&
             quests?.Find(66057)?.IsTrial==true && Career().ClientQuests?.Active.TryGetValue(66057,out var step)==true &&
             territories.EscapeDestination(step.Seq,launch.TerritoryId,default,true) is {} destination)

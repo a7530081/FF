@@ -1579,6 +1579,13 @@ class EventFlow:
     def vigil_arrival(self):
         return self._trial_arrival(66488, 132, 4, 7)
 
+    def finale_arrival(self):
+        # TC territory hooks require 1053 twice, then 212. The order of the
+        # content scenes is inferred. Scene 25 belongs to the solo encounter.
+        return (self._trial_arrival(70058, 1053, 3, 10) or
+                self._trial_arrival(70058, 1053, 5, 19) or
+                self._trial_arrival(70058, 212, 7, 30))
+
     def escape_arrival(self):
         return self._trial_arrival(66057, 130, 6, 40)
 
@@ -1589,6 +1596,8 @@ class EventFlow:
         q = self.plans.get(qid)
         st = self.plans.step(qid, seq) if q and q.get('trial') else None
         if not st or st.get('arrivalTerritory') != territory or [x['scene'] for x in st['scenes']] != [scene]:
+            return None
+        if qid == 70058 and st.get('type') != 'enter-area':
             return None
         step = Step()
         s = Session('Quest', qid, self.player_id, ev_type=ep.EVENT_TYPE['EnterTerritory'], arg=territory)

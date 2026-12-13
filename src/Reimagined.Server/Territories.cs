@@ -210,6 +210,46 @@ public sealed class TerritoryCatalog
         { Issues.Add($"{territoryId} {bgName}: instance markers unreadable ({error.Message})"); return false; }
     }
 
+    // 70058 shares terrain, not combat sessions. Only expose the quest layer's
+    // three TC PopRanges. No dungeon exits or unrelated map markers are inherited.
+    public bool RegisterFinaleStaging()
+    {
+        if (fieldMaps.ContainsKey(1053) || !maps.TryGetValue(212,out var sands) || sands.BgName!="w1e6" ||
+            !sands.Pops.TryGetValue(4332881,out var home) ||
+            !fieldMaps.TryGetValue(1044,out var arena) || arena.Kind!="instance" || arena.BgName!="w1d5" ||
+            !collisions.TryGetValue("w1d5",out var pack)) return false;
+        if (maps.TryGetValue(1053,out var current))
+            return current.Kind=="town" && current.BgName=="w1d5" && current.Pops.Count==3 &&
+                current.Pops.ContainsKey(9168838) && current.Pops.ContainsKey(9163576) && current.Pops.ContainsKey(9163577);
+        static bool Ground(TerritoryMap map,Vector3 pos) =>
+            FieldTerritory.Stand(map.Collision,pos) is {} floor && Math.Abs(floor.Y-pos.Y)<1;
+        var positions=new Dictionary<long,TerritoryPop>();
+        foreach(var id in new long[]{9168838,9163576,9163577})
+        {
+            if (!arena.Pops.TryGetValue(id,out var pop) || !Ground(arena,pop.Position)) return false;
+            positions.Add(id,pop);
+        }
+        if (!Ground(sands,home.Position) || !Ground(arena,new(-704,-185.661f,480))) return false;
+        maps[1053]=new TerritoryMap { TerritoryId=1053, BgPath=arena.BgPath, BgName=arena.BgName, CollisionSource=pack,
+            Exits=[], Pops=positions, CityId=null, Kind="town", PlaceName=null, Defects=arena.Defects };
+        return true;
+    }
+
+    // Arrival sequences and territory IDs are from the TC script. Which PopRange
+    // is used at each stage is inferred from the door and ACTOR5 proximity.
+    public (int Territory,TerritoryPop Pop)? FinaleReturn(int sequence,int cfc,int source)
+    {
+        if (!maps.TryGetValue(1053,out var stage) || !fieldMaps.TryGetValue(source,out var battle) ||
+            battle.Kind!="instance" || battle.BgName!="w1d5") return null;
+        return (sequence,cfc,source) switch
+        {
+            (3,16,1044) when stage.Pops.TryGetValue(9168838,out var door) => (1053,door),
+            (5,830,1048) when stage.Pops.TryGetValue(9163577,out var actor) => (1053,actor),
+            (7,867,1052) when maps.TryGetValue(212,out var sands) && sands.Pops.TryGetValue(4332881,out var home) => (212,home),
+            _ => null
+        };
+    }
+
     // Opt-in QB65. Only expose the two staging positions, never the host field's exits.
     public bool RegisterEscapeStaging()
     {

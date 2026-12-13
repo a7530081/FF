@@ -4861,6 +4861,41 @@ try
     Need(manorMaps.EscapeDestination(6,335,default,true) is {Territory:130,Pop.InstanceId:4103351} &&
         manorMaps.EscapeDestination(5,335,default,true)==null && manorMaps.EscapeDestination(6,156,default,true)==null &&
         manorMaps.EscapeDestination(6,335,default)==null,"escape victory only");
+    Need(!manorMaps.Maps.ContainsKey(1053) && !manorMaps.RegisterFinaleStaging(),"finale staging default off");
+    foreach(var territoryId in new[]{1044,1048,1052})
+        Need(manorMaps.RegisterInstance(territoryId,"w1d5","finale"),"finale terrain "+territoryId);
+    Need(manorMaps.FinaleReturn(3,16,1044)==null,"no implicit staging");
+    Need(manorMaps.RegisterFinaleStaging() && manorMaps.RegisterFinaleStaging(),"finale ground");
+    var staging=manorMaps.Maps[1053];
+    Need(!manorMaps.FieldMaps.ContainsKey(1053) && staging.Kind=="town" && staging.Pops.Count==3 &&
+        !staging.Exits.Any() && staging.Pops.ContainsKey(9163576),"staging isolation");
+    foreach(var (seq,cfc,zone,landing,pop) in new[]{(3,16,1044,1053,9168838),(5,830,1048,1053,9163577),(7,867,1052,212,4332881)})
+    {
+        Need(ReferenceEquals(staging.Collision,manorMaps.FieldMaps[zone].Collision),"shared terrain "+zone);
+        Need(manorMaps.FinaleReturn(seq,cfc,zone) is {} arrived && arrived.Territory==landing &&
+            arrived.Pop.InstanceId==pop,"finale pop "+seq);
+        Need(manorMaps.FinaleReturn(seq-1,cfc,zone)==null && manorMaps.FinaleReturn(seq,cfc+1,zone)==null &&
+            manorMaps.FinaleReturn(seq,cfc,zone==1044?1048:1044)==null,"reject other phase or arena "+seq);
+    }
+    foreach(var (seq,cfc,zone,content,pop) in new[]{(3,16,1044,86,9168838),(5,830,1048,20082,9163577)})
+    {
+        var encounter=new DutyDef(cfc,"test",zone,4,50,50,60,70058,[],[],null,null,0);
+        var session=new DutySession(encounter,1,DutyParty.Plan(4,"tank")!,(147,0,0,0,0));
+        (int,double,double,double,double)? Landing(int step,int duty,int source)
+        {
+            if (manorMaps.FinaleReturn(step,duty,source) is not {} dest) return null;
+            var point=dest.Pop.Position;
+            return (dest.Territory,point.X,point.Y,point.Z,dest.Pop.Facing);
+        }
+        Need(session.Enter(1)==null && DutyHost.FinaleExit(session,"leave",seq,Landing)==null,"no early warp");
+        Need(session.DirectorCleared(1,zone,content) && DutyHost.FinaleExit(session,"abandon",seq,Landing)==null &&
+            DutyHost.FinaleExit(session,"leave",seq-1,Landing)==null &&
+            DutyHost.FinaleExit(session,"leave",seq,(_,_,_)=>null)==null,"no abandoned or missing warp");
+        var expected=staging.Pops[pop];
+        Need(DutyHost.FinaleExit(session,"leave",seq,Landing) is {} point &&
+            point==(1053,(double)expected.Position.X,(double)expected.Position.Y,(double)expected.Position.Z,expected.Facing) &&
+            session.Leave()==null && DutyHost.FinaleExit(session,"leave",seq,Landing)==null,"finale exit only once");
+    }
     var westField=manorMaps.FieldMaps[140];
     Need(westField.BgName=="w1f1" &&
         Reimagined.Server.FieldTerritory.Stand(westField.Collision,new(-689f,65.1f,-815f)) is {} westFloor &&

@@ -1077,6 +1077,28 @@ for option in range(4):
     ret(b,69408,25,[1,option,17,19])
     check('morale reward %d'%option,[(o['op'],o['choice']) for o in ops(b)]==[('complete',option)],b.logs[-3:])
 
+# Isolated finale returns. The live trial is not registered while the three
+# encounter controllers are incomplete. Never infer a clear from a zone sync.
+for seq,zone,scene in [(3,1053,10),(5,1053,19),(7,212,30)]:
+    for status in (0,53):
+        b=bridge(zone,active=[(70058,seq)],level=50)
+        check('finale closed %d'%seq,b.evflow.finale_arrival() is None and not ops(b))
+        st=dict(type='enter-area',seq=seq,arrivalTerritory=zone,scenes=[dict(scene=scene)])
+        b.evflow.plans.quests[70058]=dict(questId=70058,trial=True,steps=[st])
+        step=b.evflow.finale_arrival()
+        if step is not None:
+            b._events_apply(step)
+        check('finale arrival %d'%seq,plays(b)==[scene] and not ops(b) and b.evflow.finale_arrival() is None,b.logs[-4:])
+        ret(b,70058,scene,[0,0],status=status)
+        check('finale return %d/%d'%(seq,status),[(m['op'],m['questId']) for m in ops(b)]==
+              ([] if status else [('room-arrival',70058)]),b.logs[-4:])
+        if not status and ops(b):
+            answer(b,entry=entry(70058,255 if seq==7 else seq+1))
+        check('finale released %d/%d'%(seq,status),not b.evflow.open,b.logs[-4:])
+    b=bridge(212 if zone==1053 else 1053,active=[(70058,seq)],level=50)
+    b.evflow.plans.quests[70058]=dict(questId=70058,trial=True,steps=[st])
+    check('finale wrong room %d'%seq,b.evflow.finale_arrival() is None and not ops(b))
+
 core64 = dict(TRIAL, QUEST_TRIAL='66541', QB64='1', ROOM_WARP='1', WORKSHOP_TRIAL='1', QUEST_EMOTE='1', QUEST_RANGE='1')
 def core_bridge(seq,done=(66540,)):
     return bridge(156,active=[(66541,seq)] if seq else [],completed=done,level=46)
