@@ -354,7 +354,14 @@ public sealed class Bridge : IDisposable
                 && File.Exists(Path.Combine(project,"data/original-client/spawns/encounters/1040.json"))
                 && !File.Exists(Path.Combine(project,"data/original-client/spawns/1040.json"))
                 && territories.RegisterInstance(1040,"f1d2","靜語莊園");
-            dutyHost = new DutyHost(DutyCatalog.Load(dutyData,manorTrial,brayTrial,titanTrial,vigilTrial,garudaTrial,castrumTrial && quests?.Find(69409)?.IsTrial==true), runs, Op, Say, DutyWho) { ClearExp = DutyHost.LoadClearExp(dutyData) };
+            bool praetoriumTrial=DutyCombat && a.SpawnDataset && quests?.Find(70058)?.IsTrial==true &&
+                Environment.GetEnvironmentVariable("OF_DUTY_PRAETORIUM_TRIAL")=="1" &&
+                File.Exists(Path.Combine(dutyData,"cfc-16.json")) &&
+                File.Exists(Path.Combine(project,"data/original-client/spawns/encounters/1044.json")) &&
+                !File.Exists(Path.Combine(project,"data/original-client/spawns/1044.json")) &&
+                territories.RegisterFinaleTrial();
+            dutyHost = new DutyHost(DutyCatalog.Load(dutyData,manorTrial,brayTrial,titanTrial,vigilTrial,garudaTrial,
+                castrumTrial && quests?.Find(69409)?.IsTrial==true,praetoriumTrial), runs, Op, Say, DutyWho) { ClearExp = DutyHost.LoadClearExp(dutyData) };
             if (inventory is not null)
                 dutyHost.CofferGrant = (item, key) =>
                 {
@@ -2638,8 +2645,9 @@ public sealed class Bridge : IDisposable
             // E25 duty director (original-front-duty-director-sastasha-v1): placements the director spawns later stay out at entry
             fields.HeldPlacements.Remove(dutyTerritory); dutyMobSeen.Clear();
             if (s.Duty.Cfc==15) fields.HeldPlacements[dutyTerritory]=[DutyCatalog.CastrumAlternate];
+            else if (s.Duty.Cfc==16) fields.HeldPlacements[dutyTerritory]=DutyCatalog.PraetoriumHeld();
             else if (DirectorHeld(s.Duty.Cfc) is { Count: > 0 } held) { fields.HeldPlacements[dutyTerritory] = held; Console.WriteLine($"DUTY DIRECTOR held {held.Count} placements (cfc {s.Duty.Cfc})"); }
-            if (!fields.ArriveByClient(Career(), dutyTerritory, feet, rot, tick, deferDutyParty:s.Duty.Cfc==15)) { Say($"duty combat world: {dutyTerritory} not entered"); return; }
+            if (!fields.ArriveByClient(Career(), dutyTerritory, feet, rot, tick, deferDutyParty:s.Duty.Cfc is 15 or 16)) { Say($"duty combat world: {dutyTerritory} not entered"); return; }
         }
         catch (RuleException error) { Say($"duty combat world refused: {error.Code} {error.Message}"); Console.WriteLine($"DUTY WORLD refused {error.Code} {error.Message}"); return; }
         territory = dutyTerritory;
@@ -3015,7 +3023,7 @@ public sealed class Bridge : IDisposable
     private object? DutyDefeat(string slain, int nameId)
     {
         var spawn = fields.DefeatedSpawn(CharacterId,slain);
-        if (dutyHost!.Active?.Duty.Cfc is 6 or 8 or 11 or 15 or 57 or 58 && spawn?.BNpcNameId!=nameId) return null;
+        if (dutyHost!.Active?.Duty.Cfc is 6 or 8 or 11 or 15 or 16 or 57 or 58 && spawn?.BNpcNameId!=nameId) return null;
         return dutyHost.OnInstanceDefeat(fields.TerritoryOf(CharacterId),nameId,fields.RetreatedIds.Contains(slain),tick,
             spawn?.InstanceId ?? 0,spawn?.BNpcBaseId ?? 0);
     }

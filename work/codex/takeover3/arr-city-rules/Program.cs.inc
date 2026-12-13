@@ -496,6 +496,8 @@ var manorContract=JsonNode.Parse(File.ReadAllBytes(Path.Combine(dutyRoot,"result
 Need(!dutyData.Duties.ContainsKey(6) && manorContract["finalDeathBinding"]==null &&
     (int)manorContract["clearSequence"]!.AsArray().Single()! ==2 &&
     (int)manorContract["objectives"]![1]!["territories"]![0]! ==148,"unregistered manor, return listener");
+var praetorium=DutyCatalog.Load(dutyRoot,false,praetoriumTrial:true);
+Need(!dutyData.Duties.ContainsKey(16) && !praetorium.Duties.ContainsKey(15),"Praetorium opt-in only");
 var castrumCatalog=DutyCatalog.Load(dutyRoot,false,castrumTrial:true);
 var manorCatalog=DutyCatalog.Load(dutyRoot,true);
 var manorMaps=Reimagined.Server.TerritoryCatalog.Load(root,false);
@@ -2417,19 +2419,58 @@ void CheckUniform(string job,string order,QuestCatalog trial,IReadOnlyDictionary
     Need(PraetoriumOpen() && !UltimaOpen(),"only Praetorium");
     foreach(var (seq,cfc,zone,ic,minutes) in new[]{(2,16,1044,86,120),(4,830,1048,20082,60)})
     {
-        var duty=new DutyDef(cfc,"isolated",zone,4,50,50,minutes,last,[],[],null,null,0);
+        var duty=cfc==16 ? praetorium.Duties[cfc] : new DutyDef(cfc,"isolated",zone,4,50,50,minutes,last,[],[],null,null,0);
+        var finaleHost=new DutyHost(praetorium,s,_=>Op(),_=>{},()=>
+            (job,job=="GLA"?"tank":"damage",50,DutyHost.UnlockQuests(s.GetQuestSnapshot(Op())).ToList(),(147,-115.185,47.372,28.674,0.0)));
+        finaleHost.FinaleLanding=(stage,code,src)=>{
+            if(manorMaps.FinaleReturn(stage,code,src) is not {} landing) return null;
+            var p=landing.Pop.Position;
+            return (landing.Territory,p.X,p.Y,p.Z,landing.Pop.Facing);
+        };
+        long clock16=0;
+        JsonNode Op16(string op)=>JsonSerializer.SerializeToNode(finaleHost.Handle(new JsonObject
+            {["type"]="duty-op",["op"]=op,["cfc"]=cfc},++clock16))!;
         var session=new DutySession(duty,seq,party15,(seq==2?147:1053,0,0,0,0));
+        if(cfc==16)
+        {
+            Need((string?)Op16("register")["action"]=="ready" && (int)Op16("commence")["territory"]! ==1044 &&
+                (int)Op16("abandon")["returnTerritory"]! ==147 && Active(last).Seq==2,"Praetorium abandon");
+            Need((string?)Op16("register")["action"]=="ready" && (string?)Op16("commence")["action"]=="enter","Praetorium retry");
+            session=finaleHost.Active!;
+        }
+        else Need(session.Enter(1)==null,"Ultima trial entry");
         var handler=new QuestHost(s,_=>Op(),_=>{});
         bool Award(int id)=>(bool)JsonSerializer.SerializeToNode(handler.OnDutyAward(id,session))!["accepted"]!;
         int other=cfc==16?830:16;
-        Need(Active(last).Seq==seq && session.Enter(1)==null && !Award(cfc),"entered without clear");
+        Need(Active(last).Seq==seq && session.Phase==DutyPhase.Entered && !Award(cfc),"entered without clear");
         No(s.QuestDutyCleared(Op(),other),"wrong duty order");
         No(s.QuestBattleResult(Op(),last,5061,true),"no solo skip");
         No(s.QuestRoomArrival(Op(),last,1053),"no early return");
         Need(!session.DirectorCleared(seq,zone,cfc) && !session.DirectorCleared(seq,zone+1,ic) &&
             !session.DirectorCleared(seq+1,zone,ic) && session.BossDown(1)=="director-result-required","wrong result");
-        Need(session.DirectorCleared(seq,zone,ic) && !Award(other) && Award(cfc) && !Award(cfc),"distinct duty result");
-        Need(session.Leave()==null && !Award(cfc),"stale result");
+        if(cfc==16)
+        {
+            Need(finaleHost.OnInstanceDefeat(zone,2134,false,clock16,4329522,1972)==null &&
+                finaleHost.OnInstanceDefeat(zone,2136,false,clock16,4329501,410)==null &&
+                finaleHost.OnInstanceDefeat(zone,2136,false,clock16,4312515,2032)==null &&
+                finaleHost.OnInstanceDefeat(zone,2136,false,clock16,4305650,14453)==null &&
+                finaleHost.OnInstanceDefeat(zone,2135,true,clock16,4305469,1437)==null &&
+                finaleHost.OnInstanceDefeat(1048,2135,false,clock16,4305469,1437)==null,"Praetorium placement guards");
+            foreach(var key in order)
+            {
+                var boss16=duty.Bosses["agm".IndexOf(key)];
+                var loc=boss16.RequiredSpawn!.Value;
+                var msg=JsonSerializer.SerializeToNode(finaleHost.OnInstanceDefeat(zone,boss16.BNpcNameId,false,++clock16,loc.Instance,loc.Base))!;
+                Need((string?)msg["action"]==(session.BossesDown.Count==3?"award":"state") &&
+                    finaleHost.OnInstanceDefeat(zone,boss16.BNpcNameId,false,clock16,loc.Instance,loc.Base)==null,"Praetorium credit once");
+                if(session.BossesDown.Count<3) Need(!Award(cfc),"no partial credit");
+            }
+        }
+        else Need(session.DirectorCleared(seq,zone,ic),"synthetic Ultima result");
+        Need(!Award(other) && Award(cfc) && !Award(cfc),"distinct duty result");
+        if(cfc==16) Need((int)Op16("leave")["returnTerritory"]! ==1053,"Praetorium return");
+        else Need(session.Leave()==null,"Ultima exit");
+        Need(!Award(cfc),"stale result");
         s=Fresh(job,trial,oldTable,true);
         Need(Active(last).Seq==seq+1 && UltimaOpen()==(seq==4),"return pending");
         No(s.QuestRoomArrival(Op(),last,zone),"not at staging");
@@ -5073,6 +5114,19 @@ try
     Need(!manorMaps.Maps.ContainsKey(1053) && !manorMaps.RegisterFinaleStaging(),"finale staging default off");
     Need(manorMaps.FinaleReturn(3,16,1044)==null,"no implicit staging");
     Need(manorMaps.RegisterFinaleTrial() && manorMaps.RegisterFinaleTrial(),"finale ground without catalog duties");
+    var arena16=manorMaps.FieldMaps[1044];
+    var field16=Reimagined.Server.FieldTerritory.Load(arena16,root,[],
+        datasetPath:Path.Combine(root,"data/original-client/spawns/encounters/1044.json"));
+    var entry16=praetorium.Duties[16].Entrance!;
+    Need(Reimagined.Server.FieldTerritory.Stand(arena16.Collision,new((float)entry16[0],(float)entry16[1],(float)entry16[2]))!=null,"Praetorium arrival");
+    var active16=field16.Spawns.Where(x=>!DutyCatalog.PraetoriumHeld().Contains(x.InstanceId)).ToList();
+    Need(!active16.Any(x=>x.BNpcNameId is 2137 or 2143),"later battles isolated");
+    foreach(var boss16 in praetorium.Duties[16].Bosses)
+    {
+        var row16=active16.Single(x=>x.BNpcNameId==boss16.BNpcNameId);
+        Need((row16.InstanceId,row16.BNpcBaseId)==boss16.RequiredSpawn && row16.Name==boss16.Name,"Praetorium live placement");
+        Console.WriteLine($"IC86 {row16.InstanceId} {row16.BNpcNameId} {row16.Home}");
+    }
     var staging=manorMaps.Maps[1053];
     Need(!manorMaps.FieldMaps.ContainsKey(1053) && staging.Kind=="town" && staging.Pops.Count==3 &&
         !staging.Exits.Any() && staging.Pops.ContainsKey(9163576),"staging isolation");

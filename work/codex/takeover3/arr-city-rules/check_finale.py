@@ -57,6 +57,30 @@ for i, rid in enumerate((9168838,9163576,9163577,4332881)):
         assert all(abs(row[k]-p)<0.01 for k,p in zip('XYZ',pops[rid]['matrix'][12:15]))
 assert any(x['method']=='PlayStaffRoll' for x in scenes[30])
 assert any(x['method']=='QuestReward' for x in scenes[36])
+# The trial reuses the supplied 1044 placements. Never assume the modern bodies
+# share the old model or that the three deaths are a native director result.
+layout = read('data/original-client/spawns/encounters/1044.json')
+assert layout['territory']['territoryType']==1044 and layout['territory']['bg']=='w1d5'
+assert layout['x_arr']['contentFinderCondition']['contentFinderConditionId']==16
+placement = {p['instanceId']:(g,p) for g in layout['ambient'] for p in g['points']}
+actors = [(4304853,2134,1972,14450,6),(4305469,2135,1437,14451,2),(4305650,2136,1441,14453,2)]
+def rows(table,keys):
+    return C.S.read(C.EXD,table,Path(f'state/test-work/story-schemas/{table}.yml'),rows=set(keys))
+names16 = rows('BNpcName',[2134,2135,2136])
+base16 = rows('BNpcBase',[1972,1437,1441,14450,14451,14453,410,2032])
+for site,name,base,modern,rank in actors:
+    g,p = placement[site]
+    assert g['bnpcName']['id']['value']==name and g['bnpcBase']['value']==base
+    assert g['bnpcName']['tcName']['value']==names16[name]['Singular']
+    assert p['layer']=='LVD_bnpc_mboss_01' and base16[base]['Rank']==rank
+    assert all(base16[base][k]==base16[modern][k] for k in ('BNpcCustomize','NpcEquip'))
+    print('IC86 adapted',site,name,names16[name]['Singular'],base,'model',base16[base]['ModelChara'],'vs',base16[modern]['ModelChara'])
+assert base16[410]['Rank']==base16[2032]['Rank']==0
+for site,bound in [(4304853,.10),(4329522,12)]:
+    dist = math.dist(placement[site][1]['position'],pops[9058472]['position'])
+    assert dist<bound and (site==4304853 or dist>11)
+door, = [x for x in markers['eventRanges'] if x['InstanceId']==9058465]
+assert math.dist(door['position'],read('data/original-client/duties/cfc-16.json')['entrance']['marker']['position'])<.001
 # Managed SG is a location cross-check only. No modern enemy binding follows from VFX.
 assert ic[5061]['ContentDirectorManagedSG'] == 88
 raw = (C.EXD/'ContentDirectorManagedSG_0.exd').read_bytes()

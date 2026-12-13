@@ -67,19 +67,22 @@ public sealed class DutyCatalog
     // Adapted CFC15 trial. The legacy actors share a position, so we use only the rank-2
     // placement and require both mid bosses as well. No native final-death binding is claimed.
     public const long CastrumAlternate=4249676;
-    private static List<DutyBoss> CastrumTargets(string dir)
+    // Exclude duplicate actors and later duties from the shared legacy w1d5 layout.
+    public static HashSet<long> PraetoriumHeld() =>
+        [4329522,4329501,4312515,4323731,4334406,4305689,4305719,4305720,4331588];
+    private static List<DutyBoss> TrialTargets(string dir,int cfc,int territory,string bg)
     {
-        using var doc=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(dir,"..","spawns","encounters","1043.json")));
+        using var doc=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(dir,"..","spawns","encounters",$"{territory}.json")));
         var data=doc.RootElement;
-        if (data.GetProperty("territory").GetProperty("territoryType").GetInt32()!=1043 ||
-            data.GetProperty("territory").GetProperty("bg").GetString()!="w1d4" ||
-            data.GetProperty("x_arr").GetProperty("contentFinderCondition").GetProperty("contentFinderConditionId").GetInt32()!=15)
-            throw new InvalidDataException("Castrum encounter mismatch");
+        if (data.GetProperty("territory").GetProperty("territoryType").GetInt32()!=territory ||
+            data.GetProperty("territory").GetProperty("bg").GetString()!=bg ||
+            data.GetProperty("x_arr").GetProperty("contentFinderCondition").GetProperty("contentFinderConditionId").GetInt32()!=cfc)
+            throw new InvalidDataException($"CFC {cfc} encounter mismatch");
         var rows=data.GetProperty("ambient").EnumerateArray().SelectMany(g=>g.GetProperty("points").EnumerateArray()
             .Select(p=>(Group:g,Point:p))).ToDictionary(x=>x.Point.GetProperty("instanceId").GetInt64());
         DutyBoss Target(long site,int baseId,int nameId,int rank,string layer,string role)
         {
-            if (!rows.TryGetValue(site,out var row)) throw new InvalidDataException("Castrum placement missing");
+            if (!rows.TryGetValue(site,out var row)) throw new InvalidDataException($"CFC {cfc} placement missing");
             var g=row.Group;
             var name=g.GetProperty("bnpcName");
             var text=name.GetProperty("tcName").GetProperty("value").GetString();
@@ -87,8 +90,17 @@ public sealed class DutyCatalog
                 g.GetProperty("bnpcBase").GetProperty("value").GetInt32()!=baseId ||
                 g.GetProperty("x_arr").GetProperty("bnpcBaseSheet").GetProperty("value").GetProperty("rank").GetInt32()!=rank ||
                 row.Point.GetProperty("layer").GetString()!=layer)
-                throw new InvalidDataException($"Castrum placement changed: {site}");
+                throw new InvalidDataException($"CFC {cfc} placement changed: {site}");
             return new DutyBoss(role,nameId,text){RequiredSpawn=(site,baseId)};
+        }
+        if(cfc==16)
+        {
+            const string layer="LVD_bnpc_mboss_01";
+            // 4304853 lies within 10 cm from remake PopRange 9058472. The two other Gaius
+            // bodies are rank 0. This is an adapted objective set, not a native script.
+            return [Target(4304853,1972,2134,6,layer,"mid"),
+                    Target(4305469,1437,2135,2,layer,"mid"),
+                    Target(4305650,1441,2136,2,layer,"final")];
         }
         _=Target(CastrumAlternate,2027,2118,6,"LVD_bnpc_boss","alternate");
         return [Target(4248226,1882,557,6,"LVD_bnpc_mboss_02","mid"),
@@ -96,11 +108,12 @@ public sealed class DutyCatalog
                 Target(4302710,1438,2118,2,"LVD_bnpc_boss","final")];
     }
 
-    public static DutyCatalog Load(string dir, bool manorTrial, bool brayTrial=false, DutyBoss? titanTrial=null, bool vigilTrial=false, DutyBoss? garudaTrial=null, bool castrumTrial=false)
+    public static DutyCatalog Load(string dir, bool manorTrial, bool brayTrial=false, DutyBoss? titanTrial=null, bool vigilTrial=false, DutyBoss? garudaTrial=null, bool castrumTrial=false, bool praetoriumTrial=false)
     {
         var res = new Dictionary<int, DutyDef>();
         using var index = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(dir, "index.json")));
         var files = index.RootElement.GetProperty("duties").EnumerateArray().Select(e=>e.GetProperty("file").GetString()!).ToList();
+        if (praetoriumTrial && !files.Contains("cfc-16.json")) files.Add("cfc-16.json");
         if (castrumTrial && !files.Contains("cfc-15.json")) files.Add("cfc-15.json");
         if (manorTrial && !files.Contains("cfc-6.json")) files.Add("cfc-6.json");
         if (titanTrial!=null && !files.Contains("cfc-57.json")) files.Add("cfc-57.json");
@@ -158,7 +171,14 @@ public sealed class DutyCatalog
                 (def is not {Cfc:15,Territory:1043,UnlockQuest:69409,TotalPlayers:4,LevelRequired:50,LevelSync:50,TimeLimitMin:90}
                  || def.Bosses.Count!=0 || def.Entrance is not [264.95,87.4489,-95.4456]))
                 throw new InvalidDataException("CFC 15 trial data changed");
-            if (castrumTrial && file=="cfc-15.json") def=def with {Bosses=CastrumTargets(dir)};
+            if (castrumTrial && file=="cfc-15.json") def=def with {Bosses=TrialTargets(dir,15,1043,"w1d4")};
+            if (praetoriumTrial && file=="cfc-16.json")
+            {
+                if (def is not {Cfc:16,Territory:1044,UnlockQuest:70058,TotalPlayers:4,LevelRequired:50,LevelSync:50,TimeLimitMin:120}
+                    || def.Bosses.Count!=0 || def.Entrance is not [135.9432,187.0393,0.4456])
+                    throw new InvalidDataException("CFC 16 trial data changed");
+                def=def with {Bosses=TrialTargets(dir,16,1044,"w1d5")};
+            }
             res[def.Cfc] = def;
         }
         return new DutyCatalog(res);
@@ -220,13 +240,15 @@ public sealed class DutySession
 
     // Field events only. Defeated instance actors do not respawn. Count the set in any
     // order so defeating the last-room actor early cannot strand a party.
-    public string? CastrumDefeat(int nameId,long site,int baseId)
+    public string? TrialDefeat(int nameId,long site,int baseId)
     {
         if (Phase!=DutyPhase.Entered || Instance<=0 ||
-            Duty is not {Cfc:15,Territory:1043,TotalPlayers:4,UnlockQuest:69409,Bosses.Count:3} ||
+            Duty is not {TotalPlayers:4,Bosses.Count:3} ||
+            (Duty.Cfc,Duty.Territory,Duty.UnlockQuest) is not ((15,1043,69409) or (16,1044,70058)) ||
             !Duty.Bosses.Any(b=>b.BNpcNameId==nameId && b.RequiredSpawn==(site,baseId)) ||
-            !BossesDown.Add(nameId)) return "castrum-placement-required";
-        if (BossesDown.IsSupersetOf([557,2116,2118])) DirectorCleared(Instance,1043,15);
+            !BossesDown.Add(nameId)) return "trial-placement-required";
+        if (Duty.Cfc==15 && BossesDown.IsSupersetOf([557,2116,2118])) DirectorCleared(Instance,1043,15);
+        if (Duty.Cfc==16 && BossesDown.IsSupersetOf([2134,2135,2136])) DirectorCleared(Instance,1044,86);
         return null;
     }
 
