@@ -302,6 +302,27 @@ def envoy_letters(qid, lua, definition, event_vars):
     return seeds
 
 
+def burial_item(qid, lua, definition, event_vars):
+    """One carried item at the placement step, followed by a separate burial object."""
+    if qid != 66156:
+        return {}
+    item = 2000517
+    hooks = lua['hooks']
+    gate = 'p1:GetQuestSequence(p0:GetQuestId()) == SEQ_2 and p3 == ITEM0'
+    usable = [(s.get('condition'), s['args']) for s in hooks['IsEventItemUsable']['steps'] if s['args']]
+    if (lua['defines']['ITEM0']['value'] != item or usable != [(gate, [True]), (None, [False])] or
+            step_of(definition, 1)['type'] != 'talk'):
+        raise ValueError('review burial item use')
+    for seq, obj, level in [(2, 2001657, 4101645), (3, 2001658, 4101646)]:
+        step = step_of(definition, seq)
+        if (step['type'] != 'interact-eobj' or lua['defines']['EOBJECT%d' % (seq - 2)]['value'] != obj or
+                {(x['eobjId'], x['levelRow'], x['territoryId']) for x in step['targetEobj']} != {(obj, level, 145)}):
+            raise ValueError('review burial placement')
+    if any([(x['eventItemId'], x['var']) for x in event_vars[seq]] != [(item, 'UI8BH')] for seq in (2, 3, 4)):
+        raise ValueError('review burial item variable')
+    return {(seq, item): int(seq == 2) for seq in (2, 3, 4)}
+
+
 def record_items(qid):
     """(eventItemIds of the quest record's itemsUsed (local-sheet ITEM# -> EventItem), record path) or (set(), None)."""
     for d in RECORD_DIRS:
@@ -332,6 +353,7 @@ def build_quest(qid, srcs, trade, intro):
                 ev[e['sequence']].append(dict(it))
     seqs = sorted({r[0] for r in ann + acc if r[0] is not None} | set(ev))
     letters = envoy_letters(qid, lua, defn, ev)
+    burial = burial_item(qid, lua, defn, ev)
     trow = trade.get(qid)
     used, rec_p = record_items(qid)
     out_seqs, refused = [], []
@@ -462,6 +484,11 @@ def build_quest(qid, srcs, trade, intro):
             clash = x['var'] in st_owned or x['var'] in lua_todo_vars or x['var'] in gate_vars
             if clash:
                 r.update(seed=None, seedBasis='refused: nibble %s also used by a counter or target gate of the seq' % x['var'])
+                item_rows.append(r)
+                continue
+            if (seq, x['eventItemId']) in burial:
+                r.update(seed=burial[seq, x['eventItemId']],
+                         seedBasis='IsEventItemUsable only at seq 2, one placement then burial, no collection (INFERRED)')
                 item_rows.append(r)
                 continue
             if (seq, x['eventItemId']) in letters:

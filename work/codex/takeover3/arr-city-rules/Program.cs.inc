@@ -163,6 +163,14 @@ var envoyCat=QuestCatalog.LoadTrial(envoyPath,original);
 
 var dutyData=DutyCatalog.Load(Path.Combine(root,"data/original-client/duties"));
 var dutyDoc=JsonNode.Parse(File.ReadAllBytes(original))!.AsObject();
+var burialDoc=JsonNode.Parse(File.ReadAllBytes(original))!.AsObject();
+var burialRow=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/quests/definitions-e25d.json")))!
+    ["quests"]!.AsArray().Single(x=>(int)x!["questId"]! == 66156)!;
+burialDoc["quests"]!.AsArray().Add(burialRow.DeepClone());
+var burialPath=Path.Combine(sandbox,"burial.json");
+File.WriteAllText(burialPath,burialDoc.ToJsonString());
+var burialTrial=QuestCatalog.LoadTrial(burialPath,original);
+Need(plain.Find(66156)==null && burialTrial.Find(66156)?.Vars!=null,"isolated burial trial");
 var dutyRows=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/quests/definitions-e25d.json")))!
     ["quests"]!.AsArray().Where(x=>(int)x!["questId"]! is 65781 or 66213 or 66196).ToArray();
 Need(dutyRows.Length==3,"three opening duties");
@@ -495,6 +503,35 @@ void CheckBaron(string job)
     Yes(s.QuestComplete(Op(),65870,1002068,0),"65870 report");
     var done=Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op());
     Need(done.Active.Count==0 && new[]{id,65868,65869,65870}.All(done.Completed.Contains),"baron chain persisted");
+}
+
+void CheckBurial(string job)
+{
+    const int id=66156, giver=1003929, keeper=1005136;
+    var s=Fresh(job,burialTrial,oldTable,true);
+    Yes(s.QuestAccept(Op(),id,giver),"burial offer");
+    No(s.QuestInteract(Op(),id,2001657,4101645),"need keeper first");
+    var carry=s.QuestTalk(Op(),id,keeper);
+    Yes(carry,"keeper");
+    Need(carry.Entry!.Seq==2 && carry.Entry.Counters["UI8BH"]==1,"one usable item");
+    foreach(var (seq,obj,level) in new[]{(2,2001657,4101645),(3,2001658,4101646)})
+    {
+        s=Fresh(job,burialTrial,oldTable,true);
+        No(s.QuestInteract(Op(),id,obj),"missing burial placement");
+        No(s.QuestInteract(Op(),id,obj,seq==2 ? 4101646 : 4101645),"other burial placement");
+        No(s.QuestInteract(Op(),id,seq==2 ? 2001658 : 2001657,level),"wrong burial object");
+        No(s.QuestTalk(Op(),id,keeper),"keeper cannot skip burial");
+        var step=s.QuestInteract(Op(),id,obj,level);
+        Yes(step,"burial interaction");
+        Need(step.Entry!.Seq==seq+1 && step.Entry.Counters["UI8BH"]==0,"placed item stays consumed");
+        No(s.QuestInteract(Op(),id,obj,level),"already handled");
+    }
+    No(s.QuestTalk(Op(),id,1003969),"keeper before Orson");
+    Yes(s.QuestTalk(Op(),id,keeper),"report burial");
+    Yes(s.QuestTalk(Op(),id,1003969),"Orson");
+    No(s.QuestComplete(Op(),id,giver,-1),"choose burial reward");
+    Yes(s.QuestComplete(Op(),id,giver,0),"burial report");
+    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"burial persisted");
 }
 
 void CheckRecovery(string job,string order)
@@ -964,9 +1001,10 @@ try
             CheckEnvoy(job);
             CheckDuties(job,bindings);
             CheckRecovery(job,order);
+            CheckBurial(job);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66155:0,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66156:0,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==36,"case count");

@@ -481,6 +481,9 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (!st.TargetEobjs.Contains(eobj)) return (false, "wrong-eobj", null);
         // E25-B: use-action-at-location also names the action (records actionIds, client-lua-static); no ids in the data = refused, not guessed
         if (st.Type == "use-action-at-location" && !st.ActionIds.Contains(action)) return (false, st.ActionIds.Count == 0 ? "no-action-data" : "wrong-action", null);
+        // Two overlapping burial objects represent different stages. Require the matching placement.
+        if (q.Id == 66156 && p.Seq is 2 or 3 && !st.TargetEobjPlacements.Contains((eobj, instance)))
+            return (false, "wrong-eobj-instance", null);
         // When the request names a placement, reject a Level row explicitly bound to a different target.
         if (instance > 0 && st.TargetEobjPlacements.Any(p => p.LevelRow == instance)
             && !st.TargetEobjPlacements.Contains((eobj, instance))) return (false, "wrong-eobj-instance", null);
