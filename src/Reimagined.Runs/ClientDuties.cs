@@ -28,16 +28,25 @@ public sealed class DutyCatalog
 
     // Trial only. The TC duty has no final-boss link. Require a unique ranked placement
     // whose observed model matches the sheet. Never select by name or file order alone.
-    public static DutyBoss TitanCandidate(JsonElement data)
+    public static DutyBoss TitanCandidate(JsonElement data) => RankedCandidate(data,1046,"s1fa",57,1801);
+
+    public static DutyBoss GarudaCandidate(JsonElement data)
+    {
+        var candidate=RankedCandidate(data,1047,"r1fa",58,1644);
+        if (candidate.RequiredSpawn!=(4246177L,239)) throw new InvalidDataException("Garuda placement changed");
+        return candidate;
+    }
+
+    private static DutyBoss RankedCandidate(JsonElement data,int territory,string bg,int cfc,int nameId)
     {
         var zone=data.GetProperty("territory");
-        if(zone.GetProperty("territoryType").GetInt32()!=1046 || zone.GetProperty("bg").GetString()!="s1fa" ||
-            data.GetProperty("x_arr").GetProperty("contentFinderCondition").GetProperty("contentFinderConditionId").GetInt32()!=57)
-            throw new InvalidDataException("CFC 57 encounter mismatch");
+        if(zone.GetProperty("territoryType").GetInt32()!=territory || zone.GetProperty("bg").GetString()!=bg ||
+            data.GetProperty("x_arr").GetProperty("contentFinderCondition").GetProperty("contentFinderConditionId").GetInt32()!=cfc)
+            throw new InvalidDataException($"CFC {cfc} encounter mismatch");
         var rows=data.GetProperty("ambient").EnumerateArray().ToArray();
-        var named=rows.Where(g=>g.GetProperty("bnpcName").GetProperty("id").GetProperty("value").GetInt32()==1801).ToArray();
+        var named=rows.Where(g=>g.GetProperty("bnpcName").GetProperty("id").GetProperty("value").GetInt32()==nameId).ToArray();
         var ranked=named.Where(g=>g.GetProperty("x_arr").GetProperty("bnpcBaseSheet").GetProperty("value").GetProperty("rank").GetInt32()==2).ToArray();
-        if (named.Length!=2 || ranked.Length!=1) throw new InvalidDataException("Ambiguous Titan candidate");
+        if (named.Length!=2 || ranked.Length!=1) throw new InvalidDataException($"Ambiguous CFC {cfc} candidate");
         var group=ranked[0];
         var meta=group.GetProperty("x_arr");
         int model=meta.GetProperty("bnpcBaseSheet").GetProperty("value").GetProperty("modelChara").GetInt32();
@@ -47,21 +56,22 @@ public sealed class DutyCatalog
         if (points.GetArrayLength()!=1 || model<=0 || id<=0 || observations.GetArrayLength()==0 ||
             !observations.EnumerateArray().All(o=>o.GetProperty("members").GetInt32()>0 &&
                 o.GetProperty("x_arr").GetProperty("modelCharaIdSeen").EnumerateArray().Select(x=>x.GetInt32()).SequenceEqual([model])))
-            throw new InvalidDataException("Unconfirmed Titan model or placement");
+            throw new InvalidDataException($"Unconfirmed CFC {cfc} model or placement");
         long instance=points[0].GetProperty("instanceId").GetInt64();
         if(instance<=0 || rows.Sum(g=>g.GetProperty("points").EnumerateArray().Count(p=>p.GetProperty("instanceId").GetInt64()==instance))!=1)
-            throw new InvalidDataException("Duplicate Titan placement");
-        return new DutyBoss("final",1801,group.GetProperty("bnpcName").GetProperty("tcName").GetProperty("value").GetString()!)
+            throw new InvalidDataException($"Duplicate CFC {cfc} placement");
+        return new DutyBoss("final",nameId,group.GetProperty("bnpcName").GetProperty("tcName").GetProperty("value").GetString()!)
             { RequiredSpawn=(instance,id) };
     }
 
-    public static DutyCatalog Load(string dir, bool manorTrial, bool brayTrial=false, DutyBoss? titanTrial=null, bool vigilTrial=false)
+    public static DutyCatalog Load(string dir, bool manorTrial, bool brayTrial=false, DutyBoss? titanTrial=null, bool vigilTrial=false, DutyBoss? garudaTrial=null)
     {
         var res = new Dictionary<int, DutyDef>();
         using var index = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(dir, "index.json")));
         var files = index.RootElement.GetProperty("duties").EnumerateArray().Select(e=>e.GetProperty("file").GetString()!).ToList();
         if (manorTrial && !files.Contains("cfc-6.json")) files.Add("cfc-6.json");
         if (titanTrial!=null && !files.Contains("cfc-57.json")) files.Add("cfc-57.json");
+        if (garudaTrial!=null && !files.Contains("cfc-58.json")) files.Add("cfc-58.json");
         if (vigilTrial && !files.Contains("cfc-11.json")) files.Add("cfc-11.json");
         if (brayTrial && !files.Contains("cfc-8.json")) files.Add("cfc-8.json");
         foreach (var file in files)
@@ -79,8 +89,8 @@ public sealed class DutyCatalog
                 foreach (var t in lt.EnumerateArray())
                     coffers.Add(new DutyCoffer(I(t, "treasureRow"), t.TryGetProperty("positions", out var ps) && ps.GetArrayLength() > 0 ? P(ps[0])! : [0, 0, 0],
                         t.GetProperty("itemIds").EnumerateArray().Select(x => x.GetInt32()).ToList()));
-            double[]? entrance = r.TryGetProperty("entrance", out var en) && en.TryGetProperty("marker", out var mk) && mk.TryGetProperty("position", out var ep) ? P(ep) : null;
-            double[]? exit = r.TryGetProperty("exit", out var ex) && ex.TryGetProperty("observedExitObjects", out var eo) && eo.GetArrayLength() > 0 ? P(eo[0].GetProperty("position")) : null;
+            double[]? entrance = r.TryGetProperty("entrance", out var en) && en.TryGetProperty("marker", out var mk) && mk.ValueKind==JsonValueKind.Object && mk.TryGetProperty("position", out var ep) ? P(ep) : null;
+            double[]? exit = r.TryGetProperty("exit", out var ex) && ex.ValueKind==JsonValueKind.Object && ex.TryGetProperty("observedExitObjects", out var eo) && eo.GetArrayLength() > 0 ? P(eo[0].GetProperty("position")) : null;
             long gil = r.TryGetProperty("rewards", out var rw) && rw.TryGetProperty("exp_gil", out var eg) && eg.TryGetProperty("InstanceClearGil", out var g) && g.ValueKind == JsonValueKind.Number ? g.GetInt64() : 0;
             var def = new DutyDef(I(duty, "cfc"), duty.GetProperty("tcName").GetString() ?? "", I(duty, "territoryType"), I(duty, "totalPlayers"), I(duty, "levelRequired"),
                 I(duty, "levelSync"), I(duty, "timeLimitMin"), unlock, bosses, coffers, entrance, exit, gil);
@@ -101,6 +111,15 @@ public sealed class DutyCatalog
                     || titanTrial is not {Role:"final",BNpcNameId:1801,RequiredSpawn:not null})
                     throw new InvalidDataException("CFC 57 trial data changed");
                 def=def with { Bosses=[titanTrial] };
+            }
+            if (garudaTrial!=null && file=="cfc-58.json")
+            {
+                if (def is not {Cfc:58,Territory:1047,UnlockQuest:66055,TotalPlayers:4,LevelRequired:44,LevelSync:46}
+                    || def.Bosses.Count!=0 || def.Entrance!=null || def.Exit!=null
+                    || garudaTrial is not {Role:"final",BNpcNameId:1644} || garudaTrial.RequiredSpawn!=(4246177L,239))
+                    throw new InvalidDataException("CFC 58 trial data changed");
+                // Adapted staging position from r1fa event object 4247837. Not a measured entrance.
+                def=def with { Bosses=[garudaTrial], Entrance=[0.5065472,-1.935848,14.11057] };
             }
             res[def.Cfc] = def;
         }
@@ -162,6 +181,8 @@ public sealed class DutySession
         if (Duty.Bosses.All(b => b.BNpcNameId != bnpcNameId)) return "not-a-boss";
         if (Duty.Cfc==57 && (Duty.Territory!=1046 || Duty.Bosses is not [{RequiredSpawn:{} spawn}] ||
             spawn!=(placement,baseId) || placement<=0 || baseId<=0)) return "titan-placement-required";
+        if (Duty.Cfc==58 && (Duty.Territory!=1047 || Duty.Bosses is not [{RequiredSpawn:{} garuda}] ||
+            garuda!=(placement,baseId) || garuda!=(4246177L,239))) return "garuda-placement-required";
         BossesDown.Add(bnpcNameId);
         if (Duty.Bosses.Any(b => b.Role == "final" && b.BNpcNameId == bnpcNameId)
             && Duty.Bosses.Where(b => b.Role == "final").All(b => BossesDown.Contains(b.BNpcNameId))) Phase = DutyPhase.Cleared;

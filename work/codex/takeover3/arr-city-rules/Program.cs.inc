@@ -528,6 +528,48 @@ RejectTitan(titanGroups[1]!["x_arr"]!["bnpcBaseSheet"]!["value"]!,"rank",2);
 RejectTitan(titanGroups[0]!["x_arr"]!["bnpcBaseSheet"]!["value"]!,"modelChara",480);
 RejectTitan(titanGroups[1]!["points"]![0]!,"instanceId",4039257);
 Console.WriteLine($"Titan arena spawns={titanField.Spawns.Count} candidate={titanBoss.RequiredSpawn}");
+Need(manorMaps.RegisterInstance(1047,"r1fa","Garuda"),"Garuda arena collision");
+var garudaPath=Path.Combine(root,"data/original-client/spawns/encounters/1047.json");
+var garudaRows=JsonNode.Parse(File.ReadAllBytes(garudaPath))!;
+DutyBoss WindCandidate()=>DutyCatalog.GarudaCandidate(JsonSerializer.SerializeToElement(garudaRows));
+var windBoss=WindCandidate();
+var windCatalog=DutyCatalog.Load(dutyRoot,false,garudaTrial:windBoss);
+var windArena=Reimagined.Server.FieldTerritory.Load(manorMaps.FieldMaps[1047],root,[],datasetPath:garudaPath);
+var windTargets=windArena.Spawns.Where(x=>x.BNpcNameId==1644).OrderBy(x=>x.InstanceId).ToArray();
+Need(!dutyData.Duties.ContainsKey(58) && !windCatalog.Duties.ContainsKey(57) &&
+    windTargets.Select(x=>(x.InstanceId,x.BNpcBaseId)).SequenceEqual([(4246177L,239),(4246419L,1570)]),"Garuda same-name placements");
+var windDuty=windCatalog.Duties[58];
+var windEntry=windDuty.Entrance!;
+using(var markers58=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(root,"state/conversion-cache/territories/r1fa/scene/markers.json"))))
+{
+    var marker=markers58.RootElement.GetProperty("markers").GetProperty("eventObjects").EnumerateArray()
+        .Single(x=>x.GetProperty("InstanceId").GetInt32()==4247837);
+    Need(marker.GetProperty("nativeData").GetProperty("BoundInstanceId").GetInt32()==4246117 &&
+        marker.GetProperty("position").EnumerateArray().Select(x=>x.GetDouble()).SequenceEqual(windEntry),"Garuda adapted entry source");
+}
+var windFloor=Reimagined.Server.FieldTerritory.Stand(windArena.Map.Collision,new((float)windEntry[0],(float)windEntry[1],(float)windEntry[2]));
+Need(windFloor is {} ground58 && Math.Abs(ground58.Y-windEntry[1])<1,"Garuda adapted entry ground");
+var windRun=new DutySession(windDuty,1,DutyParty.Plan(4,"tank")!,(331,0,0,0,0));
+Need(windRun.Enter(1)==null && windRun.BossDown(1644)!=null && windRun.BossDown(1644,4246419,1570)!=null &&
+    windRun.BossDown(1644,4246177,1570)!=null && windRun.BossDown(1644,4246419,239)!=null &&
+    windRun.Phase==DutyPhase.Entered && windRun.BossesDown.Count==0 &&
+    windRun.BossDown(1644,4246177,239)==null && windRun.Phase==DutyPhase.Cleared &&
+    windRun.BossDown(1644,4246177,239)!=null,"Garuda exact placement and single clear");
+var windGroups=garudaRows["ambient"]!.AsArray().Where(x=>x!["bnpcName"]!["id"]!["value"]!.GetValue<int>()==1644)
+    .OrderBy(x=>x!["bnpcBase"]!["value"]!.GetValue<int>()).ToArray();
+void RejectWind(JsonNode row,string key,int replacement)
+{
+    var old=row[key];
+    row[key]=replacement;
+    try { WindCandidate(); throw new Exception("accepted uncertain Garuda "+key); }
+    catch(InvalidDataException) { }
+    finally { row[key]=old; }
+}
+RejectWind(garudaRows["territory"]!,"territoryType",331);
+RejectWind(windGroups[1]!["x_arr"]!["bnpcBaseSheet"]!["value"]!,"rank",2);
+RejectWind(windGroups[0]!["x_arr"]!["bnpcBaseSheet"]!["value"]!,"modelChara",480);
+RejectWind(windGroups[0]!["points"]![0]!,"instanceId",4246178);
+Console.WriteLine($"Garuda arena spawns={windArena.Spawns.Count} candidate={windBoss.RequiredSpawn} floor={windFloor}");
 Need(manorMaps.RegisterInstance(1042,"r1d1","Stone Vigil"),"Stone Vigil collision");
 var stone11Catalog=DutyCatalog.Load(dutyRoot,false,vigilTrial:true);
 var stone11Field=Reimagined.Server.FieldTerritory.Load(manorMaps.FieldMaps[1042],root,[],
