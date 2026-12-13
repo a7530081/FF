@@ -99,9 +99,30 @@ public sealed class RoomWarpHost
     /// arrival point has standable floor (the same FieldTerritory.Stand call FieldWorlds.ArriveByClient makes, so an accepted exit
     /// cannot leave the player in a room without a walk-out exit).
     /// </summary>
+    // ACTOR9 is a quest interaction, never a free-standing door in the generic lookup.
+    public RoomWarpDecision WorkshopEntry(RoomWarpState s, int sequence, TerritoryCatalog territories)
+    {
+        if (!SwitchOn || Environment.GetEnvironmentVariable("OF_WORKSHOP_TRIAL") != "1" || sequence != 255)
+            return new(false, "workshop-unavailable", null);
+        if (Find(131137,4321649) is not { BaseId:2002502, Territory:156, DestTerritory:156, PopRange:4321669 } exit ||
+            !territories.FieldMaps.TryGetValue(156, out var map) || !map.Pops.TryGetValue(4321644, out var inside) ||
+            !map.Pops.TryGetValue(4321669, out var outside) || Vector3.Distance(exit.Dest, outside.Position)>0.01f ||
+            FieldTerritory.Stand(map.Collision, outside.Position) is null)
+            return new(false, "workshop-exit-unavailable", null);
+        var entry = new RoomWarpRecord(0, "ENpc", 1006530, "Workshop", 156, 4264514,
+            new Vector3(21.93f,20.75f,-682.06f), [66540], 156, 4321644, inside.Position, inside.Facing,
+            "66540 ACTOR9 scene 21 POPRANGE0", true, "entry", [], []);
+        return Validate(s, entry, territories);
+    }
+
     public RoomWarpDecision Resolve(RoomWarpState s, int warpRow, long instance, TerritoryCatalog territories)
     {
         if (Find(warpRow, instance) is not { } r) return new(false, "unknown-door", null);
+        return Validate(s, r, territories);
+    }
+
+    private RoomWarpDecision Validate(RoomWarpState s, RoomWarpRecord r, TerritoryCatalog territories)
+    {
         if (s.ZonePending) return new(false, "zone-change-pending", r);
         if (s.InDuty) return new(false, "in-duty", r);
         if (s.DeathReturning) return new(false, "death-return", r);

@@ -4427,6 +4427,15 @@ try
         Need(Reimagined.Server.FieldTerritory.Stand(map.Collision,map.Pops[4321644].Position)!=null,"workshop interior floor");
         var atDoor=new RoomWarpState(156,door.Position,false,false,false,false,false,new HashSet<int>());
         Need(workshop.Resolve(atDoor,131137,4321649,manorMaps).Ok,"workshop exit floor");
+        var atGuard=atDoor with {Feet=new System.Numerics.Vector3(21.93f,20.75f,-682.06f)};
+        Need(workshop.WorkshopEntry(atGuard,255,manorMaps).Record is {PopRange:4321644,SameTerritory:true} &&
+            workshop.WorkshopEntry(atGuard,255,manorMaps).Ok,"workshop confirmed");
+        Need(!workshop.WorkshopEntry(atGuard,2,manorMaps).Ok,"workshop before battle");
+        Need(!workshop.WorkshopEntry(atDoor,255,manorMaps).Ok,"workshop wrong side");
+        Need(!workshop.WorkshopEntry(atGuard with {ZonePending=true},255,manorMaps).Ok,"workshop pending");
+        Need(!new RoomWarpHost([]).WorkshopEntry(atGuard,255,manorMaps).Ok,"workshop no exit");
+        Environment.SetEnvironmentVariable("OF_WORKSHOP_TRIAL","0");
+        Need(!workshop.WorkshopEntry(atGuard,255,manorMaps).Ok,"workshop switch off");
         Need(!workshop.Resolve(atDoor with {Feet=door.Dest},131137,4321649,manorMaps).Ok,"workshop too far");
         Need(!workshop.Resolve(atDoor with {InCombat=true},131137,4321649,manorMaps).Ok,"workshop combat");
         Need(!workshop.Resolve(atDoor,131137,4321644,manorMaps).Ok,"workshop wrong instance");

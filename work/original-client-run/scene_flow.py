@@ -208,6 +208,8 @@ class SceneRun:
         step.outcome = self.outcome
         stop = False
         declined = False
+        if role == 'workshop-entry' and self.q == 66540 and scene == 21:
+            self.outcome['workshopConfirmed'] = params == [1]
         if role == 'select-event-item':
             # Trial shape only. A generic success, missing return or another item cannot confirm selection.
             if not sd.get('requiredItem') or params != [sd['requiredItem']]:

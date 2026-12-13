@@ -837,6 +837,9 @@ class EventFlow:
         run = s.ctx['run']
         if stn is not None and s.ctx.get('eobj') is not None:   # E26-stations (OF_QUEST_EOBJ=1 only: no other path sets ctx['eobj'])
             sst = stn.rewrite_rules(s, sst)
+        if (s.ctx.get('sceneMode') == 'workshop-entry' and run.done and sst.outcome.get('workshopConfirmed')
+                and not sst.rules and sst.finished):
+            step.rules.append(dict(type='workshop-entry'))
         step.notes += sst.notes
         for t in sst.travel:   # M3: the zone-move target is not in the scene data, nothing is sent to the travel lane
             step.notes.append('scene travel request not sent (%s)' % (t,))
@@ -1180,6 +1183,16 @@ class EventFlow:
             self._play_next(s, step)
             return
         st = self.plans.step(qid, act['seq'])
+        if qid == 66540 and base == 1006530:
+            it = self.scene_docs.interaction(qid, 255, actor_id=base) if self.scene_docs else None
+            if (plan.get('trial') and act['seq'] == 255 and self.table.territory == 156 and
+                    (s.target & 0xffffffff) == 4264514 and os.environ.get('OF_ROOM_WARP') == '1' and
+                    os.environ.get('OF_WORKSHOP_TRIAL') == '1' and it and it['headScene'] == 21):
+                s.ctx.update(quest=qid, seq=255)
+                self._scene_begin(s, step, it, 'workshop-entry')
+            else:
+                self._finish(s, step)
+            return
         if qid == 66446 and self.plans.get(qid).get('trial') and (
                 (act['seq'] == 1 and base in (1006407, 1006408, 1006409, 1006410)) or
                 (act['seq'] == 2 and base == 1006407)):
