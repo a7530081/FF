@@ -4646,6 +4646,21 @@ try
         Need(!workshop.Resolve(atDoor,131137,4321644,manorMaps).Ok,"workshop wrong instance");
     }
     finally { foreach(var flag in roomFlags) Environment.SetEnvironmentVariable(flag.Key,flag.Value); }
+    Need(!manorMaps.Maps.ContainsKey(335),"escape default off");
+    Need(manorMaps.RegisterEscapeStaging() && manorMaps.RegisterEscapeStaging(),"escape staging terrain");
+    Need(!manorMaps.FieldMaps.ContainsKey(335) && !manorMaps.Maps[335].Exits.Any() &&
+        manorMaps.Maps[335].Pops.Count==2,"escape staging isolation");
+    var escort65=new System.Numerics.Vector3(-358.2322f,-16.2483f,-481.1271f);
+    var biggs65=new System.Numerics.Vector3(-495.9526f,-3.767937f,-288.1594f);
+    foreach(var stage in new[]{2,3,4,5})
+        Need(manorMaps.EscapeDestination(stage,156,escort65) is {Territory:335} entry65 &&
+            entry65.Pop.InstanceId==(stage==5?4305281:4304063),"escape entry "+stage);
+    Need(manorMaps.EscapeDestination(5,335,biggs65) is {Pop.InstanceId:4305281} &&
+        manorMaps.EscapeDestination(4,335,biggs65)==null && manorMaps.EscapeDestination(5,156,biggs65)==null &&
+        manorMaps.EscapeDestination(1,156,escort65)==null,"escape handover and range");
+    Need(manorMaps.EscapeDestination(6,335,default,true) is {Territory:130,Pop.InstanceId:4103351} &&
+        manorMaps.EscapeDestination(5,335,default,true)==null && manorMaps.EscapeDestination(6,156,default,true)==null &&
+        manorMaps.EscapeDestination(6,335,default)==null,"escape victory only");
     var def65=bindings[66057];
     var floor65=manorMaps.FieldMaps[def65.HostTerritoryId].Collision;
     Need(Reimagined.Server.FieldTerritory.Stand(floor65,new((float)def65.StartX,(float)def65.StartY,(float)def65.StartZ))!=null,"QB65 entry ground");

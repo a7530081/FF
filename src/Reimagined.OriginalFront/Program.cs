@@ -248,8 +248,11 @@ public sealed class Bridge : IDisposable
             !File.Exists(Path.Combine(project,"data/original-client/spawns/1041.json")) &&
             territories.RegisterInstance(1041,"s1d2","布雷福洛克斯野營地");
         if (QuestTrialIds.Contains(66368) && !brayTrial) Say("QUEST TRIAL: 66368 disabled, check duty switches, encounter and s1d2 terrain");
+        bool escapeTrial = QuestTrialIds.Contains(66057) && Environment.GetEnvironmentVariable("OF_QB65")=="1" &&
+            territories.RegisterEscapeStaging();
+        if (QuestTrialIds.Contains(66057) && !escapeTrial) Say("QUEST TRIAL: 66057 disabled, check OF_QB65 and staging terrain");
         if (QuestTrialIds.Count > 0) questData = QuestTrial.Resolve(originalQuestData, project, a.StateDir,
-            QuestTrialIds.Where(id=>(id!=66055 || garudaTrial!=null) && (id!=66488 || vigilTrial) && (id!=66368 || brayTrial) && (id!=66393 || titanTrial!=null)).ToArray(), Console.WriteLine);   // E26-testplay (INFERRED trial quests)
+            QuestTrialIds.Where(id=>(id!=66057 || escapeTrial) && (id!=66055 || garudaTrial!=null) && (id!=66488 || vigilTrial) && (id!=66368 || brayTrial) && (id!=66393 || titanTrial!=null)).ToArray(), Console.WriteLine);   // E26-testplay (INFERRED trial quests)
         if (Environment.GetEnvironmentVariable("OF_NO_QUESTS") != "1" && File.Exists(questData))
         {
             quests = questData == originalQuestData ? QuestCatalog.Load(questData) : QuestCatalog.LoadTrial(questData, originalQuestData);
@@ -963,6 +966,16 @@ public sealed class Bridge : IDisposable
                 Emit(TravelHost.Result(0,ride));
                 var updated = runs.GetQuestSnapshot(Op("workshop-sync")).Active.Single(x=>x.Quest==66541);
                 Emit(new { type="quest-update", entry=updated });
+                break;
+            }
+            case "escape-move" when quests?.Find(66057)?.IsTrial==true:
+            {
+                var now=RoomWarpNow();
+                if (now.InCombat || now.InDuty || now.DeathReturning || now.Mounted || now.ZonePending ||
+                    Career().ClientQuests?.Active.TryGetValue(66057,out var step)!=true || step is null ||
+                    territories.EscapeDestination(step.Seq,now.Territory,now.Feet) is not {} move) break;
+                var pos=move.Pop.Position;
+                ArriveTravel(move.Territory,pos.X,pos.Y,pos.Z,move.Pop.Facing,"escape staging");
                 break;
             }
             case "workshop-entry" when roomWarps is not null:
@@ -2501,11 +2514,19 @@ public sealed class Bridge : IDisposable
 
     private void QuestBattleReturn(TownLocation launch, string outcome)
     {
-        if (qbInstance!.Return() is not { } end) return;
+        var battle=qbInstance!.Current;
+        if (qbInstance.Return() is not { } end) return;
         Emit(end);
         Console.WriteLine($"QB return {JsonSerializer.Serialize(end, json)}");
         if (fields.Present(CharacterId)) fields.Leave(CharacterId, "quest-battle-" + outcome, tick, launch);
-        fields.LevelSync.Remove(fields.TerritoryOf(CharacterId) ?? -1);
+        if (battle!=null) fields.LevelSync.Remove(battle.Def.TerritoryTypeId);
+        if (outcome=="won" && battle is {Phase:"won",Def.QuestBattleId:65,Def.QuestId:66057} &&
+            quests?.Find(66057)?.IsTrial==true && Career().ClientQuests?.Active.TryGetValue(66057,out var step)==true &&
+            territories.EscapeDestination(step.Seq,launch.TerritoryId,default,true) is {} destination)
+        {
+            var pos=destination.Pop.Position;
+            if (ArriveTravel(destination.Territory,pos.X,pos.Y,pos.Z,destination.Pop.Facing,"escape victory")) return;
+        }
         ArriveTravel(launch.TerritoryId, launch.X, launch.Y, launch.Z, launch.Facing, "quest battle return");
     }
 

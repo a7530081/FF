@@ -210,6 +210,35 @@ public sealed class TerritoryCatalog
         { Issues.Add($"{territoryId} {bgName}: instance markers unreadable ({error.Message})"); return false; }
     }
 
+    // Opt-in QB65. Only expose the two staging positions, never the host field's exits.
+    public bool RegisterEscapeStaging()
+    {
+        if (fieldMaps.ContainsKey(335) || !fieldMaps.TryGetValue(156,out var field) || field.BgName!="l1f1" ||
+            !maps.TryGetValue(130,out var city) || city.BgName!="w1t1" || !city.Pops.TryGetValue(4103351,out var arrival) ||
+            !field.Pops.TryGetValue(4304063,out var gate) || !field.Pops.TryGetValue(4305281,out var tower)) return false;
+        if (maps.TryGetValue(335,out var existing)) return existing.Kind=="town" && existing.BgName=="l1f1" &&
+            existing.Pops.Count==2 && existing.Pops.ContainsKey(4304063) && existing.Pops.ContainsKey(4305281);
+        static bool Ground(TerritoryMap map,TerritoryPop pop) =>
+            FieldTerritory.Stand(map.Collision,pop.Position) is {} floor && Math.Abs(floor.Y-pop.Position.Y)<1;
+        if (!Ground(field,gate) || !Ground(field,tower) || !Ground(city,arrival)) return false;
+        maps[335]=new TerritoryMap { TerritoryId=335, BgPath=field.BgPath, BgName=field.BgName, Collision=field.Collision,
+            Exits=[], Pops=new[]{gate,tower}.ToDictionary(p=>p.InstanceId), CityId=null, Kind="town",
+            PlaceName=field.PlaceName, Defects=field.Defects };
+        return true;
+    }
+
+    public (int Territory,TerritoryPop Pop)? EscapeDestination(int seq,int source,Vector3 feet,bool won=false)
+    {
+        if (!maps.TryGetValue(335,out var fort)) return null;
+        if (won) return seq==6 && source==335 && maps.TryGetValue(130,out var city) &&
+            city.Pops.TryGetValue(4103351,out var arrival) ? (130,arrival) : null;
+        if (source==156 && seq is >=2 and <=5 && Vector3.Distance(feet,new(-358.2322f,-16.2483f,-481.1271f))<=8 &&
+            fort.Pops.TryGetValue(seq==5 ? 4305281 : 4304063,out var gate)) return (335,gate);
+        if (source==335 && seq==5 && Vector3.Distance(feet,new(-495.9526f,-3.767937f,-288.1594f))<=8 &&
+            fort.Pops.TryGetValue(4305281,out var tower)) return (335,tower);
+        return null;
+    }
+
     // The quest staging area shares r1fa terrain with the arena but has no combat world.
     public bool RegisterGarudaStaging()
     {
