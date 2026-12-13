@@ -77,6 +77,15 @@ base = battle_row('BNpcBase',1976)
 assert base['ModelChara']==547 and base['Rank']==2
 name = battle_row('BNpcName',2143)['Singular']
 assert name == boss['bnpcName']['tcName']['value']
+trial = read('data/original-client/quest-battles/instance-qb5061.json')['battles'][0]
+enemy, = trial['enemies']
+assert (trial['questId'],trial['questBattleId'],trial['cfc'],trial['territoryTypeId'])==(70058,5061,867,1052)
+assert (trial['hostTerritoryId'],trial['hostBg'],trial['promptScene'],trial['requestKind'])==(1044,'w1d5',24,11)
+assert trial['start']['levelRow']==9163577
+assert trial['start']['position']==[levels[9163577][k] for k in 'XYZ']
+assert trial['start']['yaw']==levels[9163577]['Yaw']
+assert (enemy['levelRow'],enemy['bnpcBaseId'],enemy['bnpcNameId'],enemy['name'])==(4305720,1976,2143,name)
+assert enemy['position']==point['position'] and enemy['yaw']==point['rotationRad']
 gap = math.dist(effect['position'],point['position'])
 assert gap < .05
 print('5061 legacy candidate only:',name,'4305720 vs SG88/9142217',round(gap,4),'m')

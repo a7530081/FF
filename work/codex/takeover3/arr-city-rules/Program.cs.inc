@@ -2317,8 +2317,7 @@ void CheckUniform(string job,string order,QuestCatalog trial,IReadOnlyDictionary
     Need(!(bool)JsonSerializer.SerializeToNode(soloHost.Handle(new JsonObject{["type"]="quest-op",
         ["op"]="battle-result",["questId"]=last,["questBattleId"]=5061,["won"]=true}))!["accepted"]!,"raw win refused");
     Need(Active(last).Seq==6,"must win");
-    var trial5061=new QuestBattleInstanceDef(5061,last,"solo",50,1052,"",867,1044,"w1d5",60,50,0,0,0,0,
-        6,6,[("npc",shadow)],[]){PromptScene=24,RequestKind=11};
+    var trial5061=table[last] with {Enemies=[]};
     var roster5061=new Dictionary<int,QuestBattleInstanceDef>{{last,trial5061}};
     int source5061=1053;
     var arena5061=new QuestBattleInstanceHost(roster5061,trial,s,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(""))
@@ -2340,19 +2339,10 @@ void CheckUniform(string job,string order,QuestCatalog trial,IReadOnlyDictionary
         arena5061.TakePendingEnter()==null && Active(last).Seq==6,"no unbound entry");
     if(order=="agm")
     {
-        // Legacy 1044 placement near SG88, not a confirmed TC 1052 spawn. Test roster only.
-        using var layout=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/spawns/encounters/1044.json")));
-        var group=layout.RootElement.GetProperty("ambient").EnumerateArray().Single(g=>g.GetProperty("groupKey").GetString()=="1044.ambient.2143.1976");
-        var point=group.GetProperty("points").EnumerateArray().Single();
-        var pos5061=point.GetProperty("position");
-        var label=group.GetProperty("bnpcName");
-        var boss=new QuestBattleInstanceEnemy("legacy4305720",point.GetProperty("instanceId").GetInt64(),
-            group.GetProperty("bnpcBase").GetProperty("value").GetInt32(),pos5061[0].GetDouble(),pos5061[1].GetDouble(),pos5061[2].GetDouble(),
-            point.GetProperty("rotationRad").GetDouble(),true,label.GetProperty("id").GetProperty("value").GetInt32(),0,null,"bound")
-            {Name=label.GetProperty("tcName").GetProperty("value").GetString(),BindingLevel="data"};
+        Need(table[last].Enemies is [{LevelRow:4305720,BNpcBaseId:1976,BNpcNameId:2143,Boss:true}],"legacy boss");
         var pop=manorMaps.Maps[1053].Pops[9163577];
         var start5061=pop.Position;
-        roster5061[last]=trial5061 with {StartX=start5061.X,StartY=start5061.Y,StartZ=start5061.Z,StartYaw=pop.Facing,Enemies=[boss]};
+        roster5061[last]=table[last];
         var travel5061=new Reimagined.Server.FieldTravel([],new Reimagined.Server.RideBook([],0),"",[],
             Reimagined.Server.FieldFlight.Load(Path.Combine(root,"config/travel/flight.json")));
         int attemptSeed=0;
@@ -4777,7 +4767,7 @@ void CheckOre(string job,string order)
     No(restored.QuestComplete(Op(),id,issuer,3),"ore duplicate reward");
 }
 
-var flags = new[]{"OF_QUEST_RANGE","OF_QUEST_RANGE_FALLBACK","OF_DUTY_TITAN_TRIAL","OF_DUTY_GARUDA_TRIAL","OF_DUTY_VIGIL_TRIAL","OF_DUTY_BRAY_TRIAL","OF_DUTY_COMBAT","OF_QUEST_EOBJ_SPAWN","OF_QUEST_EOBJ","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EMOTE","OF_QB86","OF_QB63","OF_QB65","OF_QB64","OF_ROOM_WARP","OF_WORKSHOP_TRIAL","OF_NO_TRAVEL","OF_QB62","OF_QB61","OF_QB60","OF_QB44","OF_QB39",TradeMulti.Switch,TradeMulti.HandOverSwitch,QuestVars.Switch,
+var flags = new[]{"OF_QUEST_RANGE","OF_QUEST_RANGE_FALLBACK","OF_DUTY_TITAN_TRIAL","OF_DUTY_GARUDA_TRIAL","OF_DUTY_VIGIL_TRIAL","OF_DUTY_BRAY_TRIAL","OF_DUTY_COMBAT","OF_QUEST_EOBJ_SPAWN","OF_QUEST_EOBJ","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EMOTE","OF_QB86","OF_QB63","OF_QB65","OF_QB5061","OF_QB64","OF_ROOM_WARP","OF_WORKSHOP_TRIAL","OF_NO_TRAVEL","OF_QB62","OF_QB61","OF_QB60","OF_QB44","OF_QB39",TradeMulti.Switch,TradeMulti.HandOverSwitch,QuestVars.Switch,
     "OF_QB_PROMPT","OF_DUTY","OF_QUEST_BATTLE","OF_QB_WIRE","OF_QB_BIND","OF_SCENES_NEW","OF_QUEST_REPORT_TRADE"};
 var before = flags.ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
 int cases=0;
@@ -4843,7 +4833,7 @@ try
         Need(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"escape-off"),[66057],Console.WriteLine)==original,"QB65 closed "+gate65);
         Environment.SetEnvironmentVariable(gate65,"1");
     }
-    var uniformPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"uniform"),[66538,69407,66540,66541,66057,66058,69408],Console.WriteLine);
+    var uniformPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"uniform"),[66538,69407,66540,66541,66057,66058,69408,70058],Console.WriteLine);
     // TC IsAcceptDirectorResult checks SEQ_3 despite the static result listener on 4.
     // No playable registration until the battle world and encounter are bound.
     var westDoc=JsonNode.Parse(File.ReadAllBytes(uniformPath))!.AsObject();
@@ -4869,23 +4859,14 @@ try
         (int)fortRow["instances"]![0]!["territoryId"]! == 1043,"Castrum source");
     fortStep["dutyClearCfcId"]=15;
     westDoc["quests"]!.AsArray().Add(fortRow);
-    var ultimaRow=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/quests/definitions-e25d.json")))!
-        ["quests"]!.AsArray().Single(x=>(int)x!["questId"]! == 70058)!.DeepClone();
-    ultimaRow["trial"]=new JsonObject{["basis"]="isolated IC86, IC20082, IC5061 and territory triggers"};
-    JsonNode FinalStep(int seq)=>ultimaRow["steps"]!.AsArray().Single(x=>(int)x!["seq"]! == seq)!;
-    foreach(var (seq,cfc) in new[]{(2,16),(4,830)})
+    Need(plain.Find(70058)==null && bindings[70058].AllBound,"finale trial only");
+    foreach(var (flag,value) in new[]{("OF_QB5061","0"),("OF_QB_BIND","strict"),("OF_DUTY_COMBAT","0"),("OF_NO_TRAVEL","1")})
     {
-        FinalStep(seq)["type"]="instance-entry";
-        FinalStep(seq)["dutyClearCfcId"]=cfc;
+        var saved=Environment.GetEnvironmentVariable(flag);
+        Environment.SetEnvironmentVariable(flag,value);
+        Need(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"finale-off"),[70058],Console.WriteLine)==original,"finale closed "+flag);
+        Environment.SetEnvironmentVariable(flag,saved);
     }
-    foreach(var (seq,zone) in new[]{(3,1053),(5,1053),(7,212)})
-    {
-        FinalStep(seq)["type"]="enter-area";
-        FinalStep(seq)["arrivalTerritory"]=zone;
-    }
-    FinalStep(6)["type"]="quest-battle";
-    FinalStep(6)["questBattleId"]=5061;
-    westDoc["quests"]!.AsArray().Add(ultimaRow);
     var westPath=Path.Combine(sandbox,"west-865.json");
     File.WriteAllText(westPath,westDoc.ToJsonString());
     var uniformTrial=QuestCatalog.LoadTrial(westPath,original);
@@ -4964,10 +4945,8 @@ try
         manorMaps.EscapeDestination(5,335,default,true)==null && manorMaps.EscapeDestination(6,156,default,true)==null &&
         manorMaps.EscapeDestination(6,335,default)==null,"escape victory only");
     Need(!manorMaps.Maps.ContainsKey(1053) && !manorMaps.RegisterFinaleStaging(),"finale staging default off");
-    foreach(var territoryId in new[]{1044,1048,1052})
-        Need(manorMaps.RegisterInstance(territoryId,"w1d5","finale"),"finale terrain "+territoryId);
     Need(manorMaps.FinaleReturn(3,16,1044)==null,"no implicit staging");
-    Need(manorMaps.RegisterFinaleStaging() && manorMaps.RegisterFinaleStaging(),"finale ground");
+    Need(manorMaps.RegisterFinaleTrial() && manorMaps.RegisterFinaleTrial(),"finale ground without catalog duties");
     var staging=manorMaps.Maps[1053];
     Need(!manorMaps.FieldMaps.ContainsKey(1053) && staging.Kind=="town" && staging.Pops.Count==3 &&
         !staging.Exits.Any() && staging.Pops.ContainsKey(9163576),"staging isolation");

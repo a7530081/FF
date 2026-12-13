@@ -83,6 +83,14 @@ def apply(plans, log=None, root=None):
         if qid == 66517 and any(os.environ.get(k) != '1' for k in ('OF_QUEST_EOBJ','OF_SCENES_NEW')):
             log('TRIAL 66517 requires footprint objects and scenes')
             continue
+        if qid == 70058:
+            import qb_prompt
+            if (os.environ.get('OF_QB5061') != '1' or os.environ.get('OF_DUTY_COMBAT') == '0'
+                    or os.environ.get('OF_NO_TRAVEL') == '1' or not qb_prompt.quest_served(qid)
+                    or (os.environ.get('OF_QB_BIND') or '').strip().lower() == 'strict'
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR,'..','scenes','70058.json'))):
+                log('TRIAL 70058 needs finale scenes, duty combat, travel and adapted 5061')
+                continue
         if qid == 66058 and (os.environ.get('OF_SCENES_NEW') != '1' or
                              not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes', '66058.json'))):
             log('TRIAL 66058 needs council scenes')
@@ -259,6 +267,8 @@ def apply(plans, log=None, root=None):
             q['banquetIssuer'] = nodes[0]
             q['capabilities'] = [c for c in q['capabilities'] if c != 'event-npc']
         for st in q['steps']:
+            if qid == 70058 and st['seq'] in (2,3,4,5,6,7):
+                continue  # Guide, arrival and exact ACTOR5 prompt have dedicated handlers.
             if qid == 69406 and st['seq']==2 and st['type']=='kill' and not st.get('targetEnpc'):
                 continue  # Only the credited guardian advances this objective.
             if (qid == 66446 and st['seq'] == 1 and st['type'] == 'kill' and not st.get('targetEnpc')

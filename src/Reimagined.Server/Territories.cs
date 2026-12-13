@@ -210,6 +210,14 @@ public sealed class TerritoryCatalog
         { Issues.Add($"{territoryId} {bgName}: instance markers unreadable ({error.Message})"); return false; }
     }
 
+    // The duty index need not serve 16 or 830 yet. Terrain alone never registers a duty.
+    public bool RegisterFinaleTrial()
+    {
+        foreach (var id in new[]{1044,1048,1052})
+            if (!RegisterInstance(id,"w1d5","70058") || fieldMaps[id].BgName!="w1d5") return false;
+        return RegisterFinaleStaging() && FinaleReturn(7,867,1052)!=null;
+    }
+
     // 70058 shares terrain, not combat sessions. Only expose the quest layer's
     // three TC PopRanges. No dungeon exits or unrelated map markers are inherited.
     public bool RegisterFinaleStaging()

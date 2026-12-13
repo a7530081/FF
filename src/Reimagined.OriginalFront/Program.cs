@@ -381,7 +381,7 @@ public sealed class Bridge : IDisposable
                 catch (Exception error) when (error is JsonException or KeyNotFoundException or InvalidOperationException) { Say($"duty combat world {d.Territory}: {error.Message}"); }
             }
         if (DutyCombat && dutyHost!=null && quests?.Find(70058)?.IsTrial==true &&
-            territories.RegisterFinaleStaging())
+            territories.RegisterFinaleTrial())
             dutyHost.FinaleLanding=(seq,cfc,source)=>
             {
                 if (territories.FinaleReturn(seq,cfc,source) is not {} target) return null;
@@ -2456,6 +2456,8 @@ public sealed class Bridge : IDisposable
     private (string? Refused, QuestBattleSpot Launch) QuestBattleWorldEnter(QuestBattleInstanceDef def, StoryQuestBattle story, bool companions)
     {
         var none = new QuestBattleSpot(territory, 0, 0, 0, 0);
+        if (def.QuestBattleId==5061 && (companions || territory!=1053 || territories.FinaleReturn(7,867,1052)==null))
+            return ("quest-battle-finale-unavailable",none);
         if (!territories.FieldMaps.TryGetValue(def.HostTerritoryId, out var host)) return ("quest-battle-not-served", none);
         if (fields.InQuestBattle(CharacterId)) return ("quest-battle-busy", none);
         // E28 (E27 review S3): refuse BEFORE the field is left, so a refusal never leaves the character outside every world; the launch point is

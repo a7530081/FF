@@ -339,19 +339,21 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
     /// `none`; candidate names only under the test token. No party NPC (the scripted ally of QB37 is not bound) and no talk.</summary>
     public static StoryQuestBattle Story(QuestBattleInstanceDef def, string enemies, IReadOnlyList<IReadOnlyList<string>>? waves = null)
     {
+        bool legacy=def.QuestBattleId==5061 && def.QuestId==70058;
+        var source=legacy ? "data/original-client/quest-battles/instance-qb5061.json" : "data/original-client/quest-battles/instance-bindings.json";
         var list = enemies == "none" ? [] : def.Enemies.Select(e => new StoryBattleEnemy(e.Param, e.LevelRow, e.BNpcBaseId,
             enemies == "bound" ? e.BNpcNameId : e.CandidateId, enemies == "bound" && e.Name is { Length: > 0 } bn ? bn : enemies != "bound" || e.CandidateId == e.BNpcNameId ? e.CandidateName ?? "" : "",
-            enemies == "bound" ? (e.BindingLevel == "data" ? "bound (data level: TC Level + observation + TC BNpcName; nameplate check OPEN)" : "bound") : "unbound-candidate (TEST TOKEN names=candidate)", "data/original-client/quest-battles/instance-bindings.json",
+            enemies == "bound" ? (legacy ? "adapted 1044 legacy placement, TC BNpcName; 1052 placement OPEN" : e.BindingLevel == "data" ? "bound (data level: TC Level + observation + TC BNpcName; nameplate check OPEN)" : "bound") : "unbound-candidate (TEST TOKEN names=candidate)", source,
             0, e.Boss, e.X, e.Y, e.Z, e.Yaw, 0, 1.0)).ToList();
         var groups = enemies == "none" ? [] : (waves ?? DefaultWaves(def)).Select(w => w.Where(p => list.Any(e => e.Param == p)).ToArray()).Where(w => w.Length > 0).ToList();
         var waveOf = groups.SelectMany((w, i) => w.Select(p => (p, i + 1))).ToDictionary(x => x.p, x => x.Item2, StringComparer.Ordinal);
         list = list.Select(e => e with { Wave = waveOf.GetValueOrDefault(e.Param) }).Where(e => e.Wave > 0).ToList();
         var label = $"{Rule}: solo instanced quest battle QB{def.QuestBattleId} ({def.QuestName}); waves 改編 (project proposal: waves then boss); enemies {enemies}";
         return new StoryQuestBattle(def.QuestId, def.QuestName, def.QuestBattleId, def.TerritoryTypeId, def.TerritoryName, def.HostBg, 0, 0, 0, null,
-            def.QuestLevel, "quest level (adapted stats rule)", label, def.StartX, def.StartY, def.StartZ, def.StartYaw, "first PopRange of the battle territory (INFERRED)",
+            def.QuestLevel, "quest level (adapted stats rule)", label, def.StartX, def.StartY, def.StartZ, def.StartYaw, legacy ? "1053 PopRange 9163577 (INFERRED)" : "first PopRange of the battle territory (INFERRED)",
             groups.Select((w, i) => new StoryBattleWave(i + 1, i == 0 ? "battle-start" : "previous-wave-defeated", w, "改編")).ToArray(),
             list, groups.Count > 0 ? groups[^1] : [], def.QuestBattleId==60 ? "defeat the guards and pick up the rosary" : "defeat the last wave", "改編", "player-ko; retry: talk to the prompt actor again",
-            $"QuestBattle.TimeLimit {def.TimeLimitMin} (minutes INFERRED), enforced by the host", [], [], [], [], ["data/original-client/quest-battles/instance-bindings.json"]);
+            $"QuestBattle.TimeLimit {def.TimeLimitMin} (minutes INFERRED), enforced by the host", [], [], [], [], [source]);
     }
 
     /// <summary>Waves without a battle file: numbered waves of the binding file are not kept there, so one wave of the non-boss placements and the boss last.</summary>

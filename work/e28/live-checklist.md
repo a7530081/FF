@@ -382,3 +382,8 @@ OF_QUEST_TRIAL 加入 66058，保留 OF_SCENES_NEW=1。飛艇坪敏菲利亞接�
 ### 69408（自然到站再驗）
 
 需先正常完成 70057、66573。OF_QUEST_TRIAL 加入 69408，保留 OF_SCENES_NEW、OF_QUEST_EMOTE、OF_QUEST_VARS。觀察激勵三名士兵的進度和獎勵選項。士兵個別反應尚未接入。70057 尚無正式進場。
+
+
+### 70058（前置副本接好後再測）
+
+OF_QUEST_TRIAL 加入 70058，OF_QB5061、OF_SCENES_NEW、OF_DUTY、OF_DUTY_COMBAT、OF_QB_PROMPT 設 1，OF_QUEST_BATTLE=instance，保留旅行、預設綁定及單人模式。舊版 1044 候選僅供改編試驗。待前置開通後觀察兩次 1053 抵達、拉哈布雷亞名牌、勝利後 212 抵達與回報。現階段不列入玩家必測。

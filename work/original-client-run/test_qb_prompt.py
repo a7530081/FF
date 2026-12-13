@@ -31,7 +31,7 @@ def check(name, ok, info=''):
     print(('PASS ' if ok else 'FAIL ') + name + ((' :: ' + str(info)) if info and not ok else ''))
 
 
-LANE = ('OF_WORKSHOP_TRIAL', 'OF_ROOM_WARP', 'OF_QUEST_RANGE', 'OF_QUEST_RANGE_FALLBACK', 'OF_QUEST_VARS_SEED', 'OF_QUEST_VARS_COMPLETE', 'OF_DUTY_TITAN_TRIAL', 'OF_SPARK_REPORT', 'OF_DUTY_GARUDA_TRIAL', 'OF_DUTY_VIGIL_TRIAL', 'OF_DUTY_BRAY_TRIAL', 'OF_DUTY_COMBAT', 'OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB35', 'OF_QB39', 'OF_QB44', 'OF_QB60', 'OF_QB61', 'OF_QB62', 'OF_QB63', 'OF_QB64', 'OF_NO_TRAVEL', 'OF_QB86', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
+LANE = ('OF_QB5061', 'OF_WORKSHOP_TRIAL', 'OF_ROOM_WARP', 'OF_QUEST_RANGE', 'OF_QUEST_RANGE_FALLBACK', 'OF_QUEST_VARS_SEED', 'OF_QUEST_VARS_COMPLETE', 'OF_DUTY_TITAN_TRIAL', 'OF_SPARK_REPORT', 'OF_DUTY_GARUDA_TRIAL', 'OF_DUTY_VIGIL_TRIAL', 'OF_DUTY_BRAY_TRIAL', 'OF_DUTY_COMBAT', 'OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB35', 'OF_QB39', 'OF_QB44', 'OF_QB60', 'OF_QB61', 'OF_QB62', 'OF_QB63', 'OF_QB64', 'OF_NO_TRAVEL', 'OF_QB86', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
         'OF_QUEST_EVENT_ENEMIES', 'OF_QUEST_EMOTE', 'OF_QUEST_TRIAL', 'OF_SCENES_NEW', 'OF_QUEST_ALLOW_HANDOVER',
         'OF_QB_PROMPT', 'OF_QB_PROMPT_WIRE', 'OF_DUTY', 'OF_QB_WIRE', 'OF_QB_BIND', 'OF_DUTY_WIRE',
         'OF_OPENING', 'OF_QUEST_INTRO', 'OF_QUEST_SCENE_FLAGS', 'OF_QUEST_VARS', 'OF_QUEST_CUTSCENE_FLAGS')
@@ -1077,17 +1077,16 @@ for option in range(4):
     ret(b,69408,25,[1,option,17,19])
     check('morale reward %d'%option,[(o['op'],o['choice']) for o in ops(b)]==[('complete',option)],b.logs[-3:])
 
-# Isolated finale returns. The live trial is not registered while the three
-# encounter controllers are incomplete. Never infer a clear from a zone sync.
+# Use the trial data for arrivals. Never infer a clear from a zone sync.
+final_cfg=dict(TRIAL,QUEST_TRIAL='70058',QB5061='1')
 for seq,zone,scene in [(3,1053,10),(5,1053,19),(7,212,30)]:
     for status in (0,53):
+        env(**TRIAL)
         b=bridge(zone,active=[(70058,seq)],level=50)
         check('finale closed %d'%seq,b.evflow.finale_arrival() is None and not ops(b))
-        st=dict(type='enter-area',seq=seq,arrivalTerritory=zone,scenes=[dict(scene=scene)])
-        b.evflow.plans.quests[70058]=dict(questId=70058,trial=True,steps=[st])
-        step=b.evflow.finale_arrival()
-        if step is not None:
-            b._events_apply(step)
+        env(**final_cfg)
+        # The first quest-state already plays arrival. Keep those packets and assert no second play.
+        b=bridge(zone,active=[(70058,seq)],level=50,keep_entry=True)
         check('finale arrival %d'%seq,plays(b)==[scene] and not ops(b) and b.evflow.finale_arrival() is None,b.logs[-4:])
         ret(b,70058,scene,[0,0],status=status)
         check('finale return %d/%d'%(seq,status),[(m['op'],m['questId']) for m in ops(b)]==
@@ -1096,25 +1095,28 @@ for seq,zone,scene in [(3,1053,10),(5,1053,19),(7,212,30)]:
             answer(b,entry=entry(70058,255 if seq==7 else seq+1))
         check('finale released %d/%d'%(seq,status),not b.evflow.open,b.logs[-4:])
     b=bridge(212 if zone==1053 else 1053,active=[(70058,seq)],level=50)
-    b.evflow.plans.quests[70058]=dict(questId=70058,trial=True,steps=[st])
     check('finale wrong room %d'%seq,b.evflow.finale_arrival() is None and not ops(b))
 
 for qid,seq,zone,site,guide,cfc in [(69409,2,147,4374399,1900559,15),
                                      (70058,2,147,4374400,1900806,16),
                                      (70058,4,1053,9168841,1900807,830)]:
     def guide_bridge(stage, wire='finder'):
-        env(**dict(TRIAL,DUTY_WIRE=wire,DUTY='1'))
+        env(**dict(final_cfg if qid==70058 else TRIAL,DUTY_WIRE=wire,DUTY='1'))
         conn=bridge(zone,active=[(qid,stage)],level=50)
-        conn.evflow.plans.quests[qid]=dict(questId=qid,trial=True,steps=[
-            dict(type='instance-entry',seq=seq,dutyClearCfcId=cfc)])
+        if qid==69409:
+            conn.evflow.plans.quests[qid]=dict(questId=qid,trial=True,steps=[
+                dict(type='instance-entry',seq=seq,dutyClearCfcId=cfc)])
         return conn
     for wire in ('','finder-auto,finder','finder-log'):
         b=guide_bridge(seq,wire)
         talk(b,obj(site),guide)
         check('guide off %d/%s'%(cfc,wire),not b.link.msgs and not b.evflow.open,b.logs[-4:])
     b=guide_bridge(seq-1)
+    arrival=b.evflow.open.get(qid)
+    check('guide prior arrival %d'%cfc,(arrival is not None)==(cfc==830))
     talk(b,obj(site),guide)
-    check('guide early %d'%cfc,not b.link.msgs and not b.evflow.open,b.logs[-4:])
+    check('guide early %d'%cfc,not b.link.msgs and b.evflow.open.get(qid) is arrival
+          and len(b.evflow.open)==int(cfc==830),b.logs[-4:])
     b=guide_bridge(seq)
     talk(b,obj(site+1),guide)
     talk(b,obj(site),1900839)
@@ -1124,11 +1126,13 @@ for qid,seq,zone,site,guide,cfc in [(69409,2,147,4374399,1900559,15),
     check('guide single registration %d'%cfc,[(m.get('type'),m.get('op'),m.get('cfc')) for m in b.link.msgs]
           ==[('duty-op','register',cfc)] and not b.evflow.open,b.logs[-5:])
 
-env(**dict(TRIAL,DUTY='1',QUEST_BATTLE='instance',QB_PROMPT='1'))
+for key,val in [('QB5061','0'),('QB_BIND','strict'),('DUTY_COMBAT','0'),('NO_TRAVEL','1')]:
+    env(**dict(final_cfg,**{key:val}))
+    check('finale closed '+key,70058 not in bridge(1053,active=[(70058,6)],level=50).evflow.plans.quests)
+env(**final_cfg)
 def final_prompt(zone=1053):
     b=bridge(zone,active=[(70058,6)],level=50)
-    b.evflow.plans.quests[70058]=dict(questId=70058,trial=True,steps=[
-        dict(type='quest-battle',seq=6,questBattleId=5061,targetEnpc=[dict(enpcBaseId=1039201)])])
+    check('finale loaded trial',70058 in b.evflow.plans.quests,b.logs[-4:])
     return b
 
 for allowed,choice in [(False,1),(True,0),(True,1)]:
