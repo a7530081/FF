@@ -405,8 +405,12 @@ Check("draft_offers_only_legal_abilities_and_never_stacks_choices_with_auto_pick
 // ---------- save migration on a copy ----------
 Check("existing_saves_load_and_active_runs_hold_no_skill_above_level", () =>
 {
-    var source = Path.Combine(project, "state/server-v31/careers.json");
-    if (!File.Exists(source)) return;
+    var source = Path.Combine(scratch, "fixture-active-run.json");
+    using (var seed = new RunService(catalog, source))
+    {
+        seed.CreateCharacter(new Operation("create", "owner", "c1"), "GLA");
+        seed.EnterRun(new Operation("enter", "owner", "c1"), new DungeonDefinition("route.test", 1, ["boss"]), "gla.foundation", 7);
+    }
     var copy = Path.Combine(scratch, "careers-copy.json");
     File.Copy(source, copy, true);
     var before = File.ReadAllBytes(source);
@@ -424,7 +428,8 @@ Check("existing_saves_load_and_active_runs_hold_no_skill_above_level", () =>
         new CombatWorld(catalog, Boss()).AddActor("a", run, new CombatPoint(0, 0));
         checkedRuns++;
     }
-    Require(before.SequenceEqual(File.ReadAllBytes(source)), "original save changed");
+    Require(checkedRuns == 1, "fixture run not checked");
+    Require(before.SequenceEqual(File.ReadAllBytes(source)), "fixture changed");
     Console.WriteLine($"  migration: {checkedRuns} active runs loaded into a CombatWorld");
 });
 

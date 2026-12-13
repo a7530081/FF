@@ -21,7 +21,7 @@ static class PersistenceChecks
         check("deferred_restart_replays_full_compacted_and_conflicting_receipts", () => RestartReplay(project));
         check("deferred_owner_lock_rejects_a_second_store_until_disposed", () => OwnerLock(project));
         check("deferred_reads_and_results_are_detached_from_live_state", () => DetachedReads(project));
-        check("receipt_retention_migrates_a_copy_of_the_real_save_without_changing_career_data", () => details.Add(RealSaveMigration(project)));
+        check("receipt_retention_migrates_a_legacy_fixture_without_changing_career_data", () => details.Add(RealSaveMigration(project)));
     }
 
     static string Directory(string project)
@@ -271,14 +271,10 @@ static class PersistenceChecks
         finally { System.IO.Directory.Delete(directory, true); }
     }
 
-    // ------------------------------------------------------------------ real save migration (on a copy)
+    // ------------------------------------------------------------------ synthetic legacy receipt migration
 
     static object RealSaveMigration(string project)
     {
-        var real = Path.Combine(project, "state/server-v31/careers.json");
-        if (!File.Exists(real)) return new { name = "real_save_migration", skipped = "state/server-v31/careers.json is absent" };
-        var originalBytes = File.ReadAllBytes(real);
-        var originalHash = Convert.ToHexString(SHA256.HashData(originalBytes));
         var directory = Directory(project);
         try
         {
@@ -286,6 +282,19 @@ static class PersistenceChecks
             SkillCatalog Catalog() => SkillCatalog.Load(Path.Combine(jobs, "blackmage-v31.json"), Path.Combine(jobs, "conjurer-starter.json"),
                 Path.Combine(jobs, "marauder-starter.json"), Path.Combine(jobs, "archer-starter.json"), Path.Combine(jobs, "job-promotions.json"),
                 Path.Combine(jobs, "job-quests.json"), Path.Combine(jobs, "quest-rewards.json"));
+            var real = Path.Combine(directory, "legacy-fixture.json");
+            using (var seed = new RunService(Catalog(), real))
+                seed.CreateCharacter(new Operation("create-legacy", Owner, Character), "THM");
+            var envelope = JsonNode.Parse(File.ReadAllBytes(real))!;
+            var payload = JsonNode.Parse(envelope["payload"]!.GetValue<string>())!;
+            var legacyReceipt = payload["receipts"]!.AsObject().Single().Value!.AsObject();
+            foreach (var key in new[] { "characterId", "runId", "sequence", "kind", "pinned" }) legacyReceipt.Remove(key);
+            var legacy = payload.ToJsonString();
+            envelope["payload"] = legacy;
+            envelope["sha256"] = Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(legacy)));
+            File.WriteAllText(real, envelope.ToJsonString());
+            var originalBytes = File.ReadAllBytes(real);
+            var originalHash = Convert.ToHexString(SHA256.HashData(originalBytes));
             var reference = Path.Combine(directory, "reference.json");
             var migrated = Path.Combine(directory, "careers.json");
             File.WriteAllBytes(reference, originalBytes);
@@ -313,9 +322,9 @@ static class PersistenceChecks
             foreach (var (key, receipt) in newReceipts)
                 Equal(oldReceipts[key]!["payloadHash"]!.GetValue<string>(), receipt!["payloadHash"]!.GetValue<string>());
             True(newReceipts.Count < oldReceipts.Count || oldReceipts.Count <= SaveStoreLimits.FullResults * careers.Count);
-            return new { name = "real_save_migration_on_copy", originalBytes = originalBytes.Length, migratedBytes = new FileInfo(migrated).Length,
+            return new { name = "synthetic_legacy_save_migration", originalBytes = originalBytes.Length, migratedBytes = new FileInfo(migrated).Length,
                 careers = careers.Count, receiptsBefore = oldReceipts.Count, receiptsAfter = newReceipts.Count,
-                fullResultsAfter = newReceipts.Count(r => r.Value!["resultJson"] is not null), realSaveUnchanged = true };
+                fullResultsAfter = newReceipts.Count(r => r.Value!["resultJson"] is not null), fixtureUnchanged = true };
         }
         finally { System.IO.Directory.Delete(directory, true); }
     }

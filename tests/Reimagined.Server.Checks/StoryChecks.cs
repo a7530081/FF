@@ -1337,13 +1337,13 @@ internal static class StoryChecks
             runs.SeedStoryCompletion(new Operation("seed-" + questId, owner, id), questId);
         }
 
-        // ---------------------------------------------------------------- copy of the real save
-        Record("story_state_builds_for_every_career_of_a_copy_of_the_real_save", () =>
+        // ---------------------------------------------------------------- synthetic careers
+        Record("story_state_builds_for_every_career_of_a_synthetic_save", () =>
         {
-            var real = Path.Combine(project, "state/server-v31/careers.json");
-            if (!File.Exists(real)) { measurements["realSave"] = "absent"; return; }
-            var copy = Path.Combine(scratchDirectory, "real-save-copy.json");
-            File.Copy(real, copy, overwrite: true);
+            var copy = Path.Combine(scratchDirectory, "story-fixture.json");
+            using (var seed = new RunService(catalog, copy, CombatCapabilities.Supports))
+                foreach (var job in new[] { "THM", "ARC", "MRD" })
+                    seed.CreateCharacter(new Operation("create-" + job, "fixture", "fixture-" + job), job);
             using var copied = new RunService(catalog, copy, CombatCapabilities.Supports, saveMode: SaveMode.Deferred);
             var rows = new JsonArray();
             foreach (var career in copied.ListAllCareers())
@@ -1353,8 +1353,8 @@ internal static class StoryChecks
                     ["completedOnRoute"] = view.CompletedOnRoute, ["available"] = view.Available.Count, ["firstAvailable"] = view.Available.FirstOrDefault()?.Id,
                     ["blocked"] = view.Blocked?.Id, ["legacyActive"] = career.MainScenario.ActiveQuestId, ["autoPick"] = career.AutoPickChoices });
             }
-            measurements["realSave"] = rows;
-            Require(rows.Count > 0, "The copy holds no careers.");
+            measurements["syntheticSave"] = rows;
+            Require(rows.Count == 3, "Missing fixture careers.");
         });
 
         runs.Dispose();
