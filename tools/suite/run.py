@@ -151,6 +151,8 @@ def suites(args, rundir):
             out.append(Suite('bridge-close-guard', 'extra', argv, cwd=FRONT, group=PORT_GROUP,
                              env={'SUITE_FRONT_DLL': front, 'OF_COMBAT_CLOSE_GUARD': '1'},
                              needs_dll=[front], protects='Opt-in disconnect with pending combat timers'))
+    out.append(Suite('suite-selection', 'fast', [PY, '-B', os.path.join(HERE, 'check_selection.py')],
+                     protects='Changed-path coverage and explicit suite selection'))
     for script in ('e27_weather_time_check', 'e27_loot_coffers_test', 'e27_loot_coffers_check'):
         out.append(Suite(script, 'fast', [PY, '-I', '-B', '-X', 'utf8', os.path.join(FRONT, script + '.py')],
                          protects='Offline duty weather or coffer replay and local data consistency'))
@@ -490,6 +492,17 @@ def py_dependents(module):
     return sorted('py:%s.py' % m for m in users if m.startswith('test_'))
 
 
+def select_only(patterns, every):
+    names = {s.name for s in every}
+    chosen = set()
+    for p in (s.strip() for s in patterns.split(',')):
+        matches = {name for name in names if name == p or p.endswith('*') and name.startswith(p[:-1])}
+        if not matches:
+            raise ValueError('unknown suite or empty pattern: ' + repr(p))
+        chosen.update(matches)
+    return [s for s in every if s.name in chosen]
+
+
 def select_changed(paths, all_suites, base_fast):
     data = json.load(open(os.path.join(HERE, 'map.json'), encoding='utf-8'))
     rules = sorted(data['rules'], key=lambda r: -len(r['prefix']))
@@ -637,8 +650,10 @@ def main():
     fast = [s.name for s in every if s.tier == 'fast']
     why, unknown = {}, []
     if args.only:
-        pats = [p.strip() for p in args.only.split(',') if p.strip()]
-        selected = [s for s in every if any(s.name == p or p.endswith('*') and s.name.startswith(p[:-1]) for p in pats)]
+        try:
+            selected = select_only(args.only, every)
+        except ValueError as exc:
+            ap.error(str(exc))
     elif args.tier == 'changed':
         paths = changed_paths(args.base)
         chosen, why, unknown = select_changed(paths, every, fast)

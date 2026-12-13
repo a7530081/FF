@@ -7,7 +7,8 @@
     "@quest-py": ["py:test_event_flow.py", "py:test_event_hooks.py", "py:test_event_packets.py", "py:test_quest_trial.py", "py:test_quest_battle_result.py",
                   "py:test_scene_flag_table.py", "py:test_scene_flow.py", "py:test_scene_probe.py", "py:test_range_flow.py", "py:test_room_warp.py",
                   "py:test_station_flow.py", "py:test_intro_tour.py", "py:test_live_replay.py", "py:test_trade_multi.py", "py:test_qb_instance.py", "replay-host", "replay-kit"],
-    "@jobsim": ["rotation", "roles", "starters"]
+    "@job-checks": ["RoleActions", "validate-jobs", "route-rotation", "RotationMRD*", "RotationGLA*", "ArcRotation*", "ThmRotation*", "CnjRotation*", "overlay-pacing", "LancerRotation", "PglRotation", "ArcanistRotation"],
+    "@jobsim": ["rotation", "roles", "starters", "@job-checks"]
   },
   "rules": [
     {"prefix": "docs/", "suites": []},
@@ -88,7 +89,7 @@
     {"prefix": "work/original-client-run/logs/", "suites": []},
     {"prefix": "work/original-client-run/", "suites": ["@py-module"]},
 
-    {"prefix": "data/jobs/spec-rotations/", "suites": ["route-rotation", "Combat", "selftest"]},
+    {"prefix": "data/jobs/spec-rotations/", "suites": ["@job-checks", "Combat", "selftest"]},
     {"prefix": "data/jobs/", "suites": ["@core", "selftest", "route-rotation", "@jobsim"]},
     {"prefix": "data/story/", "suites": ["JobEngine", "JobQuests", "selftest"]},
     {"prefix": "data/original-client/quests/", "suites": ["Quests", "QuestTrial", "QuestRange", "StationTrial", "TradeMulti", "IntroTour", "selftest", "route-rotation", "@quest-py"]},
@@ -105,6 +106,9 @@
     {"prefix": "tools/suite/tests/replay_host/", "suites": ["replay-host", "replay-kit"]},
     {"prefix": "tools/suite/pyguard/", "suites": ["py:*"]},
     {"prefix": "tools/suite/pyshim.py", "suites": ["py:test_bridge.py", "py:test_charamake.py"]},
+    {"prefix": "tools/suite/run.py", "suites": ["suite-selection"]},
+    {"prefix": "tools/suite/map.json", "suites": ["suite-selection"]},
+    {"prefix": "tools/suite/check_selection.py", "suites": ["suite-selection"]},
     {"prefix": "tools/suite/", "suites": []},
     {"prefix": "tools/original-client/travel/", "suites": ["check_travel_data"]},
     {"prefix": "tools/check_duty_data.py", "suites": ["check_duty_data"]},
