@@ -302,6 +302,48 @@ def envoy_letters(qid, lua, definition, event_vars):
     return seeds
 
 
+def exchange_pair(qid, lua, definition, event_vars, interactions):
+    """In these two exchanges the outgoing item is replaced before the report."""
+    if qid not in (65808, 65839):
+        return {}
+    defs = lua['defines']
+    items = [defs[t]['value'] for t in ('ITEM0', 'ITEM1')]
+    if items != ([2000461, 2000462] if qid == 65808 else [2000199, 2000238]):
+        raise ValueError('review exchange items')
+    if [s['seq'] for s in definition['steps']] != [0, 1, 255]:
+        raise ValueError('review exchange sequence')
+    trades = [x for x in interactions if x.get('handsOverItems')]
+    if len(trades) != 2:
+        raise ValueError('review exchange dialogue')
+    seeds = {}
+    for i, seq in enumerate((1, 255)):
+        token = 'ITEM%d' % i
+        actor = 'ACTOR1' if not i else ('ACTOR0' if qid == 65808 else 'ACTOR2')
+        npc = defs[actor]['value']
+        trade, = [x for x in trades if x['sequence'] == seq]
+        if trade['actor']['id'] != npc or [t['enpcBaseId'] for t in step_of(definition, seq)['targetEnpc']] != [npc]:
+            raise ValueError('review exchange recipient')
+        scene, = [s['scene'] for s in trade['scenes'] if s.get('handsOverItems')]
+        steps, = [s['steps'] for s in lua['scenes'] if s['scene'] == scene]
+        args, = [s['args'] for s in steps if s.get('method') == 'NpcTrade']
+        if args[:3] != [dict(define='NPC_TRADE_INVENTORY_MODE_EVENT'), None, None]:
+            raise ValueError('review exchange mode')
+        if qid == 65839:
+            if args[3:] != [dict(define=token), 1, False]:
+                raise ValueError('review voucher trade')
+        else:
+            gate = 'not (p2 == SEQ_0) and ' + ('p2 == SEQ_1' if not i else 'not (p2 == SEQ_1) and p2 == SEQ_FINISH')
+            literal = '{1={1=%s, 2=1, 3=false, 4=0, 5=0, 6=0, 7=0, 8=0}}[p1]' % token
+            desc, = [s for s in lua['hooks']['GetNpcTradeItemInfo']['steps'] if s.get('condition') == gate + ' and p3 == ' + actor]
+            if args[3:] != [1] or desc['args'] != [dict(expr=literal)] or not any(s.get('method') == 'SetNpcTradeItem' for s in steps):
+                raise ValueError('review materia trade')
+        if {x['eventItemId']: x['var'] for x in event_vars[seq]} != {items[0]: 'UI8BH', items[1]: 'UI8BL'}:
+            raise ValueError('review exchange variables')
+        for item in items:
+            seeds[seq, item] = int(item == items[i])
+    return seeds
+
+
 def burial_item(qid, lua, definition, event_vars):
     """One carried item at the placement step, followed by a separate burial object."""
     if qid != 66156:
@@ -354,6 +396,7 @@ def build_quest(qid, srcs, trade, intro):
     seqs = sorted({r[0] for r in ann + acc if r[0] is not None} | set(ev))
     letters = envoy_letters(qid, lua, defn, ev)
     burial = burial_item(qid, lua, defn, ev)
+    exchange = exchange_pair(qid, lua, defn, ev, inter)
     trow = trade.get(qid)
     used, rec_p = record_items(qid)
     out_seqs, refused = [], []
@@ -484,6 +527,11 @@ def build_quest(qid, srcs, trade, intro):
             clash = x['var'] in st_owned or x['var'] in lua_todo_vars or x['var'] in gate_vars
             if clash:
                 r.update(seed=None, seedBasis='refused: nibble %s also used by a counter or target gate of the seq' % x['var'])
+                item_rows.append(r)
+                continue
+            if (seq, x['eventItemId']) in exchange:
+                r.update(seed=exchange[seq, x['eventItemId']],
+                         seedBasis='exchange: one ITEM0 at first trade, one ITEM1 at report (held counts INFERRED)')
                 item_rows.append(r)
                 continue
             if (seq, x['eventItemId']) in burial:

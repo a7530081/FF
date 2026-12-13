@@ -536,6 +536,24 @@ void CheckBaron(string job)
     Need(done.Active.Count==0 && new[]{id,65868,65869,65870}.All(done.Completed.Contains),"baron chain persisted");
 }
 
+void CheckExchange(RunService service,int id,int issuer,int recipient,int receiver,int choice)
+{
+    var start=service.QuestAccept(Op(),id,issuer);
+    Yes(start,"exchange offer");
+    Need(start.Entry!.Seq==1 && start.Entry.Counters["UI8BH"]==1 && start.Entry.Counters["UI8BL"]==0,
+        "only outgoing item before exchange");
+    No(service.QuestHandOver(Op(),id,receiver),"wrong initial recipient");
+    var trade=service.QuestHandOver(Op(),id,recipient);
+    Yes(trade,"exchange first item");
+    Need(trade.Entry!.Seq==255 && trade.Entry.Counters["UI8BH"]==0 && trade.Entry.Counters["UI8BL"]==1,
+        "only returned item after exchange");
+    No(service.QuestHandOver(Op(),id,recipient),"duplicate first trade");
+    No(service.QuestComplete(Op(),id,receiver,choice),"must deliver returned item");
+    Yes(service.QuestHandOver(Op(),id,receiver),"report trade");
+    Yes(service.QuestComplete(Op(),id,receiver,choice),"exchange report");
+    No(service.QuestComplete(Op(),id,receiver,choice),"duplicate exchange reward");
+}
+
 void CheckDisguise(string job,string order)
 {
     const int id=66110, giver=1003929;
@@ -1131,12 +1149,7 @@ try
             No(final.QuestComplete(Op(),66086,outpost,0),"duplicate report after second reload");
             var last=final.GetQuestSnapshot(Op());
             Need(last.Active.Count==0 && last.Completed.Order().SequenceEqual(done.Append(66086).Order()),"final completion");
-            Yes(final.QuestAccept(Op(),65839,1001500),"post-battle handover");
-            No(final.QuestHandOver(Op(),65839,1001541),"receiver before first delivery");
-            Yes(final.QuestHandOver(Op(),65839,1001455),"first delivery");
-            No(final.QuestHandOver(Op(),65839,1001455),"duplicate first delivery");
-            Yes(final.QuestHandOver(Op(),65839,1001541),"report delivery");
-            Yes(final.QuestComplete(Op(),65839,1001541,0),"report delivery");
+            CheckExchange(final,65839,1001500,1001455,1001541,0);
             Yes(final.QuestAccept(Op(),69388,1001541),"next after handover");
             No(final.QuestComplete(Op(),69388,1001447,0),"cannot skip talk");
             Yes(final.QuestTalk(Op(),69388,1001447),"talk");
@@ -1160,9 +1173,10 @@ try
             CheckBurial(job);
             CheckRescue(job,order);
             CheckDisguise(job,order);
+            CheckExchange(Fresh(job,plain,oldTable,true),65808,1005116,1001425,1005116,-1);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66110:0,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?65808:0,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==36,"case count");
