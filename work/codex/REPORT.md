@@ -1663,3 +1663,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [分支與交付](expansion-handoff/job-branch-reports/STATUS.md)　新增三件，792 項含回歸。
 
 [物品前段](expansion-handoff/job-item-chains/STATUS.md)　新增三件，838 項含回歸。
+
+[戰鬥前段](expansion-handoff/job-battle-chains/STATUS.md)　新增 33 件，1432 項含回歸。
