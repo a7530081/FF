@@ -198,6 +198,35 @@ Check("per_npc_65856_four_children_in_every_order_then_the_stalling_seq_3", () =
     }
 });
 
+Check("structural_report_trades_require_confirmation_and_allow_reward_retry", () =>
+{
+    string[] keys = ["OF_SCENES_NEW","OF_QUEST_REPORT_TRADE",TradeMulti.HandOverSwitch];
+    var old = keys.ToDictionary(k=>k,Environment.GetEnvironmentVariable);
+    try
+    {
+        var rules = new QuestRules(plain);
+        var selected = plain.Quests.Values.Where(q=>q.Step(255)?.ReportTradeNpc > 0).ToArray();
+        True(selected.Length==32, $"review structural trade coverage {selected.Length}");
+        foreach(var q in selected)
+        {
+            var log=new ClientQuestLog();
+            log.Active.Add(q.Id,new QuestProgress { Seq=255 });
+            int npc=q.ReceiverNpc;
+            foreach(var k in keys) Environment.SetEnvironmentVariable(k,"1");
+            foreach(var k in keys)
+            {
+                Environment.SetEnvironmentVariable(k,null);
+                True(rules.CompleteBlock(log,q,npc)==null,$"legacy {q.Id} {k}");
+                Environment.SetEnvironmentVariable(k,"1");
+            }
+            True(!rules.HandOver(log,q,npc+1).Ok && rules.CompleteBlock(log,q,npc)=="trade-first",$"wrong target {q.Id}");
+            True(rules.HandOver(log,q,npc).Ok && rules.CompleteBlock(log,q,npc)==null,$"confirmed {q.Id}");
+            True(rules.HandOver(log,q,npc).Ok && rules.CompleteBlock(log,q,npc)==null,$"retry {q.Id}");
+        }
+    }
+    finally { foreach(var pair in old) Environment.SetEnvironmentVariable(pair.Key,pair.Value); }
+});
+
 Check("single_report_trade_66003_trade_first_then_complete_off_is_legacy", () =>
 {
     (QuestRules R, ClientQuestLog Log, QuestDef Q, QuestProgress P) At255()

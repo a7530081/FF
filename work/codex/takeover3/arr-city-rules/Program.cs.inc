@@ -133,6 +133,14 @@ void CheckCookie(string job)
     No(s.QuestComplete(Op(),id,1001353,-1),"duplicate report after reload");
     Yes(s.QuestAccept(Op(),66159,1001353),"Horizon unlock");
     Yes(s.QuestComplete(Op(),66159,1002065,2),"Horizon report");
+    Yes(s.QuestAccept(Op(),65864,1002065),"merchant offer");
+    No(s.QuestComplete(Op(),65864,1002061,2),"merchant before hand-over");
+    No(s.QuestHandOver(Op(),65864,1002065),"wrong recipient");
+    Yes(s.QuestHandOver(Op(),65864,1002061),"hand over reminder");
+    No(s.QuestComplete(Op(),65864,1002061,-1),"cancel reward");
+    s=Fresh(job,cookieTrial,oldTable,true);
+    Yes(s.QuestComplete(Op(),65864,1002061,2),"confirmed trade survives reload");
+    No(s.QuestComplete(Op(),65864,1002061,2),"merchant duplicate");
     Console.WriteLine($"PASS {job} isolated QB18 loss, retry, return, 66159 report (synthetic XP and outcome)");
 }
 
@@ -199,7 +207,7 @@ void CheckOre(string job,string order)
 }
 
 var flags = new[]{TradeMulti.Switch,TradeMulti.HandOverSwitch,QuestVars.Switch,
-    "OF_QB_PROMPT","OF_DUTY","OF_QUEST_BATTLE","OF_QB_WIRE","OF_QB_BIND"};
+    "OF_QB_PROMPT","OF_DUTY","OF_QUEST_BATTLE","OF_QB_WIRE","OF_QB_BIND","OF_SCENES_NEW","OF_QUEST_REPORT_TRADE"};
 var before = flags.ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
 int cases=0;
 try

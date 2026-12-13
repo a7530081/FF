@@ -275,12 +275,17 @@ foreach (var job in new[]{"MRD","ACN"})
                 Need(Seq()==(outcome=="won"?255:1), "wrong sequence");
             }
             Need(starts==4, "duplicate world creation");
+            foreach (var k in new[]{"OF_QUEST_REPORT_TRADE","OF_SCENES_NEW","OF_QUEST_ALLOW_HANDOVER"})
+                Environment.SetEnvironmentVariable(k,"1");
+            No(resume35.QuestComplete(Op(),66079,1002626,0),"QB35 report needs trade");
+            Yes(resume35.QuestHandOver(Op(),66079,1002626),"QB35 report trade");
             No(resume35.QuestComplete(Op(),66079,1002626,-1),"mandatory choice");
             Yes(resume35.QuestComplete(Op(),66079,1002626,0),"report after QB35");
             var again=Fresh(job,trial35,job=="MRD"?oldTable:candidate,true);
             No(again.QuestComplete(Op(),66079,1002626,0),"duplicate QB35 after reload");
             Need(again.GetQuestSnapshot(Op()).Completed.Order().SequenceEqual(frozen.Completed.Append(66079).Order()),"completion drift after reload");
-            Environment.SetEnvironmentVariable("OF_QB35",null);
+            foreach (var k in new[]{"OF_QB35","OF_QUEST_REPORT_TRADE","OF_SCENES_NEW","OF_QUEST_ALLOW_HANDOVER"})
+                Environment.SetEnvironmentVariable(k,null);
         }
 #endif
         var result=new {job,order,initial,firstLevel,firstExp=a.Reward?.Exp,intro,introLevel,introExp=b.Reward?.Exp,side,sideExp,classLevel,blockedAfterStarter,follow,followExp,finalLevel,

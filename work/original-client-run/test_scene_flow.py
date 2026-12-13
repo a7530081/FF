@@ -193,6 +193,36 @@ for f in main_maps + alternates:
 check(n > 1000 and negative > 0, 'walked %d interactions' % n)
 print('scene maps', len(main_maps), 'alternatives', len(alternates), 'attempts', attempts, 'declines', negative)
 
+# Verify each report trade independently against the scene document the front actually reads.
+with open(os.path.join(LANE, 'quests', 'playable.json'), encoding='utf-8') as file:
+    registered = json.load(file)['quests']
+reports = []
+for quest in registered:
+    qid = quest['questId']
+    for step in quest['steps']:
+        if step['type'] != 'report':
+            continue
+        receiver = quest['receiver']['enpcBaseId']
+        for trade in step.get('interactions', []):
+            if trade.get('actorId') != receiver or not trade.get('handsOverItems'):
+                continue
+            reports.append(qid)
+            mapped = DOCS.interaction(qid, 255, receiver)
+            trade_scene, reward_scene = [p['scene'] for p in trade['playPlan']]
+            for confirmed in (0, 1):
+                r = sf.SceneRun(qid, mapped, qid, T, npc=receiver)
+                opened = r.start()
+                check(plays(opened) == [trade_scene], 'report first scene %d' % qid)
+                ack = r.on_return(trade_scene, [confirmed])
+                if not confirmed:
+                    check(r.done and not ack.rules and not plays(ack), 'no reward after cancel %d' % qid)
+                    continue
+                check([m['op'] for m in ack.rules] == ['hand-over'] and plays(ack) == [reward_scene],
+                      'one handover before reward %d' % qid)
+                reward = r.on_return(reward_scene, [1, 0])
+                check(r.done and [m['op'] for m in reward.rules] == ['complete'], 'reward confirmation %d' % qid)
+check(len(set(reports)) == len(reports) == 32, 'report coverage %s' % reports)
+
 # --- E19: guild dialogue 65719 (stepType guild-join-dialogue): [1] = join (E21 P4: boolean Yes; 7 was the call index) -> complete op (no reward); anything else -> finish, no rules
 gj = DOCS.interaction(65719, 0, actor_id=1002279)
 check(gj is not None and gj['stepType'] == sf.GUILD_JOIN_STEP and [p['scene'] for p in gj['playPlan']] == [0], 'guild-join interaction 65719 found')

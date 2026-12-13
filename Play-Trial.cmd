@@ -33,6 +33,7 @@ if "%OF_ARR_LIVE_ULDAH%"=="1" (
     setlocal
     set "OF_QUEST_TRIAL=66207"
     set "OF_QUEST_TRADE_MULTI=1"
+    set "OF_QUEST_REPORT_TRADE=1"
     set "OF_QUEST_VARS_RETALK="
     set "OF_QUEST_VARS_COMPLETE="
     set "OF_QUEST_VARS_SEED="

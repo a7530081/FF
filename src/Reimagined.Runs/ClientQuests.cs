@@ -57,6 +57,7 @@ public sealed record QuestStepDef(int Seq, string Type, IReadOnlyList<int> Targe
     // Null keeps legacy instance-entry definitions. Zero denotes a result outside the dungeon.
     public int? DutyClearCfcId { get; init; }
     public int QuestBattleId { get; init; }
+    public int ReportTradeNpc { get; init; }
 }
 
 public sealed record QuestEnemyPlacement(int TerritoryId, int BNpcBaseId, double X, double Y, double Z, double Yaw);
@@ -167,6 +168,27 @@ public sealed class QuestCatalog
         var ok = q.Previous.Count == 0 || (q.PreviousJoin == "any" ? q.Previous.Any(Prev) : q.Previous.All(Prev));
         memo[id] = ok;
         return ok;
+    }
+
+    // Only a single receiver with a structural trade -> confirmed return -> reward plan.
+    private static int ReportTradeNpc(JsonElement step, List<int> targets)
+    {
+        if (targets.Count != 1 || step.GetProperty("type").GetString() != "report" ||
+            !step.TryGetProperty("interactions",out var rows) || rows.ValueKind != JsonValueKind.Array) return 0;
+        static int? Number(JsonElement obj, string key) => obj.ValueKind == JsonValueKind.Object &&
+            obj.TryGetProperty(key, out var value) && value.ValueKind == JsonValueKind.Number &&
+            value.TryGetInt32(out var n) ? n : null;
+        var matches = rows.EnumerateArray().Where(r => Number(r,"actorId") == targets[0]).ToArray();
+        if (matches.Length != 1) return 0;
+        var row = matches[0];
+        if (!row.TryGetProperty("handsOverItems",out var trade) || trade.ValueKind != JsonValueKind.True ||
+            !row.TryGetProperty("confidence",out var source) || source.ValueKind != JsonValueKind.String || source.GetString() != "structure" ||
+            !row.TryGetProperty("playPlan",out var plan) || plan.ValueKind != JsonValueKind.Array || plan.GetArrayLength()!=2 ||
+            Number(plan[0],"scene") is not int first || Number(plan[1],"scene") is not int second || first == second ||
+            !plan[1].TryGetProperty("when",out var condition) || condition.ValueKind != JsonValueKind.Object) return 0;
+        return Number(plan[1],"playAfter") == first && Number(condition,"returnIndex") == 0 &&
+            condition.TryGetProperty("op",out var op) && op.ValueKind == JsonValueKind.String && op.GetString()=="==" &&
+            Number(condition,"value") == 1 ? targets[0] : 0;
     }
 
     private static QuestEnemyPlacement? ParsePlacement(JsonElement kill, int row)
@@ -285,6 +307,7 @@ public sealed class QuestCatalog
                 int[] Ints(string n) => s.TryGetProperty(n, out var a) && a.ValueKind == JsonValueKind.Array ? a.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.Number).Select(x => x.GetInt32()).ToArray() : [];
                 steps.Add(new QuestStepDef(s.GetProperty("seq").GetInt32(), s.GetProperty("type").GetString() ?? "", targets, kills)
                 {
+                    ReportTradeNpc = ReportTradeNpc(s,targets),
                     TargetEobjs = eobjs.Distinct().ToArray(), TargetEobjPlacements = placements, Qty = Math.Min(qty, 15), TodoCounter = todoCounter, EmoteIds = Ints("emoteIds"), ActionIds = Ints("actionIds"),
                     DutyClearCfcId = s.TryGetProperty("dutyClearCfcId", out var dutyResult) ? dutyResult.GetInt32() : null,
                     QuestBattleId = s.TryGetProperty("questBattleId", out var qbv) && qbv.ValueKind == JsonValueKind.Number ? qbv.GetInt32() : 0
@@ -351,6 +374,9 @@ public sealed class QuestProgress
 
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public StationJournal? Station { get; set; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int ReportTradeConfirmed { get; set; }
 
     /// <summary>The six variable bytes (+0xa..+0xf of the QuestWork entry): twelve 4-bit counters, low nibble first.</summary>
     public int[] VarBytes()
@@ -510,6 +536,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         p.Seq = q.NextSeq(p.Seq) ?? 255;
         p.Credited = null;
         p.Station = null;
+        p.ReportTradeConfirmed = 0;
         InitCounters(q, p);
         if (q.Trade is not null && TradeMulti.On) TradeMulti.Seed(q, p);   // E27-handover (off: unchanged)
         QuestVars.Seed(q, p);                                                // E28 quest-var-sync (off: unchanged)
@@ -657,6 +684,8 @@ public sealed class QuestRules(QuestCatalog catalog)
             QuestVars.TakeItems(row, p, npc);
             if (!QuestVars.StepDone(row, p)) return (true, null, View(q.Id, p));
         }
+        // Reopening after a cancelled reward acknowledges the same trade without a second debit.
+        if (ReportTrades && st.ReportTradeNpc == npc && npc > 0) p.ReportTradeConfirmed = npc;
         if (st.Type == "deliver-item") { p.Seq = q.NextSeq(p.Seq) ?? 255; p.Credited = QuestVars.On ? null : p.Credited; InitCounters(q, p); QuestVars.Seed(q, p); }
         return (true, null, View(q.Id, p));
     }
@@ -689,7 +718,11 @@ public sealed class QuestRules(QuestCatalog catalog)
         return res;
     }
 
-    /// <summary>Turn-in check: the quest is at its report sequence and the NPC is a target of that step.</summary>
+    private static bool ReportTrades => Environment.GetEnvironmentVariable("OF_QUEST_REPORT_TRADE")=="1"
+        && Environment.GetEnvironmentVariable("OF_SCENES_NEW")=="1"
+        && Environment.GetEnvironmentVariable(TradeMulti.HandOverSwitch)=="1";
+
+    /// <summary>Check the receiver, report step and any required hand-over before awarding the quest.</summary>
     public string? CompleteBlock(ClientQuestLog log, QuestDef q, int npc)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return "not-active";
@@ -697,6 +730,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (st is null || st.Type != "report") return "not-ready";
         if (!st.TargetNpcs.Contains(npc)) return "wrong-npc";
         if (q.Trade is not null && TradeMulti.On) return TradeMulti.CompleteBlock(q, p);   // E27-handover: a single report trade comes first
+        if (ReportTrades && st.ReportTradeNpc > 0 && p.ReportTradeConfirmed != npc) return "trade-first";
         return null;
     }
 }

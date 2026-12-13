@@ -31,7 +31,7 @@ def check(name, ok, info=''):
     print(('PASS ' if ok else 'FAIL ') + name + ((' :: ' + str(info)) if info and not ok else ''))
 
 
-LANE = ('OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB35', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
+LANE = ('OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB35', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
         'OF_QUEST_EVENT_ENEMIES', 'OF_QUEST_EMOTE', 'OF_QUEST_TRIAL', 'OF_SCENES_NEW', 'OF_QUEST_ALLOW_HANDOVER',
         'OF_QB_PROMPT', 'OF_QB_PROMPT_WIRE', 'OF_DUTY', 'OF_QB_WIRE', 'OF_QB_BIND', 'OF_DUTY_WIRE',
         'OF_OPENING', 'OF_QUEST_INTRO', 'OF_QUEST_SCENE_FLAGS', 'OF_QUEST_VARS', 'OF_QUEST_CUTSCENE_FLAGS')
@@ -552,7 +552,7 @@ profile = cmd.split('if "%OF_ARR_LIVE_ULDAH%"=="1" (', 1)[1].split(')', 1)[0]
 overrides = dict(line.strip()[8:-1].split('=', 1) for line in profile.splitlines() if line.strip().startswith('set "OF_'))
 check('combined: trial profile opt-in, no quest grants', 'setlocal' in profile and
       overrides.get('QUEST_TRIAL') == '66207' and overrides.get('QUEST_TRADE_MULTI') == '1'
-      and 'QUEST_TEST_AID' not in overrides)
+      and overrides.get('QUEST_REPORT_TRADE') == '1' and 'QUEST_TEST_AID' not in overrides)
 abort_mode = next(line.split('=',1)[1] for line in cmd.splitlines() if line.startswith('set OF_EVENT_ABORT='))
 env(**dict(TRIAL, EVENT_ABORT=abort_mode, **{k: v or None for k, v in overrides.items()}))
 b = bridge(141, completed=[66131], level=4)
