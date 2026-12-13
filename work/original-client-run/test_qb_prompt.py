@@ -759,6 +759,26 @@ for seq,site,scene,after in [(1,8371789,2,2),(2,4248257,4,255),(255,4100772,7,25
         ret(b,69403,scene+1,[0,0])
     check('watch closed %d' % seq,not b.evflow.open,b.logs[-4:])
 
+vigil = dict(TRIAL, QUEST_TRIAL='66446', QUEST_EVENT_ENEMIES='1')
+for key,value in [('QUEST_VARS','0'),('QUEST_VARS_COMPLETE','first'),('QUEST_EVENT_ENEMIES','0')]:
+    env(**dict(vigil, **{key:value}))
+    b = bridge(155,completed=[66433],level=38)
+    check('vigil closed '+key,66446 not in b.evflow.plans.quests)
+env(**vigil)
+b = bridge(155,completed=[66433],level=38)
+check('vigil offer',available(66446),b.build_logs[-4:])
+for seq,site,scene in [(1,4261464,2),(1,4261473,3),(1,4261474,4),(1,4261475,5),(2,4261464,12),
+                       (2,4261473,7),(2,4261474,9),(2,4261475,11),(3,4261464,14)]:
+    b = bridge(155,active=[(66446,seq)],level=38)
+    talk(b,obj(site),66446)
+    check('vigil scene %d'%scene,plays(b)==[scene],b.logs[-4:])
+    ret(b,66446,scene,[0,0])
+    check('vigil credit %d'%scene,[m['op'] for m in ops(b)]==(['talk'] if scene in (7,9,11,14) else []),b.logs[-4:])
+b = bridge(155,active=[(66446,255)],level=38)
+talk(b,obj(4261335),66446)
+ret(b,66446,15,[1,0,0])
+check('vigil report',[m['op'] for m in ops(b)]==['complete'],b.logs[-4:])
+
 letter = dict(TRIAL, QUEST_TRIAL='66426')
 for key,value in [('QUEST_VARS','0'),('QUEST_VARS_SEED','off'),('SCENES_NEW','0')]:
     env(**dict(letter, **{key:value}))

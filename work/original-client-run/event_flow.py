@@ -1166,6 +1166,20 @@ class EventFlow:
             self._play_next(s, step)
             return
         st = self.plans.step(qid, act['seq'])
+        if qid == 66446 and self.plans.get(qid).get('trial') and (
+                (act['seq'] == 1 and base in (1006407, 1006408, 1006409, 1006410)) or
+                (act['seq'] == 2 and base == 1006407)):
+            # The four warnings and Francel's reminder never grant a rescue.
+            doc = self.scene_docs.get(qid) if self.scene_docs else None
+            head = base - 1006407 + 2 if act['seq'] == 1 else 12
+            it = next((x for x in (doc or {}).get('interactions', []) if x['sequence'] == act['seq']
+                       and x['actor']['id'] == base and x['headScene'] == head and x.get('completesStep') is False), None)
+            if it is None:
+                self._finish(s, step)
+                return
+            s.ctx.update(quest=qid, seq=act['seq'])
+            self._scene_begin(s, step, it, 'talk')
+            return
         if qid == 66422 and act['seq'] == 1 and base == 1006731 and self.plans.get(qid).get('trial'):
             # ACCESS_MESSAGE in scene 3 uses UI8AL < 2. The host also checks both distinct placements.
             ready = (int(act['vars'][0]) & 15) == 2

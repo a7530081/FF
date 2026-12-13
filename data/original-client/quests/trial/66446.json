@@ -1,0 +1,765 @@
+{
+ "questId": 66446,
+ "name": "洗清嫌疑",
+ "nativeId": "GaiUsb801_00910",
+ "level": 38,
+ "genre": "新生艾奧傑亞",
+ "groups": [
+  "msq:uldah",
+  "msq:gridania",
+  "msq:limsa"
+ ],
+ "requirements": {
+  "categoryName": "所有（除設限特職）",
+  "categoryId": 130,
+  "startClassJobId": null,
+  "previous": [
+   66433
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1006384,
+  "name": "奧爾什方",
+  "territoryId": 155,
+  "levelRow": 4261335,
+  "position": [
+   263.6,
+   303.1,
+   -199.969
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1006384,
+  "name": "奧爾什方",
+  "territoryId": 155,
+  "levelRow": 4261335,
+  "position": [
+   263.6,
+   303.1,
+   -199.969
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006384,
+     "name": "奧爾什方",
+     "territoryId": 155,
+     "levelRow": 4261335,
+     "position": [
+      263.6,
+      303.1,
+      -199.969
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 1,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1006384,
+     "actorName": "奧爾什方",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "巨龍首營地的奧爾什方看起來很擔心。"
+  },
+  {
+   "seq": 1,
+   "type": "kill",
+   "targetEnpc": [],
+   "todos": [
+    {
+     "index": 0,
+     "text": "尋找弗朗塞爾",
+     "qty": 0,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [
+    {
+     "bnpcNameId": 1991,
+     "name": "巨型龍鳥",
+     "qty": 0,
+     "qtySource": "script counter max (Lua GetTodoArgs)",
+     "todoIndex": 255,
+     "counter": null,
+     "eventEnemy": {
+      "levelRow": 4293113,
+      "placement": {
+       "levelId": 4293113,
+       "territoryId": 155,
+       "mapId": 53,
+       "position": [
+        219.054,
+        356.994,
+        -565.605
+       ],
+       "yaw": 0.3541,
+       "radius": 6.0,
+       "levelType": 9,
+       "object": 1904,
+       "eventId": 0
+      },
+      "evidence": "client-sheet listener (ToDo 255) + Level row"
+     },
+     "bnpcBaseId": 1904,
+     "nameEvidence": "Garland knows only BNpcName 1991 for BNpcBase 1904 (Garland mob 19040000001991 (T3, Grand Aevis, zone 63); E25-C binding quest 66446 seq 1); corroborated: Garland zone [63] = step territory PlaceName",
+     "spawnTerritories": [
+      155
+     ]
+    }
+   ],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1006407,
+     "actorName": "弗朗塞爾",
+     "trigger": "talk",
+     "headScene": 2,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false,
+     "e27Basis": {
+      "label": "INFERRED",
+      "rule": "key-gloss",
+      "use": 2,
+      "evidence": [
+       {
+        "kind": "text-key",
+        "scene": 2,
+        "has": "FRANCEL_000_020"
+       },
+       {
+        "kind": "name",
+        "sheet": "ENpcResident",
+        "id": 1006407,
+        "name": "弗朗塞爾"
+       }
+      ],
+      "notes": [
+       "speaker key FRANCEL = 弗朗塞爾 (name translation); scene 2 is the only FRANCEL scene before scene 12"
+      ]
+     }
+    },
+    {
+     "actorId": 1006408,
+     "actorName": "慌張的騎兵",
+     "trigger": "talk",
+     "headScene": 3,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 3,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false,
+     "e27Basis": {
+      "label": "INFERRED",
+      "rule": "semantic-tone",
+      "use": 3,
+      "evidence": [
+       {
+        "kind": "scene-text",
+        "scene": 3,
+        "has": "快逃啊"
+       },
+       {
+        "kind": "name",
+        "sheet": "ENpcResident",
+        "id": 1006408,
+        "name": "慌張的騎兵"
+       }
+      ],
+      "notes": [
+       "NPCA/NPCB/NPCC follow the ENpc id order 1006408/1006409/1006410 and the tone of the names 慌張/動搖/緊張 (INFERRED, weak individually, consistent together)"
+      ]
+     }
+    },
+    {
+     "actorId": 1006409,
+     "actorName": "動搖的騎兵",
+     "trigger": "talk",
+     "headScene": 4,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 4,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false,
+     "e27Basis": {
+      "label": "INFERRED",
+      "rule": "semantic-tone",
+      "use": 4,
+      "evidence": [
+       {
+        "kind": "scene-text",
+        "scene": 4,
+        "has": "那怪物是什麼東西"
+       },
+       {
+        "kind": "name",
+        "sheet": "ENpcResident",
+        "id": 1006409,
+        "name": "動搖的騎兵"
+       }
+      ],
+      "notes": [
+       "NPCA/NPCB/NPCC follow the ENpc id order 1006408/1006409/1006410 and the tone of the names 慌張/動搖/緊張 (INFERRED, weak individually, consistent together)"
+      ]
+     }
+    },
+    {
+     "actorId": 1006410,
+     "actorName": "緊張的騎兵",
+     "trigger": "talk",
+     "headScene": 5,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false,
+     "e27Basis": {
+      "label": "INFERRED",
+      "rule": "semantic-tone",
+      "use": 5,
+      "evidence": [
+       {
+        "kind": "scene-text",
+        "scene": 5,
+        "has": "哈啊"
+       },
+       {
+        "kind": "name",
+        "sheet": "ENpcResident",
+        "id": 1006410,
+        "name": "緊張的騎兵"
+       }
+      ],
+      "notes": [
+       "NPCA/NPCB/NPCC follow the ENpc id order 1006408/1006409/1006410 and the tone of the names 慌張/動搖/緊張 (INFERRED, weak individually, consistent together)"
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "弗朗塞爾正率人前去討伐龍族。但是奧爾什方卻沒有收到相關情報……尋找前往鋼衛塔的弗朗塞爾。"
+  },
+  {
+   "seq": 2,
+   "type": "talk",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006408,
+     "name": "慌張的騎兵",
+     "territoryId": 155,
+     "levelRow": 4261473,
+     "position": [
+      212.5959930419922,
+      361.0880126953125,
+      -586.8889770507812
+     ],
+     "evidence": "TC Level"
+    },
+    {
+     "enpcBaseId": 1006409,
+     "name": "動搖的騎兵",
+     "territoryId": 155,
+     "levelRow": 4261474,
+     "position": [
+      189.5070037841797,
+      359.8999938964844,
+      -590.1900024414062
+     ],
+     "evidence": "TC Level"
+    },
+    {
+     "enpcBaseId": 1006410,
+     "name": "緊張的騎兵",
+     "territoryId": 155,
+     "levelRow": 4261475,
+     "position": [
+      232.61099243164062,
+      359.0,
+      -563.9530029296875
+     ],
+     "evidence": "TC Level"
+    }
+   ],
+   "todos": [
+    {
+     "index": 1,
+     "text": "救助弗朗塞爾手下的騎兵",
+     "qty": 3,
+     "counter": "UI8AL",
+     "counterMax": 3
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1006408,
+     "actorName": "慌張的騎兵",
+     "trigger": "talk",
+     "headScene": 7,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 7,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true,
+     "e27Basis": {
+      "label": "INFERRED",
+      "rule": "false-guard-pair",
+      "use": 7,
+      "evidence": [
+       {
+        "kind": "scene-speakers",
+        "scene": 7,
+        "keys": [
+         "NPCA"
+        ]
+       },
+       {
+        "kind": "bare",
+        "scenes": [
+         6
+        ]
+       }
+      ],
+      "notes": [
+       "the played scene of a (false-guard, true) pair is the content scene: the guard row (3 <= UI8AL) returns false so its handler never runs; the empty handler before each content scene holds the row number"
+      ]
+     }
+    },
+    {
+     "actorId": 1006409,
+     "actorName": "動搖的騎兵",
+     "trigger": "talk",
+     "headScene": 9,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 9,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true,
+     "e27Basis": {
+      "label": "INFERRED",
+      "rule": "false-guard-pair",
+      "use": 9,
+      "evidence": [
+       {
+        "kind": "scene-speakers",
+        "scene": 9,
+        "keys": [
+         "NPCB"
+        ]
+       },
+       {
+        "kind": "bare",
+        "scenes": [
+         8
+        ]
+       }
+      ],
+      "notes": [
+       "the played scene of a (false-guard, true) pair is the content scene: the guard row (3 <= UI8AL) returns false so its handler never runs; the empty handler before each content scene holds the row number"
+      ]
+     }
+    },
+    {
+     "actorId": 1006410,
+     "actorName": "緊張的騎兵",
+     "trigger": "talk",
+     "headScene": 11,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 11,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true,
+     "e27Basis": {
+      "label": "INFERRED",
+      "rule": "false-guard-pair",
+      "use": 11,
+      "evidence": [
+       {
+        "kind": "scene-speakers",
+        "scene": 11,
+        "keys": [
+         "NPCC"
+        ]
+       },
+       {
+        "kind": "bare",
+        "scenes": [
+         10
+        ]
+       }
+      ],
+      "notes": [
+       "the played scene of a (false-guard, true) pair is the content scene: the guard row (3 <= UI8AL) returns false so its handler never runs; the empty handler before each content scene holds the row number"
+      ]
+     }
+    },
+    {
+     "actorId": 1006407,
+     "actorName": "弗朗塞爾",
+     "trigger": "talk",
+     "headScene": 12,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 12,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false,
+     "e27Basis": {
+      "label": "MEASURED",
+      "rule": "content-text",
+      "use": 12,
+      "evidence": [
+       {
+        "kind": "scene-text",
+        "scene": 12,
+        "has": "先、先救騎兵們"
+       },
+       {
+        "kind": "journal",
+        "seq": 2,
+        "has": "先救助他的部下們"
+       },
+       {
+        "kind": "scene-speakers",
+        "scene": 12,
+        "keys": [
+         "FRANCEL"
+        ]
+       }
+      ],
+      "notes": []
+     }
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "弗朗塞爾受到了魔物的襲擊。先救助他的部下們。"
+  },
+  {
+   "seq": 3,
+   "type": "talk",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006407,
+     "name": "弗朗塞爾",
+     "territoryId": 155,
+     "levelRow": 4261464,
+     "position": [
+      224.038,
+      355.348,
+      -554.829
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 2,
+     "text": "救助弗朗塞爾",
+     "qty": 0,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 14,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1006407,
+     "actorName": "弗朗塞爾",
+     "trigger": "talk",
+     "headScene": 14,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 14,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true,
+     "e27Basis": {
+      "label": "MEASURED",
+      "rule": "content-text",
+      "use": 14,
+      "evidence": [
+       {
+        "kind": "scene-speakers",
+        "scene": 14,
+        "keys": [
+         "FRANCEL"
+        ]
+       },
+       {
+        "kind": "scene-method",
+        "scene": 14,
+        "method": "PathWalkOut"
+       },
+       {
+        "kind": "journal",
+        "seq": 3,
+        "has": "救出弗朗塞爾"
+       }
+      ],
+      "notes": [
+       "the 20-step FRANCEL scene is the step-3 talk (he thanks / explains); scene 12 is his repeat line of step 2"
+      ]
+     }
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "成功救助了他的部下。救出弗朗塞爾。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006384,
+     "name": "奧爾什方",
+     "territoryId": 155,
+     "levelRow": 4261335,
+     "position": [
+      263.6,
+      303.1,
+      -199.969
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 3,
+     "text": "向奧爾什方報告",
+     "qty": 0,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 15,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1006384,
+     "actorName": "奧爾什方",
+     "trigger": "talk",
+     "headScene": 15,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 15,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "成功救下了所有人。返回巨龍首營地，向奧爾什方報告。"
+  }
+ ],
+ "rewards": {
+  "gil": 0,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 31334,
+    "name": "武器箱（36～38級）",
+    "count": 1
+   }
+  ],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "sceneDispatch": "inferred",
+ "clientEvidenceComplete": false,
+ "routeOrder": 124,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [
+  "event-enemies",
+  "quest-var-sync"
+ ],
+ "tier": "A",
+ "sceneMapFile": "scenes/66446.json",
+ "sceneSchema": 2,
+ "gates": [],
+ "e27": {
+  "lane": "gap-order-6",
+  "status": "ORDER REASON CLEARED (engineering data, INFERRED where labelled). Nothing was run in the original client; confidence values are left as in definitions-e25d.json.",
+  "gatesAtSource": [
+   "steps [2, 3] are mapped by order alone (order-dp): measure in the client first",
+   "kill: event enemies + talk target (K2): kill requirement OPEN"
+  ],
+  "blockers": {
+   "unservedCapabilities": [
+    "event-enemies"
+   ]
+  },
+  "verdictCounts": {
+   "INFERRED": 7,
+   "MEASURED": 2
+  },
+  "note": "scenes/66446.json (the scene map) is NOT changed by this lane: integrate the heads from this file or from register.json."
+ },
+ "trial": {
+  "switch": "OF_QUEST_TRIAL",
+  "source": "e27-gap-order-6, TC Level and GaiUsb801 IsAcceptEvent + GetTodoArgs",
+  "status": "TRIAL; live OPEN",
+  "unverified": [
+   "spawn timing",
+   "kill to rescue transition",
+   "trooper order and disappearance"
+  ]
+ }
+}

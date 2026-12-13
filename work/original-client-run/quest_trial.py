@@ -72,6 +72,11 @@ def apply(plans, log=None, root=None):
                 or not os.path.isfile(os.path.join(root or TRIAL_DIR, '..', 'range-triggers.json'))):
             log('TRIAL %d requires range positions, event enemies and ambush scenes' % qid)
             continue
+        if qid == 66446 and (os.environ.get('OF_QUEST_VARS') != '1' or os.environ.get('OF_QUEST_EVENT_ENEMIES') != '1'
+                or os.environ.get('OF_QUEST_VARS_COMPLETE') == 'first'
+                or not os.path.isfile(os.path.join(root or TRIAL_DIR, '..', 'scenes', '66446.json'))):
+            log('TRIAL 66446 needs the event enemy, rescue scenes and all three credits')
+            continue
         if qid == 66426 and (os.environ.get('OF_QUEST_VARS') != '1' or os.environ.get('OF_QUEST_VARS_SEED') == 'off'
                 or not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes', '66426.json'))):
             log('TRIAL 66426 needs password scenes and seeded letter')
@@ -129,7 +134,7 @@ def apply(plans, log=None, root=None):
             log('TRIAL quest %d is already in playable.json; trial file not used' % qid)
             continue
         q = copy.deepcopy(q)
-        if qid in (66422, 66425):
+        if qid in (66422, 66425, 66446):
             q['capabilities'] = [c for c in q['capabilities'] if c != 'event-enemies']
         if qid == 66393:
             # Sequence 2 is completed by the duty host only. Scene 3 ends faded.
@@ -151,6 +156,11 @@ def apply(plans, log=None, root=None):
             q['banquetIssuer'] = nodes[0]
             q['capabilities'] = [c for c in q['capabilities'] if c != 'event-npc']
         for st in q['steps']:
+            if (qid == 66446 and st['seq'] == 1 and st['type'] == 'kill' and not st.get('targetEnpc')
+                    and [k['eventEnemy']['levelRow'] for k in st['kills']] == [4293113]
+                    and not any(i['completesStep'] for i in st['interactions'])):
+                # The enemy defeat advances this step. All four NPC scenes are warnings only.
+                continue
             plans._scenes_from_interactions(st)
             if qid == 66393 and st['seq'] == 2 and st['type'] == 'instance-entry':
                 st.pop('scenesBlocked', None)

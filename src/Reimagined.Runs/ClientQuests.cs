@@ -832,6 +832,8 @@ public sealed class QuestRules(QuestCatalog catalog)
             && k.EventLevelRow==4290078+i && k.Placement?.TerritoryId==155 && k.Placement.BNpcBaseId==724+i));
 
     private static bool SearchReady(QuestDef q,QuestStepDef st,QuestProgress p) =>
+        q.IsTrial && q.Id==66446 ? st is {Seq:1,Type:"kill",TargetNpcs:[],Kills:[{EventLevelRow:4293113,
+            BNpcNameId:1991,Placement:{TerritoryId:155,BNpcBaseId:1904}}]} :
         q.IsTrial && q.Id==66425 ? CargoAmbush(q,st) && p.Credited?.Contains(4290068)==true :
         q.IsTrial && q.Id==66422 ? RiderAmbush(q,st) && p.Credited?.Contains(4289908)==true :
         q.VineyardTrial ? q.Id==66386 && p.Seq==2 && p.Credited?.Contains(2002062)==true :
@@ -864,7 +866,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         var member = st?.Kills.FirstOrDefault(k => k.IsEventEnemy && k.EventLevelRow == levelRow);
         if (st is null || member is null) return (false, "not-an-event-enemy", null);
         if (!SearchReady(q,st,p)) return (false,"search-first",null);
-        if ((bnpcNameId != 0 || (q.Id is 66422 or 66425 && q.IsTrial) || q.SearchTrial || q.Bait!=null || q.EggTrial || q.VineyardTrial) && member.BNpcNameId != bnpcNameId) return (false, "wrong-bnpcname", null);
+        if ((bnpcNameId != 0 || (q.Id is 66422 or 66425 or 66446 && q.IsTrial) || q.SearchTrial || q.Bait!=null || q.EggTrial || q.VineyardTrial) && member.BNpcNameId != bnpcNameId) return (false, "wrong-bnpcname", null);
         p.Credited ??= [];
         if (!p.Credited.Add(levelRow)) return (false, "already-credited", null);
         if (q.Id==66425 && q.IsTrial)
@@ -906,6 +908,12 @@ public sealed class QuestRules(QuestCatalog catalog)
             if (st is null || !SpeechTargets(q,st)) return (false, "speech-targets-unavailable", null);
             return Credit(q,p,st,npc,1);
         }
+        if (q.IsTrial && q.Id==66446 && p.Seq==2 &&
+            // The sheet owns UI8AL here. Rule8 intentionally refuses a second writer.
+            (st is not {Type:"talk",Qty:3,TodoCounter:"UI8AL",TargetNpcs.Count:3} ||
+             !st.TargetNpcs.Order().SequenceEqual(new[]{1006408,1006409,1006410}) ||
+             npc is <1006408 or >1006410 || QuestVars.Rule8(q,2)!=null))
+            return (false,"invalid-rescue-target",null);
         if (q.Id==66255 && p.Seq==1 && p.Station!=null && QuestVars.Rule8(q,1) is null)
             return (false, "interview-counters-unavailable", null);
         // E25-B: the attune-aetheryte step (冒險者入門 variants) ends with a talk; it needs an attunement first (log.Attuned non-empty: which
