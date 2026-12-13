@@ -49,3 +49,8 @@ Launcher: Play-Trial.cmd (sets the trial defaults). Nothing below has been obser
 
 - 先確認使用包含 build-5 的版本。主線尚未整合，單設開關無效。OF_LOGIN_UNLOCK=1、OF_DUTY=1，OF_LOGIN_CONTENT=ps 作首選，acs、both 分場記錄。記下 65781 前後 CFC 4 是否出現、搜尋器主選單能否打開，兩者分別記錄。
 - 同角色重登後換到未解鎖角色，再換回。比對副本列表、傳送點與死亡視窗返回點名稱，確認未互相沿用。OF_MOUNT_LIST=0 時再驗一次。不可將輔助解鎖計入自然進度。
+
+## E28 live3 #4 開場（待整合）
+
+- build-6 開場版 OF_OPENING_ENTER=auto。181、183、182 分別先取消，再重點完成。確認未成功前不記已看、再次進入走場景 40 參數 1，全新角色仍走場景 0。另記畫面是否恢復與後續首次交談。
+- 65575 交件確認 2001659 的場景 4 接 5，65643 記場景 11 接 12 與 HUD。取消時核對無重複交件。
