@@ -1,0 +1,75 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    public sealed record DoorReceipt(RouteKey Key,int From,int To,int? AL,bool? Flag,bool? Active,
+        bool? Interacted,bool? Advanced,SceneVisit Visit,int[] Hidden,int? SearchRange,bool? InRange,
+        bool? Confirmed,SceneVisit? Follow,bool? Ordered,PhysicalDuty.Display? Notice);
+
+    public QuestOutcome TakeDoor(Operation op,RouteKey k,OpeningVisit? e,bool? eligible,bool enabled=false)
+    {
+        if(!enabled || k?.Quest!=70272 || !SameRoute(op,k,0) || eligible!=true ||
+           e is not {Visit.SeqZero:0,AL:0,Flag:false,OfferScene:0,Offered:true,Accepted:true,Prompt:null} ||
+           !SeenAt(e.Visit,k,new(1045397,9842216,1161,null),
+              new(1,[new(1045398,9842217,1161,0),new(1045399,9842218,1161,1)],[],[])) ||
+           QRules().Catalog.Find(70272) is not {IssuerNpc:1045397,IssuerTerritory:1161} q ||
+           !q.Previous.SequenceEqual([70271]) || q.NextSeq(0)!=1)
+            return Refuse("accept",k?.Quest??0,"door-offer");
+        return QuestAccept(op,70272,1045397);
+    }
+
+    private static bool DoorScene(RouteKey k,DoorReceipt e)
+    {
+        bool Match(SceneActor actor,Appearance cast,int[] hidden)=>
+            SeenAt(e.Visit,k,actor,cast) && e.Hidden.SequenceEqual(hidden);
+        if(e.From!=5 && (e.SearchRange!=null || e.InRange!=null) ||
+           e.From!=3 && e.Confirmed!=null || e.From!=6 && e.Notice!=null)return false;
+        if(e.From is 3 or 6)
+        {
+            if(e.Ordered!=true || e.Follow is not {SeqZero:0} ||
+                !SeenAt(e.Follow,k,e.Visit.Target,e.From==3?new(11,[],[],[3051]):new(29,[],[],[])))return false;
+        }
+        else if(e.Ordered!=null || e.Follow!=null)return false;
+        return e.From switch
+        {
+            1=>Match(new(1039602,9160179,963,3),new(5,[],[1043611,1043611,1042980],[]),[9836193,9171545,9171549]),
+            2=>Match(new(1045401,9836195,963,5),new(7,[new(1045402,9836196,963,6),new(1045403,9836197,963,7)],[],[]),[]),
+            3=>e.Confirmed==true && Match(new(1038588,8929174,962,8),
+                new(10,[new(1045404,9837543,962,9),new(1045405,9837544,962,10),new(1045406,9837545,962,11)],[],[]),[]),
+            4=>Match(new(1045407,9842543,956,12),new(16,[],[1043611,1042980,1043611,1042980,1026570],[]),[9842545,9842546,9842556]),
+            5=>e.SearchRange==9842563 && e.InRange==true && Match(new(1045412,9842558,956,17),
+                new(21,[new(1045766,10011076,956,23)],[1043611,1043611,1042980,1026570,1015833,1039161,1038067],[]),[9842559]),
+            6=>Match(new(1045417,9837546,962,24),new(28,[],[],[3052]),[]) &&
+                e.Notice==new PhysicalDuty.Display(k.Owner,k.Actor,k.Attempt,70272,7,new(29,"LogMessageContentOpen",90,1173),true),
+            _=>false
+        };
+    }
+
+    public QuestOutcome DoorContact(Operation op,RouteKey k,DoorReceipt? e,bool enabled=false)
+    {
+        if(!enabled || k?.Quest!=70272 || e is not {From:>=1 and <=6,AL:0,Flag:false,Active:true,Interacted:true,
+           Advanced:true,Visit.SeqZero:0,Hidden:not null} || e.Key!=k || e.To!=e.From+1 ||
+           !SameRoute(op,k,e.From) || !DoorScene(k,e))
+            return Refuse("talk",k?.Quest??0,"door-evidence");
+        return store.Mutate(op,new {kind="door-contact",op.CharacterId,k,e},state=>
+        {
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var rules=QRules();
+            int id=k.Quest;
+            bool special=e.From is 2 or 5;
+            if(rules.Catalog.Find(id) is not { } q || c.ClientQuests is not { } log || log.Completed.Contains(id) ||
+               !log.Active.TryGetValue(id,out var p) || p.Seq!=e.From || p.Counters.Count!=0 || p.Credited!=null ||
+               q.Step(e.From) is not {Qty:<=1,TodoCounter:null,Kills.Count:0,QuestBattleId:0,TargetEobjs.Count:0,TargetNpcs.Count:1} st ||
+               st.Type!=(special?"unresolved":"talk") || st.TargetNpcs[0]!=e.Visit.Target.Npc ||
+               q.NextSeq(e.From)!=e.To || q.Step(e.To)?.Type!=(e.To is 2 or 5 or 7?"unresolved":"talk"))
+                return Refuse("talk",id,"door-step");
+            if(special)p.Seq=e.To;
+            else
+            {
+                var result=rules.Talk(log,q,e.Visit.Target.Npc);
+                if(!result.Ok)return Refuse("talk",id,result.Reason??"failed");
+            }
+            return new QuestOutcome("talk",id,true,null,QuestRules.View(id,p),false,false,null,[],p.Slot);
+        });
+    }
+}

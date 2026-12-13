@@ -1681,3 +1681,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [第二波水晶](takeover2/wave2-map/STATUS.md)　11 筆擺放、32 個 Type 40 引用，互動 OPEN。
 
 [69931 前段觀察](expansion-handoff/69931-observation/STATUS.md)　425 項合成核對，實際切段 OPEN。
+
+[70272 入口](ew-base/70272-service/STATUS.md)　接取到 7，169 項含 150 拒絕。
