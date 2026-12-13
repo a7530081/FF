@@ -1765,3 +1765,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [70493](dt-base/70493-zero/STATUS.md)　3,240 組均拒付，數量 OPEN。
 
 [五版待補證](expansion-handoff/pending-23/STATUS.md)　23 件對應 19 包。18 包有既有重播，68872 靜態核對，均未實機。
+
+[15 件固定品質](expansion-handoff/fixed-quality-15/STATUS.md)　已驗 38 組差額，實收 OPEN。

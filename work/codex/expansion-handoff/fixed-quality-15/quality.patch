@@ -1,0 +1,59 @@
+diff --git a/src/Reimagined.Runs/FixedQualityReview.cs b/src/Reimagined.Runs/FixedQualityReview.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/FixedQualityReview.cs
+@@ -0,0 +1,54 @@
++#nullable enable
++namespace Reimagined.Runs;
++// Offline comparison only. Does not grant inventory or establish the source's authenticity.
++public static class FixedQualityReview
++{
++    public sealed record Row(int Item,int Count,bool? Quality);
++    public sealed record Delta(int Item,int Before,int After,int HighBefore,int HighAfter);
++    public sealed record Context(int Quest,long Attempt,string Actor,string Operation,int Choice);
++    public sealed record Observation(Context Key,bool? Settled,bool? Cancelled,bool? Isolated,Delta[] Changes);
++    private static (Row[] Fixed,Row[] Options)? Plan(int id)=>id switch {
++        67695=>([new Row(13637,3,null),new Row(13638,3,null)],[]),
++        68017=>([new Row(19822,1,null)],[new Row(18225,1,true),new Row(18237,1,true),new Row(18243,1,true),new Row(5678,3,false)]),
++        68035=>([new Row(19815,1,null)],[]),
++        69176=>([new Row(27874,2,null)],[]),
++        69183=>([new Row(27882,2,null)],[]),
++        69904=>([new Row(36039,2,null)],[]),
++        69915=>([new Row(36036,2,null)],[]),
++        69938=>([new Row(27854,2,null)],[]),
++        69952=>([new Row(36060,2,null)],[]),
++        70414=>([new Row(44074,2,null)],[]),
++        70429=>([new Row(44084,2,null)],[]),
++        70448=>([new Row(44085,2,null)],[]),
++        70452=>([new Row(44102,2,null)],[]),
++        70465=>([new Row(44101,2,null)],[]),
++        70484=>([new Row(44097,2,null)],[]),
++        _=>null
++    };
++    public static Row[]? Match(Context key,Observation? observed,bool enabled=false)
++    {
++        if(!enabled || key is not {Attempt:>0} || string.IsNullOrWhiteSpace(key.Actor) ||
++           string.IsNullOrWhiteSpace(key.Operation) || Plan(key.Quest) is not {} plan ||
++           observed is not {Settled:true,Cancelled:false,Isolated:true,Changes:not null} ||
++           observed.Key!=key || (plan.Options.Length==0?key.Choice!=-1:key.Choice<0 || key.Choice>=plan.Options.Length))
++            return null;
++        var rows=new List<Row>(plan.Fixed);
++        if(key.Choice>=0)rows.Add(plan.Options[key.Choice]);
++        if(observed.Changes.Length!=plan.Fixed.Length+plan.Options.Length)return null;
++        var found=new HashSet<int>();
++        foreach(var x in observed.Changes){
++            if(x is not {Before:>=0,After:>=0,HighBefore:>=0,HighAfter:>=0} || !found.Add(x.Item))return null;
++            int i=rows.FindIndex(r=>r.Item==x.Item);
++            int normal=x.After-x.Before,high=x.HighAfter-x.HighBefore;
++            if(i<0){
++                if(normal!=0 || high!=0 || !plan.Options.Any(o=>o.Item==x.Item))return null;
++                continue;
++            }
++            var r=rows[i];
++            if(r.Count<=0 || !((normal==r.Count && high==0)||(normal==0 && high==r.Count)))return null;
++            if(r.Quality is bool known && known!=(high>0))return null;
++            rows[i]=r with {Quality=high>0};
++        }
++        return rows.All(r=>r.Quality!=null)?rows.ToArray():null;
++    }
++}
