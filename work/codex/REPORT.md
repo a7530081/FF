@@ -1741,3 +1741,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [68829、68852](shb-base/memo-trade/STATUS.md)　筆記與交易 42 路、收集 60 路，實際派送與增量 OPEN。
 
 [68841](shb-base/68841-chain/STATUS.md)　交易、戰後斥候與回報合成重播 24 路。場景 43 派送 OPEN。
+
+[68872](shb-base/68872-statues/STATUS.md)　十二組範圍與石像已核，派送與重置 OPEN。
