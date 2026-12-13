@@ -1713,3 +1713,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [69973 至 69974](ew-base/69973-service/STATUS.md)　227 項含拒絕 147，實機 OPEN。
 
 [69985 至 69986](ew-base/69985-service/STATUS.md)　288 路 28117 項含拒絕 16726，實機 OPEN。
+
+[70212 至 70271 四件](ew-base/70213-service/STATUS.md)　75 路 19802 項含拒絕 14850，實機 OPEN。

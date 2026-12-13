@@ -1,0 +1,143 @@
+diff --git a/src/Reimagined.Runs/GolbezJourney.cs b/src/Reimagined.Runs/GolbezJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/GolbezJourney.cs
+@@ -0,0 +1,138 @@
++using S=Reimagined.Runs.StoryDuty;
++using P=Reimagined.Runs.PhysicalDuty;
++namespace Reimagined.Runs;
++
++public sealed partial class RunService
++{
++    private bool golbezEnabled;
++    public void AttachGolbezRoute(bool enabled=false)=>golbezEnabled=enabled;
++
++    public QuestOutcome TakeGolbez(Operation op,RouteKey k,OpeningVisit? first,bool eligible,bool enabled=false)
++    {
++        if(!enabled || !golbezEnabled || !eligible || k?.Quest!=70213 || !SameRoute(op,k,0) ||
++           first is not {Visit.SeqZero:null,OfferScene:0,Offered:true,Accepted:true,Prompt:null,AL:null,Flag:null} ||
++           !SeenAt(first.Visit,k,new(1037646,8866625,957,null),new(1,[],[],[])) ||
++           QRules().Catalog.Find(70213) is not {Level:90,IssuerNpc:1037646,IssuerTerritory:957} q ||
++           !q.Previous.SequenceEqual([70212]) || q.NextSeq(0)!=1)
++            return Refuse("accept",70213,"golbez-offer");
++        return HeroCheckedAccept(op,70213,1037646);
++    }
++
++    public sealed record GolbezContact(SceneVisit Visit,int? AL,bool? Flag,bool? Answer,string Id);
++    private static object GolbezRequest(Operation op,RouteKey key,GolbezContact contact,GolbezContact? previous)=>
++        new {kind="golbez-talk",op.CharacterId,key,contact,previous};
++
++    public QuestOutcome GolbezTalk(Operation op,RouteKey k,GolbezContact contact,GolbezContact? prior,bool enabled=false)
++    {
++        bool first=prior==null;
++        SceneActor actor=first?new(1041091,8994064,957,0):new(1037697,8866699,957,2);
++        if(!enabled || !golbezEnabled || k?.Quest!=70213 || !SameRoute(op,k,first?1:2) ||
++           contact is not {Visit.SeqZero:null,AL:0,Flag:false} || contact.Id!=op.Id ||
++           (first?contact.Answer!=null:contact.Answer!=true) ||
++           !SeenAt(contact.Visit,k,actor,new(first?2:4,[],[],[])))
++            return Refuse("talk",70213,"golbez-contact");
++        return store.Mutate(op,GolbezRequest(op,k,contact,prior),state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var log=LogOf(c);
++            if(!log.Active.TryGetValue(70213,out var p) || p.Seq!=(first?1:2) ||
++               (prior!=null && AfterContactRecord<QuestOutcome>(state,op,prior.Id,GolbezRequest(op,k,prior,null))
++                 is not {Accepted:true,Entry.Seq:2}))
++                return Refuse("talk",70213,"golbez-history");
++            var (ok,why,entry)=QRules().Talk(log,QRules().Catalog.Find(70213)!,actor.Npc);
++            return ok?new QuestOutcome("talk",70213,true,null,entry,false,false,null,[],entry!.Slot)
++                :Refuse("talk",70213,why??"refused");
++        });
++    }
++
++    public sealed record GolbezEntry(GolbezContact First,GolbezContact Second,int Source,int Zone,int Level,
++        int Kind,int Listener,int Slot,int Bit,bool? Set,bool? Dispatched,int[] Scenes,int[] Movies,
++        bool? Finished,P.Open Prompt,string Id);
++    private static object GolbezMove(Operation op,RouteKey key,GolbezEntry arrival)=>
++        new {kind="golbez-move",op.CharacterId,key,arrival};
++
++    public QuestOutcome GolbezEnter(Operation op,RouteKey k,GolbezEntry entry,bool enabled=false)
++    {
++        if(!enabled || !golbezEnabled || k?.Quest!=70213 || !SameRoute(op,k,3) ||
++           entry is not {First:not null,Second:not null,Source:957,Zone:1125,Level:9620424,Kind:1,Listener:5020000,
++             Slot:5,Bit:1,Set:false,Dispatched:true,Scenes:[7,8],Movies:[2982],Finished:true} ||
++           entry.Id!=op.Id || entry.Prompt!=new P.Open(8,"LogMessageContentOpen",20086,1156))
++            return Refuse("arrival",70213,"golbez-move");
++        return store.Mutate(op,GolbezMove(op,k,entry),state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var q=QRules().Catalog.Find(70213)!;
++            if(AfterContactRecord<QuestOutcome>(state,op,entry.Second.Id,GolbezRequest(op,k,entry.Second,entry.First))
++               is not {Accepted:true,Entry.Seq:3} || !LogOf(c).Active.TryGetValue(70213,out var p) || p.Seq!=3 ||
++               q.Step(3)?.Type!="unresolved" || q.NextSeq(3)!=4)
++                return Refuse("arrival",70213,"golbez-history");
++            QuestRules.Advance(q,p);
++            return new QuestOutcome("arrival",70213,true,null,QuestRules.View(70213,p),false,false,null,[],p.Slot);
++        });
++    }
++
++    public sealed record GolbezFight(GolbezEntry Arrival,P.Entry Door,P.Display Display,S.Result Result);
++    public sealed record GolbezReturn(GolbezFight Fight,S.Win Win,S.Arrival Back,int Level,int Scene,int[] Movies,bool? Ended,string Id);
++    private static object GolbezResult(Operation op,RouteKey key,GolbezFight fight)=>
++        new {kind="golbez-result",op.CharacterId,key,fight};
++    private static object GolbezReturnRequest(Operation op,RouteKey key,GolbezReturn back)=>
++        new {kind="golbez-return",op.CharacterId,key,back};
++
++    public S.Ack GolbezWon(Operation op,RouteKey k,GolbezFight fight,bool enabled=false)
++    {
++        if(!enabled || !golbezEnabled || k?.Quest!=70213 || fight?.Door?.Registered is not {Stage:4,Cfc:886} t ||
++           !SameRoute(op,k,4,t) || fight.Arrival==null || fight.Display?.Message!=fight.Arrival.Prompt ||
++           P.MatchesDisplay(t.Session,4,fight.Display,true)!=true || !P.SameVictory(t.Session,4,fight.Door,fight.Result,true))
++            return S.Refused("golbez-entry");
++        return store.Mutate(op,GolbezResult(op,k,fight),state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(AfterContactRecord<QuestOutcome>(state,op,fight.Arrival.Id,GolbezMove(op,k,fight.Arrival))
++               is not {Accepted:true,Entry.Seq:4} || !LogOf(c).Active.TryGetValue(70213,out var p) || p.Seq!=4)
++                return S.Refused("golbez-history");
++            return S.Victory(op,QRules().Catalog.Find(70213)!,p,t.Session,fight.Result,true);
++        });
++    }
++
++    public S.Ack GolbezBack(Operation op,RouteKey k,GolbezReturn back,bool enabled=false)
++    {
++        if(!enabled || !golbezEnabled || k?.Quest!=70213 || back is not {Level:9618794,Scene:15,Movies:[2983,2984,2985],
++           Ended:true,Back:{Stage:5,Slot:13,SeqZero:null},Win:not null} || back.Id!=op.Id ||
++           back.Fight?.Door?.Registered is not {} t || !SameRoute(op,k,5,t,back.Win))return S.Refused("golbez-return");
++        return store.Mutate(op,GolbezReturnRequest(op,k,back),state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var ack=AfterContactRecord<S.Ack>(state,op,back.Win.ReceiptId,GolbezResult(op,k,back.Fight));
++            if(ack?.Accepted!=true || ack.Checkpoint!=back.Win || !LogOf(c).Active.TryGetValue(70213,out var p))
++                return S.Refused("golbez-history");
++            return S.Return(op,QRules().Catalog.Find(70213)!,p,t.Session,back.Win,back.Back,true);
++        });
++    }
++
++    public QuestOutcome GolbezReport(Operation op,RouteKey k,GolbezReturn back,SceneVisit visit,int pick,
++        Func<RouteKey,string,SingleSlotProof?>? host,bool enabled=false)
++    {
++        var rule=SingleSlotRules[70213];
++        if(!enabled || !golbezEnabled || k?.Quest!=70213 || back?.Fight?.Door?.Registered is not {} t ||
++           !SameRoute(op,k,255,t,back.Win,back.Id) || visit==null || visit.SeqZero!=null ||
++           !SeenAt(visit,k,rule.Receiver,new(16,[],[],[])) ||
++           host?.Invoke(k,op.Id) is not {DefaultHandled:true,CalledAccept:false,CalledAnnounce:false,
++             Active:true,Aborted:false,Reached:>0,Hidden:[],Positions:[],Reply:null,High:false} p ||
++           p.Operation!=op.Id || p.Key!=k || p.Target!=rule.Receiver || p.Scene!=16 ||
++           pick is <0 or >2 || pick!=p.Choice || p.Item!=rule.Rewards.Optional[pick].Id ||
++           p.Reached>=p.Interacted || p.Interacted>=p.Dispatched || p.Dispatched>=p.RewardAccepted ||
++           p.RewardAccepted>=p.Completed || p.Completed>=p.Finished)return Refuse("complete",70213,"golbez-proof");
++        return store.Mutate(op,new {kind="golbez-report",op.CharacterId,k,back,visit,pick,p},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(AfterContactRecord<S.Ack>(state,op,back.Id,GolbezReturnRequest(op,k,back))
++               is not {Accepted:true,Entry.Seq:255})return Refuse("complete",70213,"golbez-history");
++            return PayCheckedDuty(c,70213,rule.Receiver.Npc,pick,rule.Rewards);
++        });
++    }
++}
