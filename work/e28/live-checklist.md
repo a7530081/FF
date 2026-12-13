@@ -70,3 +70,7 @@ Launcher: Play-Trial.cmd (sets the trial defaults). Nothing below has been obser
 ## E28 live3 #8 任務漫遊 OPEN
 
 對照 -Roam 下 OF_ROAM_QUEST=0 / 1。66069 每種目標打滿後觀察有無再拉同類，全部完成後靠近無關怪，確認沒有自動拉怪及殘留行走。另記已進戰、主動怪與手動選怪，勿混算。
+
+## E28 live3 #9 傳送與回城 OPEN
+
+先對照主線。待 build-5 審查整合後，OF_LOGIN_UNLOCK=1，分別以 OF_LOGIN_HOME 與 OF_LOGIN_ATTUNE 同設 ps、acs、both。觀察 R37 同等資料下兩筆目的地、復活點名稱、跨區重送。分開記錄登入前收到資料及延遲到達兩種時序。
