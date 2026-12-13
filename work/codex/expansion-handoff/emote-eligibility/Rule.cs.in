@@ -1,0 +1,25 @@
+#nullable enable
+namespace Reimagined.Runs;
+public static class EmoteEligibility
+{
+    // Read-only candidate for review. A quest reference is never a store bit.
+    public sealed record Candidate(int Emote,int? Link,int? QuestReference);
+    public static Candidate? Inspect(Career? career,string character,int quest,bool enabled=false)
+    {
+        if(!enabled || string.IsNullOrWhiteSpace(character) || career?.CharacterId!=character ||
+           career.ClientQuests is not {} log || log.Active.ContainsKey(quest) ||
+           !log.Completed.Contains(quest) || career.RewardedQuestIds?.Contains(quest)!=true) return null;
+        return quest switch
+        {
+            67775=>new(122,306,null),
+            67777=>new(121,305,null),
+            68016=>new(154,null,quest),
+            68498=>new(166,null,quest),
+            68558=>new(172,null,quest),
+            68612=>new(183,null,quest),
+            68684=>new(190,null,quest),
+            69602=>new(231,null,quest),
+            _=>null
+        };
+    }
+}
