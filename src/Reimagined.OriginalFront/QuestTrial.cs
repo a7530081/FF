@@ -81,6 +81,13 @@ public static class QuestTrial
         var added = new List<int>();
         foreach (var id in ids)
         {
+            if (id==66412 && (new[]{"OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_ALLOW_HANDOVER"}.Any(k=>Environment.GetEnvironmentVariable(k)!="1")
+                || Environment.GetEnvironmentVariable("OF_QUEST_VARS_COMPLETE")=="first" || Environment.GetEnvironmentVariable("OF_QUEST_VARS_SEED")=="off"
+                || !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66412.json"))))
+            {
+                say("QUEST TRIAL: 66412 needs all eight targets and handovers");
+                continue;
+            }
             if (id is 66391 or 66392 && (new[]{"OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_EOBJ"}.Any(k=>Environment.GetEnvironmentVariable(k)!="1")
                 || Environment.GetEnvironmentVariable("OF_QUEST_VARS_COMPLETE")=="first" || Environment.GetEnvironmentVariable("OF_QUEST_VARS_SEED")=="off"
                 || (id==66391 && !File.Exists(Path.Combine(projectRoot,"data/original-client/npcs-additions/137.json")))

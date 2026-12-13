@@ -976,6 +976,47 @@ void CheckVineyard(string job,string order,QuestCatalog trial)
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(66386),"wine chain persisted");
 }
 
+void CheckFuneral(string job,string order,QuestCatalog trial)
+{
+    const int id=66412,driver=1006362,eline=1003958;
+    var s=Fresh(job,trial,oldTable,true);
+    QuestEntry State()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id);
+    int Count(string key)=>State().Counters.GetValueOrDefault(key);
+    Yes(s.QuestAccept(Op(),id,eline),"funeral offer");
+    Yes(s.QuestTalk(Op(),id,1006361),"merchant");
+    foreach(var seq in new[]{2,4})
+    {
+        var route=order.Select(x=>(seq==2?1006345:1006349)+"agm".IndexOf(x)).ToList();
+        int index=("agm".IndexOf(order[0])+(job=="GLA"?0:job=="THM"?1:2))%4;
+        route.Insert(index,seq==2?1006348:1006344);
+        No(s.QuestTalk(Op(),id,seq==2?1006344:1006345),"wrong trip");
+        No(s.QuestTalk(Op(),id,driver),"driver cannot count");
+        for(int i=0;i<4;i++)
+        {
+            No(s.QuestHandOver(Op(),id,driver),"short load");
+            Yes(s.QuestTalk(Op(),id,route[i]),"distinct pickup "+route[i]);
+            s=Fresh(job,trial,oldTable,true);
+            No(s.QuestTalk(Op(),id,route[i]),"duplicate pickup");
+            if(i==3) break;
+            Need(State().Seq==seq && Count(seq==2?"UI8AL":"UI8AH")==i+1,"pickup total");
+            int special=index<=i?1:0;
+            Need(seq==2?Count("UI8BH")==i+1:Count("UI8CL")==special && Count("UI8DH")==i+1-special,"pickup types");
+        }
+        Need(State().Seq==seq+1 && Count("UI8BH")== (seq==2?4:1) && Count("UI8BL")== (seq==2?0:3),"driver load");
+        No(s.QuestHandOver(Op(),id,eline),"wrong destination");
+        Yes(s.QuestHandOver(Op(),id,driver),"give load");
+        No(s.QuestHandOver(Op(),id,driver),"duplicate delivery");
+    }
+    Yes(s.QuestComplete(Op(),id,eline,-1),"funeral report");
+    s=Fresh(job,plain,oldTable,true);
+    Yes(s.QuestAccept(Op(),66414,eline),"return offer");
+    Need(s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==66414).Counters["UI8BH"]==1,"return item");
+    No(s.QuestComplete(Op(),66414,eline,0),"handover before reward");
+    Yes(s.QuestHandOver(Op(),66414,1000580),"return item to sylphs");
+    Yes(s.QuestComplete(Op(),66414,eline,"agm".IndexOf(order[0])),"return report");
+    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(66414),"return persisted");
+}
+
 void CheckSands(string job,QuestCatalog trial)
 {
     const int id=66053;
@@ -3165,6 +3206,9 @@ try
     Environment.SetEnvironmentVariable("OF_DUTY_TITAN_TRIAL","0");
     Need(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"titan-off"),[66393],Console.WriteLine)==original,"Titan off");
     Environment.SetEnvironmentVariable("OF_DUTY_TITAN_TRIAL","1");
+    var funeralPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"funeral"),[66412],Console.WriteLine);
+    var funeralTrial=QuestCatalog.LoadTrial(funeralPath,original);
+    Need(plain.Find(66412)==null && funeralTrial.Find(66412)?.IsTrial==true,"funeral trial");
     var sandsPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"sands-arrival"),[66053],Console.WriteLine);
     var sandsQuest=QuestCatalog.LoadTrial(sandsPath,original);
     Need(plain.Find(66053)==null && sandsQuest.Find(66053)?.Step(2)?.ArrivalTerritory==212,"Sands trial");
@@ -3397,9 +3441,10 @@ try
             CheckCoastFeast(job,order,coastFeastTrial);
             CheckTitan(job,titanQuest);
             CheckSands(job,sandsQuest);
+            CheckFuneral(job,order,funeralTrial);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?69403:0,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66414:0,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");

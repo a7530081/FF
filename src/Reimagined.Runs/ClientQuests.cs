@@ -860,6 +860,20 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (st is { Type: "attune-aetheryte" } && st.TargetNpcs.Contains(npc) && log.Attuned.Count == 0) return (false, "attune-first", null);
         if (st is null || st.Type is not ("talk" or "attune-aetheryte")) return (false, "not-a-talk-step", null);
         if (!st.TargetNpcs.Contains(npc)) return (false, "wrong-npc", null);
+        if (q.IsTrial && q.Id==66412 && p.Seq is 2 or 4)
+        {
+            bool first=p.Seq==2;
+            if (!QuestVars.On || !QuestVars.SeedOn || st.TargetNpcs.Count!=4 ||
+                st.TodoCounter!=(first?"UI8AL":"UI8AH") ||
+                (first ? npc is <1006345 or >1006348 :
+                    npc is not (1006344 or 1006349 or 1006350 or 1006351) ||
+                    QuestVars.Rule8(q,4) is not {Kind:"per-target",Targets.Count:4} batch || batch.Target(npc)==null))
+                return (false,"missing-funeral-counters",null);
+            if (p.Credited?.Contains(npc)==true) return (false,"already-credited",null);
+            string item=first?"UI8BH":npc==1006344?"UI8CL":"UI8DH";
+            p.Counters[item]=p.Counters.GetValueOrDefault(item)+1;
+            return Credit(q,p,st,npc,4);
+        }
         if (q.IsTrial && q.Id==66391 && p.Seq==3)
         {
             if (QuestVars.Rule8(q,3) is not {Kind:"per-target",Targets.Count:5} guests || guests.Target(npc)==null)
@@ -883,6 +897,9 @@ public sealed class QuestRules(QuestCatalog catalog)
         var st = q.Step(p.Seq);
         if (st is null || st.Type is not ("deliver-item" or "report")) return (false, "not-a-hand-over-step", null);
         if (!st.TargetNpcs.Contains(npc)) return (false, "wrong-npc", null);
+        if (q.IsTrial && q.Id==66412 && (npc!=1006362 || !QuestVars.On || !QuestVars.SeedOn ||
+            (p.Seq,p.Counters.GetValueOrDefault("UI8BH"),p.Counters.GetValueOrDefault("UI8BL")) is not ((3,4,0) or (5,1,3))))
+            return (false,"funeral-items-required",null);
         // E28 quest-var-sync rule 8 (OF_QUEST_VARS=1): a deliver-item sequence whose NPCs have their own nibbles (66297, 65889, 66463, 66883)
         // takes one hand-over per NPC and advances at the last one; off = the earlier rule (the first hand-over advances).
         if (st.Type == "deliver-item" && QuestVars.Rule8(q, p.Seq) is { } row && row.Target(npc) is not null)

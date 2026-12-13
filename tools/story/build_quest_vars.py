@@ -369,6 +369,25 @@ def milkroot_items(qid, lua, definition, event_vars, interactions):
     return result
 
 
+def funeral_items(qid, lua, event_vars):
+    if qid != 66412:
+        return {}
+    trades = [x for x in lua['hooks']['GetNpcTradeItemInfo']['steps'] if x['args']]
+    for row, (seq, items) in zip(trades, [(3,[('0','4')]), (5,[('1','3'),('2','1')])], strict=True):
+        if (not row['condition'].endswith(f'p2 == SEQ_{seq} and p3 == ACTOR17') or
+                re.findall(r'1=ITEM(\d+), 2=(\d+),', row['args'][0]['expr']) != items):
+            raise ValueError('review funeral trade amounts')
+    result = {}
+    for seq, expected in [(2,[(2000685,'UI8BH',0)]), (3,[(2000685,'UI8BH',4)]),
+                          (4,[(2000686,'UI8CL',0),(2001067,'UI8DH',0)]),
+                          (5,[(2000686,'UI8BH',1),(2001067,'UI8BL',3)])]:
+        if [(x['eventItemId'],x['var']) for x in event_vars[seq]] != [(i,v) for i,v,_ in expected]:
+            raise ValueError('review funeral item mapping')
+        for item, _, held in expected:
+            result[seq,item] = held
+    return result
+
+
 def watch_items(qid, lua, event_vars):
     if qid != 69403:
         return {}
@@ -540,6 +559,7 @@ def build_quest(qid, srcs, trade, intro):
             ev.setdefault(e['sequence'], [])
             if (it['eventItemId'], it['var']) not in [(x['eventItemId'], x['var']) for x in ev[e['sequence']]]:
                 ev[e['sequence']].append(dict(it))
+    funeral = funeral_items(qid, lua, ev)
     watch = watch_items(qid, lua, ev)
     vineyard = vineyard_items(qid, lua, ev)
     seqs = sorted({r[0] for r in ann + acc if r[0] is not None} | set(ev))
@@ -694,6 +714,11 @@ def build_quest(qid, srcs, trade, intro):
             if (seq, x['eventItemId']) in milkroot:
                 r.update(seed=milkroot[seq, x['eventItemId']],
                          seedBasis='ITEM0 usable at seq 2, ITEM1 x1 at report only (held counts INFERRED)')
+                item_rows.append(r)
+                continue
+            if (seq, x['eventItemId']) in funeral:
+                r.update(seed=funeral[seq, x['eventItemId']],
+                         seedBasis='GetNpcTradeItemInfo: four distinct pickups per trip, ITEM0 x4 then ITEM1 x3 and ITEM2 x1 (INFERRED)')
                 item_rows.append(r)
                 continue
             if (seq, x['eventItemId']) in watch:

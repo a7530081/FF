@@ -31,7 +31,7 @@ def check(name, ok, info=''):
     print(('PASS ' if ok else 'FAIL ') + name + ((' :: ' + str(info)) if info and not ok else ''))
 
 
-LANE = ('OF_DUTY_TITAN_TRIAL', 'OF_DUTY_BRAY_TRIAL', 'OF_DUTY_COMBAT', 'OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB35', 'OF_QB39', 'OF_QB44', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
+LANE = ('OF_QUEST_VARS_SEED', 'OF_QUEST_VARS_COMPLETE', 'OF_DUTY_TITAN_TRIAL', 'OF_DUTY_BRAY_TRIAL', 'OF_DUTY_COMBAT', 'OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB35', 'OF_QB39', 'OF_QB44', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
         'OF_QUEST_EVENT_ENEMIES', 'OF_QUEST_EMOTE', 'OF_QUEST_TRIAL', 'OF_SCENES_NEW', 'OF_QUEST_ALLOW_HANDOVER',
         'OF_QB_PROMPT', 'OF_QB_PROMPT_WIRE', 'OF_DUTY', 'OF_QB_WIRE', 'OF_QB_BIND', 'OF_DUTY_WIRE',
         'OF_OPENING', 'OF_QUEST_INTRO', 'OF_QUEST_SCENE_FLAGS', 'OF_QUEST_VARS', 'OF_QUEST_CUTSCENE_FLAGS')
@@ -759,6 +759,41 @@ for seq,site,scene,after in [(1,8371789,2,2),(2,4248257,4,255),(255,4100772,7,25
         ret(b,69403,scene+1,[0,0])
     check('watch closed %d' % seq,not b.evflow.open,b.logs[-4:])
 
+funeral = dict(TRIAL, QUEST_TRIAL='66412')
+for key, val in [('QUEST_VARS','0'),('QUEST_VARS_SEED','off'),('QUEST_VARS_COMPLETE','first'),('QUEST_ALLOW_HANDOVER','0')]:
+    env(**dict(funeral, **{key:val}))
+    b = bridge(145,completed=[69403],level=35)
+    check('funeral closed '+key,66412 not in b.evflow.plans.quests)
+env(**funeral)
+b = bridge(145,completed=[69403],level=35)
+check('funeral offer',available(66412),b.build_logs[-4:])
+for seq,site,head in [(1,4265610,2),(2,4313439,11),(2,4313440,13),(2,4313441,15),(2,4313442,17),
+                      (4,4313448,36),(4,4313436,38),(4,4313450,48),(4,4313453,50)]:
+    b = bridge(140,active=[(66412,seq)],level=35)
+    talk(b,obj(site),66412)
+    check('funeral target %d' % site,plays(b)==[head],b.logs[-4:])
+    ret(b,66412,head,[0,0],status=0x32)
+    check('funeral cancel %d' % site,not ops(b) and not b.evflow.open)
+    talk(b,obj(site),66412)
+    ret(b,66412,head,[0,0])
+    check('funeral pickup %d' % site,[m['op'] for m in ops(b)]==['talk'],b.logs[-4:])
+for qid,seq,zone,site,head,after in [(66412,3,140,4265609,27,4),(66412,5,140,4265609,52,255),(66414,1,152,1146516,2,255)]:
+    b = bridge(zone,active=[(qid,seq)],level=35)
+    talk(b,obj(site),qid)
+    ret(b,qid,head,[0,0,0])
+    check('funeral decline trade %d' % head,not ops(b) and not b.evflow.open)
+    talk(b,obj(site),qid)
+    ret(b,qid,head,[1,0,0])
+    check('funeral trade %d' % head,[m['op'] for m in ops(b)]==['hand-over'],b.logs[-4:])
+    answer(b,entry=entry(qid,after))
+    check('funeral followup %d' % head,plays(b)==[head,head,head+1],b.logs[-4:])
+    ret(b,qid,head+1,[0,0])
+    check('funeral closed %d' % head,not b.evflow.open)
+for qid,head in [(66412,61),(66414,5)]:
+    b = bridge(145,active=[(qid,255)],level=35)
+    talk(b,obj(4100772),qid)
+    ret(b,qid,head,[1,0,0,0])
+    check('funeral reward %d' % qid,[m['op'] for m in ops(b)]==['complete'],b.logs[-4:])
 env(**dict(TRIAL, QUEST_TRIAL='66053'))
 b = bridge(139,completed=[66393],level=34)
 check('Sands offer',available(66053),b.build_logs[-4:])
