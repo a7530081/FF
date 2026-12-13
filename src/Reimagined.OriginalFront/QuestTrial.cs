@@ -89,6 +89,13 @@ public static class QuestTrial
                 say($"QUEST TRIAL: {id} needs range positions, event enemies and ambush scenes");
                 continue;
             }
+            if (id==66426 && (Environment.GetEnvironmentVariable("OF_SCENES_NEW")!="1"
+                || Environment.GetEnvironmentVariable("OF_QUEST_VARS")!="1" || Environment.GetEnvironmentVariable("OF_QUEST_VARS_SEED")=="off"
+                || !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66426.json"))))
+            {
+                say("QUEST TRIAL: 66426 needs password scenes and seeded letter");
+                continue;
+            }
             if (id==66412 && (new[]{"OF_SCENES_NEW","OF_QUEST_VARS","OF_QUEST_ALLOW_HANDOVER"}.Any(k=>Environment.GetEnvironmentVariable(k)!="1")
                 || Environment.GetEnvironmentVariable("OF_QUEST_VARS_COMPLETE")=="first" || Environment.GetEnvironmentVariable("OF_QUEST_VARS_SEED")=="off"
                 || !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66412.json"))))

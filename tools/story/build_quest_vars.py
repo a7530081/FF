@@ -369,6 +369,16 @@ def milkroot_items(qid, lua, definition, event_vars, interactions):
     return result
 
 
+def letter_items(qid, lua, ev):
+    if qid != 66426:
+        return {}
+    if (lua['defines']['ITEM0']['value'] != 2000697 or
+            any([(x['eventItemId'], x['var']) for x in ev[seq]] != [(2000697, 'UI8BH')] for seq in (1,255)) or
+            any(step['method'] == 'NpcTrade' for scene in lua['scenes'] for step in scene['steps'])):
+        raise ValueError('review Francel letter timing or trade')
+    return {(1,2000697):0, (255,2000697):1}
+
+
 def investigation_items(qid, lua, ev):
     if qid != 66054:
         return {}
@@ -573,6 +583,7 @@ def build_quest(qid, srcs, trade, intro):
             ev.setdefault(e['sequence'], [])
             if (it['eventItemId'], it['var']) not in [(x['eventItemId'], x['var']) for x in ev[e['sequence']]]:
                 ev[e['sequence']].append(dict(it))
+    letter = letter_items(qid, lua, ev)
     investigation = investigation_items(qid, lua, ev)
     funeral = funeral_items(qid, lua, ev)
     watch = watch_items(qid, lua, ev)
@@ -729,6 +740,11 @@ def build_quest(qid, srcs, trade, intro):
             if (seq, x['eventItemId']) in milkroot:
                 r.update(seed=milkroot[seq, x['eventItemId']],
                          seedBasis='ITEM0 usable at seq 2, ITEM1 x1 at report only (held counts INFERRED)')
+                item_rows.append(r)
+                continue
+            if (seq, x['eventItemId']) in letter:
+                r.update(seed=letter[seq, x['eventItemId']],
+                         seedBasis='Journal delivery after Francel, no NpcTrade in reward scene (timing and count INFERRED)')
                 item_rows.append(r)
                 continue
             if (seq, x['eventItemId']) in investigation:

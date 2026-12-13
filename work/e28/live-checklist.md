@@ -247,3 +247,8 @@ OF_QUEST_TRIAL 清單含 66088、OF_SCENES_NEW=1。工程端查 66177 發獎與�
 ### 66425（只在已有進度時順路觀察）
 
 雙端 OF_QUEST_TRIAL 含 66425，OF_SCENES_NEW、OF_QUEST_RANGE、OF_QUEST_EVENT_ENEMIES、OF_QUEST_EOBJ、OF_QUEST_VARS、OF_QUEST_ALLOW_HANDOVER、OF_QUEST_REPORT_TRADE 設 1，保留位置回退、完整收集與物品初值。工程端核對伏擊時機、拾取數與三件交付。不必特地改順序或重打。
+
+
+### 66426、66433（有現成進度才觀察）
+
+雙端 OF_QUEST_TRIAL 含 66426、OF_SCENES_NEW 和 OF_QUEST_VARS 設 1，保留物品初值與完整收集。正常選「薄雪草」後觀察是否進入場景 3、出現信件及能向奧爾什方回報。三人任選順序。不必刻意答錯。工程端如已有取消紀錄再核對事件狀態。

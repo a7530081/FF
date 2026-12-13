@@ -976,6 +976,41 @@ void CheckVineyard(string job,string order,QuestCatalog trial)
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(66386),"wine chain persisted");
 }
 
+void CheckHouses(string job,string order,QuestCatalog trial)
+{
+    const int id=66426, houses=66433, knight=1006384;
+    var s=Fresh(job,trial,oldTable,true);
+    QuestEntry Active(int q)=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==q);
+    No(s.QuestAccept(Op(),houses,knight),"houses locked");
+    Yes(s.QuestAccept(Op(),id,1006382),"Carilleaut offer");
+    No(s.QuestTalk(Op(),id,knight),"password wrong actor");
+    Need(Active(id).Counters.GetValueOrDefault("UI8BH")==0,"no letter yet");
+    Yes(s.QuestTalk(Op(),id,1006383),"Francel conversation");
+    s=Fresh(job,trial,oldTable,true);
+    Need(Active(id).Seq==255 && Active(id).Counters["UI8BH"]==1,"letter persisted");
+    No(s.QuestComplete(Op(),id,knight,4),"invalid letter reward");
+    Yes(s.QuestComplete(Op(),id,knight,("agm".IndexOf(order[0])+(job=="GLA"?0:1))%4),"deliver without trade");
+    s=Fresh(job,plain,oldTable,true);
+    Yes(s.QuestAccept(Op(),houses,knight),"four houses");
+    var visits=new[]{(1006395,"UI8AL"),(1006396,"UI8BH"),(1006377,"UI8BL")};
+    var seen=new HashSet<int>();
+    foreach(var ch in order)
+    {
+        int npc=visits["agm".IndexOf(ch)].Item1;
+        No(s.QuestComplete(Op(),houses,knight,-1),"inquiries pending");
+        Yes(s.QuestTalk(Op(),houses,npc),"house interview");
+        seen.Add(npc);
+        s=Fresh(job,plain,oldTable,true);
+        No(s.QuestTalk(Op(),houses,npc),"house repeat");
+        var a=Active(houses);
+        if(seen.Count<3)
+            Need(a.Seq==1 && visits.All(v=>a.Counters.GetValueOrDefault(v.Item2)==(seen.Contains(v.Item1)?1:0)),"distinct interviews");
+        else Need(a.Seq==255,"three interviews");
+    }
+    Yes(s.QuestComplete(Op(),houses,knight,-1),"houses report");
+    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(houses),"houses persisted");
+}
+
 void CheckCargo(string job,string order,QuestCatalog trial)
 {
     const int id=66425,npc=1006380;
@@ -3347,6 +3382,9 @@ try
     Environment.SetEnvironmentVariable("OF_DUTY_TITAN_TRIAL","0");
     Need(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"titan-off"),[66393],Console.WriteLine)==original,"Titan off");
     Environment.SetEnvironmentVariable("OF_DUTY_TITAN_TRIAL","1");
+    var letterPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"letter"),[66426],Console.WriteLine);
+    var letterTrial=QuestCatalog.LoadTrial(letterPath,original);
+    Need(plain.Find(66426)==null && letterTrial.Find(66426)?.IsTrial==true,"letter trial");
     var cargoPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"cargo"),[66425],Console.WriteLine);
     var cargoTrial=QuestCatalog.LoadTrial(cargoPath,original);
     Need(plain.Find(66425)==null && cargoTrial.Find(66425)?.IsTrial==true,"cargo trial");
@@ -3595,9 +3633,10 @@ try
             CheckInvestigation(job,order,investigationTrial);
             CheckRider(job,order,riderTrial);
             CheckCargo(job,order,cargoTrial);
+            CheckHouses(job,order,letterTrial);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66425:0,riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66433:0,riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");

@@ -72,6 +72,10 @@ def apply(plans, log=None, root=None):
                 or not os.path.isfile(os.path.join(root or TRIAL_DIR, '..', 'range-triggers.json'))):
             log('TRIAL %d requires range positions, event enemies and ambush scenes' % qid)
             continue
+        if qid == 66426 and (os.environ.get('OF_QUEST_VARS') != '1' or os.environ.get('OF_QUEST_VARS_SEED') == 'off'
+                or not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes', '66426.json'))):
+            log('TRIAL 66426 needs password scenes and seeded letter')
+            continue
         if qid == 66412 and (any(os.environ.get(k) != '1' for k in ('OF_QUEST_VARS', 'OF_QUEST_ALLOW_HANDOVER'))
                 or os.environ.get('OF_QUEST_VARS_COMPLETE') == 'first' or os.environ.get('OF_QUEST_VARS_SEED') == 'off'
                 or not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes', '66412.json'))):
