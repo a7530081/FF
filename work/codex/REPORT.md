@@ -1803,3 +1803,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [68612、68838、69601](expansion-handoff/unidentified-rewards/STATUS.md)　空品號已核三件，實收 OPEN。
 
 [八件表情獎勵](expansion-handoff/emote-eligibility/STATUS.md)　資格已驗 8 件，實收 OPEN。
+
+[69602 零金額結算](expansion-handoff/dusk-emote/STATUS.md)　重開與過期已驗，實收 OPEN。
