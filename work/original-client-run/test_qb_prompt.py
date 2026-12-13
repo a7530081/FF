@@ -347,6 +347,53 @@ check('rules silent beyond RULES_WAIT_S: refusal policy with reason rules-timeou
 check_answer(b, True)
 check('a late answer is dropped (matches no prompt)', len(acs925(b)) == 1 and any('matches no prompt' in x for x in b.logs))
 
+# Live3 regression: never apply the expired result to a fresh click on the same tablet.
+CLOCK[0] = 4100.0
+b = prompt_bridge(QB_PROMPT_WIRE='refuse=finish,retry=guard')
+client_ct(b, LIVE_CT)
+first_ctx = qops(b, 'battle-check')[-1]['ctx']
+CLOCK[0] += qbp.RULES_WAIT_S + 0.1
+qbp.tick(b)
+check('timeout closes just the old tablet event without entering battle',
+      names(b).count('EventFinish') == 1 and not acs925(b) and not b.evflow.open and not qops(b, 'battle-enter'))
+talk(b, obj(TABLET), 66079)
+client_ct(b, LIVE_CT)
+attempts = qops(b, 'battle-check')
+check('the next click owns a different check', len(attempts) == 2 and attempts[-1]['ctx'] != first_ctx, attempts)
+before_retry = list(b.c.sent)
+b.r_quest_result(dict(type='quest-result', ctx=first_ctx, op='battle-check', questId=66079, accepted=True,
+                      reason=None, slot=0, entry=None, cleared=False, completeFlag=False, reward=None, updated=[]))
+check('late approval cannot answer the next click', b.c.sent == before_retry and 66079 in b.evflow.open)
+check_answer(b, True)
+CLOCK[0] += qbp.UNLOCK_CHECK_S + 0.1
+qbp.tick(b)
+check('only the current click gets a reply; no stale unlock scene interrupts it',
+      len(acs925(b)) == 1 and plays(b) == [3, 3] and names(b).count('EventFinish') == 1
+      and not qops(b, 'battle-enter'), names(b))
+
+# Closing a replacement session before its own CT must not queue two recoveries.
+b = prompt_bridge(QB_PROMPT_WIRE='refuse=finish,retry=guard')
+client_ct(b, LIVE_CT)
+check_answer(b, False, 'quest-battle-entry-not-served')
+talk(b, obj(TABLET), 66079)
+qbp.before_zone(b, 'retry')
+check('zone change queues only the latest tablet recovery', len(b.qbp_unlock) == 1
+      and b.qbp_unlock[0]['why'] == 'zone change: retry' and not b.evflow.open)
+
+# Recovery is still needed when no new session has opened.
+for option in ('', ',retry=legacy', ',retry=guard'):
+    b = prompt_bridge(QB_PROMPT_WIRE='refuse=finish' + option)
+    client_ct(b, LIVE_CT)
+    check_answer(b, False, 'quest-battle-entry-not-served')
+    CLOCK[0] += qbp.UNLOCK_CHECK_S + 0.1
+    qbp.tick(b)
+    check('unanswered cleanup still plays the recovery scene ' + option, plays(b) == [3, 1])
+    talk(b, obj(TABLET), 66079)
+    prior = list(b.c.sent)
+    qbp.tap(b, 710, bytes.fromhex('1f020100' '0100' '39' '00' + '00' * 8))
+    check('old recovery return obeys the selected retry mode ' + option,
+          (prior == b.c.sent) == (option == ',retry=guard') and not b.qbp_unlock, names(b))
+
 # ============================================================================================== 9. zone change while REPLIED
 b = prompt_bridge()
 client_ct(b, LIVE_CT); check_answer(b, True)
@@ -424,6 +471,14 @@ cmd = open(os.path.join(HERE, '..', '..', 'Play-Trial.cmd'), encoding='utf-8').r
 check('Play-Trial.cmd sets exactly this switch set (the one-line-off switch OF_QB_PROMPT is set to 1)',
       all(('set OF_%s=%s' % (k, v)) in cmd for k, v in TRIAL.items() if k != 'DUTY_WIRE') and 'set OF_DUTY_WIRE=spawnid,acs-late' in cmd)
 GIRL, PAPA = kit_npc = (3970361, 3970164)
+env(**TRIAL)
+b = bridge(134, active=[(66079, 1)], completed=[65999])
+talk(b, obj(TABLET), 66079)
+check('trial 66079: an unavailable instance ends once without playing the prompt',
+      names(b) == ['EventStart', 'EventFinish'] and not b.evflow.open and 66079 not in qbp.served_quests())
+client_ct(b, LIVE_CT)
+check('trial 66079: a late request cannot award or start an unavailable battle',
+      not acs925(b) and not ops(b) and names(b) == ['EventStart', 'EventFinish'], names(b))
 env(**TRIAL)
 check('trial switches: QB37 (66086) is served (every enemy bound at data level), QB18 (65856) is waive:false, QB15/QB29 quests are not registered',
       qbp.served_quests() == [65665, 66005, 66086] and stn.instance_quests()[65856].get('waive') is False and 65665 not in PLAYABLE and 66005 not in PLAYABLE,

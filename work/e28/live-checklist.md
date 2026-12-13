@@ -39,3 +39,8 @@ Launcher: Play-Trial.cmd (sets the trial defaults). Nothing below has been obser
 - A6 `/unstick` (MEASURED-live sequence L5): type `unstick` in chat while "occupied in event" (O4: chat may be blocked then; the control file `event unstick` is the fallback). The player must be able to move. Alternative: control `event unstick`.
 - A8 `retry=10` (INFERRED, O2: whether the client accepts an EventFinish while it is still loading): if a zone change leaves the client loading for more than 10 s, the log shows `EVENTS abort EventFinish ... retry: no FinishZoning 10 s after the zone change`; note whether FinishZoning follows. Alternative: drop `retry=10` from the list.
 - A7 rules HOLD diagnostics: if the client never finishes loading, the rules log prints `HOLD still waiting for the client after 30 s (last event-abort: ...)`, then every 60 s. Log only.
+
+## E28 live3 #1 再次點擊（預設關閉）
+
+- 保留 Q1–Q4。另測 OF_QB_PROMPT=1、OF_QB_PROMPT_WIRE=refuse=finish,retry=guard。未收到規則回覆而結束事件後，兩秒內重點同一物件，確認原計時器不會重播場景 1 或結束新事件。對照組改 retry=legacy。勿以輔助通關驗證副本。
+- 66079 在現行 instance 清單未開放，只驗不鎖住、不推進。66086 實際顯示選項、取消後重點及正式進場仍 OPEN。

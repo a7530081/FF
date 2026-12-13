@@ -25,6 +25,7 @@ OF_QB_PROMPT_WIRE (comma list, read on every call; unknown words logged once and
   refuse=dialog|ff|finish                   a refused battle-check: reply anyway / reply flag 0xFF / no reply and unlock (default dialog)
   unlock=finish-then-recipe|recipe          unlock: EventFinish first, then the live3 L5 recipe / the recipe only
   yes=return|ct823                          Yes = EventReturn [1] (default) / also CT 823 p1 != 0 with no return in YES_CT823_S
+  retry=guard|legacy                       cancel stale cleanup on a fresh interaction with the same handler (default legacy)
   check=rules|none                          ask the rules first (default) / reply at once
 Labels: MEASURED-live / MEASURED-static / INFERRED / OPEN as in the spec. ENGINEERING ONLY: nothing here was seen by the client.
 """
@@ -41,9 +42,9 @@ KINDS = (10, 11)                # MEASURED-static S3
 ACS_CATEGORY = 925              # MEASURED-static S7 (0xa811a4 jump table)
 IPC_OPCODE = {'ipc748': 748, 'ipc206': 206, 'ipc845': 845}   # MEASURED-static S8 (opcodes-tc-7.3.json slots 382-384)
 FLAG_FF = 0xFF
-DEFAULTS = {'reply': 'acs925', 'dialog': '1', 'refuse': 'dialog', 'unlock': 'finish-then-recipe', 'yes': 'return', 'check': 'rules'}
+DEFAULTS = {'reply': 'acs925', 'dialog': '1', 'refuse': 'dialog', 'unlock': 'finish-then-recipe', 'yes': 'return', 'check': 'rules', 'retry': 'legacy'}
 CHOICES = {'reply': ('acs925', 'ac921', 'ipc748', 'ipc206', 'ipc845'), 'dialog': ('1', '0'), 'refuse': ('dialog', 'ff', 'finish'),
-           'unlock': ('finish-then-recipe', 'recipe'), 'yes': ('return', 'ct823'), 'check': ('rules', 'none')}
+           'unlock': ('finish-then-recipe', 'recipe'), 'yes': ('return', 'ct823'), 'check': ('rules', 'none'), 'retry': ('legacy', 'guard')}
 RULES_WAIT_S = 5.0              # implementation choice (event_flow.RULES_WAIT_S order of magnitude)
 UNLOCK_CHECK_S = 2.0            # spec 2.3
 YES_CT823_S = 3.0               # spec 3 (yes=ct823)
@@ -239,6 +240,7 @@ def on_client_trigger(b, p):
     with b.lock:
         t = _tk(b)
         flow = getattr(b, 'evflow', None)
+        _drop_reopened(b)
         s, how = find_prompt(flow, qb)
         if s is None:
             _log(b, 'CT 9003 slot %d kind %d qb %d p4 %d -> no open prompt session: no reply (logged only)' % (slot, kind, qb, p4))
@@ -414,6 +416,15 @@ def _recipe_finish(b, ent, why):
     _log(b, 'unlock step 3 EventFinish + Conditions handler %#x (%s)' % (ent['handler'], why))
 
 
+def _drop_reopened(b):
+    # An unlock never has its own live EventFlow session. A new session owns
+    # the handler, even if its scene and slot match the previous interaction.
+    pending = b.__dict__.get('qbp_unlock')
+    flow = getattr(b, 'evflow', None)
+    if pending and flow is not None and tokens()['retry'] == 'guard':
+        pending[:] = [e for e in pending if e['handler'] not in flow.open]
+
+
 def tap(b, op, p):
     """Every client packet (bridge on_client_ipc, before _events_client): an EventReturn for a handler being unlocked."""
     if not on() or not b.__dict__.get('qbp_unlock'):
@@ -426,6 +437,7 @@ def tap(b, op, p):
     if not d or d.get('kind') not in ('return', 'return_ext'):
         return
     with b.lock:
+        _drop_reopened(b)
         for ent in b.qbp_unlock:
             if ent['handler'] != d['handler'] or ent.get('phase') in ('done', None):
                 continue
@@ -445,6 +457,7 @@ def before_zone(b, why):
     flow = getattr(b, 'evflow', None)
     if flow is None:
         return
+    _drop_reopened(b)
     for s in list(flow.open.values()):
         if s.ctx.get('qbPrompt') is not None or is_prompt_scene(s):
             _log(b, 'closed before zone change (%s): session %#x' % (why, s.handler))
@@ -457,6 +470,7 @@ def tick(b, now=None):
         return
     now = CLOCK() if now is None else now
     flow = getattr(b, 'evflow', None)
+    _drop_reopened(b)
     for ctx, s in list((b.__dict__.get('qbp_pending') or {}).items()):
         st = s.ctx.get('qbPrompt') or {}
         if now - st.get('t0', now) >= RULES_WAIT_S:
