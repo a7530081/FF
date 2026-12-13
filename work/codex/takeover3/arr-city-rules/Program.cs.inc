@@ -1934,6 +1934,8 @@ void FightTrial(RunService s,string job,DutySession run,int content,HashSet<long
     var allies=string.Join(",",DutyHost.FillParty(run.Party,job).Where(x=>!x.Slot.Player).Select(x=>x.Job));
     var living=world.LivingMonsters(actor);
     Need(living.Count==spawns.Count(x=>!held.Contains(x.InstanceId)) && targets.All(t=>living.Any(x=>x.InstanceId==t.Instance)!=held.Contains(t.Instance)),"Duty full roster");
+    if(territoryId is 1042 or 1047)
+        Need(living.Count(x=>x.BNpcNameId==targets.Single().BNpcNameId)==1,"one active trial boss");
     Console.WriteLine($"IC{content} {job} allies={allies} active={living.Count}");
     var from=new System.Numerics.Vector3((float)entrance[0],(float)entrance[1],(float)entrance[2]);
     Need(world.Command(Fighter(),Op(),"territory-companions",JsonSerializer.SerializeToElement(
@@ -2810,7 +2812,7 @@ void CheckFootprints(string job,string order,QuestCatalog snow)
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(66517),"snow saved");
 }
 
-void CheckWind58(string job,QuestCatalog trial)
+void CheckWind58(string job,string order,QuestCatalog trial)
 {
     const int id=66055,npc=1007690;
     var s=Fresh(job,trial,oldTable,true);
@@ -2849,8 +2851,15 @@ void CheckWind58(string job,QuestCatalog trial)
         host.OnInstanceDefeat(1041,1644,false,++tick,4246177,239)==null &&
         host.OnInstanceDefeat(1047,1644,false,++tick,4246177,1570)==null &&
         host.OnInstanceDefeat(1047,1644,false,++tick,4246419,239)==null && !Credit(),"wrong wind identity");
-    var award=JsonSerializer.SerializeToNode(host.OnInstanceDefeat(1047,windTargets[0].BNpcNameId,false,++tick,windTargets[0].InstanceId,windTargets[0].BNpcBaseId))!;
-    Need((string?)award["action"]=="award" && Credit() && !Credit() && Seq()==3,"Garuda one award");
+    void Defeat(long site,int nameId,int basis)
+    {
+        var award=JsonSerializer.SerializeToNode(host.OnInstanceDefeat(1047,nameId,false,++tick,site,basis))!;
+        Need((string?)award["action"]=="award" && Credit() && !Credit() && Seq()==3 &&
+            host.OnInstanceDefeat(1047,nameId,false,++tick,site,basis)==null,"Garuda one award");
+    }
+    Need(host.Active!.BossDown(windTargets[0].BNpcNameId)!=null && !Credit(),"Garuda no name-only result");
+    if(order=="agm") FightTrial(s,job,host.Active!,20003,DutyCatalog.GarudaHeld(),Defeat);
+    else Defeat(windTargets[0].InstanceId,windTargets[0].BNpcNameId,windTargets[0].BNpcBaseId);
     var exit=Duty("leave");
     Need((int)exit["returnTerritory"]! ==130 && (double)exit["x"]! ==-40.7974 && !Credit(),"Garuda airship");
     s=Fresh(job,trial,oldTable,true);
@@ -2863,7 +2872,7 @@ void CheckWind58(string job,QuestCatalog trial)
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"Garuda persisted");
 }
 
-void CheckStone11(string job,QuestCatalog trial)
+void CheckStone11(string job,string order,QuestCatalog trial)
 {
     const int id=66488,npc=1006490;
     var s=Fresh(job,trial,oldTable,true);
@@ -2903,8 +2912,15 @@ void CheckStone11(string job,QuestCatalog trial)
         host.OnInstanceDefeat(1041,1680,false,++tick,4001014,1455)==null &&
         host.OnInstanceDefeat(1042,1680,false,++tick,4001014,1456)==null &&
         host.OnInstanceDefeat(1042,1680,false,++tick,4001015,1455)==null && !Credit(),"wrong ice identity");
-    var award=JsonSerializer.SerializeToNode(host.OnInstanceDefeat(1042,ice.BNpcNameId,false,++tick,ice.InstanceId,ice.BNpcBaseId))!;
-    Need((string?)award["action"]=="award" && Credit() && !Credit() && Seq()==4,"Vigil one award");
+    void Defeat(long site,int nameId,int basis)
+    {
+        var award=JsonSerializer.SerializeToNode(host.OnInstanceDefeat(1042,nameId,false,++tick,site,basis))!;
+        Need((string?)award["action"]=="award" && Credit() && !Credit() && Seq()==4 &&
+            host.OnInstanceDefeat(1042,nameId,false,++tick,site,basis)==null,"Vigil one award");
+    }
+    Need(host.Active!.BossDown(ice.BNpcNameId)!=null && !Credit(),"Vigil no name-only result");
+    if(order=="agm") FightTrial(s,job,host.Active!,11,DutyCatalog.VigilHeld(),Defeat);
+    else Defeat(ice.InstanceId,ice.BNpcNameId,ice.BNpcBaseId);
     var exit=Duty("leave");
     Need((int)exit["returnTerritory"]! ==132 && (double)exit["x"]! ==10.1149 && !Credit(),"Vigil airship");
     s=Fresh(job,trial,oldTable,true);
@@ -5563,11 +5579,11 @@ try
             CheckSnow(job,order,snowTrial);
             CheckLetter(job,order,snowLetterTrial);
             CheckDragonTrial(job,dragonTrial,bindings);
-            CheckStone11(job,stone11Trial);
+            CheckStone11(job,order,stone11Trial);
             CheckCrystals(job,order,crystalTrial);
             CheckCampfire(job,song86Trial,bindings);
             CheckGuardian(job,order,guardianTrial);
-            CheckWind58(job,wind58Trial);
+            CheckWind58(job,order,wind58Trial);
             CheckFootprints(job,order,footprintTrial);
             CheckCave(job,order,caveTrial);
             CheckRescue62Trial(job,rescue62Trial,bindings);
@@ -5576,7 +5592,7 @@ try
             CheckUniform(job,order,uniformTrial,bindings);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?70058:0,syntheticFinalResults=ul,isolatedPraetoriumCombat=ul && order=="agm",syntheticCastrumResult=ul && order!="agm",isolatedCastrumCombat=ul && order=="agm",syntheticIC5060Result=ul,syntheticQB65Result=ul,syntheticQB64Result=ul,syntheticQB63Result=ul,saluteAndRelay=ul,syntheticQB62Result=ul,syntheticGarudaDefeat=ul,syntheticQB86Result=ul,syntheticVigilDefeat=ul,syntheticQB61Result=ul,syntheticQB60Result=ul,riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?70058:0,syntheticFinalResults=ul,isolatedPraetoriumCombat=ul && order=="agm",syntheticCastrumResult=ul && order!="agm",isolatedCastrumCombat=ul && order=="agm",syntheticIC5060Result=ul,syntheticQB65Result=ul,syntheticQB64Result=ul,syntheticQB63Result=ul,saluteAndRelay=ul,syntheticQB62Result=ul,syntheticGarudaDefeat=ul && order!="agm",isolatedGarudaCombat=ul && order=="agm",syntheticQB86Result=ul,syntheticVigilDefeat=ul && order!="agm",isolatedVigilCombat=ul && order=="agm",syntheticQB61Result=ul,syntheticQB60Result=ul,riderTrialLoaded=ul,investigationTrialLoaded=ul,funeralTrialLoaded=ul,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");
