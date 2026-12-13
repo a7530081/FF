@@ -1747,3 +1747,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [69151](shb-base/69151-active/STATUS.md)　兩種入圈前狀態已驗，實際啟用 OPEN。
 
 [69167](shb-base/69167-counter/STATUS.md)　六路已驗，寫入 AL 的來源 OPEN。
+
+[69185](shb-base/69185-view-orders/STATUS.md)　五種查看順序 60 路已驗，槽位派送 OPEN。
