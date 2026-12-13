@@ -54,6 +54,12 @@ public sealed class TerritoryNpcs
         foreach (var file in files)
         {
             var bg = Path.GetFileNameWithoutExtension(file);
+            // The expansion placement packs are evidence only unless explicitly selected.
+            if (Environment.GetEnvironmentVariable("OF_E27_EXPANSION_NPCS") != "1" && bg is
+                ("k5e1" or "k5t1" or "x6d1" or "x6d2" or "x6d3" or "x6d6" or "x6d7" or "x6d8" or
+                 "x6e1" or "x6e2" or "x6e8" or "x6e9" or "x6eb" or "x6f1" or "x6f2" or "x6f3" or
+                 "x6fa" or "x6fb" or "x6fd" or "x6fe" or "x6t1" or "y6d1" or "y6d2" or "y6d3" or
+                 "y6e1" or "y6e2" or "y6e3" or "y6f1" or "y6f2" or "y6f3" or "y6fa" or "y6t1")) continue;
             try
             {
                 using var document = JsonDocument.Parse(File.ReadAllBytes(file));

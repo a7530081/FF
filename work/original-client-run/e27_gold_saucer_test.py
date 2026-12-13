@@ -131,7 +131,7 @@ def data_checks(root):
             check(False, 'triad link mismatch in territory %s' % terr)
         for h in check_ids:
             hs[h] = terr
-    check(len(hs) == 43 and set(hs) == {x for _, x in direct} and all(gsf.is_triad_handler(h) and gsf.TRIAD_FIRST_ROW <= h <= gsf.TRIAD_LAST_ROW for h in hs),
+    check(len(hs) == 115 and set(hs) == {x for _, x in direct} and all(gsf.is_triad_handler(h) and gsf.TRIAD_FIRST_ROW <= h <= gsf.TRIAD_LAST_ROW for h in hs),
           'npc data: %d TripleTriad handler links, all type 0x23 inside the sheet range' % len(hs))
     try:
         sys.path.insert(0, os.path.join(root, 'tools', 'store'))

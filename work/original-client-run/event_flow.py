@@ -318,6 +318,24 @@ class QuestMirror:
         return out
 
 
+# Manifest 139-143. Files exist for inspection before territories are served.
+EXPANSION_PLACEMENTS = frozenset({
+    292, 397, 398, 399, 400, 401, 402, 403, 419, 428, 433, 455, 456, 460, 462,
+    463, 478, 507, 513, 569, 612, 613, 614, 620, 621, 622, 628, 634, 635, 636,
+    639, 659, 665, 670, 671, 674, 679, 680, 681, 682, 683, 684, 685, 686, 687,
+    688, 719, 727, 737, 738, 744, 757, 759, 769, 778, 786, 797, 813, 814, 815,
+    816, 817, 818, 819, 820, 821, 822, 823, 829, 830, 836, 837, 838, 842, 844,
+    846, 847, 859, 863, 877, 880, 881, 884, 893, 898, 914, 916, 918, 922, 931,
+    933, 938, 952, 956, 957, 958, 959, 960, 961, 962, 963, 969, 970, 973, 974,
+    978, 987, 992, 995, 997, 1010, 1011, 1012, 1013, 1014, 1024, 1026, 1027, 1028, 1029,
+    1030, 1031, 1050, 1056, 1057, 1070, 1071, 1077, 1078, 1089, 1091, 1092, 1095, 1097, 1119,
+    1120, 1125, 1126, 1140, 1142, 1143, 1144, 1145, 1146, 1159, 1160, 1161, 1162, 1164, 1167,
+    1168, 1170, 1171, 1172, 1173, 1174, 1177, 1181, 1184, 1185, 1186, 1187, 1188, 1189, 1190,
+    1191, 1192, 1193, 1194, 1195, 1198, 1199, 1200, 1202, 1206, 1207, 1208, 1219, 1220, 1222,
+    1242, 1254, 1266, 1268, 1270, 1274, 1275, 1292, 1295, 1299,
+})
+
+
 class NpcTable:
     """Per-territory placement data (data/original-client/npcs/<territory>.json) plus the actors this connection has spawned."""
 
@@ -340,6 +358,8 @@ class NpcTable:
 
     @staticmethod
     def runtime_path(data, territory):
+        if territory in EXPANSION_PLACEMENTS and os.environ.get('OF_E27_EXPANSION_NPCS') != '1':
+            return None
         # These placements have no confirmed standalone served map. Keep the pre-import missing-file behaviour.
         if territory in (144, 250, 339, 340, 341, 388) and os.environ.get('OF_BLK_TERRITORIES_ARR') != '1':
             return None

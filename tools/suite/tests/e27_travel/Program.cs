@@ -25,6 +25,19 @@ Reimagined.OriginalFront.E27MountsMinionsChecks.Run(root, tmp, Check);
 Reimagined.OriginalFront.E27ShopsChecks.Run(root, Check);
 Console.WriteLine($"Passed {checks} gathering, crafting, saucer, housing, mount and shop checks");
 var cat = TravelCatalog.Load(Path.Combine(root, "data/original-client/travel"));
+const string placements = "OF_E27_EXPANSION_NPCS";
+Environment.SetEnvironmentVariable(placements, null);
+var before = Reimagined.Server.TerritoryNpcs.Load(root);
+foreach (var value in new[] { "0", "true", "1" })
+{
+    Environment.SetEnvironmentVariable(placements, value);
+    var after = Reimagined.Server.TerritoryNpcs.Load(root);
+    var delta = after.Placements.Keys.Except(before.Placements.Keys).Count();
+    if (delta != (value == "1" ? 32 : 0) || !before.Issues.SequenceEqual(after.Issues) ||
+        before.Placements.Any(row => !after.Placements.ContainsKey(row.Key) || after.Placements[row.Key].Length != row.Value.Length))
+        throw new InvalidOperationException($"Unexpected placements for {value}, delta {delta}, issues {string.Join(", ", after.Issues)}");
+}
+Environment.SetEnvironmentVariable(placements, null);
 foreach (var value in new string?[] { null, "0", "true", "1" })
 {
     Environment.SetEnvironmentVariable(TeleportWire.Switch, value);
