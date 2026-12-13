@@ -1,0 +1,1111 @@
+{
+ "schema": "e27-quest-battle-instance/1",
+ "lane": "qb-1",
+ "part": "1/4",
+ "questBattleId": 7,
+ "status": "closed",
+ "closedBecause": [
+  "enemies-unbound:12/12",
+  "allies-unbound:1",
+  "prompt-actor-unconfirmed (L-1)",
+  "0x8006-director-packets-unmeasured (L-2)"
+ ],
+ "labels": {
+  "MEASURED": "read from an installed TC sheet or a project data file (pointer given)",
+  "INFERRED": "reasoning",
+  "REF": "reference-tier data (Sapphire/R10/BossMod), not TC evidence",
+  "OPEN": "needs the client",
+  "改編": "adapted project rule, not original behaviour"
+ },
+ "sources": {
+  "projectFile": "data/original-client/quest-battles/7.json",
+  "plan": "work/e26/plan/questbattle-enemies.md QB7",
+  "spec": "work/e26/specs/wp-quest-battle.md",
+  "sheets": "素材提取/named_tables/exd"
+ },
+ "sheet": {
+  "questBattleRow": 7,
+  "questLink": 65591,
+  "timeLimit": 30,
+  "timeLimitUnit": "minutes (INFERRED)",
+  "levelSync": 19,
+  "questBattleScene": 1,
+  "label": "MEASURED (TC QuestBattle sheet)"
+ },
+ "scriptParams": {
+  "rows": [
+   {
+    "slot": 0,
+    "instruction": "INIT_POP_BOSS",
+    "value": 3792898
+   },
+   {
+    "slot": 1,
+    "instruction": "INIT_POP_01",
+    "value": 3792905
+   },
+   {
+    "slot": 2,
+    "instruction": "INIT_POP_02",
+    "value": 3792907
+   },
+   {
+    "slot": 3,
+    "instruction": "INIT_POP_03",
+    "value": 3792908
+   },
+   {
+    "slot": 4,
+    "instruction": "INIT_POP_04",
+    "value": 3792909
+   },
+   {
+    "slot": 5,
+    "instruction": "INIT_POP_05",
+    "value": 3792911
+   },
+   {
+    "slot": 6,
+    "instruction": "INIT_POP_06",
+    "value": 3792912
+   },
+   {
+    "slot": 7,
+    "instruction": "INIT_POP_07",
+    "value": 3792913
+   },
+   {
+    "slot": 8,
+    "instruction": "INIT_POP_08",
+    "value": 3792914
+   },
+   {
+    "slot": 9,
+    "instruction": "INIT_POP_09",
+    "value": 3792916
+   },
+   {
+    "slot": 10,
+    "instruction": "INIT_POP_10",
+    "value": 3792917
+   },
+   {
+    "slot": 11,
+    "instruction": "INIT_POP_11",
+    "value": 3911020
+   },
+   {
+    "slot": 12,
+    "instruction": "INIT_P_POP_01",
+    "value": 4259221
+   },
+   {
+    "slot": 13,
+    "instruction": "BNPC_001",
+    "value": 543
+   },
+   {
+    "slot": 14,
+    "instruction": "LOC_POS_PC_FIRST",
+    "value": 3879338
+   },
+   {
+    "slot": 15,
+    "instruction": "LOC_ACTOR0",
+    "value": 1003009
+   },
+   {
+    "slot": 16,
+    "instruction": "BNPC_NAME_01",
+    "value": 626
+   },
+   {
+    "slot": 17,
+    "instruction": "DEF_ACTION_BLIND_POISON",
+    "value": 1089
+   },
+   {
+    "slot": 18,
+    "instruction": "DEF_BLIND",
+    "value": 15
+   }
+  ],
+  "label": "MEASURED (TC QuestBattle.QuestBattleParams, verbatim)"
+ },
+ "territory": {
+  "territoryTypeId": 237,
+  "name": "e0012",
+  "bg": "ffxiv/fst_f1/fld/f1f1/level/f1f1",
+  "placeNameId": 54,
+  "placeName": "黑衣森林中央林區",
+  "intendedUse": 9,
+  "exclusiveType": 3,
+  "bgm": 37,
+  "weatherRate": 3,
+  "hostFieldCandidates": [
+   148
+  ],
+  "hostFieldRule": "INFERRED: field TerritoryType rows (intended use 1, no QuestBattle) with the same Bg; collision/navmesh may be the host field's (spec section 1)",
+  "label": "MEASURED (TC TerritoryType / PlaceName sheets)"
+ },
+ "contentFinderCondition": {
+  "row": 307,
+  "shortCode": "e0012",
+  "territoryType": 237,
+  "content": 7,
+  "contentLinkType": 5,
+  "contentMemberType": 1,
+  "classJobLevelSync": 19,
+  "name": "",
+  "label": "MEASURED (TC ContentFinderCondition sheet)"
+ },
+ "levelSync": {
+  "value": 19,
+  "cfcAgrees": true,
+  "rule": "sync only when the player is above it (existing _duty_level_sync rule)"
+ },
+ "start": {
+  "popRange": [
+   {
+    "levelRow": 3792944,
+    "position": [
+     269.972,
+     -1.017,
+     -257.311
+    ],
+    "yaw": 2.401
+   },
+   {
+    "levelRow": 3986521,
+    "position": [
+     269.972,
+     -1.017,
+     -257.311
+    ],
+    "yaw": 2.401
+   }
+  ],
+  "chosen": 3792944,
+  "choiceLabel": "INFERRED: lowest PopRange row (Level Type 40) of the territory is the player start; which row the client uses is OPEN",
+  "label": "MEASURED (TC Level sheet, Type 40, Territory = battle territory)"
+ },
+ "quests": [
+  {
+   "questId": 65591,
+   "name": "實力的證明",
+   "level": 15,
+   "nativeId": "ClsLnc003_00055",
+   "nameLabel": "MEASURED (Quest sheet via work/quest-data/cache/records.json)",
+   "sequences": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    255
+   ],
+   "promptStep": {
+    "seq": 4,
+    "actor": {
+     "id": 1000493,
+     "define": "ACTOR3",
+     "name": null,
+     "listenerKind": "npc",
+     "listenerRow": 11,
+     "condition": [
+      0,
+      0
+     ]
+    },
+    "promptScene": 98,
+    "scenes": [
+     10,
+     98
+    ],
+    "confidence": "order-dp",
+    "basis": [
+     "weak:battle-prompt-last-sequence"
+    ],
+    "label": "INFERRED (project alignment, data/original-client/quest-battles/7.json entry); OPEN until the client opens the prompt (L-1)"
+   },
+   "promptStepPlanText": "seq 4 ? s98 (order-dp)",
+   "battleStep": null,
+   "battleStepPlanText": "no own seq (after seq 4, INFERRED)",
+   "battleStepLabel": "OPEN: the quest has no sequenced step of type quest-battle for this battle",
+   "unsequencedBattle": [
+    {
+     "afterSeq": 4,
+     "entryScenes": [
+      98
+     ],
+     "label": "INFERRED (records.json placementCandidate; not stated by any local source)"
+    }
+   ],
+   "afterBattleStep": null,
+   "resultListener5020000Seq": "-",
+   "routeClue": {
+    "text": "seq 4／2000920／T148（L56） [不同]",
+    "label": "REF clue (R10 Questionable route), not evidence"
+   }
+  }
+ ],
+ "enemies": [
+  {
+   "questBattleId": 7,
+   "role": "enemy",
+   "param": "INIT_POP_BOSS",
+   "levelRow": 3792898,
+   "bnpcBaseId": 543,
+   "bnpcNameId": null,
+   "status": "candidate",
+   "evidenceTier": "REF layout (Sapphire 3.3 base-id match) + TC name text",
+   "evidencePaths": [
+    "data/original-client/quest-battles/7.json enemies.layout[param=INIT_POP_BOSS]",
+    "work/e26/plan/questbattle-enemies.md section 2 QB7",
+    "素材提取/named_tables/exd/Level (row 3792898)"
+   ],
+   "placement": {
+    "territoryTypeId": 237,
+    "levelType": 9,
+    "levelObject": 543,
+    "position": [
+     323.344,
+     0.324,
+     -309.86
+    ],
+    "yaw": -0.798,
+    "radius": 0.0,
+    "label": "MEASURED (TC Level sheet row: position + BNpcBase only; carries no BNpcName)"
+   },
+   "identity": {
+    "bnpcBaseId": 543,
+    "battalion": 4,
+    "modelCharaId": 163,
+    "modelChara": {
+     "type": 3,
+     "model": 41,
+     "base": 3,
+     "variant": 1
+    },
+    "label": "MEASURED (TC BNpcBase/ModelChara sheets); identity only, never name or placement evidence"
+   },
+   "nameCandidate": {
+    "bnpcNameId": 608,
+    "nameTC": "首領狼",
+    "sapphireLevel": 15,
+    "tier": "REF candidate (not a binding; AGENTS.md needs placement evidence separate from BNpcBase/ModelChara)",
+    "questTextHits": [
+     "65591:SEQ_04#4",
+     "65591:FOULQUES_000_44#72",
+     "65591:FOULQUES_000_51#74",
+     "65591:YWAIN_000_74#85",
+     "65591:QIB_TODO_001#90",
+     "65591:FOULQUES_BATTLETALK_01#94",
+     "65591:FOULQUES_BATTLETALK_06#99"
+    ],
+    "questTextLabel": "MEASURED text rows of the quest(s) that contain the TC name; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "wave": "boss",
+   "displayName": null,
+   "displayNameRule": "unset until bound; never shown from a candidate except under the TEST AID token names=candidate"
+  },
+  {
+   "questBattleId": 7,
+   "role": "enemy",
+   "param": "INIT_POP_01",
+   "levelRow": 3792905,
+   "bnpcBaseId": 1433,
+   "bnpcNameId": null,
+   "status": "candidate",
+   "evidenceTier": "REF layout (Sapphire 3.3 base-id match) + TC name text",
+   "evidencePaths": [
+    "data/original-client/quest-battles/7.json enemies.layout[param=INIT_POP_01]",
+    "work/e26/plan/questbattle-enemies.md section 2 QB7",
+    "素材提取/named_tables/exd/Level (row 3792905)"
+   ],
+   "placement": {
+    "territoryTypeId": 237,
+    "levelType": 9,
+    "levelObject": 1433,
+    "position": [
+     308.471,
+     -1.165,
+     -306.892
+    ],
+    "yaw": -0.0,
+    "radius": 6.0,
+    "label": "MEASURED (TC Level sheet row: position + BNpcBase only; carries no BNpcName)"
+   },
+   "identity": {
+    "bnpcBaseId": 1433,
+    "battalion": 4,
+    "modelCharaId": 159,
+    "modelChara": {
+     "type": 3,
+     "model": 41,
+     "base": 1,
+     "variant": 1
+    },
+    "label": "MEASURED (TC BNpcBase/ModelChara sheets); identity only, never name or placement evidence"
+   },
+   "nameCandidate": {
+    "bnpcNameId": 212,
+    "nameTC": "獨行狼",
+    "sapphireLevel": 12,
+    "tier": "REF candidate (not a binding; AGENTS.md needs placement evidence separate from BNpcBase/ModelChara)",
+    "questTextHits": [],
+    "questTextLabel": "MEASURED text rows of the quest(s) that contain the TC name; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "wave": 1,
+   "displayName": null,
+   "displayNameRule": "unset until bound; never shown from a candidate except under the TEST AID token names=candidate"
+  },
+  {
+   "questBattleId": 7,
+   "role": "enemy",
+   "param": "INIT_POP_02",
+   "levelRow": 3792907,
+   "bnpcBaseId": 1433,
+   "bnpcNameId": null,
+   "status": "candidate",
+   "evidenceTier": "REF layout (Sapphire 3.3 base-id match) + TC name text",
+   "evidencePaths": [
+    "data/original-client/quest-battles/7.json enemies.layout[param=INIT_POP_02]",
+    "work/e26/plan/questbattle-enemies.md section 2 QB7",
+    "素材提取/named_tables/exd/Level (row 3792907)"
+   ],
+   "placement": {
+    "territoryTypeId": 237,
+    "levelType": 9,
+    "levelObject": 1433,
+    "position": [
+     306.83,
+     -1.174,
+     -299.367
+    ],
+    "yaw": -1.0445,
+    "radius": 6.0,
+    "label": "MEASURED (TC Level sheet row: position + BNpcBase only; carries no BNpcName)"
+   },
+   "identity": {
+    "bnpcBaseId": 1433,
+    "battalion": 4,
+    "modelCharaId": 159,
+    "modelChara": {
+     "type": 3,
+     "model": 41,
+     "base": 1,
+     "variant": 1
+    },
+    "label": "MEASURED (TC BNpcBase/ModelChara sheets); identity only, never name or placement evidence"
+   },
+   "nameCandidate": {
+    "bnpcNameId": 212,
+    "nameTC": "獨行狼",
+    "sapphireLevel": 12,
+    "tier": "REF candidate (not a binding; AGENTS.md needs placement evidence separate from BNpcBase/ModelChara)",
+    "questTextHits": [],
+    "questTextLabel": "MEASURED text rows of the quest(s) that contain the TC name; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "wave": 2,
+   "displayName": null,
+   "displayNameRule": "unset until bound; never shown from a candidate except under the TEST AID token names=candidate"
+  },
+  {
+   "questBattleId": 7,
+   "role": "enemy",
+   "param": "INIT_POP_03",
+   "levelRow": 3792908,
+   "bnpcBaseId": 1433,
+   "bnpcNameId": null,
+   "status": "candidate",
+   "evidenceTier": "REF layout (Sapphire 3.3 base-id match) + TC name text",
+   "evidencePaths": [
+    "data/original-client/quest-battles/7.json enemies.layout[param=INIT_POP_03]",
+    "work/e26/plan/questbattle-enemies.md section 2 QB7",
+    "素材提取/named_tables/exd/Level (row 3792908)"
+   ],
+   "placement": {
+    "territoryTypeId": 237,
+    "levelType": 9,
+    "levelObject": 1433,
+    "position": [
+     317.23,
+     -1.287,
+     -299.063
+    ],
+    "yaw": -0.8381,
+    "radius": 6.0,
+    "label": "MEASURED (TC Level sheet row: position + BNpcBase only; carries no BNpcName)"
+   },
+   "identity": {
+    "bnpcBaseId": 1433,
+    "battalion": 4,
+    "modelCharaId": 159,
+    "modelChara": {
+     "type": 3,
+     "model": 41,
+     "base": 1,
+     "variant": 1
+    },
+    "label": "MEASURED (TC BNpcBase/ModelChara sheets); identity only, never name or placement evidence"
+   },
+   "nameCandidate": {
+    "bnpcNameId": 212,
+    "nameTC": "獨行狼",
+    "sapphireLevel": 12,
+    "tier": "REF candidate (not a binding; AGENTS.md needs placement evidence separate from BNpcBase/ModelChara)",
+    "questTextHits": [],
+    "questTextLabel": "MEASURED text rows of the quest(s) that contain the TC name; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "wave": 3,
+   "displayName": null,
+   "displayNameRule": "unset until bound; never shown from a candidate except under the TEST AID token names=candidate"
+  },
+  {
+   "questBattleId": 7,
+   "role": "enemy",
+   "param": "INIT_POP_04",
+   "levelRow": 3792909,
+   "bnpcBaseId": 1433,
+   "bnpcNameId": null,
+   "status": "candidate",
+   "evidenceTier": "REF layout (Sapphire 3.3 base-id match) + TC name text",
+   "evidencePaths": [
+    "data/original-client/quest-battles/7.json enemies.layout[param=INIT_POP_04]",
+    "work/e26/plan/questbattle-enemies.md section 2 QB7",
+    "素材提取/named_tables/exd/Level (row 3792909)"
+   ],
+   "placement": {
+    "territoryTypeId": 237,
+    "levelType": 9,
+    "levelObject": 1433,
+    "position": [
+     322.437,
+     -1.285,
+     -295.047
+    ],
+    "yaw": -1.4256,
+    "radius": 6.0,
+    "label": "MEASURED (TC Level sheet row: position + BNpcBase only; carries no BNpcName)"
+   },
+   "identity": {
+    "bnpcBaseId": 1433,
+    "battalion": 4,
+    "modelCharaId": 159,
+    "modelChara": {
+     "type": 3,
+     "model": 41,
+     "base": 1,
+     "variant": 1
+    },
+    "label": "MEASURED (TC BNpcBase/ModelChara sheets); identity only, never name or placement evidence"
+   },
+   "nameCandidate": {
+    "bnpcNameId": 212,
+    "nameTC": "獨行狼",
+    "sapphireLevel": 12,
+    "tier": "REF candidate (not a binding; AGENTS.md needs placement evidence separate from BNpcBase/ModelChara)",
+    "questTextHits": [],
+    "questTextLabel": "MEASURED text rows of the quest(s) that contain the TC name; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "wave": 4,
+   "displayName": null,
+   "displayNameRule": "unset until bound; never shown from a candidate except under the TEST AID token names=candidate"
+  },
+  {
+   "questBattleId": 7,
+   "role": "enemy",
+   "param": "INIT_POP_05",
+   "levelRow": 3792911,
+   "bnpcBaseId": 1433,
+   "bnpcNameId": null,
+   "status": "candidate",
+   "evidenceTier": "REF layout (Sapphire 3.3 base-id match) + TC name text",
+   "evidencePaths": [
+    "data/original-client/quest-battles/7.json enemies.layout[param=INIT_POP_05]",
+    "work/e26/plan/questbattle-enemies.md section 2 QB7",
+    "素材提取/named_tables/exd/Level (row 3792911)"
+   ],
+   "placement": {
+    "territoryTypeId": 237,
+    "levelType": 9,
+    "levelObject": 1433,
+    "position": [
+     335.078,
+     0.291,
+     -287.125
+    ],
+    "yaw": 0.1069,
+    "radius": 6.0,
+    "label": "MEASURED (TC Level sheet row: position + BNpcBase only; carries no BNpcName)"
+   },
+   "identity": {
+    "bnpcBaseId": 1433,
+    "battalion": 4,
+    "modelCharaId": 159,
+    "modelChara": {
+     "type": 3,
+     "model": 41,
+     "base": 1,
+     "variant": 1
+    },
+    "label": "MEASURED (TC BNpcBase/ModelChara sheets); identity only, never name or placement evidence"
+   },
+   "nameCandidate": {
+    "bnpcNameId": 212,
+    "nameTC": "獨行狼",
+    "sapphireLevel": 12,
+    "tier": "REF candidate (not a binding; AGENTS.md needs placement evidence separate from BNpcBase/ModelChara)",
+    "questTextHits": [],
+    "questTextLabel": "MEASURED text rows of the quest(s) that contain the TC name; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "wave": 5,
+   "displayName": null,
+   "displayNameRule": "unset until bound; never shown from a candidate except under the TEST AID token names=candidate"
+  },
+  {
+   "questBattleId": 7,
+   "role": "enemy",
+   "param": "INIT_POP_06",
+   "levelRow": 3792912,
+   "bnpcBaseId": 1433,
+   "bnpcNameId": null,
+   "status": "candidate",
+   "evidenceTier": "REF layout (Sapphire 3.3 base-id match) + TC name text",
+   "evidencePaths": [
+    "data/original-client/quest-battles/7.json enemies.layout[param=INIT_POP_06]",
+    "work/e26/plan/questbattle-enemies.md section 2 QB7",
+    "素材提取/named_tables/exd/Level (row 3792912)"
+   ],
+   "placement": {
+    "territoryTypeId": 237,
+    "levelType": 9,
+    "levelObject": 1433,
+    "position": [
+     311.351,
+     -1.24,
+     -291.377
+    ],
+    "yaw": -1.0979,
+    "radius": 6.0,
+    "label": "MEASURED (TC Level sheet row: position + BNpcBase only; carries no BNpcName)"
+   },
+   "identity": {
+    "bnpcBaseId": 1433,
+    "battalion": 4,
+    "modelCharaId": 159,
+    "modelChara": {
+     "type": 3,
+     "model": 41,
+     "base": 1,
+     "variant": 1
+    },
+    "label": "MEASURED (TC BNpcBase/ModelChara sheets); identity only, never name or placement evidence"
+   },
+   "nameCandidate": {
+    "bnpcNameId": 212,
+    "nameTC": "獨行狼",
+    "sapphireLevel": 12,
+    "tier": "REF candidate (not a binding; AGENTS.md needs placement evidence separate from BNpcBase/ModelChara)",
+    "questTextHits": [],
+    "questTextLabel": "MEASURED text rows of the quest(s) that contain the TC name; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "wave": 6,
+   "displayName": null,
+   "displayNameRule": "unset until bound; never shown from a candidate except under the TEST AID token names=candidate"
+  },
+  {
+   "questBattleId": 7,
+   "role": "enemy",
+   "param": "INIT_POP_07",
+   "levelRow": 3792913,
+   "bnpcBaseId": 1433,
+   "bnpcNameId": null,
+   "status": "candidate",
+   "evidenceTier": "REF layout (Sapphire 3.3 base-id match) + TC name text",
+   "evidencePaths": [
+    "data/original-client/quest-battles/7.json enemies.layout[param=INIT_POP_07]",
+    "work/e26/plan/questbattle-enemies.md section 2 QB7",
+    "素材提取/named_tables/exd/Level (row 3792913)"
+   ],
+   "placement": {
+    "territoryTypeId": 237,
+    "levelType": 9,
+    "levelObject": 1433,
+    "position": [
+     313.2,
+     -1.156,
+     -313.967
+    ],
+    "yaw": -1.2501,
+    "radius": 6.0,
+    "label": "MEASURED (TC Level sheet row: position + BNpcBase only; carries no BNpcName)"
+   },
+   "identity": {
+    "bnpcBaseId": 1433,
+    "battalion": 4,
+    "modelCharaId": 159,
+    "modelChara": {
+     "type": 3,
+     "model": 41,
+     "base": 1,
+     "variant": 1
+    },
+    "label": "MEASURED (TC BNpcBase/ModelChara sheets); identity only, never name or placement evidence"
+   },
+   "nameCandidate": {
+    "bnpcNameId": 212,
+    "nameTC": "獨行狼",
+    "sapphireLevel": 12,
+    "tier": "REF candidate (not a binding; AGENTS.md needs placement evidence separate from BNpcBase/ModelChara)",
+    "questTextHits": [],
+    "questTextLabel": "MEASURED text rows of the quest(s) that contain the TC name; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "wave": 7,
+   "displayName": null,
+   "displayNameRule": "unset until bound; never shown from a candidate except under the TEST AID token names=candidate"
+  },
+  {
+   "questBattleId": 7,
+   "role": "enemy",
+   "param": "INIT_POP_08",
+   "levelRow": 3792914,
+   "bnpcBaseId": 1433,
+   "bnpcNameId": null,
+   "status": "candidate",
+   "evidenceTier": "REF layout (Sapphire 3.3 base-id match) + TC name text",
+   "evidencePaths": [
+    "data/original-client/quest-battles/7.json enemies.layout[param=INIT_POP_08]",
+    "work/e26/plan/questbattle-enemies.md section 2 QB7",
+    "素材提取/named_tables/exd/Level (row 3792914)"
+   ],
+   "placement": {
+    "territoryTypeId": 237,
+    "levelType": 9,
+    "levelObject": 1433,
+    "position": [
+     277.565,
+     1.041,
+     -306.165
+    ],
+    "yaw": 0.0272,
+    "radius": 6.0,
+    "label": "MEASURED (TC Level sheet row: position + BNpcBase only; carries no BNpcName)"
+   },
+   "identity": {
+    "bnpcBaseId": 1433,
+    "battalion": 4,
+    "modelCharaId": 159,
+    "modelChara": {
+     "type": 3,
+     "model": 41,
+     "base": 1,
+     "variant": 1
+    },
+    "label": "MEASURED (TC BNpcBase/ModelChara sheets); identity only, never name or placement evidence"
+   },
+   "nameCandidate": {
+    "bnpcNameId": 212,
+    "nameTC": "獨行狼",
+    "sapphireLevel": 12,
+    "tier": "REF candidate (not a binding; AGENTS.md needs placement evidence separate from BNpcBase/ModelChara)",
+    "questTextHits": [],
+    "questTextLabel": "MEASURED text rows of the quest(s) that contain the TC name; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "wave": 8,
+   "displayName": null,
+   "displayNameRule": "unset until bound; never shown from a candidate except under the TEST AID token names=candidate"
+  },
+  {
+   "questBattleId": 7,
+   "role": "enemy",
+   "param": "INIT_POP_09",
+   "levelRow": 3792916,
+   "bnpcBaseId": 1433,
+   "bnpcNameId": null,
+   "status": "candidate",
+   "evidenceTier": "REF layout (Sapphire 3.3 base-id match) + TC name text",
+   "evidencePaths": [
+    "data/original-client/quest-battles/7.json enemies.layout[param=INIT_POP_09]",
+    "work/e26/plan/questbattle-enemies.md section 2 QB7",
+    "素材提取/named_tables/exd/Level (row 3792916)"
+   ],
+   "placement": {
+    "territoryTypeId": 237,
+    "levelType": 9,
+    "levelObject": 1433,
+    "position": [
+     278.04,
+     0.902,
+     -307.61
+    ],
+    "yaw": 0.4583,
+    "radius": 6.0,
+    "label": "MEASURED (TC Level sheet row: position + BNpcBase only; carries no BNpcName)"
+   },
+   "identity": {
+    "bnpcBaseId": 1433,
+    "battalion": 4,
+    "modelCharaId": 159,
+    "modelChara": {
+     "type": 3,
+     "model": 41,
+     "base": 1,
+     "variant": 1
+    },
+    "label": "MEASURED (TC BNpcBase/ModelChara sheets); identity only, never name or placement evidence"
+   },
+   "nameCandidate": {
+    "bnpcNameId": 212,
+    "nameTC": "獨行狼",
+    "sapphireLevel": 12,
+    "tier": "REF candidate (not a binding; AGENTS.md needs placement evidence separate from BNpcBase/ModelChara)",
+    "questTextHits": [],
+    "questTextLabel": "MEASURED text rows of the quest(s) that contain the TC name; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "wave": 9,
+   "displayName": null,
+   "displayNameRule": "unset until bound; never shown from a candidate except under the TEST AID token names=candidate"
+  },
+  {
+   "questBattleId": 7,
+   "role": "enemy",
+   "param": "INIT_POP_10",
+   "levelRow": 3792917,
+   "bnpcBaseId": 1433,
+   "bnpcNameId": null,
+   "status": "candidate",
+   "evidenceTier": "REF layout (Sapphire 3.3 base-id match) + TC name text",
+   "evidencePaths": [
+    "data/original-client/quest-battles/7.json enemies.layout[param=INIT_POP_10]",
+    "work/e26/plan/questbattle-enemies.md section 2 QB7",
+    "素材提取/named_tables/exd/Level (row 3792917)"
+   ],
+   "placement": {
+    "territoryTypeId": 237,
+    "levelType": 9,
+    "levelObject": 1433,
+    "position": [
+     330.193,
+     0.178,
+     -265.551
+    ],
+    "yaw": -2.041,
+    "radius": 6.0,
+    "label": "MEASURED (TC Level sheet row: position + BNpcBase only; carries no BNpcName)"
+   },
+   "identity": {
+    "bnpcBaseId": 1433,
+    "battalion": 4,
+    "modelCharaId": 159,
+    "modelChara": {
+     "type": 3,
+     "model": 41,
+     "base": 1,
+     "variant": 1
+    },
+    "label": "MEASURED (TC BNpcBase/ModelChara sheets); identity only, never name or placement evidence"
+   },
+   "nameCandidate": {
+    "bnpcNameId": 212,
+    "nameTC": "獨行狼",
+    "sapphireLevel": 12,
+    "tier": "REF candidate (not a binding; AGENTS.md needs placement evidence separate from BNpcBase/ModelChara)",
+    "questTextHits": [],
+    "questTextLabel": "MEASURED text rows of the quest(s) that contain the TC name; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "wave": 10,
+   "displayName": null,
+   "displayNameRule": "unset until bound; never shown from a candidate except under the TEST AID token names=candidate"
+  },
+  {
+   "questBattleId": 7,
+   "role": "enemy",
+   "param": "INIT_POP_11",
+   "levelRow": 3911020,
+   "bnpcBaseId": 1433,
+   "bnpcNameId": null,
+   "status": "candidate",
+   "evidenceTier": "REF layout (Sapphire 3.3 base-id match) + TC name text",
+   "evidencePaths": [
+    "data/original-client/quest-battles/7.json enemies.layout[param=INIT_POP_11]",
+    "work/e26/plan/questbattle-enemies.md section 2 QB7",
+    "素材提取/named_tables/exd/Level (row 3911020)"
+   ],
+   "placement": {
+    "territoryTypeId": 237,
+    "levelType": 9,
+    "levelObject": 1433,
+    "position": [
+     330.244,
+     0.423,
+     -260.356
+    ],
+    "yaw": -1.9178,
+    "radius": 6.0,
+    "label": "MEASURED (TC Level sheet row: position + BNpcBase only; carries no BNpcName)"
+   },
+   "identity": {
+    "bnpcBaseId": 1433,
+    "battalion": 4,
+    "modelCharaId": 159,
+    "modelChara": {
+     "type": 3,
+     "model": 41,
+     "base": 1,
+     "variant": 1
+    },
+    "label": "MEASURED (TC BNpcBase/ModelChara sheets); identity only, never name or placement evidence"
+   },
+   "nameCandidate": {
+    "bnpcNameId": 212,
+    "nameTC": "獨行狼",
+    "sapphireLevel": 12,
+    "tier": "REF candidate (not a binding; AGENTS.md needs placement evidence separate from BNpcBase/ModelChara)",
+    "questTextHits": [],
+    "questTextLabel": "MEASURED text rows of the quest(s) that contain the TC name; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "wave": 11,
+   "displayName": null,
+   "displayNameRule": "unset until bound; never shown from a candidate except under the TEST AID token names=candidate"
+  }
+ ],
+ "allies": [
+  {
+   "questBattleId": 7,
+   "role": "ally",
+   "param": "INIT_P_POP_01",
+   "levelRow": 4259221,
+   "bnpcBaseId": 1638,
+   "bnpcNameId": null,
+   "status": "candidate",
+   "evidenceTier": "REF layout (Sapphire 3.3 base-id match) + TC name text",
+   "evidencePaths": [
+    "data/original-client/quest-battles/7.json allies.layout[param=INIT_P_POP_01]",
+    "work/e26/plan/questbattle-enemies.md section 2 QB7",
+    "素材提取/named_tables/exd/Level (row 4259221)"
+   ],
+   "placement": {
+    "territoryTypeId": 237,
+    "levelType": 9,
+    "levelObject": 1638,
+    "position": [
+     265.606,
+     -0.832,
+     -257.84
+    ],
+    "yaw": 1.6974,
+    "radius": 6.0,
+    "label": "MEASURED (TC Level sheet row: position + BNpcBase only; carries no BNpcName)"
+   },
+   "identity": {
+    "bnpcBaseId": 1638,
+    "battalion": 0,
+    "modelCharaId": 0,
+    "modelChara": {
+     "type": 1,
+     "model": 0,
+     "base": 1,
+     "variant": 1
+    },
+    "label": "MEASURED (TC BNpcBase/ModelChara sheets); identity only, never name or placement evidence"
+   },
+   "nameCandidate": {
+    "bnpcNameId": 614,
+    "nameTC": "雲水槍 富爾克",
+    "sapphireLevel": 20,
+    "tier": "REF candidate (not a binding; AGENTS.md needs placement evidence separate from BNpcBase/ModelChara)",
+    "questTextHits": [],
+    "questTextLabel": "MEASURED text rows of the quest(s) that contain the TC name; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "wave": null,
+   "displayName": null,
+   "displayNameRule": "unset until bound; never shown from a candidate except under the TEST AID token names=candidate"
+  }
+ ],
+ "eventNpcs": [],
+ "allyRule": "solo content (ContentMemberType from the CFC row); scripted allies spawn only after their names are bound; regular AI companions do not join (spec 4.5, coordinator decision pending)",
+ "nameParams": [
+  {
+   "param": "BNPC_NAME_01",
+   "bnpcNameId": 626,
+   "nameTC": "富爾克",
+   "meaning": "OPEN: BNPC_NAME_nn is not an enemy-name field in every battle (plan section 3); not used as a binding"
+  }
+ ],
+ "otherActors": [
+  {
+   "param": "LOC_POS_PC_FIRST",
+   "levelRow": 3879338,
+   "levelType": 5,
+   "label": "scene/locator actors (pack-reference via project file); not enemies"
+  }
+ ],
+ "objectiveText": {
+  "rows": [
+   {
+    "quest": 65591,
+    "key": "QIB_TODO_001",
+    "row": 90,
+    "text": "打倒首領狼！"
+   }
+  ],
+  "label": "MEASURED (quest text sheet rows); their use as the win condition is INFERRED"
+ },
+ "victory": {
+  "original": "OPEN",
+  "adapted": {
+   "source": "none",
+   "adapted": "all enemies of every listed wave defeated (boss wave last)",
+   "label": "改編"
+  },
+  "noEmptyWin": "zero spawned enemies never counts as a win (spec 4.5)"
+ },
+ "defeat": {
+  "original": "OPEN",
+  "adapted": {
+   "source": "none",
+   "adapted": "player KO (allies do not count) -> duty fails, return to the entry point, quest stays at the same sequence",
+   "label": "改編"
+  },
+  "timeLimit": {
+   "source": "client-sheet",
+   "value": 30,
+   "failureRule": "改編: timeout counts as lose"
+  },
+  "quest": "loss/timeout/abandon change nothing in the quest log (spec 3.2 seq=late)"
+ },
+ "waves": {
+  "adaptedProposal": {
+   "label": "改編 (adapted; not original behaviour)",
+   "start": {
+    "position": [
+     265.606,
+     -0.832,
+     -257.84
+    ],
+    "yaw": 1.6974,
+    "basis": "ally start Level row"
+   },
+   "waves": [
+    {
+     "wave": 1,
+     "members": [
+      "INIT_POP_01"
+     ],
+     "trigger": "battle-start"
+    },
+    {
+     "wave": 2,
+     "members": [
+      "INIT_POP_02"
+     ],
+     "trigger": "previous-wave-defeated"
+    },
+    {
+     "wave": 3,
+     "members": [
+      "INIT_POP_03"
+     ],
+     "trigger": "previous-wave-defeated"
+    },
+    {
+     "wave": 4,
+     "members": [
+      "INIT_POP_04"
+     ],
+     "trigger": "previous-wave-defeated"
+    },
+    {
+     "wave": 5,
+     "members": [
+      "INIT_POP_05"
+     ],
+     "trigger": "previous-wave-defeated"
+    },
+    {
+     "wave": 6,
+     "members": [
+      "INIT_POP_06"
+     ],
+     "trigger": "previous-wave-defeated"
+    },
+    {
+     "wave": 7,
+     "members": [
+      "INIT_POP_07"
+     ],
+     "trigger": "previous-wave-defeated"
+    },
+    {
+     "wave": 8,
+     "members": [
+      "INIT_POP_08"
+     ],
+     "trigger": "previous-wave-defeated"
+    },
+    {
+     "wave": 9,
+     "members": [
+      "INIT_POP_09"
+     ],
+     "trigger": "previous-wave-defeated"
+    },
+    {
+     "wave": 10,
+     "members": [
+      "INIT_POP_10"
+     ],
+     "trigger": "previous-wave-defeated"
+    },
+    {
+     "wave": 11,
+     "members": [
+      "INIT_POP_11"
+     ],
+     "trigger": "previous-wave-defeated"
+    },
+    {
+     "wave": 12,
+     "members": [
+      "INIT_POP_BOSS"
+     ],
+     "trigger": "previous-wave-defeated",
+     "boss": true
+    }
+   ],
+   "enemyActionRule": "use the DEF_ACTION candidates at the generic enemy cadence of the project's field rule; none of the timings is from source",
+   "sourceAdaptation": null
+  },
+  "original": "OPEN (order and triggers)"
+ },
+ "enemyActions": {
+  "candidates": [
+   {
+    "param": "DEF_ACTION_BLIND_POISON",
+    "slot": 17,
+    "actionId": 1089,
+    "actionNameTc": "失明秘藥",
+    "actionRowExists": true,
+    "owner": "UNKNOWN",
+    "schedule": "UNKNOWN",
+    "probability": "UNKNOWN",
+    "label": "pack-reference",
+    "note": "QuestBattle DEF_ACTION_* parameter name + existing Action row; which enemy uses it, when and how often is not in any source"
+   }
+  ],
+  "note": "owner, schedule and probability are UNKNOWN in every local source; candidates are DEF_ACTION_* params joined to Action rows only",
+  "videoObservedCasts": null
+ },
+ "gate": {
+  "enemies": 12,
+  "bound": 0,
+  "candidate": 12,
+  "open": 0,
+  "allies": 1,
+  "alliesBound": 0,
+  "spawnable": false,
+  "rule": "an enemy spawns only with status bound; a battle opens only when every enemy and scripted ally is bound"
+ }
+}

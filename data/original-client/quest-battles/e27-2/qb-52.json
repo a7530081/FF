@@ -1,0 +1,1398 @@
+{
+ "schema": "e27-quest-battle-instance/1",
+ "lane": "e27-2",
+ "spec": "work/e26/specs/wp-quest-battle.md (sections 4.1, 4.4, 5)",
+ "questBattleId": 52,
+ "split": "boundary",
+ "open": true,
+ "closedReason": "enemies-unbound",
+ "sheet": {
+  "label": "MEASURED TC QuestBattle sheet",
+  "quest": 65995,
+  "timeLimit": 30,
+  "timeLimitUnit": "minutes (INFERRED)",
+  "levelSync": 24,
+  "questBattleScene": 1
+ },
+ "territory": {
+  "label": "MEASURED TC TerritoryType/ContentFinderCondition rows",
+  "territoryTypeId": 287,
+  "name": "e0055",
+  "bg": "ffxiv/sea_s1/fld/s1f2/level/s1f2",
+  "placeName": "拉諾西亞低地",
+  "territoryIntendedUse": 9,
+  "bgm": 39,
+  "weatherRate": 17,
+  "cfc": 347,
+  "cfcShortCode": "e0055",
+  "cfcTerritoryType": 287,
+  "cfcContent": 52,
+  "cfcContentLinkType": 5,
+  "cfcContentMemberType": 1,
+  "cfcClassJobLevelSync": 24
+ },
+ "enterInstance": {
+  "label": "fields of the spec 4.1 enter-instance answer; values MEASURED except where marked",
+  "territory": 287,
+  "cfc": 347,
+  "handlerKind": 32774,
+  "handler": 2147876916,
+  "handlerLowBitsLabel": "INFERRED (REF Kawari HandlerId)",
+  "start": {
+   "levelRow": 4323244,
+   "position": [
+    -4.74,
+    66.386,
+    412.441
+   ],
+   "yaw": -0.7299,
+   "label": "first PopRange row (Level type 40) of the territory; INFERRED as the player start"
+  },
+  "popRangeAll": [
+   {
+    "levelRow": 4323244,
+    "position": [
+     -4.74,
+     66.386,
+     412.441
+    ],
+    "yaw": -0.7299
+   },
+   {
+    "levelRow": 4323248,
+    "position": [
+     -2.653,
+     66.386,
+     414.206
+    ],
+    "yaw": -1.0943
+   },
+   {
+    "levelRow": 4323251,
+    "position": [
+     -2.332,
+     66.326,
+     419.385
+    ],
+    "yaw": -1.3613
+   }
+  ],
+  "timeLimitS": 1800,
+  "timeLimitSLabel": "INFERRED (minutes x 60)",
+  "levelSync": 24,
+  "enemies": "none",
+  "enemiesNote": "stage 1: no enemy spawns until every row below is `bound` (spec section 5 gate)",
+  "companions": "none (CFC ContentMemberType 1 = solo, MEASURED; scripted allies only after binding)"
+ },
+ "quests": [
+  {
+   "questId": 65995,
+   "name": "固執的夾擊戰術",
+   "level": 20,
+   "nativeId": "ClsAcn200_00459",
+   "promptScenes": {
+    "scenes": [
+     11
+    ],
+    "label": "client-lua-static (records.questBattles entryScenes: scene that asks this QuestBattle)"
+   },
+   "promptStepCandidates": [],
+   "battleSteps": [
+    {
+     "seq": null,
+     "todos": [],
+     "label": "client-sheet (Quest sheet step, type by generator records.json); no own sequence number (unsequenced battle row)"
+    }
+   ],
+   "battleStepNote": "no own quest-battle step in the Quest sheet; the battle sits inside the prompt step (INFERRED); the step after the win is the next sequence (OPEN, L-3)",
+   "afterSteps": [],
+   "projectEntry": {
+    "questSequence": 5,
+    "actor": {
+     "id": 1005215,
+     "define": "ACTOR3",
+     "name": "克・莉霞",
+     "listenerKind": "npc",
+     "listenerRow": 6,
+     "condition": [
+      0,
+      0
+     ]
+    },
+    "headScene": 8,
+    "promptScene": 11,
+    "scenes": [
+     8,
+     11
+    ],
+    "confidence": "order-dp",
+    "basis": [
+     "weak:battle-prompt-by-proximity"
+    ],
+    "label": "client-sheet (listener row) + client-lua-static (YesNoQuestBattle define) + INFERRED (alignment; the prompt follows the briefing scene of the NPC one sequence before the duty row)"
+   },
+   "routeClue": "seq 6／2002010／T135（L460） [不同]",
+   "resultListenerRows": []
+  }
+ ],
+ "promptActor": {
+  "promptNpc": null,
+  "promptEobj": null,
+  "confirmed": false,
+  "note": "candidates are promptStepCandidates[].actors, projectEntry.actor and routeClue (R10, clue); the first live L-1 item decides"
+ },
+ "enemies": [
+  {
+   "questBattleId": 52,
+   "role": "enemy",
+   "param": "INIT_POP_A_01",
+   "levelRow": 4256750,
+   "wave": "group-A",
+   "bnpcBaseId": 2059,
+   "bnpcNameId": 1956,
+   "displayNameTC": "目光敏銳的傭兵",
+   "status": "candidate",
+   "evidenceTier": "REF (Sapphire 3.3 legacy layout, base id matched) + TC BNpcName text read by id",
+   "evidencePaths": [
+    "data/original-client/quest-battles/52.json enemies/allies layout param INIT_POP_A_01",
+    "tables/sapphire_legacy_layouts.jsonl.gz (world evidence pack, REF)"
+   ],
+   "placement": {
+    "label": "MEASURED TC Level sheet row (position/type/territory/object); this is base placement, NOT name evidence",
+    "levelType": 9,
+    "levelTerritory": 287,
+    "levelObject": 2059,
+    "position": [
+     22.504,
+     70.505,
+     402.174
+    ],
+    "yaw": 2.4044,
+    "objectMatchesBase": true,
+    "nameBindingEvidence": null,
+    "searched": [
+     "data/original-client/spawns/<host field>.json (Codex STATUS B1: QB instance ids absent)",
+     "state/conversion-cache/territories/*/scene/layers/*.json (no BattleNPC object type in the export; not proof of absence)",
+     "work/world-evidence-pack .../tables/mappy_actor_observations.jsonl.gz (0 rows in QB territories, plan section 4.1)",
+     "TC Level sheet (Object = BNpcBase only, never a name)"
+    ]
+   },
+   "identity": {
+    "label": "MEASURED TC BNpcBase row (separate from placement and name)",
+    "modelChara": 0,
+    "battalion": 4
+   },
+   "referenceLevel": 20,
+   "referenceLevelLabel": "REF (Sapphire); OPEN for the original",
+   "questTextHits": [],
+   "helperSuspect": false,
+   "helperNote": null
+  },
+  {
+   "questBattleId": 52,
+   "role": "enemy",
+   "param": "INIT_POP_A_02",
+   "levelRow": 4256751,
+   "wave": "group-A",
+   "bnpcBaseId": 2059,
+   "bnpcNameId": 1956,
+   "displayNameTC": "目光敏銳的傭兵",
+   "status": "candidate",
+   "evidenceTier": "REF (Sapphire 3.3 legacy layout, base id matched) + TC BNpcName text read by id",
+   "evidencePaths": [
+    "data/original-client/quest-battles/52.json enemies/allies layout param INIT_POP_A_02",
+    "tables/sapphire_legacy_layouts.jsonl.gz (world evidence pack, REF)"
+   ],
+   "placement": {
+    "label": "MEASURED TC Level sheet row (position/type/territory/object); this is base placement, NOT name evidence",
+    "levelType": 9,
+    "levelTerritory": 287,
+    "levelObject": 2059,
+    "position": [
+     24.34,
+     70.524,
+     404.18
+    ],
+    "yaw": 2.4043,
+    "objectMatchesBase": true,
+    "nameBindingEvidence": null,
+    "searched": [
+     "data/original-client/spawns/<host field>.json (Codex STATUS B1: QB instance ids absent)",
+     "state/conversion-cache/territories/*/scene/layers/*.json (no BattleNPC object type in the export; not proof of absence)",
+     "work/world-evidence-pack .../tables/mappy_actor_observations.jsonl.gz (0 rows in QB territories, plan section 4.1)",
+     "TC Level sheet (Object = BNpcBase only, never a name)"
+    ]
+   },
+   "identity": {
+    "label": "MEASURED TC BNpcBase row (separate from placement and name)",
+    "modelChara": 0,
+    "battalion": 4
+   },
+   "referenceLevel": 20,
+   "referenceLevelLabel": "REF (Sapphire); OPEN for the original",
+   "questTextHits": [],
+   "helperSuspect": false,
+   "helperNote": null
+  },
+  {
+   "questBattleId": 52,
+   "role": "enemy",
+   "param": "INIT_POP_B_01",
+   "levelRow": 4256753,
+   "wave": "group-B",
+   "bnpcBaseId": 2060,
+   "bnpcNameId": 1957,
+   "displayNameTC": "品行不端的傭兵",
+   "status": "candidate",
+   "evidenceTier": "REF (Sapphire 3.3 legacy layout, base id matched) + TC BNpcName text read by id",
+   "evidencePaths": [
+    "data/original-client/quest-battles/52.json enemies/allies layout param INIT_POP_B_01",
+    "tables/sapphire_legacy_layouts.jsonl.gz (world evidence pack, REF)"
+   ],
+   "placement": {
+    "label": "MEASURED TC Level sheet row (position/type/territory/object); this is base placement, NOT name evidence",
+    "levelType": 9,
+    "levelTerritory": 287,
+    "levelObject": 2060,
+    "position": [
+     25.181,
+     71.253,
+     401.042
+    ],
+    "yaw": 1.8418,
+    "objectMatchesBase": true,
+    "nameBindingEvidence": null,
+    "searched": [
+     "data/original-client/spawns/<host field>.json (Codex STATUS B1: QB instance ids absent)",
+     "state/conversion-cache/territories/*/scene/layers/*.json (no BattleNPC object type in the export; not proof of absence)",
+     "work/world-evidence-pack .../tables/mappy_actor_observations.jsonl.gz (0 rows in QB territories, plan section 4.1)",
+     "TC Level sheet (Object = BNpcBase only, never a name)"
+    ]
+   },
+   "identity": {
+    "label": "MEASURED TC BNpcBase row (separate from placement and name)",
+    "modelChara": 0,
+    "battalion": 4
+   },
+   "referenceLevel": 22,
+   "referenceLevelLabel": "REF (Sapphire); OPEN for the original",
+   "questTextHits": [],
+   "helperSuspect": false,
+   "helperNote": null
+  },
+  {
+   "questBattleId": 52,
+   "role": "enemy",
+   "param": "INIT_POP_B_02",
+   "levelRow": 4256754,
+   "wave": "group-B",
+   "bnpcBaseId": 2060,
+   "bnpcNameId": 1957,
+   "displayNameTC": "品行不端的傭兵",
+   "status": "candidate",
+   "evidenceTier": "REF (Sapphire 3.3 legacy layout, base id matched) + TC BNpcName text read by id",
+   "evidencePaths": [
+    "data/original-client/quest-battles/52.json enemies/allies layout param INIT_POP_B_02",
+    "tables/sapphire_legacy_layouts.jsonl.gz (world evidence pack, REF)"
+   ],
+   "placement": {
+    "label": "MEASURED TC Level sheet row (position/type/territory/object); this is base placement, NOT name evidence",
+    "levelType": 9,
+    "levelTerritory": 287,
+    "levelObject": 2060,
+    "position": [
+     25.258,
+     71.302,
+     399.729
+    ],
+    "yaw": 2.0491,
+    "objectMatchesBase": true,
+    "nameBindingEvidence": null,
+    "searched": [
+     "data/original-client/spawns/<host field>.json (Codex STATUS B1: QB instance ids absent)",
+     "state/conversion-cache/territories/*/scene/layers/*.json (no BattleNPC object type in the export; not proof of absence)",
+     "work/world-evidence-pack .../tables/mappy_actor_observations.jsonl.gz (0 rows in QB territories, plan section 4.1)",
+     "TC Level sheet (Object = BNpcBase only, never a name)"
+    ]
+   },
+   "identity": {
+    "label": "MEASURED TC BNpcBase row (separate from placement and name)",
+    "modelChara": 0,
+    "battalion": 4
+   },
+   "referenceLevel": 22,
+   "referenceLevelLabel": "REF (Sapphire); OPEN for the original",
+   "questTextHits": [],
+   "helperSuspect": false,
+   "helperNote": null
+  },
+  {
+   "questBattleId": 52,
+   "role": "enemy",
+   "param": "INIT_POP_B_03",
+   "levelRow": 4256755,
+   "wave": "group-B",
+   "bnpcBaseId": 2060,
+   "bnpcNameId": 1957,
+   "displayNameTC": "品行不端的傭兵",
+   "status": "candidate",
+   "evidenceTier": "REF (Sapphire 3.3 legacy layout, base id matched) + TC BNpcName text read by id",
+   "evidencePaths": [
+    "data/original-client/quest-battles/52.json enemies/allies layout param INIT_POP_B_03",
+    "tables/sapphire_legacy_layouts.jsonl.gz (world evidence pack, REF)"
+   ],
+   "placement": {
+    "label": "MEASURED TC Level sheet row (position/type/territory/object); this is base placement, NOT name evidence",
+    "levelType": 9,
+    "levelTerritory": 287,
+    "levelObject": 2060,
+    "position": [
+     26.614,
+     71.277,
+     402.182
+    ],
+    "yaw": 2.0491,
+    "objectMatchesBase": true,
+    "nameBindingEvidence": null,
+    "searched": [
+     "data/original-client/spawns/<host field>.json (Codex STATUS B1: QB instance ids absent)",
+     "state/conversion-cache/territories/*/scene/layers/*.json (no BattleNPC object type in the export; not proof of absence)",
+     "work/world-evidence-pack .../tables/mappy_actor_observations.jsonl.gz (0 rows in QB territories, plan section 4.1)",
+     "TC Level sheet (Object = BNpcBase only, never a name)"
+    ]
+   },
+   "identity": {
+    "label": "MEASURED TC BNpcBase row (separate from placement and name)",
+    "modelChara": 0,
+    "battalion": 4
+   },
+   "referenceLevel": 22,
+   "referenceLevelLabel": "REF (Sapphire); OPEN for the original",
+   "questTextHits": [],
+   "helperSuspect": false,
+   "helperNote": null
+  },
+  {
+   "questBattleId": 52,
+   "role": "enemy",
+   "param": "INIT_POP_A_03",
+   "levelRow": 4256758,
+   "wave": "group-A",
+   "bnpcBaseId": 2059,
+   "bnpcNameId": 1956,
+   "displayNameTC": "目光敏銳的傭兵",
+   "status": "candidate",
+   "evidenceTier": "REF (Sapphire 3.3 legacy layout, base id matched) + TC BNpcName text read by id",
+   "evidencePaths": [
+    "data/original-client/quest-battles/52.json enemies/allies layout param INIT_POP_A_03",
+    "tables/sapphire_legacy_layouts.jsonl.gz (world evidence pack, REF)"
+   ],
+   "placement": {
+    "label": "MEASURED TC Level sheet row (position/type/territory/object); this is base placement, NOT name evidence",
+    "levelType": 9,
+    "levelTerritory": 287,
+    "levelObject": 2059,
+    "position": [
+     7.545,
+     66.326,
+     415.553
+    ],
+    "yaw": 1.6066,
+    "objectMatchesBase": true,
+    "nameBindingEvidence": null,
+    "searched": [
+     "data/original-client/spawns/<host field>.json (Codex STATUS B1: QB instance ids absent)",
+     "state/conversion-cache/territories/*/scene/layers/*.json (no BattleNPC object type in the export; not proof of absence)",
+     "work/world-evidence-pack .../tables/mappy_actor_observations.jsonl.gz (0 rows in QB territories, plan section 4.1)",
+     "TC Level sheet (Object = BNpcBase only, never a name)"
+    ]
+   },
+   "identity": {
+    "label": "MEASURED TC BNpcBase row (separate from placement and name)",
+    "modelChara": 0,
+    "battalion": 4
+   },
+   "referenceLevel": 20,
+   "referenceLevelLabel": "REF (Sapphire); OPEN for the original",
+   "questTextHits": [],
+   "helperSuspect": false,
+   "helperNote": null
+  },
+  {
+   "questBattleId": 52,
+   "role": "enemy",
+   "param": "INIT_POP_A_04",
+   "levelRow": 4256759,
+   "wave": "group-A",
+   "bnpcBaseId": 2059,
+   "bnpcNameId": 1956,
+   "displayNameTC": "目光敏銳的傭兵",
+   "status": "candidate",
+   "evidenceTier": "REF (Sapphire 3.3 legacy layout, base id matched) + TC BNpcName text read by id",
+   "evidencePaths": [
+    "data/original-client/quest-battles/52.json enemies/allies layout param INIT_POP_A_04",
+    "tables/sapphire_legacy_layouts.jsonl.gz (world evidence pack, REF)"
+   ],
+   "placement": {
+    "label": "MEASURED TC Level sheet row (position/type/territory/object); this is base placement, NOT name evidence",
+    "levelType": 9,
+    "levelTerritory": 287,
+    "levelObject": 2059,
+    "position": [
+     7.256,
+     66.326,
+     414.698
+    ],
+    "yaw": 1.6053,
+    "objectMatchesBase": true,
+    "nameBindingEvidence": null,
+    "searched": [
+     "data/original-client/spawns/<host field>.json (Codex STATUS B1: QB instance ids absent)",
+     "state/conversion-cache/territories/*/scene/layers/*.json (no BattleNPC object type in the export; not proof of absence)",
+     "work/world-evidence-pack .../tables/mappy_actor_observations.jsonl.gz (0 rows in QB territories, plan section 4.1)",
+     "TC Level sheet (Object = BNpcBase only, never a name)"
+    ]
+   },
+   "identity": {
+    "label": "MEASURED TC BNpcBase row (separate from placement and name)",
+    "modelChara": 0,
+    "battalion": 4
+   },
+   "referenceLevel": 20,
+   "referenceLevelLabel": "REF (Sapphire); OPEN for the original",
+   "questTextHits": [],
+   "helperSuspect": false,
+   "helperNote": null
+  },
+  {
+   "questBattleId": 52,
+   "role": "enemy",
+   "param": "INIT_POP_A_05",
+   "levelRow": 4256760,
+   "wave": "group-A",
+   "bnpcBaseId": 2059,
+   "bnpcNameId": 1956,
+   "displayNameTC": "目光敏銳的傭兵",
+   "status": "candidate",
+   "evidenceTier": "REF (Sapphire 3.3 legacy layout, base id matched) + TC BNpcName text read by id",
+   "evidencePaths": [
+    "data/original-client/quest-battles/52.json enemies/allies layout param INIT_POP_A_05",
+    "tables/sapphire_legacy_layouts.jsonl.gz (world evidence pack, REF)"
+   ],
+   "placement": {
+    "label": "MEASURED TC Level sheet row (position/type/territory/object); this is base placement, NOT name evidence",
+    "levelType": 9,
+    "levelTerritory": 287,
+    "levelObject": 2059,
+    "position": [
+     8.388,
+     66.326,
+     416.261
+    ],
+    "yaw": 2.2574,
+    "objectMatchesBase": true,
+    "nameBindingEvidence": null,
+    "searched": [
+     "data/original-client/spawns/<host field>.json (Codex STATUS B1: QB instance ids absent)",
+     "state/conversion-cache/territories/*/scene/layers/*.json (no BattleNPC object type in the export; not proof of absence)",
+     "work/world-evidence-pack .../tables/mappy_actor_observations.jsonl.gz (0 rows in QB territories, plan section 4.1)",
+     "TC Level sheet (Object = BNpcBase only, never a name)"
+    ]
+   },
+   "identity": {
+    "label": "MEASURED TC BNpcBase row (separate from placement and name)",
+    "modelChara": 0,
+    "battalion": 4
+   },
+   "referenceLevel": 20,
+   "referenceLevelLabel": "REF (Sapphire); OPEN for the original",
+   "questTextHits": [],
+   "helperSuspect": false,
+   "helperNote": null
+  },
+  {
+   "questBattleId": 52,
+   "role": "enemy",
+   "param": "INIT_POP_B_04",
+   "levelRow": 4256761,
+   "wave": "group-B",
+   "bnpcBaseId": 2060,
+   "bnpcNameId": 1957,
+   "displayNameTC": "品行不端的傭兵",
+   "status": "candidate",
+   "evidenceTier": "REF (Sapphire 3.3 legacy layout, base id matched) + TC BNpcName text read by id",
+   "evidencePaths": [
+    "data/original-client/quest-battles/52.json enemies/allies layout param INIT_POP_B_04",
+    "tables/sapphire_legacy_layouts.jsonl.gz (world evidence pack, REF)"
+   ],
+   "placement": {
+    "label": "MEASURED TC Level sheet row (position/type/territory/object); this is base placement, NOT name evidence",
+    "levelType": 9,
+    "levelTerritory": 287,
+    "levelObject": 2060,
+    "position": [
+     8.0,
+     66.517,
+     413.455
+    ],
+    "yaw": 2.3383,
+    "objectMatchesBase": true,
+    "nameBindingEvidence": null,
+    "searched": [
+     "data/original-client/spawns/<host field>.json (Codex STATUS B1: QB instance ids absent)",
+     "state/conversion-cache/territories/*/scene/layers/*.json (no BattleNPC object type in the export; not proof of absence)",
+     "work/world-evidence-pack .../tables/mappy_actor_observations.jsonl.gz (0 rows in QB territories, plan section 4.1)",
+     "TC Level sheet (Object = BNpcBase only, never a name)"
+    ]
+   },
+   "identity": {
+    "label": "MEASURED TC BNpcBase row (separate from placement and name)",
+    "modelChara": 0,
+    "battalion": 4
+   },
+   "referenceLevel": 22,
+   "referenceLevelLabel": "REF (Sapphire); OPEN for the original",
+   "questTextHits": [],
+   "helperSuspect": false,
+   "helperNote": null
+  },
+  {
+   "questBattleId": 52,
+   "role": "enemy",
+   "param": "INIT_POP_B_05",
+   "levelRow": 4256762,
+   "wave": "group-B",
+   "bnpcBaseId": 2060,
+   "bnpcNameId": 1957,
+   "displayNameTC": "品行不端的傭兵",
+   "status": "candidate",
+   "evidenceTier": "REF (Sapphire 3.3 legacy layout, base id matched) + TC BNpcName text read by id",
+   "evidencePaths": [
+    "data/original-client/quest-battles/52.json enemies/allies layout param INIT_POP_B_05",
+    "tables/sapphire_legacy_layouts.jsonl.gz (world evidence pack, REF)"
+   ],
+   "placement": {
+    "label": "MEASURED TC Level sheet row (position/type/territory/object); this is base placement, NOT name evidence",
+    "levelType": 9,
+    "levelTerritory": 287,
+    "levelObject": 2060,
+    "position": [
+     9.657,
+     66.554,
+     414.442
+    ],
+    "yaw": 1.9934,
+    "objectMatchesBase": true,
+    "nameBindingEvidence": null,
+    "searched": [
+     "data/original-client/spawns/<host field>.json (Codex STATUS B1: QB instance ids absent)",
+     "state/conversion-cache/territories/*/scene/layers/*.json (no BattleNPC object type in the export; not proof of absence)",
+     "work/world-evidence-pack .../tables/mappy_actor_observations.jsonl.gz (0 rows in QB territories, plan section 4.1)",
+     "TC Level sheet (Object = BNpcBase only, never a name)"
+    ]
+   },
+   "identity": {
+    "label": "MEASURED TC BNpcBase row (separate from placement and name)",
+    "modelChara": 0,
+    "battalion": 4
+   },
+   "referenceLevel": 22,
+   "referenceLevelLabel": "REF (Sapphire); OPEN for the original",
+   "questTextHits": [],
+   "helperSuspect": false,
+   "helperNote": null
+  },
+  {
+   "questBattleId": 52,
+   "role": "enemy",
+   "param": "INIT_POP_B_06",
+   "levelRow": 4256763,
+   "wave": "group-B",
+   "bnpcBaseId": 2060,
+   "bnpcNameId": 1957,
+   "displayNameTC": "品行不端的傭兵",
+   "status": "candidate",
+   "evidenceTier": "REF (Sapphire 3.3 legacy layout, base id matched) + TC BNpcName text read by id",
+   "evidencePaths": [
+    "data/original-client/quest-battles/52.json enemies/allies layout param INIT_POP_B_06",
+    "tables/sapphire_legacy_layouts.jsonl.gz (world evidence pack, REF)"
+   ],
+   "placement": {
+    "label": "MEASURED TC Level sheet row (position/type/territory/object); this is base placement, NOT name evidence",
+    "levelType": 9,
+    "levelTerritory": 287,
+    "levelObject": 2060,
+    "position": [
+     10.894,
+     66.554,
+     415.606
+    ],
+    "yaw": 2.0069,
+    "objectMatchesBase": true,
+    "nameBindingEvidence": null,
+    "searched": [
+     "data/original-client/spawns/<host field>.json (Codex STATUS B1: QB instance ids absent)",
+     "state/conversion-cache/territories/*/scene/layers/*.json (no BattleNPC object type in the export; not proof of absence)",
+     "work/world-evidence-pack .../tables/mappy_actor_observations.jsonl.gz (0 rows in QB territories, plan section 4.1)",
+     "TC Level sheet (Object = BNpcBase only, never a name)"
+    ]
+   },
+   "identity": {
+    "label": "MEASURED TC BNpcBase row (separate from placement and name)",
+    "modelChara": 0,
+    "battalion": 4
+   },
+   "referenceLevel": 22,
+   "referenceLevelLabel": "REF (Sapphire); OPEN for the original",
+   "questTextHits": [],
+   "helperSuspect": false,
+   "helperNote": null
+  },
+  {
+   "questBattleId": 52,
+   "role": "enemy",
+   "param": "INIT_POP_C_01",
+   "levelRow": 4256766,
+   "wave": "group-C",
+   "bnpcBaseId": 2065,
+   "bnpcNameId": 1958,
+   "displayNameTC": "輝鱗人傭兵",
+   "status": "candidate",
+   "evidenceTier": "REF (Sapphire 3.3 legacy layout, base id matched) + TC BNpcName text read by id",
+   "evidencePaths": [
+    "data/original-client/quest-battles/52.json enemies/allies layout param INIT_POP_C_01",
+    "tables/sapphire_legacy_layouts.jsonl.gz (world evidence pack, REF)"
+   ],
+   "placement": {
+    "label": "MEASURED TC Level sheet row (position/type/territory/object); this is base placement, NOT name evidence",
+    "levelType": 9,
+    "levelTerritory": 287,
+    "levelObject": 2065,
+    "position": [
+     5.542,
+     66.326,
+     415.828
+    ],
+    "yaw": 1.8649,
+    "objectMatchesBase": true,
+    "nameBindingEvidence": null,
+    "searched": [
+     "data/original-client/spawns/<host field>.json (Codex STATUS B1: QB instance ids absent)",
+     "state/conversion-cache/territories/*/scene/layers/*.json (no BattleNPC object type in the export; not proof of absence)",
+     "work/world-evidence-pack .../tables/mappy_actor_observations.jsonl.gz (0 rows in QB territories, plan section 4.1)",
+     "TC Level sheet (Object = BNpcBase only, never a name)"
+    ]
+   },
+   "identity": {
+    "label": "MEASURED TC BNpcBase row (separate from placement and name)",
+    "modelChara": 10,
+    "battalion": 4
+   },
+   "referenceLevel": 20,
+   "referenceLevelLabel": "REF (Sapphire); OPEN for the original",
+   "questTextHits": [],
+   "helperSuspect": false,
+   "helperNote": null
+  },
+  {
+   "questBattleId": 52,
+   "role": "enemy",
+   "param": "INIT_POP_C_02",
+   "levelRow": 4256772,
+   "wave": "group-C",
+   "bnpcBaseId": 2065,
+   "bnpcNameId": 1958,
+   "displayNameTC": "輝鱗人傭兵",
+   "status": "candidate",
+   "evidenceTier": "REF (Sapphire 3.3 legacy layout, base id matched) + TC BNpcName text read by id",
+   "evidencePaths": [
+    "data/original-client/quest-battles/52.json enemies/allies layout param INIT_POP_C_02",
+    "tables/sapphire_legacy_layouts.jsonl.gz (world evidence pack, REF)"
+   ],
+   "placement": {
+    "label": "MEASURED TC Level sheet row (position/type/territory/object); this is base placement, NOT name evidence",
+    "levelType": 9,
+    "levelTerritory": 287,
+    "levelObject": 2065,
+    "position": [
+     7.078,
+     66.326,
+     417.406
+    ],
+    "yaw": 2.2132,
+    "objectMatchesBase": true,
+    "nameBindingEvidence": null,
+    "searched": [
+     "data/original-client/spawns/<host field>.json (Codex STATUS B1: QB instance ids absent)",
+     "state/conversion-cache/territories/*/scene/layers/*.json (no BattleNPC object type in the export; not proof of absence)",
+     "work/world-evidence-pack .../tables/mappy_actor_observations.jsonl.gz (0 rows in QB territories, plan section 4.1)",
+     "TC Level sheet (Object = BNpcBase only, never a name)"
+    ]
+   },
+   "identity": {
+    "label": "MEASURED TC BNpcBase row (separate from placement and name)",
+    "modelChara": 10,
+    "battalion": 4
+   },
+   "referenceLevel": 20,
+   "referenceLevelLabel": "REF (Sapphire); OPEN for the original",
+   "questTextHits": [],
+   "helperSuspect": false,
+   "helperNote": null
+  },
+  {
+   "questBattleId": 52,
+   "role": "enemy",
+   "param": "INIT_POP_A_06",
+   "levelRow": 4256776,
+   "wave": "group-A",
+   "bnpcBaseId": 2059,
+   "bnpcNameId": 1956,
+   "displayNameTC": "目光敏銳的傭兵",
+   "status": "candidate",
+   "evidenceTier": "REF (Sapphire 3.3 legacy layout, base id matched) + TC BNpcName text read by id",
+   "evidencePaths": [
+    "data/original-client/quest-battles/52.json enemies/allies layout param INIT_POP_A_06",
+    "tables/sapphire_legacy_layouts.jsonl.gz (world evidence pack, REF)"
+   ],
+   "placement": {
+    "label": "MEASURED TC Level sheet row (position/type/territory/object); this is base placement, NOT name evidence",
+    "levelType": 9,
+    "levelTerritory": 287,
+    "levelObject": 2059,
+    "position": [
+     4.954,
+     66.326,
+     416.74
+    ],
+    "yaw": 1.7198,
+    "objectMatchesBase": true,
+    "nameBindingEvidence": null,
+    "searched": [
+     "data/original-client/spawns/<host field>.json (Codex STATUS B1: QB instance ids absent)",
+     "state/conversion-cache/territories/*/scene/layers/*.json (no BattleNPC object type in the export; not proof of absence)",
+     "work/world-evidence-pack .../tables/mappy_actor_observations.jsonl.gz (0 rows in QB territories, plan section 4.1)",
+     "TC Level sheet (Object = BNpcBase only, never a name)"
+    ]
+   },
+   "identity": {
+    "label": "MEASURED TC BNpcBase row (separate from placement and name)",
+    "modelChara": 0,
+    "battalion": 4
+   },
+   "referenceLevel": 20,
+   "referenceLevelLabel": "REF (Sapphire); OPEN for the original",
+   "questTextHits": [],
+   "helperSuspect": false,
+   "helperNote": null
+  },
+  {
+   "questBattleId": 52,
+   "role": "enemy",
+   "param": "INIT_POP_A_07",
+   "levelRow": 4256777,
+   "wave": "group-A",
+   "bnpcBaseId": 2059,
+   "bnpcNameId": 1956,
+   "displayNameTC": "目光敏銳的傭兵",
+   "status": "candidate",
+   "evidenceTier": "REF (Sapphire 3.3 legacy layout, base id matched) + TC BNpcName text read by id",
+   "evidencePaths": [
+    "data/original-client/quest-battles/52.json enemies/allies layout param INIT_POP_A_07",
+    "tables/sapphire_legacy_layouts.jsonl.gz (world evidence pack, REF)"
+   ],
+   "placement": {
+    "label": "MEASURED TC Level sheet row (position/type/territory/object); this is base placement, NOT name evidence",
+    "levelType": 9,
+    "levelTerritory": 287,
+    "levelObject": 2059,
+    "position": [
+     5.68,
+     66.326,
+     417.606
+    ],
+    "yaw": 2.2182,
+    "objectMatchesBase": true,
+    "nameBindingEvidence": null,
+    "searched": [
+     "data/original-client/spawns/<host field>.json (Codex STATUS B1: QB instance ids absent)",
+     "state/conversion-cache/territories/*/scene/layers/*.json (no BattleNPC object type in the export; not proof of absence)",
+     "work/world-evidence-pack .../tables/mappy_actor_observations.jsonl.gz (0 rows in QB territories, plan section 4.1)",
+     "TC Level sheet (Object = BNpcBase only, never a name)"
+    ]
+   },
+   "identity": {
+    "label": "MEASURED TC BNpcBase row (separate from placement and name)",
+    "modelChara": 0,
+    "battalion": 4
+   },
+   "referenceLevel": 20,
+   "referenceLevelLabel": "REF (Sapphire); OPEN for the original",
+   "questTextHits": [],
+   "helperSuspect": false,
+   "helperNote": null
+  },
+  {
+   "questBattleId": 52,
+   "role": "enemy",
+   "param": "INIT_POP_B_07",
+   "levelRow": 4256782,
+   "wave": "group-B",
+   "bnpcBaseId": 2060,
+   "bnpcNameId": 1957,
+   "displayNameTC": "品行不端的傭兵",
+   "status": "candidate",
+   "evidenceTier": "REF (Sapphire 3.3 legacy layout, base id matched) + TC BNpcName text read by id",
+   "evidencePaths": [
+    "data/original-client/quest-battles/52.json enemies/allies layout param INIT_POP_B_07",
+    "tables/sapphire_legacy_layouts.jsonl.gz (world evidence pack, REF)"
+   ],
+   "placement": {
+    "label": "MEASURED TC Level sheet row (position/type/territory/object); this is base placement, NOT name evidence",
+    "levelType": 9,
+    "levelTerritory": 287,
+    "levelObject": 2060,
+    "position": [
+     4.972,
+     66.326,
+     415.223
+    ],
+    "yaw": 1.9339,
+    "objectMatchesBase": true,
+    "nameBindingEvidence": null,
+    "searched": [
+     "data/original-client/spawns/<host field>.json (Codex STATUS B1: QB instance ids absent)",
+     "state/conversion-cache/territories/*/scene/layers/*.json (no BattleNPC object type in the export; not proof of absence)",
+     "work/world-evidence-pack .../tables/mappy_actor_observations.jsonl.gz (0 rows in QB territories, plan section 4.1)",
+     "TC Level sheet (Object = BNpcBase only, never a name)"
+    ]
+   },
+   "identity": {
+    "label": "MEASURED TC BNpcBase row (separate from placement and name)",
+    "modelChara": 0,
+    "battalion": 4
+   },
+   "referenceLevel": 22,
+   "referenceLevelLabel": "REF (Sapphire); OPEN for the original",
+   "questTextHits": [],
+   "helperSuspect": false,
+   "helperNote": null
+  },
+  {
+   "questBattleId": 52,
+   "role": "enemy",
+   "param": "INIT_POP_B_08",
+   "levelRow": 4256783,
+   "wave": "group-B",
+   "bnpcBaseId": 2060,
+   "bnpcNameId": 1957,
+   "displayNameTC": "品行不端的傭兵",
+   "status": "candidate",
+   "evidenceTier": "REF (Sapphire 3.3 legacy layout, base id matched) + TC BNpcName text read by id",
+   "evidencePaths": [
+    "data/original-client/quest-battles/52.json enemies/allies layout param INIT_POP_B_08",
+    "tables/sapphire_legacy_layouts.jsonl.gz (world evidence pack, REF)"
+   ],
+   "placement": {
+    "label": "MEASURED TC Level sheet row (position/type/territory/object); this is base placement, NOT name evidence",
+    "levelType": 9,
+    "levelTerritory": 287,
+    "levelObject": 2060,
+    "position": [
+     7.06,
+     66.326,
+     417.835
+    ],
+    "yaw": 1.6561,
+    "objectMatchesBase": true,
+    "nameBindingEvidence": null,
+    "searched": [
+     "data/original-client/spawns/<host field>.json (Codex STATUS B1: QB instance ids absent)",
+     "state/conversion-cache/territories/*/scene/layers/*.json (no BattleNPC object type in the export; not proof of absence)",
+     "work/world-evidence-pack .../tables/mappy_actor_observations.jsonl.gz (0 rows in QB territories, plan section 4.1)",
+     "TC Level sheet (Object = BNpcBase only, never a name)"
+    ]
+   },
+   "identity": {
+    "label": "MEASURED TC BNpcBase row (separate from placement and name)",
+    "modelChara": 0,
+    "battalion": 4
+   },
+   "referenceLevel": 22,
+   "referenceLevelLabel": "REF (Sapphire); OPEN for the original",
+   "questTextHits": [],
+   "helperSuspect": false,
+   "helperNote": null
+  },
+  {
+   "questBattleId": 52,
+   "role": "enemy",
+   "param": "INIT_POP_D_01",
+   "levelRow": 4256788,
+   "wave": "group-D",
+   "bnpcBaseId": 2066,
+   "bnpcNameId": 1958,
+   "displayNameTC": "輝鱗人傭兵",
+   "status": "candidate",
+   "evidenceTier": "REF (Sapphire 3.3 legacy layout, base id matched) + TC BNpcName text read by id",
+   "evidencePaths": [
+    "data/original-client/quest-battles/52.json enemies/allies layout param INIT_POP_D_01",
+    "tables/sapphire_legacy_layouts.jsonl.gz (world evidence pack, REF)"
+   ],
+   "placement": {
+    "label": "MEASURED TC Level sheet row (position/type/territory/object); this is base placement, NOT name evidence",
+    "levelType": 9,
+    "levelTerritory": 287,
+    "levelObject": 2066,
+    "position": [
+     4.796,
+     66.326,
+     413.852
+    ],
+    "yaw": 2.1296,
+    "objectMatchesBase": true,
+    "nameBindingEvidence": null,
+    "searched": [
+     "data/original-client/spawns/<host field>.json (Codex STATUS B1: QB instance ids absent)",
+     "state/conversion-cache/territories/*/scene/layers/*.json (no BattleNPC object type in the export; not proof of absence)",
+     "work/world-evidence-pack .../tables/mappy_actor_observations.jsonl.gz (0 rows in QB territories, plan section 4.1)",
+     "TC Level sheet (Object = BNpcBase only, never a name)"
+    ]
+   },
+   "identity": {
+    "label": "MEASURED TC BNpcBase row (separate from placement and name)",
+    "modelChara": 10,
+    "battalion": 4
+   },
+   "referenceLevel": 20,
+   "referenceLevelLabel": "REF (Sapphire); OPEN for the original",
+   "questTextHits": [],
+   "helperSuspect": false,
+   "helperNote": null
+  },
+  {
+   "questBattleId": 52,
+   "role": "enemy",
+   "param": "INIT_POP_D_02",
+   "levelRow": 4304848,
+   "wave": "group-D",
+   "bnpcBaseId": 2066,
+   "bnpcNameId": 1958,
+   "displayNameTC": "輝鱗人傭兵",
+   "status": "candidate",
+   "evidenceTier": "REF (Sapphire 3.3 legacy layout, base id matched) + TC BNpcName text read by id",
+   "evidencePaths": [
+    "data/original-client/quest-battles/52.json enemies/allies layout param INIT_POP_D_02",
+    "tables/sapphire_legacy_layouts.jsonl.gz (world evidence pack, REF)"
+   ],
+   "placement": {
+    "label": "MEASURED TC Level sheet row (position/type/territory/object); this is base placement, NOT name evidence",
+    "levelType": 9,
+    "levelTerritory": 287,
+    "levelObject": 2066,
+    "position": [
+     8.444,
+     66.326,
+     418.24
+    ],
+    "yaw": 2.2062,
+    "objectMatchesBase": true,
+    "nameBindingEvidence": null,
+    "searched": [
+     "data/original-client/spawns/<host field>.json (Codex STATUS B1: QB instance ids absent)",
+     "state/conversion-cache/territories/*/scene/layers/*.json (no BattleNPC object type in the export; not proof of absence)",
+     "work/world-evidence-pack .../tables/mappy_actor_observations.jsonl.gz (0 rows in QB territories, plan section 4.1)",
+     "TC Level sheet (Object = BNpcBase only, never a name)"
+    ]
+   },
+   "identity": {
+    "label": "MEASURED TC BNpcBase row (separate from placement and name)",
+    "modelChara": 10,
+    "battalion": 4
+   },
+   "referenceLevel": 20,
+   "referenceLevelLabel": "REF (Sapphire); OPEN for the original",
+   "questTextHits": [],
+   "helperSuspect": false,
+   "helperNote": null
+  },
+  {
+   "questBattleId": 52,
+   "role": "enemy",
+   "param": "INIT_POP_E_01",
+   "levelRow": 4256789,
+   "wave": "group-E",
+   "bnpcBaseId": 2067,
+   "bnpcNameId": 1960,
+   "displayNameTC": "陰沉的傭兵",
+   "status": "candidate",
+   "evidenceTier": "REF (Sapphire 3.3 legacy layout, base id matched) + TC BNpcName text read by id",
+   "evidencePaths": [
+    "data/original-client/quest-battles/52.json enemies/allies layout param INIT_POP_E_01",
+    "tables/sapphire_legacy_layouts.jsonl.gz (world evidence pack, REF)"
+   ],
+   "placement": {
+    "label": "MEASURED TC Level sheet row (position/type/territory/object); this is base placement, NOT name evidence",
+    "levelType": 9,
+    "levelTerritory": 287,
+    "levelObject": 2067,
+    "position": [
+     4.903,
+     66.326,
+     417.669
+    ],
+    "yaw": 2.5021,
+    "objectMatchesBase": true,
+    "nameBindingEvidence": null,
+    "searched": [
+     "data/original-client/spawns/<host field>.json (Codex STATUS B1: QB instance ids absent)",
+     "state/conversion-cache/territories/*/scene/layers/*.json (no BattleNPC object type in the export; not proof of absence)",
+     "work/world-evidence-pack .../tables/mappy_actor_observations.jsonl.gz (0 rows in QB territories, plan section 4.1)",
+     "TC Level sheet (Object = BNpcBase only, never a name)"
+    ]
+   },
+   "identity": {
+    "label": "MEASURED TC BNpcBase row (separate from placement and name)",
+    "modelChara": 0,
+    "battalion": 4
+   },
+   "referenceLevel": 20,
+   "referenceLevelLabel": "REF (Sapphire); OPEN for the original",
+   "questTextHits": [],
+   "helperSuspect": false,
+   "helperNote": null
+  }
+ ],
+ "scriptedAllies": [
+  {
+   "questBattleId": 52,
+   "role": "scripted-ally",
+   "param": "INIT_P_POP_01",
+   "levelRow": 4256744,
+   "wave": null,
+   "bnpcBaseId": 2061,
+   "bnpcNameId": 1496,
+   "displayNameTC": "明朗的圖比爾蓋姆",
+   "status": "candidate",
+   "evidenceTier": "REF (Sapphire 3.3 legacy layout, base id matched) + TC BNpcName text read by id",
+   "evidencePaths": [
+    "data/original-client/quest-battles/52.json enemies/allies layout param INIT_P_POP_01",
+    "tables/sapphire_legacy_layouts.jsonl.gz (world evidence pack, REF)"
+   ],
+   "placement": {
+    "label": "MEASURED TC Level sheet row (position/type/territory/object); this is base placement, NOT name evidence",
+    "levelType": 9,
+    "levelTerritory": 287,
+    "levelObject": 2061,
+    "position": [
+     62.108,
+     71.277,
+     368.25
+    ],
+    "yaw": -0.6988,
+    "objectMatchesBase": true,
+    "nameBindingEvidence": null,
+    "searched": [
+     "data/original-client/spawns/<host field>.json (Codex STATUS B1: QB instance ids absent)",
+     "state/conversion-cache/territories/*/scene/layers/*.json (no BattleNPC object type in the export; not proof of absence)",
+     "work/world-evidence-pack .../tables/mappy_actor_observations.jsonl.gz (0 rows in QB territories, plan section 4.1)",
+     "TC Level sheet (Object = BNpcBase only, never a name)"
+    ]
+   },
+   "identity": {
+    "label": "MEASURED TC BNpcBase row (separate from placement and name)",
+    "modelChara": 0,
+    "battalion": 0
+   },
+   "referenceLevel": 40,
+   "referenceLevelLabel": "REF (Sapphire); OPEN for the original",
+   "questTextHits": [],
+   "helperSuspect": false,
+   "helperNote": null
+  },
+  {
+   "questBattleId": 52,
+   "role": "scripted-ally",
+   "param": "INIT_P_POP_02",
+   "levelRow": 4256746,
+   "wave": null,
+   "bnpcBaseId": 2063,
+   "bnpcNameId": 1494,
+   "displayNameTC": "暮風息 蓋斯夫林",
+   "status": "candidate",
+   "evidenceTier": "REF (Sapphire 3.3 legacy layout, base id matched) + TC BNpcName text read by id",
+   "evidencePaths": [
+    "data/original-client/quest-battles/52.json enemies/allies layout param INIT_P_POP_02",
+    "tables/sapphire_legacy_layouts.jsonl.gz (world evidence pack, REF)"
+   ],
+   "placement": {
+    "label": "MEASURED TC Level sheet row (position/type/territory/object); this is base placement, NOT name evidence",
+    "levelType": 9,
+    "levelTerritory": 287,
+    "levelObject": 2063,
+    "position": [
+     8.029,
+     66.325,
+     421.166
+    ],
+    "yaw": -2.9409,
+    "objectMatchesBase": true,
+    "nameBindingEvidence": null,
+    "searched": [
+     "data/original-client/spawns/<host field>.json (Codex STATUS B1: QB instance ids absent)",
+     "state/conversion-cache/territories/*/scene/layers/*.json (no BattleNPC object type in the export; not proof of absence)",
+     "work/world-evidence-pack .../tables/mappy_actor_observations.jsonl.gz (0 rows in QB territories, plan section 4.1)",
+     "TC Level sheet (Object = BNpcBase only, never a name)"
+    ]
+   },
+   "identity": {
+    "label": "MEASURED TC BNpcBase row (separate from placement and name)",
+    "modelChara": 0,
+    "battalion": 0
+   },
+   "referenceLevel": 20,
+   "referenceLevelLabel": "REF (Sapphire); OPEN for the original",
+   "questTextHits": [],
+   "helperSuspect": false,
+   "helperNote": null
+  },
+  {
+   "questBattleId": 52,
+   "role": "scripted-ally",
+   "param": "INIT_P_POP_03",
+   "levelRow": 4256747,
+   "wave": null,
+   "bnpcBaseId": 2064,
+   "bnpcNameId": 1495,
+   "displayNameTC": "晨風息 艾爾斯托塔",
+   "status": "candidate",
+   "evidenceTier": "REF (Sapphire 3.3 legacy layout, base id matched) + TC BNpcName text read by id",
+   "evidencePaths": [
+    "data/original-client/quest-battles/52.json enemies/allies layout param INIT_P_POP_03",
+    "tables/sapphire_legacy_layouts.jsonl.gz (world evidence pack, REF)"
+   ],
+   "placement": {
+    "label": "MEASURED TC Level sheet row (position/type/territory/object); this is base placement, NOT name evidence",
+    "levelType": 9,
+    "levelTerritory": 287,
+    "levelObject": 2064,
+    "position": [
+     8.246,
+     66.386,
+     422.423
+    ],
+    "yaw": -2.9409,
+    "objectMatchesBase": true,
+    "nameBindingEvidence": null,
+    "searched": [
+     "data/original-client/spawns/<host field>.json (Codex STATUS B1: QB instance ids absent)",
+     "state/conversion-cache/territories/*/scene/layers/*.json (no BattleNPC object type in the export; not proof of absence)",
+     "work/world-evidence-pack .../tables/mappy_actor_observations.jsonl.gz (0 rows in QB territories, plan section 4.1)",
+     "TC Level sheet (Object = BNpcBase only, never a name)"
+    ]
+   },
+   "identity": {
+    "label": "MEASURED TC BNpcBase row (separate from placement and name)",
+    "modelChara": 0,
+    "battalion": 0
+   },
+   "referenceLevel": 20,
+   "referenceLevelLabel": "REF (Sapphire); OPEN for the original",
+   "questTextHits": [],
+   "helperSuspect": false,
+   "helperNote": null
+  },
+  {
+   "questBattleId": 52,
+   "role": "scripted-ally",
+   "param": "INIT_P_POP_PET",
+   "levelRow": 4256749,
+   "wave": null,
+   "bnpcBaseId": 2062,
+   "bnpcNameId": null,
+   "displayNameTC": null,
+   "status": "open",
+   "evidenceTier": "REF layout names BNpcName 0/empty",
+   "evidencePaths": [
+    "data/original-client/quest-battles/52.json enemies/allies layout param INIT_P_POP_PET",
+    "tables/sapphire_legacy_layouts.jsonl.gz (world evidence pack, REF)"
+   ],
+   "placement": {
+    "label": "MEASURED TC Level sheet row (position/type/territory/object); this is base placement, NOT name evidence",
+    "levelType": 9,
+    "levelTerritory": 287,
+    "levelObject": 2062,
+    "position": [
+     65.253,
+     71.298,
+     369.486
+    ],
+    "yaw": -1.0109,
+    "objectMatchesBase": true,
+    "nameBindingEvidence": null,
+    "searched": [
+     "data/original-client/spawns/<host field>.json (Codex STATUS B1: QB instance ids absent)",
+     "state/conversion-cache/territories/*/scene/layers/*.json (no BattleNPC object type in the export; not proof of absence)",
+     "work/world-evidence-pack .../tables/mappy_actor_observations.jsonl.gz (0 rows in QB territories, plan section 4.1)",
+     "TC Level sheet (Object = BNpcBase only, never a name)"
+    ]
+   },
+   "identity": {
+    "label": "MEASURED TC BNpcBase row (separate from placement and name)",
+    "modelChara": 412,
+    "battalion": 0
+   },
+   "referenceLevel": 30,
+   "referenceLevelLabel": "REF (Sapphire); OPEN for the original",
+   "questTextHits": [],
+   "helperSuspect": false,
+   "helperNote": null
+  }
+ ],
+ "sceneActors": [
+  {
+   "param": "INIT_POP_ENPC_01",
+   "levelRow": 4257118,
+   "enpcResidentId": 1005185,
+   "nameTC": "盧恩族商人",
+   "label": "MEASURED TC ENpcResident via Level.Object; scene actor, not a combatant"
+  }
+ ],
+ "scriptNameParams": [],
+ "waves": {
+  "label": "改編 (project adaptedProposal; original order OPEN)",
+  "layoutWaveGroups": {
+   "group-A": [
+    "INIT_POP_A_01",
+    "INIT_POP_A_02",
+    "INIT_POP_A_03",
+    "INIT_POP_A_04",
+    "INIT_POP_A_05",
+    "INIT_POP_A_06",
+    "INIT_POP_A_07"
+   ],
+   "group-B": [
+    "INIT_POP_B_01",
+    "INIT_POP_B_02",
+    "INIT_POP_B_03",
+    "INIT_POP_B_04",
+    "INIT_POP_B_05",
+    "INIT_POP_B_06",
+    "INIT_POP_B_07",
+    "INIT_POP_B_08"
+   ],
+   "group-C": [
+    "INIT_POP_C_01",
+    "INIT_POP_C_02"
+   ],
+   "group-D": [
+    "INIT_POP_D_01",
+    "INIT_POP_D_02"
+   ],
+   "group-E": [
+    "INIT_POP_E_01"
+   ]
+  },
+  "adaptedProposal": [
+   {
+    "wave": 1,
+    "members": [
+     "INIT_POP_A_01",
+     "INIT_POP_A_02",
+     "INIT_POP_A_03",
+     "INIT_POP_A_04",
+     "INIT_POP_A_05",
+     "INIT_POP_A_06",
+     "INIT_POP_A_07"
+    ],
+    "trigger": "battle-start"
+   },
+   {
+    "wave": 2,
+    "members": [
+     "INIT_POP_B_01",
+     "INIT_POP_B_02",
+     "INIT_POP_B_03",
+     "INIT_POP_B_04",
+     "INIT_POP_B_05",
+     "INIT_POP_B_06",
+     "INIT_POP_B_07",
+     "INIT_POP_B_08"
+    ],
+    "trigger": "previous-wave-defeated"
+   },
+   {
+    "wave": 3,
+    "members": [
+     "INIT_POP_C_01",
+     "INIT_POP_C_02"
+    ],
+    "trigger": "previous-wave-defeated"
+   },
+   {
+    "wave": 4,
+    "members": [
+     "INIT_POP_D_01",
+     "INIT_POP_D_02"
+    ],
+    "trigger": "previous-wave-defeated"
+   },
+   {
+    "wave": 5,
+    "members": [
+     "INIT_POP_E_01"
+    ],
+    "trigger": "previous-wave-defeated"
+   }
+  ]
+ },
+ "victory": {
+  "label": "改編 (spec 4.4)",
+  "rule": "every bound, non-helper enemy of every wave defeated (boss wave last)",
+  "emptyBattle": "zero spawned enemies never wins (phase stays running)",
+  "source": {
+   "source": "none",
+   "adapted": "all enemies of every listed wave defeated (boss wave last)",
+   "label": "改編"
+  }
+ },
+ "defeat": {
+  "label": "改編 (spec 4.4)",
+  "rules": [
+   "player KO",
+   "time limit reached (timeLimitS)",
+   "stalemate",
+   "abandon (CT 808 p2 0x80000000, OPEN)"
+  ],
+  "questEffect": "seq=late: nothing applied; prompt re-offerable",
+  "source": {
+   "source": "none",
+   "adapted": "player KO (allies do not count) -> duty fails, return to the entry point, quest stays at the same sequence",
+   "label": "改編"
+  }
+ },
+ "cutscenes": [],
+ "enemyActions": {
+  "candidates": [
+   {
+    "param": "DEF_ACTION_SUMMON_PET_BNPC",
+    "slot": 45,
+    "actionId": 1307,
+    "actionNameTc": "召喚II",
+    "actionRowExists": true,
+    "owner": "UNKNOWN",
+    "schedule": "UNKNOWN",
+    "probability": "UNKNOWN",
+    "label": "pack-reference",
+    "note": "QuestBattle DEF_ACTION_* parameter name + existing Action row; which enemy uses it, when and how often is not in any source"
+   }
+  ],
+  "note": "owner, schedule and probability are UNKNOWN in every local source; candidates are DEF_ACTION_* params joined to Action rows only",
+  "videoObservedCasts": null
+ },
+ "openItems": [
+  "24 placement(s) not bound to a BNpcName by placement evidence + client nameplate (L-5)",
+  "prompt actor unconfirmed (spec 3.1; L-1): promptNpc/promptEobj left unset",
+  "original wave order, enemy levels and actions OPEN; proposal below is 改編"
+ ]
+}

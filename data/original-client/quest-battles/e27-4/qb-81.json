@@ -1,0 +1,645 @@
+{
+ "schema": "e27-quest-battle-instance/1",
+ "lane": "qb-4",
+ "questBattleId": 81,
+ "status": "closed",
+ "closedReasons": [
+  "no-poprange-start",
+  "prompt-actor-unconfirmed",
+  "enemies-unbound=6/6"
+ ],
+ "planOrder": {
+  "source": "work/e26/plan/questbattle-enemies.md section 2",
+  "index": 79,
+  "of": 97
+ },
+ "quests": [
+  {
+   "questId": 66631,
+   "name": "烈風的召喚",
+   "level": 45,
+   "nativeId": "JobSmn451_01095",
+   "promptStep": {
+    "step": {
+     "seq": 1,
+     "type": "talk",
+     "actors": [
+      {
+       "id": 1006792,
+       "name": "雅・蜜朵拉",
+       "kind": "ENpcResident"
+      },
+      {
+       "id": 2002389,
+       "name": null,
+       "kind": "EObj"
+      }
+     ],
+     "todos": [
+      "和尼姆浮游遺跡的雅・蜜朵拉對話 打倒出現的召喚獸"
+     ]
+    },
+    "projectEntry": {
+     "questSequence": 1,
+     "actor": {
+      "id": 1006792,
+      "define": "ACTOR1",
+      "name": "雅・蜜朵拉",
+      "listenerKind": "npc",
+      "listenerRow": 0,
+      "condition": [
+       0,
+       0
+      ]
+     },
+     "headScene": 2,
+     "promptScene": 2,
+     "scenes": [
+      2
+     ],
+     "confidence": "join",
+     "basis": [
+      "weak:battle-prompt-by-proximity",
+      "join:speaker-name"
+     ],
+     "label": "client-sheet (listener row) + client-lua-static (YesNoQuestBattle define) + INFERRED (alignment; the prompt follows the briefing scene of the NPC one sequence before the duty row)"
+    },
+    "label": "INFERRED (project entry alignment, quest-battles/<qb>.json entry.confidence); prompt actor OPEN until L-1"
+   },
+   "battleSteps": [
+    {
+     "seq": null,
+     "type": "quest-battle",
+     "actors": [],
+     "todos": []
+    }
+   ],
+   "battleStepNote": "quest-battle step(s) present in the Quest sheet (records.json)",
+   "afterStep": {
+    "seq": 2,
+    "type": "talk",
+    "actors": [
+     {
+      "id": 1006792,
+      "name": "雅・蜜朵拉",
+      "kind": "ENpcResident"
+     }
+    ],
+    "todos": [
+     "和雅・蜜朵拉對話"
+    ]
+   },
+   "questLogRule": "seq=late (wp-quest-battle.md 3.2): nothing changes at Yes; only a win applies the prompt step then QuestBattleResult",
+   "label": "MEASURED steps (work/quest-data/cache/records.json from the Quest sheet) ; alignment INFERRED"
+  }
+ ],
+ "territory": {
+  "territoryTypeId": 325,
+  "name": "e0082",
+  "bg": "ffxiv/sea_s1/fld/s1f6/level/s1f6",
+  "placeNameId": 350,
+  "placeName": "拉諾西亞外地",
+  "cfc": 374,
+  "cfcRow": {
+   "ShortCode": "e0082",
+   "TerritoryType": 325,
+   "Content": 81,
+   "ContentLinkType": 5,
+   "ContentMemberType": 1,
+   "ClassJobLevelSync": 49,
+   "AcceptClassJobCategory": 142
+  },
+  "popRange": [],
+  "label": "MEASURED (TC TerritoryType / ContentFinderCondition / PlaceName / Level Type 40 rows)"
+ },
+ "territoryRows": 1,
+ "levelSync": {
+  "questBattle": 49,
+  "cfcClassJobLevelSync": 49,
+  "agree": true,
+  "label": "MEASURED (QuestBattle / ContentFinderCondition)"
+ },
+ "timeLimit": {
+  "value": 30,
+  "unit": "minutes (INFERRED)",
+  "label": "MEASURED value (QuestBattle.TimeLimit)"
+ },
+ "questBattleScene": 1,
+ "start": {
+  "position": null,
+  "yaw": null,
+  "candidates": 0,
+  "label": "INFERRED (first Level Type 40 row of the battle territory; which layer set the client uses is OPEN)"
+ },
+ "enemies": [
+  {
+   "param": "INIT_POP_1_BOSS_GARUDA_EGI_01",
+   "role": "enemy",
+   "wave": "boss",
+   "placement": {
+    "levelRow": 4302448,
+    "levelSheet": {
+     "territory": 325,
+     "type": 9,
+     "object": 2209,
+     "position": [
+      -363.026,
+      51.346,
+      -295.289
+     ],
+     "yaw": -0.5673
+    },
+    "levelTerritoryIsBattle": true,
+    "levelObjectMatchesProjectId": true,
+    "evidenceTier": "MEASURED (TC Level row = QuestBattle param value; client-sheet)",
+    "note": "the Level row places a BNpcBase only; it carries no BNpcName (placement-name evidence absent)"
+   },
+   "base": {
+    "bnpcBaseId": 2209,
+    "modelChara": 417,
+    "battalion": 4,
+    "label": "MEASURED (TC BNpcBase)",
+    "note": "kept separate from the name: unrelated monsters can share a base/model"
+   },
+   "name": {
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1404,
+    "candidateTextTC": "迦樓羅-艾基",
+    "candidateTextMatchesProjectFile": true,
+    "candidateLevelRef": 46,
+    "tier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "questTextHits": [
+     {
+      "questId": 66631,
+      "sheet": "quest/010/JobSmn451_01095",
+      "key": "YMHITRA_000_012",
+      "row": 57
+     },
+     {
+      "questId": 66631,
+      "sheet": "quest/010/JobSmn451_01095",
+      "key": "YMHITRA_000_020",
+      "row": 58
+     },
+     {
+      "questId": 66631,
+      "sheet": "quest/010/JobSmn451_01095",
+      "key": "YMHITRA_000_030",
+      "row": 61
+     },
+     {
+      "questId": 66631,
+      "sheet": "quest/010/JobSmn451_01095",
+      "key": "YMHITRA_000_031",
+      "row": 62
+     },
+     {
+      "questId": 66631,
+      "sheet": "quest/010/JobSmn451_01095",
+      "key": "YMHITRA_000_032",
+      "row": 63
+     },
+     {
+      "questId": 66631,
+      "sheet": "quest/010/JobSmn451_01095",
+      "key": "QIB_001_TODO_1",
+      "row": 67
+     },
+     {
+      "questId": 66631,
+      "sheet": "quest/010/JobSmn451_01095",
+      "key": "QIB_001_YMHITRA_BATTLETALK_01",
+      "row": 68
+     },
+     {
+      "questId": 66631,
+      "sheet": "quest/010/JobSmn451_01095",
+      "key": "QIB_001_YMHITRA_BATTLETALK_02",
+      "row": 69
+     },
+     {
+      "questId": 66631,
+      "sheet": "quest/010/JobSmn451_01095",
+      "key": "QIB_001_YMHITRA_BATTLETALK_03",
+      "row": 70
+     }
+    ],
+    "questTextHitsLabel": "MEASURED text occurrence; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "binding": {
+    "questBattleId": 81,
+    "param": "INIT_POP_1_BOSS_GARUDA_EGI_01",
+    "levelRow": 4302448,
+    "bnpcBaseId": 2209,
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1404,
+    "role": "enemy",
+    "evidenceTier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "evidencePaths": [
+     "data/original-client/quest-battles/81.json",
+     "素材提取/named_tables/exd/Level",
+     "素材提取/named_tables/exd/BNpcName"
+    ],
+    "status": "candidate"
+   }
+  },
+  {
+   "param": "INIT_POP_2_GARUDA_FZR_POP_02",
+   "role": "enemy",
+   "wave": 2,
+   "placement": {
+    "levelRow": 4302452,
+    "levelSheet": {
+     "territory": 325,
+     "type": 9,
+     "object": 2210,
+     "position": [
+      -363.18,
+      51.27,
+      -298.36
+     ],
+     "yaw": -0.0
+    },
+    "levelTerritoryIsBattle": true,
+    "levelObjectMatchesProjectId": true,
+    "evidenceTier": "MEASURED (TC Level row = QuestBattle param value; client-sheet)",
+    "note": "the Level row places a BNpcBase only; it carries no BNpcName (placement-name evidence absent)"
+   },
+   "base": {
+    "bnpcBaseId": 2210,
+    "modelChara": 302,
+    "battalion": 4,
+    "label": "MEASURED (TC BNpcBase)",
+    "note": "kept separate from the name: unrelated monsters can share a base/model"
+   },
+   "name": {
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 2203,
+    "candidateTextTC": "靈羽",
+    "candidateTextMatchesProjectFile": true,
+    "candidateLevelRef": 44,
+    "tier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "questTextHits": [],
+    "questTextHitsLabel": "MEASURED text occurrence; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "binding": {
+    "questBattleId": 81,
+    "param": "INIT_POP_2_GARUDA_FZR_POP_02",
+    "levelRow": 4302452,
+    "bnpcBaseId": 2210,
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 2203,
+    "role": "enemy",
+    "evidenceTier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "evidencePaths": [
+     "data/original-client/quest-battles/81.json",
+     "素材提取/named_tables/exd/Level",
+     "素材提取/named_tables/exd/BNpcName"
+    ],
+    "status": "candidate"
+   }
+  },
+  {
+   "param": "INIT_POP_2_GARUDA_FZR_POP_03",
+   "role": "enemy",
+   "wave": 2,
+   "placement": {
+    "levelRow": 4302454,
+    "levelSheet": {
+     "territory": 325,
+     "type": 9,
+     "object": 2210,
+     "position": [
+      -371.399,
+      51.51,
+      -301.866
+     ],
+     "yaw": 0.0
+    },
+    "levelTerritoryIsBattle": true,
+    "levelObjectMatchesProjectId": true,
+    "evidenceTier": "MEASURED (TC Level row = QuestBattle param value; client-sheet)",
+    "note": "the Level row places a BNpcBase only; it carries no BNpcName (placement-name evidence absent)"
+   },
+   "base": {
+    "bnpcBaseId": 2210,
+    "modelChara": 302,
+    "battalion": 4,
+    "label": "MEASURED (TC BNpcBase)",
+    "note": "kept separate from the name: unrelated monsters can share a base/model"
+   },
+   "name": {
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 2203,
+    "candidateTextTC": "靈羽",
+    "candidateTextMatchesProjectFile": true,
+    "candidateLevelRef": 44,
+    "tier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "questTextHits": [],
+    "questTextHitsLabel": "MEASURED text occurrence; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "binding": {
+    "questBattleId": 81,
+    "param": "INIT_POP_2_GARUDA_FZR_POP_03",
+    "levelRow": 4302454,
+    "bnpcBaseId": 2210,
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 2203,
+    "role": "enemy",
+    "evidenceTier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "evidencePaths": [
+     "data/original-client/quest-battles/81.json",
+     "素材提取/named_tables/exd/Level",
+     "素材提取/named_tables/exd/BNpcName"
+    ],
+    "status": "candidate"
+   }
+  },
+  {
+   "param": "INIT_POP_2_GARUDA_FZR_POP_04",
+   "role": "enemy",
+   "wave": 2,
+   "placement": {
+    "levelRow": 4302455,
+    "levelSheet": {
+     "territory": 325,
+     "type": 9,
+     "object": 2210,
+     "position": [
+      -361.547,
+      51.346,
+      -294.576
+     ],
+     "yaw": -0.0
+    },
+    "levelTerritoryIsBattle": true,
+    "levelObjectMatchesProjectId": true,
+    "evidenceTier": "MEASURED (TC Level row = QuestBattle param value; client-sheet)",
+    "note": "the Level row places a BNpcBase only; it carries no BNpcName (placement-name evidence absent)"
+   },
+   "base": {
+    "bnpcBaseId": 2210,
+    "modelChara": 302,
+    "battalion": 4,
+    "label": "MEASURED (TC BNpcBase)",
+    "note": "kept separate from the name: unrelated monsters can share a base/model"
+   },
+   "name": {
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 2203,
+    "candidateTextTC": "靈羽",
+    "candidateTextMatchesProjectFile": true,
+    "candidateLevelRef": 44,
+    "tier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "questTextHits": [],
+    "questTextHitsLabel": "MEASURED text occurrence; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "binding": {
+    "questBattleId": 81,
+    "param": "INIT_POP_2_GARUDA_FZR_POP_04",
+    "levelRow": 4302455,
+    "bnpcBaseId": 2210,
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 2203,
+    "role": "enemy",
+    "evidenceTier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "evidencePaths": [
+     "data/original-client/quest-battles/81.json",
+     "素材提取/named_tables/exd/Level",
+     "素材提取/named_tables/exd/BNpcName"
+    ],
+    "status": "candidate"
+   }
+  },
+  {
+   "param": "INIT_POP_1_BOSS_GARUDA_EGI_CHILD_A",
+   "role": "enemy",
+   "wave": "boss",
+   "placement": {
+    "levelRow": 4321859,
+    "levelSheet": {
+     "territory": 325,
+     "type": 9,
+     "object": 2212,
+     "position": [
+      -367.005,
+      51.452,
+      -301.641
+     ],
+     "yaw": 0.0
+    },
+    "levelTerritoryIsBattle": true,
+    "levelObjectMatchesProjectId": true,
+    "evidenceTier": "MEASURED (TC Level row = QuestBattle param value; client-sheet)",
+    "note": "the Level row places a BNpcBase only; it carries no BNpcName (placement-name evidence absent)"
+   },
+   "base": {
+    "bnpcBaseId": 2212,
+    "modelChara": 417,
+    "battalion": 4,
+    "label": "MEASURED (TC BNpcBase)",
+    "note": "kept separate from the name: unrelated monsters can share a base/model"
+   },
+   "name": {
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1972,
+    "candidateTextTC": "妙翅-艾基",
+    "candidateTextMatchesProjectFile": true,
+    "candidateLevelRef": 44,
+    "tier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "questTextHits": [],
+    "questTextHitsLabel": "MEASURED text occurrence; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "binding": {
+    "questBattleId": 81,
+    "param": "INIT_POP_1_BOSS_GARUDA_EGI_CHILD_A",
+    "levelRow": 4321859,
+    "bnpcBaseId": 2212,
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1972,
+    "role": "enemy",
+    "evidenceTier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "evidencePaths": [
+     "data/original-client/quest-battles/81.json",
+     "素材提取/named_tables/exd/Level",
+     "素材提取/named_tables/exd/BNpcName"
+    ],
+    "status": "candidate"
+   }
+  },
+  {
+   "param": "INIT_POP_1_BOSS_GARUDA_EGI_CHILD_B",
+   "role": "enemy",
+   "wave": "boss",
+   "placement": {
+    "levelRow": 4321860,
+    "levelSheet": {
+     "territory": 325,
+     "type": 9,
+     "object": 2213,
+     "position": [
+      -358.172,
+      51.154,
+      -300.498
+     ],
+     "yaw": 0.0
+    },
+    "levelTerritoryIsBattle": true,
+    "levelObjectMatchesProjectId": true,
+    "evidenceTier": "MEASURED (TC Level row = QuestBattle param value; client-sheet)",
+    "note": "the Level row places a BNpcBase only; it carries no BNpcName (placement-name evidence absent)"
+   },
+   "base": {
+    "bnpcBaseId": 2213,
+    "modelChara": 417,
+    "battalion": 4,
+    "label": "MEASURED (TC BNpcBase)",
+    "note": "kept separate from the name: unrelated monsters can share a base/model"
+   },
+   "name": {
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1973,
+    "candidateTextTC": "美翼-艾基",
+    "candidateTextMatchesProjectFile": true,
+    "candidateLevelRef": 44,
+    "tier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "questTextHits": [],
+    "questTextHitsLabel": "MEASURED text occurrence; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "binding": {
+    "questBattleId": 81,
+    "param": "INIT_POP_1_BOSS_GARUDA_EGI_CHILD_B",
+    "levelRow": 4321860,
+    "bnpcBaseId": 2213,
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1973,
+    "role": "enemy",
+    "evidenceTier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "evidencePaths": [
+     "data/original-client/quest-battles/81.json",
+     "素材提取/named_tables/exd/Level",
+     "素材提取/named_tables/exd/BNpcName"
+    ],
+    "status": "candidate"
+   }
+  }
+ ],
+ "allies": [
+  {
+   "param": "INIT_P_POP_MITRA_01",
+   "role": "ally",
+   "wave": null,
+   "placement": {
+    "levelRow": 4302425,
+    "levelSheet": {
+     "territory": 325,
+     "type": 9,
+     "object": 2211,
+     "position": [
+      -369.711,
+      51.499,
+      -292.561
+     ],
+     "yaw": 2.1118
+    },
+    "levelTerritoryIsBattle": true,
+    "levelObjectMatchesProjectId": true,
+    "evidenceTier": "MEASURED (TC Level row = QuestBattle param value; client-sheet)",
+    "note": "the Level row places a BNpcBase only; it carries no BNpcName (placement-name evidence absent)"
+   },
+   "base": {
+    "bnpcBaseId": 2211,
+    "modelChara": 0,
+    "battalion": 0,
+    "label": "MEASURED (TC BNpcBase)",
+    "note": "kept separate from the name: unrelated monsters can share a base/model"
+   },
+   "name": {
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1640,
+    "candidateTextTC": "博學 雅・蜜朵拉",
+    "candidateTextMatchesProjectFile": true,
+    "candidateLevelRef": 45,
+    "tier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "questTextHits": [],
+    "questTextHitsLabel": "MEASURED text occurrence; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "binding": {
+    "questBattleId": 81,
+    "param": "INIT_P_POP_MITRA_01",
+    "levelRow": 4302425,
+    "bnpcBaseId": 2211,
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1640,
+    "role": "ally",
+    "evidenceTier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "evidencePaths": [
+     "data/original-client/quest-battles/81.json",
+     "素材提取/named_tables/exd/Level",
+     "素材提取/named_tables/exd/BNpcName"
+    ],
+    "status": "candidate"
+   }
+  }
+ ],
+ "otherActors": [],
+ "waves": {
+  "groups": {
+   "boss": [
+    "INIT_POP_1_BOSS_GARUDA_EGI_01",
+    "INIT_POP_1_BOSS_GARUDA_EGI_CHILD_A",
+    "INIT_POP_1_BOSS_GARUDA_EGI_CHILD_B"
+   ],
+   "2": [
+    "INIT_POP_2_GARUDA_FZR_POP_02",
+    "INIT_POP_2_GARUDA_FZR_POP_03",
+    "INIT_POP_2_GARUDA_FZR_POP_04"
+   ]
+  },
+  "adaptedProposal": [
+   {
+    "wave": 1,
+    "members": [
+     "INIT_POP_2_GARUDA_FZR_POP_02",
+     "INIT_POP_2_GARUDA_FZR_POP_03",
+     "INIT_POP_2_GARUDA_FZR_POP_04"
+    ],
+    "trigger": "battle-start"
+   },
+   {
+    "wave": 2,
+    "members": [
+     "INIT_POP_1_BOSS_GARUDA_EGI_01",
+     "INIT_POP_1_BOSS_GARUDA_EGI_CHILD_A",
+     "INIT_POP_1_BOSS_GARUDA_EGI_CHILD_B"
+    ],
+    "trigger": "previous-wave-defeated",
+    "boss": true
+   }
+  ],
+  "label": "groups = param-name grouping (INFERRED); order 改編 (adapted); original order OPEN"
+ },
+ "victory": {
+  "original": "OPEN (no local source)",
+  "adapted": "all enemies of every listed wave defeated (boss wave last)",
+  "label": "改編"
+ },
+ "defeat": {
+  "original": "OPEN (no local source)",
+  "adapted": "player KO (allies do not count) -> duty fails, return to the entry point, quest stays at the same sequence",
+  "timeout": "改編: TimeLimit expiry counts as defeat",
+  "label": "改編"
+ },
+ "instanceMode": {
+  "switch": "OF_QUEST_BATTLE=instance (wp-quest-battle.md section 6); inert until registered",
+  "enemiesSpawn": false,
+  "gate": "only binding.status == 'bound' spawns; 'candidate' only with OF_QB_WIRE names=candidate (TEST AID)",
+  "companions": "none by default (CFC ContentMemberType checked above; coordinator decision for qb-companions-v1)"
+ },
+ "sources": {
+  "project": "data/original-client/quest-battles/81.json",
+  "records": "work/quest-data/cache/records.json",
+  "sheets": "素材提取/named_tables/exd",
+  "plan": "work/e26/plan/questbattle-enemies.md"
+ }
+}

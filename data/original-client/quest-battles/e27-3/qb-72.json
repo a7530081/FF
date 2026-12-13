@@ -1,0 +1,593 @@
+{
+ "schema": "e27-quest-battle-instance/1",
+ "lane": "qb-3",
+ "questBattleId": 72,
+ "status": "closed",
+ "closedReasons": [
+  "enemy BNpcName not placement-bound (AGENTS.md naming rule): open 8",
+  "quest step holding the battle has no own sequence (INFERRED placement only)",
+  "prompt actor unconfirmed (L-1)",
+  "original wave order, enemy levels and actions OPEN"
+ ],
+ "planRef": "work/e26/plan/questbattle-enemies.md:1586",
+ "specRef": "work/e26/specs/wp-quest-battle.md sections 1, 4.1, 5",
+ "sheet": {
+  "quest": 66608,
+  "timeLimit": 30,
+  "levelSync": 50,
+  "questBattleScene": 1,
+  "label": "MEASURED QuestBattle sheet"
+ },
+ "levelSync": 50,
+ "timeLimit": {
+  "value": 30,
+  "unit": "minutes (INFERRED)",
+  "timeLimitS": 1800,
+  "label": "value MEASURED; unit INFERRED (wp-quest-battle.md 4.3)"
+ },
+ "territories": [
+  {
+   "territoryTypeId": 316,
+   "name": "e0073",
+   "bg": "ffxiv/roc_r1/fld/r1f1/level/r1f1",
+   "placeName": {
+    "id": 63,
+    "text": "庫爾札斯中央高地"
+   },
+   "weatherRate": 21,
+   "bgm": 91,
+   "exclusiveType": 3,
+   "territoryIntendedUse": 9,
+   "questBattleColumn": 72,
+   "cfc": {
+    "id": 365,
+    "shortCode": "e0073",
+    "territoryType": 316,
+    "content": 72,
+    "contentLinkType": 5,
+    "contentMemberType": 1,
+    "classJobLevelSync": 50
+   },
+   "startCandidates": [],
+   "label": "MEASURED TerritoryType/ContentFinderCondition/PlaceName/Level sheets"
+  }
+ ],
+ "quests": [
+  {
+   "questId": 66608,
+   "name": "蒼天之龍騎士",
+   "level": 50,
+   "nativeId": "JobDrg500_01072",
+   "battleSteps": [
+    {
+     "seq": null,
+     "todo": [],
+     "placementCandidate": {
+      "afterSeq": 1,
+      "label": "INFERRED",
+      "basis": "last non-report sequence; quest battles in these quests are launched from a YesNoQuestBattle scene reached before the report; not verified"
+     },
+     "typeWhy": "QUESTBATTLE param (client sheet) + YesNoQuestBattle scene (client Lua) exist; the sequence/actor that launches the scene is not stated by any local source",
+     "label": "records.json (client-sheet Quest rows; seq null = no own sequence, placement INFERRED)",
+     "boundToThisBattle": "MEASURED (one battle in quest)"
+    }
+   ],
+   "objectiveText": [
+    {
+     "sheet": "quest/010/JobDrg500_01072",
+     "key": "QIB_001_TODO_1",
+     "row": 86,
+     "text": "打倒艾斯蒂尼安！"
+    }
+   ],
+   "battleTalkKeys": [
+    "QIB_001_ALBERIC_BATTLETALK_02",
+    "QIB_001_ALBERIC_BATTLETALK_06",
+    "QIB_001_ESTINIEN_BATTLETALK_01",
+    "QIB_001_ESTINIEN_BATTLETALK_03",
+    "QIB_001_ESTINIEN_BATTLETALK_04",
+    "QIB_001_ESTINIEN_BATTLETALK_05"
+   ],
+   "textSheet": "quest/010/JobDrg500_01072",
+   "label": "MEASURED (records.json from Quest sheet; text from local TC quest text sheet export)"
+  }
+ ],
+ "prompt": {
+  "projectEntry": {
+   "questSequence": 1,
+   "actor": {
+    "id": 2002426,
+    "define": "EOBJECT0",
+    "name": null,
+    "listenerKind": "eobj",
+    "listenerRow": 1,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "headScene": 2,
+   "promptScene": 2,
+   "scenes": [
+    2
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "weak:battle-prompt-last-sequence"
+   ],
+   "label": "client-sheet (listener row) + client-lua-static (YesNoQuestBattle define) + INFERRED (alignment; the prompt follows the briefing scene of the NPC one sequence before the duty row)"
+  },
+  "projectEntryLabel": "project data quest-battles/<qb>.json entry (INFERRED alignment, see its own label)",
+  "status": "OPEN",
+  "note": "which entity opens the YesNoQuestBattle prompt is a live item (wp-quest-battle.md L-1); the master table route column of the plan is an R10 clue, not evidence"
+ },
+ "enemies": [
+  {
+   "param": "INIT_POP_1_ESTINIAN_01",
+   "levelRow": 4287051,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 316,
+   "levelType": 9,
+   "position": [
+    265.064,
+    359.1,
+    -680.205
+   ],
+   "yaw": -1.441,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 1,
+   "base": {
+    "bnpcBaseId": 1591,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": null,
+   "displayNameTC": null,
+   "nameLabel": null,
+   "referenceLevel": 50,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "none",
+   "evidencePaths": [
+    "data/original-client/quest-battles/72.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "open",
+   "openReason": "REF layout gives BNpcName 0/empty or no candidate"
+  },
+  {
+   "param": "INIT_POP_2_DRGON_HEART_01",
+   "levelRow": 4287059,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 316,
+   "levelType": 9,
+   "position": [
+    265.062,
+    359.1,
+    -679.945
+   ],
+   "yaw": 0.0,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 2,
+   "base": {
+    "bnpcBaseId": 1593,
+    "battalion": 0,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": null,
+   "displayNameTC": null,
+   "nameLabel": null,
+   "referenceLevel": 50,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": [
+    "Battalion 0"
+   ],
+   "evidenceTier": "none",
+   "evidencePaths": [
+    "data/original-client/quest-battles/72.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "open",
+   "openReason": "REF layout gives BNpcName 0/empty or no candidate"
+  },
+  {
+   "param": "INIT_POP_3_DRAGON_POWER_02",
+   "levelRow": 4287079,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 316,
+   "levelType": 9,
+   "position": [
+    264.42,
+    359.238,
+    -692.958
+   ],
+   "yaw": 0.0,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 3,
+   "base": {
+    "bnpcBaseId": 1592,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": null,
+   "displayNameTC": null,
+   "nameLabel": null,
+   "referenceLevel": 49,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "none",
+   "evidencePaths": [
+    "data/original-client/quest-battles/72.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "open",
+   "openReason": "REF layout gives BNpcName 0/empty or no candidate"
+  },
+  {
+   "param": "INIT_POP_3_DRAGON_POWER_03",
+   "levelRow": 4287082,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 316,
+   "levelType": 9,
+   "position": [
+    265.387,
+    359.083,
+    -667.034
+   ],
+   "yaw": 0.0,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 3,
+   "base": {
+    "bnpcBaseId": 1592,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": null,
+   "displayNameTC": null,
+   "nameLabel": null,
+   "referenceLevel": 49,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "none",
+   "evidencePaths": [
+    "data/original-client/quest-battles/72.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "open",
+   "openReason": "REF layout gives BNpcName 0/empty or no candidate"
+  },
+  {
+   "param": "INIT_POP_3_DRAGON_POWER_04",
+   "levelRow": 4287083,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 316,
+   "levelType": 9,
+   "position": [
+    252.641,
+    359.292,
+    -685.674
+   ],
+   "yaw": 0.0,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 3,
+   "base": {
+    "bnpcBaseId": 1592,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": null,
+   "displayNameTC": null,
+   "nameLabel": null,
+   "referenceLevel": 49,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "none",
+   "evidencePaths": [
+    "data/original-client/quest-battles/72.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "open",
+   "openReason": "REF layout gives BNpcName 0/empty or no candidate"
+  },
+  {
+   "param": "INIT_POP_3_DRAGON_POWER_05",
+   "levelRow": 4287085,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 316,
+   "levelType": 9,
+   "position": [
+    254.921,
+    359.014,
+    -671.918
+   ],
+   "yaw": 0.0,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 3,
+   "base": {
+    "bnpcBaseId": 1592,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": null,
+   "displayNameTC": null,
+   "nameLabel": null,
+   "referenceLevel": 49,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "none",
+   "evidencePaths": [
+    "data/original-client/quest-battles/72.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "open",
+   "openReason": "REF layout gives BNpcName 0/empty or no candidate"
+  },
+  {
+   "param": "INIT_POP_3_DRAGON_POWER_06",
+   "levelRow": 4287086,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 316,
+   "levelType": 9,
+   "position": [
+    275.231,
+    359.221,
+    -687.303
+   ],
+   "yaw": 0.0,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 3,
+   "base": {
+    "bnpcBaseId": 1592,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": null,
+   "displayNameTC": null,
+   "nameLabel": null,
+   "referenceLevel": 49,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "none",
+   "evidencePaths": [
+    "data/original-client/quest-battles/72.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "open",
+   "openReason": "REF layout gives BNpcName 0/empty or no candidate"
+  },
+  {
+   "param": "INIT_POP_3_DRAGON_POWER_07",
+   "levelRow": 4287087,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 316,
+   "levelType": 9,
+   "position": [
+    275.329,
+    359.02,
+    -673.036
+   ],
+   "yaw": 0.0,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 3,
+   "base": {
+    "bnpcBaseId": 1592,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": null,
+   "displayNameTC": null,
+   "nameLabel": null,
+   "referenceLevel": 49,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "none",
+   "evidencePaths": [
+    "data/original-client/quest-battles/72.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "open",
+   "openReason": "REF layout gives BNpcName 0/empty or no candidate"
+  }
+ ],
+ "allies": [
+  {
+   "param": "INIT_ENPC_POP_ALBERIC",
+   "levelRow": 4287046,
+   "side": "ally",
+   "tcLevelRow": true,
+   "levelTerritory": 316,
+   "levelType": 8,
+   "position": [
+    246.632,
+    359.984,
+    -671.778
+   ],
+   "yaw": 1.9866,
+   "radius": 1.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": null,
+   "enpcResidentId": 1007307,
+   "enpcName": "雅伯里克",
+   "status": "enpc-level",
+   "bnpcNameId": null,
+   "note": "ENpc placed by the TC Level row; whether it is shown in the battle is OPEN"
+  }
+ ],
+ "waves": {
+  "original": null,
+  "originalStatus": "OPEN",
+  "paramGroups": {
+   "1": [
+    "INIT_POP_1_ESTINIAN_01"
+   ],
+   "2": [
+    "INIT_POP_2_DRGON_HEART_01"
+   ],
+   "3": [
+    "INIT_POP_3_DRAGON_POWER_02",
+    "INIT_POP_3_DRAGON_POWER_03",
+    "INIT_POP_3_DRAGON_POWER_04",
+    "INIT_POP_3_DRAGON_POWER_05",
+    "INIT_POP_3_DRAGON_POWER_06",
+    "INIT_POP_3_DRAGON_POWER_07"
+   ]
+  },
+  "paramGroupsLabel": "INFERRED from param names",
+  "adaptedProposal": {
+   "label": "改編 (adapted; not original behaviour)",
+   "start": null,
+   "waves": [
+    {
+     "wave": 1,
+     "members": [
+      "INIT_POP_1_ESTINIAN_01"
+     ],
+     "trigger": "battle-start"
+    },
+    {
+     "wave": 2,
+     "members": [
+      "INIT_POP_2_DRGON_HEART_01"
+     ],
+     "trigger": "previous-wave-defeated"
+    },
+    {
+     "wave": 3,
+     "members": [
+      "INIT_POP_3_DRAGON_POWER_02",
+      "INIT_POP_3_DRAGON_POWER_03",
+      "INIT_POP_3_DRAGON_POWER_04",
+      "INIT_POP_3_DRAGON_POWER_05",
+      "INIT_POP_3_DRAGON_POWER_06",
+      "INIT_POP_3_DRAGON_POWER_07"
+     ],
+     "trigger": "previous-wave-defeated"
+    }
+   ],
+   "enemyActionRule": "use the DEF_ACTION candidates at the generic enemy cadence of the project's field rule; none of the timings is from source",
+   "sourceAdaptation": null
+  }
+ },
+ "victory": {
+  "original": null,
+  "originalStatus": "OPEN (no local source states the win condition)",
+  "objectiveText": [
+   {
+    "sheet": "quest/010/JobDrg500_01072",
+    "key": "QIB_001_TODO_1",
+    "row": 86,
+    "text": "打倒艾斯蒂尼安！"
+   }
+  ],
+  "objectiveTextLabel": "MEASURED quest text sheet (displayed objective; not a rule)",
+  "adapted": {
+   "source": "none",
+   "adapted": "all enemies of every listed wave defeated (boss wave last)",
+   "label": "改編"
+  }
+ },
+ "defeat": {
+  "original": null,
+  "originalStatus": "OPEN",
+  "adapted": {
+   "source": "none",
+   "adapted": "player KO (allies do not count) -> duty fails, return to the entry point, quest stays at the same sequence",
+   "label": "改編"
+  },
+  "timeLimit": {
+   "source": "client-sheet",
+   "value": 30,
+   "failureRule": "改編: timeout counts as lose"
+  }
+ },
+ "enemyActions": {
+  "candidates": [
+   {
+    "param": "DEF_ACTION_DRAGON_BLESS",
+    "slot": 14,
+    "actionId": 1063,
+    "actionNameTc": "",
+    "actionRowExists": true,
+    "owner": "UNKNOWN",
+    "schedule": "UNKNOWN",
+    "probability": "UNKNOWN",
+    "label": "pack-reference",
+    "note": "QuestBattle DEF_ACTION_* parameter name + existing Action row; which enemy uses it, when and how often is not in any source"
+   },
+   {
+    "param": "DEF_ACTION_DRAGON_DIVE",
+    "slot": 15,
+    "actionId": 1064,
+    "actionNameTc": "蒼天龍炎衝",
+    "actionRowExists": true,
+    "owner": "UNKNOWN",
+    "schedule": "UNKNOWN",
+    "probability": "UNKNOWN",
+    "label": "pack-reference",
+    "note": "QuestBattle DEF_ACTION_* parameter name + existing Action row; which enemy uses it, when and how often is not in any source"
+   }
+  ],
+  "note": "owner, schedule and probability are UNKNOWN in every local source; candidates are DEF_ACTION_* params joined to Action rows only",
+  "videoObservedCasts": null
+ },
+ "companions": {
+  "rule": "none (solo CFC ContentMemberType 1 MEASURED; scripted allies only after their names are bound)",
+  "label": "wp-quest-battle.md 4.5 default"
+ },
+ "uncoveredParams": null,
+ "source": {
+  "projectFile": "data/original-client/quest-battles/72.json",
+  "projectSheetCopy": {
+   "timeLimit": 30,
+   "levelSync": 50
+  }
+ }
+}

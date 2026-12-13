@@ -1,0 +1,615 @@
+{
+ "schema": "e27-quest-battle-instance/1",
+ "lane": "qb-3",
+ "questBattleId": 53,
+ "status": "closed",
+ "closedReasons": [
+  "enemy BNpcName not placement-bound (AGENTS.md naming rule): open 16",
+  "quest step holding the battle has no own sequence (INFERRED placement only)",
+  "prompt actor unconfirmed (L-1)",
+  "original wave order, enemy levels and actions OPEN"
+ ],
+ "planRef": "work/e26/plan/questbattle-enemies.md:1157",
+ "specRef": "work/e26/specs/wp-quest-battle.md sections 1, 4.1, 5",
+ "sheet": {
+  "quest": 65997,
+  "timeLimit": 30,
+  "levelSync": 34,
+  "questBattleScene": 1,
+  "label": "MEASURED QuestBattle sheet"
+ },
+ "levelSync": 34,
+ "timeLimit": {
+  "value": 30,
+  "unit": "minutes (INFERRED)",
+  "timeLimitS": 1800,
+  "label": "value MEASURED; unit INFERRED (wp-quest-battle.md 4.3)"
+ },
+ "territories": [
+  {
+   "territoryTypeId": 288,
+   "name": "e0056",
+   "bg": "ffxiv/ocn_o1/evt/o1e2/level/o1e2",
+   "placeName": {
+    "id": 462,
+    "text": "羅塔諾海"
+   },
+   "weatherRate": 0,
+   "bgm": 39,
+   "exclusiveType": 3,
+   "territoryIntendedUse": 9,
+   "questBattleColumn": 53,
+   "cfc": {
+    "id": 348,
+    "shortCode": "e0056",
+    "territoryType": 288,
+    "content": 53,
+    "contentLinkType": 5,
+    "contentMemberType": 1,
+    "classJobLevelSync": 34
+   },
+   "startCandidates": [],
+   "label": "MEASURED TerritoryType/ContentFinderCondition/PlaceName/Level sheets"
+  }
+ ],
+ "quests": [
+  {
+   "questId": 65997,
+   "name": "巴術最高級命題的證明",
+   "level": 30,
+   "nativeId": "ClsAcn300_00461",
+   "battleSteps": [
+    {
+     "seq": null,
+     "todo": [],
+     "placementCandidate": {
+      "afterSeq": 8,
+      "label": "INFERRED",
+      "basis": "last non-report sequence; quest battles in these quests are launched from a YesNoQuestBattle scene reached before the report; not verified"
+     },
+     "typeWhy": "QUESTBATTLE param (client sheet) + YesNoQuestBattle scene (client Lua) exist; the sequence/actor that launches the scene is not stated by any local source",
+     "label": "records.json (client-sheet Quest rows; seq null = no own sequence, placement INFERRED)",
+     "boundToThisBattle": "MEASURED (one battle in quest)"
+    }
+   ],
+   "objectiveText": [
+    {
+     "sheet": "quest/004/ClsAcn300_00461",
+     "key": "QIB_001_TODO_1",
+     "row": 120,
+     "text": "肅清啟明星號的船員，打倒杜斯瑪伽！"
+    }
+   ],
+   "battleTalkKeys": [
+    "QIB_DOSWMAGA_BATTLETALK_03",
+    "QIB_DOSWMAGA_BATTLETALK_06",
+    "QIB_KLYHIA_BATTLETALK_02",
+    "QIB_KLYHIA_BATTLETALK_05"
+   ],
+   "textSheet": "quest/004/ClsAcn300_00461",
+   "label": "MEASURED (records.json from Quest sheet; text from local TC quest text sheet export)"
+  }
+ ],
+ "prompt": {
+  "projectEntry": {
+   "questSequence": 7,
+   "actor": {
+    "id": 1005236,
+    "define": "ACTOR13",
+    "name": "克・莉霞",
+    "listenerKind": "npc",
+    "listenerRow": 42,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "headScene": 52,
+   "promptScene": 55,
+   "scenes": [
+    52,
+    55
+   ],
+   "confidence": "order-dp",
+   "basis": [
+    "weak:battle-prompt-by-proximity"
+   ],
+   "label": "client-sheet (listener row) + client-lua-static (YesNoQuestBattle define) + INFERRED (alignment; the prompt follows the briefing scene of the NPC one sequence before the duty row)"
+  },
+  "projectEntryLabel": "project data quest-battles/<qb>.json entry (INFERRED alignment, see its own label)",
+  "status": "OPEN",
+  "note": "which entity opens the YesNoQuestBattle prompt is a live item (wp-quest-battle.md L-1); the master table route column of the plan is an R10 clue, not evidence"
+ },
+ "enemies": [
+  {
+   "param": "INIT_POP_A_01",
+   "levelRow": 4256381,
+   "side": "enemy",
+   "tcLevelRow": false,
+   "status": "open",
+   "bnpcNameId": null,
+   "openReason": "param value is not a TC Level row (MEASURED); no TC placement",
+   "note": "param not in the project file",
+   "referenceName": {
+    "bnpcNameId": 1951,
+    "displayNameTC": "啟明星號的掌帆員",
+    "planText": "啟明星號的掌帆員",
+    "textMatchesTcSheet": true,
+    "label": "REF (Sapphire layout, quoted in work/e26/plan/questbattle-enemies.md:1157); text re-read MEASURED BNpcName; no TC placement, so not a candidate binding"
+   }
+  },
+  {
+   "param": "INIT_POP_A_02",
+   "levelRow": 4256382,
+   "side": "enemy",
+   "tcLevelRow": false,
+   "status": "open",
+   "bnpcNameId": null,
+   "openReason": "param value is not a TC Level row (MEASURED); no TC placement",
+   "note": "param not in the project file",
+   "referenceName": {
+    "bnpcNameId": 1951,
+    "displayNameTC": "啟明星號的掌帆員",
+    "planText": "啟明星號的掌帆員",
+    "textMatchesTcSheet": true,
+    "label": "REF (Sapphire layout, quoted in work/e26/plan/questbattle-enemies.md:1157); text re-read MEASURED BNpcName; no TC placement, so not a candidate binding"
+   }
+  },
+  {
+   "param": "INIT_POP_B_01",
+   "levelRow": 4256383,
+   "side": "enemy",
+   "tcLevelRow": false,
+   "status": "open",
+   "bnpcNameId": null,
+   "openReason": "param value is not a TC Level row (MEASURED); no TC placement",
+   "note": "param not in the project file",
+   "referenceName": {
+    "bnpcNameId": 1952,
+    "displayNameTC": "啟明星號的操舵員",
+    "planText": "啟明星號的操舵員",
+    "textMatchesTcSheet": true,
+    "label": "REF (Sapphire layout, quoted in work/e26/plan/questbattle-enemies.md:1157); text re-read MEASURED BNpcName; no TC placement, so not a candidate binding"
+   }
+  },
+  {
+   "param": "INIT_POP_BOSS_B",
+   "levelRow": 4256387,
+   "side": "enemy",
+   "tcLevelRow": false,
+   "status": "open",
+   "bnpcNameId": null,
+   "openReason": "param value is not a TC Level row (MEASURED); no TC placement",
+   "note": "param not in the project file",
+   "referenceName": {
+    "bnpcNameId": 1967,
+    "displayNameTC": "船醫長 赫斯克斯克拉特",
+    "planText": "船醫長 赫斯克斯克拉特",
+    "textMatchesTcSheet": true,
+    "label": "REF (Sapphire layout, quoted in work/e26/plan/questbattle-enemies.md:1157); text re-read MEASURED BNpcName; no TC placement, so not a candidate binding"
+   }
+  },
+  {
+   "param": "INIT_POP_C_01",
+   "levelRow": 4256530,
+   "side": "enemy",
+   "tcLevelRow": false,
+   "status": "open",
+   "bnpcNameId": null,
+   "openReason": "param value is not a TC Level row (MEASURED); no TC placement",
+   "note": "param not in the project file",
+   "referenceName": {
+    "bnpcNameId": 1954,
+    "displayNameTC": "啟明星號的砲擊手",
+    "planText": "啟明星號的砲擊手",
+    "textMatchesTcSheet": true,
+    "label": "REF (Sapphire layout, quoted in work/e26/plan/questbattle-enemies.md:1157); text re-read MEASURED BNpcName; no TC placement, so not a candidate binding"
+   }
+  },
+  {
+   "param": "INIT_POP_C_02",
+   "levelRow": 4256531,
+   "side": "enemy",
+   "tcLevelRow": false,
+   "status": "open",
+   "bnpcNameId": null,
+   "openReason": "param value is not a TC Level row (MEASURED); no TC placement",
+   "note": "param not in the project file",
+   "referenceName": {
+    "bnpcNameId": 1954,
+    "displayNameTC": "啟明星號的砲擊手",
+    "planText": "啟明星號的砲擊手",
+    "textMatchesTcSheet": true,
+    "label": "REF (Sapphire layout, quoted in work/e26/plan/questbattle-enemies.md:1157); text re-read MEASURED BNpcName; no TC placement, so not a candidate binding"
+   }
+  },
+  {
+   "param": "INIT_POP_BOSS_C",
+   "levelRow": 4256540,
+   "side": "enemy",
+   "tcLevelRow": false,
+   "status": "open",
+   "bnpcNameId": null,
+   "openReason": "param value is not a TC Level row (MEASURED); no TC placement",
+   "note": "param not in the project file",
+   "referenceName": {
+    "bnpcNameId": 1969,
+    "displayNameTC": "啟明星號的補帆員",
+    "planText": "啟明星號的補帆員",
+    "textMatchesTcSheet": true,
+    "label": "REF (Sapphire layout, quoted in work/e26/plan/questbattle-enemies.md:1157); text re-read MEASURED BNpcName; no TC placement, so not a candidate binding"
+   }
+  },
+  {
+   "param": "INIT_POP_D_01",
+   "levelRow": 4256706,
+   "side": "enemy",
+   "tcLevelRow": false,
+   "status": "open",
+   "bnpcNameId": null,
+   "openReason": "param value is not a TC Level row (MEASURED); no TC placement",
+   "note": "param not in the project file",
+   "referenceName": {
+    "bnpcNameId": 1968,
+    "displayNameTC": "啟明星號的瞭望員",
+    "planText": "啟明星號的瞭望員",
+    "textMatchesTcSheet": true,
+    "label": "REF (Sapphire layout, quoted in work/e26/plan/questbattle-enemies.md:1157); text re-read MEASURED BNpcName; no TC placement, so not a candidate binding"
+   }
+  },
+  {
+   "param": "INIT_POP_C_03",
+   "levelRow": 4256707,
+   "side": "enemy",
+   "tcLevelRow": false,
+   "status": "open",
+   "bnpcNameId": null,
+   "openReason": "param value is not a TC Level row (MEASURED); no TC placement",
+   "note": "param not in the project file",
+   "referenceName": {
+    "bnpcNameId": 1954,
+    "displayNameTC": "啟明星號的砲擊手",
+    "planText": "啟明星號的砲擊手",
+    "textMatchesTcSheet": true,
+    "label": "REF (Sapphire layout, quoted in work/e26/plan/questbattle-enemies.md:1157); text re-read MEASURED BNpcName; no TC placement, so not a candidate binding"
+   }
+  },
+  {
+   "param": "INIT_POP_C_04",
+   "levelRow": 4256708,
+   "side": "enemy",
+   "tcLevelRow": false,
+   "status": "open",
+   "bnpcNameId": null,
+   "openReason": "param value is not a TC Level row (MEASURED); no TC placement",
+   "note": "param not in the project file",
+   "referenceName": {
+    "bnpcNameId": 1954,
+    "displayNameTC": "啟明星號的砲擊手",
+    "planText": "啟明星號的砲擊手",
+    "textMatchesTcSheet": true,
+    "label": "REF (Sapphire layout, quoted in work/e26/plan/questbattle-enemies.md:1157); text re-read MEASURED BNpcName; no TC placement, so not a candidate binding"
+   }
+  },
+  {
+   "param": "INIT_POP_A_03",
+   "levelRow": 4256711,
+   "side": "enemy",
+   "tcLevelRow": false,
+   "status": "open",
+   "bnpcNameId": null,
+   "openReason": "param value is not a TC Level row (MEASURED); no TC placement",
+   "note": "param not in the project file",
+   "referenceName": {
+    "bnpcNameId": 1951,
+    "displayNameTC": "啟明星號的掌帆員",
+    "planText": "啟明星號的掌帆員",
+    "textMatchesTcSheet": true,
+    "label": "REF (Sapphire layout, quoted in work/e26/plan/questbattle-enemies.md:1157); text re-read MEASURED BNpcName; no TC placement, so not a candidate binding"
+   }
+  },
+  {
+   "param": "INIT_POP_A_04",
+   "levelRow": 4256712,
+   "side": "enemy",
+   "tcLevelRow": false,
+   "status": "open",
+   "bnpcNameId": null,
+   "openReason": "param value is not a TC Level row (MEASURED); no TC placement",
+   "note": "param not in the project file",
+   "referenceName": {
+    "bnpcNameId": 1951,
+    "displayNameTC": "啟明星號的掌帆員",
+    "planText": "啟明星號的掌帆員",
+    "textMatchesTcSheet": true,
+    "label": "REF (Sapphire layout, quoted in work/e26/plan/questbattle-enemies.md:1157); text re-read MEASURED BNpcName; no TC placement, so not a candidate binding"
+   }
+  },
+  {
+   "param": "INIT_POP_BOSS_A",
+   "levelRow": 4256716,
+   "side": "enemy",
+   "tcLevelRow": false,
+   "status": "open",
+   "bnpcNameId": null,
+   "openReason": "param value is not a TC Level row (MEASURED); no TC placement",
+   "note": "param not in the project file",
+   "referenceName": {
+    "bnpcNameId": 1500,
+    "displayNameTC": "黑心的杜斯瑪伽",
+    "planText": "黑心的杜斯瑪伽",
+    "textMatchesTcSheet": true,
+    "label": "REF (Sapphire layout, quoted in work/e26/plan/questbattle-enemies.md:1157); text re-read MEASURED BNpcName; no TC placement, so not a candidate binding"
+   }
+  },
+  {
+   "param": "INIT_POP_D_02",
+   "levelRow": 4256717,
+   "side": "enemy",
+   "tcLevelRow": false,
+   "status": "open",
+   "bnpcNameId": null,
+   "openReason": "param value is not a TC Level row (MEASURED); no TC placement",
+   "note": "param not in the project file",
+   "referenceName": {
+    "bnpcNameId": 1968,
+    "displayNameTC": "啟明星號的瞭望員",
+    "planText": "啟明星號的瞭望員",
+    "textMatchesTcSheet": true,
+    "label": "REF (Sapphire layout, quoted in work/e26/plan/questbattle-enemies.md:1157); text re-read MEASURED BNpcName; no TC placement, so not a candidate binding"
+   }
+  },
+  {
+   "param": "INIT_POP_A_05",
+   "levelRow": 4256718,
+   "side": "enemy",
+   "tcLevelRow": false,
+   "status": "open",
+   "bnpcNameId": null,
+   "openReason": "param value is not a TC Level row (MEASURED); no TC placement",
+   "note": "param not in the project file",
+   "referenceName": {
+    "bnpcNameId": 1951,
+    "displayNameTC": "啟明星號的掌帆員",
+    "planText": "啟明星號的掌帆員",
+    "textMatchesTcSheet": true,
+    "label": "REF (Sapphire layout, quoted in work/e26/plan/questbattle-enemies.md:1157); text re-read MEASURED BNpcName; no TC placement, so not a candidate binding"
+   }
+  },
+  {
+   "param": "INIT_POP_E_03",
+   "levelRow": 4256719,
+   "side": "enemy",
+   "tcLevelRow": false,
+   "status": "open",
+   "bnpcNameId": null,
+   "openReason": "param value is not a TC Level row (MEASURED); no TC placement",
+   "note": "param not in the project file",
+   "referenceName": {
+    "bnpcNameId": 1968,
+    "displayNameTC": "啟明星號的瞭望員",
+    "planText": "啟明星號的瞭望員",
+    "textMatchesTcSheet": true,
+    "label": "REF (Sapphire layout, quoted in work/e26/plan/questbattle-enemies.md:1157); text re-read MEASURED BNpcName; no TC placement, so not a candidate binding"
+   }
+  }
+ ],
+ "allies": [
+  {
+   "param": "INIT_ENPC_POP_01",
+   "levelRow": 4262403,
+   "side": "ally",
+   "tcLevelRow": true,
+   "levelTerritory": 288,
+   "levelType": 8,
+   "position": [
+    0.085,
+    16.347,
+    22.394
+   ],
+   "yaw": -3.0807,
+   "radius": 1.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": null,
+   "enpcResidentId": 1005186,
+   "enpcName": "杜斯瑪伽",
+   "status": "enpc-level",
+   "bnpcNameId": null,
+   "note": "ENpc placed by the TC Level row; whether it is shown in the battle is OPEN"
+  },
+  {
+   "param": "INIT_ENPC_POP_02",
+   "levelRow": 4262405,
+   "side": "ally",
+   "tcLevelRow": true,
+   "levelTerritory": 288,
+   "levelType": 8,
+   "position": [
+    -1.59,
+    16.347,
+    22.617
+   ],
+   "yaw": 2.874,
+   "radius": 1.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": null,
+   "enpcResidentId": 1005187,
+   "enpcName": "海盜的手下",
+   "status": "enpc-level",
+   "bnpcNameId": null,
+   "note": "ENpc placed by the TC Level row; whether it is shown in the battle is OPEN"
+  },
+  {
+   "param": "INIT_ENPC_POP_03",
+   "levelRow": 4262408,
+   "side": "ally",
+   "tcLevelRow": true,
+   "levelTerritory": 288,
+   "levelType": 8,
+   "position": [
+    0.103,
+    16.347,
+    21.18
+   ],
+   "yaw": 3.0017,
+   "radius": 1.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": null,
+   "enpcResidentId": 1005188,
+   "enpcName": "海盜的手下",
+   "status": "enpc-level",
+   "bnpcNameId": null,
+   "note": "ENpc placed by the TC Level row; whether it is shown in the battle is OPEN"
+  },
+  {
+   "param": "INIT_ENPC_POP_04",
+   "levelRow": 4262411,
+   "side": "ally",
+   "tcLevelRow": true,
+   "levelTerritory": 288,
+   "levelType": 8,
+   "position": [
+    1.743,
+    16.347,
+    22.516
+   ],
+   "yaw": 2.4254,
+   "radius": 1.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": null,
+   "enpcResidentId": 1005189,
+   "enpcName": "海盜的手下",
+   "status": "enpc-level",
+   "bnpcNameId": null,
+   "note": "ENpc placed by the TC Level row; whether it is shown in the battle is OPEN"
+  },
+  {
+   "param": "INIT_P_POP_01",
+   "levelRow": 4256368,
+   "side": "ally",
+   "tcLevelRow": false,
+   "status": "open",
+   "bnpcNameId": null,
+   "openReason": "param value is not a TC Level row (MEASURED); no TC placement",
+   "note": "param not in the project file",
+   "referenceName": {
+    "bnpcNameId": 1493,
+    "displayNameTC": "先知 克・莉霞",
+    "planText": "先知 克・莉霞",
+    "textMatchesTcSheet": true,
+    "label": "REF (Sapphire layout, quoted in work/e26/plan/questbattle-enemies.md:1157); text re-read MEASURED BNpcName; no TC placement, so not a candidate binding"
+   }
+  },
+  {
+   "param": "INIT_P_POP_PET",
+   "levelRow": 4256369,
+   "side": "ally",
+   "tcLevelRow": false,
+   "status": "open",
+   "bnpcNameId": null,
+   "openReason": "param value is not a TC Level row (MEASURED); no TC placement",
+   "note": "param not in the project file",
+   "referenceName": {
+    "bnpcNameId": null,
+    "displayNameTC": null,
+    "planText": "",
+    "textMatchesTcSheet": true,
+    "label": "REF (Sapphire layout, quoted in work/e26/plan/questbattle-enemies.md:1157); text re-read MEASURED BNpcName; no TC placement, so not a candidate binding"
+   }
+  }
+ ],
+ "waves": {
+  "original": null,
+  "originalStatus": "OPEN",
+  "paramGroups": {},
+  "paramGroupsLabel": "INFERRED from param names",
+  "adaptedProposal": {
+   "label": "改編 (adapted; not original behaviour)",
+   "start": null,
+   "waves": [],
+   "enemyActionRule": "use the DEF_ACTION candidates at the generic enemy cadence of the project's field rule; none of the timings is from source",
+   "sourceAdaptation": null
+  }
+ },
+ "victory": {
+  "original": null,
+  "originalStatus": "OPEN (no local source states the win condition)",
+  "objectiveText": [
+   {
+    "sheet": "quest/004/ClsAcn300_00461",
+    "key": "QIB_001_TODO_1",
+    "row": 120,
+    "text": "肅清啟明星號的船員，打倒杜斯瑪伽！"
+   }
+  ],
+  "objectiveTextLabel": "MEASURED quest text sheet (displayed objective; not a rule)",
+  "adapted": {
+   "source": "none",
+   "adapted": "all enemies of every listed wave defeated (boss wave last)",
+   "label": "改編"
+  }
+ },
+ "defeat": {
+  "original": null,
+  "originalStatus": "OPEN",
+  "adapted": {
+   "source": "none",
+   "adapted": "player KO (allies do not count) -> duty fails, return to the entry point, quest stays at the same sequence",
+   "label": "改編"
+  },
+  "timeLimit": {
+   "source": "client-sheet",
+   "value": 30,
+   "failureRule": "改編: timeout counts as lose"
+  }
+ },
+ "enemyActions": {
+  "candidates": [
+   {
+    "param": "DEF_ACTION_SUMMON_PET_BNPC",
+    "slot": 28,
+    "actionId": 1307,
+    "actionNameTc": "召喚II",
+    "actionRowExists": true,
+    "owner": "UNKNOWN",
+    "schedule": "UNKNOWN",
+    "probability": "UNKNOWN",
+    "label": "pack-reference",
+    "note": "QuestBattle DEF_ACTION_* parameter name + existing Action row; which enemy uses it, when and how often is not in any source"
+   }
+  ],
+  "note": "owner, schedule and probability are UNKNOWN in every local source; candidates are DEF_ACTION_* params joined to Action rows only",
+  "videoObservedCasts": null
+ },
+ "companions": {
+  "rule": "none (solo CFC ContentMemberType 1 MEASURED; scripted allies only after their names are bound)",
+  "label": "wp-quest-battle.md 4.5 default"
+ },
+ "uncoveredParams": [
+  "INIT_P_POP_01",
+  "INIT_P_POP_PET",
+  "INIT_POP_A_01",
+  "INIT_POP_A_02",
+  "INIT_POP_B_01",
+  "INIT_POP_BOSS_B",
+  "INIT_POP_C_01",
+  "INIT_POP_C_02",
+  "INIT_POP_BOSS_C",
+  "INIT_POP_D_01",
+  "INIT_POP_C_03",
+  "INIT_POP_C_04",
+  "INIT_POP_A_03",
+  "INIT_POP_A_04",
+  "INIT_POP_BOSS_A",
+  "INIT_POP_D_02",
+  "INIT_POP_A_05",
+  "INIT_POP_E_03"
+ ],
+ "source": {
+  "projectFile": "data/original-client/quest-battles/53.json",
+  "projectSheetCopy": {
+   "timeLimit": 30,
+   "levelSync": 34
+  }
+ }
+}

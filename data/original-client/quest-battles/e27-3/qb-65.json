@@ -1,0 +1,1573 @@
+{
+ "schema": "e27-quest-battle-instance/1",
+ "lane": "qb-3",
+ "questBattleId": 65,
+ "status": "closed",
+ "closedReasons": [
+  "enemy BNpcName not placement-bound (AGENTS.md naming rule): candidate 21",
+  "prompt actor unconfirmed (L-1)",
+  "original wave order, enemy levels and actions OPEN"
+ ],
+ "planRef": "work/e26/plan/questbattle-enemies.md:1416",
+ "specRef": "work/e26/specs/wp-quest-battle.md sections 1, 4.1, 5",
+ "sheet": {
+  "quest": 66057,
+  "timeLimit": 30,
+  "levelSync": 50,
+  "questBattleScene": 1,
+  "label": "MEASURED QuestBattle sheet"
+ },
+ "levelSync": 50,
+ "timeLimit": {
+  "value": 30,
+  "unit": "minutes (INFERRED)",
+  "timeLimitS": 1800,
+  "label": "value MEASURED; unit INFERRED (wp-quest-battle.md 4.3)"
+ },
+ "territories": [
+  {
+   "territoryTypeId": 305,
+   "name": "e0060",
+   "bg": "ffxiv/lak_l1/fld/l1f1/level/l1f1",
+   "placeName": {
+    "id": 67,
+    "text": "摩杜納"
+   },
+   "weatherRate": 22,
+   "bgm": 117,
+   "exclusiveType": 3,
+   "territoryIntendedUse": 9,
+   "questBattleColumn": 65,
+   "cfc": {
+    "id": 352,
+    "shortCode": "e0060",
+    "territoryType": 305,
+    "content": 65,
+    "contentLinkType": 5,
+    "contentMemberType": 1,
+    "classJobLevelSync": 50
+   },
+   "startCandidates": [
+    {
+     "levelRow": 4278207,
+     "levelType": 40,
+     "position": [
+      -408.773,
+      -1.405,
+      -276.53
+     ],
+     "yaw": 1.1014
+    },
+    {
+     "levelRow": 4278503,
+     "levelType": 40,
+     "position": [
+      -487.269,
+      -3.217,
+      -262.949
+     ],
+     "yaw": 0.6888
+    }
+   ],
+   "label": "MEASURED TerritoryType/ContentFinderCondition/PlaceName/Level sheets"
+  }
+ ],
+ "quests": [
+  {
+   "questId": 66057,
+   "name": "逃離中央堡",
+   "level": 46,
+   "nativeId": "ManFst407_00521",
+   "battleSteps": [
+    {
+     "seq": 6,
+     "todo": [
+      "和烏爾達哈飛艇坪的敏菲利亞對話"
+     ],
+     "placementCandidate": null,
+     "typeWhy": "special listener 5010000 (duty/battle entry) / 5020000 (content result)",
+     "label": "records.json (client-sheet Quest rows; seq null = no own sequence, placement INFERRED)",
+     "boundToThisBattle": "MEASURED (one battle in quest)"
+    }
+   ],
+   "objectiveText": [
+    {
+     "sheet": "quest/005/ManFst407_00521",
+     "key": "QIB_TODO003",
+     "row": 258,
+     "text": "解開帕帕力莫和尤里安傑的繩子！"
+    },
+    {
+     "sheet": "quest/005/ManFst407_00521",
+     "key": "QIB_TODO001",
+     "row": 259,
+     "text": "打倒帝國兵，救出敏菲利亞他們！"
+    },
+    {
+     "sheet": "quest/005/ManFst407_00521",
+     "key": "QIB_TODO002",
+     "row": 260,
+     "text": "打倒帝國兵，從這裡逃出去！"
+    }
+   ],
+   "battleTalkKeys": [
+    "BIGGS_BATTLETALK_11",
+    "BIGGS_BATTLETALK_DEAD",
+    "IMPERIALGUARD_MANFST407_C_BATTLETALK_10",
+    "IMPERIALSOLDIER_MANFST407_A_BATTLETALK_04",
+    "IMPERIALSOLDIER_MANFST407_B_BATTLETALK_05",
+    "MINFILIA_BATTLETALK_01",
+    "MINFILIA_BATTLETALK_12",
+    "PAPALYMO_BATTLETALK_02",
+    "PAPALYMO_BATTLETALK_07",
+    "PAPALYMO_BATTLETALK_08",
+    "PAPALYMO_BATTLETALK_14",
+    "PAPALYMO_BATTLETALK_DEAD",
+    "URIANGER_BATTLETALK_03",
+    "URIANGER_BATTLETALK_06",
+    "URIANGER_BATTLETALK_09",
+    "URIANGER_BATTLETALK_13",
+    "URIANGER_BATTLETALK_DEAD",
+    "WEDGE_BATTLETALK_DEAD"
+   ],
+   "textSheet": "quest/005/ManFst407_00521",
+   "label": "MEASURED (records.json from Quest sheet; text from local TC quest text sheet export)"
+  }
+ ],
+ "prompt": {
+  "projectEntry": {
+   "questSequence": 5,
+   "actor": {
+    "id": 1006531,
+    "define": "ACTOR6",
+    "name": "格拉烏蒙特",
+    "listenerKind": "npc",
+    "listenerRow": 26,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "headScene": 32,
+   "promptScene": 35,
+   "scenes": [
+    32,
+    35
+   ],
+   "confidence": "structure",
+   "basis": [
+    "structure:battle-prompt",
+    "join:speaker-name"
+   ],
+   "label": "client-sheet (listener row) + client-lua-static (YesNoQuestBattle define) + INFERRED (alignment; the prompt follows the briefing scene of the NPC one sequence before the duty row)"
+  },
+  "projectEntryLabel": "project data quest-battles/<qb>.json entry (INFERRED alignment, see its own label)",
+  "status": "OPEN",
+  "note": "which entity opens the YesNoQuestBattle prompt is a live item (wp-quest-battle.md L-1); the master table route column of the plan is an R10 clue, not evidence"
+ },
+ "enemies": [
+  {
+   "param": "INIT_POP_1_1_EXC_LEADER",
+   "levelRow": 4278232,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 305,
+   "levelType": 9,
+   "position": [
+    -395.091,
+    -1.59,
+    -271.559
+   ],
+   "yaw": -1.7804,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 1,
+   "base": {
+    "bnpcBaseId": 2169,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 2093,
+   "displayNameTC": "第五大隊副官",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 47,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout",
+   "evidencePaths": [
+    "data/original-client/quest-battles/65.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_1_1_LNC_01",
+   "levelRow": 4278234,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 305,
+   "levelType": 9,
+   "position": [
+    -395.874,
+    -1.59,
+    -270.176
+   ],
+   "yaw": -2.3147,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 1,
+   "base": {
+    "bnpcBaseId": 2170,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 1811,
+   "displayNameTC": "第五大隊騎士",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 46,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout",
+   "evidencePaths": [
+    "data/original-client/quest-battles/65.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_1_1_THM_01",
+   "levelRow": 4278235,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 305,
+   "levelType": 9,
+   "position": [
+    -396.705,
+    -1.59,
+    -268.405
+   ],
+   "yaw": -2.0898,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 1,
+   "base": {
+    "bnpcBaseId": 2171,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 1813,
+   "displayNameTC": "第五大隊旗手",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 46,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout",
+   "evidencePaths": [
+    "data/original-client/quest-battles/65.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_1_2_LNC_01",
+   "levelRow": 4278298,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 305,
+   "levelType": 9,
+   "position": [
+    -425.033,
+    -1.59,
+    -275.954
+   ],
+   "yaw": 1.1646,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 1,
+   "base": {
+    "bnpcBaseId": 2170,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 1811,
+   "displayNameTC": "第五大隊騎士",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 47,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout",
+   "evidencePaths": [
+    "data/original-client/quest-battles/65.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_1_2_CNJ_01",
+   "levelRow": 4278300,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 305,
+   "levelType": 9,
+   "position": [
+    -425.151,
+    -1.59,
+    -271.457
+   ],
+   "yaw": 1.5496,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 1,
+   "base": {
+    "bnpcBaseId": 2175,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 2090,
+   "displayNameTC": "第五大隊醫護兵",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 47,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout",
+   "evidencePaths": [
+    "data/original-client/quest-battles/65.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_1_2_GLA_01",
+   "levelRow": 4278305,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 305,
+   "levelType": 9,
+   "position": [
+    -425.362,
+    -1.59,
+    -273.961
+   ],
+   "yaw": 1.3171,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 1,
+   "base": {
+    "bnpcBaseId": 2176,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 1809,
+   "displayNameTC": "第五大隊劍鬥士",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 47,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout",
+   "evidencePaths": [
+    "data/original-client/quest-battles/65.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_2_1_LNC_01",
+   "levelRow": 4278529,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 305,
+   "levelType": 9,
+   "position": [
+    -476.291,
+    -3.549,
+    -240.272
+   ],
+   "yaw": 3.0699,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 2,
+   "base": {
+    "bnpcBaseId": 2170,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 1811,
+   "displayNameTC": "第五大隊騎士",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 46,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout",
+   "evidencePaths": [
+    "data/original-client/quest-battles/65.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_2_1_GLA_01",
+   "levelRow": 4278538,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 305,
+   "levelType": 9,
+   "position": [
+    -467.882,
+    -3.433,
+    -245.273
+   ],
+   "yaw": 0.6124,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 2,
+   "base": {
+    "bnpcBaseId": 2176,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 1809,
+   "displayNameTC": "第五大隊劍鬥士",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 46,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout",
+   "evidencePaths": [
+    "data/original-client/quest-battles/65.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_2_1_CNJ_01",
+   "levelRow": 4278558,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 305,
+   "levelType": 9,
+   "position": [
+    -470.47,
+    -3.217,
+    -240.792
+   ],
+   "yaw": -2.5686,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 2,
+   "base": {
+    "bnpcBaseId": 2175,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 2090,
+   "displayNameTC": "第五大隊醫護兵",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 46,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout",
+   "evidencePaths": [
+    "data/original-client/quest-battles/65.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_2_1_KIL_01",
+   "levelRow": 4278569,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 305,
+   "levelType": 9,
+   "position": [
+    -473.205,
+    -3.217,
+    -245.004
+   ],
+   "yaw": -2.5995,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 2,
+   "base": {
+    "bnpcBaseId": 2177,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 2089,
+   "displayNameTC": "魔導先鋒重裝型",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 47,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout",
+   "evidencePaths": [
+    "data/original-client/quest-battles/65.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_2_1_THM_01",
+   "levelRow": 4278577,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 305,
+   "levelType": 9,
+   "position": [
+    -424.312,
+    -4.014,
+    -244.806
+   ],
+   "yaw": -1.5653,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 2,
+   "base": {
+    "bnpcBaseId": 2171,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 1813,
+   "displayNameTC": "第五大隊旗手",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 46,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout",
+   "evidencePaths": [
+    "data/original-client/quest-battles/65.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_2_2_KIL_01",
+   "levelRow": 4285260,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 305,
+   "levelType": 9,
+   "position": [
+    -502.703,
+    -3.768,
+    -291.03
+   ],
+   "yaw": 0.5952,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 2,
+   "base": {
+    "bnpcBaseId": 2177,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 2089,
+   "displayNameTC": "魔導先鋒重裝型",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 47,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout",
+   "evidencePaths": [
+    "data/original-client/quest-battles/65.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_2_2_KIL_02",
+   "levelRow": 4285261,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 305,
+   "levelType": 9,
+   "position": [
+    -507.81,
+    -3.146,
+    -284.19
+   ],
+   "yaw": 0.7386,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 2,
+   "base": {
+    "bnpcBaseId": 2177,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 2089,
+   "displayNameTC": "魔導先鋒重裝型",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 47,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout",
+   "evidencePaths": [
+    "data/original-client/quest-battles/65.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_2_2_LNC_01",
+   "levelRow": 4285274,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 305,
+   "levelType": 9,
+   "position": [
+    -506.389,
+    -3.146,
+    -282.321
+   ],
+   "yaw": 0.144,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 2,
+   "base": {
+    "bnpcBaseId": 2170,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 1811,
+   "displayNameTC": "第五大隊騎士",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 46,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout",
+   "evidencePaths": [
+    "data/original-client/quest-battles/65.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_2_2_THM_01",
+   "levelRow": 4285278,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 305,
+   "levelType": 9,
+   "position": [
+    -453.482,
+    -4.124,
+    -300.806
+   ],
+   "yaw": 0.0,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 2,
+   "base": {
+    "bnpcBaseId": 2171,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 1813,
+   "displayNameTC": "第五大隊旗手",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 46,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout",
+   "evidencePaths": [
+    "data/original-client/quest-battles/65.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_2_2_THM_02",
+   "levelRow": 4285317,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 305,
+   "levelType": 9,
+   "position": [
+    -489.885,
+    -3.854,
+    -212.813
+   ],
+   "yaw": 2.5953,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 2,
+   "base": {
+    "bnpcBaseId": 2171,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 1813,
+   "displayNameTC": "第五大隊旗手",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 46,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout",
+   "evidencePaths": [
+    "data/original-client/quest-battles/65.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_2_2_TOOL_01",
+   "levelRow": 4286888,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 305,
+   "levelType": 9,
+   "position": [
+    -425.184,
+    -3.987,
+    -244.682
+   ],
+   "yaw": 0.0,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 2,
+   "base": {
+    "bnpcBaseId": 2179,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 2094,
+   "displayNameTC": "魔導結界產生器",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 46,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout",
+   "evidencePaths": [
+    "data/original-client/quest-battles/65.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_2_2_TOOL_02",
+   "levelRow": 4286889,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 305,
+   "levelType": 9,
+   "position": [
+    -453.542,
+    -4.159,
+    -299.837
+   ],
+   "yaw": 0.0,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 2,
+   "base": {
+    "bnpcBaseId": 2179,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 2094,
+   "displayNameTC": "魔導結界產生器",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 46,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout",
+   "evidencePaths": [
+    "data/original-client/quest-battles/65.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_2_2_TOOL_03",
+   "levelRow": 4286891,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 305,
+   "levelType": 9,
+   "position": [
+    -489.316,
+    -3.883,
+    -214.029
+   ],
+   "yaw": 0.0,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 2,
+   "base": {
+    "bnpcBaseId": 2179,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 2094,
+   "displayNameTC": "魔導結界產生器",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 46,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout",
+   "evidencePaths": [
+    "data/original-client/quest-battles/65.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_2_3_STL_03",
+   "levelRow": 4287242,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 305,
+   "levelType": 9,
+   "position": [
+    -506.415,
+    -2.975,
+    -290.967
+   ],
+   "yaw": 0.7414,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 2,
+   "base": {
+    "bnpcBaseId": 2178,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 297,
+   "displayNameTC": "魔導巨兵",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 48,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [
+    "66057:IMPERIALGUARD_MANFST407_C_BATTLETALK_10#270"
+   ],
+   "questTextHitCount": 1,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout + quest text (name only)",
+   "evidencePaths": [
+    "data/original-client/quest-battles/65.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier",
+    "quest/005/ManFst407_00521"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_2_2_CNJ_03",
+   "levelRow": 4287243,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 305,
+   "levelType": 9,
+   "position": [
+    -508.106,
+    -3.147,
+    -290.557
+   ],
+   "yaw": 0.6271,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 2,
+   "base": {
+    "bnpcBaseId": 2180,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 2093,
+   "displayNameTC": "第五大隊副官",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 47,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout",
+   "evidencePaths": [
+    "data/original-client/quest-battles/65.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  }
+ ],
+ "allies": [
+  {
+   "param": "INIT_P_POP_1_BIGGS",
+   "levelRow": 4278226,
+   "side": "ally",
+   "tcLevelRow": true,
+   "levelTerritory": 305,
+   "levelType": 9,
+   "position": [
+    -411.104,
+    -1.419,
+    -274.943
+   ],
+   "yaw": 1.3779,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": null,
+   "base": {
+    "bnpcBaseId": 2172,
+    "battalion": 0,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 1418,
+   "displayNameTC": "畢格斯",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 41,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [
+    "66057:SEQ_04#4",
+    "66057:TODO_03#27",
+    "66057:CID_000_021#69",
+    "66057:WEDGE_000_767#175"
+   ],
+   "questTextHitCount": 4,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout + quest text (name only)",
+   "evidencePaths": [
+    "data/original-client/quest-battles/65.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier",
+    "quest/005/ManFst407_00521"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_P_POP_1_ARMOR_WEDGE",
+   "levelRow": 4278227,
+   "side": "ally",
+   "tcLevelRow": true,
+   "levelTerritory": 305,
+   "levelType": 9,
+   "position": [
+    -410.441,
+    -1.694,
+    -279.941
+   ],
+   "yaw": 1.2321,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": null,
+   "base": {
+    "bnpcBaseId": 2173,
+    "battalion": 0,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 1502,
+   "displayNameTC": "威吉",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 41,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [
+    "66057:CID_000_021#69",
+    "66057:CID_000_105#88",
+    "66057:BIGGS_000_768#176"
+   ],
+   "questTextHitCount": 3,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout + quest text (name only)",
+   "evidencePaths": [
+    "data/original-client/quest-battles/65.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier",
+    "quest/005/ManFst407_00521"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_P_POP_1_PAPALYMO",
+   "levelRow": 4278239,
+   "side": "ally",
+   "tcLevelRow": true,
+   "levelTerritory": 305,
+   "levelType": 9,
+   "position": [
+    -393.546,
+    -1.602,
+    -268.666
+   ],
+   "yaw": -2.1188,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": null,
+   "base": {
+    "bnpcBaseId": 2044,
+    "battalion": 0,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 620,
+   "displayNameTC": "帕帕力莫",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 50,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [
+    "66057:300190_YDA#182",
+    "66057:QIB_TODO003#258"
+   ],
+   "questTextHitCount": 2,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout + quest text (name only)",
+   "evidencePaths": [
+    "data/original-client/quest-battles/65.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier",
+    "quest/005/ManFst407_00521"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_P_POP_1_URIANGER",
+   "levelRow": 4278243,
+   "side": "ally",
+   "tcLevelRow": true,
+   "levelTerritory": 305,
+   "levelType": 9,
+   "position": [
+    -393.118,
+    -1.602,
+    -270.375
+   ],
+   "yaw": -1.5573,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": null,
+   "base": {
+    "bnpcBaseId": 2045,
+    "battalion": 0,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 1492,
+   "displayNameTC": "尤里安傑",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 50,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [
+    "66057:QIB_TODO003#258"
+   ],
+   "questTextHitCount": 1,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout + quest text (name only)",
+   "evidencePaths": [
+    "data/original-client/quest-battles/65.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier",
+    "quest/005/ManFst407_00521"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_ENPC_1_MINFILIA",
+   "levelRow": 4278275,
+   "side": "ally",
+   "tcLevelRow": true,
+   "levelTerritory": 305,
+   "levelType": 8,
+   "position": [
+    -393.985,
+    -1.59,
+    -274.197
+   ],
+   "yaw": -1.2956,
+   "radius": 1.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": null,
+   "enpcResidentId": 1007077,
+   "enpcName": "敏菲利亞",
+   "status": "enpc-level",
+   "bnpcNameId": null,
+   "note": "ENpc placed by the TC Level row; whether it is shown in the battle is OPEN"
+  },
+  {
+   "param": "INIT_ENPC_1_TATARU",
+   "levelRow": 4278277,
+   "side": "ally",
+   "tcLevelRow": true,
+   "levelTerritory": 305,
+   "levelType": 8,
+   "position": [
+    -394.4,
+    -1.602,
+    -267.536
+   ],
+   "yaw": -2.0898,
+   "radius": 1.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": null,
+   "enpcResidentId": 1007078,
+   "enpcName": "塔塔露",
+   "status": "enpc-level",
+   "bnpcNameId": null,
+   "note": "ENpc placed by the TC Level row; whether it is shown in the battle is OPEN"
+  },
+  {
+   "param": "INIT_ENPC_2_MINFILIA",
+   "levelRow": 4288517,
+   "side": "ally",
+   "tcLevelRow": true,
+   "levelTerritory": 305,
+   "levelType": 8,
+   "position": [
+    -471.214,
+    -4.002,
+    -268.574
+   ],
+   "yaw": -2.0678,
+   "radius": 1.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": null,
+   "enpcResidentId": 1007080,
+   "enpcName": "敏菲利亞",
+   "status": "enpc-level",
+   "bnpcNameId": null,
+   "note": "ENpc placed by the TC Level row; whether it is shown in the battle is OPEN"
+  },
+  {
+   "param": "INIT_ENPC_2_TATARU",
+   "levelRow": 4288518,
+   "side": "ally",
+   "tcLevelRow": true,
+   "levelTerritory": 305,
+   "levelType": 8,
+   "position": [
+    -470.848,
+    -4.002,
+    -269.158
+   ],
+   "yaw": -3.0314,
+   "radius": 1.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": null,
+   "enpcResidentId": 1007081,
+   "enpcName": "塔塔露",
+   "status": "enpc-level",
+   "bnpcNameId": null,
+   "note": "ENpc placed by the TC Level row; whether it is shown in the battle is OPEN"
+  },
+  {
+   "param": "INIT_ENPC_2_BIGGS",
+   "levelRow": 4288515,
+   "side": "ally",
+   "tcLevelRow": true,
+   "levelTerritory": 305,
+   "levelType": 8,
+   "position": [
+    -472.822,
+    -4.001,
+    -268.806
+   ],
+   "yaw": -1.6657,
+   "radius": 1.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": null,
+   "enpcResidentId": 1007079,
+   "enpcName": "畢格斯",
+   "status": "enpc-level",
+   "bnpcNameId": null,
+   "note": "ENpc placed by the TC Level row; whether it is shown in the battle is OPEN"
+  },
+  {
+   "param": "INIT_P_POP_2_PAPALYMO",
+   "levelRow": 4278513,
+   "side": "ally",
+   "tcLevelRow": true,
+   "levelTerritory": 305,
+   "levelType": 9,
+   "position": [
+    -492.282,
+    -3.552,
+    -260.949
+   ],
+   "yaw": 0.6101,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": null,
+   "base": {
+    "bnpcBaseId": 2044,
+    "battalion": 0,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 620,
+   "displayNameTC": "帕帕力莫",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 50,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [
+    "66057:300190_YDA#182",
+    "66057:QIB_TODO003#258"
+   ],
+   "questTextHitCount": 2,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout + quest text (name only)",
+   "evidencePaths": [
+    "data/original-client/quest-battles/65.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier",
+    "quest/005/ManFst407_00521"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_P_POP_2_URIANGER",
+   "levelRow": 4278521,
+   "side": "ally",
+   "tcLevelRow": true,
+   "levelTerritory": 305,
+   "levelType": 9,
+   "position": [
+    -484.272,
+    -3.551,
+    -267.455
+   ],
+   "yaw": 0.5903,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": null,
+   "base": {
+    "bnpcBaseId": 2045,
+    "battalion": 0,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 1492,
+   "displayNameTC": "尤里安傑",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 50,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [
+    "66057:QIB_TODO003#258"
+   ],
+   "questTextHitCount": 1,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout + quest text (name only)",
+   "evidencePaths": [
+    "data/original-client/quest-battles/65.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier",
+    "quest/005/ManFst407_00521"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_P_POP_PET",
+   "levelRow": 4308235,
+   "side": "ally",
+   "tcLevelRow": true,
+   "levelTerritory": 305,
+   "levelType": 9,
+   "position": [
+    -396.841,
+    -1.59,
+    -266.212
+   ],
+   "yaw": -2.4659,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": null,
+   "base": {
+    "bnpcBaseId": 2174,
+    "battalion": 0,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 2095,
+   "displayNameTC": "卡邦庫爾-琥珀石",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 46,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout",
+   "evidencePaths": [
+    "data/original-client/quest-battles/65.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_ENPC_POP_URIANGER",
+   "levelRow": 4307929,
+   "side": "ally",
+   "tcLevelRow": true,
+   "levelTerritory": 305,
+   "levelType": 8,
+   "position": [
+    -393.118,
+    -1.602,
+    -270.375
+   ],
+   "yaw": -1.8192,
+   "radius": 1.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": null,
+   "enpcResidentId": 1007084,
+   "enpcName": "尤里安傑",
+   "status": "enpc-level",
+   "bnpcNameId": null,
+   "note": "ENpc placed by the TC Level row; whether it is shown in the battle is OPEN"
+  },
+  {
+   "param": "INIT_ENPC_POP_PAPALYMO",
+   "levelRow": 4307930,
+   "side": "ally",
+   "tcLevelRow": true,
+   "levelTerritory": 305,
+   "levelType": 8,
+   "position": [
+    -393.546,
+    -1.602,
+    -268.666
+   ],
+   "yaw": -1.631,
+   "radius": 1.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": null,
+   "enpcResidentId": 1007083,
+   "enpcName": "帕帕力莫",
+   "status": "enpc-level",
+   "bnpcNameId": null,
+   "note": "ENpc placed by the TC Level row; whether it is shown in the battle is OPEN"
+  }
+ ],
+ "waves": {
+  "original": null,
+  "originalStatus": "OPEN",
+  "paramGroups": {
+   "1": [
+    "INIT_POP_1_1_EXC_LEADER",
+    "INIT_POP_1_1_LNC_01",
+    "INIT_POP_1_1_THM_01",
+    "INIT_POP_1_2_LNC_01",
+    "INIT_POP_1_2_CNJ_01",
+    "INIT_POP_1_2_GLA_01"
+   ],
+   "2": [
+    "INIT_POP_2_1_LNC_01",
+    "INIT_POP_2_1_GLA_01",
+    "INIT_POP_2_1_CNJ_01",
+    "INIT_POP_2_1_KIL_01",
+    "INIT_POP_2_1_THM_01",
+    "INIT_POP_2_2_KIL_01",
+    "INIT_POP_2_2_KIL_02",
+    "INIT_POP_2_2_LNC_01",
+    "INIT_POP_2_2_THM_01",
+    "INIT_POP_2_2_THM_02",
+    "INIT_POP_2_2_TOOL_01",
+    "INIT_POP_2_2_TOOL_02",
+    "INIT_POP_2_2_TOOL_03",
+    "INIT_POP_2_3_STL_03",
+    "INIT_POP_2_2_CNJ_03"
+   ]
+  },
+  "paramGroupsLabel": "INFERRED from param names",
+  "adaptedProposal": {
+   "label": "改編 (adapted; not original behaviour)",
+   "start": {
+    "position": [
+     -411.104,
+     -1.419,
+     -274.943
+    ],
+    "yaw": 1.3779,
+    "basis": "ally start Level row"
+   },
+   "waves": [
+    {
+     "wave": 1,
+     "members": [
+      "INIT_POP_1_1_EXC_LEADER",
+      "INIT_POP_1_1_LNC_01",
+      "INIT_POP_1_1_THM_01",
+      "INIT_POP_1_2_LNC_01",
+      "INIT_POP_1_2_CNJ_01",
+      "INIT_POP_1_2_GLA_01"
+     ],
+     "trigger": "battle-start"
+    },
+    {
+     "wave": 2,
+     "members": [
+      "INIT_POP_2_1_LNC_01",
+      "INIT_POP_2_1_GLA_01",
+      "INIT_POP_2_1_CNJ_01",
+      "INIT_POP_2_1_KIL_01",
+      "INIT_POP_2_1_THM_01",
+      "INIT_POP_2_2_KIL_01",
+      "INIT_POP_2_2_KIL_02",
+      "INIT_POP_2_2_LNC_01",
+      "INIT_POP_2_2_THM_01",
+      "INIT_POP_2_2_THM_02",
+      "INIT_POP_2_2_TOOL_01",
+      "INIT_POP_2_2_TOOL_02",
+      "INIT_POP_2_2_TOOL_03",
+      "INIT_POP_2_3_STL_03",
+      "INIT_POP_2_2_CNJ_03"
+     ],
+     "trigger": "previous-wave-defeated"
+    }
+   ],
+   "enemyActionRule": "use the DEF_ACTION candidates at the generic enemy cadence of the project's field rule; none of the timings is from source",
+   "sourceAdaptation": null
+  }
+ },
+ "victory": {
+  "original": null,
+  "originalStatus": "OPEN (no local source states the win condition)",
+  "objectiveText": [
+   {
+    "sheet": "quest/005/ManFst407_00521",
+    "key": "QIB_TODO003",
+    "row": 258,
+    "text": "解開帕帕力莫和尤里安傑的繩子！"
+   },
+   {
+    "sheet": "quest/005/ManFst407_00521",
+    "key": "QIB_TODO001",
+    "row": 259,
+    "text": "打倒帝國兵，救出敏菲利亞他們！"
+   },
+   {
+    "sheet": "quest/005/ManFst407_00521",
+    "key": "QIB_TODO002",
+    "row": 260,
+    "text": "打倒帝國兵，從這裡逃出去！"
+   }
+  ],
+  "objectiveTextLabel": "MEASURED quest text sheet (displayed objective; not a rule)",
+  "adapted": {
+   "source": "none",
+   "adapted": "all enemies of every listed wave defeated (boss wave last)",
+   "label": "改編"
+  }
+ },
+ "defeat": {
+  "original": null,
+  "originalStatus": "OPEN",
+  "adapted": {
+   "source": "none",
+   "adapted": "player KO (allies do not count) -> duty fails, return to the entry point, quest stays at the same sequence",
+   "label": "改編"
+  },
+  "timeLimit": {
+   "source": "client-sheet",
+   "value": 30,
+   "failureRule": "改編: timeout counts as lose"
+  }
+ },
+ "enemyActions": {
+  "candidates": [
+   {
+    "param": "DEF_ACTION_SUMMON_PET_BNPC",
+    "slot": 47,
+    "actionId": 1307,
+    "actionNameTc": "召喚II",
+    "actionRowExists": true,
+    "owner": "UNKNOWN",
+    "schedule": "UNKNOWN",
+    "probability": "UNKNOWN",
+    "label": "pack-reference",
+    "note": "QuestBattle DEF_ACTION_* parameter name + existing Action row; which enemy uses it, when and how often is not in any source"
+   }
+  ],
+  "note": "owner, schedule and probability are UNKNOWN in every local source; candidates are DEF_ACTION_* params joined to Action rows only",
+  "videoObservedCasts": null
+ },
+ "companions": {
+  "rule": "none (solo CFC ContentMemberType 1 MEASURED; scripted allies only after their names are bound)",
+  "label": "wp-quest-battle.md 4.5 default"
+ },
+ "uncoveredParams": null,
+ "source": {
+  "projectFile": "data/original-client/quest-battles/65.json",
+  "projectSheetCopy": {
+   "timeLimit": 30,
+   "levelSync": 50
+  }
+ }
+}

@@ -1,0 +1,1794 @@
+{
+ "schema": "e27-quest-battle-instance/1",
+ "lane": "qb-4",
+ "questBattleId": 80,
+ "status": "closed",
+ "closedReasons": [
+  "prompt-actor-unconfirmed",
+  "enemies-unbound=15/15"
+ ],
+ "planOrder": {
+  "source": "work/e26/plan/questbattle-enemies.md section 2",
+  "index": 78,
+  "of": 97
+ },
+ "quests": [
+  {
+   "questId": 66628,
+   "name": "大地的召喚",
+   "level": 35,
+   "nativeId": "JobSmn350_01092",
+   "promptStep": {
+    "step": {
+     "seq": 1,
+     "type": "talk",
+     "actors": [
+      {
+       "id": 1006787,
+       "name": "雅・蜜朵拉",
+       "kind": "ENpcResident"
+      },
+      {
+       "id": 2002388,
+       "name": null,
+       "kind": "EObj"
+      }
+     ],
+     "todos": [
+      "和榿木泉西南地區的雅・蜜朵拉對話"
+     ]
+    },
+    "projectEntry": {
+     "questSequence": 1,
+     "actor": {
+      "id": 1006787,
+      "define": "ACTOR1",
+      "name": "雅・蜜朵拉",
+      "listenerKind": "npc",
+      "listenerRow": 0,
+      "condition": [
+       0,
+       0
+      ]
+     },
+     "headScene": 2,
+     "promptScene": 2,
+     "scenes": [
+      2
+     ],
+     "confidence": "join",
+     "basis": [
+      "weak:battle-prompt-by-proximity",
+      "join:speaker-name"
+     ],
+     "label": "client-sheet (listener row) + client-lua-static (YesNoQuestBattle define) + INFERRED (alignment; the prompt follows the briefing scene of the NPC one sequence before the duty row)"
+    },
+    "label": "INFERRED (project entry alignment, quest-battles/<qb>.json entry.confidence); prompt actor OPEN until L-1"
+   },
+   "battleSteps": [
+    {
+     "seq": null,
+     "type": "quest-battle",
+     "actors": [],
+     "todos": []
+    }
+   ],
+   "battleStepNote": "quest-battle step(s) present in the Quest sheet (records.json)",
+   "afterStep": {
+    "seq": 2,
+    "type": "talk",
+    "actors": [
+     {
+      "id": 1006787,
+      "name": "雅・蜜朵拉",
+      "kind": "ENpcResident"
+     }
+    ],
+    "todos": [
+     "和雅・蜜朵拉對話"
+    ]
+   },
+   "questLogRule": "seq=late (wp-quest-battle.md 3.2): nothing changes at Yes; only a win applies the prompt step then QuestBattleResult",
+   "label": "MEASURED steps (work/quest-data/cache/records.json from the Quest sheet) ; alignment INFERRED"
+  }
+ ],
+ "territory": {
+  "territoryTypeId": 324,
+  "name": "e0081",
+  "bg": "ffxiv/fst_f1/fld/f1f4/level/f1f4",
+  "placeNameId": 57,
+  "placeName": "黑衣森林北部林區",
+  "cfc": 373,
+  "cfcRow": {
+   "ShortCode": "e0081",
+   "TerritoryType": 324,
+   "Content": 80,
+   "ContentLinkType": 5,
+   "ContentMemberType": 1,
+   "ClassJobLevelSync": 39,
+   "AcceptClassJobCategory": 142
+  },
+  "popRange": [
+   {
+    "levelRow": 4329955,
+    "position": [
+     -277.823,
+     -80.096,
+     479.813
+    ],
+    "yaw": 0.2594
+   }
+  ],
+  "label": "MEASURED (TC TerritoryType / ContentFinderCondition / PlaceName / Level Type 40 rows)"
+ },
+ "territoryRows": 1,
+ "levelSync": {
+  "questBattle": 39,
+  "cfcClassJobLevelSync": 39,
+  "agree": true,
+  "label": "MEASURED (QuestBattle / ContentFinderCondition)"
+ },
+ "timeLimit": {
+  "value": 30,
+  "unit": "minutes (INFERRED)",
+  "label": "MEASURED value (QuestBattle.TimeLimit)"
+ },
+ "questBattleScene": 1,
+ "start": {
+  "position": [
+   -277.823,
+   -80.096,
+   479.813
+  ],
+  "yaw": 0.2594,
+  "candidates": 1,
+  "label": "INFERRED (first Level Type 40 row of the battle territory; which layer set the client uses is OPEN)"
+ },
+ "enemies": [
+  {
+   "param": "INIT_POP_1_BOSS_TITAN_EGI_01",
+   "role": "enemy",
+   "wave": "boss",
+   "placement": {
+    "levelRow": 4301700,
+    "levelSheet": {
+     "territory": 324,
+     "type": 9,
+     "object": 2203,
+     "position": [
+      -268.302,
+      -79.426,
+      488.856
+     ],
+     "yaw": -1.9486
+    },
+    "levelTerritoryIsBattle": true,
+    "levelObjectMatchesProjectId": true,
+    "evidenceTier": "MEASURED (TC Level row = QuestBattle param value; client-sheet)",
+    "note": "the Level row places a BNpcBase only; it carries no BNpcName (placement-name evidence absent)"
+   },
+   "base": {
+    "bnpcBaseId": 2203,
+    "modelChara": 416,
+    "battalion": 4,
+    "label": "MEASURED (TC BNpcBase)",
+    "note": "kept separate from the name: unrelated monsters can share a base/model"
+   },
+   "name": {
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1403,
+    "candidateTextTC": "泰坦-艾基",
+    "candidateTextMatchesProjectFile": true,
+    "candidateLevelRef": 36,
+    "tier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "questTextHits": [
+     {
+      "questId": 66628,
+      "sheet": "quest/010/JobSmn350_01092",
+      "key": "YMHITRA_000_001",
+      "row": 52
+     },
+     {
+      "questId": 66628,
+      "sheet": "quest/010/JobSmn350_01092",
+      "key": "YMHITRA_000_011",
+      "row": 56
+     },
+     {
+      "questId": 66628,
+      "sheet": "quest/010/JobSmn350_01092",
+      "key": "YMHITRA_000_012",
+      "row": 57
+     },
+     {
+      "questId": 66628,
+      "sheet": "quest/010/JobSmn350_01092",
+      "key": "YMHITRA_000_052",
+      "row": 75
+     },
+     {
+      "questId": 66628,
+      "sheet": "quest/010/JobSmn350_01092",
+      "key": "YMHITRA_000_053",
+      "row": 76
+     },
+     {
+      "questId": 66628,
+      "sheet": "quest/010/JobSmn350_01092",
+      "key": "QIB_001_TODO_1",
+      "row": 79
+     },
+     {
+      "questId": 66628,
+      "sheet": "quest/010/JobSmn350_01092",
+      "key": "QIB_001_YMHITRA_BATTLETALK_02",
+      "row": 82
+     }
+    ],
+    "questTextHitsLabel": "MEASURED text occurrence; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "binding": {
+    "questBattleId": 80,
+    "param": "INIT_POP_1_BOSS_TITAN_EGI_01",
+    "levelRow": 4301700,
+    "bnpcBaseId": 2203,
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1403,
+    "role": "enemy",
+    "evidenceTier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "evidencePaths": [
+     "data/original-client/quest-battles/80.json",
+     "素材提取/named_tables/exd/Level",
+     "素材提取/named_tables/exd/BNpcName"
+    ],
+    "status": "candidate"
+   }
+  },
+  {
+   "param": "INIT_POP_1_EARTH_ELE_POP_01",
+   "role": "enemy",
+   "wave": 1,
+   "placement": {
+    "levelRow": 4301671,
+    "levelSheet": {
+     "territory": 324,
+     "type": 9,
+     "object": 2204,
+     "position": [
+      -265.565,
+      -79.593,
+      481.746
+     ],
+     "yaw": 0.0
+    },
+    "levelTerritoryIsBattle": true,
+    "levelObjectMatchesProjectId": true,
+    "evidenceTier": "MEASURED (TC Level row = QuestBattle param value; client-sheet)",
+    "note": "the Level row places a BNpcBase only; it carries no BNpcName (placement-name evidence absent)"
+   },
+   "base": {
+    "bnpcBaseId": 2204,
+    "modelChara": 386,
+    "battalion": 4,
+    "label": "MEASURED (TC BNpcBase)",
+    "note": "kept separate from the name: unrelated monsters can share a base/model"
+   },
+   "name": {
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1882,
+    "candidateTextTC": "懺悔之土",
+    "candidateTextMatchesProjectFile": true,
+    "candidateLevelRef": 32,
+    "tier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "questTextHits": [],
+    "questTextHitsLabel": "MEASURED text occurrence; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "binding": {
+    "questBattleId": 80,
+    "param": "INIT_POP_1_EARTH_ELE_POP_01",
+    "levelRow": 4301671,
+    "bnpcBaseId": 2204,
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1882,
+    "role": "enemy",
+    "evidenceTier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "evidencePaths": [
+     "data/original-client/quest-battles/80.json",
+     "素材提取/named_tables/exd/Level",
+     "素材提取/named_tables/exd/BNpcName"
+    ],
+    "status": "candidate"
+   }
+  },
+  {
+   "param": "INIT_POP_1_EARTH_ELE_POP_02",
+   "role": "enemy",
+   "wave": 1,
+   "placement": {
+    "levelRow": 4301672,
+    "levelSheet": {
+     "territory": 324,
+     "type": 9,
+     "object": 2204,
+     "position": [
+      -273.358,
+      -80.021,
+      489.553
+     ],
+     "yaw": 0.0
+    },
+    "levelTerritoryIsBattle": true,
+    "levelObjectMatchesProjectId": true,
+    "evidenceTier": "MEASURED (TC Level row = QuestBattle param value; client-sheet)",
+    "note": "the Level row places a BNpcBase only; it carries no BNpcName (placement-name evidence absent)"
+   },
+   "base": {
+    "bnpcBaseId": 2204,
+    "modelChara": 386,
+    "battalion": 4,
+    "label": "MEASURED (TC BNpcBase)",
+    "note": "kept separate from the name: unrelated monsters can share a base/model"
+   },
+   "name": {
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1882,
+    "candidateTextTC": "懺悔之土",
+    "candidateTextMatchesProjectFile": true,
+    "candidateLevelRef": 32,
+    "tier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "questTextHits": [],
+    "questTextHitsLabel": "MEASURED text occurrence; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "binding": {
+    "questBattleId": 80,
+    "param": "INIT_POP_1_EARTH_ELE_POP_02",
+    "levelRow": 4301672,
+    "bnpcBaseId": 2204,
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1882,
+    "role": "enemy",
+    "evidenceTier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "evidencePaths": [
+     "data/original-client/quest-battles/80.json",
+     "素材提取/named_tables/exd/Level",
+     "素材提取/named_tables/exd/BNpcName"
+    ],
+    "status": "candidate"
+   }
+  },
+  {
+   "param": "INIT_POP_1_EARTH_ELE_POP_03",
+   "role": "enemy",
+   "wave": 1,
+   "placement": {
+    "levelRow": 4301673,
+    "levelSheet": {
+     "territory": 324,
+     "type": 9,
+     "object": 2204,
+     "position": [
+      -279.273,
+      -80.009,
+      477.542
+     ],
+     "yaw": 0.0
+    },
+    "levelTerritoryIsBattle": true,
+    "levelObjectMatchesProjectId": true,
+    "evidenceTier": "MEASURED (TC Level row = QuestBattle param value; client-sheet)",
+    "note": "the Level row places a BNpcBase only; it carries no BNpcName (placement-name evidence absent)"
+   },
+   "base": {
+    "bnpcBaseId": 2204,
+    "modelChara": 386,
+    "battalion": 4,
+    "label": "MEASURED (TC BNpcBase)",
+    "note": "kept separate from the name: unrelated monsters can share a base/model"
+   },
+   "name": {
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1882,
+    "candidateTextTC": "懺悔之土",
+    "candidateTextMatchesProjectFile": true,
+    "candidateLevelRef": 32,
+    "tier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "questTextHits": [],
+    "questTextHitsLabel": "MEASURED text occurrence; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "binding": {
+    "questBattleId": 80,
+    "param": "INIT_POP_1_EARTH_ELE_POP_03",
+    "levelRow": 4301673,
+    "bnpcBaseId": 2204,
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1882,
+    "role": "enemy",
+    "evidenceTier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "evidencePaths": [
+     "data/original-client/quest-battles/80.json",
+     "素材提取/named_tables/exd/Level",
+     "素材提取/named_tables/exd/BNpcName"
+    ],
+    "status": "candidate"
+   }
+  },
+  {
+   "param": "INIT_POP_2_EARTH_GOLEM_POP_01",
+   "role": "enemy",
+   "wave": 2,
+   "placement": {
+    "levelRow": 4301681,
+    "levelSheet": {
+     "territory": 324,
+     "type": 9,
+     "object": 2205,
+     "position": [
+      -287.312,
+      -79.449,
+      489.493
+     ],
+     "yaw": -2.1183
+    },
+    "levelTerritoryIsBattle": true,
+    "levelObjectMatchesProjectId": true,
+    "evidenceTier": "MEASURED (TC Level row = QuestBattle param value; client-sheet)",
+    "note": "the Level row places a BNpcBase only; it carries no BNpcName (placement-name evidence absent)"
+   },
+   "base": {
+    "bnpcBaseId": 2205,
+    "modelChara": 84,
+    "battalion": 4,
+    "label": "MEASURED (TC BNpcBase)",
+    "note": "kept separate from the name: unrelated monsters can share a base/model"
+   },
+   "name": {
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1971,
+    "candidateTextTC": "冰磧魔像",
+    "candidateTextMatchesProjectFile": true,
+    "candidateLevelRef": 32,
+    "tier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "questTextHits": [],
+    "questTextHitsLabel": "MEASURED text occurrence; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "binding": {
+    "questBattleId": 80,
+    "param": "INIT_POP_2_EARTH_GOLEM_POP_01",
+    "levelRow": 4301681,
+    "bnpcBaseId": 2205,
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1971,
+    "role": "enemy",
+    "evidenceTier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "evidencePaths": [
+     "data/original-client/quest-battles/80.json",
+     "素材提取/named_tables/exd/Level",
+     "素材提取/named_tables/exd/BNpcName"
+    ],
+    "status": "candidate"
+   }
+  },
+  {
+   "param": "INIT_POP_2_EARTH_GOLEM_POP_02",
+   "role": "enemy",
+   "wave": 2,
+   "placement": {
+    "levelRow": 4301682,
+    "levelSheet": {
+     "territory": 324,
+     "type": 9,
+     "object": 2205,
+     "position": [
+      -281.253,
+      -79.384,
+      504.219
+     ],
+     "yaw": 3.025
+    },
+    "levelTerritoryIsBattle": true,
+    "levelObjectMatchesProjectId": true,
+    "evidenceTier": "MEASURED (TC Level row = QuestBattle param value; client-sheet)",
+    "note": "the Level row places a BNpcBase only; it carries no BNpcName (placement-name evidence absent)"
+   },
+   "base": {
+    "bnpcBaseId": 2205,
+    "modelChara": 84,
+    "battalion": 4,
+    "label": "MEASURED (TC BNpcBase)",
+    "note": "kept separate from the name: unrelated monsters can share a base/model"
+   },
+   "name": {
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1971,
+    "candidateTextTC": "冰磧魔像",
+    "candidateTextMatchesProjectFile": true,
+    "candidateLevelRef": 32,
+    "tier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "questTextHits": [],
+    "questTextHitsLabel": "MEASURED text occurrence; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "binding": {
+    "questBattleId": 80,
+    "param": "INIT_POP_2_EARTH_GOLEM_POP_02",
+    "levelRow": 4301682,
+    "bnpcBaseId": 2205,
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1971,
+    "role": "enemy",
+    "evidenceTier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "evidencePaths": [
+     "data/original-client/quest-battles/80.json",
+     "素材提取/named_tables/exd/Level",
+     "素材提取/named_tables/exd/BNpcName"
+    ],
+    "status": "candidate"
+   }
+  },
+  {
+   "param": "INIT_POP_2_EARTH_GOLEM_POP_03",
+   "role": "enemy",
+   "wave": 2,
+   "placement": {
+    "levelRow": 4301686,
+    "levelSheet": {
+     "territory": 324,
+     "type": 9,
+     "object": 2205,
+     "position": [
+      -276.373,
+      -81.131,
+      463.548
+     ],
+     "yaw": -2.6513
+    },
+    "levelTerritoryIsBattle": true,
+    "levelObjectMatchesProjectId": true,
+    "evidenceTier": "MEASURED (TC Level row = QuestBattle param value; client-sheet)",
+    "note": "the Level row places a BNpcBase only; it carries no BNpcName (placement-name evidence absent)"
+   },
+   "base": {
+    "bnpcBaseId": 2205,
+    "modelChara": 84,
+    "battalion": 4,
+    "label": "MEASURED (TC BNpcBase)",
+    "note": "kept separate from the name: unrelated monsters can share a base/model"
+   },
+   "name": {
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1971,
+    "candidateTextTC": "冰磧魔像",
+    "candidateTextMatchesProjectFile": true,
+    "candidateLevelRef": 32,
+    "tier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "questTextHits": [],
+    "questTextHitsLabel": "MEASURED text occurrence; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "binding": {
+    "questBattleId": 80,
+    "param": "INIT_POP_2_EARTH_GOLEM_POP_03",
+    "levelRow": 4301686,
+    "bnpcBaseId": 2205,
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1971,
+    "role": "enemy",
+    "evidenceTier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "evidencePaths": [
+     "data/original-client/quest-battles/80.json",
+     "素材提取/named_tables/exd/Level",
+     "素材提取/named_tables/exd/BNpcName"
+    ],
+    "status": "candidate"
+   }
+  },
+  {
+   "param": "INIT_POP_2_EARTH_GOLEM_POP_04",
+   "role": "enemy",
+   "wave": 2,
+   "placement": {
+    "levelRow": 4321624,
+    "levelSheet": {
+     "territory": 324,
+     "type": 9,
+     "object": 2205,
+     "position": [
+      -297.215,
+      -79.709,
+      498.454
+     ],
+     "yaw": 0.0
+    },
+    "levelTerritoryIsBattle": true,
+    "levelObjectMatchesProjectId": true,
+    "evidenceTier": "MEASURED (TC Level row = QuestBattle param value; client-sheet)",
+    "note": "the Level row places a BNpcBase only; it carries no BNpcName (placement-name evidence absent)"
+   },
+   "base": {
+    "bnpcBaseId": 2205,
+    "modelChara": 84,
+    "battalion": 4,
+    "label": "MEASURED (TC BNpcBase)",
+    "note": "kept separate from the name: unrelated monsters can share a base/model"
+   },
+   "name": {
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1971,
+    "candidateTextTC": "冰磧魔像",
+    "candidateTextMatchesProjectFile": true,
+    "candidateLevelRef": 32,
+    "tier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "questTextHits": [],
+    "questTextHitsLabel": "MEASURED text occurrence; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "binding": {
+    "questBattleId": 80,
+    "param": "INIT_POP_2_EARTH_GOLEM_POP_04",
+    "levelRow": 4321624,
+    "bnpcBaseId": 2205,
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1971,
+    "role": "enemy",
+    "evidenceTier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "evidencePaths": [
+     "data/original-client/quest-battles/80.json",
+     "素材提取/named_tables/exd/Level",
+     "素材提取/named_tables/exd/BNpcName"
+    ],
+    "status": "candidate"
+   }
+  },
+  {
+   "param": "INIT_POP_2_EARTH_GOLEM_POP_05",
+   "role": "enemy",
+   "wave": 2,
+   "placement": {
+    "levelRow": 4321625,
+    "levelSheet": {
+     "territory": 324,
+     "type": 9,
+     "object": 2205,
+     "position": [
+      -296.654,
+      -79.26,
+      473.412
+     ],
+     "yaw": 0.0
+    },
+    "levelTerritoryIsBattle": true,
+    "levelObjectMatchesProjectId": true,
+    "evidenceTier": "MEASURED (TC Level row = QuestBattle param value; client-sheet)",
+    "note": "the Level row places a BNpcBase only; it carries no BNpcName (placement-name evidence absent)"
+   },
+   "base": {
+    "bnpcBaseId": 2205,
+    "modelChara": 84,
+    "battalion": 4,
+    "label": "MEASURED (TC BNpcBase)",
+    "note": "kept separate from the name: unrelated monsters can share a base/model"
+   },
+   "name": {
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1971,
+    "candidateTextTC": "冰磧魔像",
+    "candidateTextMatchesProjectFile": true,
+    "candidateLevelRef": 32,
+    "tier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "questTextHits": [],
+    "questTextHitsLabel": "MEASURED text occurrence; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "binding": {
+    "questBattleId": 80,
+    "param": "INIT_POP_2_EARTH_GOLEM_POP_05",
+    "levelRow": 4321625,
+    "bnpcBaseId": 2205,
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1971,
+    "role": "enemy",
+    "evidenceTier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "evidencePaths": [
+     "data/original-client/quest-battles/80.json",
+     "素材提取/named_tables/exd/Level",
+     "素材提取/named_tables/exd/BNpcName"
+    ],
+    "status": "candidate"
+   }
+  },
+  {
+   "param": "INIT_POP_2_EARTH_GOLEM_POP_06",
+   "role": "enemy",
+   "wave": 2,
+   "placement": {
+    "levelRow": 4321626,
+    "levelSheet": {
+     "territory": 324,
+     "type": 9,
+     "object": 2205,
+     "position": [
+      -270.867,
+      -80.471,
+      484.088
+     ],
+     "yaw": 0.0
+    },
+    "levelTerritoryIsBattle": true,
+    "levelObjectMatchesProjectId": true,
+    "evidenceTier": "MEASURED (TC Level row = QuestBattle param value; client-sheet)",
+    "note": "the Level row places a BNpcBase only; it carries no BNpcName (placement-name evidence absent)"
+   },
+   "base": {
+    "bnpcBaseId": 2205,
+    "modelChara": 84,
+    "battalion": 4,
+    "label": "MEASURED (TC BNpcBase)",
+    "note": "kept separate from the name: unrelated monsters can share a base/model"
+   },
+   "name": {
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1971,
+    "candidateTextTC": "冰磧魔像",
+    "candidateTextMatchesProjectFile": true,
+    "candidateLevelRef": 32,
+    "tier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "questTextHits": [],
+    "questTextHitsLabel": "MEASURED text occurrence; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "binding": {
+    "questBattleId": 80,
+    "param": "INIT_POP_2_EARTH_GOLEM_POP_06",
+    "levelRow": 4321626,
+    "bnpcBaseId": 2205,
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1971,
+    "role": "enemy",
+    "evidenceTier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "evidencePaths": [
+     "data/original-client/quest-battles/80.json",
+     "素材提取/named_tables/exd/Level",
+     "素材提取/named_tables/exd/BNpcName"
+    ],
+    "status": "candidate"
+   }
+  },
+  {
+   "param": "INIT_POP_2_EARTH_GOLEM_POP_07",
+   "role": "enemy",
+   "wave": 2,
+   "placement": {
+    "levelRow": 4321627,
+    "levelSheet": {
+     "territory": 324,
+     "type": 9,
+     "object": 2205,
+     "position": [
+      -255.806,
+      -79.47,
+      474.739
+     ],
+     "yaw": 0.0
+    },
+    "levelTerritoryIsBattle": true,
+    "levelObjectMatchesProjectId": true,
+    "evidenceTier": "MEASURED (TC Level row = QuestBattle param value; client-sheet)",
+    "note": "the Level row places a BNpcBase only; it carries no BNpcName (placement-name evidence absent)"
+   },
+   "base": {
+    "bnpcBaseId": 2205,
+    "modelChara": 84,
+    "battalion": 4,
+    "label": "MEASURED (TC BNpcBase)",
+    "note": "kept separate from the name: unrelated monsters can share a base/model"
+   },
+   "name": {
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1971,
+    "candidateTextTC": "冰磧魔像",
+    "candidateTextMatchesProjectFile": true,
+    "candidateLevelRef": 32,
+    "tier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "questTextHits": [],
+    "questTextHitsLabel": "MEASURED text occurrence; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "binding": {
+    "questBattleId": 80,
+    "param": "INIT_POP_2_EARTH_GOLEM_POP_07",
+    "levelRow": 4321627,
+    "bnpcBaseId": 2205,
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1971,
+    "role": "enemy",
+    "evidenceTier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "evidencePaths": [
+     "data/original-client/quest-battles/80.json",
+     "素材提取/named_tables/exd/Level",
+     "素材提取/named_tables/exd/BNpcName"
+    ],
+    "status": "candidate"
+   }
+  },
+  {
+   "param": "INIT_POP_2_EARTH_GOLEM_POP_08",
+   "role": "enemy",
+   "wave": 2,
+   "placement": {
+    "levelRow": 4321628,
+    "levelSheet": {
+     "territory": 324,
+     "type": 9,
+     "object": 2205,
+     "position": [
+      -269.502,
+      -77.184,
+      511.574
+     ],
+     "yaw": 0.0
+    },
+    "levelTerritoryIsBattle": true,
+    "levelObjectMatchesProjectId": true,
+    "evidenceTier": "MEASURED (TC Level row = QuestBattle param value; client-sheet)",
+    "note": "the Level row places a BNpcBase only; it carries no BNpcName (placement-name evidence absent)"
+   },
+   "base": {
+    "bnpcBaseId": 2205,
+    "modelChara": 84,
+    "battalion": 4,
+    "label": "MEASURED (TC BNpcBase)",
+    "note": "kept separate from the name: unrelated monsters can share a base/model"
+   },
+   "name": {
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1971,
+    "candidateTextTC": "冰磧魔像",
+    "candidateTextMatchesProjectFile": true,
+    "candidateLevelRef": 32,
+    "tier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "questTextHits": [],
+    "questTextHitsLabel": "MEASURED text occurrence; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "binding": {
+    "questBattleId": 80,
+    "param": "INIT_POP_2_EARTH_GOLEM_POP_08",
+    "levelRow": 4321628,
+    "bnpcBaseId": 2205,
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1971,
+    "role": "enemy",
+    "evidenceTier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "evidencePaths": [
+     "data/original-client/quest-battles/80.json",
+     "素材提取/named_tables/exd/Level",
+     "素材提取/named_tables/exd/BNpcName"
+    ],
+    "status": "candidate"
+   }
+  },
+  {
+   "param": "INIT_POP_2_EARTH_GOLEM_POP_09",
+   "role": "enemy",
+   "wave": 2,
+   "placement": {
+    "levelRow": 4321629,
+    "levelSheet": {
+     "territory": 324,
+     "type": 9,
+     "object": 2205,
+     "position": [
+      -294.53,
+      -79.217,
+      514.253
+     ],
+     "yaw": 0.0
+    },
+    "levelTerritoryIsBattle": true,
+    "levelObjectMatchesProjectId": true,
+    "evidenceTier": "MEASURED (TC Level row = QuestBattle param value; client-sheet)",
+    "note": "the Level row places a BNpcBase only; it carries no BNpcName (placement-name evidence absent)"
+   },
+   "base": {
+    "bnpcBaseId": 2205,
+    "modelChara": 84,
+    "battalion": 4,
+    "label": "MEASURED (TC BNpcBase)",
+    "note": "kept separate from the name: unrelated monsters can share a base/model"
+   },
+   "name": {
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1971,
+    "candidateTextTC": "冰磧魔像",
+    "candidateTextMatchesProjectFile": true,
+    "candidateLevelRef": 32,
+    "tier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "questTextHits": [],
+    "questTextHitsLabel": "MEASURED text occurrence; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "binding": {
+    "questBattleId": 80,
+    "param": "INIT_POP_2_EARTH_GOLEM_POP_09",
+    "levelRow": 4321629,
+    "bnpcBaseId": 2205,
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1971,
+    "role": "enemy",
+    "evidenceTier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "evidencePaths": [
+     "data/original-client/quest-battles/80.json",
+     "素材提取/named_tables/exd/Level",
+     "素材提取/named_tables/exd/BNpcName"
+    ],
+    "status": "candidate"
+   }
+  },
+  {
+   "param": "INIT_POP_3_TRISTAN_01",
+   "role": "enemy",
+   "wave": 3,
+   "placement": {
+    "levelRow": 4301698,
+    "levelSheet": {
+     "territory": 324,
+     "type": 9,
+     "object": 2206,
+     "position": [
+      -273.337,
+      -79.547,
+      497.521
+     ],
+     "yaw": -3.0011
+    },
+    "levelTerritoryIsBattle": true,
+    "levelObjectMatchesProjectId": true,
+    "evidenceTier": "MEASURED (TC Level row = QuestBattle param value; client-sheet)",
+    "note": "the Level row places a BNpcBase only; it carries no BNpcName (placement-name evidence absent)"
+   },
+   "base": {
+    "bnpcBaseId": 2206,
+    "modelChara": 0,
+    "battalion": 4,
+    "label": "MEASURED (TC BNpcBase)",
+    "note": "kept separate from the name: unrelated monsters can share a base/model"
+   },
+   "name": {
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 2211,
+    "candidateTextTC": "黑色召喚士",
+    "candidateTextMatchesProjectFile": true,
+    "candidateLevelRef": 36,
+    "tier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "questTextHits": [
+     {
+      "questId": 66628,
+      "sheet": "quest/010/JobSmn350_01092",
+      "key": "TRISTAN_000_026",
+      "row": 64
+     },
+     {
+      "questId": 66628,
+      "sheet": "quest/010/JobSmn350_01092",
+      "key": "TRISTAN_000_030",
+      "row": 65
+     },
+     {
+      "questId": 66628,
+      "sheet": "quest/010/JobSmn350_01092",
+      "key": "TRISTAN_000_031",
+      "row": 66
+     },
+     {
+      "questId": 66628,
+      "sheet": "quest/010/JobSmn350_01092",
+      "key": "TRISTAN_000_032",
+      "row": 67
+     },
+     {
+      "questId": 66628,
+      "sheet": "quest/010/JobSmn350_01092",
+      "key": "TRISTAN_000_034",
+      "row": 68
+     },
+     {
+      "questId": 66628,
+      "sheet": "quest/010/JobSmn350_01092",
+      "key": "TRISTAN_000_036",
+      "row": 70
+     },
+     {
+      "questId": 66628,
+      "sheet": "quest/010/JobSmn350_01092",
+      "key": "QIB_001_TODO_2",
+      "row": 80
+     },
+     {
+      "questId": 66628,
+      "sheet": "quest/010/JobSmn350_01092",
+      "key": "QIB_001_YMHITRA_BATTLETALK_07",
+      "row": 87
+     }
+    ],
+    "questTextHitsLabel": "MEASURED text occurrence; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "binding": {
+    "questBattleId": 80,
+    "param": "INIT_POP_3_TRISTAN_01",
+    "levelRow": 4301698,
+    "bnpcBaseId": 2206,
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 2211,
+    "role": "enemy",
+    "evidenceTier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "evidencePaths": [
+     "data/original-client/quest-battles/80.json",
+     "素材提取/named_tables/exd/Level",
+     "素材提取/named_tables/exd/BNpcName"
+    ],
+    "status": "candidate"
+   }
+  },
+  {
+   "param": "INIT_POP_3_BOSS_IFRIT_EGI_01",
+   "role": "enemy",
+   "wave": "boss",
+   "placement": {
+    "levelRow": 4301699,
+    "levelSheet": {
+     "territory": 324,
+     "type": 9,
+     "object": 2207,
+     "position": [
+      -275.166,
+      -79.749,
+      492.926
+     ],
+     "yaw": -2.6469
+    },
+    "levelTerritoryIsBattle": true,
+    "levelObjectMatchesProjectId": true,
+    "evidenceTier": "MEASURED (TC Level row = QuestBattle param value; client-sheet)",
+    "note": "the Level row places a BNpcBase only; it carries no BNpcName (placement-name evidence absent)"
+   },
+   "base": {
+    "bnpcBaseId": 2207,
+    "modelChara": 415,
+    "battalion": 4,
+    "label": "MEASURED (TC BNpcBase)",
+    "note": "kept separate from the name: unrelated monsters can share a base/model"
+   },
+   "name": {
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1881,
+    "candidateTextTC": "伊弗利特-艾基",
+    "candidateTextMatchesProjectFile": true,
+    "candidateLevelRef": 35,
+    "tier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "questTextHits": [],
+    "questTextHitsLabel": "MEASURED text occurrence; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "binding": {
+    "questBattleId": 80,
+    "param": "INIT_POP_3_BOSS_IFRIT_EGI_01",
+    "levelRow": 4301699,
+    "bnpcBaseId": 2207,
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1881,
+    "role": "enemy",
+    "evidenceTier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "evidencePaths": [
+     "data/original-client/quest-battles/80.json",
+     "素材提取/named_tables/exd/Level",
+     "素材提取/named_tables/exd/BNpcName"
+    ],
+    "status": "candidate"
+   }
+  }
+ ],
+ "allies": [
+  {
+   "param": "INIT_P_POP_MITRA_01",
+   "role": "ally",
+   "wave": null,
+   "placement": {
+    "levelRow": 4301637,
+    "levelSheet": {
+     "territory": 324,
+     "type": 9,
+     "object": 2208,
+     "position": [
+      -275.233,
+      -80.609,
+      479.012
+     ],
+     "yaw": 0.6309
+    },
+    "levelTerritoryIsBattle": true,
+    "levelObjectMatchesProjectId": true,
+    "evidenceTier": "MEASURED (TC Level row = QuestBattle param value; client-sheet)",
+    "note": "the Level row places a BNpcBase only; it carries no BNpcName (placement-name evidence absent)"
+   },
+   "base": {
+    "bnpcBaseId": 2208,
+    "modelChara": 0,
+    "battalion": 0,
+    "label": "MEASURED (TC BNpcBase)",
+    "note": "kept separate from the name: unrelated monsters can share a base/model"
+   },
+   "name": {
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1640,
+    "candidateTextTC": "博學 雅・蜜朵拉",
+    "candidateTextMatchesProjectFile": true,
+    "candidateLevelRef": 35,
+    "tier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "questTextHits": [],
+    "questTextHitsLabel": "MEASURED text occurrence; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "binding": {
+    "questBattleId": 80,
+    "param": "INIT_P_POP_MITRA_01",
+    "levelRow": 4301637,
+    "bnpcBaseId": 2208,
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1640,
+    "role": "ally",
+    "evidenceTier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "evidencePaths": [
+     "data/original-client/quest-battles/80.json",
+     "素材提取/named_tables/exd/Level",
+     "素材提取/named_tables/exd/BNpcName"
+    ],
+    "status": "candidate"
+   }
+  }
+ ],
+ "otherActors": [
+  {
+   "param": "EOBJ_DAMAGE_RANGE_EARTH_01",
+   "role": "other",
+   "wave": null,
+   "placement": {
+    "levelRow": 4321459,
+    "levelSheet": {
+     "territory": 324,
+     "type": 45,
+     "object": 2002500,
+     "position": [
+      -287.227,
+      -79.42,
+      488.637
+     ],
+     "yaw": 0.0
+    },
+    "levelTerritoryIsBattle": true,
+    "levelObjectMatchesProjectId": false,
+    "evidenceTier": "MEASURED (TC Level row = QuestBattle param value; client-sheet)",
+    "note": "the Level row places a BNpcBase only; it carries no BNpcName (placement-name evidence absent)"
+   },
+   "base": {
+    "bnpcBaseId": null,
+    "modelChara": null,
+    "battalion": null,
+    "label": "MEASURED (TC BNpcBase)",
+    "note": "kept separate from the name: unrelated monsters can share a base/model"
+   },
+   "name": {
+    "bnpcNameId": null,
+    "candidateBnpcNameId": null,
+    "candidateTextTC": null,
+    "candidateTextMatchesProjectFile": null,
+    "candidateLevelRef": null,
+    "tier": "none",
+    "questTextHits": [],
+    "questTextHitsLabel": "MEASURED text occurrence; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "binding": {
+    "questBattleId": 80,
+    "param": "EOBJ_DAMAGE_RANGE_EARTH_01",
+    "levelRow": 4321459,
+    "bnpcBaseId": null,
+    "bnpcNameId": null,
+    "candidateBnpcNameId": null,
+    "role": "other",
+    "evidenceTier": "none",
+    "evidencePaths": [
+     "data/original-client/quest-battles/80.json",
+     "素材提取/named_tables/exd/Level",
+     "素材提取/named_tables/exd/BNpcName"
+    ],
+    "status": "open"
+   }
+  },
+  {
+   "param": "EOBJ_DAMAGE_RANGE_EARTH_02",
+   "role": "other",
+   "wave": null,
+   "placement": {
+    "levelRow": 4321585,
+    "levelSheet": {
+     "territory": 324,
+     "type": 45,
+     "object": 2002500,
+     "position": [
+      -280.812,
+      -79.454,
+      502.495
+     ],
+     "yaw": -0.0
+    },
+    "levelTerritoryIsBattle": true,
+    "levelObjectMatchesProjectId": false,
+    "evidenceTier": "MEASURED (TC Level row = QuestBattle param value; client-sheet)",
+    "note": "the Level row places a BNpcBase only; it carries no BNpcName (placement-name evidence absent)"
+   },
+   "base": {
+    "bnpcBaseId": null,
+    "modelChara": null,
+    "battalion": null,
+    "label": "MEASURED (TC BNpcBase)",
+    "note": "kept separate from the name: unrelated monsters can share a base/model"
+   },
+   "name": {
+    "bnpcNameId": null,
+    "candidateBnpcNameId": null,
+    "candidateTextTC": null,
+    "candidateTextMatchesProjectFile": null,
+    "candidateLevelRef": null,
+    "tier": "none",
+    "questTextHits": [],
+    "questTextHitsLabel": "MEASURED text occurrence; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "binding": {
+    "questBattleId": 80,
+    "param": "EOBJ_DAMAGE_RANGE_EARTH_02",
+    "levelRow": 4321585,
+    "bnpcBaseId": null,
+    "bnpcNameId": null,
+    "candidateBnpcNameId": null,
+    "role": "other",
+    "evidenceTier": "none",
+    "evidencePaths": [
+     "data/original-client/quest-battles/80.json",
+     "素材提取/named_tables/exd/Level",
+     "素材提取/named_tables/exd/BNpcName"
+    ],
+    "status": "open"
+   }
+  },
+  {
+   "param": "EOBJ_DAMAGE_RANGE_EARTH_03",
+   "role": "other",
+   "wave": null,
+   "placement": {
+    "levelRow": 4321586,
+    "levelSheet": {
+     "territory": 324,
+     "type": 45,
+     "object": 2002500,
+     "position": [
+      -276.547,
+      -81.107,
+      463.179
+     ],
+     "yaw": 0.0
+    },
+    "levelTerritoryIsBattle": true,
+    "levelObjectMatchesProjectId": false,
+    "evidenceTier": "MEASURED (TC Level row = QuestBattle param value; client-sheet)",
+    "note": "the Level row places a BNpcBase only; it carries no BNpcName (placement-name evidence absent)"
+   },
+   "base": {
+    "bnpcBaseId": null,
+    "modelChara": null,
+    "battalion": null,
+    "label": "MEASURED (TC BNpcBase)",
+    "note": "kept separate from the name: unrelated monsters can share a base/model"
+   },
+   "name": {
+    "bnpcNameId": null,
+    "candidateBnpcNameId": null,
+    "candidateTextTC": null,
+    "candidateTextMatchesProjectFile": null,
+    "candidateLevelRef": null,
+    "tier": "none",
+    "questTextHits": [],
+    "questTextHitsLabel": "MEASURED text occurrence; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "binding": {
+    "questBattleId": 80,
+    "param": "EOBJ_DAMAGE_RANGE_EARTH_03",
+    "levelRow": 4321586,
+    "bnpcBaseId": null,
+    "bnpcNameId": null,
+    "candidateBnpcNameId": null,
+    "role": "other",
+    "evidenceTier": "none",
+    "evidencePaths": [
+     "data/original-client/quest-battles/80.json",
+     "素材提取/named_tables/exd/Level",
+     "素材提取/named_tables/exd/BNpcName"
+    ],
+    "status": "open"
+   }
+  },
+  {
+   "param": "EOBJ_DAMAGE_RANGE_EARTH_04",
+   "role": "other",
+   "wave": null,
+   "placement": {
+    "levelRow": 4321587,
+    "levelSheet": {
+     "territory": 324,
+     "type": 45,
+     "object": 2002500,
+     "position": [
+      -297.266,
+      -79.69,
+      498.251
+     ],
+     "yaw": 0.0
+    },
+    "levelTerritoryIsBattle": true,
+    "levelObjectMatchesProjectId": false,
+    "evidenceTier": "MEASURED (TC Level row = QuestBattle param value; client-sheet)",
+    "note": "the Level row places a BNpcBase only; it carries no BNpcName (placement-name evidence absent)"
+   },
+   "base": {
+    "bnpcBaseId": null,
+    "modelChara": null,
+    "battalion": null,
+    "label": "MEASURED (TC BNpcBase)",
+    "note": "kept separate from the name: unrelated monsters can share a base/model"
+   },
+   "name": {
+    "bnpcNameId": null,
+    "candidateBnpcNameId": null,
+    "candidateTextTC": null,
+    "candidateTextMatchesProjectFile": null,
+    "candidateLevelRef": null,
+    "tier": "none",
+    "questTextHits": [],
+    "questTextHitsLabel": "MEASURED text occurrence; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "binding": {
+    "questBattleId": 80,
+    "param": "EOBJ_DAMAGE_RANGE_EARTH_04",
+    "levelRow": 4321587,
+    "bnpcBaseId": null,
+    "bnpcNameId": null,
+    "candidateBnpcNameId": null,
+    "role": "other",
+    "evidenceTier": "none",
+    "evidencePaths": [
+     "data/original-client/quest-battles/80.json",
+     "素材提取/named_tables/exd/Level",
+     "素材提取/named_tables/exd/BNpcName"
+    ],
+    "status": "open"
+   }
+  },
+  {
+   "param": "EOBJ_DAMAGE_RANGE_EARTH_05",
+   "role": "other",
+   "wave": null,
+   "placement": {
+    "levelRow": 4321588,
+    "levelSheet": {
+     "territory": 324,
+     "type": 45,
+     "object": 2002500,
+     "position": [
+      -296.518,
+      -79.288,
+      472.396
+     ],
+     "yaw": 0.0
+    },
+    "levelTerritoryIsBattle": true,
+    "levelObjectMatchesProjectId": false,
+    "evidenceTier": "MEASURED (TC Level row = QuestBattle param value; client-sheet)",
+    "note": "the Level row places a BNpcBase only; it carries no BNpcName (placement-name evidence absent)"
+   },
+   "base": {
+    "bnpcBaseId": null,
+    "modelChara": null,
+    "battalion": null,
+    "label": "MEASURED (TC BNpcBase)",
+    "note": "kept separate from the name: unrelated monsters can share a base/model"
+   },
+   "name": {
+    "bnpcNameId": null,
+    "candidateBnpcNameId": null,
+    "candidateTextTC": null,
+    "candidateTextMatchesProjectFile": null,
+    "candidateLevelRef": null,
+    "tier": "none",
+    "questTextHits": [],
+    "questTextHitsLabel": "MEASURED text occurrence; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "binding": {
+    "questBattleId": 80,
+    "param": "EOBJ_DAMAGE_RANGE_EARTH_05",
+    "levelRow": 4321588,
+    "bnpcBaseId": null,
+    "bnpcNameId": null,
+    "candidateBnpcNameId": null,
+    "role": "other",
+    "evidenceTier": "none",
+    "evidencePaths": [
+     "data/original-client/quest-battles/80.json",
+     "素材提取/named_tables/exd/Level",
+     "素材提取/named_tables/exd/BNpcName"
+    ],
+    "status": "open"
+   }
+  },
+  {
+   "param": "EOBJ_DAMAGE_RANGE_EARTH_06",
+   "role": "other",
+   "wave": null,
+   "placement": {
+    "levelRow": 4321589,
+    "levelSheet": {
+     "territory": 324,
+     "type": 45,
+     "object": 2002500,
+     "position": [
+      -270.605,
+      -80.474,
+      483.565
+     ],
+     "yaw": 0.0
+    },
+    "levelTerritoryIsBattle": true,
+    "levelObjectMatchesProjectId": false,
+    "evidenceTier": "MEASURED (TC Level row = QuestBattle param value; client-sheet)",
+    "note": "the Level row places a BNpcBase only; it carries no BNpcName (placement-name evidence absent)"
+   },
+   "base": {
+    "bnpcBaseId": null,
+    "modelChara": null,
+    "battalion": null,
+    "label": "MEASURED (TC BNpcBase)",
+    "note": "kept separate from the name: unrelated monsters can share a base/model"
+   },
+   "name": {
+    "bnpcNameId": null,
+    "candidateBnpcNameId": null,
+    "candidateTextTC": null,
+    "candidateTextMatchesProjectFile": null,
+    "candidateLevelRef": null,
+    "tier": "none",
+    "questTextHits": [],
+    "questTextHitsLabel": "MEASURED text occurrence; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "binding": {
+    "questBattleId": 80,
+    "param": "EOBJ_DAMAGE_RANGE_EARTH_06",
+    "levelRow": 4321589,
+    "bnpcBaseId": null,
+    "bnpcNameId": null,
+    "candidateBnpcNameId": null,
+    "role": "other",
+    "evidenceTier": "none",
+    "evidencePaths": [
+     "data/original-client/quest-battles/80.json",
+     "素材提取/named_tables/exd/Level",
+     "素材提取/named_tables/exd/BNpcName"
+    ],
+    "status": "open"
+   }
+  },
+  {
+   "param": "EOBJ_DAMAGE_RANGE_EARTH_07",
+   "role": "other",
+   "wave": null,
+   "placement": {
+    "levelRow": 4321590,
+    "levelSheet": {
+     "territory": 324,
+     "type": 45,
+     "object": 2002500,
+     "position": [
+      -255.954,
+      -79.382,
+      473.689
+     ],
+     "yaw": 0.0
+    },
+    "levelTerritoryIsBattle": true,
+    "levelObjectMatchesProjectId": false,
+    "evidenceTier": "MEASURED (TC Level row = QuestBattle param value; client-sheet)",
+    "note": "the Level row places a BNpcBase only; it carries no BNpcName (placement-name evidence absent)"
+   },
+   "base": {
+    "bnpcBaseId": null,
+    "modelChara": null,
+    "battalion": null,
+    "label": "MEASURED (TC BNpcBase)",
+    "note": "kept separate from the name: unrelated monsters can share a base/model"
+   },
+   "name": {
+    "bnpcNameId": null,
+    "candidateBnpcNameId": null,
+    "candidateTextTC": null,
+    "candidateTextMatchesProjectFile": null,
+    "candidateLevelRef": null,
+    "tier": "none",
+    "questTextHits": [],
+    "questTextHitsLabel": "MEASURED text occurrence; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "binding": {
+    "questBattleId": 80,
+    "param": "EOBJ_DAMAGE_RANGE_EARTH_07",
+    "levelRow": 4321590,
+    "bnpcBaseId": null,
+    "bnpcNameId": null,
+    "candidateBnpcNameId": null,
+    "role": "other",
+    "evidenceTier": "none",
+    "evidencePaths": [
+     "data/original-client/quest-battles/80.json",
+     "素材提取/named_tables/exd/Level",
+     "素材提取/named_tables/exd/BNpcName"
+    ],
+    "status": "open"
+   }
+  },
+  {
+   "param": "EOBJ_DAMAGE_RANGE_EARTH_08",
+   "role": "other",
+   "wave": null,
+   "placement": {
+    "levelRow": 4321591,
+    "levelSheet": {
+     "territory": 324,
+     "type": 45,
+     "object": 2002500,
+     "position": [
+      -269.224,
+      -77.344,
+      510.199
+     ],
+     "yaw": 0.0
+    },
+    "levelTerritoryIsBattle": true,
+    "levelObjectMatchesProjectId": false,
+    "evidenceTier": "MEASURED (TC Level row = QuestBattle param value; client-sheet)",
+    "note": "the Level row places a BNpcBase only; it carries no BNpcName (placement-name evidence absent)"
+   },
+   "base": {
+    "bnpcBaseId": null,
+    "modelChara": null,
+    "battalion": null,
+    "label": "MEASURED (TC BNpcBase)",
+    "note": "kept separate from the name: unrelated monsters can share a base/model"
+   },
+   "name": {
+    "bnpcNameId": null,
+    "candidateBnpcNameId": null,
+    "candidateTextTC": null,
+    "candidateTextMatchesProjectFile": null,
+    "candidateLevelRef": null,
+    "tier": "none",
+    "questTextHits": [],
+    "questTextHitsLabel": "MEASURED text occurrence; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "binding": {
+    "questBattleId": 80,
+    "param": "EOBJ_DAMAGE_RANGE_EARTH_08",
+    "levelRow": 4321591,
+    "bnpcBaseId": null,
+    "bnpcNameId": null,
+    "candidateBnpcNameId": null,
+    "role": "other",
+    "evidenceTier": "none",
+    "evidencePaths": [
+     "data/original-client/quest-battles/80.json",
+     "素材提取/named_tables/exd/Level",
+     "素材提取/named_tables/exd/BNpcName"
+    ],
+    "status": "open"
+   }
+  },
+  {
+   "param": "EOBJ_DAMAGE_RANGE_EARTH_09",
+   "role": "other",
+   "wave": null,
+   "placement": {
+    "levelRow": 4321623,
+    "levelSheet": {
+     "territory": 324,
+     "type": 45,
+     "object": 2002500,
+     "position": [
+      -294.342,
+      -79.279,
+      513.496
+     ],
+     "yaw": 0.0
+    },
+    "levelTerritoryIsBattle": true,
+    "levelObjectMatchesProjectId": false,
+    "evidenceTier": "MEASURED (TC Level row = QuestBattle param value; client-sheet)",
+    "note": "the Level row places a BNpcBase only; it carries no BNpcName (placement-name evidence absent)"
+   },
+   "base": {
+    "bnpcBaseId": null,
+    "modelChara": null,
+    "battalion": null,
+    "label": "MEASURED (TC BNpcBase)",
+    "note": "kept separate from the name: unrelated monsters can share a base/model"
+   },
+   "name": {
+    "bnpcNameId": null,
+    "candidateBnpcNameId": null,
+    "candidateTextTC": null,
+    "candidateTextMatchesProjectFile": null,
+    "candidateLevelRef": null,
+    "tier": "none",
+    "questTextHits": [],
+    "questTextHitsLabel": "MEASURED text occurrence; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "binding": {
+    "questBattleId": 80,
+    "param": "EOBJ_DAMAGE_RANGE_EARTH_09",
+    "levelRow": 4321623,
+    "bnpcBaseId": null,
+    "bnpcNameId": null,
+    "candidateBnpcNameId": null,
+    "role": "other",
+    "evidenceTier": "none",
+    "evidencePaths": [
+     "data/original-client/quest-battles/80.json",
+     "素材提取/named_tables/exd/Level",
+     "素材提取/named_tables/exd/BNpcName"
+    ],
+    "status": "open"
+   }
+  },
+  {
+   "param": "WARP_01",
+   "role": "other",
+   "wave": null,
+   "placement": {
+    "levelRow": 4329955,
+    "levelSheet": {
+     "territory": 324,
+     "type": 40,
+     "object": 0,
+     "position": [
+      -277.823,
+      -80.096,
+      479.813
+     ],
+     "yaw": 0.2594
+    },
+    "levelTerritoryIsBattle": true,
+    "levelObjectMatchesProjectId": false,
+    "evidenceTier": "MEASURED (TC Level row = QuestBattle param value; client-sheet)",
+    "note": "the Level row places a BNpcBase only; it carries no BNpcName (placement-name evidence absent)"
+   },
+   "base": {
+    "bnpcBaseId": null,
+    "modelChara": null,
+    "battalion": null,
+    "label": "MEASURED (TC BNpcBase)",
+    "note": "kept separate from the name: unrelated monsters can share a base/model"
+   },
+   "name": {
+    "bnpcNameId": null,
+    "candidateBnpcNameId": null,
+    "candidateTextTC": null,
+    "candidateTextMatchesProjectFile": null,
+    "candidateLevelRef": null,
+    "tier": "none",
+    "questTextHits": [],
+    "questTextHitsLabel": "MEASURED text occurrence; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "binding": {
+    "questBattleId": 80,
+    "param": "WARP_01",
+    "levelRow": 4329955,
+    "bnpcBaseId": null,
+    "bnpcNameId": null,
+    "candidateBnpcNameId": null,
+    "role": "other",
+    "evidenceTier": "none",
+    "evidencePaths": [
+     "data/original-client/quest-battles/80.json",
+     "素材提取/named_tables/exd/Level",
+     "素材提取/named_tables/exd/BNpcName"
+    ],
+    "status": "open"
+   }
+  }
+ ],
+ "waves": {
+  "groups": {
+   "boss": [
+    "INIT_POP_1_BOSS_TITAN_EGI_01",
+    "INIT_POP_3_BOSS_IFRIT_EGI_01"
+   ],
+   "1": [
+    "INIT_POP_1_EARTH_ELE_POP_01",
+    "INIT_POP_1_EARTH_ELE_POP_02",
+    "INIT_POP_1_EARTH_ELE_POP_03"
+   ],
+   "2": [
+    "INIT_POP_2_EARTH_GOLEM_POP_01",
+    "INIT_POP_2_EARTH_GOLEM_POP_02",
+    "INIT_POP_2_EARTH_GOLEM_POP_03",
+    "INIT_POP_2_EARTH_GOLEM_POP_04",
+    "INIT_POP_2_EARTH_GOLEM_POP_05",
+    "INIT_POP_2_EARTH_GOLEM_POP_06",
+    "INIT_POP_2_EARTH_GOLEM_POP_07",
+    "INIT_POP_2_EARTH_GOLEM_POP_08",
+    "INIT_POP_2_EARTH_GOLEM_POP_09"
+   ],
+   "3": [
+    "INIT_POP_3_TRISTAN_01"
+   ]
+  },
+  "adaptedProposal": [
+   {
+    "wave": 1,
+    "members": [
+     "INIT_POP_1_EARTH_ELE_POP_01",
+     "INIT_POP_1_EARTH_ELE_POP_02",
+     "INIT_POP_1_EARTH_ELE_POP_03"
+    ],
+    "trigger": "battle-start"
+   },
+   {
+    "wave": 2,
+    "members": [
+     "INIT_POP_2_EARTH_GOLEM_POP_01",
+     "INIT_POP_2_EARTH_GOLEM_POP_02",
+     "INIT_POP_2_EARTH_GOLEM_POP_03",
+     "INIT_POP_2_EARTH_GOLEM_POP_04",
+     "INIT_POP_2_EARTH_GOLEM_POP_05",
+     "INIT_POP_2_EARTH_GOLEM_POP_06",
+     "INIT_POP_2_EARTH_GOLEM_POP_07",
+     "INIT_POP_2_EARTH_GOLEM_POP_08",
+     "INIT_POP_2_EARTH_GOLEM_POP_09"
+    ],
+    "trigger": "previous-wave-defeated"
+   },
+   {
+    "wave": 3,
+    "members": [
+     "INIT_POP_3_TRISTAN_01"
+    ],
+    "trigger": "previous-wave-defeated"
+   },
+   {
+    "wave": 4,
+    "members": [
+     "INIT_POP_1_BOSS_TITAN_EGI_01",
+     "INIT_POP_3_BOSS_IFRIT_EGI_01"
+    ],
+    "trigger": "previous-wave-defeated",
+    "boss": true
+   }
+  ],
+  "label": "groups = param-name grouping (INFERRED); order 改編 (adapted); original order OPEN"
+ },
+ "victory": {
+  "original": "OPEN (no local source)",
+  "adapted": "all enemies of every listed wave defeated (boss wave last)",
+  "label": "改編"
+ },
+ "defeat": {
+  "original": "OPEN (no local source)",
+  "adapted": "player KO (allies do not count) -> duty fails, return to the entry point, quest stays at the same sequence",
+  "timeout": "改編: TimeLimit expiry counts as defeat",
+  "label": "改編"
+ },
+ "instanceMode": {
+  "switch": "OF_QUEST_BATTLE=instance (wp-quest-battle.md section 6); inert until registered",
+  "enemiesSpawn": false,
+  "gate": "only binding.status == 'bound' spawns; 'candidate' only with OF_QB_WIRE names=candidate (TEST AID)",
+  "companions": "none by default (CFC ContentMemberType checked above; coordinator decision for qb-companions-v1)"
+ },
+ "sources": {
+  "project": "data/original-client/quest-battles/80.json",
+  "records": "work/quest-data/cache/records.json",
+  "sheets": "素材提取/named_tables/exd",
+  "plan": "work/e26/plan/questbattle-enemies.md"
+ }
+}

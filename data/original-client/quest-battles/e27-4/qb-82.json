@@ -1,0 +1,435 @@
+{
+ "schema": "e27-quest-battle-instance/1",
+ "lane": "qb-4",
+ "questBattleId": 82,
+ "status": "closed",
+ "closedReasons": [
+  "no-poprange-start",
+  "prompt-actor-unconfirmed",
+  "enemies-unbound=3/3"
+ ],
+ "planOrder": {
+  "source": "work/e26/plan/questbattle-enemies.md section 2",
+  "index": 80,
+  "of": 97
+ },
+ "quests": [
+  {
+   "questId": 66632,
+   "name": "邪道與正道",
+   "level": 50,
+   "nativeId": "JobSmn500_01096",
+   "promptStep": {
+    "step": {
+     "seq": 2,
+     "type": "talk",
+     "actors": [
+      {
+       "id": 1006794,
+       "name": "雅・蜜朵拉",
+       "kind": "ENpcResident"
+      },
+      {
+       "id": 1006793,
+       "name": "倖存的調查員",
+       "kind": "ENpcResident"
+      }
+     ],
+     "todos": [
+      "和雅・蜜朵拉對話"
+     ]
+    },
+    "projectEntry": {
+     "questSequence": 2,
+     "actor": {
+      "id": 1006793,
+      "define": "ACTOR1",
+      "name": "倖存的調查員",
+      "listenerKind": "npc",
+      "listenerRow": 3,
+      "condition": [
+       0,
+       0
+      ]
+     },
+     "headScene": 5,
+     "promptScene": 6,
+     "scenes": [
+      5,
+      6
+     ],
+     "confidence": "order-dp",
+     "basis": [
+      "weak:battle-prompt-by-proximity"
+     ],
+     "label": "client-sheet (listener row) + client-lua-static (YesNoQuestBattle define) + INFERRED (alignment; the prompt follows the briefing scene of the NPC one sequence before the duty row)"
+    },
+    "label": "INFERRED (project entry alignment, quest-battles/<qb>.json entry.confidence); prompt actor OPEN until L-1"
+   },
+   "battleSteps": [
+    {
+     "seq": null,
+     "type": "quest-battle",
+     "actors": [],
+     "todos": []
+    }
+   ],
+   "battleStepNote": "quest-battle step(s) present in the Quest sheet (records.json)",
+   "afterStep": {
+    "seq": 3,
+    "type": "interact-eobj",
+    "actors": [
+     {
+      "id": 5000000,
+      "name": null,
+      "kind": "special"
+     },
+     {
+      "id": 2002336,
+      "name": null,
+      "kind": "EObj"
+     },
+     {
+      "id": 2002337,
+      "name": null,
+      "kind": "EObj"
+     },
+     {
+      "id": 1006793,
+      "name": "倖存的調查員",
+      "kind": "ENpcResident"
+     },
+     {
+      "id": 1006794,
+      "name": "雅・蜜朵拉",
+      "kind": "ENpcResident"
+     }
+    ],
+    "todos": [
+     "尋找特里斯坦 並將其討伐"
+    ]
+   },
+   "questLogRule": "seq=late (wp-quest-battle.md 3.2): nothing changes at Yes; only a win applies the prompt step then QuestBattleResult",
+   "label": "MEASURED steps (work/quest-data/cache/records.json from the Quest sheet) ; alignment INFERRED"
+  }
+ ],
+ "territory": {
+  "territoryTypeId": 326,
+  "name": "e0083",
+  "bg": "ffxiv/lak_l1/fld/l1f1/level/l1f1",
+  "placeNameId": 67,
+  "placeName": "摩杜納",
+  "cfc": 375,
+  "cfcRow": {
+   "ShortCode": "e0083",
+   "TerritoryType": 326,
+   "Content": 82,
+   "ContentLinkType": 5,
+   "ContentMemberType": 1,
+   "ClassJobLevelSync": 50,
+   "AcceptClassJobCategory": 142
+  },
+  "popRange": [],
+  "label": "MEASURED (TC TerritoryType / ContentFinderCondition / PlaceName / Level Type 40 rows)"
+ },
+ "territoryRows": 1,
+ "levelSync": {
+  "questBattle": 50,
+  "cfcClassJobLevelSync": 50,
+  "agree": true,
+  "label": "MEASURED (QuestBattle / ContentFinderCondition)"
+ },
+ "timeLimit": {
+  "value": 30,
+  "unit": "minutes (INFERRED)",
+  "label": "MEASURED value (QuestBattle.TimeLimit)"
+ },
+ "questBattleScene": 1,
+ "start": {
+  "position": null,
+  "yaw": null,
+  "candidates": 0,
+  "label": "INFERRED (first Level Type 40 row of the battle territory; which layer set the client uses is OPEN)"
+ },
+ "enemies": [
+  {
+   "param": "INIT_POP_1_TRISTAN_01",
+   "role": "enemy",
+   "wave": 1,
+   "placement": {
+    "levelRow": 4302960,
+    "levelSheet": {
+     "territory": 326,
+     "type": 9,
+     "object": 2218,
+     "position": [
+      484.565,
+      1.471,
+      -807.163
+     ],
+     "yaw": 0.0
+    },
+    "levelTerritoryIsBattle": true,
+    "levelObjectMatchesProjectId": true,
+    "evidenceTier": "MEASURED (TC Level row = QuestBattle param value; client-sheet)",
+    "note": "the Level row places a BNpcBase only; it carries no BNpcName (placement-name evidence absent)"
+   },
+   "base": {
+    "bnpcBaseId": 2218,
+    "modelChara": 0,
+    "battalion": 4,
+    "label": "MEASURED (TC BNpcBase)",
+    "note": "kept separate from the name: unrelated monsters can share a base/model"
+   },
+   "name": {
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1651,
+    "candidateTextTC": "黑夜火 特里斯坦",
+    "candidateTextMatchesProjectFile": true,
+    "candidateLevelRef": 50,
+    "tier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "questTextHits": [],
+    "questTextHitsLabel": "MEASURED text occurrence; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "binding": {
+    "questBattleId": 82,
+    "param": "INIT_POP_1_TRISTAN_01",
+    "levelRow": 4302960,
+    "bnpcBaseId": 2218,
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1651,
+    "role": "enemy",
+    "evidenceTier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "evidencePaths": [
+     "data/original-client/quest-battles/82.json",
+     "素材提取/named_tables/exd/Level",
+     "素材提取/named_tables/exd/BNpcName"
+    ],
+    "status": "candidate"
+   }
+  },
+  {
+   "param": "INIT_POP_1_BELIAS_EGI_01",
+   "role": "enemy",
+   "wave": 1,
+   "placement": {
+    "levelRow": 4302979,
+    "levelSheet": {
+     "territory": 326,
+     "type": 9,
+     "object": 2219,
+     "position": [
+      479.616,
+      1.156,
+      -806.68
+     ],
+     "yaw": 0.0555
+    },
+    "levelTerritoryIsBattle": true,
+    "levelObjectMatchesProjectId": true,
+    "evidenceTier": "MEASURED (TC Level row = QuestBattle param value; client-sheet)",
+    "note": "the Level row places a BNpcBase only; it carries no BNpcName (placement-name evidence absent)"
+   },
+   "base": {
+    "bnpcBaseId": 2219,
+    "modelChara": 537,
+    "battalion": 4,
+    "label": "MEASURED (TC BNpcBase)",
+    "note": "kept separate from the name: unrelated monsters can share a base/model"
+   },
+   "name": {
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 2148,
+    "candidateTextTC": "貝利亞斯-艾基",
+    "candidateTextMatchesProjectFile": true,
+    "candidateLevelRef": 50,
+    "tier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "questTextHits": [],
+    "questTextHitsLabel": "MEASURED text occurrence; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "binding": {
+    "questBattleId": 82,
+    "param": "INIT_POP_1_BELIAS_EGI_01",
+    "levelRow": 4302979,
+    "bnpcBaseId": 2219,
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 2148,
+    "role": "enemy",
+    "evidenceTier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "evidencePaths": [
+     "data/original-client/quest-battles/82.json",
+     "素材提取/named_tables/exd/Level",
+     "素材提取/named_tables/exd/BNpcName"
+    ],
+    "status": "candidate"
+   }
+  },
+  {
+   "param": "INIT_POP_FIRE_SPRIT_01",
+   "role": "enemy",
+   "wave": "group-F",
+   "placement": {
+    "levelRow": 4328234,
+    "levelSheet": {
+     "territory": 326,
+     "type": 9,
+     "object": 2236,
+     "position": [
+      478.34,
+      -0.801,
+      -794.771
+     ],
+     "yaw": 0.0
+    },
+    "levelTerritoryIsBattle": true,
+    "levelObjectMatchesProjectId": true,
+    "evidenceTier": "MEASURED (TC Level row = QuestBattle param value; client-sheet)",
+    "note": "the Level row places a BNpcBase only; it carries no BNpcName (placement-name evidence absent)"
+   },
+   "base": {
+    "bnpcBaseId": 2236,
+    "modelChara": 381,
+    "battalion": 4,
+    "label": "MEASURED (TC BNpcBase)",
+    "note": "kept separate from the name: unrelated monsters can share a base/model"
+   },
+   "name": {
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1974,
+    "candidateTextTC": "貝利亞斯之爪",
+    "candidateTextMatchesProjectFile": true,
+    "candidateLevelRef": 48,
+    "tier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "questTextHits": [],
+    "questTextHitsLabel": "MEASURED text occurrence; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "binding": {
+    "questBattleId": 82,
+    "param": "INIT_POP_FIRE_SPRIT_01",
+    "levelRow": 4328234,
+    "bnpcBaseId": 2236,
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1974,
+    "role": "enemy",
+    "evidenceTier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "evidencePaths": [
+     "data/original-client/quest-battles/82.json",
+     "素材提取/named_tables/exd/Level",
+     "素材提取/named_tables/exd/BNpcName"
+    ],
+    "status": "candidate"
+   }
+  }
+ ],
+ "allies": [
+  {
+   "param": "INIT_P_POP_MITRA_01",
+   "role": "ally",
+   "wave": null,
+   "placement": {
+    "levelRow": 4302956,
+    "levelSheet": {
+     "territory": 326,
+     "type": 9,
+     "object": 2220,
+     "position": [
+      481.536,
+      -0.85,
+      -794.068
+     ],
+     "yaw": -2.9151
+    },
+    "levelTerritoryIsBattle": true,
+    "levelObjectMatchesProjectId": true,
+    "evidenceTier": "MEASURED (TC Level row = QuestBattle param value; client-sheet)",
+    "note": "the Level row places a BNpcBase only; it carries no BNpcName (placement-name evidence absent)"
+   },
+   "base": {
+    "bnpcBaseId": 2220,
+    "modelChara": 0,
+    "battalion": 0,
+    "label": "MEASURED (TC BNpcBase)",
+    "note": "kept separate from the name: unrelated monsters can share a base/model"
+   },
+   "name": {
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1640,
+    "candidateTextTC": "博學 雅・蜜朵拉",
+    "candidateTextMatchesProjectFile": true,
+    "candidateLevelRef": 50,
+    "tier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "questTextHits": [],
+    "questTextHitsLabel": "MEASURED text occurrence; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "binding": {
+    "questBattleId": 82,
+    "param": "INIT_P_POP_MITRA_01",
+    "levelRow": 4302956,
+    "bnpcBaseId": 2220,
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1640,
+    "role": "ally",
+    "evidenceTier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "evidencePaths": [
+     "data/original-client/quest-battles/82.json",
+     "素材提取/named_tables/exd/Level",
+     "素材提取/named_tables/exd/BNpcName"
+    ],
+    "status": "candidate"
+   }
+  }
+ ],
+ "otherActors": [],
+ "waves": {
+  "groups": {
+   "1": [
+    "INIT_POP_1_TRISTAN_01",
+    "INIT_POP_1_BELIAS_EGI_01"
+   ],
+   "group-F": [
+    "INIT_POP_FIRE_SPRIT_01"
+   ]
+  },
+  "adaptedProposal": [
+   {
+    "wave": 1,
+    "members": [
+     "INIT_POP_1_TRISTAN_01",
+     "INIT_POP_1_BELIAS_EGI_01"
+    ],
+    "trigger": "battle-start"
+   },
+   {
+    "wave": 2,
+    "members": [
+     "INIT_POP_FIRE_SPRIT_01"
+    ],
+    "trigger": "previous-wave-defeated"
+   }
+  ],
+  "label": "groups = param-name grouping (INFERRED); order 改編 (adapted); original order OPEN"
+ },
+ "victory": {
+  "original": "OPEN (no local source)",
+  "adapted": "all enemies of every listed wave defeated (boss wave last)",
+  "label": "改編"
+ },
+ "defeat": {
+  "original": "OPEN (no local source)",
+  "adapted": "player KO (allies do not count) -> duty fails, return to the entry point, quest stays at the same sequence",
+  "timeout": "改編: TimeLimit expiry counts as defeat",
+  "label": "改編"
+ },
+ "instanceMode": {
+  "switch": "OF_QUEST_BATTLE=instance (wp-quest-battle.md section 6); inert until registered",
+  "enemiesSpawn": false,
+  "gate": "only binding.status == 'bound' spawns; 'candidate' only with OF_QB_WIRE names=candidate (TEST AID)",
+  "companions": "none by default (CFC ContentMemberType checked above; coordinator decision for qb-companions-v1)"
+ },
+ "sources": {
+  "project": "data/original-client/quest-battles/82.json",
+  "records": "work/quest-data/cache/records.json",
+  "sheets": "素材提取/named_tables/exd",
+  "plan": "work/e26/plan/questbattle-enemies.md"
+ }
+}

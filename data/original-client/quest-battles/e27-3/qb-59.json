@@ -1,0 +1,416 @@
+{
+ "schema": "e27-quest-battle-instance/1",
+ "lane": "qb-3",
+ "questBattleId": 59,
+ "status": "closed",
+ "closedReasons": [
+  "enemy BNpcName not placement-bound (AGENTS.md naming rule): candidate 4",
+  "quest step holding the battle has no own sequence (INFERRED placement only)",
+  "prompt actor unconfirmed (L-1)",
+  "original wave order, enemy levels and actions OPEN"
+ ],
+ "planRef": "work/e26/plan/questbattle-enemies.md:1285",
+ "specRef": "work/e26/specs/wp-quest-battle.md sections 1, 4.1, 5",
+ "sheet": {
+  "quest": 66347,
+  "timeLimit": 30,
+  "levelSync": 34,
+  "questBattleScene": 1,
+  "label": "MEASURED QuestBattle sheet"
+ },
+ "levelSync": 34,
+ "timeLimit": {
+  "value": 30,
+  "unit": "minutes (INFERRED)",
+  "timeLimitS": 1800,
+  "label": "value MEASURED; unit INFERRED (wp-quest-battle.md 4.3)"
+ },
+ "territories": [
+  {
+   "territoryTypeId": 307,
+   "name": "e0062",
+   "bg": "ffxiv/sea_s1/fld/s1f2/level/s1f2",
+   "placeName": {
+    "id": 31,
+    "text": "拉諾西亞低地"
+   },
+   "weatherRate": 17,
+   "bgm": 108,
+   "exclusiveType": 3,
+   "territoryIntendedUse": 9,
+   "questBattleColumn": 59,
+   "cfc": {
+    "id": 354,
+    "shortCode": "e0062",
+    "territoryType": 307,
+    "content": 59,
+    "contentLinkType": 5,
+    "contentMemberType": 1,
+    "classJobLevelSync": 34
+   },
+   "startCandidates": [
+    {
+     "levelRow": 4295468,
+     "levelType": 40,
+     "position": [
+      703.811,
+      65.783,
+      -291.175
+     ],
+     "yaw": -1.9807
+    },
+    {
+     "levelRow": 4295504,
+     "levelType": 40,
+     "position": [
+      704.442,
+      65.783,
+      -278.877
+     ],
+     "yaw": -2.0636
+    }
+   ],
+   "label": "MEASURED TerritoryType/ContentFinderCondition/PlaceName/Level sheets"
+  }
+ ],
+ "quests": [
+  {
+   "questId": 66347,
+   "name": "憤怒的風車看守人",
+   "level": 30,
+   "nativeId": "GaiUsb004_00811",
+   "battleSteps": [
+    {
+     "seq": null,
+     "todo": [],
+     "placementCandidate": {
+      "afterSeq": 1,
+      "label": "INFERRED",
+      "basis": "last non-report sequence; quest battles in these quests are launched from a YesNoQuestBattle scene reached before the report; not verified"
+     },
+     "typeWhy": "QUESTBATTLE param (client sheet) + YesNoQuestBattle scene (client Lua) exist; the sequence/actor that launches the scene is not stated by any local source",
+     "label": "records.json (client-sheet Quest rows; seq null = no own sequence, placement INFERRED)",
+     "boundToThisBattle": "MEASURED (one battle in quest)"
+    }
+   ],
+   "objectiveText": [
+    {
+     "sheet": "quest/008/GaiUsb004_00811",
+     "key": "QIB_TODO001",
+     "row": 91,
+     "text": "破壞巨石！"
+    }
+   ],
+   "battleTalkKeys": [
+    "TRACHTOUM_BATTLETALK_01",
+    "TRACHTOUM_BATTLETALK_02",
+    "TRACHTOUM_BATTLETALK_04",
+    "TRACHTOUM_BATTLETALK_05",
+    "TRACHTOUM_BATTLETALK_06",
+    "TRACHTOUM_BATTLETALK_07",
+    "TRACHTOUM_BATTLETALK_DEAD",
+    "WINDMILGUARD_GAIUSB004_BATTLETALK_03"
+   ],
+   "textSheet": "quest/008/GaiUsb004_00811",
+   "label": "MEASURED (records.json from Quest sheet; text from local TC quest text sheet export)"
+  }
+ ],
+ "prompt": {
+  "projectEntry": {
+   "questSequence": 1,
+   "actor": {
+    "id": 1006265,
+    "define": "ACTOR1",
+    "name": "灰艦風車群看守",
+    "listenerKind": "npc",
+    "listenerRow": 0,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "headScene": 2,
+   "promptScene": 2,
+   "scenes": [
+    2
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "weak:battle-prompt-last-sequence"
+   ],
+   "label": "client-sheet (listener row) + client-lua-static (YesNoQuestBattle define) + INFERRED (alignment; the prompt follows the briefing scene of the NPC one sequence before the duty row)"
+  },
+  "projectEntryLabel": "project data quest-battles/<qb>.json entry (INFERRED alignment, see its own label)",
+  "status": "OPEN",
+  "note": "which entity opens the YesNoQuestBattle prompt is a live item (wp-quest-battle.md L-1); the master table route column of the plan is an R10 clue, not evidence"
+ },
+ "enemies": [
+  {
+   "param": "INIT_POP_1_KAI_01",
+   "levelRow": 4295469,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 307,
+   "levelType": 9,
+   "position": [
+    701.15,
+    65.783,
+    -288.316
+   ],
+   "yaw": 2.5596,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 1,
+   "base": {
+    "bnpcBaseId": 1769,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 2073,
+   "displayNameTC": "海雄斧 特拉哈圖姆",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 27,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout",
+   "evidencePaths": [
+    "data/original-client/quest-battles/59.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_1_ROC_01",
+   "levelRow": 4295470,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 307,
+   "levelType": 9,
+   "position": [
+    693.744,
+    66.364,
+    -296.279
+   ],
+   "yaw": 1.8794,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 1,
+   "base": {
+    "bnpcBaseId": 1770,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 2074,
+   "displayNameTC": "大塊岩石",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 30,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout",
+   "evidencePaths": [
+    "data/original-client/quest-battles/59.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_1_ROC_02",
+   "levelRow": 4295472,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 307,
+   "levelType": 9,
+   "position": [
+    690.974,
+    66.178,
+    -289.845
+   ],
+   "yaw": -1.4625,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 1,
+   "base": {
+    "bnpcBaseId": 1771,
+    "battalion": 5,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 2075,
+   "displayNameTC": "小塊岩石",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 30,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout",
+   "evidencePaths": [
+    "data/original-client/quest-battles/59.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_2_BOM_01",
+   "levelRow": 4295473,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 307,
+   "levelType": 9,
+   "position": [
+    692.347,
+    66.086,
+    -288.887
+   ],
+   "yaw": -1.8659,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 2,
+   "base": {
+    "bnpcBaseId": 1772,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 1385,
+   "displayNameTC": "炸彈",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 30,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [
+    "66347:TRACHTOUM_BATTLETALK_06#97"
+   ],
+   "questTextHitCount": 1,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout + quest text (name only)",
+   "evidencePaths": [
+    "data/original-client/quest-battles/59.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier",
+    "quest/008/GaiUsb004_00811"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  }
+ ],
+ "allies": [
+  {
+   "param": "INIT_ENPC_MIL_01",
+   "levelRow": 4295474,
+   "side": "ally",
+   "tcLevelRow": true,
+   "levelTerritory": 307,
+   "levelType": 8,
+   "position": [
+    703.65,
+    65.783,
+    -288.664
+   ],
+   "yaw": -1.9214,
+   "radius": 1.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": null,
+   "enpcResidentId": 1007082,
+   "enpcName": "灰艦風車群看守",
+   "status": "enpc-level",
+   "bnpcNameId": null,
+   "note": "ENpc placed by the TC Level row; whether it is shown in the battle is OPEN"
+  }
+ ],
+ "waves": {
+  "original": null,
+  "originalStatus": "OPEN",
+  "paramGroups": {
+   "1": [
+    "INIT_POP_1_KAI_01",
+    "INIT_POP_1_ROC_01",
+    "INIT_POP_1_ROC_02"
+   ],
+   "2": [
+    "INIT_POP_2_BOM_01"
+   ]
+  },
+  "paramGroupsLabel": "INFERRED from param names",
+  "adaptedProposal": {
+   "label": "改編 (adapted; not original behaviour)",
+   "start": null,
+   "waves": [
+    {
+     "wave": 1,
+     "members": [
+      "INIT_POP_1_KAI_01",
+      "INIT_POP_1_ROC_01",
+      "INIT_POP_1_ROC_02"
+     ],
+     "trigger": "battle-start"
+    },
+    {
+     "wave": 2,
+     "members": [
+      "INIT_POP_2_BOM_01"
+     ],
+     "trigger": "previous-wave-defeated"
+    }
+   ],
+   "enemyActionRule": "use the DEF_ACTION candidates at the generic enemy cadence of the project's field rule; none of the timings is from source",
+   "sourceAdaptation": null
+  }
+ },
+ "victory": {
+  "original": null,
+  "originalStatus": "OPEN (no local source states the win condition)",
+  "objectiveText": [
+   {
+    "sheet": "quest/008/GaiUsb004_00811",
+    "key": "QIB_TODO001",
+    "row": 91,
+    "text": "破壞巨石！"
+   }
+  ],
+  "objectiveTextLabel": "MEASURED quest text sheet (displayed objective; not a rule)",
+  "adapted": {
+   "source": "none",
+   "adapted": "all enemies of every listed wave defeated (boss wave last)",
+   "label": "改編"
+  }
+ },
+ "defeat": {
+  "original": null,
+  "originalStatus": "OPEN",
+  "adapted": {
+   "source": "none",
+   "adapted": "player KO (allies do not count) -> duty fails, return to the entry point, quest stays at the same sequence",
+   "label": "改編"
+  },
+  "timeLimit": {
+   "source": "client-sheet",
+   "value": 30,
+   "failureRule": "改編: timeout counts as lose"
+  }
+ },
+ "enemyActions": {
+  "candidates": [],
+  "note": "owner, schedule and probability are UNKNOWN in every local source; candidates are DEF_ACTION_* params joined to Action rows only",
+  "videoObservedCasts": null
+ },
+ "companions": {
+  "rule": "none (solo CFC ContentMemberType 1 MEASURED; scripted allies only after their names are bound)",
+  "label": "wp-quest-battle.md 4.5 default"
+ },
+ "uncoveredParams": null,
+ "source": {
+  "projectFile": "data/original-client/quest-battles/59.json",
+  "projectSheetCopy": {
+   "timeLimit": 30,
+   "levelSync": 34
+  }
+ }
+}

@@ -1,0 +1,504 @@
+{
+ "schema": "e27-quest-battle-instance/1",
+ "lane": "qb-3",
+ "questBattleId": 54,
+ "status": "closed",
+ "closedReasons": [
+  "enemy BNpcName not placement-bound (AGENTS.md naming rule): candidate 5",
+  "quest step holding the battle has no own sequence (INFERRED placement only)",
+  "prompt actor unconfirmed (L-1)",
+  "original wave order, enemy levels and actions OPEN"
+ ],
+ "planRef": "work/e26/plan/questbattle-enemies.md:1173",
+ "specRef": "work/e26/specs/wp-quest-battle.md sections 1, 4.1, 5",
+ "sheet": {
+  "quest": 852182,
+  "timeLimit": 30,
+  "levelSync": 14,
+  "questBattleScene": 1,
+  "label": "MEASURED QuestBattle sheet"
+ },
+ "levelSync": 14,
+ "timeLimit": {
+  "value": 30,
+  "unit": "minutes (INFERRED)",
+  "timeLimitS": 1800,
+  "label": "value MEASURED; unit INFERRED (wp-quest-battle.md 4.3)"
+ },
+ "territories": [
+  {
+   "territoryTypeId": 289,
+   "name": "e0057",
+   "bg": "ffxiv/fst_f1/fld/f1f2/level/f1f2",
+   "placeName": {
+    "id": 55,
+    "text": "黑衣森林東部林區"
+   },
+   "weatherRate": 4,
+   "bgm": 37,
+   "exclusiveType": 3,
+   "territoryIntendedUse": 9,
+   "questBattleColumn": 54,
+   "cfc": {
+    "id": 349,
+    "shortCode": "e0057",
+    "territoryType": 289,
+    "content": 54,
+    "contentLinkType": 5,
+    "contentMemberType": 1,
+    "classJobLevelSync": 14
+   },
+   "startCandidates": [
+    {
+     "levelRow": 4248492,
+     "levelType": 40,
+     "position": [
+      -510.294,
+      6.545,
+      38.964
+     ],
+     "yaw": -3.0205
+    }
+   ],
+   "label": "MEASURED TerritoryType/ContentFinderCondition/PlaceName/Level sheets"
+  }
+ ],
+ "quests": [
+  {
+   "questId": 65627,
+   "name": "風之試煉",
+   "level": 10,
+   "nativeId": "ClsCnj002_00091",
+   "battleSteps": [
+    {
+     "seq": null,
+     "todo": [],
+     "placementCandidate": {
+      "afterSeq": 5,
+      "label": "INFERRED",
+      "basis": "last non-report sequence; quest battles in these quests are launched from a YesNoQuestBattle scene reached before the report; not verified"
+     },
+     "typeWhy": "QUESTBATTLE param (client sheet) + YesNoQuestBattle scene (client Lua) exist; the sequence/actor that launches the scene is not stated by any local source",
+     "label": "records.json (client-sheet Quest rows; seq null = no own sequence, placement INFERRED)",
+     "boundToThisBattle": "MEASURED (one battle in quest)"
+    }
+   ],
+   "objectiveText": [
+    {
+     "sheet": "quest/000/ClsCnj002_00091",
+     "key": "QIB_001_TODO_1",
+     "row": 106,
+     "text": "淨化風之濁！"
+    }
+   ],
+   "battleTalkKeys": [
+    "QIB_001_WULFIUE_BATTLETALK_01",
+    "QIB_001_WULFIUE_BATTLETALK_02",
+    "QIB_001_WULFIUE_BATTLETALK_03",
+    "QIB_001_WULFIUE_BATTLETALK_04",
+    "QIB_001_WULFIUE_BATTLETALK_DEAD"
+   ],
+   "textSheet": "quest/000/ClsCnj002_00091",
+   "label": "MEASURED (records.json from Quest sheet; text from local TC quest text sheet export)"
+  },
+  {
+   "questId": 65683,
+   "name": "風之試煉",
+   "level": 10,
+   "nativeId": "ClsCnj997_00147",
+   "battleSteps": [
+    {
+     "seq": null,
+     "todo": [],
+     "placementCandidate": {
+      "afterSeq": 5,
+      "label": "INFERRED",
+      "basis": "last non-report sequence; quest battles in these quests are launched from a YesNoQuestBattle scene reached before the report; not verified"
+     },
+     "typeWhy": "QUESTBATTLE param (client sheet) + YesNoQuestBattle scene (client Lua) exist; the sequence/actor that launches the scene is not stated by any local source",
+     "label": "records.json (client-sheet Quest rows; seq null = no own sequence, placement INFERRED)",
+     "boundToThisBattle": "MEASURED (one battle in quest)"
+    }
+   ],
+   "objectiveText": [],
+   "battleTalkKeys": [],
+   "textSheet": "quest/001/ClsCnj997_00147",
+   "label": "MEASURED (records.json from Quest sheet; text from local TC quest text sheet export)"
+  }
+ ],
+ "prompt": {
+  "projectEntry": {
+   "questSequence": 3,
+   "actor": {
+    "id": 1000767,
+    "define": "ACTOR1",
+    "name": "伍爾夫尤",
+    "listenerKind": "npc",
+    "listenerRow": 3,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "headScene": 6,
+   "promptScene": 8,
+   "scenes": [
+    6,
+    8
+   ],
+   "confidence": "order-dp",
+   "basis": [
+    "weak:battle-prompt-by-proximity"
+   ],
+   "label": "client-sheet (listener row) + client-lua-static (YesNoQuestBattle define) + INFERRED (alignment; the prompt follows the briefing scene of the NPC one sequence before the duty row)"
+  },
+  "projectEntryLabel": "project data quest-battles/<qb>.json entry (INFERRED alignment, see its own label)",
+  "status": "OPEN",
+  "note": "which entity opens the YesNoQuestBattle prompt is a live item (wp-quest-battle.md L-1); the master table route column of the plan is an R10 clue, not evidence"
+ },
+ "enemies": [
+  {
+   "param": "INIT_POP_WIND_SPRIT_01",
+   "levelRow": 4248510,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 289,
+   "levelType": 9,
+   "position": [
+    -510.178,
+    6.0,
+    27.722
+   ],
+   "yaw": -0.0,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": "group-W",
+   "base": {
+    "bnpcBaseId": 1659,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 115,
+   "displayNameTC": "風元精",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 8,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout",
+   "evidencePaths": [
+    "data/original-client/quest-battles/54.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_WIND_SPRIT_02",
+   "levelRow": 4261181,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 289,
+   "levelType": 9,
+   "position": [
+    -513.134,
+    6.0,
+    28.32
+   ],
+   "yaw": 0.0,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": "group-W",
+   "base": {
+    "bnpcBaseId": 1659,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 115,
+   "displayNameTC": "風元精",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 8,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout",
+   "evidencePaths": [
+    "data/original-client/quest-battles/54.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_WIND_SPRIT_03",
+   "levelRow": 4261182,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 289,
+   "levelType": 9,
+   "position": [
+    -507.948,
+    6.0,
+    30.8
+   ],
+   "yaw": 0.0,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": "group-W",
+   "base": {
+    "bnpcBaseId": 1659,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 115,
+   "displayNameTC": "風元精",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 8,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout",
+   "evidencePaths": [
+    "data/original-client/quest-battles/54.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_WIND_PRIN",
+   "levelRow": 4248516,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 289,
+   "levelType": 9,
+   "position": [
+    -510.4,
+    6.0,
+    26.058
+   ],
+   "yaw": -0.0931,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": "group-W",
+   "base": {
+    "bnpcBaseId": 1660,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 1910,
+   "displayNameTC": "生冷淤泥怪",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 10,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout",
+   "evidencePaths": [
+    "data/original-client/quest-battles/54.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_YODOMI",
+   "levelRow": 4261180,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 289,
+   "levelType": 9,
+   "position": [
+    -510.136,
+    6.0,
+    29.176
+   ],
+   "yaw": 0.0006,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": "group-Y",
+   "base": {
+    "bnpcBaseId": 1662,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 1420,
+   "displayNameTC": "風之濁",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 10,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [
+    "65627:SEQ_04#4",
+    "65627:SEQ_05#5",
+    "65627:TODO_03#27",
+    "65627:WULFIUE_000_25#61",
+    "65627:WULFIUE_000_28#64",
+    "65627:QIB_001_TODO_1#106",
+    "65627:QIB_001_WULFIUE_BATTLETALK_01#107",
+    "65627:QIB_001_WULFIUE_BATTLETALK_02#108",
+    "65683:SEQ_04#4",
+    "65683:SEQ_05#5",
+    "65683:TODO_03#27",
+    "65683:WULFIUE_000_25#61"
+   ],
+   "questTextHitCount": 12,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout + quest text (name only)",
+   "evidencePaths": [
+    "data/original-client/quest-battles/54.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier",
+    "quest/000/ClsCnj002_00091",
+    "quest/001/ClsCnj997_00147"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  }
+ ],
+ "allies": [
+  {
+   "param": "INIT_P_POP_01",
+   "levelRow": 4248519,
+   "side": "ally",
+   "tcLevelRow": true,
+   "levelTerritory": 289,
+   "levelType": 9,
+   "position": [
+    -513.513,
+    7.591,
+    48.851
+   ],
+   "yaw": 2.6005,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": null,
+   "base": {
+    "bnpcBaseId": 1661,
+    "battalion": 0,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 1419,
+   "displayNameTC": "伍爾夫尤法師",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 15,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout",
+   "evidencePaths": [
+    "data/original-client/quest-battles/54.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  }
+ ],
+ "waves": {
+  "original": null,
+  "originalStatus": "OPEN",
+  "paramGroups": {
+   "group-W": [
+    "INIT_POP_WIND_SPRIT_01",
+    "INIT_POP_WIND_SPRIT_02",
+    "INIT_POP_WIND_SPRIT_03",
+    "INIT_POP_WIND_PRIN"
+   ],
+   "group-Y": [
+    "INIT_POP_YODOMI"
+   ]
+  },
+  "paramGroupsLabel": "INFERRED from param names",
+  "adaptedProposal": {
+   "label": "改編 (adapted; not original behaviour)",
+   "start": {
+    "position": [
+     -513.513,
+     7.591,
+     48.851
+    ],
+    "yaw": 2.6005,
+    "basis": "ally start Level row"
+   },
+   "waves": [
+    {
+     "wave": 1,
+     "members": [
+      "INIT_POP_WIND_SPRIT_01",
+      "INIT_POP_WIND_SPRIT_02",
+      "INIT_POP_WIND_SPRIT_03",
+      "INIT_POP_WIND_PRIN"
+     ],
+     "trigger": "battle-start"
+    },
+    {
+     "wave": 2,
+     "members": [
+      "INIT_POP_YODOMI"
+     ],
+     "trigger": "previous-wave-defeated"
+    }
+   ],
+   "enemyActionRule": "use the DEF_ACTION candidates at the generic enemy cadence of the project's field rule; none of the timings is from source",
+   "sourceAdaptation": null
+  }
+ },
+ "victory": {
+  "original": null,
+  "originalStatus": "OPEN (no local source states the win condition)",
+  "objectiveText": [
+   {
+    "sheet": "quest/000/ClsCnj002_00091",
+    "key": "QIB_001_TODO_1",
+    "row": 106,
+    "text": "淨化風之濁！"
+   }
+  ],
+  "objectiveTextLabel": "MEASURED quest text sheet (displayed objective; not a rule)",
+  "adapted": {
+   "source": "none",
+   "adapted": "all enemies of every listed wave defeated (boss wave last)",
+   "label": "改編"
+  }
+ },
+ "defeat": {
+  "original": null,
+  "originalStatus": "OPEN",
+  "adapted": {
+   "source": "none",
+   "adapted": "player KO (allies do not count) -> duty fails, return to the entry point, quest stays at the same sequence",
+   "label": "改編"
+  },
+  "timeLimit": {
+   "source": "client-sheet",
+   "value": 30,
+   "failureRule": "改編: timeout counts as lose"
+  }
+ },
+ "enemyActions": {
+  "candidates": [],
+  "note": "owner, schedule and probability are UNKNOWN in every local source; candidates are DEF_ACTION_* params joined to Action rows only",
+  "videoObservedCasts": null
+ },
+ "companions": {
+  "rule": "none (solo CFC ContentMemberType 1 MEASURED; scripted allies only after their names are bound)",
+  "label": "wp-quest-battle.md 4.5 default"
+ },
+ "uncoveredParams": null,
+ "source": {
+  "projectFile": "data/original-client/quest-battles/54.json",
+  "projectSheetCopy": {
+   "timeLimit": 30,
+   "levelSync": 14
+  }
+ }
+}

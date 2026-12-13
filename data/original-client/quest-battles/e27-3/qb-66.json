@@ -1,0 +1,1278 @@
+{
+ "schema": "e27-quest-battle-instance/1",
+ "lane": "qb-3",
+ "questBattleId": 66,
+ "status": "closed",
+ "closedReasons": [
+  "enemy BNpcName not placement-bound (AGENTS.md naming rule): candidate 22",
+  "quest step holding the battle has no own sequence (INFERRED placement only)",
+  "prompt actor unconfirmed (L-1)",
+  "original wave order, enemy levels and actions OPEN"
+ ],
+ "planRef": "work/e26/plan/questbattle-enemies.md:1460",
+ "specRef": "work/e26/specs/wp-quest-battle.md sections 1, 4.1, 5",
+ "sheet": {
+  "quest": 66585,
+  "timeLimit": 30,
+  "levelSync": 34,
+  "questBattleScene": 1,
+  "label": "MEASURED QuestBattle sheet"
+ },
+ "levelSync": 34,
+ "timeLimit": {
+  "value": 30,
+  "unit": "minutes (INFERRED)",
+  "timeLimitS": 1800,
+  "label": "value MEASURED; unit INFERRED (wp-quest-battle.md 4.3)"
+ },
+ "territories": [
+  {
+   "territoryTypeId": 310,
+   "name": "e0067",
+   "bg": "ffxiv/sea_s1/fld/s1f3/level/s1f3",
+   "placeName": {
+    "id": 32,
+    "text": "東拉諾西亞"
+   },
+   "weatherRate": 18,
+   "bgm": 37,
+   "exclusiveType": 3,
+   "territoryIntendedUse": 9,
+   "questBattleColumn": 66,
+   "cfc": {
+    "id": 359,
+    "shortCode": "e0067",
+    "territoryType": 310,
+    "content": 66,
+    "contentLinkType": 5,
+    "contentMemberType": 1,
+    "classJobLevelSync": 34
+   },
+   "startCandidates": [
+    {
+     "levelRow": 4332431,
+     "levelType": 40,
+     "position": [
+      485.195,
+      11.766,
+      320.539
+     ],
+     "yaw": 1.8556
+    }
+   ],
+   "label": "MEASURED TerritoryType/ContentFinderCondition/PlaceName/Level sheets"
+  }
+ ],
+ "quests": [
+  {
+   "questId": 66585,
+   "name": "責任與使命",
+   "level": 30,
+   "nativeId": "JobWar300_01049",
+   "battleSteps": [
+    {
+     "seq": null,
+     "todo": [],
+     "placementCandidate": {
+      "afterSeq": 3,
+      "label": "INFERRED",
+      "basis": "last non-report sequence; quest battles in these quests are launched from a YesNoQuestBattle scene reached before the report; not verified"
+     },
+     "typeWhy": "QUESTBATTLE param (client sheet) + YesNoQuestBattle scene (client Lua) exist; the sequence/actor that launches the scene is not stated by any local source",
+     "label": "records.json (client-sheet Quest rows; seq null = no own sequence, placement INFERRED)",
+     "boundToThisBattle": "MEASURED (one battle in quest)"
+    }
+   ],
+   "objectiveText": [
+    {
+     "sheet": "quest/010/JobWar300_01049",
+     "key": "QIB_001_TODO_1",
+     "row": 82,
+     "text": "消滅聚集而來的瘋狂恐龜！"
+    }
+   ],
+   "battleTalkKeys": [
+    "QIB_001_SOLKWYB_BATTLETALK_01"
+   ],
+   "textSheet": "quest/010/JobWar300_01049",
+   "label": "MEASURED (records.json from Quest sheet; text from local TC quest text sheet export)"
+  }
+ ],
+ "prompt": {
+  "projectEntry": {
+   "questSequence": 1,
+   "actor": {
+    "id": 1006761,
+    "define": "ACTOR1",
+    "name": "索爾克維布",
+    "listenerKind": "npc",
+    "listenerRow": 0,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "headScene": 2,
+   "promptScene": 3,
+   "scenes": [
+    2,
+    3
+   ],
+   "confidence": "order-dp",
+   "basis": [
+    "weak:battle-prompt-by-proximity"
+   ],
+   "label": "client-sheet (listener row) + client-lua-static (YesNoQuestBattle define) + INFERRED (alignment; the prompt follows the briefing scene of the NPC one sequence before the duty row)"
+  },
+  "projectEntryLabel": "project data quest-battles/<qb>.json entry (INFERRED alignment, see its own label)",
+  "status": "OPEN",
+  "note": "which entity opens the YesNoQuestBattle prompt is a live item (wp-quest-battle.md L-1); the master table route column of the plan is an R10 clue, not evidence"
+ },
+ "enemies": [
+  {
+   "param": "INIT_POP_1_ADAMANT_01",
+   "levelRow": 4299990,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 310,
+   "levelType": 9,
+   "position": [
+    518.425,
+    8.987,
+    304.768
+   ],
+   "yaw": -0.9114,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 1,
+   "base": {
+    "bnpcBaseId": 1719,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 1936,
+   "displayNameTC": "瘋狂恐龜",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 30,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [
+    "66585:QIB_001_TODO_1#82"
+   ],
+   "questTextHitCount": 1,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout + quest text (name only)",
+   "evidencePaths": [
+    "data/original-client/quest-battles/66.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier",
+    "quest/010/JobWar300_01049"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_1_ADAMANT_02",
+   "levelRow": 4299991,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 310,
+   "levelType": 9,
+   "position": [
+    533.287,
+    8.987,
+    280.964
+   ],
+   "yaw": -0.8986,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 1,
+   "base": {
+    "bnpcBaseId": 1719,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 1936,
+   "displayNameTC": "瘋狂恐龜",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 30,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [
+    "66585:QIB_001_TODO_1#82"
+   ],
+   "questTextHitCount": 1,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout + quest text (name only)",
+   "evidencePaths": [
+    "data/original-client/quest-battles/66.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier",
+    "quest/010/JobWar300_01049"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_1_ADAMANT_03",
+   "levelRow": 4299992,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 310,
+   "levelType": 9,
+   "position": [
+    538.17,
+    8.987,
+    316.518
+   ],
+   "yaw": -1.3046,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 1,
+   "base": {
+    "bnpcBaseId": 1719,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 1936,
+   "displayNameTC": "瘋狂恐龜",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 30,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [
+    "66585:QIB_001_TODO_1#82"
+   ],
+   "questTextHitCount": 1,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout + quest text (name only)",
+   "evidencePaths": [
+    "data/original-client/quest-battles/66.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier",
+    "quest/010/JobWar300_01049"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_2_ADAMANT_01",
+   "levelRow": 4299995,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 310,
+   "levelType": 9,
+   "position": [
+    540.764,
+    9.0,
+    282.62
+   ],
+   "yaw": -0.8928,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 2,
+   "base": {
+    "bnpcBaseId": 1719,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 1936,
+   "displayNameTC": "瘋狂恐龜",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 30,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [
+    "66585:QIB_001_TODO_1#82"
+   ],
+   "questTextHitCount": 1,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout + quest text (name only)",
+   "evidencePaths": [
+    "data/original-client/quest-battles/66.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier",
+    "quest/010/JobWar300_01049"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_2_ADAMANT_02",
+   "levelRow": 4299997,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 310,
+   "levelType": 9,
+   "position": [
+    545.953,
+    8.987,
+    295.135
+   ],
+   "yaw": -1.0973,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 2,
+   "base": {
+    "bnpcBaseId": 1719,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 1936,
+   "displayNameTC": "瘋狂恐龜",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 30,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [
+    "66585:QIB_001_TODO_1#82"
+   ],
+   "questTextHitCount": 1,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout + quest text (name only)",
+   "evidencePaths": [
+    "data/original-client/quest-battles/66.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier",
+    "quest/010/JobWar300_01049"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_2_JLYFISH_01",
+   "levelRow": 4299999,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 310,
+   "levelType": 9,
+   "position": [
+    553.512,
+    9.0,
+    315.306
+   ],
+   "yaw": 0.0,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 2,
+   "base": {
+    "bnpcBaseId": 1721,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 361,
+   "displayNameTC": "鮮血濱鈴水母",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 29,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout",
+   "evidencePaths": [
+    "data/original-client/quest-battles/66.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_2_JLYFISH_02",
+   "levelRow": 4300001,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 310,
+   "levelType": 9,
+   "position": [
+    555.114,
+    9.0,
+    320.727
+   ],
+   "yaw": 0.0,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 2,
+   "base": {
+    "bnpcBaseId": 1721,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 361,
+   "displayNameTC": "鮮血濱鈴水母",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 29,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout",
+   "evidencePaths": [
+    "data/original-client/quest-battles/66.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_2_JLYFISH_03",
+   "levelRow": 4300006,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 310,
+   "levelType": 9,
+   "position": [
+    553.887,
+    9.0,
+    326.469
+   ],
+   "yaw": 0.0,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 2,
+   "base": {
+    "bnpcBaseId": 1721,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 361,
+   "displayNameTC": "鮮血濱鈴水母",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 29,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout",
+   "evidencePaths": [
+    "data/original-client/quest-battles/66.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_2_JLYFISH_04",
+   "levelRow": 4300007,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 310,
+   "levelType": 9,
+   "position": [
+    552.411,
+    9.0,
+    309.351
+   ],
+   "yaw": 0.0,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 2,
+   "base": {
+    "bnpcBaseId": 1721,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 361,
+   "displayNameTC": "鮮血濱鈴水母",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 29,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout",
+   "evidencePaths": [
+    "data/original-client/quest-battles/66.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_3_ADAMANT_BOSS",
+   "levelRow": 4300009,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 310,
+   "levelType": 9,
+   "position": [
+    496.635,
+    11.215,
+    320.333
+   ],
+   "yaw": -0.9462,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": "boss",
+   "base": {
+    "bnpcBaseId": 1720,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 1937,
+   "displayNameTC": "瘋狂帝龜",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 32,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout",
+   "evidencePaths": [
+    "data/original-client/quest-battles/66.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_3_ADAMANT_01",
+   "levelRow": 4300010,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 310,
+   "levelType": 9,
+   "position": [
+    515.631,
+    9.0,
+    324.764
+   ],
+   "yaw": -1.6761,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 3,
+   "base": {
+    "bnpcBaseId": 1719,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 1936,
+   "displayNameTC": "瘋狂恐龜",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 30,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [
+    "66585:QIB_001_TODO_1#82"
+   ],
+   "questTextHitCount": 1,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout + quest text (name only)",
+   "evidencePaths": [
+    "data/original-client/quest-battles/66.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier",
+    "quest/010/JobWar300_01049"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_3_ADAMANT_02",
+   "levelRow": 4300011,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 310,
+   "levelType": 9,
+   "position": [
+    534.405,
+    9.0,
+    307.883
+   ],
+   "yaw": -1.2806,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 3,
+   "base": {
+    "bnpcBaseId": 1719,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 1936,
+   "displayNameTC": "瘋狂恐龜",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 30,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [
+    "66585:QIB_001_TODO_1#82"
+   ],
+   "questTextHitCount": 1,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout + quest text (name only)",
+   "evidencePaths": [
+    "data/original-client/quest-battles/66.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier",
+    "quest/010/JobWar300_01049"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_3_ADAMANT_03",
+   "levelRow": 4300012,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 310,
+   "levelType": 9,
+   "position": [
+    515.879,
+    9.0,
+    298.815
+   ],
+   "yaw": -1.0975,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 3,
+   "base": {
+    "bnpcBaseId": 1719,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 1936,
+   "displayNameTC": "瘋狂恐龜",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 30,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [
+    "66585:QIB_001_TODO_1#82"
+   ],
+   "questTextHitCount": 1,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout + quest text (name only)",
+   "evidencePaths": [
+    "data/original-client/quest-battles/66.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier",
+    "quest/010/JobWar300_01049"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_3_ADAMANT_04",
+   "levelRow": 4300013,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 310,
+   "levelType": 9,
+   "position": [
+    530.715,
+    9.0,
+    275.172
+   ],
+   "yaw": -0.986,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 3,
+   "base": {
+    "bnpcBaseId": 1719,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 1936,
+   "displayNameTC": "瘋狂恐龜",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 30,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [
+    "66585:QIB_001_TODO_1#82"
+   ],
+   "questTextHitCount": 1,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout + quest text (name only)",
+   "evidencePaths": [
+    "data/original-client/quest-battles/66.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier",
+    "quest/010/JobWar300_01049"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_4_JLYFISH_01",
+   "levelRow": 4300014,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 310,
+   "levelType": 9,
+   "position": [
+    540.604,
+    9.0,
+    295.538
+   ],
+   "yaw": 0.0,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 4,
+   "base": {
+    "bnpcBaseId": 1721,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 361,
+   "displayNameTC": "鮮血濱鈴水母",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 29,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout",
+   "evidencePaths": [
+    "data/original-client/quest-battles/66.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_4_JLYFISH_02",
+   "levelRow": 4300015,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 310,
+   "levelType": 9,
+   "position": [
+    537.246,
+    9.0,
+    287.465
+   ],
+   "yaw": 0.0,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 4,
+   "base": {
+    "bnpcBaseId": 1721,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 361,
+   "displayNameTC": "鮮血濱鈴水母",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 29,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout",
+   "evidencePaths": [
+    "data/original-client/quest-battles/66.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_4_JLYFISH_03",
+   "levelRow": 4300016,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 310,
+   "levelType": 9,
+   "position": [
+    523.407,
+    9.0,
+    286.305
+   ],
+   "yaw": 0.0,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 4,
+   "base": {
+    "bnpcBaseId": 1721,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 361,
+   "displayNameTC": "鮮血濱鈴水母",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 29,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout",
+   "evidencePaths": [
+    "data/original-client/quest-battles/66.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_4_JLYFISH_04",
+   "levelRow": 4300017,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 310,
+   "levelType": 9,
+   "position": [
+    513.669,
+    9.0,
+    285.317
+   ],
+   "yaw": 0.0,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 4,
+   "base": {
+    "bnpcBaseId": 1721,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 361,
+   "displayNameTC": "鮮血濱鈴水母",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 29,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout",
+   "evidencePaths": [
+    "data/original-client/quest-battles/66.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_4_ELEMENT_01",
+   "levelRow": 4300018,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 310,
+   "levelType": 9,
+   "position": [
+    506.313,
+    9.061,
+    282.262
+   ],
+   "yaw": 0.0,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 4,
+   "base": {
+    "bnpcBaseId": 1722,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 1939,
+   "displayNameTC": "瘋狂風元精",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 30,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout",
+   "evidencePaths": [
+    "data/original-client/quest-battles/66.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_4_ADAMANT_01",
+   "levelRow": 4300121,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 310,
+   "levelType": 9,
+   "position": [
+    550.678,
+    9.0,
+    254.833
+   ],
+   "yaw": -0.9315,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 4,
+   "base": {
+    "bnpcBaseId": 1719,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 1936,
+   "displayNameTC": "瘋狂恐龜",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 30,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [
+    "66585:QIB_001_TODO_1#82"
+   ],
+   "questTextHitCount": 1,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout + quest text (name only)",
+   "evidencePaths": [
+    "data/original-client/quest-battles/66.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier",
+    "quest/010/JobWar300_01049"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_4_ADAMANT_02",
+   "levelRow": 4300122,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 310,
+   "levelType": 9,
+   "position": [
+    547.014,
+    9.0,
+    263.3
+   ],
+   "yaw": -0.9315,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 4,
+   "base": {
+    "bnpcBaseId": 1719,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 1936,
+   "displayNameTC": "瘋狂恐龜",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 30,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [
+    "66585:QIB_001_TODO_1#82"
+   ],
+   "questTextHitCount": 1,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout + quest text (name only)",
+   "evidencePaths": [
+    "data/original-client/quest-battles/66.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier",
+    "quest/010/JobWar300_01049"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_POP_4_ADAMANT_03",
+   "levelRow": 4300123,
+   "side": "enemy",
+   "tcLevelRow": true,
+   "levelTerritory": 310,
+   "levelType": 9,
+   "position": [
+    539.526,
+    9.0,
+    258.592
+   ],
+   "yaw": -0.9315,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": 4,
+   "base": {
+    "bnpcBaseId": 1719,
+    "battalion": 4,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 1936,
+   "displayNameTC": "瘋狂恐龜",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 30,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [
+    "66585:QIB_001_TODO_1#82"
+   ],
+   "questTextHitCount": 1,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout + quest text (name only)",
+   "evidencePaths": [
+    "data/original-client/quest-battles/66.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier",
+    "quest/010/JobWar300_01049"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  }
+ ],
+ "allies": [
+  {
+   "param": "INIT_P_POP_SOLUKU_01",
+   "levelRow": 4299987,
+   "side": "ally",
+   "tcLevelRow": true,
+   "levelTerritory": 310,
+   "levelType": 9,
+   "position": [
+    485.347,
+    11.536,
+    332.331
+   ],
+   "yaw": 2.6443,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": null,
+   "base": {
+    "bnpcBaseId": 1723,
+    "battalion": 0,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 824,
+   "displayNameTC": "祝福人 索爾克維布",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 35,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout",
+   "evidencePaths": [
+    "data/original-client/quest-battles/66.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_P_POP_KYURIOUS_01",
+   "levelRow": 4300008,
+   "side": "ally",
+   "tcLevelRow": true,
+   "levelTerritory": 310,
+   "levelType": 9,
+   "position": [
+    490.318,
+    11.582,
+    315.511
+   ],
+   "yaw": 0.8184,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": null,
+   "base": {
+    "bnpcBaseId": 1724,
+    "battalion": 0,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 1391,
+   "displayNameTC": "極北戰士 居里斯・高吉",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 50,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout",
+   "evidencePaths": [
+    "data/original-client/quest-battles/66.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  },
+  {
+   "param": "INIT_P_POP_SOLUKU_02",
+   "levelRow": 4333234,
+   "side": "ally",
+   "tcLevelRow": true,
+   "levelTerritory": 310,
+   "levelType": 9,
+   "position": [
+    486.589,
+    11.662,
+    324.524
+   ],
+   "yaw": 2.1128,
+   "radius": 6.0,
+   "placementLabel": "MEASURED TC Level row (position/territory/object only; carries no name)",
+   "wave": null,
+   "base": {
+    "bnpcBaseId": 1723,
+    "battalion": 0,
+    "modelChara": 0,
+    "label": "MEASURED BNpcBase sheet (model/battalion only; never binds a name)"
+   },
+   "bnpcNameId": 824,
+   "displayNameTC": "祝福人 索爾克維布",
+   "nameLabel": "candidate id REF (Sapphire 3.3 layout, base id matched); text MEASURED BNpcName sheet",
+   "referenceLevel": 35,
+   "referenceLevelLabel": "REF (Sapphire); no TC source for monster level",
+   "questTextHits": [],
+   "questTextHitCount": 0,
+   "suspectedHelper": null,
+   "evidenceTier": "REF layout",
+   "evidencePaths": [
+    "data/original-client/quest-battles/66.json",
+    "work/world-evidence-pack (tables/sapphire_legacy_layouts.jsonl.gz, raw/sapphire/data/bnpcs) - REF tier"
+   ],
+   "placementEvidence": null,
+   "status": "candidate"
+  }
+ ],
+ "waves": {
+  "original": null,
+  "originalStatus": "OPEN",
+  "paramGroups": {
+   "1": [
+    "INIT_POP_1_ADAMANT_01",
+    "INIT_POP_1_ADAMANT_02",
+    "INIT_POP_1_ADAMANT_03"
+   ],
+   "2": [
+    "INIT_POP_2_ADAMANT_01",
+    "INIT_POP_2_ADAMANT_02",
+    "INIT_POP_2_JLYFISH_01",
+    "INIT_POP_2_JLYFISH_02",
+    "INIT_POP_2_JLYFISH_03",
+    "INIT_POP_2_JLYFISH_04"
+   ],
+   "boss": [
+    "INIT_POP_3_ADAMANT_BOSS"
+   ],
+   "3": [
+    "INIT_POP_3_ADAMANT_01",
+    "INIT_POP_3_ADAMANT_02",
+    "INIT_POP_3_ADAMANT_03",
+    "INIT_POP_3_ADAMANT_04"
+   ],
+   "4": [
+    "INIT_POP_4_JLYFISH_01",
+    "INIT_POP_4_JLYFISH_02",
+    "INIT_POP_4_JLYFISH_03",
+    "INIT_POP_4_JLYFISH_04",
+    "INIT_POP_4_ELEMENT_01",
+    "INIT_POP_4_ADAMANT_01",
+    "INIT_POP_4_ADAMANT_02",
+    "INIT_POP_4_ADAMANT_03"
+   ]
+  },
+  "paramGroupsLabel": "INFERRED from param names",
+  "adaptedProposal": {
+   "label": "改編 (adapted; not original behaviour)",
+   "start": {
+    "position": [
+     485.347,
+     11.536,
+     332.331
+    ],
+    "yaw": 2.6443,
+    "basis": "ally start Level row"
+   },
+   "waves": [
+    {
+     "wave": 1,
+     "members": [
+      "INIT_POP_1_ADAMANT_01",
+      "INIT_POP_1_ADAMANT_02",
+      "INIT_POP_1_ADAMANT_03"
+     ],
+     "trigger": "battle-start"
+    },
+    {
+     "wave": 2,
+     "members": [
+      "INIT_POP_2_ADAMANT_01",
+      "INIT_POP_2_ADAMANT_02",
+      "INIT_POP_2_JLYFISH_01",
+      "INIT_POP_2_JLYFISH_02",
+      "INIT_POP_2_JLYFISH_03",
+      "INIT_POP_2_JLYFISH_04"
+     ],
+     "trigger": "previous-wave-defeated"
+    },
+    {
+     "wave": 3,
+     "members": [
+      "INIT_POP_3_ADAMANT_01",
+      "INIT_POP_3_ADAMANT_02",
+      "INIT_POP_3_ADAMANT_03",
+      "INIT_POP_3_ADAMANT_04"
+     ],
+     "trigger": "previous-wave-defeated"
+    },
+    {
+     "wave": 4,
+     "members": [
+      "INIT_POP_4_JLYFISH_01",
+      "INIT_POP_4_JLYFISH_02",
+      "INIT_POP_4_JLYFISH_03",
+      "INIT_POP_4_JLYFISH_04",
+      "INIT_POP_4_ELEMENT_01",
+      "INIT_POP_4_ADAMANT_01",
+      "INIT_POP_4_ADAMANT_02",
+      "INIT_POP_4_ADAMANT_03"
+     ],
+     "trigger": "previous-wave-defeated"
+    },
+    {
+     "wave": 5,
+     "members": [
+      "INIT_POP_3_ADAMANT_BOSS"
+     ],
+     "trigger": "previous-wave-defeated",
+     "boss": true
+    }
+   ],
+   "enemyActionRule": "use the DEF_ACTION candidates at the generic enemy cadence of the project's field rule; none of the timings is from source",
+   "sourceAdaptation": null
+  }
+ },
+ "victory": {
+  "original": null,
+  "originalStatus": "OPEN (no local source states the win condition)",
+  "objectiveText": [
+   {
+    "sheet": "quest/010/JobWar300_01049",
+    "key": "QIB_001_TODO_1",
+    "row": 82,
+    "text": "消滅聚集而來的瘋狂恐龜！"
+   }
+  ],
+  "objectiveTextLabel": "MEASURED quest text sheet (displayed objective; not a rule)",
+  "adapted": {
+   "source": "none",
+   "adapted": "all enemies of every listed wave defeated (boss wave last)",
+   "label": "改編"
+  }
+ },
+ "defeat": {
+  "original": null,
+  "originalStatus": "OPEN",
+  "adapted": {
+   "source": "none",
+   "adapted": "player KO (allies do not count) -> duty fails, return to the entry point, quest stays at the same sequence",
+   "label": "改編"
+  },
+  "timeLimit": {
+   "source": "client-sheet",
+   "value": 30,
+   "failureRule": "改編: timeout counts as lose"
+  }
+ },
+ "enemyActions": {
+  "candidates": [],
+  "note": "owner, schedule and probability are UNKNOWN in every local source; candidates are DEF_ACTION_* params joined to Action rows only",
+  "videoObservedCasts": null
+ },
+ "companions": {
+  "rule": "none (solo CFC ContentMemberType 1 MEASURED; scripted allies only after their names are bound)",
+  "label": "wp-quest-battle.md 4.5 default"
+ },
+ "uncoveredParams": null,
+ "source": {
+  "projectFile": "data/original-client/quest-battles/66.json",
+  "projectSheetCopy": {
+   "timeLimit": 30,
+   "levelSync": 34
+  }
+ }
+}

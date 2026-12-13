@@ -1,0 +1,495 @@
+{
+ "schema": "e27-quest-battle-instance/1",
+ "lane": "qb-4",
+ "questBattleId": 77,
+ "status": "closed",
+ "closedReasons": [
+  "no-poprange-start",
+  "prompt-actor-unconfirmed",
+  "enemies-unbound=5/5"
+ ],
+ "planOrder": {
+  "source": "work/e26/plan/questbattle-enemies.md section 2",
+  "index": 75,
+  "of": 97
+ },
+ "quests": [
+  {
+   "questId": 66624,
+   "name": "罪孽深重的愚者",
+   "level": 45,
+   "nativeId": "JobBrd450_01088",
+   "promptStep": {
+    "step": {
+     "seq": 1,
+     "type": "interact-eobj",
+     "actors": [
+      {
+       "id": 2002367,
+       "name": "指定地點",
+       "kind": "EObj"
+      },
+      {
+       "id": 2002367,
+       "name": "指定地點",
+       "kind": "EObj"
+      }
+     ],
+     "todos": [
+      "在格爾莫拉遺跡的〔…〕使用〔…〕"
+     ]
+    },
+    "projectEntry": {
+     "questSequence": 1,
+     "actor": {
+      "id": 2002367,
+      "define": "EOBJECT0",
+      "name": "指定地點",
+      "listenerKind": "eobj",
+      "listenerRow": 0,
+      "condition": [
+       0,
+       0
+      ]
+     },
+     "headScene": 2,
+     "promptScene": 3,
+     "scenes": [
+      2,
+      3
+     ],
+     "confidence": "order-dp",
+     "basis": [
+      "weak:battle-prompt-last-sequence"
+     ],
+     "label": "client-sheet (listener row) + client-lua-static (YesNoQuestBattle define) + INFERRED (alignment; the prompt follows the briefing scene of the NPC one sequence before the duty row)"
+    },
+    "label": "INFERRED (project entry alignment, quest-battles/<qb>.json entry.confidence); prompt actor OPEN until L-1"
+   },
+   "battleSteps": [
+    {
+     "seq": null,
+     "type": "quest-battle",
+     "actors": [],
+     "todos": []
+    }
+   ],
+   "battleStepNote": "quest-battle step(s) present in the Quest sheet (records.json)",
+   "afterStep": {
+    "seq": 255,
+    "type": "report",
+    "actors": [
+     {
+      "id": 1006750,
+      "name": "讓泰爾",
+      "kind": "ENpcResident"
+     },
+     {
+      "id": 2002368,
+      "name": null,
+      "kind": "EObj"
+     }
+    ],
+    "todos": [
+     "和石場水車西邊的讓泰爾對話"
+    ]
+   },
+   "questLogRule": "seq=late (wp-quest-battle.md 3.2): nothing changes at Yes; only a win applies the prompt step then QuestBattleResult",
+   "label": "MEASURED steps (work/quest-data/cache/records.json from the Quest sheet) ; alignment INFERRED"
+  }
+ ],
+ "territory": {
+  "territoryTypeId": 321,
+  "name": "e0078",
+  "bg": "ffxiv/fst_f1/fld/f1f4/level/f1f4",
+  "placeNameId": 57,
+  "placeName": "黑衣森林北部林區",
+  "cfc": 370,
+  "cfcRow": {
+   "ShortCode": "e0078",
+   "TerritoryType": 321,
+   "Content": 77,
+   "ContentLinkType": 5,
+   "ContentMemberType": 1,
+   "ClassJobLevelSync": 49,
+   "AcceptClassJobCategory": 142
+  },
+  "popRange": [],
+  "label": "MEASURED (TC TerritoryType / ContentFinderCondition / PlaceName / Level Type 40 rows)"
+ },
+ "territoryRows": 1,
+ "levelSync": {
+  "questBattle": 49,
+  "cfcClassJobLevelSync": 49,
+  "agree": true,
+  "label": "MEASURED (QuestBattle / ContentFinderCondition)"
+ },
+ "timeLimit": {
+  "value": 30,
+  "unit": "minutes (INFERRED)",
+  "label": "MEASURED value (QuestBattle.TimeLimit)"
+ },
+ "questBattleScene": 1,
+ "start": {
+  "position": null,
+  "yaw": null,
+  "candidates": 0,
+  "label": "INFERRED (first Level Type 40 row of the battle territory; which layer set the client uses is OPEN)"
+ },
+ "enemies": [
+  {
+   "param": "INIT_POP_1_BOSS_IKU_01",
+   "role": "enemy",
+   "wave": "boss",
+   "placement": {
+    "levelRow": 4298952,
+    "levelSheet": {
+     "territory": 321,
+     "type": 9,
+     "object": 1963,
+     "position": [
+      52.781,
+      -15.976,
+      150.011
+     ],
+     "yaw": 0.6197
+    },
+    "levelTerritoryIsBattle": true,
+    "levelObjectMatchesProjectId": true,
+    "evidenceTier": "MEASURED (TC Level row = QuestBattle param value; client-sheet)",
+    "note": "the Level row places a BNpcBase only; it carries no BNpcName (placement-name evidence absent)"
+   },
+   "base": {
+    "bnpcBaseId": 1963,
+    "modelChara": 4,
+    "battalion": 6,
+    "label": "MEASURED (TC BNpcBase)",
+    "note": "kept separate from the name: unrelated monsters can share a base/model"
+   },
+   "name": {
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 2149,
+    "candidateTextTC": "鳥人擊殺劍士",
+    "candidateTextMatchesProjectFile": true,
+    "candidateLevelRef": 45,
+    "tier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "questTextHits": [
+     {
+      "questId": 66624,
+      "sheet": "quest/010/JobBrd450_01088",
+      "key": "QIB_001_TODO_1",
+      "row": 77
+     }
+    ],
+    "questTextHitsLabel": "MEASURED text occurrence; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "binding": {
+    "questBattleId": 77,
+    "param": "INIT_POP_1_BOSS_IKU_01",
+    "levelRow": 4298952,
+    "bnpcBaseId": 1963,
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 2149,
+    "role": "enemy",
+    "evidenceTier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "evidencePaths": [
+     "data/original-client/quest-battles/77.json",
+     "素材提取/named_tables/exd/Level",
+     "素材提取/named_tables/exd/BNpcName"
+    ],
+    "status": "candidate"
+   }
+  },
+  {
+   "param": "INIT_POP_1_WLF_01",
+   "role": "enemy",
+   "wave": 1,
+   "placement": {
+    "levelRow": 4298953,
+    "levelSheet": {
+     "territory": 321,
+     "type": 9,
+     "object": 1962,
+     "position": [
+      52.14,
+      -16.19,
+      152.148
+     ],
+     "yaw": 0.6197
+    },
+    "levelTerritoryIsBattle": true,
+    "levelObjectMatchesProjectId": true,
+    "evidenceTier": "MEASURED (TC Level row = QuestBattle param value; client-sheet)",
+    "note": "the Level row places a BNpcBase only; it carries no BNpcName (placement-name evidence absent)"
+   },
+   "base": {
+    "bnpcBaseId": 1962,
+    "modelChara": 159,
+    "battalion": 4,
+    "label": "MEASURED (TC BNpcBase)",
+    "note": "kept separate from the name: unrelated monsters can share a base/model"
+   },
+   "name": {
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1946,
+    "candidateTextTC": "偵察狼",
+    "candidateTextMatchesProjectFile": true,
+    "candidateLevelRef": 41,
+    "tier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "questTextHits": [],
+    "questTextHitsLabel": "MEASURED text occurrence; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "binding": {
+    "questBattleId": 77,
+    "param": "INIT_POP_1_WLF_01",
+    "levelRow": 4298953,
+    "bnpcBaseId": 1962,
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1946,
+    "role": "enemy",
+    "evidenceTier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "evidencePaths": [
+     "data/original-client/quest-battles/77.json",
+     "素材提取/named_tables/exd/Level",
+     "素材提取/named_tables/exd/BNpcName"
+    ],
+    "status": "candidate"
+   }
+  },
+  {
+   "param": "INIT_POP_1_WLF_02",
+   "role": "enemy",
+   "wave": 1,
+   "placement": {
+    "levelRow": 4298954,
+    "levelSheet": {
+     "territory": 321,
+     "type": 9,
+     "object": 1962,
+     "position": [
+      55.131,
+      -15.946,
+      150.805
+     ],
+     "yaw": 0.6197
+    },
+    "levelTerritoryIsBattle": true,
+    "levelObjectMatchesProjectId": true,
+    "evidenceTier": "MEASURED (TC Level row = QuestBattle param value; client-sheet)",
+    "note": "the Level row places a BNpcBase only; it carries no BNpcName (placement-name evidence absent)"
+   },
+   "base": {
+    "bnpcBaseId": 1962,
+    "modelChara": 159,
+    "battalion": 4,
+    "label": "MEASURED (TC BNpcBase)",
+    "note": "kept separate from the name: unrelated monsters can share a base/model"
+   },
+   "name": {
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1946,
+    "candidateTextTC": "偵察狼",
+    "candidateTextMatchesProjectFile": true,
+    "candidateLevelRef": 41,
+    "tier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "questTextHits": [],
+    "questTextHitsLabel": "MEASURED text occurrence; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "binding": {
+    "questBattleId": 77,
+    "param": "INIT_POP_1_WLF_02",
+    "levelRow": 4298954,
+    "bnpcBaseId": 1962,
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 1946,
+    "role": "enemy",
+    "evidenceTier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "evidencePaths": [
+     "data/original-client/quest-battles/77.json",
+     "素材提取/named_tables/exd/Level",
+     "素材提取/named_tables/exd/BNpcName"
+    ],
+    "status": "candidate"
+   }
+  },
+  {
+   "param": "INIT_POP_2_IKE_LNC_001",
+   "role": "enemy",
+   "wave": 2,
+   "placement": {
+    "levelRow": 4298957,
+    "levelSheet": {
+     "territory": 321,
+     "type": 9,
+     "object": 1964,
+     "position": [
+      51.987,
+      -14.878,
+      142.29
+     ],
+     "yaw": 0.0
+    },
+    "levelTerritoryIsBattle": true,
+    "levelObjectMatchesProjectId": true,
+    "evidenceTier": "MEASURED (TC Level row = QuestBattle param value; client-sheet)",
+    "note": "the Level row places a BNpcBase only; it carries no BNpcName (placement-name evidence absent)"
+   },
+   "base": {
+    "bnpcBaseId": 1964,
+    "modelChara": 4,
+    "battalion": 6,
+    "label": "MEASURED (TC BNpcBase)",
+    "note": "kept separate from the name: unrelated monsters can share a base/model"
+   },
+   "name": {
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 104,
+    "candidateTextTC": "鳥人敏捷戰士",
+    "candidateTextMatchesProjectFile": true,
+    "candidateLevelRef": 41,
+    "tier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "questTextHits": [],
+    "questTextHitsLabel": "MEASURED text occurrence; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "binding": {
+    "questBattleId": 77,
+    "param": "INIT_POP_2_IKE_LNC_001",
+    "levelRow": 4298957,
+    "bnpcBaseId": 1964,
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 104,
+    "role": "enemy",
+    "evidenceTier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "evidencePaths": [
+     "data/original-client/quest-battles/77.json",
+     "素材提取/named_tables/exd/Level",
+     "素材提取/named_tables/exd/BNpcName"
+    ],
+    "status": "candidate"
+   }
+  },
+  {
+   "param": "INIT_POP_2_IKE_CNJ_001",
+   "role": "enemy",
+   "wave": 2,
+   "placement": {
+    "levelRow": 4298958,
+    "levelSheet": {
+     "territory": 321,
+     "type": 9,
+     "object": 1965,
+     "position": [
+      53.574,
+      -14.237,
+      138.048
+     ],
+     "yaw": 0.0
+    },
+    "levelTerritoryIsBattle": true,
+    "levelObjectMatchesProjectId": true,
+    "evidenceTier": "MEASURED (TC Level row = QuestBattle param value; client-sheet)",
+    "note": "the Level row places a BNpcBase only; it carries no BNpcName (placement-name evidence absent)"
+   },
+   "base": {
+    "bnpcBaseId": 1965,
+    "modelChara": 4,
+    "battalion": 6,
+    "label": "MEASURED (TC BNpcBase)",
+    "note": "kept separate from the name: unrelated monsters can share a base/model"
+   },
+   "name": {
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 105,
+    "candidateTextTC": "鳥人迷霧術士",
+    "candidateTextMatchesProjectFile": true,
+    "candidateLevelRef": 41,
+    "tier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "questTextHits": [],
+    "questTextHitsLabel": "MEASURED text occurrence; links the name to the quest, not to the Level row (INFERRED)"
+   },
+   "binding": {
+    "questBattleId": 77,
+    "param": "INIT_POP_2_IKE_CNJ_001",
+    "levelRow": 4298958,
+    "bnpcBaseId": 1965,
+    "bnpcNameId": null,
+    "candidateBnpcNameId": 105,
+    "role": "enemy",
+    "evidenceTier": "REFERENCE (Sapphire 3.3 legacy layout via quest-battles/<qb>.json nameCandidate)",
+    "evidencePaths": [
+     "data/original-client/quest-battles/77.json",
+     "素材提取/named_tables/exd/Level",
+     "素材提取/named_tables/exd/BNpcName"
+    ],
+    "status": "candidate"
+   }
+  }
+ ],
+ "allies": [],
+ "otherActors": [],
+ "waves": {
+  "groups": {
+   "boss": [
+    "INIT_POP_1_BOSS_IKU_01"
+   ],
+   "1": [
+    "INIT_POP_1_WLF_01",
+    "INIT_POP_1_WLF_02"
+   ],
+   "2": [
+    "INIT_POP_2_IKE_LNC_001",
+    "INIT_POP_2_IKE_CNJ_001"
+   ]
+  },
+  "adaptedProposal": [
+   {
+    "wave": 1,
+    "members": [
+     "INIT_POP_1_WLF_01",
+     "INIT_POP_1_WLF_02"
+    ],
+    "trigger": "battle-start"
+   },
+   {
+    "wave": 2,
+    "members": [
+     "INIT_POP_2_IKE_LNC_001",
+     "INIT_POP_2_IKE_CNJ_001"
+    ],
+    "trigger": "previous-wave-defeated"
+   },
+   {
+    "wave": 3,
+    "members": [
+     "INIT_POP_1_BOSS_IKU_01"
+    ],
+    "trigger": "previous-wave-defeated",
+    "boss": true
+   }
+  ],
+  "label": "groups = param-name grouping (INFERRED); order 改編 (adapted); original order OPEN"
+ },
+ "victory": {
+  "original": "OPEN (no local source)",
+  "adapted": "all enemies of every listed wave defeated (boss wave last)",
+  "label": "改編"
+ },
+ "defeat": {
+  "original": "OPEN (no local source)",
+  "adapted": "player KO (allies do not count) -> duty fails, return to the entry point, quest stays at the same sequence",
+  "timeout": "改編: TimeLimit expiry counts as defeat",
+  "label": "改編"
+ },
+ "instanceMode": {
+  "switch": "OF_QUEST_BATTLE=instance (wp-quest-battle.md section 6); inert until registered",
+  "enemiesSpawn": false,
+  "gate": "only binding.status == 'bound' spawns; 'candidate' only with OF_QB_WIRE names=candidate (TEST AID)",
+  "companions": "none by default (CFC ContentMemberType checked above; coordinator decision for qb-companions-v1)"
+ },
+ "sources": {
+  "project": "data/original-client/quest-battles/77.json",
+  "records": "work/quest-data/cache/records.json",
+  "sheets": "素材提取/named_tables/exd",
+  "plan": "work/e26/plan/questbattle-enemies.md"
+ }
+}
