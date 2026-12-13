@@ -1,0 +1,63 @@
+namespace Reimagined.Runs;
+public sealed partial class RunService
+{
+    // Only enabled for independently attested, already active stage 11.
+    public sealed record ObservatoryEvidence(RouteKey Key,string Id,SceneActor Actor,int Scene,int? AL,bool? Flag,
+        bool? Accepted,bool? Ended,bool? Advanced,long Interaction,long FirstMovie,long SecondMovie,long Finished,long Changed);
+    private static object StarRequest(Operation op,RouteKey k,SceneVisit v,ObservatoryEvidence proof)=>
+        new {kind="observatory-contact",op.CharacterId,k,v,proof};
+
+    public QuestOutcome ObservatoryTalk(Operation op,RouteKey k,SceneVisit? v,
+        Func<RouteKey,string,ObservatoryEvidence?>? read,bool enabled=false)
+    {
+        if(!enabled || k?.Quest!=69190 || !SameRoute(op,k,11) || v is not {SeqZero:0} ||
+           !SeenAt(v,k,new(1030576,7952827,844,34),new(37,[],[],[2069,2070])) ||
+           read?.Invoke(k,op.Id) is not {Scene:37,AL:0,Flag:false,Accepted:true,Ended:true,Advanced:true,Interaction:>0} proof ||
+           proof.Key!=k || proof.Id!=op.Id || proof.Actor!=v.Target || proof.Interaction>=proof.FirstMovie ||
+           proof.FirstMovie>=proof.SecondMovie || proof.SecondMovie>=proof.Finished || proof.Finished>=proof.Changed)
+            return Refuse("talk",69190,"observatory-dispatch");
+        return store.Mutate(op,StarRequest(op,k,v,proof),state=>
+        {
+            var c=Own(state,op);
+            RequireOutsideRunOrField(state,c);
+            var rules=QRules();
+            if(rules.Catalog.Find(69190) is not {} q || c.ClientQuests is not {} log || log.Completed.Contains(69190) ||
+               !log.Active.TryGetValue(69190,out var p) || p.Seq!=11 || p.Credited!=null || p.Counters.Count!=0 ||
+               q.Step(11) is not {Type:"talk",Qty:<=1,TargetNpcs.Count:1} st || st.TargetNpcs[0]!=1030576 ||
+               q.NextSeq(11)!=255 || q.Step(255)?.Type!="report")return Refuse("talk",69190,"observatory-stage");
+            var result=rules.Talk(log,q,v.Target.Npc);
+            if(!result.Ok)return Refuse("talk",69190,result.Reason??"failed");
+            return new QuestOutcome("talk",69190,true,null,result.Entry,false,false,null,[],p.Slot);
+        });
+    }
+
+    public sealed record ObservatoryClaim(RouteKey Key,string Id,long Arrival,long Interaction,long Menu,
+        long Reward,long Completed,int? Answer,bool? Delivered,bool? Done);
+    public QuestOutcome ObservatoryReport(Operation op,RouteKey k,SceneVisit? previous,ObservatoryEvidence? contact,
+        SceneVisit? visit,Func<RouteKey,string,ObservatoryClaim?>? read,bool enabled=false)
+    {
+        if(!enabled || k?.Quest!=69190 || !SameRoute(op,k,255) || previous?.Key!=k || contact?.Key!=k ||
+           string.IsNullOrWhiteSpace(contact.Id) || visit is not {SeqZero:0} ||
+           !SeenAt(visit,k,new(1031257,8035854,351,41),new(44,[],[],[])) ||
+           read?.Invoke(k,op.Id) is not {Answer:1 or 2,Delivered:true,Done:true} claim ||
+           claim.Key!=k || claim.Id!=op.Id || contact.Changed>=claim.Arrival || claim.Arrival>=claim.Interaction ||
+           claim.Interaction>=claim.Menu || claim.Menu>=claim.Reward || claim.Reward>=claim.Completed ||
+           QRules().Catalog.Find(69190) is not {ReceiverNpc:1031257} q || q.Rewards.Gil!=7500 ||
+           q.Rewards.OptionalItems.Any() || !q.Rewards.Items.SequenceEqual(new QuestRewardItemDef[]{new(23992,1),new(27904,1)}) ||
+           !store.Read(state=>AfterContactRecord<QuestOutcome>(state,op,contact.Id,StarRequest(op,k,previous,contact))
+               is {Accepted:true,Entry:{Quest:69190,Seq:255}}))
+            return Refuse("complete",69190,"observatory-report");
+        return QuestComplete(op,69190,visit.Target.Npc,-1);
+    }
+
+    public QuestOutcome AfterObservatory(Operation op,RouteKey k,OpeningVisit? offer,bool? eligible,bool enabled=false)
+    {
+        if(!enabled || k?.Quest!=69209 || !SameRoute(op,k,0) || eligible!=true ||
+           offer is not {Visit.SeqZero:0,AL:0,Flag:false,OfferScene:0,Offered:true,Accepted:true,Prompt:null} ||
+           !SeenAt(offer.Visit,k,new(1031257,8035854,351,null),new(1,[],[],[])) ||
+           QRules().Catalog.Find(69209) is not {IssuerNpc:1031257,IssuerTerritory:351} q ||
+           !q.Previous.SequenceEqual([69190]) || q.NextSeq(0)!=1)
+            return Refuse("accept",69209,"observatory-next");
+        return QuestAccept(op,69209,1031257);
+    }
+}

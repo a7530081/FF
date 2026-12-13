@@ -1695,3 +1695,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [67176 兩種派送](hw-base/67176-service/STATUS.md)　170 項檢查，實際場景仍 OPEN。
 
 [67176 至 67178](hw-base/67176-chain/STATUS.md)　10 路共 1500 項。目錄只有 66086、66284 兩筆替換。
+
+[69190 觀星室](shb-base/69190-observatory/STATUS.md)　第二場停在 9，兩條獨立後段重播至 69209。
