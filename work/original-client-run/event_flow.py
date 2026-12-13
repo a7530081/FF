@@ -492,6 +492,8 @@ def _available(plans, mirror, qid):
         return False
     # E19: sibling variants (65880 join variant / 65881 start-class variant) are both listed now; never offer one while the other is active or
     # done (the rules refuse it too: RunService.QuestAccept "alias-taken"), so the reward cannot be paid twice
+    if qid in (66216, 66217, 66218) and {66216, 66217, 66218}.intersection(mirror.active.keys() | mirror.completed):
+        return False
     if plans.aliases.get(qid, set()) & (set(mirror.active) | mirror.completed):
         return False
     # E15: never offer a quest that cannot be finished yet: a step without a playable scene (lane-scenes schema 2, e.g. 65866 report)

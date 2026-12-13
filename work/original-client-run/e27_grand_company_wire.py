@@ -119,6 +119,31 @@ def seal_packets(st: dict) -> list:
 
 
 # ---------------------------------------------------------------- hooks
+def initial_company(completed):
+    """Only one complete rescue/enlistment pair identifies a starting company."""
+    if not on():
+        return 0
+    r = rules()
+    if r is None:
+        return 0
+    seen = set(completed).intersection(q for pair in r.ENLIST_QUESTS.values() for q in pair)
+    return next((g for g, pair in r.ENLIST_QUESTS.items() if seen == set(pair)), 0)
+
+
+def restore_membership(flow, completed):
+    """Use a host quest sync, never display flags. Rank increases and seals remain session-local."""
+    if not on():
+        return
+    company = initial_company(completed)
+    current = getattr(flow, "_e27_gc", None)
+    if current and current["active"] == company:
+        return
+    if current is not None:
+        delattr(flow, "_e27_gc")
+    if company:
+        rules().enlist(ledger(flow), company)
+
+
 def on_quest_complete(flow, quest_id: int, packets: list) -> list:
     """Hook after a quest's complete flag. Enlists on 66219/66220/66221 through gc_rules (INFERRED effect). Returns notes."""
     if not on():
@@ -129,6 +154,8 @@ def on_quest_complete(flow, quest_id: int, packets: list) -> list:
     gc = next((g for g, (_, done) in r.ENLIST_QUESTS.items() if done == quest_id), None)
     if gc is None:
         return []
+    if hasattr(flow, "mirror") and initial_company(flow.mirror.completed) != gc:
+        return ["E27 GC: missing or inconsistent enlistment prerequisites"]
     st = ledger(flow)
     if not r.enlist(st, gc):
         return ["E27 GC: quest %d complete, enlist(%d) refused (already active %d)" % (quest_id, gc, st["active"])]

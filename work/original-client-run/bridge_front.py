@@ -2543,6 +2543,8 @@ class BridgeConn(e3.E3):
             self.evflow = self._events_build()
             if self.evflow is None:
                 return
+        if evf.e27gc.on():
+            evf.e27gc.restore_membership(self.evflow, self.evmirror.completed)
         for name, op, payload in self.evmirror.login_packets():
             if name == 'QuestCompleteList':
                 payload = self._patch_503(payload)     # E17 fly quests + E19 trait quests: the login / quest-sync 503 (the path the client actually gets)

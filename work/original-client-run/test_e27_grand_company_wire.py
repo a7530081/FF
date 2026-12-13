@@ -81,6 +81,48 @@ st = f._e27_gc
 ok(st["active"] == 1 and st["rank"]["1"] == 1 and pk == [] and "slot OPEN" in notes[0], "66220 -> 黑渦團 rank 1, no packet")
 ok("refused" in gcw.on_quest_complete(f, 66219, pk)[0] and st["active"] == 1 and pk == [], "second company refused")
 
+# Restore from the unpatched host quest list, without granting seals or resetting a live ledger.
+for company, pair in r.ENLIST_QUESTS.items():
+    relog = Flow()
+    gcw.restore_membership(relog, [pair[0]])
+    ok(not hasattr(relog, "_e27_gc"), "rescue alone is not enlistment")
+    gcw.restore_membership(relog, [pair[1]])
+    ok(not hasattr(relog, "_e27_gc"), "missing rescue")
+    gcw.restore_membership(relog, [66047, *pair])
+    active = relog._e27_gc
+    ok(active["active"] == company and active["rank"][str(company)] == 1 and not any(active["seals"].values()), "initial membership")
+    r.add_seals(active, 20)
+    gcw.restore_membership(relog, pair)
+    ok(relog._e27_gc is active and active["seals"][str(company)] == 20, "same-character refresh")
+    gcw.restore_membership(relog, [*pair, *r.ENLIST_QUESTS[company % 3 + 1]])
+    ok(not hasattr(relog, "_e27_gc"), "conflicting company flags")
+    relog.mirror = type("Mirror", (), {"completed": {pair[1]}})()
+    gcw.on_quest_complete(relog, pair[1], [])
+    ok(not hasattr(relog, "_e27_gc"), "completion without matching rescue")
+    relog.mirror.completed.add(pair[0])
+    gcw.on_quest_complete(relog, pair[1], [])
+    ok(relog._e27_gc["active"] == company, "validated enlistment")
+    gcw.restore_membership(relog, [])
+    ok(not hasattr(relog, "_e27_gc"), "empty sync clears stale membership")
+
+import event_flow as ef
+class CompanyPlans(dict):
+    aliases = {}
+
+mirror = ef.QuestMirror()
+mirror.level = 20
+mirror.completed = {66047}
+plans = CompanyPlans({q: dict(level=20, requirements=dict(previous=[66047], previousJoin="all"))
+                      for q in (66216, 66217, 66218)})
+for chosen in plans:
+    other = next(q for q in plans if q != chosen)
+    mirror.active[chosen] = {}
+    ok(not ef._available(plans, mirror, other), "hide other active branch")
+    mirror.active.clear()
+    mirror.completed.add(chosen)
+    ok(not ef._available(plans, mirror, other), "hide other completed branch")
+    mirror.completed.remove(chosen)
+
 # 5. exchange: sheet cost and rank only
 v = vouchers[6017]
 ok(gcw.buy(st, v["category"], v["subrow"]) == (False, "seals", v), "no seals -> refused")

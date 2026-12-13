@@ -434,6 +434,14 @@ public sealed class QuestRules(QuestCatalog catalog)
 
     public static QuestEntry View(int questId, QuestProgress p) => new(p.Slot, questId, p.Seq, p.Flags, p.AcceptJob, p.VarBytes(), new(p.Counters));
 
+    // Initial enlistment only. A transfer or conflicting history cannot be inferred from these flags.
+    public static int InitialCompany(IEnumerable<int>? completed)
+    {
+        if (completed is null || Environment.GetEnvironmentVariable("OF_E27_GC") != "1") return 0;
+        var flags = completed.Where(q => q is >= 66216 and <= 66221).Distinct().Order().ToArray();
+        return flags switch { [66216,66219] => 2, [66217,66220] => 1, [66218,66221] => 3, _ => 0 };
+    }
+
     private bool Done(ClientQuestLog log, int id) =>
         log.Completed.Contains(id) || (Catalog.Aliases.TryGetValue(id, out var al) && al.Any(log.Completed.Contains));
 

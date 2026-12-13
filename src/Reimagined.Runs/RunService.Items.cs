@@ -138,7 +138,8 @@ public sealed partial class RunService
             var touchesGear = request.SrcContainer == InvContainers.Equipped || request.DstContainer == InvContainers.Equipped;
             if (touchesGear && career.ActiveRunId is not null && !InFieldRun(state, career))
                 return Outcome(career, inv, rules, rules.Refuse(inv, "career-change-during-run", (request.SrcContainer, request.SrcSlot), (request.DstContainer, request.DstSlot)), notes);
-            var ctx = new EquipContext(career.SelectedJobId, Level(career, career.SelectedJobId), career.Appearance.RaceId, career.Appearance.Gender);
+            var ctx = new EquipContext(career.SelectedJobId, Level(career, career.SelectedJobId), career.Appearance.RaceId, career.Appearance.Gender,
+                QuestRules.InitialCompany(career.ClientQuests?.Completed));
             return Outcome(career, inv, rules, rules.Apply(inv, request, ctx), notes);
         });
 

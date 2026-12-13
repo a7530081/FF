@@ -56,7 +56,7 @@ public sealed record InventoryRequest(string Op, int SrcContainer, int SrcSlot, 
     int DstContainer = 0, int DstSlot = 0, int DstQty = 0, int DstItem = 0);
 
 /// <summary>Who is equipping: the current ClassJob abbreviation (THM, BLM, ...) and its level. A permanent job change is never done by an equip.</summary>
-/// <summary>Equip context. E24: race 1..8 / gender 0 male, 1 female (unknown = -1: not checked); GrandCompany 0 = none (no GC system yet).</summary>
+/// <summary>Equip context. E24: race 1..8 / gender 0 male, 1 female (unknown = -1: not checked); GrandCompany 0 = no verified membership.</summary>
 public sealed record EquipContext(string Job, int Level, int RaceId = -1, int Gender = -1, int GrandCompany = 0);
 
 /// <summary>
@@ -250,7 +250,7 @@ public sealed class InventoryRules(ItemCatalog items)
         if (ctx is null) return "no-equip-context";
         if (!Items.UsableBy(row, ctx.Job)) return "job-mismatch";
         if (ctx.Level < row.LevelEquip) return "level-too-low";
-        // E24 gear audit (a)1: Item.EquipRestriction (race/gender, same test as the store) and Item.GrandCompany (no GC membership yet: refused, OPEN)
+        // E24 gear audit (a)1: Item.EquipRestriction (race/gender, same test as the store) and Item.GrandCompany (requires a matching membership)
         if (!Items.CanWear(row, ctx.RaceId, ctx.Gender)) return "race-gender-restricted";
         if (row.GrandCompany != 0 && row.GrandCompany != ctx.GrandCompany) return "grand-company-restricted";
         for (var k = 0; k < InvContainers.EquippedSlots; k++)

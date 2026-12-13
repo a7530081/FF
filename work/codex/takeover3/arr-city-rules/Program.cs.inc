@@ -332,6 +332,17 @@ void CheckCompanies(string job,string order)
     Yes(s.QuestComplete(Op(),id+3,1005012,-1),"company follow-up report");
     var snap=Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op());
     Need(snap.Completed.Contains(id) && snap.Completed.Contains(id+3) && snap.Active.Count==0,"company persisted");
+    var prev=Environment.GetEnvironmentVariable("OF_E27_GC");
+    try
+    {
+        Environment.SetEnvironmentVariable("OF_E27_GC",null);
+        Need(QuestRules.InitialCompany(snap.Completed)==0,"company switch off");
+        Environment.SetEnvironmentVariable("OF_E27_GC","1");
+        Need(QuestRules.InitialCompany(snap.Completed)==(id==66216?2:id==66217?1:3),"company after reload");
+        Need(QuestRules.InitialCompany([id])==0 && QuestRules.InitialCompany([id+3])==0 &&
+            QuestRules.InitialCompany([66216,66219,66217,66220])==0,"no partial or ambiguous company");
+    }
+    finally { Environment.SetEnvironmentVariable("OF_E27_GC",prev); }
 }
 
 void CheckSpeeches(string job,string order)
