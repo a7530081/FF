@@ -1,0 +1,75 @@
+diff --git a/src/Reimagined.Runs/WyrmJourney.cs b/src/Reimagined.Runs/WyrmJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/WyrmJourney.cs
+@@ -0,0 +1,70 @@
++using S=Reimagined.Runs.StoryDuty;
++using P=Reimagined.Runs.PhysicalDuty;
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public QuestOutcome TakeWyrm(Operation op,RouteKey k,OpeningVisit? first,bool eligible,bool enabled=false)
++    {
++        if(!enabled || !eligible || k?.Quest!=67170 || !SameRoute(op,k,0) ||
++           first is not {Visit.SeqZero:null,OfferScene:0,Offered:true,Accepted:true,Prompt:null,AL:null,Flag:null} ||
++           !SeenAt(first.Visit,k,new(1012589,5852736,418,null),new(1,[],[],[])) ||
++           QRules().Catalog.Find(67170) is not {Level:55,IssuerNpc:1012589,IssuerTerritory:418} q ||
++           !q.Previous.SequenceEqual([67169]) || q.NextSeq(0)!=1)
++            return Refuse("accept",67170,"wyrm-offer");
++        return QuestAccept(op,67170,1012589);
++    }
++
++    public QuestOutcome WyrmTalk(Operation op,RouteKey k,SceneVisit? talk,SceneVisit? unlock,
++        int? al,bool? flag,P.Open? prompt,bool enabled=false)
++    {
++        SceneActor npc=new(1013168,5860757,418,0);
++        if(!enabled || k?.Quest!=67170 || !SameRoute(op,k,1) || al!=0 || flag!=false ||
++           talk?.SeqZero!=0 || unlock?.SeqZero!=0 ||
++           !SeenAt(talk,k,npc,new(2,[new(1013169,5860758,418,2),new(1013170,5860759,418,3),new(1012745,5860756,418,1)],[],[])) ||
++           !SeenAt(unlock,k,npc,new(3,[],[],[945])) ||
++           prompt!=new P.Open(3,"LogMessageContentOpen",39,307))
++            return Refuse("talk",67170,"wyrm-talk");
++        return QuestTalk(op,67170,npc.Npc);
++    }
++
++    public S.Ack WyrmWon(Operation op,RouteKey k,P.Entry? at,P.Display? display,S.Result? verdict,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=67170 || at?.Registered is not {Stage:2,Cfc:39} t ||
++           !SameRoute(op,k,2,t) || !P.SameVictory(t.Session,2,at,verdict,true) ||
++           P.MatchesDisplay(t.Session,2,display,true)!=true)return S.Refused("wyrm-admission");
++        return StoryDutyWon(op,t.Session,verdict!,true);
++    }
++
++    public S.Ack WyrmBack(Operation op,RouteKey k,S.Win win,S.Arrival arrival,int level,
++        int scene,int[] films,bool? ended,bool enabled=false)
++    {
++        if(!enabled || k?.Quest!=67170 || level!=10189408 || arrival is not {Stage:3,Slot:11,SeqZero:null} ||
++           scene!=13 || films is not [838,839,840,841,842] || ended!=true ||
++           win?.Evidence?.Registered is not {} t || !SameRoute(op,k,3,t,win) || arrival.Session!=t.Session)
++            return S.Refused("wyrm-arrival");
++        return StoryDutyReturned(op,t.Session,win,arrival,true);
++    }
++
++    public QuestOutcome WyrmReport(Operation op,S.Win win,S.Arrival arrival,string back,RouteKey key,SceneVisit? visit,
++        Func<RouteKey,string,SingleSlotProof?>? host,bool enabled=false)
++    {
++        const int id=67170;
++        var rule=SingleSlotRules[id];
++        if(!enabled || key?.Quest!=id || string.IsNullOrWhiteSpace(back) || win?.Evidence?.Registered is not {} t ||
++           arrival?.Session!=t.Session || !SameRoute(op,key,255,t,win,back) ||
++           visit==null || visit.SeqZero!=null || !SeenAt(visit,key,rule.Receiver,new(14,[],[],[])) ||
++           host?.Invoke(key,op.Id) is not {DefaultHandled:true,CalledAccept:false,CalledAnnounce:false,
++             Active:true,Aborted:false,Reached:>0,Hidden:[],Positions:[],Reply:null,Choice:-1,Item:0,High:null} p ||
++           p.Key!=key || p.Operation!=op.Id || p.Target!=rule.Receiver || p.Scene!=rule.Scene ||
++           p.Reached>=p.Interacted || p.Interacted>=p.Dispatched || p.Dispatched>=p.RewardAccepted ||
++           p.RewardAccepted>=p.Completed || p.Completed>=p.Finished)
++            return Refuse("complete",id,"wyrm-proof");
++        return store.Mutate(op,new {kind="wyrm-report",win,arrival,back,op.CharacterId,key,visit,p},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(!CommittedArrival(state,op,t.Session,back,win,arrival,255))return Refuse("complete",id,"wyrm-return");
++            return PayCheckedDuty(c,id,rule.Receiver.Npc,-1,rule.Rewards);
++        });
++    }
++}
