@@ -1,0 +1,516 @@
+{
+ "schema": "original-client-quest-scenes/1",
+ "questId": 66337,
+ "nativeId": "GaiUsa906_00801",
+ "name": "達爾坦庫爾家的悲劇",
+ "level": 28,
+ "method": "work/lane-scenes/scene_mapper.py (slot/unit monotone alignment); see PATCH.md",
+ "evidence": {
+  "slots": "client-sheet",
+  "scenes": "client-lua-static",
+  "alignment": "INFERRED",
+  "validationKeys": "SapphireServer 3.3 (reference tier) and previous build map; neither is TC 7.3 truth"
+ },
+ "sequences": [
+  0,
+  1,
+  3,
+  4,
+  255
+ ],
+ "interactions": [
+  {
+   "sequence": 0,
+   "actor": {
+    "id": 1006263,
+    "define": "ACTOR0",
+    "name": "于爾桑代爾",
+    "listenerKind": "offer",
+    "listenerRow": null,
+    "condition": null
+   },
+   "trigger": "talk-issuer",
+   "stepType": "accept",
+   "headScene": 0,
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer",
+     "returns": [
+      {
+       "cond": "ret#1",
+       "args": "[1]"
+      },
+      {
+       "cond": "not (ret#1)",
+       "args": "[0]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    },
+    {
+     "scene": 1,
+     "role": "accepted",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": true,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "URSANDEL"
+     ],
+     "talkLines": 7,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false,
+     "empty": false,
+     "suggestedSceneFlags": {
+      "value": 0,
+      "label": "REFERENCE (Kawari SceneFlags); not measured on TC"
+     }
+    }
+   ],
+   "confidence": "structure",
+   "basis": [
+    "structure:offer"
+   ],
+   "alignCost": 0.0,
+   "completesStep": true,
+   "nextSequenceOnComplete": 1,
+   "playPlan": [
+    {
+     "scene": 0,
+     "playAfter": null,
+     "when": null
+    },
+    {
+     "scene": 1,
+     "playAfter": 0,
+     "when": {
+      "returnIndex": 0,
+      "op": "==",
+      "value": 1,
+      "meaning": "offer accepted"
+     }
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 1,
+   "actor": {
+    "id": 2001999,
+    "define": "EOBJECT0",
+    "name": "莊園大門",
+    "listenerKind": "eobj",
+    "listenerRow": 0,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "interact-eobj",
+   "stepType": "interact-eobj",
+   "headScene": 3,
+   "scenes": [
+    {
+     "scene": 3,
+     "role": "other",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-dp",
+   "basis": [],
+   "alignCost": -0.5,
+   "completesStep": true,
+   "nextSequenceOnComplete": 2,
+   "playPlan": [
+    {
+     "scene": 3,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 3,
+   "actor": {
+    "id": 5020000,
+    "define": null,
+    "name": null,
+    "listenerKind": "duty",
+    "listenerRow": 2,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "duty-entry",
+   "stepType": "instance-entry",
+   "headScene": 4,
+   "scenes": [
+    {
+     "scene": 4,
+     "role": "cutscene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": true,
+     "cutscenes": [
+      {
+       "define": "CUT_SCENE_01",
+       "id": 370
+      }
+     ],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false,
+     "suggestedSceneFlags": {
+      "value": 3073,
+      "label": "REFERENCE (Kawari SceneFlags); not measured on TC"
+     }
+    }
+   ],
+   "confidence": "order-dp",
+   "basis": [],
+   "alignCost": 0.0,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 4,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": true,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 4,
+   "actor": {
+    "id": 1006263,
+    "define": "ACTOR0",
+    "name": "于爾桑代爾",
+    "listenerKind": "npc",
+    "listenerRow": 3,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 5,
+   "scenes": [
+    {
+     "scene": 5,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "URSANDEL"
+     ],
+     "talkLines": 4,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "e27gap2:NAMEORD"
+   ],
+   "alignCost": 0.0,
+   "completesStep": true,
+   "nextSequenceOnComplete": 255,
+   "playPlan": [
+    {
+     "scene": 5,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)",
+   "e27GapOrder2Previous": {
+    "confidence": "order-dp",
+    "basis": []
+   },
+   "e27GapOrder2": {
+    "rule": "NAMEORD",
+    "evidence": "name 于爾桑代爾: 1 event(s) <-> scenes [5] (speaker keys ['URSANDEL'] via ['elimination']), 0 confident anchor(s) agree",
+    "label": "INFERRED"
+   }
+  },
+  {
+   "sequence": 255,
+   "actor": {
+    "id": 1006688,
+    "define": "ACTOR2",
+    "name": "敏菲利亞",
+    "listenerKind": "npc",
+    "listenerRow": 4,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "report",
+   "headScene": 6,
+   "scenes": [
+    {
+     "scene": 6,
+     "role": "reward",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[{\"result\": 71}, {\"expr\": \"ret#71[1]\"}]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": true,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "MINFILIA"
+     ],
+     "talkLines": 10,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true,
+     "empty": false,
+     "suggestedSceneFlags": {
+      "value": 0,
+      "label": "REFERENCE (Kawari SceneFlags); not measured on TC"
+     }
+    }
+   ],
+   "confidence": "structure",
+   "basis": [
+    "structure:reward",
+    "join:speaker-name"
+   ],
+   "alignCost": -1.5,
+   "completesStep": true,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 6,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  }
+ ],
+ "noScene": [
+  {
+   "sequence": 2,
+   "actor": {
+    "id": 5010000,
+    "define": null,
+    "name": null,
+    "listenerKind": "duty"
+   },
+   "stepType": "instance-entry",
+   "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
+  }
+ ],
+ "unusedScenes": [
+  {
+   "scene": 2,
+   "role": "empty-handler"
+  }
+ ],
+ "readiness": {
+  "stepsWithoutMapping": [],
+  "stepsWithOrderDpOnly": [
+   1
+  ],
+  "mappedForPlay": false,
+  "mappedButUnconfirmed": true
+ },
+ "alignCost": -0.25,
+ "previousBuildDisagreements": [],
+ "override": null,
+ "sapphireReferenceChain": {
+  "0": [
+   1
+  ]
+ },
+ "questBattleIds": [],
+ "eventItemVars": [],
+ "e25cStaticRefinement": {
+  "tool": "work/e25c/tools/scene_event_order.py",
+  "refined": 0,
+  "created": 0,
+  "completesStepByAreaTarget": 0,
+  "readinessBefore": {
+   "stepsWithoutMapping": [],
+   "stepsWithOrderDpOnly": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "mappedForPlay": false,
+   "mappedButUnconfirmed": true
+  },
+  "rules": [
+   "scene defines SEQ_<s>_<ACTOR|EOBJECT>k (MEASURED-static)",
+   "event order: IsAcceptEvent chain, listener rows where the chain omits a sequence (INFERRED, leave-one-out 99.4%)",
+   "instance-entry steps outside the scene gate (IC-E25C-SCENE-1)",
+   "completesStep also for role area-target"
+  ],
+  "note": "see e25cPrevious / e25cCreated per interaction"
+ },
+ "e27GapOrder2": {
+  "lane": "gap-order-2",
+  "tool": "data/original-client/quests/e27-gap-order-2/build_gap_order_2.py",
+  "pinned": 1,
+  "readinessBefore": [
+   1,
+   4
+  ],
+  "readinessAfter": [
+   1
+  ],
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targets": []
+   },
+   {
+    "seq": 1,
+    "type": "interact-eobj",
+    "targets": [
+     2001999
+    ]
+   },
+   {
+    "seq": 2,
+    "type": "instance-entry",
+    "targets": []
+   },
+   {
+    "seq": 3,
+    "type": "instance-entry",
+    "targets": []
+   },
+   {
+    "seq": 4,
+    "type": "talk",
+    "targets": [
+     1006263
+    ]
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targets": [
+     1006688
+    ]
+   }
+  ],
+  "note": "head scenes unchanged; confidence order-dp -> order-exact only where SOLE/NAMEORD agree with the DP head. NOOP findings are not applied. No client run."
+ }
+}

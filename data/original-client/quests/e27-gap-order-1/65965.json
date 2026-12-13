@@ -1,0 +1,559 @@
+{
+ "schema": "e27-gap-order-1-definition/1",
+ "enabled": false,
+ "status": "held",
+ "questId": 65965,
+ "e27": {
+  "questName": "犧牲與誓言",
+  "role": "held record: every order-dp row of the quest is pinned by static evidence; the quest still has the gates below",
+  "labels": "MEASURED = decoded script data/story/scenes/<id>.json / sheet row; INFERRED = rule over those facts; OPEN = needs a live observation",
+  "gates": [
+   "capability eobj-interact (seq 1 EObj 2005045 指定地點) is closed (OF_QUEST_EOBJ)",
+   "capabilities scene-zone-move and cutscene are served, but scene 6 fades out and scene 7 plays cutscene N_01; the continuation 6 -> 7 is INFERRED"
+  ],
+  "pinnedRows": [
+   {
+    "seq": 1,
+    "actorId": 2005045,
+    "actorName": "指定地點",
+    "trigger": "interact-eobj",
+    "headScene": 6,
+    "listenerRow": 4,
+    "rules": [
+     "CONTENT"
+    ],
+    "evidence": [
+     "INFERRED over MEASURED decoded-script facts: the quest has 15 listener rows and 17 scenes 2..18 minus the two listener-less scenes 7 (bare cutscene N_01) and 14; scene 6 is the only scene with PlayQuestGimmickReaction (the eobj reaction) and fades out into scene 7; IsAcceptEvent and IsAnnounce are true for EOBJECT0 at SEQ_1 only (INFERRED: scene 7 is the continuation played after scene 6)"
+    ],
+    "sapphire": [],
+    "keyOurs": [],
+    "acceptBranches": 2,
+    "verdict": "pinned"
+   }
+  ],
+  "continuations": [
+   {
+    "after": 6,
+    "scene": 7,
+    "when": "after scene 6 ends",
+    "label": "INFERRED: bare cutscene N_01 with no listener row"
+   }
+  ],
+  "sheetFacts": {},
+  "liveCheckOnceHeld": "play the quest once; confirm the scene ids above and the continuation(s)"
+ },
+ "definition": {
+  "questId": 65965,
+  "name": "犧牲與誓言",
+  "nativeId": "GaiUse508_00429",
+  "level": 50,
+  "genre": "第七星曆",
+  "groups": [
+   "msq:uldah",
+   "msq:gridania",
+   "msq:limsa"
+  ],
+  "requirements": {
+   "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+   "categoryId": 142,
+   "startClassJobId": null,
+   "previous": [
+    65905
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1011000,
+   "name": "敏菲利亞",
+   "territoryId": 351,
+   "levelRow": 5580856,
+   "position": [
+    -0.046,
+    -1.999,
+    -42.252
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1010897,
+   "name": "敏菲利亞",
+   "territoryId": 351,
+   "levelRow": 5579058,
+   "position": [
+    0.97,
+    -1.996,
+    -45.6
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1011000,
+      "name": "敏菲利亞",
+      "territoryId": 351,
+      "levelRow": 5580856,
+      "position": [
+       -0.046,
+       -1.999,
+       -42.252
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1011000,
+      "actorName": "敏菲利亞",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1010898,
+      "actorName": "桑克瑞德",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1010899,
+      "actorName": "伊達",
+      "trigger": "talk",
+      "headScene": 3,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1010900,
+      "actorName": "帕帕力莫",
+      "trigger": "talk",
+      "headScene": 4,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 4,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1010901,
+      "actorName": "雅・修朵拉",
+      "trigger": "talk",
+      "headScene": 5,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 5,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "石之家的敏菲利亞想要悼念穆恩布瑞達。"
+   },
+   {
+    "seq": 1,
+    "type": "interact-eobj",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 0,
+      "text": "在早霜頂的〔…〕悼念",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2005045,
+      "actorName": "指定地點",
+      "trigger": "interact-eobj",
+      "headScene": 6,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 6,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1011000,
+      "actorName": "敏菲利亞",
+      "trigger": "talk",
+      "headScene": 8,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 8,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1010898,
+      "actorName": "桑克瑞德",
+      "trigger": "talk",
+      "headScene": 9,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 9,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1010899,
+      "actorName": "伊達",
+      "trigger": "talk",
+      "headScene": 10,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 10,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1010900,
+      "actorName": "帕帕力莫",
+      "trigger": "talk",
+      "headScene": 11,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 11,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1010901,
+      "actorName": "雅・修朵拉",
+      "trigger": "talk",
+      "headScene": 12,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 12,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2005045,
+      "name": "指定地點",
+      "territoryId": 156,
+      "levelRow": 5580959,
+      "position": [
+       -146.41,
+       43.656,
+       -188.617
+      ],
+      "radius": 0.992,
+      "evidence": "client-sheet"
+     }
+    ],
+    "areaRows": [
+     {
+      "todoIndex": 0,
+      "rows": [
+       {
+        "levelId": 5580959,
+        "territoryId": 156,
+        "position": [
+         -146.41,
+         43.656,
+         -188.617
+        ],
+        "radius": 0.992,
+        "levelType": 45,
+        "object": 2005045
+       }
+      ]
+     }
+    ],
+    "journalText": "據敏菲利亞所說，沙利亞克的秘石在這附近，沙利亞克是穆恩布瑞達的故鄉薩雷安的守護神。前往摩杜納的早霜頂，在沙利亞克秘石前的〔…〕悼念穆恩布瑞達。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1010897,
+      "name": "敏菲利亞",
+      "territoryId": 351,
+      "levelRow": 5579058,
+      "position": [
+       0.97,
+       -1.996,
+       -45.6
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "和石之家的敏菲利亞對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1010897,
+      "actorName": "敏菲利亞",
+      "trigger": "talk",
+      "headScene": 13,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 13,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1010902,
+      "actorName": "桑克瑞德",
+      "trigger": "talk",
+      "headScene": 15,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 15,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1010903,
+      "actorName": "伊達",
+      "trigger": "talk",
+      "headScene": 16,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 16,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1010904,
+      "actorName": "帕帕力莫",
+      "trigger": "talk",
+      "headScene": 17,
+      "confidence": "order-exact",
+      "playPlan": [
+       {
+        "scene": 17,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1010905,
+      "actorName": "雅・修朵拉",
+      "trigger": "talk",
+      "headScene": 18,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 18,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "向沙利亞克的秘石獻上了祈禱，祈禱穆恩布瑞達的靈魂可以得到安息。賢人們再次堅定了消滅無影的決心。回到石之家，和敏菲利亞對話。"
+   }
+  ],
+  "rewards": {
+   "gil": 7000,
+   "expFactor": 20,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": "inferred",
+  "clientEvidenceComplete": false,
+  "routeOrder": 231,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [
+   "eobj-interact",
+   "scene-zone-move"
+  ],
+  "tier": "B",
+  "sceneMapFile": "scenes/65965.json",
+  "sceneSchema": 2,
+  "gates": [
+   "steps [1] are mapped by order alone (order-dp): measure in the client first"
+  ]
+ }
+}

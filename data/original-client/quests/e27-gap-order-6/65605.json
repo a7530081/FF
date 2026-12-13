@@ -1,0 +1,1015 @@
+{
+ "questId": 65605,
+ "name": "追蹤內鬼",
+ "nativeId": "GaiUse406_00069",
+ "level": 50,
+ "genre": "第七星曆",
+ "groups": [
+  "msq:uldah",
+  "msq:gridania",
+  "msq:limsa"
+ ],
+ "requirements": {
+  "categoryName": "戰鬥精英和魔法導師（除設限特職）",
+  "categoryId": 142,
+  "startClassJobId": null,
+  "previous": [
+   65598
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1006444,
+  "name": "德里耶蒙",
+  "territoryId": 155,
+  "levelRow": 4261568,
+  "position": [
+   -432.944,
+   233.448,
+   -199.634
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1006444,
+  "name": "德里耶蒙",
+  "territoryId": 155,
+  "levelRow": 4261568,
+  "position": [
+   -432.944,
+   233.448,
+   -199.634
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006444,
+     "name": "德里耶蒙",
+     "territoryId": 155,
+     "levelRow": 4261568,
+     "position": [
+      -432.944,
+      233.448,
+      -199.634
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 1,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1006444,
+     "actorName": "德里耶蒙",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "白雲崖前哨的德里耶蒙想要尋求冒險者的幫助。"
+  },
+  {
+   "seq": 1,
+   "type": "wait-at-location",
+   "targetEnpc": [],
+   "todos": [
+    {
+     "index": 0,
+     "text": "在〔…〕等待 監視騎兵",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 2004652,
+     "actorName": "指定地點",
+     "trigger": "interact-eobj",
+     "headScene": 4,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 4,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false,
+     "e27Basis": {
+      "label": "INFERRED",
+      "rule": "semantic-order",
+      "use": 4,
+      "evidence": [
+       {
+        "kind": "scene-text",
+        "scene": 4,
+        "has": "有異端嫌疑的騎兵離開了"
+       },
+       {
+        "kind": "text-key",
+        "scene": 4,
+        "has": "SYSTEM_000_020"
+       },
+       {
+        "kind": "journal",
+        "seq": 1,
+        "has": "等待"
+       }
+      ],
+      "notes": [
+       "semantic order of the three SYSTEM scenes (first / again / once more) = sequences 1 / 2 / 3"
+      ]
+     }
+    },
+    {
+     "actorId": 1009988,
+     "actorName": "有異端嫌疑的騎兵",
+     "trigger": "talk",
+     "headScene": 5,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false,
+     "e27Basis": {
+      "label": "INFERRED",
+      "rule": "text-id",
+      "use": 5,
+      "evidence": [
+       {
+        "kind": "text-key",
+        "scene": 5,
+        "has": "HERETICLANCER00069_000_030"
+       },
+       {
+        "kind": "text-key",
+        "scene": 4,
+        "has": "SYSTEM_000_020"
+       }
+      ],
+      "notes": [
+       "text-id adjacency: the lancer scene carries the editor id right after the SYSTEM scene of the same sequence (020/030, 040/050, 060/070)"
+      ]
+     }
+    },
+    {
+     "actorId": 1009984,
+     "actorName": "阿爾菲諾",
+     "trigger": "talk",
+     "headScene": 6,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 6,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1009985,
+     "actorName": "艾默里克",
+     "trigger": "talk",
+     "headScene": 7,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 7,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1010065,
+     "actorName": "女神殿騎士",
+     "trigger": "talk",
+     "headScene": 8,
+     "confidence": "order-exact",
+     "playPlan": [
+      {
+       "scene": 8,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1006444,
+     "actorName": "德里耶蒙",
+     "trigger": "talk",
+     "headScene": 9,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 9,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1006453,
+     "actorName": "讓特雷蒙",
+     "trigger": "talk",
+     "headScene": 10,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 10,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false,
+     "e27Basis": {
+      "label": "INFERRED",
+      "rule": "text-id",
+      "use": 10,
+      "evidence": [
+       {
+        "kind": "text-key",
+        "scene": 10,
+        "has": "JEANTREMONT_100_030"
+       }
+      ],
+      "notes": [
+       "the only JEANTREMONT scene with editor id 030; the other four carry _050 (same body, an EQUIV pool): the 030 text is the sequence-1 group (020/030)"
+      ]
+     }
+    }
+   ],
+   "targetEobj": [
+    {
+     "eobjId": 2004652,
+     "name": "指定地點",
+     "territoryId": 155,
+     "levelRow": 5033626,
+     "position": [
+      -440.63,
+      211.0,
+      -263.625
+     ],
+     "radius": 0.961,
+     "evidence": "client-sheet"
+    }
+   ],
+   "areaRows": [
+    {
+     "todoIndex": 0,
+     "rows": [
+      {
+       "levelId": 5033626,
+       "territoryId": 155,
+       "position": [
+        -440.63,
+        211.0,
+        -263.625
+       ],
+       "radius": 0.961,
+       "levelType": 45,
+       "object": 2004652
+      }
+     ]
+    }
+   ],
+   "journalText": "經歷過假異端審問官一事之後，德里耶蒙便一直在暗中調查，以排除部下中混入的異端者。經調查，一名騎兵十分可疑。去跟蹤有異端嫌疑的騎兵。在白雲崖前哨的〔…〕等待，監視騎兵。"
+  },
+  {
+   "seq": 2,
+   "type": "wait-at-location",
+   "targetEnpc": [],
+   "todos": [
+    {
+     "index": 1,
+     "text": "在〔…〕等待 監視騎兵",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 2004653,
+     "actorName": "指定地點",
+     "trigger": "interact-eobj",
+     "headScene": 12,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 12,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false,
+     "e27Basis": {
+      "label": "INFERRED",
+      "rule": "semantic-order",
+      "use": 12,
+      "evidence": [
+       {
+        "kind": "scene-text",
+        "scene": 12,
+        "has": "又離開了"
+       },
+       {
+        "kind": "text-key",
+        "scene": 12,
+        "has": "SYSTEM_000_040"
+       }
+      ],
+      "notes": [
+       "semantic order of the three SYSTEM scenes (first / again / once more) = sequences 1 / 2 / 3"
+      ]
+     }
+    },
+    {
+     "actorId": 1009989,
+     "actorName": "有異端嫌疑的騎兵",
+     "trigger": "talk",
+     "headScene": 13,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 13,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false,
+     "e27Basis": {
+      "label": "INFERRED",
+      "rule": "text-id",
+      "use": 13,
+      "evidence": [
+       {
+        "kind": "text-key",
+        "scene": 13,
+        "has": "HERETICLANCER00069_000_050"
+       },
+       {
+        "kind": "text-key",
+        "scene": 12,
+        "has": "SYSTEM_000_040"
+       }
+      ],
+      "notes": [
+       "text-id adjacency: the lancer scene carries the editor id right after the SYSTEM scene of the same sequence (020/030, 040/050, 060/070)"
+      ]
+     }
+    },
+    {
+     "actorId": 1006444,
+     "actorName": "德里耶蒙",
+     "trigger": "talk",
+     "headScene": 14,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 14,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1006453,
+     "actorName": "讓特雷蒙",
+     "trigger": "talk",
+     "headScene": 15,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 15,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false,
+     "e27Basis": {
+      "label": "EQUIV",
+      "rule": "equiv-body",
+      "use": 15,
+      "pool": [
+       15,
+       20,
+       24,
+       26
+      ],
+      "evidence": [
+       {
+        "kind": "same-body",
+        "scenes": [
+         15,
+         20,
+         24,
+         26
+        ]
+       }
+      ],
+      "notes": []
+     }
+    }
+   ],
+   "targetEobj": [
+    {
+     "eobjId": 2004653,
+     "name": "指定地點",
+     "territoryId": 155,
+     "levelRow": 5033627,
+     "position": [
+      -451.892,
+      221.661,
+      -149.273
+     ],
+     "radius": 1.0,
+     "evidence": "client-sheet"
+    }
+   ],
+   "areaRows": [
+    {
+     "todoIndex": 1,
+     "rows": [
+      {
+       "levelId": 5033627,
+       "territoryId": 155,
+       "position": [
+        -451.892,
+        221.661,
+        -149.273
+       ],
+       "radius": 1.0,
+       "levelType": 45,
+       "object": 2004653
+      }
+     ]
+    }
+   ],
+   "journalText": "有異端嫌疑的騎兵離開了前哨。尾隨其後，在〔…〕等待，監視騎兵。"
+  },
+  {
+   "seq": 3,
+   "type": "wait-at-location",
+   "targetEnpc": [],
+   "todos": [
+    {
+     "index": 2,
+     "text": "在〔…〕等待 監視騎兵",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 2004654,
+     "actorName": "指定地點",
+     "trigger": "interact-eobj",
+     "headScene": 17,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 17,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false,
+     "e27Basis": {
+      "label": "INFERRED",
+      "rule": "semantic-order",
+      "use": 17,
+      "evidence": [
+       {
+        "kind": "scene-text",
+        "scene": 17,
+        "has": "再次離開了"
+       },
+       {
+        "kind": "text-key",
+        "scene": 17,
+        "has": "SYSTEM_000_060"
+       }
+      ],
+      "notes": [
+       "semantic order of the three SYSTEM scenes (first / again / once more) = sequences 1 / 2 / 3"
+      ]
+     }
+    },
+    {
+     "actorId": 1009990,
+     "actorName": "有異端嫌疑的騎兵",
+     "trigger": "talk",
+     "headScene": 18,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 18,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false,
+     "e27Basis": {
+      "label": "INFERRED",
+      "rule": "text-id",
+      "use": 18,
+      "evidence": [
+       {
+        "kind": "text-key",
+        "scene": 18,
+        "has": "HERETICLANCER00069_000_070"
+       },
+       {
+        "kind": "text-key",
+        "scene": 17,
+        "has": "SYSTEM_000_060"
+       }
+      ],
+      "notes": [
+       "text-id adjacency: the lancer scene carries the editor id right after the SYSTEM scene of the same sequence (020/030, 040/050, 060/070)"
+      ]
+     }
+    },
+    {
+     "actorId": 1006444,
+     "actorName": "德里耶蒙",
+     "trigger": "talk",
+     "headScene": 19,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 19,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1006453,
+     "actorName": "讓特雷蒙",
+     "trigger": "talk",
+     "headScene": 20,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 20,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false,
+     "e27Basis": {
+      "label": "EQUIV",
+      "rule": "equiv-body",
+      "use": 20,
+      "pool": [
+       15,
+       20,
+       24,
+       26
+      ],
+      "evidence": [
+       {
+        "kind": "same-body",
+        "scenes": [
+         15,
+         20,
+         24,
+         26
+        ]
+       }
+      ],
+      "notes": []
+     }
+    }
+   ],
+   "targetEobj": [
+    {
+     "eobjId": 2004654,
+     "name": "指定地點",
+     "territoryId": 155,
+     "levelRow": 5033628,
+     "position": [
+      -345.134,
+      254.43,
+      -95.375
+     ],
+     "radius": 1.0,
+     "evidence": "client-sheet"
+    }
+   ],
+   "areaRows": [
+    {
+     "todoIndex": 2,
+     "rows": [
+      {
+       "levelId": 5033628,
+       "territoryId": 155,
+       "position": [
+        -345.134,
+        254.43,
+        -95.375
+       ],
+       "radius": 1.0,
+       "levelType": 45,
+       "object": 2004654
+      }
+     ]
+    }
+   ],
+   "journalText": "有異端嫌疑的騎兵又離開了。繼續尾隨其後，在〔…〕等待，監視騎兵。"
+  },
+  {
+   "seq": 4,
+   "type": "interact-eobj",
+   "targetEnpc": [],
+   "todos": [
+    {
+     "index": 3,
+     "text": "在〔…〕張望 尋找騎兵",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 2004655,
+     "actorName": "指定地點",
+     "trigger": "interact-eobj",
+     "headScene": 22,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 22,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true,
+     "e27Basis": {
+      "label": "INFERRED",
+      "rule": "elimination",
+      "use": 22,
+      "evidence": [
+       {
+        "kind": "text-key",
+        "scene": 22,
+        "has": "HERETICLANCER00069_000_080"
+       },
+       {
+        "kind": "scene-method",
+        "scene": 22,
+        "method": "CreateCharacter"
+       }
+      ],
+      "notes": [
+       "after the 020/030, 040/050, 060/070 groups only the 080+ group is left; scene 22 (121 steps, editor ids 080-085) is the only scene with those ids; scene 21 is a 1-step handler"
+      ]
+     }
+    },
+    {
+     "actorId": 1006444,
+     "actorName": "德里耶蒙",
+     "trigger": "talk",
+     "headScene": 23,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 23,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1006453,
+     "actorName": "讓特雷蒙",
+     "trigger": "talk",
+     "headScene": 24,
+     "confidence": "order-exact",
+     "playPlan": [
+      {
+       "scene": 24,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [
+    {
+     "eobjId": 2004655,
+     "name": "指定地點",
+     "territoryId": 155,
+     "levelRow": 5033631,
+     "position": [
+      -386.191,
+      270.476,
+      77.653
+     ],
+     "radius": 0.931,
+     "evidence": "client-sheet"
+    }
+   ],
+   "areaRows": [
+    {
+     "todoIndex": 3,
+     "rows": [
+      {
+       "levelId": 5033631,
+       "territoryId": 155,
+       "position": [
+        -386.191,
+        270.476,
+        77.653
+       ],
+       "radius": 0.931,
+       "levelType": 45,
+       "object": 2004655
+      }
+     ]
+    }
+   ],
+   "journalText": "有異端嫌疑的騎兵再次離開了。緊隨其後，在〔…〕附近張望，尋找騎兵。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006444,
+     "name": "德里耶蒙",
+     "territoryId": 155,
+     "levelRow": 4261568,
+     "position": [
+      -432.944,
+      233.448,
+      -199.634
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 4,
+     "text": "和德里耶蒙對話",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1006444,
+     "actorName": "德里耶蒙",
+     "trigger": "talk",
+     "headScene": 25,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 25,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1006453,
+     "actorName": "讓特雷蒙",
+     "trigger": "talk",
+     "headScene": 26,
+     "confidence": "order-exact",
+     "playPlan": [
+      {
+       "scene": 26,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "騎兵和形似異端者的男性碰了面。將聽到的談話內容向白雲崖前哨的德里耶蒙報告。"
+  }
+ ],
+ "rewards": {
+  "gil": 517,
+  "expFactor": 20,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 9331,
+    "name": "煙燻肉麥穗麵包",
+    "count": 1
+   }
+  ],
+  "optionalItems": [
+   {
+    "itemId": 7324,
+    "name": "曙光尖頭靴",
+    "count": 1
+   },
+   {
+    "itemId": 7334,
+    "name": "晨光鎖甲靴",
+    "count": 1
+   },
+   {
+    "itemId": 7344,
+    "name": "昏光高跟鞋",
+    "count": 1
+   },
+   {
+    "itemId": 5825,
+    "name": "亞拉戈銀幣",
+    "count": 2
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "sceneDispatch": "incomplete",
+ "clientEvidenceComplete": false,
+ "routeOrder": 211,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [
+  "eobj-interact"
+ ],
+ "tier": "A",
+ "sceneMapFile": "scenes/65605.json",
+ "sceneSchema": 2,
+ "gates": [],
+ "e27": {
+  "lane": "gap-order-6",
+  "status": "ORDER REASON CLEARED (engineering data, INFERRED where labelled). Nothing was run in the original client; confidence values are left as in definitions-e25d.json.",
+  "gatesAtSource": [
+   "steps [4] are mapped by order alone (order-dp): measure in the client first"
+  ],
+  "blockers": {
+   "unservedCapabilities": [
+    "eobj-interact"
+   ]
+  },
+  "verdictCounts": {
+   "INFERRED": 8,
+   "EQUIV": 2
+  },
+  "note": "scenes/65605.json (the scene map) is NOT changed by this lane: integrate the heads from this file or from register.json."
+ }
+}

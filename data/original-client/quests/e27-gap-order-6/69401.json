@@ -1,0 +1,673 @@
+{
+ "questId": 69401,
+ "name": "堅鋼龜的巨蛋",
+ "nativeId": "XxaUsb012_03865",
+ "level": 30,
+ "genre": "新生艾奧傑亞",
+ "groups": [
+  "msq:uldah",
+  "msq:gridania",
+  "msq:limsa"
+ ],
+ "requirements": {
+  "categoryName": "所有（除設限特職）",
+  "categoryId": 130,
+  "startClassJobId": null,
+  "previous": [
+   66350
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1006279,
+  "name": "朗德內爾",
+  "territoryId": 153,
+  "levelRow": 4256140,
+  "position": [
+   -231.428,
+   21.513,
+   339.513
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1004917,
+  "name": "烏・歐德・努恩",
+  "territoryId": 146,
+  "levelRow": 4108786,
+  "position": [
+   -358.633,
+   8.469,
+   422.415
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006279,
+     "name": "朗德內爾",
+     "territoryId": 153,
+     "levelRow": 4256140,
+     "position": [
+      -231.428,
+      21.513,
+      339.513
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 1,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1006279,
+     "actorName": "朗德內爾",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "恬靜路營地的鬼哭隊士兵朗德內爾想要給冒險者一些關於取得美味的建議。"
+  },
+  {
+   "seq": 1,
+   "type": "kill",
+   "targetEnpc": [],
+   "todos": [
+    {
+     "index": 0,
+     "text": "調查〔…〕 討伐〔…〕",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [
+    {
+     "bnpcNameId": 34,
+     "name": "堅鋼龜",
+     "qty": 0,
+     "qtySource": "script counter max (Lua GetTodoArgs)",
+     "todoIndex": 255,
+     "counter": null,
+     "eventEnemy": {
+      "levelRow": 4292977,
+      "placement": {
+       "levelId": 4292977,
+       "territoryId": 153,
+       "mapId": 6,
+       "position": [
+        -71.853,
+        1.116,
+        316.076
+       ],
+       "yaw": 2.9851,
+       "radius": 6.0,
+       "levelType": 9,
+       "object": 1888,
+       "eventId": 0
+      },
+      "evidence": "client-sheet listener (ToDo 255) + Level row"
+     },
+     "bnpcBaseId": 1888,
+     "nameEvidence": "pack-reference",
+     "spawnTerritories": [
+      153
+     ]
+    }
+   ],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 2002646,
+     "actorName": "堅鋼龜的巨蛋",
+     "trigger": "interact-eobj",
+     "headScene": 3,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 3,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false,
+     "e27Basis": {
+      "label": "EQUIV",
+      "rule": "equiv-body",
+      "use": 3,
+      "pool": [
+       3,
+       5
+      ],
+      "evidence": [
+       {
+        "kind": "same-body",
+        "scenes": [
+         3,
+         5
+        ]
+       },
+       {
+        "kind": "scene-method",
+        "scene": 3,
+        "method": "LogMessage"
+       }
+      ],
+      "notes": [
+       "both bodies are one LogMessage(LOG_MSG_EVENT_POP_MESSAGE) guarded by not IsBattleNpcOwner (a chat-log line shown only when someone else owns the enemy): no visible difference for a solo player"
+      ]
+     }
+    },
+    {
+     "actorId": 2002043,
+     "actorName": "堅鋼龜的巨蛋",
+     "trigger": "interact-eobj",
+     "headScene": 5,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false,
+     "e27Basis": {
+      "label": "EQUIV",
+      "rule": "equiv-body",
+      "use": 5,
+      "pool": [
+       3,
+       5
+      ],
+      "evidence": [
+       {
+        "kind": "same-body",
+        "scenes": [
+         3,
+         5
+        ]
+       },
+       {
+        "kind": "scene-method",
+        "scene": 5,
+        "method": "LogMessage"
+       }
+      ],
+      "notes": []
+     }
+    }
+   ],
+   "targetEobj": [
+    {
+     "eobjId": 2002646,
+     "name": "堅鋼龜的巨蛋",
+     "territoryId": null,
+     "levelRow": null,
+     "position": null,
+     "radius": null,
+     "evidence": "unknown"
+    },
+    {
+     "eobjId": 2002043,
+     "name": "堅鋼龜的巨蛋",
+     "territoryId": null,
+     "levelRow": null,
+     "position": null,
+     "radius": null,
+     "evidence": "unknown"
+    }
+   ],
+   "areaRows": [],
+   "journalText": "雖然鬼哭隊加強了對〔…〕的警備，不過現在卻空無一人。調查南部林區蔓根沼的〔…〕，打倒出現的〔…〕。"
+  },
+  {
+   "seq": 2,
+   "type": "interact-eobj",
+   "targetEnpc": [],
+   "todos": [
+    {
+     "index": 1,
+     "text": "獲取〔…〕",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 2002574,
+     "actorName": "堅鋼龜的巨蛋",
+     "trigger": "interact-eobj",
+     "headScene": 6,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 6,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true,
+     "e27Basis": {
+      "label": "EQUIV",
+      "rule": "equiv-empty",
+      "use": 6,
+      "pool": [
+       2,
+       4,
+       6,
+       7,
+       8,
+       9
+      ],
+      "evidence": [
+       {
+        "kind": "bare",
+        "scenes": [
+         2,
+         4,
+         6,
+         7,
+         8,
+         9
+        ]
+       }
+      ],
+      "notes": []
+     }
+    },
+    {
+     "actorId": 2002043,
+     "actorName": "堅鋼龜的巨蛋",
+     "trigger": "interact-eobj",
+     "headScene": 7,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 7,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false,
+     "e27Basis": {
+      "label": "EQUIV",
+      "rule": "equiv-empty",
+      "use": 7,
+      "pool": [
+       2,
+       4,
+       6,
+       7,
+       8,
+       9
+      ],
+      "evidence": [
+       {
+        "kind": "bare",
+        "scenes": [
+         2,
+         4,
+         6,
+         7,
+         8,
+         9
+        ]
+       }
+      ],
+      "notes": []
+     }
+    }
+   ],
+   "targetEobj": [
+    {
+     "eobjId": 2002574,
+     "name": "堅鋼龜的巨蛋",
+     "territoryId": 153,
+     "levelRow": 4330015,
+     "position": [
+      -68.682,
+      1.3,
+      301.771
+     ],
+     "radius": 1.5,
+     "evidence": "client-sheet"
+    },
+    {
+     "eobjId": 2002043,
+     "name": "堅鋼龜的巨蛋",
+     "territoryId": null,
+     "levelRow": null,
+     "position": null,
+     "radius": null,
+     "evidence": "unknown"
+    }
+   ],
+   "areaRows": [
+    {
+     "todoIndex": 1,
+     "rows": [
+      {
+       "levelId": 4330015,
+       "territoryId": 153,
+       "position": [
+        -68.682,
+        1.3,
+        301.771
+       ],
+       "radius": 1.5,
+       "levelType": 45,
+       "object": 2002574
+      }
+     ]
+    }
+   ],
+   "journalText": "成功打倒了〔…〕。獲取〔…〕。"
+  },
+  {
+   "seq": 3,
+   "type": "deliver-item",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006279,
+     "name": "朗德內爾",
+     "territoryId": 153,
+     "levelRow": 4256140,
+     "position": [
+      -231.428,
+      21.513,
+      339.513
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 2,
+     "text": "將〔…〕交給朗德內爾",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 10,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 11,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1006279,
+     "actorName": "朗德內爾",
+     "trigger": "talk",
+     "headScene": 10,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 10,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 11,
+       "playAfter": 10,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2003010,
+       "name": "堅鋼龜的巨蛋"
+      }
+     ],
+     "startsQuestBattle": null,
+     "completesStep": true,
+     "e27Basis": {
+      "label": "MEASURED",
+      "rule": "hook-join",
+      "use": 10,
+      "evidence": [
+       {
+        "kind": "hook",
+        "hook": "getNpcTradeItemInfo",
+        "has": [
+         "SEQ_3",
+         "ACTOR0"
+        ]
+       },
+       {
+        "kind": "define",
+        "name": "ACTOR0",
+        "value": 1006279
+       },
+       {
+        "kind": "scene-method",
+        "scene": 10,
+        "method": "NpcTrade"
+       },
+       {
+        "kind": "name",
+        "sheet": "ENpcResident",
+        "id": 1006279,
+        "name": "朗德內爾"
+       }
+      ],
+      "notes": []
+     }
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "獲得了〔…〕。將其交給恬靜路營地的朗德內爾。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1004917,
+     "name": "烏・歐德・努恩",
+     "territoryId": 146,
+     "levelRow": 4108786,
+     "position": [
+      -358.633,
+      8.469,
+      422.415
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 3,
+     "text": "和遺忘綠洲的烏・歐德・努恩對話",
+     "qty": 1,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 12,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1004917,
+     "actorName": "烏・歐德・努恩",
+     "trigger": "talk",
+     "headScene": 12,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 12,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "朗德內爾會把〔…〕送去給維斯凱特。下一樣美味的獲取方法需要去詢問南薩納蘭遺忘綠洲的烏・歐德・努恩。"
+  }
+ ],
+ "rewards": {
+  "gil": 0,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 5809,
+    "name": "葡萄紫染劑",
+    "count": 3
+   }
+  ],
+  "optionalItems": [
+   {
+    "itemId": 5670,
+    "name": "武略魔晶石貳型",
+    "count": 1
+   },
+   {
+    "itemId": 5665,
+    "name": "神眼魔晶石貳型",
+    "count": 1
+   },
+   {
+    "itemId": 5675,
+    "name": "雄略魔晶石貳型",
+    "count": 1
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "sceneDispatch": "incomplete",
+ "clientEvidenceComplete": false,
+ "routeOrder": 97,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [
+  "eobj-interact",
+  "event-enemies",
+  "hand-over"
+ ],
+ "tier": "C",
+ "sceneMapFile": "scenes/69401.json",
+ "sceneSchema": 2,
+ "gates": [],
+ "e27": {
+  "lane": "gap-order-6",
+  "status": "ORDER REASON CLEARED (engineering data, INFERRED where labelled). Nothing was run in the original client; confidence values are left as in definitions-e25d.json.",
+  "gatesAtSource": [
+   "steps [2, 3] are mapped by order alone (order-dp): measure in the client first"
+  ],
+  "blockers": {
+   "unservedCapabilities": [
+    "eobj-interact",
+    "event-enemies"
+   ]
+  },
+  "verdictCounts": {
+   "EQUIV": 4,
+   "MEASURED": 1
+  },
+  "note": "scenes/69401.json (the scene map) is NOT changed by this lane: integrate the heads from this file or from register.json."
+ }
+}

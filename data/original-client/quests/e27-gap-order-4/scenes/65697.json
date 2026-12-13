@@ -1,0 +1,1161 @@
+{
+ "schema": "original-client-quest-scenes/1",
+ "questId": 65697,
+ "nativeId": "SubFst055_00161",
+ "name": "蕾亞的遺物",
+ "level": 14,
+ "method": "work/lane-scenes/scene_mapper.py (slot/unit monotone alignment); see PATCH.md; e27gap4 rebinding: data/original-client/quests/e27-gap-order-4/build_gap_order_4.py",
+ "evidence": {
+  "slots": "client-sheet",
+  "scenes": "client-lua-static",
+  "alignment": "INFERRED",
+  "validationKeys": "SapphireServer 3.3 (reference tier) and previous build map; neither is TC 7.3 truth"
+ },
+ "sequences": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  255
+ ],
+ "interactions": [
+  {
+   "sequence": 0,
+   "actor": {
+    "id": 1000471,
+    "define": "ACTOR0",
+    "name": "呂凱洛",
+    "listenerKind": "offer",
+    "listenerRow": null,
+    "condition": null
+   },
+   "trigger": "talk-issuer",
+   "stepType": "accept",
+   "headScene": 0,
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer",
+     "returns": [
+      {
+       "cond": "ret#9",
+       "args": "[1]"
+      },
+      {
+       "cond": "not (ret#9)",
+       "args": "[0]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "LUQUELOT",
+      "SYSTEM"
+     ],
+     "talkLines": 6,
+     "offer": true,
+     "accepted": true,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "structure",
+   "basis": [
+    "structure:offer",
+    "join:speaker-name"
+   ],
+   "alignCost": -1.5,
+   "completesStep": true,
+   "nextSequenceOnComplete": 1,
+   "playPlan": [
+    {
+     "scene": 0,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 1,
+   "actor": {
+    "id": 1000476,
+    "define": "ACTOR1",
+    "name": "萊奧代爾",
+    "listenerKind": "npc",
+    "listenerRow": 0,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 1,
+   "scenes": [
+    {
+     "scene": 1,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "LAODAIRE"
+     ],
+     "talkLines": 3,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "e27gap4: MEASURED IsAcceptEvent SEQ_1: ACTOR1, ACTOR2, ACTOR3 in this order (萊奧代爾, 伯納德, 尤蒙德); scenes 1,2,3 carry keys LAODAIRE, BERNARD, EWMOND (text _11.._13, _21.._23, _31.._33)",
+    "e27gap4: INFERRED: three actors <-> three key scenes in ascending order; BERNARD is the same name as 伯納德 and the other two keys follow the define order",
+    "e27gap4: REFERENCE Sapphire 3.3 Actor1 -> 1, Actor2 -> 2, Actor3 -> 3"
+   ],
+   "alignCost": 0.0,
+   "completesStep": true,
+   "nextSequenceOnComplete": 2,
+   "playPlan": [
+    {
+     "scene": 1,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 1,
+   "actor": {
+    "id": 1000483,
+    "define": "ACTOR2",
+    "name": "伯納德",
+    "listenerKind": "npc",
+    "listenerRow": 1,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 2,
+   "scenes": [
+    {
+     "scene": 2,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "BERNARD"
+     ],
+     "talkLines": 3,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "e27gap4: see 1000476: second of three, key BERNARD"
+   ],
+   "alignCost": 0.0,
+   "completesStep": true,
+   "nextSequenceOnComplete": 2,
+   "playPlan": [
+    {
+     "scene": 2,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 1,
+   "actor": {
+    "id": 1000484,
+    "define": "ACTOR3",
+    "name": "尤蒙德",
+    "listenerKind": "npc",
+    "listenerRow": 2,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 3,
+   "scenes": [
+    {
+     "scene": 3,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "EWMOND"
+     ],
+     "talkLines": 3,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "e27gap4: see 1000476: third of three, key EWMOND"
+   ],
+   "alignCost": 0.0,
+   "completesStep": true,
+   "nextSequenceOnComplete": 2,
+   "playPlan": [
+    {
+     "scene": 3,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 2,
+   "actor": {
+    "id": 1000471,
+    "define": "ACTOR0",
+    "name": "呂凱洛",
+    "listenerKind": "npc",
+    "listenerRow": 3,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 4,
+   "scenes": [
+    {
+     "scene": 4,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": true,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "KEITHA",
+      "LUQUELOT"
+     ],
+     "talkLines": 10,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false,
+     "suggestedSceneFlags": {
+      "value": 0,
+      "label": "REFERENCE (Kawari SceneFlags); not measured on TC"
+     }
+    }
+   ],
+   "confidence": "join",
+   "basis": [
+    "weak:battle-prompt-by-proximity",
+    "e27gap4: MEASURED data/story/scenes/65697.json speakers.LUQUELOT: name 呂凱洛 (R2 QuestOffer scene -> quest issuer); ACTOR0 is 呂凱洛; scene 4 speaks LUQUELOT/KEITHA",
+    "e27gap4: chain-trim: scene 5 (the only YesNoQuestBattle) is bound to listener row 4 (ACTOR4 seq 3, a gap row) below, so it leaves the seq 2 chain [4, 5]"
+   ],
+   "alignCost": -0.5,
+   "completesStep": true,
+   "nextSequenceOnComplete": 3,
+   "playPlan": [
+    {
+     "scene": 4,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 3,
+   "actor": {
+    "id": 1003002,
+    "define": "ACTOR4",
+    "name": "庫普魯・叩波",
+    "listenerKind": "npc",
+    "listenerRow": 4,
+    "condition": null
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 5,
+   "scenes": [
+    {
+     "scene": 5,
+     "role": "quest-battle-prompt",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[{\"result\": 0}]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": {
+      "define": "QUESTBATTLE0",
+      "questBattleId": 14,
+      "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+     },
+     "speakers": [],
+     "talkLines": 0,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "e27gap4: MEASURED IsAcceptEvent: SEQ_3 lists ACTOR4 (庫普魯・叩波); the shared listener rows are 0-3 and 5-10, so row 4 is the gap and 1003002 the only talk actor without a scene",
+    "e27gap4: MEASURED scene 5 is the only YesNoQuestBattle scene of the script; scenes 6-10 that follow are empty handlers (rows 5, 6 and the rest)",
+    "e27gap4: INFERRED: the gap row takes the one remaining non-empty scene (rows 0-3 -> scenes 1-4, row 4 -> 5)",
+    "e27gap4: REFERENCE Sapphire 3.3 onTalk Actor4 seq 3 -> 5; the independent lane gap-data-2 (STATUS, 65697) reached the same binding from the same script"
+   ],
+   "alignCost": null,
+   "completesStep": true,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 5,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "needsFadeOrZoneMove": false,
+   "startsQuestBattle": {
+    "define": "QUESTBATTLE0",
+    "questBattleId": 14,
+    "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+   },
+   "tradeItems": [],
+   "label": "client-sheet (slot) + client-lua-static (scene); e27gap4 fills a listener row the shared alignment left without a scene",
+   "hasCutscene": false,
+   "handsOverItems": false
+  },
+  {
+   "sequence": 3,
+   "actor": {
+    "id": 2000053,
+    "define": "EOBJECT0",
+    "name": "蕾亞的蛋",
+    "listenerKind": "eobj",
+    "listenerRow": 5,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "interact-eobj",
+   "stepType": "talk",
+   "headScene": 6,
+   "scenes": [
+    {
+     "scene": 6,
+     "role": "empty-handler",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": true
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "e27gap4: INFERRED equivalence: every candidate scene of this listener group is an empty handler (decoded script: only return), so whichever number the client requests plays the same and the step advances by the rules counter, not by the scene"
+   ],
+   "alignCost": -0.5,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 6,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 3,
+   "actor": {
+    "id": 2001837,
+    "define": "EOBJECT1",
+    "name": null,
+    "listenerKind": "eobj",
+    "listenerRow": 6,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "interact-eobj",
+   "stepType": "talk",
+   "headScene": 10,
+   "scenes": [
+    {
+     "scene": 10,
+     "role": "empty-handler",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": true
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "e27gap4: INFERRED equivalence: every candidate scene of this listener group is an empty handler (decoded script: only return), so whichever number the client requests plays the same and the step advances by the rules counter, not by the scene"
+   ],
+   "alignCost": -0.5,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 10,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 4,
+   "actor": {
+    "id": 1003002,
+    "define": "ACTOR4",
+    "name": "庫普魯・叩波",
+    "listenerKind": "npc",
+    "listenerRow": 7,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 11,
+   "scenes": [
+    {
+     "scene": 11,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": true,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "KUPULUKOPO"
+     ],
+     "talkLines": 4,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false,
+     "suggestedSceneFlags": {
+      "value": 0,
+      "label": "REFERENCE (Kawari SceneFlags); not measured on TC"
+     }
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "e27gap4: MEASURED key KUPULUKOPO occurs only in scene 11 (text _071.._074); the candidate names of the unresolved keys are 萊奧代爾, 伯納德, 尤蒙德, 庫普魯・叩波",
+    "e27gap4: INFERRED by elimination: after LAODAIRE/BERNARD/EWMOND are taken in define order, 庫普魯・叩波 (ACTOR4) is the only actor left for KUPULUKOPO",
+    "e27gap4: REFERENCE Sapphire 3.3 Actor4 seq 4 -> 11"
+   ],
+   "alignCost": 0.0,
+   "completesStep": true,
+   "nextSequenceOnComplete": 5,
+   "playPlan": [
+    {
+     "scene": 11,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 4,
+   "actor": {
+    "id": 2000053,
+    "define": "EOBJECT0",
+    "name": "蕾亞的蛋",
+    "listenerKind": "eobj",
+    "listenerRow": 8,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "interact-eobj",
+   "stepType": "talk",
+   "headScene": 14,
+   "scenes": [
+    {
+     "scene": 14,
+     "role": "empty-handler",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": true
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "e27gap4: INFERRED equivalence: every candidate scene of this listener group is an empty handler (decoded script: only return), so whichever number the client requests plays the same and the step advances by the rules counter, not by the scene"
+   ],
+   "alignCost": -0.5,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 14,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 5,
+   "actor": {
+    "id": 1000471,
+    "define": "ACTOR0",
+    "name": "呂凱洛",
+    "listenerKind": "npc",
+    "listenerRow": 9,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "deliver-item",
+   "headScene": 15,
+   "scenes": [
+    {
+     "scene": 15,
+     "role": "item-hand-over",
+     "returns": [
+      {
+       "cond": "ret#8 == 1",
+       "args": "[{\"result\": 8}]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": true,
+     "startsQuestBattle": null,
+     "speakers": [
+      "LUQUELOT"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    },
+    {
+     "scene": 16,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": true,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "KEITHA",
+      "LUQUELOT"
+     ],
+     "talkLines": 12,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false,
+     "suggestedSceneFlags": {
+      "value": 0,
+      "label": "REFERENCE (Kawari SceneFlags); not measured on TC"
+     }
+    }
+   ],
+   "confidence": "structure",
+   "basis": [
+    "structure:trade"
+   ],
+   "alignCost": -0.5,
+   "completesStep": true,
+   "nextSequenceOnComplete": 255,
+   "playPlan": [
+    {
+     "scene": 15,
+     "playAfter": null,
+     "when": null
+    },
+    {
+     "scene": 16,
+     "playAfter": 15,
+     "when": {
+      "returnIndex": 0,
+      "op": "==",
+      "value": 1,
+      "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+     }
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": true,
+   "tradeItems": [
+    {
+     "define": "ITEM0",
+     "eventItemId": 2000096,
+     "name": "蕾亞的蛋"
+    }
+   ],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 255,
+   "actor": {
+    "id": 1000471,
+    "define": "ACTOR0",
+    "name": "呂凱洛",
+    "listenerKind": "npc",
+    "listenerRow": 10,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "report",
+   "headScene": 18,
+   "scenes": [
+    {
+     "scene": 18,
+     "role": "reward",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[{\"result\": 3}, {\"expr\": \"ret#3[1]\"}]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "LUQUELOT"
+     ],
+     "talkLines": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true,
+     "empty": false
+    }
+   ],
+   "confidence": "structure",
+   "basis": [
+    "structure:reward",
+    "join:speaker-name"
+   ],
+   "alignCost": -1.5,
+   "completesStep": true,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 18,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  }
+ ],
+ "noScene": [],
+ "unusedScenes": [
+  {
+   "scene": 7,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 8,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 9,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 12,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 13,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 17,
+   "role": "empty-handler"
+  }
+ ],
+ "readiness": {
+  "stepsWithoutMapping": [],
+  "stepsWithOrderDpOnly": [],
+  "mappedForPlay": true,
+  "mappedButUnconfirmed": false
+ },
+ "alignCost": 5.3,
+ "previousBuildDisagreements": [],
+ "override": null,
+ "sapphireReferenceChain": {
+  "15": [
+   16
+  ]
+ },
+ "questBattleIds": [
+  14
+ ],
+ "eventItemVars": [
+  {
+   "sequence": 4,
+   "items": [
+    {
+     "define": "ITEM0",
+     "eventItemId": 2000096,
+     "var": "UI8BH"
+    }
+   ],
+   "label": "client-lua-static"
+  },
+  {
+   "sequence": 5,
+   "items": [
+    {
+     "define": "ITEM0",
+     "eventItemId": 2000096,
+     "var": "UI8BH"
+    }
+   ],
+   "label": "client-lua-static"
+  },
+  {
+   "sequence": 255,
+   "items": [
+    {
+     "define": "ITEM0",
+     "eventItemId": 2000096,
+     "var": "UI8BH"
+    }
+   ],
+   "label": "client-lua-static"
+  }
+ ],
+ "e27gap4": {
+  "changes": [
+   {
+    "seq": 1,
+    "actorId": 1000476,
+    "actorName": "萊奧代爾",
+    "action": "rebound",
+    "before": {
+     "headScene": 1,
+     "scenes": [
+      1
+     ],
+     "confidence": "order-dp"
+    },
+    "after": {
+     "headScene": 1,
+     "scenes": [
+      1
+     ],
+     "confidence": "order-exact"
+    },
+    "basis": [
+     "MEASURED IsAcceptEvent SEQ_1: ACTOR1, ACTOR2, ACTOR3 in this order (萊奧代爾, 伯納德, 尤蒙德); scenes 1,2,3 carry keys LAODAIRE, BERNARD, EWMOND (text _11.._13, _21.._23, _31.._33)",
+     "INFERRED: three actors <-> three key scenes in ascending order; BERNARD is the same name as 伯納德 and the other two keys follow the define order",
+     "REFERENCE Sapphire 3.3 Actor1 -> 1, Actor2 -> 2, Actor3 -> 3"
+    ],
+    "pinKind": "key-family-order"
+   },
+   {
+    "seq": 1,
+    "actorId": 1000483,
+    "actorName": "伯納德",
+    "action": "rebound",
+    "before": {
+     "headScene": 2,
+     "scenes": [
+      2
+     ],
+     "confidence": "order-dp"
+    },
+    "after": {
+     "headScene": 2,
+     "scenes": [
+      2
+     ],
+     "confidence": "order-exact"
+    },
+    "basis": [
+     "see 1000476: second of three, key BERNARD"
+    ],
+    "pinKind": "key-family-order"
+   },
+   {
+    "seq": 1,
+    "actorId": 1000484,
+    "actorName": "尤蒙德",
+    "action": "rebound",
+    "before": {
+     "headScene": 3,
+     "scenes": [
+      3
+     ],
+     "confidence": "order-dp"
+    },
+    "after": {
+     "headScene": 3,
+     "scenes": [
+      3
+     ],
+     "confidence": "order-exact"
+    },
+    "basis": [
+     "see 1000476: third of three, key EWMOND"
+    ],
+    "pinKind": "key-family-order"
+   },
+   {
+    "seq": 2,
+    "actorId": 1000471,
+    "actorName": "呂凱洛",
+    "action": "trimmed",
+    "before": {
+     "headScene": 4,
+     "scenes": [
+      4,
+      5
+     ],
+     "confidence": "order-dp"
+    },
+    "after": {
+     "headScene": 4,
+     "scenes": [
+      4
+     ],
+     "confidence": "join"
+    },
+    "basis": [
+     "MEASURED data/story/scenes/65697.json speakers.LUQUELOT: name 呂凱洛 (R2 QuestOffer scene -> quest issuer); ACTOR0 is 呂凱洛; scene 4 speaks LUQUELOT/KEITHA",
+     "chain-trim: scene 5 (the only YesNoQuestBattle) is bound to listener row 4 (ACTOR4 seq 3, a gap row) below, so it leaves the seq 2 chain [4, 5]"
+    ],
+    "pinKind": "chain-trim"
+   },
+   {
+    "seq": 3,
+    "actorId": 1003002,
+    "actorName": "庫普魯・叩波",
+    "action": "created",
+    "before": null,
+    "after": {
+     "headScene": 5,
+     "scenes": [
+      5
+     ],
+     "confidence": "order-exact"
+    },
+    "basis": [
+     "MEASURED IsAcceptEvent: SEQ_3 lists ACTOR4 (庫普魯・叩波); the shared listener rows are 0-3 and 5-10, so row 4 is the gap and 1003002 the only talk actor without a scene",
+     "MEASURED scene 5 is the only YesNoQuestBattle scene of the script; scenes 6-10 that follow are empty handlers (rows 5, 6 and the rest)",
+     "INFERRED: the gap row takes the one remaining non-empty scene (rows 0-3 -> scenes 1-4, row 4 -> 5)",
+     "REFERENCE Sapphire 3.3 onTalk Actor4 seq 3 -> 5; the independent lane gap-data-2 (STATUS, 65697) reached the same binding from the same script"
+    ],
+    "pinKind": "key-family-order"
+   },
+   {
+    "seq": 3,
+    "actorId": 2000053,
+    "actorName": "蕾亞的蛋",
+    "action": "relabelled",
+    "scenes": [
+     6
+    ],
+    "before": {
+     "confidence": "order-dp"
+    },
+    "after": {
+     "confidence": "order-exact"
+    },
+    "basis": [
+     "INFERRED equivalence: every candidate scene of this listener group is an empty handler (decoded script: only return), so whichever number the client requests plays the same and the step advances by the rules counter, not by the scene"
+    ],
+    "pinKind": "equivalence"
+   },
+   {
+    "seq": 3,
+    "actorId": 2001837,
+    "actorName": null,
+    "action": "relabelled",
+    "scenes": [
+     10
+    ],
+    "before": {
+     "confidence": "order-dp"
+    },
+    "after": {
+     "confidence": "order-exact"
+    },
+    "basis": [
+     "INFERRED equivalence: every candidate scene of this listener group is an empty handler (decoded script: only return), so whichever number the client requests plays the same and the step advances by the rules counter, not by the scene"
+    ],
+    "pinKind": "equivalence"
+   },
+   {
+    "seq": 4,
+    "actorId": 1003002,
+    "actorName": "庫普魯・叩波",
+    "action": "rebound",
+    "before": {
+     "headScene": 11,
+     "scenes": [
+      11
+     ],
+     "confidence": "order-dp"
+    },
+    "after": {
+     "headScene": 11,
+     "scenes": [
+      11
+     ],
+     "confidence": "order-exact"
+    },
+    "basis": [
+     "MEASURED key KUPULUKOPO occurs only in scene 11 (text _071.._074); the candidate names of the unresolved keys are 萊奧代爾, 伯納德, 尤蒙德, 庫普魯・叩波",
+     "INFERRED by elimination: after LAODAIRE/BERNARD/EWMOND are taken in define order, 庫普魯・叩波 (ACTOR4) is the only actor left for KUPULUKOPO",
+     "REFERENCE Sapphire 3.3 Actor4 seq 4 -> 11"
+    ],
+    "pinKind": "elimination"
+   },
+   {
+    "seq": 4,
+    "actorId": 2000053,
+    "actorName": "蕾亞的蛋",
+    "action": "relabelled",
+    "scenes": [
+     14
+    ],
+    "before": {
+     "confidence": "order-dp"
+    },
+    "after": {
+     "confidence": "order-exact"
+    },
+    "basis": [
+     "INFERRED equivalence: every candidate scene of this listener group is an empty handler (decoded script: only return), so whichever number the client requests plays the same and the step advances by the rules counter, not by the scene"
+    ],
+    "pinKind": "equivalence"
+   }
+  ]
+ }
+}

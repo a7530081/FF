@@ -1,0 +1,433 @@
+{
+ "schema": "e27-gap-order-1-definition/1",
+ "enabled": false,
+ "status": "held",
+ "questId": 66236,
+ "e27": {
+  "questName": "我的專屬陸行鳥（雙蛇黨）",
+  "role": "held record: every order-dp row of the quest is pinned by static evidence; the quest still has the gates below",
+  "labels": "MEASURED = decoded script data/story/scenes/<id>.json / sheet row; INFERRED = rule over those facts; OPEN = needs a live observation",
+  "gates": [
+   "grand company requirement: Quest sheet GrandCompany = 2 (雙蛇黨), questLock [66237, 66238] (the other two chocobo quests; unlocks.json requirements) - no grand-company state in the front",
+   "scene 4 runs NameMyChocobo (a text-input prompt for the chocobo name): no served capability and no front handler (OPEN)",
+   "seq 1 hand-over of event item RITEM0 6018 (Item sheet row 6018 = 雙蛇黨陸行鳥券, MEASURED) needs OF_QUEST_ALLOW_HANDOVER=1",
+   "reward 陸行鳥笛 6001 / QuestRewardOther 17 and HOW_TO_CHOCOBO 85 on completion (mount system), not part of this lane",
+   "group unlock:mounts: not an MSQ/class/job quest, outside the first playable list"
+  ],
+  "pinnedRows": [
+   {
+    "seq": 1,
+    "actorId": 1000168,
+    "actorName": "沃爾賽勒",
+    "trigger": "talk",
+    "headScene": 3,
+    "listenerRow": 1,
+    "rules": [
+     "CONTENT"
+    ],
+    "evidence": [
+     "INFERRED over MEASURED decoded-script facts: scene 1 is the NpcTrade scene (seq1 hand-over, already structure-pinned); scene 2 is a bare cutscene (NCUT0) with no speaker, so it has no listener row of its own and follows the trade; scene 3 is the next plain Talk scene and lies before scene 4 (NameMyChocobo); IsAcceptEvent returns true for ACTOR0 at SEQ_1"
+    ],
+    "sapphire": [],
+    "keyOurs": [],
+    "verdict": "pinned"
+   },
+   {
+    "seq": 2,
+    "actorId": 1006001,
+    "actorName": "陸行鳥",
+    "trigger": "talk",
+    "headScene": 4,
+    "listenerRow": 2,
+    "rules": [
+     "CONTENT"
+    ],
+    "evidence": [
+     "INFERRED over MEASURED decoded-script facts: scene 4 is the only scene with NameMyChocobo (the 'name the chocobo' todo of seq 2) and speaks the CHOCOBO text key; IsAcceptEvent returns true for ACTOR2 at SEQ_2"
+    ],
+    "sapphire": [],
+    "keyOurs": [
+     "CHOCOBO_"
+    ],
+    "verdict": "pinned"
+   },
+   {
+    "seq": 2,
+    "actorId": 1000136,
+    "actorName": "辛格爾",
+    "trigger": "talk",
+    "headScene": 5,
+    "listenerRow": 3,
+    "rules": [
+     "CONTENT"
+    ],
+    "evidence": [
+     "INFERRED over MEASURED decoded-script facts: scene 5 is the plain Talk scene between the NameMyChocobo scene (4) and the QuestReward scene (6); IsAcceptEvent returns true for ACTOR1 at SEQ_2"
+    ],
+    "sapphire": [],
+    "keyOurs": [],
+    "verdict": "pinned"
+   }
+  ],
+  "continuations": [
+   {
+    "after": 1,
+    "scene": 2,
+    "when": "NpcTrade returned 1",
+    "label": "INFERRED: bare cutscene NCUT0 with no listener row"
+   }
+  ],
+  "sheetFacts": {
+   "Item 6018": "雙蛇黨陸行鳥券",
+   "Item 6001": "陸行鳥笛",
+   "source": "named_tables Item sheet, schema-less column 0 (name); RITEM0 6018 from decoded script defines"
+  },
+  "liveCheckOnceHeld": "play the quest once; confirm the scene ids above and the continuation(s)"
+ },
+ "definition": {
+  "questId": 66236,
+  "name": "我的專屬陸行鳥（雙蛇黨）",
+  "nativeId": "SubFst120_00700",
+  "level": 20,
+  "genre": "支線任務：黑衣森林",
+  "groups": [
+   "unlock:mounts"
+  ],
+  "requirements": {
+   "categoryName": "所有職業",
+   "categoryId": 1,
+   "startClassJobId": null,
+   "previous": [],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1000168,
+   "name": "沃爾賽勒",
+   "territoryId": 132,
+   "levelRow": 1141151,
+   "position": [
+    -75.481,
+    -0.501,
+    -5.07
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1000136,
+   "name": "辛格爾",
+   "territoryId": 132,
+   "levelRow": 1141052,
+   "position": [
+    32.322,
+    -0.05,
+    70.316
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1000168,
+      "name": "沃爾賽勒",
+      "territoryId": 132,
+      "levelRow": 1141151,
+      "position": [
+       -75.481,
+       -0.501,
+       -5.07
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1000168,
+      "actorName": "沃爾賽勒",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "沃爾賽勒大牙佐想要教給冒險者如何獲得專屬陸行鳥。"
+   },
+   {
+    "seq": 1,
+    "type": "deliver-item",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1000136,
+      "name": "辛格爾",
+      "territoryId": 132,
+      "levelRow": 1141052,
+      "position": [
+       32.322,
+       -0.05,
+       70.316
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "將〔…〕交給辛格爾",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1000136,
+      "actorName": "辛格爾",
+      "trigger": "talk",
+      "headScene": 1,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 1,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": true,
+      "tradeItems": [
+       {
+        "define": "ITEM0",
+        "eventItemId": null,
+        "name": null
+       }
+      ],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1000168,
+      "actorName": "沃爾賽勒",
+      "trigger": "talk",
+      "headScene": 3,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "用軍票和補給負責人交換〔…〕，再交給陸行鳥廄的辛格爾就能獲得專屬陸行鳥了。努力收集軍票。"
+   },
+   {
+    "seq": 2,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006001,
+      "name": "陸行鳥",
+      "territoryId": 132,
+      "levelRow": 4165417,
+      "position": [
+       35.4,
+       -0.899,
+       67.559
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "給陸行鳥取名字",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1006001,
+      "actorName": "陸行鳥",
+      "trigger": "talk",
+      "headScene": 4,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 4,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1000136,
+      "actorName": "辛格爾",
+      "trigger": "talk",
+      "headScene": 5,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 5,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "辛格爾牽來了專屬陸行鳥。給陸行鳥取個好聽的名字。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1000136,
+      "name": "辛格爾",
+      "territoryId": 132,
+      "levelRow": 1141052,
+      "position": [
+       32.322,
+       -0.05,
+       70.316
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 2,
+      "text": "和辛格爾對話",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 6,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1000136,
+      "actorName": "辛格爾",
+      "trigger": "talk",
+      "headScene": 6,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 6,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "給陸行鳥取了〔…〕這個名字。和辛格爾談談。"
+   }
+  ],
+  "rewards": {
+   "gil": 0,
+   "expFactor": 100,
+   "expAmount": null,
+   "items": [
+    {
+     "itemId": 6001,
+     "name": "陸行鳥笛",
+     "count": 1
+    }
+   ],
+   "optionalItems": [],
+   "systemRewards": [
+    {
+     "questRewardOtherId": 17,
+     "name": "？？？？",
+     "icon": 60044,
+     "label": "client-sheet"
+    }
+   ],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": "incomplete",
+  "clientEvidenceComplete": false,
+  "routeOrder": null,
+  "questBattles": [],
+  "instances": [],
+  "capabilities": [
+   "hand-over"
+  ],
+  "tier": "C",
+  "sceneMapFile": "scenes/66236.json",
+  "sceneSchema": 2,
+  "gates": [
+   "not an MSQ or class/job quest (groups ['unlock:mounts'])",
+   "grand company requirement",
+   "steps [2] are mapped by order alone (order-dp): measure in the client first"
+  ]
+ }
+}

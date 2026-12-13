@@ -1,0 +1,125 @@
+{
+ "schema": "original-client-quest-scenes/1",
+ "questId": 65637,
+ "nativeId": "ClsRog001_00101",
+ "name": "如何加入雙劍士行會",
+ "level": 1,
+ "method": "work/lane-scenes/scene_mapper.py (slot/unit monotone alignment); see PATCH.md",
+ "evidence": {
+  "slots": "client-sheet",
+  "scenes": "client-lua-static",
+  "alignment": "INFERRED",
+  "validationKeys": "SapphireServer 3.3 (reference tier) and previous build map; neither is TC 7.3 truth"
+ },
+ "sequences": [
+  0
+ ],
+ "interactions": [
+  {
+   "sequence": 0,
+   "actor": {
+    "id": 1009944,
+    "define": null,
+    "name": "隆沃爾德",
+    "listenerKind": "offer",
+    "listenerRow": null,
+    "condition": null
+   },
+   "trigger": "talk-issuer",
+   "stepType": "guild-join-dialogue",
+   "headScene": 0,
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[{\"select\": {\"if\": \"p1:IsQuestAcceptQualified(p0:GetQuestId()) == true\", \"then\": {\"result\": 43}, \"else\": false}}]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "LONWOERD",
+      "Q1"
+     ],
+     "talkLines": 20,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "e27gap2:SOLE"
+   ],
+   "alignCost": 6.0,
+   "completesStep": true,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 0,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)",
+   "e27GapOrder2Previous": {
+    "confidence": "order-dp",
+    "basis": []
+   },
+   "e27GapOrder2": {
+    "rule": "SOLE",
+    "evidence": "script has 1 scene (0) and the map 1 interaction",
+    "label": "MEASURED-static (counts)"
+   }
+  }
+ ],
+ "noScene": [],
+ "unusedScenes": [],
+ "readiness": {
+  "stepsWithoutMapping": [],
+  "stepsWithOrderDpOnly": [],
+  "mappedForPlay": true,
+  "mappedButUnconfirmed": false
+ },
+ "alignCost": 6.0,
+ "previousBuildDisagreements": [],
+ "override": null,
+ "sapphireReferenceChain": {},
+ "questBattleIds": [],
+ "eventItemVars": [],
+ "e27GapOrder2": {
+  "lane": "gap-order-2",
+  "tool": "data/original-client/quests/e27-gap-order-2/build_gap_order_2.py",
+  "pinned": 1,
+  "readinessBefore": [
+   0
+  ],
+  "readinessAfter": [],
+  "steps": [
+   {
+    "seq": 0,
+    "type": "guild-join-dialogue",
+    "targets": []
+   }
+  ],
+  "note": "head scenes unchanged; confidence order-dp -> order-exact only where SOLE/NAMEORD agree with the DP head. NOOP findings are not applied. No client run."
+ }
+}

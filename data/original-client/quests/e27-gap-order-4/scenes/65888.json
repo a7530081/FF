@@ -1,0 +1,1669 @@
+{
+ "schema": "original-client-quest-scenes/1",
+ "questId": 65888,
+ "nativeId": "ClsThm250_00352",
+ "name": "射向深淵的光",
+ "level": 25,
+ "method": "work/lane-scenes/scene_mapper.py (slot/unit monotone alignment); see PATCH.md; e27gap4 rebinding: data/original-client/quests/e27-gap-order-4/build_gap_order_4.py",
+ "evidence": {
+  "slots": "client-sheet",
+  "scenes": "client-lua-static",
+  "alignment": "INFERRED",
+  "validationKeys": "SapphireServer 3.3 (reference tier) and previous build map; neither is TC 7.3 truth"
+ },
+ "sequences": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  255
+ ],
+ "interactions": [
+  {
+   "sequence": 0,
+   "actor": {
+    "id": 1001709,
+    "define": "ACTOR0",
+    "name": "可可比格",
+    "listenerKind": "offer",
+    "listenerRow": null,
+    "condition": null
+   },
+   "trigger": "talk-issuer",
+   "stepType": "accept",
+   "headScene": 0,
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer",
+     "returns": [
+      {
+       "cond": "ret#1",
+       "args": "[1]"
+      },
+      {
+       "cond": "not (ret#1)",
+       "args": "[0]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "COCOBYGO"
+     ],
+     "talkLines": 2,
+     "offer": true,
+     "accepted": true,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "structure",
+   "basis": [
+    "structure:offer",
+    "join:speaker-name"
+   ],
+   "alignCost": -1.5,
+   "completesStep": true,
+   "nextSequenceOnComplete": 1,
+   "playPlan": [
+    {
+     "scene": 0,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 1,
+   "actor": {
+    "id": 1001708,
+    "define": "LOC_ACTOR1",
+    "name": "可可布奇",
+    "listenerKind": "npc",
+    "listenerRow": 0,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 1,
+   "scenes": [
+    {
+     "scene": 1,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "COCOBUKI"
+     ],
+     "talkLines": 4,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "join",
+   "basis": [
+    "join:speaker-name"
+   ],
+   "alignCost": -1.5,
+   "completesStep": true,
+   "nextSequenceOnComplete": 2,
+   "playPlan": [
+    {
+     "scene": 1,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 2,
+   "actor": {
+    "id": 1002307,
+    "define": "ACTOR2",
+    "name": "可疑的妖異學者",
+    "listenerKind": "npc",
+    "listenerRow": 1,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 2,
+   "scenes": [
+    {
+     "scene": 2,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "AKUMAA"
+     ],
+     "talkLines": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "e27gap4: MEASURED IsAcceptEvent SEQ_2: ACTOR2, ACTOR3, ACTOR4; scenes 2/4/6 are the first scenes of the key pairs AKUMAA (text _20,_21), AKUMAB (_32,_34), AKUMAC (_36,_38), each followed by one short scene (3,5,7: _200,_205,_210)",
+    "e27gap4: MEASURED scenes 10,11,12 repeat the text keys _200,_205,_210 of scenes 3,5,7 (same text, same speaker key)",
+    "e27gap4: INFERRED: listener rows 1-3 (seq 2) take the blocks (2,3), (4,5), (6,7) in order, rows 5-7 (seq 3) take 10, 11, 12 after the trade scenes 8, 9 of row 4; the shared map put seq 2 on 5,6,7 and left 2,3,4 unused"
+   ],
+   "alignCost": 0.0,
+   "completesStep": true,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 2,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)",
+   "e25cCompletesBy": "role area-target (E25-C); one of 3 targets: the step advances by the rules ToDo count, not by this scene"
+  },
+  {
+   "sequence": 2,
+   "actor": {
+    "id": 1002308,
+    "define": "ACTOR3",
+    "name": "神經質的妖異學者",
+    "listenerKind": "npc",
+    "listenerRow": 2,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 4,
+   "scenes": [
+    {
+     "scene": 4,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "AKUMAB"
+     ],
+     "talkLines": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "e27gap4: see ACTOR2: second block, key AKUMAB"
+   ],
+   "alignCost": 0.0,
+   "completesStep": true,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 4,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)",
+   "e25cCompletesBy": "role area-target (E25-C); one of 3 targets: the step advances by the rules ToDo count, not by this scene"
+  },
+  {
+   "sequence": 2,
+   "actor": {
+    "id": 1002309,
+    "define": "ACTOR4",
+    "name": "怪異的妖異學者",
+    "listenerKind": "npc",
+    "listenerRow": 3,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 6,
+   "scenes": [
+    {
+     "scene": 6,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "AKUMAC"
+     ],
+     "talkLines": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "e27gap4: see ACTOR2: third block, key AKUMAC"
+   ],
+   "alignCost": 0.0,
+   "completesStep": true,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 6,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)",
+   "e25cCompletesBy": "role area-target (E25-C); one of 3 targets: the step advances by the rules ToDo count, not by this scene"
+  },
+  {
+   "sequence": 3,
+   "actor": {
+    "id": 1001708,
+    "define": "LOC_ACTOR1",
+    "name": "可可布奇",
+    "listenerKind": "npc",
+    "listenerRow": 4,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "deliver-item",
+   "headScene": 8,
+   "scenes": [
+    {
+     "scene": 8,
+     "role": "item-hand-over",
+     "returns": [
+      {
+       "cond": "ret#9 == 1",
+       "args": "[{\"result\": 9}]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": true,
+     "startsQuestBattle": null,
+     "speakers": [
+      "COCOBUKI"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    },
+    {
+     "scene": 9,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": true,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "COCOBUKI"
+     ],
+     "talkLines": 6,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false,
+     "suggestedSceneFlags": {
+      "value": 0,
+      "label": "REFERENCE (Kawari SceneFlags); not measured on TC"
+     }
+    }
+   ],
+   "confidence": "structure",
+   "basis": [
+    "structure:trade",
+    "join:speaker-name"
+   ],
+   "alignCost": -1.5,
+   "completesStep": true,
+   "nextSequenceOnComplete": 4,
+   "playPlan": [
+    {
+     "scene": 8,
+     "playAfter": null,
+     "when": null
+    },
+    {
+     "scene": 9,
+     "playAfter": 8,
+     "when": {
+      "returnIndex": 0,
+      "op": "==",
+      "value": 1,
+      "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+     }
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": true,
+   "tradeItems": [
+    {
+     "define": "ITEM0",
+     "eventItemId": 2000422,
+     "name": "茉門論文集"
+    },
+    {
+     "define": "ITEM1",
+     "eventItemId": 2000425,
+     "name": "茉門論文集"
+    }
+   ],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 3,
+   "actor": {
+    "id": 1002307,
+    "define": "ACTOR2",
+    "name": "可疑的妖異學者",
+    "listenerKind": "npc",
+    "listenerRow": 5,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "deliver-item",
+   "headScene": 10,
+   "scenes": [
+    {
+     "scene": 10,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "AKUMAA"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "e27gap4: see seq 2: scene 10 repeats scene 3 (key AKUMAA _200)"
+   ],
+   "alignCost": 1.5,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 10,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 3,
+   "actor": {
+    "id": 1002308,
+    "define": "ACTOR3",
+    "name": "神經質的妖異學者",
+    "listenerKind": "npc",
+    "listenerRow": 6,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "deliver-item",
+   "headScene": 11,
+   "scenes": [
+    {
+     "scene": 11,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "AKUMAB"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "e27gap4: scene 11 repeats scene 5 (AKUMAB _205)"
+   ],
+   "alignCost": 1.5,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 11,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 3,
+   "actor": {
+    "id": 1002309,
+    "define": "ACTOR4",
+    "name": "怪異的妖異學者",
+    "listenerKind": "npc",
+    "listenerRow": 7,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "deliver-item",
+   "headScene": 12,
+   "scenes": [
+    {
+     "scene": 12,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "AKUMAC"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "e27gap4: scene 12 repeats scene 7 (AKUMAC _210)"
+   ],
+   "alignCost": 1.5,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 12,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 4,
+   "actor": {
+    "id": 1001709,
+    "define": "ACTOR0",
+    "name": "可可比格",
+    "listenerKind": "npc",
+    "listenerRow": 8,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "deliver-item",
+   "headScene": 13,
+   "scenes": [
+    {
+     "scene": 13,
+     "role": "item-hand-over",
+     "returns": [
+      {
+       "cond": "ret#10 == 1",
+       "args": "[{\"result\": 10}]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": true,
+     "startsQuestBattle": null,
+     "speakers": [
+      "COCOBYGO"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    },
+    {
+     "scene": 14,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": true,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "COCOBANI",
+      "COCOBEZI",
+      "COCOBOHA",
+      "COCOBUKI",
+      "COCOBYGO"
+     ],
+     "talkLines": 13,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false,
+     "suggestedSceneFlags": {
+      "value": 0,
+      "label": "REFERENCE (Kawari SceneFlags); not measured on TC"
+     }
+    }
+   ],
+   "confidence": "structure",
+   "basis": [
+    "weak:battle-prompt-by-proximity",
+    "structure:trade",
+    "e27gap4: chain-trim: scene 15 (COCOBUKI, the only YesNoQuestBattle) is bound to ACTOR5 at seq 5 above, so it leaves the seq 4 chain [13, 14, 15]; scenes 13 (trade) and 14 stay as the shared map has them (confidence unchanged)"
+   ],
+   "alignCost": -0.5,
+   "completesStep": true,
+   "nextSequenceOnComplete": 5,
+   "playPlan": [
+    {
+     "scene": 13,
+     "playAfter": null,
+     "when": null
+    },
+    {
+     "scene": 14,
+     "playAfter": 13,
+     "when": {
+      "returnIndex": 0,
+      "op": "==",
+      "value": 1,
+      "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+     }
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": true,
+   "tradeItems": [
+    {
+     "define": "ITEM1",
+     "eventItemId": 2000425,
+     "name": "茉門論文集"
+    }
+   ],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 5,
+   "actor": {
+    "id": 1002310,
+    "define": "ACTOR5",
+    "name": "可可布奇",
+    "listenerKind": "npc",
+    "listenerRow": 9,
+    "condition": null
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 15,
+   "scenes": [
+    {
+     "scene": 15,
+     "role": "quest-battle-prompt",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[{\"result\": 7}]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": {
+      "define": "QUESTBATTLE0",
+      "questBattleId": 42,
+      "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+     },
+     "speakers": [
+      "COCOBUKI"
+     ],
+     "talkLines": 3,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "join",
+   "basis": [
+    "e27gap4: MEASURED scene 15: speaker key COCOBUKI (speakers.COCOBUKI name 可可布奇, R3 QuestReward scene -> quest target) with the YesNoQuestBattle; ACTOR5 (1002310) is named 可可布奇 in the ENpcResident sheet and is the only talk actor of seq 5 with that name",
+    "e27gap4: MEASURED shared listener rows are 0-8 and 10-15; row 9 is the gap for the only noScene talk actor 1002310; rows 10-13 are scenes 16-19 (COCOBYGO, COCOBANI, COCOBEZI, COCOBOHA)",
+    "e27gap4: INFERRED: row 9 takes scene 15, the scene directly before 16; the structure-pinned seq 4 chain [13, 14, 15] is left as it is"
+   ],
+   "alignCost": null,
+   "completesStep": true,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 15,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "needsFadeOrZoneMove": false,
+   "startsQuestBattle": {
+    "define": "QUESTBATTLE0",
+    "questBattleId": 42,
+    "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+   },
+   "tradeItems": [],
+   "label": "client-sheet (slot) + client-lua-static (scene); e27gap4 fills a listener row the shared alignment left without a scene",
+   "hasCutscene": false,
+   "handsOverItems": false
+  },
+  {
+   "sequence": 5,
+   "actor": {
+    "id": 1002311,
+    "define": "ACTOR6",
+    "name": "可可比格",
+    "listenerKind": "npc",
+    "listenerRow": 10,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 16,
+   "scenes": [
+    {
+     "scene": 16,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "COCOBYGO"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "join",
+   "basis": [
+    "join:speaker-name"
+   ],
+   "alignCost": -1.5,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 16,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 5,
+   "actor": {
+    "id": 1002312,
+    "define": "ACTOR7",
+    "name": "可可巴尼",
+    "listenerKind": "npc",
+    "listenerRow": 11,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 17,
+   "scenes": [
+    {
+     "scene": 17,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "COCOBANI"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "e27gap4: MEASURED keys COCOBANI, COCOBEZI, COCOBOHA occur once each in scenes 17, 18, 19 (text _111.._113); the actors are 可可巴尼, 可可貝吉, 可可博哈 in define order ACTOR7, ACTOR8, ACTOR9",
+    "e27gap4: INFERRED: one-to-one in ascending order; the key spells the name (BANI, BEZI, BOHA)"
+   ],
+   "alignCost": 0.0,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 17,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 5,
+   "actor": {
+    "id": 1002313,
+    "define": "ACTOR8",
+    "name": "可可貝吉",
+    "listenerKind": "npc",
+    "listenerRow": 12,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 18,
+   "scenes": [
+    {
+     "scene": 18,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "COCOBEZI"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "e27gap4: see 1002312: COCOBEZI"
+   ],
+   "alignCost": 0.0,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 18,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 5,
+   "actor": {
+    "id": 1002314,
+    "define": "ACTOR9",
+    "name": "可可博哈",
+    "listenerKind": "npc",
+    "listenerRow": 13,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 19,
+   "scenes": [
+    {
+     "scene": 19,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "COCOBOHA"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "e27gap4: see 1002312: COCOBOHA"
+   ],
+   "alignCost": 0.0,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 19,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 5,
+   "actor": {
+    "id": 2001757,
+    "define": "EOBJECT0",
+    "name": null,
+    "listenerKind": "eobj",
+    "listenerRow": 14,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "interact-eobj",
+   "stepType": "talk",
+   "headScene": 21,
+   "scenes": [
+    {
+     "scene": 21,
+     "role": "empty-handler",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": true
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "e27gap4: INFERRED equivalence: every candidate scene of this listener group is an empty handler (decoded script: only return), so whichever number the client requests plays the same and the step advances by the rules counter, not by the scene"
+   ],
+   "alignCost": -0.5,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 21,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 255,
+   "actor": {
+    "id": 1001708,
+    "define": "LOC_ACTOR1",
+    "name": "可可布奇",
+    "listenerKind": "npc",
+    "listenerRow": 15,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "report",
+   "headScene": 22,
+   "scenes": [
+    {
+     "scene": 22,
+     "role": "reward",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[{\"result\": 7}, {\"expr\": \"ret#7[1]\"}]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "COCOBUKI"
+     ],
+     "talkLines": 3,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true,
+     "empty": false
+    }
+   ],
+   "confidence": "structure",
+   "basis": [
+    "structure:reward",
+    "join:speaker-name"
+   ],
+   "alignCost": -1.5,
+   "completesStep": true,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 22,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  }
+ ],
+ "noScene": [],
+ "unusedScenes": [
+  {
+   "scene": 3,
+   "role": "talk"
+  },
+  {
+   "scene": 5,
+   "role": "talk"
+  },
+  {
+   "scene": 7,
+   "role": "talk"
+  },
+  {
+   "scene": 20,
+   "role": "empty-handler"
+  }
+ ],
+ "readiness": {
+  "stepsWithoutMapping": [],
+  "stepsWithOrderDpOnly": [],
+  "mappedForPlay": true,
+  "mappedButUnconfirmed": false
+ },
+ "alignCost": 8.15,
+ "previousBuildDisagreements": [],
+ "override": null,
+ "sapphireReferenceChain": null,
+ "questBattleIds": [
+  42
+ ],
+ "eventItemVars": [
+  {
+   "sequence": 2,
+   "items": [
+    {
+     "define": "ITEM0",
+     "eventItemId": 2000422,
+     "var": "UI8BH"
+    }
+   ],
+   "label": "client-lua-static"
+  },
+  {
+   "sequence": 3,
+   "items": [
+    {
+     "define": "ITEM0",
+     "eventItemId": 2000422,
+     "var": "UI8BH"
+    },
+    {
+     "define": "ITEM1",
+     "eventItemId": 2000425,
+     "var": "UI8BL"
+    }
+   ],
+   "label": "client-lua-static"
+  },
+  {
+   "sequence": 4,
+   "items": [
+    {
+     "define": "ITEM0",
+     "eventItemId": 2000422,
+     "var": "UI8BH"
+    },
+    {
+     "define": "ITEM1",
+     "eventItemId": 2000425,
+     "var": "UI8BL"
+    }
+   ],
+   "label": "client-lua-static"
+  },
+  {
+   "sequence": 5,
+   "items": [
+    {
+     "define": "ITEM0",
+     "eventItemId": 2000422,
+     "var": "UI8BH"
+    },
+    {
+     "define": "ITEM1",
+     "eventItemId": 2000425,
+     "var": "UI8BL"
+    }
+   ],
+   "label": "client-lua-static"
+  },
+  {
+   "sequence": 255,
+   "items": [
+    {
+     "define": "ITEM0",
+     "eventItemId": 2000422,
+     "var": "UI8BH"
+    },
+    {
+     "define": "ITEM1",
+     "eventItemId": 2000425,
+     "var": "UI8BL"
+    }
+   ],
+   "label": "client-lua-static"
+  }
+ ],
+ "e25cStaticRefinement": {
+  "tool": "work/e25c/tools/scene_event_order.py",
+  "refined": 0,
+  "created": 0,
+  "completesStepByAreaTarget": 3,
+  "readinessBefore": {
+   "stepsWithoutMapping": [
+    2,
+    5
+   ],
+   "stepsWithOrderDpOnly": [],
+   "mappedForPlay": false,
+   "mappedButUnconfirmed": false
+  },
+  "rules": [
+   "scene defines SEQ_<s>_<ACTOR|EOBJECT>k (MEASURED-static)",
+   "event order: IsAcceptEvent chain, listener rows where the chain omits a sequence (INFERRED, leave-one-out 99.4%)",
+   "instance-entry steps outside the scene gate (IC-E25C-SCENE-1)",
+   "completesStep also for role area-target"
+  ],
+  "note": "see e25cPrevious / e25cCreated per interaction"
+ },
+ "e27gap4": {
+  "changes": [
+   {
+    "seq": 2,
+    "actorId": 1002307,
+    "actorName": "可疑的妖異學者",
+    "action": "rebound",
+    "before": {
+     "headScene": 5,
+     "scenes": [
+      5
+     ],
+     "confidence": "order-dp"
+    },
+    "after": {
+     "headScene": 2,
+     "scenes": [
+      2
+     ],
+     "confidence": "order-exact"
+    },
+    "basis": [
+     "MEASURED IsAcceptEvent SEQ_2: ACTOR2, ACTOR3, ACTOR4; scenes 2/4/6 are the first scenes of the key pairs AKUMAA (text _20,_21), AKUMAB (_32,_34), AKUMAC (_36,_38), each followed by one short scene (3,5,7: _200,_205,_210)",
+     "MEASURED scenes 10,11,12 repeat the text keys _200,_205,_210 of scenes 3,5,7 (same text, same speaker key)",
+     "INFERRED: listener rows 1-3 (seq 2) take the blocks (2,3), (4,5), (6,7) in order, rows 5-7 (seq 3) take 10, 11, 12 after the trade scenes 8, 9 of row 4; the shared map put seq 2 on 5,6,7 and left 2,3,4 unused"
+    ],
+    "pinKind": "key-family-order"
+   },
+   {
+    "seq": 2,
+    "actorId": 1002308,
+    "actorName": "神經質的妖異學者",
+    "action": "rebound",
+    "before": {
+     "headScene": 6,
+     "scenes": [
+      6
+     ],
+     "confidence": "order-dp"
+    },
+    "after": {
+     "headScene": 4,
+     "scenes": [
+      4
+     ],
+     "confidence": "order-exact"
+    },
+    "basis": [
+     "see ACTOR2: second block, key AKUMAB"
+    ],
+    "pinKind": "key-family-order"
+   },
+   {
+    "seq": 2,
+    "actorId": 1002309,
+    "actorName": "怪異的妖異學者",
+    "action": "rebound",
+    "before": {
+     "headScene": 7,
+     "scenes": [
+      7
+     ],
+     "confidence": "order-dp"
+    },
+    "after": {
+     "headScene": 6,
+     "scenes": [
+      6
+     ],
+     "confidence": "order-exact"
+    },
+    "basis": [
+     "see ACTOR2: third block, key AKUMAC"
+    ],
+    "pinKind": "key-family-order"
+   },
+   {
+    "seq": 3,
+    "actorId": 1002307,
+    "actorName": "可疑的妖異學者",
+    "action": "rebound",
+    "before": {
+     "headScene": 10,
+     "scenes": [
+      10
+     ],
+     "confidence": "order-dp"
+    },
+    "after": {
+     "headScene": 10,
+     "scenes": [
+      10
+     ],
+     "confidence": "order-exact"
+    },
+    "basis": [
+     "see seq 2: scene 10 repeats scene 3 (key AKUMAA _200)"
+    ],
+    "pinKind": "key-family-order"
+   },
+   {
+    "seq": 3,
+    "actorId": 1002308,
+    "actorName": "神經質的妖異學者",
+    "action": "rebound",
+    "before": {
+     "headScene": 11,
+     "scenes": [
+      11
+     ],
+     "confidence": "order-dp"
+    },
+    "after": {
+     "headScene": 11,
+     "scenes": [
+      11
+     ],
+     "confidence": "order-exact"
+    },
+    "basis": [
+     "scene 11 repeats scene 5 (AKUMAB _205)"
+    ],
+    "pinKind": "key-family-order"
+   },
+   {
+    "seq": 3,
+    "actorId": 1002309,
+    "actorName": "怪異的妖異學者",
+    "action": "rebound",
+    "before": {
+     "headScene": 12,
+     "scenes": [
+      12
+     ],
+     "confidence": "order-dp"
+    },
+    "after": {
+     "headScene": 12,
+     "scenes": [
+      12
+     ],
+     "confidence": "order-exact"
+    },
+    "basis": [
+     "scene 12 repeats scene 7 (AKUMAC _210)"
+    ],
+    "pinKind": "key-family-order"
+   },
+   {
+    "seq": 5,
+    "actorId": 1002310,
+    "actorName": "可可布奇",
+    "action": "created",
+    "before": null,
+    "after": {
+     "headScene": 15,
+     "scenes": [
+      15
+     ],
+     "confidence": "join"
+    },
+    "basis": [
+     "MEASURED scene 15: speaker key COCOBUKI (speakers.COCOBUKI name 可可布奇, R3 QuestReward scene -> quest target) with the YesNoQuestBattle; ACTOR5 (1002310) is named 可可布奇 in the ENpcResident sheet and is the only talk actor of seq 5 with that name",
+     "MEASURED shared listener rows are 0-8 and 10-15; row 9 is the gap for the only noScene talk actor 1002310; rows 10-13 are scenes 16-19 (COCOBYGO, COCOBANI, COCOBEZI, COCOBOHA)",
+     "INFERRED: row 9 takes scene 15, the scene directly before 16; the structure-pinned seq 4 chain [13, 14, 15] is left as it is"
+    ],
+    "pinKind": "join"
+   },
+   {
+    "seq": 4,
+    "actorId": 1001709,
+    "actorName": "可可比格",
+    "action": "trimmed",
+    "before": {
+     "headScene": 13,
+     "scenes": [
+      13,
+      14,
+      15
+     ],
+     "confidence": "structure"
+    },
+    "after": {
+     "headScene": 13,
+     "scenes": [
+      13,
+      14
+     ],
+     "confidence": "structure"
+    },
+    "basis": [
+     "chain-trim: scene 15 (COCOBUKI, the only YesNoQuestBattle) is bound to ACTOR5 at seq 5 above, so it leaves the seq 4 chain [13, 14, 15]; scenes 13 (trade) and 14 stay as the shared map has them (confidence unchanged)"
+    ],
+    "pinKind": "chain-trim"
+   },
+   {
+    "seq": 5,
+    "actorId": 1002312,
+    "actorName": "可可巴尼",
+    "action": "rebound",
+    "before": {
+     "headScene": 17,
+     "scenes": [
+      17
+     ],
+     "confidence": "order-dp"
+    },
+    "after": {
+     "headScene": 17,
+     "scenes": [
+      17
+     ],
+     "confidence": "order-exact"
+    },
+    "basis": [
+     "MEASURED keys COCOBANI, COCOBEZI, COCOBOHA occur once each in scenes 17, 18, 19 (text _111.._113); the actors are 可可巴尼, 可可貝吉, 可可博哈 in define order ACTOR7, ACTOR8, ACTOR9",
+     "INFERRED: one-to-one in ascending order; the key spells the name (BANI, BEZI, BOHA)"
+    ],
+    "pinKind": "key-family-order"
+   },
+   {
+    "seq": 5,
+    "actorId": 1002313,
+    "actorName": "可可貝吉",
+    "action": "rebound",
+    "before": {
+     "headScene": 18,
+     "scenes": [
+      18
+     ],
+     "confidence": "order-dp"
+    },
+    "after": {
+     "headScene": 18,
+     "scenes": [
+      18
+     ],
+     "confidence": "order-exact"
+    },
+    "basis": [
+     "see 1002312: COCOBEZI"
+    ],
+    "pinKind": "key-family-order"
+   },
+   {
+    "seq": 5,
+    "actorId": 1002314,
+    "actorName": "可可博哈",
+    "action": "rebound",
+    "before": {
+     "headScene": 19,
+     "scenes": [
+      19
+     ],
+     "confidence": "order-dp"
+    },
+    "after": {
+     "headScene": 19,
+     "scenes": [
+      19
+     ],
+     "confidence": "order-exact"
+    },
+    "basis": [
+     "see 1002312: COCOBOHA"
+    ],
+    "pinKind": "key-family-order"
+   },
+   {
+    "seq": 5,
+    "actorId": 2001757,
+    "actorName": null,
+    "action": "relabelled",
+    "scenes": [
+     21
+    ],
+    "before": {
+     "confidence": "order-dp"
+    },
+    "after": {
+     "confidence": "order-exact"
+    },
+    "basis": [
+     "INFERRED equivalence: every candidate scene of this listener group is an empty handler (decoded script: only return), so whichever number the client requests plays the same and the step advances by the rules counter, not by the scene"
+    ],
+    "pinKind": "equivalence"
+   }
+  ]
+ }
+}

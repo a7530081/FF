@@ -1,0 +1,720 @@
+{
+ "questId": 66216,
+ "name": "前行之路（雙蛇黨）",
+ "nativeId": "ManFst302_00680",
+ "level": 20,
+ "genre": "新生艾奧傑亞",
+ "groups": [
+  "msq:uldah",
+  "msq:gridania",
+  "msq:limsa",
+  "unlock:grand-company"
+ ],
+ "requirements": {
+  "categoryName": "所有（除設限特職）",
+  "categoryId": 130,
+  "startClassJobId": null,
+  "previous": [
+   66047
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1004884,
+  "name": "雙蛇黨軍官",
+  "territoryId": 212,
+  "levelRow": 4148860,
+  "position": [
+   38.91,
+   1.2,
+   3.489
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1002394,
+  "name": "雙蛇黨人事負責人",
+  "territoryId": 132,
+  "levelRow": 3975025,
+  "position": [
+   -69.523,
+   -0.501,
+   -9.976
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1004884,
+     "name": "雙蛇黨軍官",
+     "territoryId": 212,
+     "levelRow": 4148860,
+     "position": [
+      38.91,
+      1.2,
+      3.489
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1004884,
+     "actorName": "雙蛇黨軍官",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "雙蛇黨軍官對於冒險者立志加入雙蛇黨感到十分高興。"
+  },
+  {
+   "seq": 1,
+   "type": "talk",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1002394,
+     "name": "雙蛇黨人事負責人",
+     "territoryId": 132,
+     "levelRow": 3975025,
+     "position": [
+      -69.523,
+      -0.501,
+      -9.976
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "和格里達尼亞雙蛇黨統合司令部的雙蛇黨人事負責人對話",
+     "qty": 0,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1002394,
+     "actorName": "雙蛇黨人事負責人",
+     "trigger": "talk",
+     "headScene": 1,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 1,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1004883,
+     "actorName": "不滅隊軍官",
+     "trigger": "talk",
+     "headScene": 2,
+     "confidence": "order-exact",
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1004885,
+     "actorName": "黑渦團軍官",
+     "trigger": "talk",
+     "headScene": 3,
+     "confidence": "order-exact",
+     "playPlan": [
+      {
+       "scene": 3,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1004884,
+     "actorName": "雙蛇黨軍官",
+     "trigger": "talk",
+     "headScene": 4,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 4,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 5,
+       "playAfter": 4,
+       "when": {
+        "returnIndex": null,
+        "op": "any",
+        "value": null,
+        "meaning": "after the previous scene returns"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": {
+      "define": "QUESTBATTLE0",
+      "questBattleId": 46,
+      "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+     },
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "將加入的意願傳達給了雙蛇黨軍官。拜訪格里達尼亞的雙蛇黨統合司令部，由雙蛇黨人事負責人辦理正式的入黨手續。"
+  },
+  {
+   "seq": 2,
+   "type": "talk",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1004886,
+     "name": "飛空艇乘務員",
+     "territoryId": 152,
+     "levelRow": 4126725,
+     "position": [
+      30.329,
+      8.42,
+      475.322
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 1,
+     "text": "去九藤東南方確認情況",
+     "qty": 0,
+     "counter": "UI8AH",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 6,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 11,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 12,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 13,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 14,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 17,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 18,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1004886,
+     "actorName": "飛空艇乘務員",
+     "trigger": "talk",
+     "headScene": 6,
+     "confidence": "order-exact",
+     "playPlan": [
+      {
+       "scene": 6,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": {
+      "define": "QUESTBATTLE0",
+      "questBattleId": 46,
+      "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+     },
+     "completesStep": true
+    },
+    {
+     "actorId": 1004883,
+     "actorName": "不滅隊軍官",
+     "trigger": "talk",
+     "headScene": 11,
+     "confidence": "order-exact",
+     "playPlan": [
+      {
+       "scene": 11,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1004884,
+     "actorName": "雙蛇黨軍官",
+     "trigger": "talk",
+     "headScene": 12,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 12,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1004885,
+     "actorName": "黑渦團軍官",
+     "trigger": "talk",
+     "headScene": 13,
+     "confidence": "order-exact",
+     "playPlan": [
+      {
+       "scene": 13,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1002394,
+     "actorName": "雙蛇黨人事負責人",
+     "trigger": "talk",
+     "headScene": 14,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 14,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 2001713,
+     "actorName": null,
+     "trigger": "interact-eobj",
+     "headScene": 17,
+     "confidence": "order-exact",
+     "playPlan": [
+      {
+       "scene": 17,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 2001806,
+     "actorName": null,
+     "trigger": "interact-eobj",
+     "headScene": 18,
+     "confidence": "order-exact",
+     "playPlan": [
+      {
+       "scene": 18,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [
+    {
+     "eobjId": 2001713,
+     "name": null,
+     "territoryId": null,
+     "levelRow": null,
+     "position": null,
+     "radius": null,
+     "evidence": "unknown"
+    },
+    {
+     "eobjId": 2001806,
+     "name": null,
+     "territoryId": null,
+     "levelRow": null,
+     "position": null,
+     "radius": null,
+     "evidence": "unknown"
+    }
+   ],
+   "areaRows": [],
+   "journalText": "在入黨儀式之前，接到了報告稱高風飛行社的飛空艇受到了帝國的砲擊。前往預測墜落地點九藤東南方，確認一下情況。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1002394,
+     "name": "雙蛇黨人事負責人",
+     "territoryId": 132,
+     "levelRow": 3975025,
+     "position": [
+      -69.523,
+      -0.501,
+      -9.976
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 2,
+     "text": "和雙蛇黨統合司令部的雙蛇黨人事負責人對話",
+     "qty": 0,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [],
+   "interactions": [
+    {
+     "actorId": 1002394,
+     "actorName": "雙蛇黨人事負責人",
+     "trigger": "talk",
+     "headScene": 19,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 19,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    },
+    {
+     "actorId": 1004883,
+     "actorName": "不滅隊軍官",
+     "trigger": "talk",
+     "headScene": 20,
+     "confidence": "order-exact",
+     "playPlan": [
+      {
+       "scene": 20,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1004884,
+     "actorName": "雙蛇黨軍官",
+     "trigger": "talk",
+     "headScene": 21,
+     "confidence": "join",
+     "playPlan": [
+      {
+       "scene": 21,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    },
+    {
+     "actorId": 1004885,
+     "actorName": "黑渦團軍官",
+     "trigger": "talk",
+     "headScene": 22,
+     "confidence": "order-exact",
+     "playPlan": [
+      {
+       "scene": 22,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "打倒了試圖接管墜落的飛空艇的帝國兵。乘坐在飛空艇上的，是加隆德煉鐵廠的技術員畢格斯和威吉。據畢格斯所說，加隆德煉鐵廠的會長似乎在第七靈災之後就下落不明……向雙蛇黨統合司令部的雙蛇黨人事負責人報告。"
+  }
+ ],
+ "rewards": {
+  "gil": 0,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 5765,
+    "name": "蜂蜜黃染劑",
+    "count": 3
+   }
+  ],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "sceneDispatch": "incomplete",
+ "clientEvidenceComplete": false,
+ "routeOrder": 43,
+ "questBattles": [
+  {
+   "questBattleId": 46,
+   "placementCandidate": {
+    "afterSeq": 2,
+    "label": "INFERRED",
+    "basis": "last non-report sequence; quest battles in these quests are launched from a YesNoQuestBattle scene reached before the report; not verified"
+   },
+   "evidence": {
+    "type": "client-sheet",
+    "placement": "unknown"
+   }
+  }
+ ],
+ "instances": [],
+ "capabilities": [
+  "quest-battle",
+  "scene-zone-move"
+ ],
+ "tier": "D",
+ "sceneMapFile": "e27-gap-order-4/scenes/66216.json",
+ "sceneSchema": 2,
+ "gates": [],
+ "e27gap4": {
+  "lane": "gap-order-4",
+  "status": "ORDER GATE ONLY; not merged into playable.json; capabilities ['quest-battle', 'scene-zone-move'] stay unserved; engineering data, nothing was played in the client",
+  "source": "definitions-e25d.json quest object; only the bindings in changes differ",
+  "gatesBefore": [
+   "steps [2] are mapped by order alone (order-dp): measure in the client first"
+  ],
+  "orderDpStepsBefore": [
+   2
+  ],
+  "orderDpStepsAfter": [],
+  "stepsWithoutMappingAfter": [],
+  "clearedGates": [],
+  "pinKinds": [
+   "equivalence"
+  ],
+  "checks": {
+   "identical": [
+    [
+     5,
+     6
+    ]
+   ],
+   "empty": [
+    7,
+    8,
+    9,
+    10,
+    15,
+    16,
+    17,
+    18
+   ]
+  },
+  "changes": [
+   {
+    "seq": 2,
+    "actorId": 1004886,
+    "actorName": "飛空艇乘務員",
+    "action": "relabelled",
+    "scenes": [
+     6
+    ],
+    "before": {
+     "confidence": "order-dp"
+    },
+    "after": {
+     "confidence": "order-exact"
+    },
+    "basis": [
+     "MEASURED data/story/scenes/66216.json: scenes 5 and 6 are identical (YesNoQuestBattle(QUESTBATTLE0), Skip, FadeOut, return result 0); scenes 7-10 and 15-18 are empty handlers; the shared map binds 飛空艇乘務員 to 6 and the two EObj rows to 17, 18",
+     "INFERRED equivalence: whichever of 5/6 (or 17/18) the client requests, the same thing plays",
+     "REFERENCE Sapphire 3.3 Actor4 seq 2 -> scene 5 (commented out in the emulator, QuestBattle unimplemented)"
+    ],
+    "pinKind": "equivalence"
+   },
+   {
+    "seq": 2,
+    "actorId": 2001713,
+    "actorName": null,
+    "action": "relabelled",
+    "scenes": [
+     17
+    ],
+    "before": {
+     "confidence": "order-dp"
+    },
+    "after": {
+     "confidence": "order-exact"
+    },
+    "basis": [
+     "MEASURED data/story/scenes/66216.json: scenes 5 and 6 are identical (YesNoQuestBattle(QUESTBATTLE0), Skip, FadeOut, return result 0); scenes 7-10 and 15-18 are empty handlers; the shared map binds 飛空艇乘務員 to 6 and the two EObj rows to 17, 18",
+     "INFERRED equivalence: whichever of 5/6 (or 17/18) the client requests, the same thing plays",
+     "REFERENCE Sapphire 3.3 Actor4 seq 2 -> scene 5 (commented out in the emulator, QuestBattle unimplemented)"
+    ],
+    "pinKind": "equivalence"
+   },
+   {
+    "seq": 2,
+    "actorId": 2001806,
+    "actorName": null,
+    "action": "relabelled",
+    "scenes": [
+     18
+    ],
+    "before": {
+     "confidence": "order-dp"
+    },
+    "after": {
+     "confidence": "order-exact"
+    },
+    "basis": [
+     "MEASURED data/story/scenes/66216.json: scenes 5 and 6 are identical (YesNoQuestBattle(QUESTBATTLE0), Skip, FadeOut, return result 0); scenes 7-10 and 15-18 are empty handlers; the shared map binds 飛空艇乘務員 to 6 and the two EObj rows to 17, 18",
+     "INFERRED equivalence: whichever of 5/6 (or 17/18) the client requests, the same thing plays",
+     "REFERENCE Sapphire 3.3 Actor4 seq 2 -> scene 5 (commented out in the emulator, QuestBattle unimplemented)"
+    ],
+    "pinKind": "equivalence"
+   }
+  ],
+  "liveQuestions": [
+   "seq 2: talk to 飛空艇乘務員: scene 5 or 6 (both are the same prompt)"
+  ]
+ }
+}

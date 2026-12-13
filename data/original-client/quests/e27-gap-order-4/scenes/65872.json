@@ -1,0 +1,799 @@
+{
+ "schema": "original-client-quest-scenes/1",
+ "questId": 65872,
+ "nativeId": "SubWil088_00336",
+ "name": "銅刃之中的正義",
+ "level": 14,
+ "method": "work/lane-scenes/scene_mapper.py (slot/unit monotone alignment); see PATCH.md; e27gap4 rebinding: data/original-client/quests/e27-gap-order-4/build_gap_order_4.py",
+ "evidence": {
+  "slots": "client-sheet",
+  "scenes": "client-lua-static",
+  "alignment": "INFERRED",
+  "validationKeys": "SapphireServer 3.3 (reference tier) and previous build map; neither is TC 7.3 truth"
+ },
+ "sequences": [
+  0,
+  1,
+  255
+ ],
+ "interactions": [
+  {
+   "sequence": 0,
+   "actor": {
+    "id": 1002071,
+    "define": "ACTOR0",
+    "name": "梅麗爾達",
+    "listenerKind": "offer",
+    "listenerRow": null,
+    "condition": null
+   },
+   "trigger": "talk-issuer",
+   "stepType": "accept",
+   "headScene": 0,
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer",
+     "returns": [
+      {
+       "cond": "ret#3",
+       "args": "[1]"
+      },
+      {
+       "cond": "not (ret#3)",
+       "args": "[0]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "SYSTEM"
+     ],
+     "talkLines": 1,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    },
+    {
+     "scene": 1,
+     "role": "accepted",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": true,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "FUFULUPA_003",
+      "FUFULUPA_004",
+      "FUFULUPA_005",
+      "FUFULUPA_006",
+      "FUFULUPA_007",
+      "MERILDA_000",
+      "MERILDA_001",
+      "MERILDA_002",
+      "MERILDA_008",
+      "MERILDA_009"
+     ],
+     "talkLines": 10,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false,
+     "empty": false,
+     "suggestedSceneFlags": {
+      "value": 0,
+      "label": "REFERENCE (Kawari SceneFlags); not measured on TC"
+     }
+    }
+   ],
+   "confidence": "structure",
+   "basis": [
+    "structure:offer"
+   ],
+   "alignCost": 0.0,
+   "completesStep": true,
+   "nextSequenceOnComplete": 1,
+   "playPlan": [
+    {
+     "scene": 0,
+     "playAfter": null,
+     "when": null
+    },
+    {
+     "scene": 1,
+     "playAfter": 0,
+     "when": {
+      "returnIndex": 0,
+      "op": "==",
+      "value": 1,
+      "meaning": "offer accepted"
+     }
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 1,
+   "actor": {
+    "id": 1003816,
+    "define": "ACTOR1",
+    "name": "波德溫",
+    "listenerKind": "npc",
+    "listenerRow": 0,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 2,
+   "scenes": [
+    {
+     "scene": 2,
+     "role": "quest-battle-prompt",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[{\"result\": 0}]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": {
+      "define": "QUESTBATTLE0",
+      "questBattleId": 39,
+      "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+     },
+     "speakers": [],
+     "talkLines": 0,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "e27gap4: MEASURED data/story/scenes/65872.json: scene 2 is the only scene with YesNoQuestBattle(QUESTBATTLE0) (quest battle 39); the other non-empty scenes are 0 (offer), 1 (accepted) and 9 (reward)",
+    "e27gap4: INFERRED: the one talk actor with a real scene (ACTOR1 波德溫, listener row 0) takes the one remaining non-empty scene"
+   ],
+   "alignCost": 0.0,
+   "completesStep": true,
+   "nextSequenceOnComplete": 255,
+   "playPlan": [
+    {
+     "scene": 2,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": {
+    "define": "QUESTBATTLE0",
+    "questBattleId": 39,
+    "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+   },
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 1,
+   "actor": {
+    "id": 1004307,
+    "define": "ACTOR2",
+    "name": null,
+    "listenerKind": "npc",
+    "listenerRow": 1,
+    "condition": null
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 3,
+   "scenes": [
+    {
+     "scene": 3,
+     "role": "empty-handler",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": true
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "e27gap4: INFERRED equivalence: every candidate scene of this listener group is an empty handler (decoded script: only return), so whichever number the client requests plays the same and the step advances by the rules counter, not by the scene",
+    "e27gap4: MEASURED shared listener rows are 0, 6, 7: rows 1-5 are the gap for the five noScene actors ACTOR2-6 (1004307-1004311); scenes 3-7 are five empty handlers"
+   ],
+   "alignCost": null,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 3,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "needsFadeOrZoneMove": false,
+   "startsQuestBattle": null,
+   "tradeItems": [],
+   "label": "client-sheet (slot) + client-lua-static (scene); e27gap4 fills a listener row the shared alignment left without a scene",
+   "hasCutscene": false,
+   "handsOverItems": false
+  },
+  {
+   "sequence": 1,
+   "actor": {
+    "id": 1004308,
+    "define": "ACTOR3",
+    "name": null,
+    "listenerKind": "npc",
+    "listenerRow": 2,
+    "condition": null
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 4,
+   "scenes": [
+    {
+     "scene": 4,
+     "role": "empty-handler",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": true
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "e27gap4: INFERRED equivalence: every candidate scene of this listener group is an empty handler (decoded script: only return), so whichever number the client requests plays the same and the step advances by the rules counter, not by the scene"
+   ],
+   "alignCost": null,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 4,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "needsFadeOrZoneMove": false,
+   "startsQuestBattle": null,
+   "tradeItems": [],
+   "label": "client-sheet (slot) + client-lua-static (scene); e27gap4 fills a listener row the shared alignment left without a scene",
+   "hasCutscene": false,
+   "handsOverItems": false
+  },
+  {
+   "sequence": 1,
+   "actor": {
+    "id": 1004309,
+    "define": "ACTOR4",
+    "name": null,
+    "listenerKind": "npc",
+    "listenerRow": 3,
+    "condition": null
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 5,
+   "scenes": [
+    {
+     "scene": 5,
+     "role": "empty-handler",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": true
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "e27gap4: INFERRED equivalence: every candidate scene of this listener group is an empty handler (decoded script: only return), so whichever number the client requests plays the same and the step advances by the rules counter, not by the scene"
+   ],
+   "alignCost": null,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 5,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "needsFadeOrZoneMove": false,
+   "startsQuestBattle": null,
+   "tradeItems": [],
+   "label": "client-sheet (slot) + client-lua-static (scene); e27gap4 fills a listener row the shared alignment left without a scene",
+   "hasCutscene": false,
+   "handsOverItems": false
+  },
+  {
+   "sequence": 1,
+   "actor": {
+    "id": 1004310,
+    "define": "ACTOR5",
+    "name": "屈伊伯龍男爵四世",
+    "listenerKind": "npc",
+    "listenerRow": 4,
+    "condition": null
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 6,
+   "scenes": [
+    {
+     "scene": 6,
+     "role": "empty-handler",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": true
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "e27gap4: INFERRED equivalence: every candidate scene of this listener group is an empty handler (decoded script: only return), so whichever number the client requests plays the same and the step advances by the rules counter, not by the scene"
+   ],
+   "alignCost": null,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 6,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "needsFadeOrZoneMove": false,
+   "startsQuestBattle": null,
+   "tradeItems": [],
+   "label": "client-sheet (slot) + client-lua-static (scene); e27gap4 fills a listener row the shared alignment left without a scene",
+   "hasCutscene": false,
+   "handsOverItems": false
+  },
+  {
+   "sequence": 1,
+   "actor": {
+    "id": 1004311,
+    "define": "ACTOR6",
+    "name": null,
+    "listenerKind": "npc",
+    "listenerRow": 5,
+    "condition": null
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 7,
+   "scenes": [
+    {
+     "scene": 7,
+     "role": "empty-handler",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": true
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "e27gap4: INFERRED equivalence: every candidate scene of this listener group is an empty handler (decoded script: only return), so whichever number the client requests plays the same and the step advances by the rules counter, not by the scene"
+   ],
+   "alignCost": null,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 7,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "needsFadeOrZoneMove": false,
+   "startsQuestBattle": null,
+   "tradeItems": [],
+   "label": "client-sheet (slot) + client-lua-static (scene); e27gap4 fills a listener row the shared alignment left without a scene",
+   "hasCutscene": false,
+   "handsOverItems": false
+  },
+  {
+   "sequence": 1,
+   "actor": {
+    "id": 2001852,
+    "define": "EOBJECT0",
+    "name": null,
+    "listenerKind": "eobj",
+    "listenerRow": 6,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "interact-eobj",
+   "stepType": "talk",
+   "headScene": 8,
+   "scenes": [
+    {
+     "scene": 8,
+     "role": "empty-handler",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": true
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "e27gap4: INFERRED equivalence: every candidate scene of this listener group is an empty handler (decoded script: only return), so whichever number the client requests plays the same and the step advances by the rules counter, not by the scene"
+   ],
+   "alignCost": -0.5,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 8,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 255,
+   "actor": {
+    "id": 1002058,
+    "define": "ACTOR7",
+    "name": "弗弗魯帕",
+    "listenerKind": "npc",
+    "listenerRow": 7,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "report",
+   "headScene": 9,
+   "scenes": [
+    {
+     "scene": 9,
+     "role": "reward",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[{\"result\": 10}, {\"expr\": \"ret#10[1]\"}]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "FUFULUPA_060",
+      "FUFULUPA_061",
+      "FUFULUPA_062",
+      "FUFULUPA_063",
+      "FUFULUPA_064"
+     ],
+     "talkLines": 5,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true,
+     "empty": false
+    }
+   ],
+   "confidence": "structure",
+   "basis": [
+    "structure:reward",
+    "join:speaker-name"
+   ],
+   "alignCost": -1.5,
+   "completesStep": true,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 9,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  }
+ ],
+ "noScene": [],
+ "unusedScenes": [],
+ "readiness": {
+  "stepsWithoutMapping": [],
+  "stepsWithOrderDpOnly": [],
+  "mappedForPlay": true,
+  "mappedButUnconfirmed": false
+ },
+ "alignCost": 11.45,
+ "previousBuildDisagreements": [],
+ "override": null,
+ "sapphireReferenceChain": null,
+ "questBattleIds": [
+  39
+ ],
+ "eventItemVars": [],
+ "e27gap4": {
+  "changes": [
+   {
+    "seq": 1,
+    "actorId": 1003816,
+    "actorName": "波德溫",
+    "action": "rebound",
+    "before": {
+     "headScene": 2,
+     "scenes": [
+      2
+     ],
+     "confidence": "order-dp"
+    },
+    "after": {
+     "headScene": 2,
+     "scenes": [
+      2
+     ],
+     "confidence": "order-exact"
+    },
+    "basis": [
+     "MEASURED data/story/scenes/65872.json: scene 2 is the only scene with YesNoQuestBattle(QUESTBATTLE0) (quest battle 39); the other non-empty scenes are 0 (offer), 1 (accepted) and 9 (reward)",
+     "INFERRED: the one talk actor with a real scene (ACTOR1 波德溫, listener row 0) takes the one remaining non-empty scene"
+    ],
+    "pinKind": "key-family-order"
+   },
+   {
+    "seq": 1,
+    "actorId": 1004307,
+    "actorName": null,
+    "action": "created",
+    "before": null,
+    "after": {
+     "headScene": 3,
+     "scenes": [
+      3
+     ],
+     "confidence": "order-exact"
+    },
+    "basis": [
+     "INFERRED equivalence: every candidate scene of this listener group is an empty handler (decoded script: only return), so whichever number the client requests plays the same and the step advances by the rules counter, not by the scene",
+     "MEASURED shared listener rows are 0, 6, 7: rows 1-5 are the gap for the five noScene actors ACTOR2-6 (1004307-1004311); scenes 3-7 are five empty handlers"
+    ],
+    "pinKind": "equivalence"
+   },
+   {
+    "seq": 1,
+    "actorId": 1004308,
+    "actorName": null,
+    "action": "created",
+    "before": null,
+    "after": {
+     "headScene": 4,
+     "scenes": [
+      4
+     ],
+     "confidence": "order-exact"
+    },
+    "basis": [
+     "INFERRED equivalence: every candidate scene of this listener group is an empty handler (decoded script: only return), so whichever number the client requests plays the same and the step advances by the rules counter, not by the scene"
+    ],
+    "pinKind": "equivalence"
+   },
+   {
+    "seq": 1,
+    "actorId": 1004309,
+    "actorName": null,
+    "action": "created",
+    "before": null,
+    "after": {
+     "headScene": 5,
+     "scenes": [
+      5
+     ],
+     "confidence": "order-exact"
+    },
+    "basis": [
+     "INFERRED equivalence: every candidate scene of this listener group is an empty handler (decoded script: only return), so whichever number the client requests plays the same and the step advances by the rules counter, not by the scene"
+    ],
+    "pinKind": "equivalence"
+   },
+   {
+    "seq": 1,
+    "actorId": 1004310,
+    "actorName": "屈伊伯龍男爵四世",
+    "action": "created",
+    "before": null,
+    "after": {
+     "headScene": 6,
+     "scenes": [
+      6
+     ],
+     "confidence": "order-exact"
+    },
+    "basis": [
+     "INFERRED equivalence: every candidate scene of this listener group is an empty handler (decoded script: only return), so whichever number the client requests plays the same and the step advances by the rules counter, not by the scene"
+    ],
+    "pinKind": "equivalence"
+   },
+   {
+    "seq": 1,
+    "actorId": 1004311,
+    "actorName": null,
+    "action": "created",
+    "before": null,
+    "after": {
+     "headScene": 7,
+     "scenes": [
+      7
+     ],
+     "confidence": "order-exact"
+    },
+    "basis": [
+     "INFERRED equivalence: every candidate scene of this listener group is an empty handler (decoded script: only return), so whichever number the client requests plays the same and the step advances by the rules counter, not by the scene"
+    ],
+    "pinKind": "equivalence"
+   },
+   {
+    "seq": 1,
+    "actorId": 2001852,
+    "actorName": null,
+    "action": "relabelled",
+    "scenes": [
+     8
+    ],
+    "before": {
+     "confidence": "order-dp"
+    },
+    "after": {
+     "confidence": "order-exact"
+    },
+    "basis": [
+     "INFERRED equivalence: every candidate scene of this listener group is an empty handler (decoded script: only return), so whichever number the client requests plays the same and the step advances by the rules counter, not by the scene"
+    ],
+    "pinKind": "equivalence"
+   }
+  ]
+ }
+}
