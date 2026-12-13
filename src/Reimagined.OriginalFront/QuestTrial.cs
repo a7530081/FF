@@ -95,6 +95,13 @@ public static class QuestTrial
                 say("QUEST TRIAL: 66384 needs three separate object credits");
                 continue;
             }
+            if (id==66393 && (new[]{"OF_DUTY","OF_DUTY_TITAN_TRIAL","OF_QUEST_EOBJ","OF_SCENES_NEW"}
+                .Any(k=>Environment.GetEnvironmentVariable(k)!="1") || Environment.GetEnvironmentVariable("OF_DUTY_COMBAT")=="0" ||
+                !File.Exists(Path.Combine(projectRoot,"data/original-client/quests/scenes/66393.json"))))
+            {
+                say("QUEST TRIAL: 66393 needs Titan duty combat and object scenes");
+                continue;
+            }
             if (id==66368 && (Environment.GetEnvironmentVariable("OF_DUTY")!="1" ||
                 Environment.GetEnvironmentVariable("OF_DUTY_BRAY_TRIAL")!="1" || Environment.GetEnvironmentVariable("OF_DUTY_COMBAT")=="0"))
             {

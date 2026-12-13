@@ -74,6 +74,11 @@ def apply(plans, log=None, root=None):
         if qid == 66384 and (os.environ.get('OF_QUEST_EOBJ') != '1' or os.environ.get('OF_QUEST_VARS_COMPLETE') == 'first'):
             log('TRIAL 66384 needs three separate object credits')
             continue
+        if qid == 66393 and (any(os.environ.get(k) != '1' for k in ('OF_DUTY', 'OF_DUTY_TITAN_TRIAL', 'OF_QUEST_EOBJ'))
+                or os.environ.get('OF_DUTY_COMBAT') == '0'
+                or not os.path.isfile(os.path.join(root or TRIAL_DIR, '..', 'scenes', '66393.json'))):
+            log('TRIAL 66393 needs Titan duty combat and object scenes')
+            continue
         if qid == 66368 and (os.environ.get('OF_DUTY') != '1' or os.environ.get('OF_DUTY_BRAY_TRIAL') != '1'
                              or os.environ.get('OF_DUTY_COMBAT') == '0'):
             log('TRIAL 66368 requires the Brayflox duty trial and combat')
@@ -106,6 +111,11 @@ def apply(plans, log=None, root=None):
             log('TRIAL quest %d is already in playable.json; trial file not used' % qid)
             continue
         q = copy.deepcopy(q)
+        if qid == 66393:
+            # Sequence 2 is completed by the duty host only. Scene 3 ends faded.
+            if not any(s['seq'] == 2 and s.get('dutyClearCfcId') == 57 for s in q['steps']):
+                continue
+            q['capabilities'] = [c for c in q['capabilities'] if c != 'instance-duty']
         if qid == 66391:
             path = os.path.join(root or TRIAL_DIR, '..', '..', 'npcs-additions', '137.json')
             try:
@@ -122,6 +132,8 @@ def apply(plans, log=None, root=None):
             q['capabilities'] = [c for c in q['capabilities'] if c != 'event-npc']
         for st in q['steps']:
             plans._scenes_from_interactions(st)
+            if qid == 66393 and st['seq'] == 2 and st['type'] == 'instance-entry':
+                st.pop('scenesBlocked', None)
         plans.quests[qid] = q
         added.append(qid)
         t = q['trial']

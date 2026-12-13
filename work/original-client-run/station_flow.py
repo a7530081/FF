@@ -230,7 +230,7 @@ def apply(plans, supported, log=None, path=None):
         log('STATION switches ignored: the trial routes need OF_SCENES_NEW=1 (SceneRun path); nothing waived')
         return changed
     entries = dict(allow_list(path))
-    for qid in (*WINDMILL, *BAIT, *BANQUET, 66384, 66386, 69401):
+    for qid in (*WINDMILL, *BAIT, *BANQUET, 66393, 66384, 66386, 69401):
         pilot = encounter_entry(plans, qid)
         if pilot:
             entries[qid] = pilot
@@ -416,6 +416,11 @@ BANQUET = {66391: [(137, 2, 2002598, 4331560, 27)],
 
 
 def encounter_entry(plans, qid):
+    if qid == 66393:
+        if not on('eobj') or not (plans.get(qid) or {}).get('trial') or os.environ.get('OF_DUTY_TITAN_TRIAL') != '1':
+            return None
+        return dict(questId=qid, listed=False, eventObjects=[
+            dict(seq=1, eobjBaseId=2002086, placements=[dict(territoryId=139, instanceId=4293686)])])
     if qid in BANQUET:
         q = plans.get(qid)
         if not on('eobj') or not q or not q.get('trial'):
@@ -615,6 +620,10 @@ def route_quest_eobj(flow, s, step, entry):
         return stop('unavailable instance prompt')
     if prompt and not (on('battle') and battle_quest(qid)):
         return stop('quest-battle prompt needs %s=prompt|aid-win and an allow-listed quest' % SWITCH['battle'])
+    if qid == 66393:
+        if (not encounter_entry(flow.plans, qid) or (flow.table.territory, seq, base, inst) != (139, 1, 2002086, 4293686)
+                or [sc['scene'] for sc in scenes] != [2]):
+            return stop('wrong Titan crystal')
     if qid in BANQUET:
         if (not encounter_entry(flow.plans, qid) or len(scenes) != 1 or
                 (flow.table.territory, seq, base, inst, scenes[0]['scene']) not in BANQUET[qid]):

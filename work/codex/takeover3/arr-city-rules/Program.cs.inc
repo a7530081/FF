@@ -976,6 +976,50 @@ void CheckVineyard(string job,string order,QuestCatalog trial)
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(66386),"wine chain persisted");
 }
 
+void CheckTitan(string job,QuestCatalog trial)
+{
+    const int id=66393;
+    var s=Fresh(job,trial,oldTable,true);
+    var host=new DutyHost(titanCatalog,s,_=>Op(),_=>{},()=>
+    {
+        var snap=s.GetQuestSnapshot(Op());
+        return (job,job=="GLA"?"tank":"damage",snap.Level,DutyHost.UnlockQuests(snap).ToList(),
+            (139,382.58,25.278,-138.997,0.0));
+    });
+    long tick=0;
+    JsonNode Duty(string op)=>JsonSerializer.SerializeToNode(host.Handle(new JsonObject
+        {["type"]="duty-op",["op"]=op,["cfc"]=57},++tick))!;
+    var quests=new QuestHost(s,_=>Op(),_=>{});
+    bool Credit()=> (bool)JsonSerializer.SerializeToNode(quests.OnDutyAward(57,host.Active))!["accepted"]!;
+    int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id).Seq;
+    Yes(s.QuestAccept(Op(),id,1006341),"Titan offer");
+    Need((string?)Duty("register")["reason"]=="duty-locked","Titan early registration");
+    No(s.QuestInteract(Op(),id,2002086,4293685),"wrong crystal");
+    Yes(s.QuestInteract(Op(),id,2002086,4293686),"Titan crystal");
+    No(s.QuestInteract(Op(),id,2002086,4293686),"duplicate crystal");
+    Need(!Credit() && Seq()==2 && (string?)Duty("register")["action"]=="ready","Titan ready");
+    var enter=Duty("commence");
+    Need((int)enter["territory"]! ==1046 && enter["party"]!.AsArray().Count==4 &&
+        (double)enter["z"]! ==24 && !Credit(),"Titan arrival");
+    var raw=JsonSerializer.SerializeToNode(host.Handle(new JsonObject {["type"]="duty-op",["op"]="event",
+        ["kind"]="boss-down",["bnpcName"]=1801,["placement"]=4039257,["baseId"]=246},++tick))!;
+    Need((string?)raw["reason"]=="titan-placement-required","raw Titan credit");
+    foreach(var t in titanField.Spawns.Where(x=>x.InstanceId!=4039257))
+        host.OnInstanceDefeat(1046,t.BNpcNameId,false,++tick,t.InstanceId,t.BNpcBaseId);
+    Need(host.OnInstanceDefeat(1046,1802,false,++tick,0,1507)==null &&
+        host.OnInstanceDefeat(1046,1801,true,++tick,4039257,246)==null &&
+        host.OnInstanceDefeat(1041,1801,false,++tick,4039257,246)==null &&
+        !Credit() && Seq()==2 && host.Active?.Phase==DutyPhase.Entered,"Titan still fighting");
+    var boss=titanTargets[0];
+    var award=JsonSerializer.SerializeToNode(host.OnInstanceDefeat(1046,boss.BNpcNameId,false,++tick,boss.InstanceId,boss.BNpcBaseId))!;
+    Need((string?)award["action"]=="award" && (int)award["cfc"]! ==57 && Credit() && !Credit() && Seq()==255,"Titan single clear");
+    var exit=Duty("leave");
+    Need((int)exit["returnTerritory"]! ==139 && (double)exit["x"]! ==382.58 && !Credit(),"Titan return");
+    s=Fresh(job,trial,oldTable,true);
+    Yes(s.QuestComplete(Op(),id,1006343,-1),"Titan report");
+    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"Titan persisted");
+}
+
 void CheckBray(string job,QuestCatalog trial)
 {
     const int id=66368,bray=1006268,npc=1006266;
@@ -3029,7 +3073,7 @@ void CheckOre(string job,string order)
     No(restored.QuestComplete(Op(),id,issuer,3),"ore duplicate reward");
 }
 
-var flags = new[]{"OF_DUTY_BRAY_TRIAL","OF_DUTY_COMBAT","OF_QUEST_EOBJ_SPAWN","OF_QUEST_EOBJ","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EMOTE","OF_QB44","OF_QB39",TradeMulti.Switch,TradeMulti.HandOverSwitch,QuestVars.Switch,
+var flags = new[]{"OF_DUTY_TITAN_TRIAL","OF_DUTY_BRAY_TRIAL","OF_DUTY_COMBAT","OF_QUEST_EOBJ_SPAWN","OF_QUEST_EOBJ","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EMOTE","OF_QB44","OF_QB39",TradeMulti.Switch,TradeMulti.HandOverSwitch,QuestVars.Switch,
     "OF_QB_PROMPT","OF_DUTY","OF_QUEST_BATTLE","OF_QB_WIRE","OF_QB_BIND","OF_SCENES_NEW","OF_QUEST_REPORT_TRADE"};
 var before = flags.ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
 int cases=0;
@@ -3069,6 +3113,14 @@ try
     var winePath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"vineyard"),[66384,66386],Console.WriteLine);
     var wineTrial=QuestCatalog.LoadTrial(winePath,original);
     Need(new[]{66384,66386}.All(id=>plain.Find(id)==null && wineTrial.Find(id)?.VineyardTrial==true),"vineyard trial");
+    var ground57=Reimagined.Server.FieldTerritory.Stand(titanField.Map.Collision,new System.Numerics.Vector3(0,0,24));
+    Need(ground57 is {} floor57 && Math.Abs(floor57.Y)<1,"Titan entry ground "+ground57);
+    Environment.SetEnvironmentVariable("OF_DUTY_TITAN_TRIAL","0");
+    Need(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"titan-off"),[66393],Console.WriteLine)==original,"Titan off");
+    Environment.SetEnvironmentVariable("OF_DUTY_TITAN_TRIAL","1");
+    var titanQuestPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"titan"),[66393],Console.WriteLine);
+    var titanQuest=QuestCatalog.LoadTrial(titanQuestPath,original);
+    Need(plain.Find(66393)==null && titanQuest.Find(66393)?.Step(2)?.DutyClearCfcId==57,"Titan trial");
     var brayPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"bray"),[66368],Console.WriteLine);
     var brayTrial=QuestCatalog.LoadTrial(brayPath,original);
     Need(plain.Find(66368)==null && brayTrial.Find(66368)?.Step(3)?.DutyClearCfcId==8,"opt-in Bray");
@@ -3293,9 +3345,10 @@ try
             CheckBray(job,brayTrial);
             CheckVineyard(job,order,wineTrial);
             CheckCoastFeast(job,order,coastFeastTrial);
+            CheckTitan(job,titanQuest);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66392:0,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66393:0,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");

@@ -518,6 +518,12 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         var st = q.Step(p.Seq);
+        if (q.IsTrial && q.Id==66393)
+        {
+            if (p.Seq!=1 || st==null || (eobj,instance)!=(2002086,4293686) || !st.TargetEobjPlacements.Contains((eobj,instance)))
+                return (false,"wrong-titan-crystal",null);
+            return Credit(q,p,st,eobj,1);
+        }
         if (q.IsTrial && q.Id is 66391 or 66392)
         {
             if (st==null || !st.TargetEobjPlacements.Contains((eobj,instance)) || !QuestVars.On || !QuestVars.SeedOn)

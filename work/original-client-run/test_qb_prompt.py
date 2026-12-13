@@ -31,7 +31,7 @@ def check(name, ok, info=''):
     print(('PASS ' if ok else 'FAIL ') + name + ((' :: ' + str(info)) if info and not ok else ''))
 
 
-LANE = ('OF_DUTY_BRAY_TRIAL', 'OF_DUTY_COMBAT', 'OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB35', 'OF_QB39', 'OF_QB44', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
+LANE = ('OF_DUTY_TITAN_TRIAL', 'OF_DUTY_BRAY_TRIAL', 'OF_DUTY_COMBAT', 'OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB35', 'OF_QB39', 'OF_QB44', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
         'OF_QUEST_EVENT_ENEMIES', 'OF_QUEST_EMOTE', 'OF_QUEST_TRIAL', 'OF_SCENES_NEW', 'OF_QUEST_ALLOW_HANDOVER',
         'OF_QB_PROMPT', 'OF_QB_PROMPT_WIRE', 'OF_DUTY', 'OF_QB_WIRE', 'OF_QB_BIND', 'OF_DUTY_WIRE',
         'OF_OPENING', 'OF_QUEST_INTRO', 'OF_QUEST_SCENE_FLAGS', 'OF_QUEST_VARS', 'OF_QUEST_CUTSCENE_FLAGS')
@@ -734,6 +734,30 @@ for qid,seq,site,head,after in [(69402,255,4258062,2,255),(66381,255,4258297,3,2
     check('vineyard trade %d/%d' % (qid,seq),[m['op'] for m in ops(b)]==['hand-over'],b.logs[-4:])
     answer(b,entry=entry(qid,after))
     check('vineyard continuation %d/%d' % (qid,seq),plays(b)==[head,head+1],b.logs[-4:])
+
+titan = dict(TRIAL, QUEST_TRIAL='66393', DUTY_TITAN_TRIAL='1', QUEST_EOBJ='1')
+for off in ('DUTY','DUTY_TITAN_TRIAL','DUTY_COMBAT','QUEST_EOBJ'):
+    env(**dict(titan, **{off:'0'}))
+    b = bridge(139,completed=[66392],level=34)
+    check('Titan closed without '+off,66393 not in b.evflow.plans.quests)
+env(**titan)
+b = bridge(139,completed=[66392],level=34)
+check('Titan offer',available(66393),b.build_logs[-4:])
+talk(b,obj(4260014),66393)
+check('Titan offer scene',plays(b)==[0],b.logs[-4:])
+b = bridge(139,active=[(66393,1)],level=34)
+talk(b,obj(4293686),66393)
+check('Titan crystal scene',plays(b)==[2],b.logs[-4:])
+ret(b,66393,2,[0,0],status=0x32)
+check('Titan crystal cancel',not ops(b) and not b.evflow.open)
+talk(b,obj(4293686),66393)
+ret(b,66393,2,[0,0])
+check('Titan crystal once',[(m['op'],m.get('instance')) for m in ops(b)]==[('interact',4293686)],b.logs[-4:])
+b = bridge(139,active=[(66393,255)],level=34)
+talk(b,obj(4260022),66393)
+check('Titan report',plays(b)==[6],b.logs[-4:])
+ret(b,66393,6,[1,0,0])
+check('Titan complete',[m['op'] for m in ops(b)]==['complete'],b.logs[-4:])
 
 bray = dict(TRIAL, QUEST_TRIAL='66368', DUTY_BRAY_TRIAL='1', QUEST_REPORT_TRADE='1')
 for off in ('DUTY','DUTY_BRAY_TRIAL','DUTY_COMBAT','QUEST_REPORT_TRADE'):

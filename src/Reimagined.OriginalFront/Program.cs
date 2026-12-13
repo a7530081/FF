@@ -191,6 +191,27 @@ public sealed class Bridge : IDisposable
         // events lane: quest log, aetherytes and shops. Needs the items lane (rewards and purchases use the TC inventory). OF_NO_QUESTS=1 leaves it out.
         var questData = Path.Combine(project, "data/original-client/quests/playable.json");
         var originalQuestData = questData;
+        DutyBoss? titanTrial=null;
+        if (QuestTrialIds.Contains(66393) && DutyCombat && a.SpawnDataset &&
+            new[]{"OF_DUTY","OF_DUTY_TITAN_TRIAL","OF_QUEST_EOBJ","OF_SCENES_NEW"}.All(k=>Environment.GetEnvironmentVariable(k)=="1") &&
+            File.Exists(Path.Combine(project,"data/original-client/duties/cfc-57.json")) &&
+            !File.Exists(Path.Combine(project,"data/original-client/spawns/1046.json")) &&
+            territories.RegisterInstance(1046,"s1fa","歐・葛莫羅火口神殿"))
+        {
+            try
+            {
+                var path57=Path.Combine(project,"data/original-client/spawns/encounters/1046.json");
+                using var data57=JsonDocument.Parse(File.ReadAllBytes(path57));
+                var candidate=DutyCatalog.TitanCandidate(data57.RootElement);
+                var arena=FieldTerritory.Load(territories.FieldMaps[1046],project,[],datasetPath:path57);
+                if (arena.Spawns.Count(p=>p.BNpcNameId==1801 && candidate.RequiredSpawn==(p.InstanceId,p.BNpcBaseId))==1 &&
+                    FieldTerritory.Stand(arena.Map.Collision,new Vector3(0,0,24)) is { } floor && Math.Abs(floor.Y)<1)
+                    titanTrial=candidate;
+            }
+            catch(Exception ex) when (ex is IOException or InvalidDataException or JsonException or KeyNotFoundException or InvalidOperationException or FormatException)
+            { Say("TITAN trial rejected: "+ex.Message); }
+        }
+        if (QuestTrialIds.Contains(66393)) Say(titanTrial==null ? "TITAN trial disabled" : $"TITAN trial INFERRED {titanTrial.RequiredSpawn}");
         bool brayTrial = QuestTrialIds.Contains(66368) && DutyCombat && a.SpawnDataset &&
             Environment.GetEnvironmentVariable("OF_DUTY")=="1" && Environment.GetEnvironmentVariable("OF_DUTY_BRAY_TRIAL")=="1" &&
             File.Exists(Path.Combine(project,"data/original-client/duties/cfc-8.json")) &&
@@ -199,7 +220,7 @@ public sealed class Bridge : IDisposable
             territories.RegisterInstance(1041,"s1d2","布雷福洛克斯野營地");
         if (QuestTrialIds.Contains(66368) && !brayTrial) Say("QUEST TRIAL: 66368 disabled, check duty switches, encounter and s1d2 terrain");
         if (QuestTrialIds.Count > 0) questData = QuestTrial.Resolve(originalQuestData, project, a.StateDir,
-            QuestTrialIds.Where(id=>id!=66368 || brayTrial).ToArray(), Console.WriteLine);   // E26-testplay (INFERRED trial quests)
+            QuestTrialIds.Where(id=>(id!=66368 || brayTrial) && (id!=66393 || titanTrial!=null)).ToArray(), Console.WriteLine);   // E26-testplay (INFERRED trial quests)
         if (Environment.GetEnvironmentVariable("OF_NO_QUESTS") != "1" && File.Exists(questData))
         {
             quests = questData == originalQuestData ? QuestCatalog.Load(questData) : QuestCatalog.LoadTrial(questData, originalQuestData);
@@ -291,7 +312,7 @@ public sealed class Bridge : IDisposable
                 && File.Exists(Path.Combine(project,"data/original-client/spawns/encounters/1040.json"))
                 && !File.Exists(Path.Combine(project,"data/original-client/spawns/1040.json"))
                 && territories.RegisterInstance(1040,"f1d2","靜語莊園");
-            dutyHost = new DutyHost(DutyCatalog.Load(dutyData,manorTrial,brayTrial), runs, Op, Say, DutyWho) { ClearExp = DutyHost.LoadClearExp(dutyData) };
+            dutyHost = new DutyHost(DutyCatalog.Load(dutyData,manorTrial,brayTrial,titanTrial), runs, Op, Say, DutyWho) { ClearExp = DutyHost.LoadClearExp(dutyData) };
             if (inventory is not null)
                 dutyHost.CofferGrant = (item, key) =>
                 {
@@ -2866,7 +2887,7 @@ public sealed class Bridge : IDisposable
     private object? DutyDefeat(string slain, int nameId)
     {
         var spawn = fields.DefeatedSpawn(CharacterId,slain);
-        if (dutyHost!.Active?.Duty.Cfc is 6 or 8 && spawn?.BNpcNameId!=nameId) return null;
+        if (dutyHost!.Active?.Duty.Cfc is 6 or 8 or 57 && spawn?.BNpcNameId!=nameId) return null;
         return dutyHost.OnInstanceDefeat(fields.TerritoryOf(CharacterId),nameId,fields.RetreatedIds.Contains(slain),tick,
             spawn?.InstanceId ?? 0,spawn?.BNpcBaseId ?? 0);
     }
