@@ -1,0 +1,135 @@
+{
+ "schema": "e27-blk-msq-missing-register/1",
+ "lane": "blk-msq-missing",
+ "enabled": false,
+ "note": "INERT: nothing reads this file. register[] is empty: the three definitions stay closed until their live checks pass and the front serves their capabilities.",
+ "register": [],
+ "blocked": [
+  {
+   "questId": 66053,
+   "name": "陰雲籠罩",
+   "level": 34,
+   "file": "e27-blk-msq-missing/66053.json",
+   "capabilities": [
+    "cutscene",
+    "eobj-interact"
+   ],
+   "open": [
+    "seq 3: EVENT_ACTION_SEARCH = 1 is defined; whether an event action plays before scene 8 is OPEN",
+    "seq 255: scene 9 menu: only choice 3 reaches QuestReward; the server must re-offer the talk after choices 1/2",
+    "seq 2: 1007688 / 1007689 have an empty ENpcResident name and no placement (ambient, empty handlers 6 / 7)",
+    "no capability token here is in the served set {cutscene, guild-join, hand-over, scene-zone-move}: ['eobj-interact']"
+   ],
+   "liveCheck": "quest 66053: talk to 爾・阿夏 (1003281, Level 4101423, territory 128) -> scene 2 (linkpearl call); enter 砂之家 (territory 212) -> scene 3 and seq -> 3; talk to 諾拉克希亞 (1007467, Level 4309225) -> cutscenes 246/98/247 (scene 8); at 伊琉德 (1006355, Level 4260832, territory 145) choose the third menu answer -> reward and cutscene 248 (scene 10)"
+  },
+  {
+   "questId": 66280,
+   "name": "蠻神拉姆",
+   "level": 24,
+   "file": "e27-blk-msq-missing/66280.json",
+   "capabilities": [
+    "cutscene",
+    "emote",
+    "hand-over"
+   ],
+   "open": [
+    "seq 1: which event carries the emote 張望 (EObj 2001957 event -> scene 3, or the player range event ACTOR1 -> empty scene 2); the existing use-emote rule expects an ENpc target",
+    "seq 0: the server must give EventItem 2000596 x1 (UI8BH = 1) on accept; the grant itself is INFERRED from the reference",
+    "ACTOR2..4 1007651/1007652/1007653: ENpcResident name empty and no TC Level row (placement OPEN, ambient only)",
+    "no capability token here is in the served set {cutscene, guild-join, hand-over, scene-zone-move}: ['emote']"
+   ],
+   "liveCheck": "quest 66280: accept from 科姆希奧 (1000580, Level 1146516) -> cutscene 242 and 風精靈族的親筆信 in the key-item list; at 指定地點 (Level 4269047, territory 152) use /張望 (emote 22) and confirm scene 3 (landscape camera + system text) plays and seq -> 255; hand the letter to 沃爾賽勒 (1000168) and confirm trade scene 7 then reward scene 8"
+  },
+  {
+   "questId": 66282,
+   "name": "從森林歸來",
+   "level": 24,
+   "file": "e27-blk-msq-missing/66282.json",
+   "capabilities": [
+    "cutscene",
+    "eobj-interact"
+   ],
+   "open": [
+    "seq 2: the client script has no IsAcceptEvent hook; the territory-entry trigger and scene 3 rest on the listener row (5020000, actorSpawnSeq 2) and the reference only",
+    "seq 1: 塔塔露 1003785 has a single TC Level row 3985698 in territory 140 (西薩納蘭), while the ToDo reads 和砂之家的塔塔露對話",
+    "no capability token here is in the served set {cutscene, guild-join, hand-over, scene-zone-move}: ['eobj-interact']"
+   ],
+   "liveCheck": "quest 66282: accept from 沃爾賽勒 (1000168) -> scene 1 (linkpearl call); talk to 塔塔露 (1003785, Level 3985698, territory 140) -> scene 2; enter 砂之家 (territory 212) and confirm cutscene 96 (scene 3) plays and seq -> 255; talk to 敏菲利亞 (1006688, Level 4259223) -> reward scene 4"
+  }
+ ],
+ "killNameDefinitions": [
+  {
+   "questId": 65610,
+   "name": "剿滅特別行動隊",
+   "file": "e27-blk-msq-missing/65610.json",
+   "remainingGates": [
+    "steps [2] are mapped by order alone (order-dp): measure in the client first"
+   ]
+  },
+  {
+   "questId": 65801,
+   "name": "納爾札爾雙劍",
+   "file": "e27-blk-msq-missing/65801.json",
+   "remainingGates": []
+  },
+  {
+   "questId": 65855,
+   "name": "斬斷宿怨之日",
+   "file": "e27-blk-msq-missing/65855.json",
+   "remainingGates": [
+    "quest battle 28: entry only at order-dp (owner check)",
+    "steps [1, 2, 6] are mapped by order alone (order-dp): measure in the client first"
+   ]
+  },
+  {
+   "questId": 66601,
+   "name": "無明的內地",
+   "file": "e27-blk-msq-missing/66601.json",
+   "remainingGates": [
+    "steps [2, 5] are mapped by order alone (order-dp): measure in the client first",
+    "kill: event enemies + talk target (K2): kill requirement OPEN"
+   ]
+  },
+  {
+   "questId": 66611,
+   "name": "他鄉的知己，異族的友人",
+   "file": "e27-blk-msq-missing/66611.json",
+   "remainingGates": [
+    "steps [4, 8] are mapped by order alone (order-dp): measure in the client first",
+    "event enemy BNpcBase 182: name inferred, spawn membership and trigger unverified"
+   ]
+  },
+  {
+   "questId": 66613,
+   "name": "求索的旅途，綢繆的出路",
+   "file": "e27-blk-msq-missing/66613.json",
+   "remainingGates": [
+    "steps [1, 4] are mapped by order alone (order-dp): measure in the client first"
+   ]
+  },
+  {
+   "questId": 66617,
+   "name": "角尊的榮譽",
+   "file": "e27-blk-msq-missing/66617.json",
+   "remainingGates": [
+    "steps [1] are mapped by order alone (order-dp): measure in the client first"
+   ]
+  },
+  {
+   "questId": 66629,
+   "name": "黑色召喚士的暗影",
+   "file": "e27-blk-msq-missing/66629.json",
+   "remainingGates": [
+    "kill: event enemies + talk target (K2): kill requirement OPEN"
+   ]
+  }
+ ],
+ "reexamine": {
+  "file": "e27-blk-msq-missing/reexamine-34.json",
+  "counts": {
+   "OPEN": 13,
+   "PARTLY": 10,
+   "RESOLVED-INFERRED": 11
+  }
+ }
+}

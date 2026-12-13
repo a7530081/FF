@@ -98,7 +98,11 @@ def marker_shapes() -> dict[int, dict]:
 
 def build() -> dict:
     raw = raw_quests()
-    defs = {int(q["questId"]): q for q in json.loads(DEFINITIONS.read_text("utf-8"))["quests"]}
+    if "--supplemental" in sys.argv:
+        from arr_definitions import read_definitions
+        defs = read_definitions(DEFINITIONS, supplemental=True)
+    else:
+        defs = {int(q["questId"]): q for q in json.loads(DEFINITIONS.read_text("utf-8"))["quests"]}
     playable = {int(q["questId"]) for q in json.loads(PLAYABLE.read_text("utf-8"))["quests"]}
     listeners = []
     for qid, q in sorted(raw.items()):
@@ -201,6 +205,10 @@ def dump(doc: dict) -> str:
 
 
 def main() -> int:
+    if "--supplemental" in sys.argv:
+        # Audit the extended catalog without overwriting the live trigger file.
+        print(json.dumps(build()["counts"], ensure_ascii=False))
+        return 0
     text = dump(build()).replace("\n", "\r\n")
     if "--check" in sys.argv:
         if not OUT.is_file() or OUT.read_bytes().decode("utf-8") != text:
