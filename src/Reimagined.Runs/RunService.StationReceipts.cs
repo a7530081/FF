@@ -19,7 +19,13 @@ public sealed partial class RunService
     }
 
     private static bool IsReceiptStation(QuestDef q) =>
-        q.Id == 66157
+        q.Id == 66246
+        ? q.IssuerNpc == 1000540 && q.ReceiverNpc == 1000540 && q.Previous.SequenceEqual([66245]) &&
+          q.NextSeq(0) == 1 && q.NextSeq(1) == 2 && q.NextSeq(2) == 255 &&
+          q.Step(1) is { Type: "talk" } rosa && rosa.TargetNpcs.SequenceEqual([1000766]) &&
+          q.Step(2) is { Type: "station-proof", Kills.Count: 0 } site &&
+          site.TargetEobjPlacements.SetEquals([(2001902,4268415)])
+        : q.Id == 66157
         ? q.IssuerNpc == 1003929 && q.ReceiverNpc == 1003929 && q.Previous.SequenceEqual([66156]) &&
           q.NextSeq(0) == 1 && q.NextSeq(1) == 2 && q.NextSeq(2) == 255 &&
           q.Step(1) is { Type: "talk" } child && child.TargetNpcs.SequenceEqual([1003976]) &&
@@ -39,10 +45,10 @@ public sealed partial class RunService
     public QuestOutcome QuestStationReceipt(Operation op, int questId)
     {
         const string kind = "station-receipt";
-        if (questId is not (65843 or 66039 or 66154 or 66157) || stationRead?.Invoke(op,questId) is not { } receipt ||
+        if (questId is not (65843 or 66039 or 66154 or 66157 or 66246) || stationRead?.Invoke(op,questId) is not { } receipt ||
             receipt.Owner != op.OwnerId || receipt.Character != op.CharacterId ||
-            receipt.Evidence.Context.Quest != questId || receipt.Evidence.Context.Sequence != (questId == 66157 ? 2 : 1) ||
-            receipt.Evidence.Context.Zone != (questId switch { 65843 => 141, 66154 or 66157 => 145, _ => 140 }))
+            receipt.Evidence.Context.Quest != questId || receipt.Evidence.Context.Sequence != (questId is 66157 or 66246 ? 2 : 1) ||
+            receipt.Evidence.Context.Zone != (questId switch { 65843 => 141, 66154 or 66157 => 145, 66246 => 152, _ => 140 }))
             return Refuse(kind,questId,"missing-station-receipt");
 
         return store.Mutate(op,new {kind,op.CharacterId,questId,receipt},state =>
@@ -51,7 +57,7 @@ public sealed partial class RunService
             RequireOutsideRunOrField(state,career);
             var log = LogOf(career);
             if (!log.Active.TryGetValue(questId,out var p) || p.Seq != receipt.Evidence.Context.Sequence ||
-                p.Station is not { History: not null } journal || journal.History.Length >= (questId switch { 65843 or 66157 => 4, 66154 => 3, _ => 9 }) ||
+                p.Station is not { History: not null } journal || journal.History.Length >= (questId switch { 65843 or 66157 => 4, 66154 or 66246 => 3, _ => 9 }) ||
                 journal.Acceptance != receipt.Acceptance || log.Completed.Contains(questId) ||
                 QRules().Catalog.Find(questId) is not { } q || !IsReceiptStation(q))
                 return Refuse(kind,questId,"station-not-current");
@@ -64,6 +70,7 @@ public sealed partial class RunService
             // No item deduction or spawn inferred. Only confirmed recoveries count toward the trade.
             p.Station = journal with { History = history };
             if (questId != 66157) p.Counters["UI8AL"] = result.AL;
+            if (questId == 66246) p.Counters["UI8BH"] = result.BH;
             if (questId is 66039 or 66154)
             {
                 p.Counters["UI8BH"] = result.BH;

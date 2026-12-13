@@ -5,7 +5,7 @@ namespace Reimagined.Runs;
 public static class StationObjectives
 {
     public readonly record struct Stage(long Owner, long Attempt, int Quest, int Sequence, int Zone);
-    public enum ActionKind { Search, CollectEgg, Defeat, Rescue, PlaceOre, Recover, EnterRange }
+    public enum ActionKind { Search, CollectEgg, Defeat, Rescue, PlaceOre, Recover, EnterRange, ApplyLiquid }
     // Instance is a placement id, not necessarily a Level row. Life is unique per confirmed defeat and ties its recovery to it.
     public readonly record struct Proof(Stage Context, int Ordinal, bool Confirmed, ActionKind Kind,
         int Slot, int Target, int Instance, int Name = 0, int Item = 0, long Life = 0);
@@ -51,10 +51,30 @@ public static class StationObjectives
         return new(true, recovered == 7, recovered & 1, (recovered >> 1) & 1, recovered >> 2, recovered, false);
     }
 
+    private static Projection Milkroot(Stage stage, IReadOnlyList<Proof> log)
+    {
+        if (stage is not {Sequence:2, Zone:152} || log.Count>3) return default;
+        for(int i=0;i<log.Count;i++)
+        {
+            var p=log[i];
+            if(p.Context!=stage || !p.Confirmed || p.Ordinal!=i+1) return default;
+            bool valid=i switch
+            {
+                0 => p == new Proof(stage,1,true,ActionKind.ApplyLiquid,0,2001902,4268415,Item:2000571),
+                1 => p.Life>0 && p == new Proof(stage,2,true,ActionKind.Defeat,1,33,4277224,33,Life:p.Life),
+                2 => p == new Proof(stage,3,true,ActionKind.Recover,1,33,4277224,33,2000831,log[1].Life),
+                _ => false
+            };
+            if(!valid) return default;
+        }
+        return new(true,log.Count==3,0,0,log.Count==3?1:0,(1<<log.Count)-1,false);
+    }
+
     public static Projection Project(Stage stage, IReadOnlyList<Proof>? log, bool enabled = false)
     {
         if (!enabled || stage.Owner <= 0 || stage.Attempt <= 0 || log is null || log.Count < 1)
             return default;
+        if (stage.Quest == 66246) return Milkroot(stage,log);
         if (stage.Quest == 66039) return Malachite(stage, log);
         if (log.Count > 4)
             return default;

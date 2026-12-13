@@ -397,6 +397,95 @@ void CheckCompanies(string job,string order)
     finally { Environment.SetEnvironmentVariable("OF_E27_GC",prev); }
 }
 
+var sylphDoc=JsonNode.Parse(File.ReadAllBytes(original))!.AsObject();
+var rootRow=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/quests/e27-gap-order-4/66246.json")))!;
+var liquid=rootRow["steps"]![2]!;
+Need((string)liquid["type"]! == "kill" && liquid["kills"]!.AsArray().Single() is { } beast &&
+    (int)beast["bnpcNameId"]! ==33 && (int)beast["bnpcBaseId"]! ==33 &&
+    (int)beast["eventEnemy"]!["levelRow"]! ==4277224,"milkroot enemy");
+liquid["type"]="station-proof";
+liquid["kills"]=new JsonArray();
+sylphDoc["quests"]!.AsArray().Add(rootRow);
+sylphDoc["quests"]!.AsArray().Add(companyDefs.Single(x=>(int)x!["questId"]! ==66251)!.DeepClone());
+var sylphPath=Path.Combine(sandbox,"sylph.json");
+File.WriteAllText(sylphPath,sylphDoc.ToJsonString());
+var sylphTrial=QuestCatalog.LoadTrial(sylphPath,original);
+Need(plain.Find(66246)==null && plain.Find(66251)==null && sylphTrial.Find(66246)?.Vars!=null,"isolated sylph trial");
+
+void CheckSylph(string job,string order)
+{
+    const int id=66246, giver=1000540;
+    var s=Fresh(job,sylphTrial,oldTable,true);
+    RunService.StationReceipt? receipt=null;
+    void Attach()=>s.AttachStationReceipts((op,qid)=>receipt,true);
+    Attach();
+    var accept=Op();
+    Yes(s.QuestAccept(accept,id,giver),"milkroot request");
+    var stage=new Stage(1,5,id,2,152);
+    QuestOutcome Send(Proof proof)
+    {
+        receipt=new(accept.OwnerId,accept.CharacterId,accept.Id,proof);
+        return s.QuestStationReceipt(Op(),id);
+    }
+    var use=new Proof(stage,1,true,ActionKind.ApplyLiquid,0,2001902,4268415,Item:2000571);
+    var death=new Proof(stage,2,true,ActionKind.Defeat,1,33,4277224,33,Life:91);
+    var drop=death with {Ordinal=3,Kind=ActionKind.Recover,Item=2000831};
+    No(Send(use),"before Rosa");
+    var start=s.QuestTalk(Op(),id,1000766);
+    Yes(start,"Rosa");
+    Need(start.Entry!.Counters["UI8BH"]==1 && start.Entry.Counters["UI8BL"]==0,"liquid only");
+    No(s.QuestInteract(Op(),id,2001902,4268415),"object alone");
+    No(Send(death with {Ordinal=1}),"no defeat before use");
+    No(Send(use with {Item=2000831}),"wrong consumable");
+    No(Send(use with {Instance=4277224}),"wrong site");
+    var used=Send(use);
+    Yes(used,"use liquid");
+    Need(used.Entry!.Counters["UI8BH"]==0,"consumed liquid");
+    s=Fresh(job,sylphTrial,oldTable,true);
+    Attach();
+    No(Send(use with {Ordinal=2}),"duplicate use");
+    No(Send(drop with {Ordinal=2}),"drop before death");
+    No(s.QuestEventEnemyKill(Op(),id,4277224,33),"bypass recovery");
+    No(Send(death with {Life=0}),"missing life");
+    Yes(Send(death),"confirmed defeat");
+    No(s.QuestHandOver(Op(),id,giver),"no root yet");
+    s=Fresh(job,sylphTrial,oldTable,true);
+    Attach();
+    No(Send(drop with {Confirmed=false}),"unconfirmed drop");
+    No(Send(drop with {Life=92}),"other life");
+    var got=Send(drop);
+    Yes(got,"milkroot");
+    Need(got.Entry!.Seq==255 && got.Entry.Counters["UI8BH"]==0 && got.Entry.Counters["UI8BL"]==1,"only root");
+    No(Send(drop),"duplicate drop");
+    No(s.QuestComplete(Op(),id,giver,-1),"trade first");
+    Yes(s.QuestHandOver(Op(),id,giver),"root trade");
+    Yes(s.QuestComplete(Op(),id,giver,-1),"root report");
+
+    Yes(s.QuestAccept(Op(),66251,giver),"first contact");
+    Yes(s.QuestTalk(Op(),66251,1006188),"travel briefing");
+    No(s.QuestEmote(Op(),66251,1000580,11),"need to greet");
+    Yes(s.QuestTalk(Op(),66251,1000580),"Komuxio");
+    No(s.QuestEmote(Op(),66251,1000580,10),"wrong emote");
+    Yes(s.QuestEmote(Op(),66251,1000580,11),"dance");
+    Yes(s.QuestComplete(Op(),66251,1000580,0),"first contact report");
+    s=Fresh(job,plain,oldTable,true);
+    Yes(s.QuestAccept(Op(),69393,1006674),"three dances");
+    No(s.QuestEmote(Op(),69393,1000580,11),"previous NPC");
+    int count=0;
+    foreach(char c in order)
+    {
+        int npc=new[]{1000563,1000576,1000587}["agm".IndexOf(c)];
+        No(s.QuestEmote(Op(),69393,npc,10),"wrong gesture");
+        var dance=s.QuestEmote(Op(),69393,npc,11);
+        Yes(dance,"dance with sylph");
+        Need(dance.Entry!.Seq==(++count==3?255:1),"three distinct sylphs");
+        s=Fresh(job,plain,oldTable,true);
+        No(s.QuestEmote(Op(),69393,npc,11),"duplicate dance");
+    }
+    Yes(s.QuestComplete(Op(),69393,1006674,-1),"dance report");
+    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(69393),"dance persisted");
+}
+
 void CheckHawthorne(string job,string order)
 {
     var s=Fresh(job,plain,oldTable,true);
@@ -1530,9 +1619,10 @@ try
             CheckSpeeches(job,order);
             CheckCompanies(job,order);
             CheckHawthorne(job,order);
+            CheckSylph(job,order);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66245:0,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?69393:0,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");

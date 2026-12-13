@@ -561,8 +561,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         var before = QuestVars.Keep ? new Dictionary<string, int>(p.Counters) : null;
         p.Seq = q.NextSeq(p.Seq) ?? 255;
         p.Credited = null;
-        // Keep the original acceptance through the child dialogue, then clear on rescue.
-        if (q.Id != 66157 || p.Seq != 2 || q.Step(2)?.Type != "station-proof") p.Station = null;
+        // Preserve the original acceptance when the briefing leads to a station.
+        if (q.Id is not (66157 or 66246) || p.Seq != 2 || q.Step(2)?.Type != "station-proof") p.Station = null;
         p.ReportTradeConfirmed = 0;
         InitCounters(q, p);
         if (q.Trade is not null && TradeMulti.On) TradeMulti.Seed(q, p);   // E27-handover (off: unchanged)

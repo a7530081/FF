@@ -86,7 +86,7 @@ public sealed partial class RunService
         bool envoy = q.Steps.Any(step => step.Type == "envoy-flight");
         if (envoy && (envoyRead is null || !EnvoyDefinition(q))) return Refuse("accept",questId,"envoy-not-configured");
         bool station = q.Step(q.NextSeq(0) ?? 255)?.Type == "station-proof" ||
-            (q.Id == 66157 && q.Step(2)?.Type == "station-proof");
+            (q.Id is 66157 or 66246 && q.Step(2)?.Type == "station-proof");
         if (station && (stationRead is null || !IsReceiptStation(q))) return Refuse("accept",questId,"station-not-configured");
         QuestRewardOutcome? outfit = null;
         if (questId == 66110)

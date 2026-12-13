@@ -344,6 +344,31 @@ def exchange_pair(qid, lua, definition, event_vars, interactions):
     return seeds
 
 
+def milkroot_items(qid, lua, definition, event_vars, interactions):
+    """66246 uses the liquid at the site, then trades only the recovered milkroot."""
+    if qid != 66246:
+        return {}
+    stage = step_of(definition, 2)
+    if (stage['type'] != 'kill' or {(x['eobjId'], x['levelRow']) for x in stage['targetEobj']} != {(2001902,4268415)}
+            or [x['eventEnemy']['levelRow'] for x in stage['kills']] != [4277224]):
+        raise ValueError('review milkroot site')
+    usable = [(s.get('condition'), s['args']) for s in lua['hooks']['IsEventItemUsable']['steps'] if s['args']]
+    if usable != [('p1:GetQuestSequence(p0:GetQuestId()) == SEQ_2 and p3 == ITEM0', [True]), (None, [False])]:
+        raise ValueError('review milkroot item use')
+    trade = [x for x in interactions if x.get('sequence') == 255 and x.get('handsOverItems')]
+    if (len(trade) != 1 or trade[0]['actor']['id'] != 1000540 or
+            finish_trade_count(lua, trade, dict(define='ITEM1', eventItemId=2000831)) != 1):
+        raise ValueError('review milkroot handover')
+    result = {}
+    for seq in (2, 255):
+        if {(x['define'], x['eventItemId'], x['var']) for x in event_vars[seq]} != {
+                ('ITEM0', 2000571, 'UI8BH'), ('ITEM1', 2000831, 'UI8BL')}:
+            raise ValueError('review milkroot variables')
+        result[seq, 2000571] = int(seq == 2)
+        result[seq, 2000831] = int(seq == 255)
+    return result
+
+
 def burial_item(qid, lua, definition, event_vars):
     """One carried item at the placement step, followed by a separate burial object."""
     if qid != 66156:
@@ -395,6 +420,7 @@ def build_quest(qid, srcs, trade, intro):
                 ev[e['sequence']].append(dict(it))
     seqs = sorted({r[0] for r in ann + acc if r[0] is not None} | set(ev))
     letters = envoy_letters(qid, lua, defn, ev)
+    milkroot = milkroot_items(qid, lua, defn, ev, inter)
     burial = burial_item(qid, lua, defn, ev)
     exchange = exchange_pair(qid, lua, defn, ev, inter)
     trow = trade.get(qid)
@@ -536,6 +562,11 @@ def build_quest(qid, srcs, trade, intro):
             if (seq, x['eventItemId']) in exchange:
                 r.update(seed=exchange[seq, x['eventItemId']],
                          seedBasis='exchange: one ITEM0 at first trade, one ITEM1 at report (held counts INFERRED)')
+                item_rows.append(r)
+                continue
+            if (seq, x['eventItemId']) in milkroot:
+                r.update(seed=milkroot[seq, x['eventItemId']],
+                         seedBasis='ITEM0 usable at seq 2, ITEM1 x1 at report only (held counts INFERRED)')
                 item_rows.append(r)
                 continue
             if (seq, x['eventItemId']) in burial:
