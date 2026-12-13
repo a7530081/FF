@@ -31,7 +31,7 @@ def check(name, ok, info=''):
     print(('PASS ' if ok else 'FAIL ') + name + ((' :: ' + str(info)) if info and not ok else ''))
 
 
-LANE = ('OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB35', 'OF_QB39', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
+LANE = ('OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB35', 'OF_QB39', 'OF_QB44', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
         'OF_QUEST_EVENT_ENEMIES', 'OF_QUEST_EMOTE', 'OF_QUEST_TRIAL', 'OF_SCENES_NEW', 'OF_QUEST_ALLOW_HANDOVER',
         'OF_QB_PROMPT', 'OF_QB_PROMPT_WIRE', 'OF_DUTY', 'OF_QB_WIRE', 'OF_QB_BIND', 'OF_DUTY_WIRE',
         'OF_OPENING', 'OF_QUEST_INTRO', 'OF_QUEST_SCENE_FLAGS', 'OF_QUEST_VARS', 'OF_QUEST_CUTSCENE_FLAGS')
@@ -471,6 +471,30 @@ cmd = open(os.path.join(HERE, '..', '..', 'Play-Trial.cmd'), encoding='utf-8').r
 check('Play-Trial.cmd sets exactly this switch set (the one-line-off switch OF_QB_PROMPT is set to 1)',
       all(('set OF_%s=%s' % (k, v)) in cmd for k, v in TRIAL.items() if k != 'DUTY_WIRE') and 'set OF_DUTY_WIRE=spawnid,acs-late' in cmd)
 GIRL, PAPA = kit_npc = (3970361, 3970164)
+# The duty quest itself remains outside playable.json. Exercise only the opt-in prompt.
+copper = next(q for q in evf.load_json(os.path.join(bf.DATA, 'quests', 'definitions-e25d.json'))['quests']
+              if q['questId'] == 66196)
+for switches in ({}, dict(QB44='1', QB_BIND='strict'), dict(QB44='1', DUTY=None), dict(QB44='1', QB_PROMPT=None)):
+    env(**dict(TRIAL, **switches))
+    b = bridge(130, active=[(66196,4)], completed=[66214], level=17)
+    b.evflow.plans.quests[66196] = copper
+    talk(b, obj(4088929), 66196)
+    check('QB44 closed %s' % switches, not plays(b) and not ops(b) and not b.evflow.open, b.logs[-3:])
+for selection in (0,1):
+    env(**dict(TRIAL, QB44='1'))
+    b = bridge(130, active=[(66196,4)], completed=[66214], level=17)
+    b.evflow.plans.quests[66196] = copper
+    check('no QB44 during duty', evf.scene_interaction(b.evflow.scene_docs,66196,copper['steps'][3],1002285) is None)
+    talk(b, obj(4088929),66196)
+    check('QB44 prompt alone', plays(b)==[10], b.logs[-4:])
+    client_ct(b, ct(slot=0,kind=10,qb=44,p4=1))
+    requests44=qops(b,'battle-check')
+    check('QB44 check after duty', len(requests44)==1 and requests44[0]['seq']==4 and
+          requests44[0]['npc']==1004621 and not qops(b,'battle-enter'), requests44)
+    check_answer(b,True)
+    ret(b,66196,10,[selection])
+    check('QB44 selection %d' % selection,len(qops(b,'battle-enter'))==selection and not qops(b,'talk'))
+    check('QB44 preserves original guard binding', b.evflow.scene_docs.interaction(66196,3,actor_id=1002285)['headScene']==9)
 for switches in ({}, dict(QB_BIND='strict', QB39='1'), dict(QB39='1', DUTY=None)):
     env(**dict(TRIAL, **switches))
     check('captain closed %s' % switches, 65872 not in qbp.served_quests())

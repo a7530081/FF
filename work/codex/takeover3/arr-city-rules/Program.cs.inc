@@ -153,7 +153,7 @@ var dutyPath=Path.Combine(sandbox,"opening-duties.json");
 File.WriteAllText(dutyPath,dutyDoc.ToJsonString());
 var dutyTrial=QuestCatalog.LoadTrial(dutyPath,original);
 
-void CheckDuties(string job)
+void CheckDuties(string job,IReadOnlyDictionary<int,QuestBattleInstanceDef> battles)
 {
     var s=Fresh(job,dutyTrial,oldTable,true);
     s.GrantCareerExperience(Op(),job,Enumerable.Range(1,16).Sum(RunService.CareerExperienceToNext));
@@ -209,10 +209,41 @@ void CheckDuties(string job)
         if(id==66196)
         {
             No(s.QuestComplete(Op(),id,issuer,-1),"copperbell needs follow-up");
-            Yes(s.QuestTalk(Op(),id,1004621),"copperbell briefing");
-            Need(Seq()==5,"QB44 required");
             No(s.QuestDutyCleared(Op(),cfc),"duty cannot finish QB44");
-            No(s.QuestComplete(Op(),id,issuer,-1),"no QB44 skip");
+            No(s.QuestBattleResult(Op(),id,44,true),"no direct result at prompt");
+            var battle=new QuestBattleInstanceHost(battles,dutyTrial,s,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(""))
+            {
+                DutyOn=()=>true,
+                EnterWorld=(def,story,comp)=>
+                {
+                    Need(def.TerritoryTypeId==274 && def.HostTerritoryId==130 && def.Cfc==338 &&
+                         story.Enemies.Count()==3,"QB44 instance");
+                    return (null,new QuestBattleSpot(130,1,2,3,0.5));
+                }
+            };
+            var st=new StationTrial(StationTrial.Parse(null,"instance",""),dutyTrial,s,_=>Op(),_=>{}) {Instance=battle};
+            No(st.BattleEnter(id,44,1002285,0,0),"duty guard cannot start QB44");
+            No(st.BattleCheck(id,44,0,2001854,0),"unconfirmed object");
+            Yes(st.BattleCheck(id,44,1004621,0,0),"post-duty prompt");
+            Need(Seq()==4 && battle.TakePendingEnter()==null,"QB44 check only");
+            foreach(var outcome in new[]{"lost","won"})
+            {
+                Yes(st.BattleEnter(id,44,1004621,0,0),"QB44 enter");
+                Need(Seq()==4 && battle.TakePendingEnter()!=null,"QB44 no early credit");
+                var result=battle.Result(outcome)!.Value;
+                Need(result.Quest.Count==(outcome=="won"?2:0) && result.Quest.All(x=>x.Accepted),"QB44 result");
+                Need(battle.Return()!=null && Seq()==(outcome=="won"?255:4),"QB44 retry");
+            }
+            Yes(s.QuestComplete(Op(),id,issuer,-1),"copperbell report");
+            s=Fresh(job,plain,oldTable,true);
+            Yes(s.QuestAccept(Op(),66045,1001353),"66045 offer");
+            Yes(s.QuestTalk(Op(),66045,1004603),"66045 talk");
+            Yes(s.QuestComplete(Op(),66045,1005012,0),"66045 report");
+            Yes(s.QuestAccept(Op(),66046,1003783),"66046 offer");
+            Yes(s.QuestTalk(Op(),66046,1005015),"66046 talk");
+            Yes(s.QuestComplete(Op(),66046,1003929,-1),"66046 report");
+            var saved=Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op());
+            Need(saved.Active.Count==0 && new[]{66196,66045,66046}.All(saved.Completed.Contains),"post QB44 reload");
             continue;
         }
         Yes(s.QuestComplete(Op(),id,issuer,-1),"duty report");
@@ -657,7 +688,7 @@ void CheckOre(string job,string order)
     No(restored.QuestComplete(Op(),id,issuer,3),"ore duplicate reward");
 }
 
-var flags = new[]{"OF_QB39",TradeMulti.Switch,TradeMulti.HandOverSwitch,QuestVars.Switch,
+var flags = new[]{"OF_QB44","OF_QB39",TradeMulti.Switch,TradeMulti.HandOverSwitch,QuestVars.Switch,
     "OF_QB_PROMPT","OF_DUTY","OF_QUEST_BATTLE","OF_QB_WIRE","OF_QB_BIND","OF_SCENES_NEW","OF_QUEST_REPORT_TRADE"};
 var before = flags.ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
 int cases=0;
@@ -848,10 +879,10 @@ try
             CheckShadow(job);
             CheckBanquet(job,banquetTrial);
             CheckEnvoy(job);
-            CheckDuties(job);
+            CheckDuties(job,bindings);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66214:0,waitingForQB44=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66046:0,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==36,"case count");

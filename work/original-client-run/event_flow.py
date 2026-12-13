@@ -406,6 +406,23 @@ def handover_allowed():
     return os.environ.get('OF_QUEST_ALLOW_HANDOVER') == '1'
 
 
+def copper_prompt(docs):
+    """QB44 trial only. Separate the guard's pre-clear reminder from the post-clear prompt."""
+    if docs is None or os.environ.get('OF_QB44') != '1':
+        return None
+    source = docs.interaction(66196, 3, actor_id=1002285)
+    if source is None or [s['scene'] for s in source['scenes']] != [9, 10]:
+        return None
+    prompt = source['scenes'][1]
+    if (prompt.get('startsQuestBattle') or {}).get('questBattleId') != 44:
+        return None
+    return dict(source, sequence=4, stepType='talk', headScene=10, scenes=[prompt],
+                actor=dict(id=1004621, define='ACTOR1', listenerKind='npc'),
+                playPlan=[dict(scene=10, playAfter=None, when=None)], confidence='order-dp',
+                basis=['INFERRED: post-duty objective and IsAnnounce ACTOR1'], completesStep=False,
+                nextSequenceOnComplete=None, startsQuestBattle=prompt['startsQuestBattle'])
+
+
 def scene_interaction(docs, qid, st, base=None):
     """E16: the scene-map interaction (scene_flow.SceneDocs) a SceneRun would play for step `st` with NPC `base` (default: any target NPC of
     the step), or None. Hand-over interactions count only with OF_QUEST_ALLOW_HANDOVER=1 (the NpcTrade answer carrier is unmeasured, M2);
@@ -414,7 +431,10 @@ def scene_interaction(docs, qid, st, base=None):
         return None
     bases = [base] if base is not None else [n['enpcBaseId'] for n in st.get('targetEnpc', [])]
     for b in bases:
-        it = docs.interaction(qid, st['seq'], actor_id=b)
+        if qid == 66196 and st['seq'] == 4 and b == 1004621:
+            it = copper_prompt(docs)
+        else:
+            it = docs.interaction(qid, st['seq'], actor_id=b)
         if it is None or (it.get('handsOverItems') or any(sc.get('handsOverItems') for sc in it.get('scenes', []))) and not handover_allowed():
             continue
         if stn is not None and stn.instance_prompt(qid, st, it):   # E27 quest-battle (OF_QUEST_BATTLE=instance only): the battle prompt of an instance battle
@@ -1164,6 +1184,10 @@ class EventFlow:
         if it is not None:
             s.ctx.update(quest=qid, seq=act['seq'])
             self._scene_begin(s, step, it, st['type'])
+            return
+        if qid == 66196 and act['seq'] == 4 and base == 1004621:
+            step.notes.append('QB44 prompt unavailable; keep the post-duty step')
+            self._finish(s, step)
             return
         if st is None or base not in who or st['type'] not in ('talk', 'report'):
             step.notes.append('quest %d seq %d: nothing to do with NPC %s' % (qid, act['seq'], base))
