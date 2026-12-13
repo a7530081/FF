@@ -1,0 +1,530 @@
+{
+ "schema": "e27-gap-data-6-quest/1",
+ "questId": 66519,
+ "name": "重振旗鼓",
+ "nativeId": "GaiUsc408_00983",
+ "kind": "main",
+ "statusReason": "steps [1] have no scene mapping；steps [2] are mapped by order alone (order-dp): measure in the client first",
+ "baseDefinition": "data/original-client/quests/definitions-e25d.json",
+ "baseDefinitionSha256": "e29bc8d53de0a93d0288c2d063f9ed338b5bb7d7e9b55b2680bb4f1a828c6b3e",
+ "closed": true,
+ "closedBecause": {
+  "capabilities": [
+   "eobj-interact",
+   "quest-battle",
+   "scene-zone-move"
+  ],
+  "remainingGates": [
+   "steps [1, 2] are mapped by order alone (order-dp): measure in the client first",
+   "EVENTRANGE0 4330077 -> scene 14 (second QB 62 prompt): range trigger not represented, OPEN"
+  ]
+ },
+ "gatesRemoved": [
+  "steps [1] have no scene mapping",
+  "steps [2] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "gatesAdded": [
+  "steps [1, 2] are mapped by order alone (order-dp): measure in the client first",
+  "EVENTRANGE0 4330077 -> scene 14 (second QB 62 prompt): range trigger not represented, OPEN"
+ ],
+ "resolutions": [
+  {
+   "gate": "steps [1] have no scene mapping",
+   "status": "CANDIDATE",
+   "datum": "seq 1 talk 伊尼亞思 1006522 (Level 4273905, t155) -> scene 2; seq 2 雅・修朵拉 1006525 [2,3] -> [3] (QB 62); 伊達 1006524 [4,14] -> [4]",
+   "evidence": [
+    {
+     "label": "MEASURED",
+     "ref": "exd quest/009/GaiUsc408_00983 row 53 (IGNACE_000_012) '…聖人旅道的洞穴，那裡可以通向白雲崖前哨' and exd quest/009/GaiUsc408_00983 row 2 (SEQ_02) '聖人旅道是通往白雲崖前哨的洞穴，去那裡看看'"
+    },
+    {
+     "label": "MEASURED",
+     "ref": "data/story/scenes/66519.json scene 2 IGNACE_000_010-014; scenes 3 and 14 YesNoQuestBattle QUESTBATTLE0=62; scene 4 YDA_000_020; define EVENTRANGE0=4330077"
+    },
+    {
+     "label": "INFERRED",
+     "ref": "work/world-evidence-pack/v2/research_completion/rewards_scripts/sources/Sapphire/src/scripts/quest/subquest/coerthas_central/GaiUsc408.cpp lines 42-45 (ids equal the client defines), 84-89 (Actor1 Seq1 -> Scene00002), 90-105 (Actor2 QB unimplemented, Scene00003 commented; Actor3 -> Scene00004), 130-134 (EVENTRANGE0 -> Scene00014)  [Sapphire 3.3 reference, not TC 7.3]"
+    }
+   ],
+   "live": "66519 seq 1 at 秘石塔 (155): talk to 伊尼亞思 1006522, expect scene 2; seq 2: note whether the QB 62 prompt comes from talking to 雅・修朵拉 1006525 (scene 3) or from entering range 4330077 (scene 14)"
+  }
+ ],
+ "edits": [
+  {
+   "seq": 1,
+   "added": {
+    "actorId": 1006522,
+    "headScene": 2,
+    "scenes": [
+     2
+    ],
+    "confidence": "reference"
+   }
+  },
+  {
+   "seq": 2,
+   "removed": {
+    "actorId": 1006525,
+    "headScene": 2
+   },
+   "why": "replaced by e27 mapping (head 2 -> 3)"
+  },
+  {
+   "seq": 2,
+   "added": {
+    "actorId": 1006525,
+    "headScene": 3,
+    "scenes": [
+     3
+    ],
+    "confidence": "order-dp"
+   }
+  },
+  {
+   "seq": 2,
+   "removed": {
+    "actorId": 1006524,
+    "headScene": 4
+   },
+   "why": "replaced by e27 mapping (head 4 -> 4)"
+  },
+  {
+   "seq": 2,
+   "added": {
+    "actorId": 1006524,
+    "headScene": 4,
+    "scenes": [
+     4
+    ],
+    "confidence": "reference"
+   }
+  }
+ ],
+ "definition": {
+  "questId": 66519,
+  "name": "重振旗鼓",
+  "nativeId": "GaiUsc408_00983",
+  "level": 44,
+  "genre": "新生艾奧傑亞",
+  "groups": [
+   "msq:uldah",
+   "msq:gridania",
+   "msq:limsa"
+  ],
+  "requirements": {
+   "categoryName": "所有（除設限特職）",
+   "categoryId": 130,
+   "startClassJobId": null,
+   "previous": [
+    66518
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1006520,
+   "name": "威吉",
+   "territoryId": 155,
+   "levelRow": 4273899,
+   "position": [
+    -699.513,
+    242.179,
+    373.519
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1006520,
+   "name": "威吉",
+   "territoryId": 155,
+   "levelRow": 4273899,
+   "position": [
+    -699.513,
+    242.179,
+    373.519
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006520,
+      "name": "威吉",
+      "territoryId": 155,
+      "levelRow": 4273899,
+      "position": [
+       -699.513,
+       242.179,
+       373.519
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1006520,
+      "actorName": "威吉",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "威吉還想要委託冒險者找人。"
+   },
+   {
+    "seq": 1,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006522,
+      "name": "伊尼亞思",
+      "territoryId": 155,
+      "levelRow": 4273905,
+      "position": [
+       -694.413,
+       301.047,
+       372.178
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "和伊尼亞思對話",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1006522,
+      "actorName": "伊尼亞思",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "reference",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true,
+      "e27": {
+       "lane": "gap-data-6",
+       "basis": "Sapphire GaiUsc408 Actor1 (1006522 Ignace) Seq1 -> Scene00002 (lines 84-89); scene 2 IGNACE_000_010-014 = journal SEQ_02",
+       "sceneTextKeys": [
+        "TEXT_GAIUSC408_00983_IGNACE_000_010",
+        "TEXT_GAIUSC408_00983_IGNACE_000_011",
+        "TEXT_GAIUSC408_00983_IGNACE_000_012",
+        "TEXT_GAIUSC408_00983_IGNACE_000_013",
+        "TEXT_GAIUSC408_00983_IGNACE_000_014"
+       ]
+      }
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "威吉無論如何都想找到搭檔畢格斯。與秘石塔的伊尼亞思交談，獲得更多情報。"
+   },
+   {
+    "seq": 2,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006525,
+      "name": "雅・修朵拉",
+      "territoryId": 155,
+      "levelRow": 4274613,
+      "position": [
+       -478.354,
+       288.485,
+       168.031
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "前往聖人旅道",
+      "qty": 0,
+      "counter": "UI8AH",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2002334,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 12,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 12,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2002573,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 13,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 13,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1006525,
+      "actorName": "雅・修朵拉",
+      "trigger": "talk",
+      "headScene": 3,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": {
+       "define": "QUESTBATTLE0",
+       "questBattleId": 62,
+       "label": "client-lua-static (YesNoQuestBattle define in this scene)"
+      },
+      "completesStep": true,
+      "e27": {
+       "lane": "gap-data-6",
+       "basis": "scene 2 is the seq 1 talk; scene 3 is the YesNoQuestBattle (QB 62) of the seq 2 talk (Sapphire leaves Scene00003 commented out, line 98)",
+       "sceneTextKeys": []
+      }
+     },
+     {
+      "actorId": 1006524,
+      "actorName": "伊達",
+      "trigger": "talk",
+      "headScene": 4,
+      "confidence": "reference",
+      "playPlan": [
+       {
+        "scene": 4,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false,
+      "e27": {
+       "lane": "gap-data-6",
+       "basis": "Sapphire Actor3 (1006524 Yda) Seq2 -> Scene00004 (lines 101-105); scene 14 is played by onWithinRange EVENTRANGE0 (lines 130-134), not by this talk",
+       "sceneTextKeys": [
+        "TEXT_GAIUSC408_00983_YDA_000_020"
+       ]
+      }
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2002334,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2002573,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "畢格斯可能逃往的地方，只剩下白雲崖前哨了。聖人旅道是通往白雲崖前哨的洞穴，去那裡看看。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1006520,
+      "name": "威吉",
+      "territoryId": 155,
+      "levelRow": 4273899,
+      "position": [
+       -699.513,
+       242.179,
+       373.519
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 2,
+      "text": "向威吉報告",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 15,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1006520,
+      "actorName": "威吉",
+      "trigger": "talk",
+      "headScene": 15,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 15,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "在雅・修朵拉等人的幫助下，成功營救了畢格斯。返回秘石塔，向威吉報告。"
+   }
+  ],
+  "rewards": {
+   "gil": 3208,
+   "expFactor": 400,
+   "expAmount": null,
+   "items": [],
+   "optionalItems": [],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": "inferred",
+  "clientEvidenceComplete": false,
+  "routeOrder": 153,
+  "questBattles": [
+   {
+    "questBattleId": 62,
+    "placementCandidate": {
+     "afterSeq": 2,
+     "label": "INFERRED",
+     "basis": "last non-report sequence; quest battles in these quests are launched from a YesNoQuestBattle scene reached before the report; not verified"
+    },
+    "evidence": {
+     "type": "client-sheet",
+     "placement": "unknown"
+    }
+   }
+  ],
+  "instances": [],
+  "capabilities": [
+   "eobj-interact",
+   "quest-battle",
+   "scene-zone-move"
+  ],
+  "tier": "D",
+  "sceneMapFile": "scenes/66519.json",
+  "sceneSchema": 2,
+  "gates": [
+   "steps [1, 2] are mapped by order alone (order-dp): measure in the client first",
+   "EVENTRANGE0 4330077 -> scene 14 (second QB 62 prompt): range trigger not represented, OPEN"
+  ]
+ }
+}

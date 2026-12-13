@@ -1,0 +1,1260 @@
+{
+ "schema": "original-client-quest-scenes/1",
+ "questId": 65856,
+ "nativeId": "SubWil066_00320",
+ "name": "成功的兩面",
+ "level": 9,
+ "method": "work/lane-scenes/scene_mapper.py (slot/unit monotone alignment); see PATCH.md",
+ "evidence": {
+  "slots": "client-sheet",
+  "scenes": "client-lua-static",
+  "alignment": "INFERRED",
+  "validationKeys": "SapphireServer 3.3 (reference tier) and previous build map; neither is TC 7.3 truth"
+ },
+ "sequences": [
+  0,
+  1,
+  2,
+  4,
+  6,
+  255
+ ],
+ "interactions": [
+  {
+   "sequence": 0,
+   "actor": {
+    "id": 1001578,
+    "define": "ACTOR0",
+    "name": "茲茲梅達",
+    "listenerKind": "offer",
+    "listenerRow": null,
+    "condition": null
+   },
+   "trigger": "talk-issuer",
+   "stepType": "accept",
+   "headScene": 0,
+   "scenes": [
+    {
+     "scene": 0,
+     "role": "offer",
+     "returns": [
+      {
+       "cond": "ret#4",
+       "args": "[1]"
+      },
+      {
+       "cond": "not (ret#4)",
+       "args": "[0]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "SYSTEM",
+      "ZUZUMEDA"
+     ],
+     "talkLines": 10,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    },
+    {
+     "scene": 1,
+     "role": "accepted",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "structure",
+   "basis": [
+    "structure:offer",
+    "join:speaker-name"
+   ],
+   "alignCost": -1.5,
+   "completesStep": true,
+   "nextSequenceOnComplete": 1,
+   "playPlan": [
+    {
+     "scene": 0,
+     "playAfter": null,
+     "when": null
+    },
+    {
+     "scene": 1,
+     "playAfter": 0,
+     "when": {
+      "returnIndex": 0,
+      "op": "==",
+      "value": 1,
+      "meaning": "offer accepted"
+     }
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 1,
+   "actor": {
+    "id": 1002947,
+    "define": "ACTOR1",
+    "name": "維斯坦",
+    "listenerKind": "npc",
+    "listenerRow": 0,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 2,
+   "scenes": [
+    {
+     "scene": 2,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "WYSTAN"
+     ],
+     "talkLines": 5,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "e25c:lua-event-order:all",
+    "anchors offer..structure:ACTOR2",
+    "e25c:confirmed"
+   ],
+   "alignCost": 0.0,
+   "completesStep": true,
+   "nextSequenceOnComplete": 2,
+   "playPlan": [
+    {
+     "scene": 2,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene, event order IsAcceptEvent/listener rows, INFERRED rule validated by leave-one-out) ; E25-C static refinement",
+   "e25cPrevious": {
+    "headScene": 2,
+    "scenes": [
+     2
+    ],
+    "confidence": "order-dp",
+    "basis": []
+   }
+  },
+  {
+   "sequence": 2,
+   "actor": {
+    "id": 1002948,
+    "define": "ACTOR2",
+    "name": "貧窮的小孩",
+    "listenerKind": "npc",
+    "listenerRow": 1,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "deliver-item",
+   "headScene": 3,
+   "scenes": [
+    {
+     "scene": 3,
+     "role": "item-hand-over",
+     "returns": [
+      {
+       "cond": "ret#10 == 1",
+       "args": "[{\"result\": 10}]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": true,
+     "startsQuestBattle": null,
+     "speakers": [
+      "KODOMOA"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    },
+    {
+     "scene": 4,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "KODOMOA"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "structure",
+   "basis": [
+    "structure:trade"
+   ],
+   "alignCost": 0.0,
+   "completesStep": true,
+   "nextSequenceOnComplete": 3,
+   "playPlan": [
+    {
+     "scene": 3,
+     "playAfter": null,
+     "when": null
+    },
+    {
+     "scene": 4,
+     "playAfter": 3,
+     "when": {
+      "returnIndex": 0,
+      "op": "==",
+      "value": 1,
+      "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+     }
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": true,
+   "tradeItems": [
+    {
+     "define": "ITEM0",
+     "eventItemId": 2000239,
+     "name": "可愛的生薑餅乾"
+    }
+   ],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 2,
+   "actor": {
+    "id": 1002949,
+    "define": "ACTOR3",
+    "name": "貧窮的小孩",
+    "listenerKind": "npc",
+    "listenerRow": 2,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "deliver-item",
+   "headScene": 6,
+   "scenes": [
+    {
+     "scene": 6,
+     "role": "item-hand-over",
+     "returns": [
+      {
+       "cond": "ret#10 == 1",
+       "args": "[{\"result\": 10}]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": true,
+     "startsQuestBattle": null,
+     "speakers": [
+      "KODOMOB"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    },
+    {
+     "scene": 7,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "KODOMOB"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "structure",
+   "basis": [
+    "structure:trade"
+   ],
+   "alignCost": 0.0,
+   "completesStep": true,
+   "nextSequenceOnComplete": 3,
+   "playPlan": [
+    {
+     "scene": 6,
+     "playAfter": null,
+     "when": null
+    },
+    {
+     "scene": 7,
+     "playAfter": 6,
+     "when": {
+      "returnIndex": 0,
+      "op": "==",
+      "value": 1,
+      "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+     }
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": true,
+   "tradeItems": [
+    {
+     "define": "ITEM0",
+     "eventItemId": 2000239,
+     "name": "可愛的生薑餅乾"
+    }
+   ],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 2,
+   "actor": {
+    "id": 1002950,
+    "define": "ACTOR4",
+    "name": "貧窮的小孩",
+    "listenerKind": "npc",
+    "listenerRow": 3,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "deliver-item",
+   "headScene": 9,
+   "scenes": [
+    {
+     "scene": 9,
+     "role": "item-hand-over",
+     "returns": [
+      {
+       "cond": "ret#10 == 1",
+       "args": "[{\"result\": 10}]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": true,
+     "startsQuestBattle": null,
+     "speakers": [
+      "KODOMOC"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    },
+    {
+     "scene": 10,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "KODOMOC"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "structure",
+   "basis": [
+    "structure:trade"
+   ],
+   "alignCost": 0.0,
+   "completesStep": true,
+   "nextSequenceOnComplete": 3,
+   "playPlan": [
+    {
+     "scene": 9,
+     "playAfter": null,
+     "when": null
+    },
+    {
+     "scene": 10,
+     "playAfter": 9,
+     "when": {
+      "returnIndex": 0,
+      "op": "==",
+      "value": 1,
+      "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+     }
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": true,
+   "tradeItems": [
+    {
+     "define": "ITEM0",
+     "eventItemId": 2000239,
+     "name": "可愛的生薑餅乾"
+    }
+   ],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 2,
+   "actor": {
+    "id": 1002951,
+    "define": "ACTOR5",
+    "name": "貧窮的小孩",
+    "listenerKind": "npc",
+    "listenerRow": 4,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "deliver-item",
+   "headScene": 12,
+   "scenes": [
+    {
+     "scene": 12,
+     "role": "item-hand-over",
+     "returns": [
+      {
+       "cond": "ret#10 == 1",
+       "args": "[{\"result\": 10}]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": true,
+     "startsQuestBattle": null,
+     "speakers": [
+      "KODOMOD"
+     ],
+     "talkLines": 1,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    },
+    {
+     "scene": 13,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "KODOMOD"
+     ],
+     "talkLines": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "structure",
+   "basis": [
+    "structure:trade"
+   ],
+   "alignCost": 0.0,
+   "completesStep": true,
+   "nextSequenceOnComplete": 3,
+   "playPlan": [
+    {
+     "scene": 12,
+     "playAfter": null,
+     "when": null
+    },
+    {
+     "scene": 13,
+     "playAfter": 12,
+     "when": {
+      "returnIndex": 0,
+      "op": "==",
+      "value": 1,
+      "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+     }
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": true,
+   "tradeItems": [
+    {
+     "define": "ITEM0",
+     "eventItemId": 2000239,
+     "name": "可愛的生薑餅乾"
+    }
+   ],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 2,
+   "actor": {
+    "id": 1002947,
+    "define": "ACTOR1",
+    "name": "維斯坦",
+    "listenerKind": "npc",
+    "listenerRow": 5,
+    "condition": null
+   },
+   "trigger": "talk",
+   "stepType": "deliver-item",
+   "headScene": 15,
+   "scenes": [
+    {
+     "scene": 15,
+     "role": "talk",
+     "isCutscene": false,
+     "cutscenes": [],
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "WYSTAN"
+     ],
+     "talkLines": 1,
+     "empty": false,
+     "e27Built": "data/story/scenes/65856.json scene 15 (lines [317, 326])"
+    }
+   ],
+   "confidence": "join",
+   "basis": [
+    "e27-gap-data-5",
+    "MEASURED data/story/scenes/65856.json hooks.IsAcceptEvent order: SEQ_2 ... ACTOR1 last",
+    "INFERRED speaker key WYSTAN = 維斯坦 (target param 1 of every Talk in the scene)",
+    "MEASURED scene 15 text: 把「可愛的生薑餅乾」交給孩子們 (repeat while seq 2)"
+   ],
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 15,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment, e27 gap-data-5)"
+  },
+  {
+   "sequence": 3,
+   "actor": {
+    "id": 1002947,
+    "define": "ACTOR1",
+    "name": "維斯坦",
+    "listenerKind": "npc",
+    "listenerRow": 6,
+    "condition": null
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 16,
+   "scenes": [
+    {
+     "scene": 16,
+     "role": "talk",
+     "isCutscene": false,
+     "cutscenes": [],
+     "hasFade": true,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "WYSTAN",
+      "BRASSSENTRY"
+     ],
+     "talkLines": 10,
+     "empty": false,
+     "e27Built": "data/story/scenes/65856.json scene 16 (lines [332, 458])"
+    }
+   ],
+   "confidence": "join",
+   "basis": [
+    "e27-gap-data-5",
+    "MEASURED scene 16 text: 辛苦了，謝謝你。孩子們已經回家去了 ... 就來希拉狄哈遺跡吧！ (after all four children took the cookies)",
+    "INFERRED speaker key WYSTAN = 維斯坦 ACTOR1 1002947 (target param 1 of every Talk in the scene)",
+    "MEASURED seq 1 and seq 3 are not in the IsAcceptEvent chain (plain talk listeners); scene 16 creates ACTOR15/ACTOR16 itself (the 銅刃團 sentries), so it is not the ACTOR7 1002952 scene"
+   ],
+   "completesStep": true,
+   "nextSequenceOnComplete": 4,
+   "playPlan": [
+    {
+     "scene": 16,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": true,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment, e27 gap-data-5)"
+  },
+  {
+   "sequence": 4,
+   "actor": {
+    "id": 1002955,
+    "define": "ACTOR6",
+    "name": "維斯坦",
+    "listenerKind": "npc",
+    "listenerRow": 7,
+    "condition": null
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 17,
+   "scenes": [
+    {
+     "scene": 17,
+     "role": "quest-battle-prompt",
+     "isCutscene": false,
+     "cutscenes": [],
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": {
+      "define": "QUESTBATTLE0",
+      "questBattleId": 18,
+      "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+     },
+     "speakers": [],
+     "talkLines": 0,
+     "empty": false,
+     "e27Built": "data/story/scenes/65856.json scene 17 (lines [464, 467])"
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "e27-gap-data-5",
+    "MEASURED data/story/scenes/65856.json hooks.IsAcceptEvent order: SEQ_4 = ACTOR6, ACTOR7..ACTOR12, EOBJECT0 (scenes 17..24)",
+    "MEASURED scene 17 = YesNoQuestBattle(QUESTBATTLE0 = 18) only",
+    "INFERRED seq 4 advances on QB 18 entry/victory"
+   ],
+   "completesStep": true,
+   "nextSequenceOnComplete": 5,
+   "playPlan": [
+    {
+     "scene": 17,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": {
+    "define": "QUESTBATTLE0",
+    "questBattleId": 18,
+    "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+   },
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment, e27 gap-data-5)"
+  },
+  {
+   "sequence": 4,
+   "actor": {
+    "id": 1002952,
+    "define": "ACTOR7",
+    "name": "銅刃團衛兵",
+    "listenerKind": "npc",
+    "listenerRow": 8,
+    "condition": null
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 18,
+   "scenes": [
+    {
+     "scene": 18,
+     "role": "empty-handler",
+     "isCutscene": false,
+     "cutscenes": [],
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "empty": true,
+     "e27Built": "data/story/scenes/65856.json scene 18 (lines [473, 474])"
+    }
+   ],
+   "confidence": "order-exact",
+   "basis": [
+    "e27-gap-data-5",
+    "e27: was scene 16 + QB 18 (structure); scene 18 is the empty handler after ACTOR6's scene 17"
+   ],
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 18,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment, e27 gap-data-5)"
+  },
+  {
+   "sequence": 4,
+   "actor": {
+    "id": 2001851,
+    "define": "EOBJECT0",
+    "name": null,
+    "listenerKind": "eobj",
+    "listenerRow": 14,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "interact-eobj",
+   "stepType": "talk",
+   "headScene": 26,
+   "scenes": [
+    {
+     "scene": 26,
+     "role": "cutscene",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": true,
+     "cutscenes": [
+      {
+       "define": "CUT_SCENE_02",
+       "id": 190
+      },
+      {
+       "define": "CUT_SCENE_03",
+       "id": 191
+      },
+      {
+       "define": "CUT_SCENE_04",
+       "id": 192
+      }
+     ],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [],
+     "talkLines": 0,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false,
+     "suggestedSceneFlags": {
+      "value": 3073,
+      "label": "REFERENCE (Kawari SceneFlags); not measured on TC"
+     }
+    }
+   ],
+   "confidence": "order-dp",
+   "basis": [],
+   "alignCost": 0.0,
+   "completesStep": false,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 26,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": true,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 6,
+   "actor": {
+    "id": 1002947,
+    "define": "ACTOR1",
+    "name": "維斯坦",
+    "listenerKind": "npc",
+    "listenerRow": 16,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "talk",
+   "headScene": 27,
+   "scenes": [
+    {
+     "scene": 27,
+     "role": "talk",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": false,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "WYSTAN"
+     ],
+     "talkLines": 10,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false,
+     "empty": false
+    }
+   ],
+   "confidence": "order-dp",
+   "basis": [],
+   "alignCost": 0.0,
+   "completesStep": true,
+   "nextSequenceOnComplete": 255,
+   "playPlan": [
+    {
+     "scene": 27,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  },
+  {
+   "sequence": 255,
+   "actor": {
+    "id": 1001353,
+    "define": "ACTOR13",
+    "name": "莫莫蒂",
+    "listenerKind": "npc",
+    "listenerRow": 17,
+    "condition": [
+     0,
+     0
+    ]
+   },
+   "trigger": "talk",
+   "stepType": "report",
+   "headScene": 28,
+   "scenes": [
+    {
+     "scene": 28,
+     "role": "reward",
+     "returns": [
+      {
+       "cond": null,
+       "args": "[{\"result\": 75}, {\"expr\": \"ret#75[1]\"}]"
+      },
+      {
+       "cond": null,
+       "args": "[]"
+      }
+     ],
+     "isCutscene": false,
+     "cutscenes": [],
+     "fadeOutWithoutFadeIn": false,
+     "hasFade": true,
+     "handsOverItems": false,
+     "startsQuestBattle": null,
+     "speakers": [
+      "MOMODI",
+      "SYSTEM"
+     ],
+     "talkLines": 16,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true,
+     "empty": false,
+     "suggestedSceneFlags": {
+      "value": 0,
+      "label": "REFERENCE (Kawari SceneFlags); not measured on TC"
+     }
+    }
+   ],
+   "confidence": "structure",
+   "basis": [
+    "structure:reward",
+    "join:speaker-name"
+   ],
+   "alignCost": -1.5,
+   "completesStep": true,
+   "nextSequenceOnComplete": null,
+   "playPlan": [
+    {
+     "scene": 28,
+     "playAfter": null,
+     "when": null
+    }
+   ],
+   "hasCutscene": false,
+   "needsFadeOrZoneMove": false,
+   "handsOverItems": false,
+   "tradeItems": [],
+   "startsQuestBattle": null,
+   "label": "client-sheet (slot) + client-lua-static (scene) + INFERRED (alignment)"
+  }
+ ],
+ "noScene": [
+  {
+   "sequence": 4,
+   "actor": {
+    "id": 1002953,
+    "define": "ACTOR8",
+    "name": null,
+    "listenerKind": "npc"
+   },
+   "stepType": "talk",
+   "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
+  },
+  {
+   "sequence": 4,
+   "actor": {
+    "id": 1002954,
+    "define": "ACTOR9",
+    "name": null,
+    "listenerKind": "npc"
+   },
+   "stepType": "talk",
+   "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
+  },
+  {
+   "sequence": 4,
+   "actor": {
+    "id": 1002956,
+    "define": "ACTOR10",
+    "name": null,
+    "listenerKind": "npc"
+   },
+   "stepType": "talk",
+   "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
+  },
+  {
+   "sequence": 4,
+   "actor": {
+    "id": 1002957,
+    "define": "ACTOR11",
+    "name": null,
+    "listenerKind": "npc"
+   },
+   "stepType": "talk",
+   "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
+  },
+  {
+   "sequence": 4,
+   "actor": {
+    "id": 1002958,
+    "define": "ACTOR12",
+    "name": null,
+    "listenerKind": "npc"
+   },
+   "stepType": "talk",
+   "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
+  },
+  {
+   "sequence": 5,
+   "actor": {
+    "id": 5020000,
+    "define": null,
+    "name": null,
+    "listenerKind": "duty"
+   },
+   "stepType": "quest-battle",
+   "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
+  }
+ ],
+ "unusedScenes": [
+  {
+   "scene": 5,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 8,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 11,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 14,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 19,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 20,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 21,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 22,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 23,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 24,
+   "role": "empty-handler"
+  },
+  {
+   "scene": 25,
+   "role": "empty-handler"
+  }
+ ],
+ "readiness": {
+  "stepsWithoutMapping": [],
+  "stepsWithOrderDpOnly": [
+   6
+  ],
+  "mappedForPlay": false,
+  "mappedButUnconfirmed": true
+ },
+ "alignCost": 14.3,
+ "previousBuildDisagreements": [],
+ "override": null,
+ "sapphireReferenceChain": null,
+ "questBattleIds": [
+  18
+ ],
+ "eventItemVars": [
+  {
+   "sequence": 1,
+   "items": [
+    {
+     "define": "ITEM0",
+     "eventItemId": 2000239,
+     "var": "UI8BH"
+    }
+   ],
+   "label": "client-lua-static"
+  },
+  {
+   "sequence": 2,
+   "items": [
+    {
+     "define": "ITEM0",
+     "eventItemId": 2000239,
+     "var": "UI8CL"
+    }
+   ],
+   "label": "client-lua-static"
+  }
+ ],
+ "e25cStaticRefinement": {
+  "tool": "work/e25c/tools/scene_event_order.py",
+  "refined": 1,
+  "created": 0,
+  "completesStepByAreaTarget": 0,
+  "readinessBefore": {
+   "stepsWithoutMapping": [
+    3
+   ],
+   "stepsWithOrderDpOnly": [
+    1,
+    4,
+    6
+   ],
+   "mappedForPlay": false,
+   "mappedButUnconfirmed": false
+  },
+  "rules": [
+   "scene defines SEQ_<s>_<ACTOR|EOBJECT>k (MEASURED-static)",
+   "event order: IsAcceptEvent chain, listener rows where the chain omits a sequence (INFERRED, leave-one-out 99.4%)",
+   "instance-entry steps outside the scene gate (IC-E25C-SCENE-1)",
+   "completesStep also for role area-target"
+  ],
+  "note": "see e25cPrevious / e25cCreated per interaction"
+ },
+ "readinessBefore": {
+  "stepsWithoutMapping": [
+   3
+  ],
+  "stepsWithOrderDpOnly": [
+   4,
+   6
+  ],
+  "mappedForPlay": false,
+  "mappedButUnconfirmed": false
+ },
+ "e27": {
+  "lane": "gap-data-5",
+  "source": "data/original-client/quests/scenes/65856.json",
+  "rule": "readiness recomputed with the rule of work/e25c/tools/scene_event_order.py:533-553 (checked to reproduce the source readiness first)"
+ }
+}

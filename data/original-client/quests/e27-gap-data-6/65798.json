@@ -1,0 +1,1022 @@
+{
+ "schema": "e27-gap-data-6-quest/1",
+ "questId": 65798,
+ "name": "箭雨中的勝機",
+ "nativeId": "ClsGla150_00262",
+ "kind": "class",
+ "statusReason": "quest battle 20: entry only at order-dp (owner check)；steps [4] have no scene mapping；steps [2] are mapped by order alone (order-dp): measure in the client first",
+ "baseDefinition": "data/original-client/quests/definitions-e25d.json",
+ "baseDefinitionSha256": "3b7573e42cce0d2f64bf833f3157574fcd6b88a8875a3c46d4830079c7a77ffe",
+ "closed": true,
+ "closedBecause": {
+  "capabilities": [
+   "eobj-interact",
+   "event-enemies",
+   "quest-battle"
+  ],
+  "remainingGates": [
+   "quest battle 20: entry only at order-dp (owner check)",
+   "steps [2, 3, 4] are mapped by order alone (order-dp): measure in the client first"
+  ]
+ },
+ "gatesRemoved": [
+  "steps [4] have no scene mapping",
+  "steps [2] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "gatesAdded": [
+  "steps [2, 3, 4] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "resolutions": [
+  {
+   "gate": "steps [4] have no scene mapping",
+   "status": "CANDIDATE",
+   "datum": "seq 4 talk 阿爾迪斯 1004091 (流沙屋, Level 3982744) -> scene 40 (QB 20 prompt); seq 3 負傷的劍術士 1004224 narrowed from [27,40] to [27]",
+   "evidence": [
+    {
+     "label": "MEASURED",
+     "ref": "exd quest/002/ClsGla150_00262 row 4 (SEQ_04) '去流沙屋和阿爾迪斯對話' and exd quest/002/ClsGla150_00262 row 5 (SEQ_05) '在談話時襲來的弓術士'"
+    },
+    {
+     "label": "MEASURED",
+     "ref": "exd quest/002/ClsGla150_00262 row 77 (ALDIS_000_69) '我在流沙屋等你' closes scene 25 (seq 3 report to 密拉)"
+    },
+    {
+     "label": "MEASURED",
+     "ref": "data/story/scenes/65798.json scene 40 YesNoQuestBattle QUESTBATTLE0=20 (only QB prompt), scene 41 MYLLA_000_80; ALDIS_000_100-121 (pre-battle talk at 流沙屋) are in no client scene"
+    },
+    {
+     "label": "MEASURED",
+     "ref": "exd ENpcResident 1004091 阿爾迪斯; Level 3982744 Object 1004091 territory 130"
+    },
+    {
+     "label": "INFERRED",
+     "ref": "actor/scene assignment from journal order and the IsAcceptEvent actor order"
+    }
+   ],
+   "live": "65798 seq 4 in 流沙屋 (130): talk to 阿爾迪斯 1004091, expect scene 40 (QB 20 yes/no)"
+  }
+ ],
+ "edits": [
+  {
+   "seq": 3,
+   "removed": {
+    "actorId": 1004224,
+    "headScene": 27
+   },
+   "why": "replaced by e27 mapping (head 27 -> 27)"
+  },
+  {
+   "seq": 3,
+   "added": {
+    "actorId": 1004224,
+    "headScene": 27,
+    "scenes": [
+     27
+    ],
+    "confidence": "order-dp"
+   }
+  },
+  {
+   "seq": 4,
+   "added": {
+    "actorId": 1004091,
+    "headScene": 40,
+    "scenes": [
+     40
+    ],
+    "confidence": "order-dp"
+   }
+  }
+ ],
+ "definition": {
+  "questId": 65798,
+  "name": "箭雨中的勝機",
+  "nativeId": "ClsGla150_00262",
+  "level": 15,
+  "genre": "劍術士任務",
+  "groups": [
+   "class:GLA-PLD"
+  ],
+  "requirements": {
+   "categoryName": "劍術士",
+   "categoryId": 2,
+   "startClassJobId": null,
+   "previous": [
+    65797,
+    65824
+   ],
+   "previousJoin": "any",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1001739,
+   "name": "密拉",
+   "territoryId": 131,
+   "levelRow": 2617212,
+   "position": [
+    -94.53,
+    6.5,
+    39.811
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1001739,
+   "name": "密拉",
+   "territoryId": 131,
+   "levelRow": 2617212,
+   "position": [
+    -94.53,
+    6.5,
+    39.811
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001739,
+      "name": "密拉",
+      "territoryId": 131,
+      "levelRow": 2617212,
+      "position": [
+       -94.53,
+       6.5,
+       39.811
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1001739,
+      "actorName": "密拉",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "劍術士行會的密拉，將要給予冒險者新的課題。"
+   },
+   {
+    "seq": 1,
+    "type": "kill",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1004224,
+      "name": "負傷的劍術士",
+      "territoryId": 145,
+      "levelRow": 3995614,
+      "position": [
+       -220.934,
+       -38.407,
+       63.938
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 0,
+      "text": "和負傷的劍術士對話 討伐蜥蜴人族",
+      "qty": 1,
+      "counter": "UI8AH",
+      "counterMax": 0
+     }
+    ],
+    "kills": [
+     {
+      "bnpcNameId": 1177,
+      "name": "蜥蜴人破壞者",
+      "qty": 1,
+      "qtySource": "sheet ToDoQty",
+      "todoIndex": 0,
+      "counter": "UI8AH",
+      "bnpcBaseId": 1244,
+      "nameEvidence": "step text ['TEXT_CLSGLA150_00262_SEQ_01'] names 蜥蜴人破壞者; pairing: Garland mob 12440000001177 (T3, Amalj'aa Ravager, zone 44); E25-C binding quest 65798 seq 1; corroborated: Garland zone [44] = step territory PlaceName",
+      "spawnTerritories": [
+       145
+      ]
+     },
+     {
+      "bnpcNameId": 1177,
+      "name": "蜥蜴人破壞者",
+      "qty": 1,
+      "qtySource": "sheet ToDoQty",
+      "todoIndex": 0,
+      "counter": "UI8AH",
+      "bnpcBaseId": 1244,
+      "nameEvidence": "step text ['TEXT_CLSGLA150_00262_SEQ_01'] names 蜥蜴人破壞者; pairing: Garland mob 12440000001177 (T3, Amalj'aa Ravager, zone 44); E25-C binding quest 65798 seq 1; corroborated: Garland zone [44] = step territory PlaceName",
+      "spawnTerritories": [
+       145
+      ]
+     }
+    ],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1004224,
+      "actorName": "負傷的劍術士",
+      "trigger": "talk",
+      "headScene": 1,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 1,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2001430,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 2,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2001432,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 11,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 11,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2001433,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 12,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 12,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2001431,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 13,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 13,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1004090,
+      "actorName": "害怕的商人",
+      "trigger": "talk",
+      "headScene": 14,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 14,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2001430,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2001432,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2001433,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2001431,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "最近發生了多起使用弓的蜥蜴人族襲擊商人的事件。前往枯骨的東邊，和負傷的劍術士對話，打倒隨之襲來的蜥蜴人破壞者。"
+   },
+   {
+    "seq": 2,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1004224,
+      "name": "負傷的劍術士",
+      "territoryId": 145,
+      "levelRow": 3995614,
+      "position": [
+       -220.934,
+       -38.407,
+       63.938
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 1,
+      "text": "和負傷的劍術士對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1004224,
+      "actorName": "負傷的劍術士",
+      "trigger": "talk",
+      "headScene": 15,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 15,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 2001430,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 21,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 21,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2001431,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 22,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 22,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2001432,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 23,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 23,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2001433,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 24,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 24,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2001430,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2001431,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2001432,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2001433,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "無畏弓箭，與蜥蜴人族戰鬥，並打倒了蜥蜴人族。和負傷的劍術士對話，確認他是否平安無事。"
+   },
+   {
+    "seq": 3,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001739,
+      "name": "密拉",
+      "territoryId": 131,
+      "levelRow": 2617212,
+      "position": [
+       -94.53,
+       6.5,
+       39.811
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 2,
+      "text": "向劍術士行會的密拉報告",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1001739,
+      "actorName": "密拉",
+      "trigger": "talk",
+      "headScene": 25,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 25,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 1004090,
+      "actorName": "害怕的商人",
+      "trigger": "talk",
+      "headScene": 26,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 26,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2001430,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 36,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 36,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2001431,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 37,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 37,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2001432,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 38,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 38,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2001433,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 39,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 39,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1004224,
+      "actorName": "負傷的劍術士",
+      "trigger": "talk",
+      "headScene": 27,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 27,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false,
+      "e27": {
+       "lane": "gap-data-6",
+       "basis": "scene 27 GUILDMEMBER_000_33 line only; the QB prompt (scene 40) belongs to the seq 4 talk",
+       "sceneTextKeys": [
+        "TEXT_CLSGLA150_00262_GUILDMEMBER_000_33"
+       ]
+      }
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2001430,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2001431,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2001432,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2001433,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "負傷的劍術士似乎沒有大礙。回到劍術士行會，向密拉報告。"
+   },
+   {
+    "seq": 4,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1004091,
+      "name": "阿爾迪斯",
+      "territoryId": 130,
+      "levelRow": 3982744,
+      "position": [
+       24.142,
+       7.205,
+       -102.766
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 3,
+      "text": "和流沙屋的阿爾迪斯對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1001739,
+      "actorName": "密拉",
+      "trigger": "talk",
+      "headScene": 41,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 41,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2001727,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 43,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 43,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1004091,
+      "actorName": "阿爾迪斯",
+      "trigger": "talk",
+      "headScene": 40,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 40,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": {
+       "define": "QUESTBATTLE0",
+       "questBattleId": 20,
+       "label": "client-lua-static (YesNoQuestBattle define in this scene)"
+      },
+      "completesStep": true,
+      "e27": {
+       "lane": "gap-data-6",
+       "basis": "journal SEQ_04 -> SEQ_05: the archers attack while talking to 阿爾迪斯 at 流沙屋; scene 40 is the only YesNoQuestBattle (QB 20); IsAcceptEvent SEQ_4 lists ACTOR3 first, then ACTOR0 (scene 41 MYLLA_000_80) and EOBJECT4",
+       "sceneTextKeys": []
+      }
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2001727,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "密拉認可了冒險者的活躍表現。在向她報告時，阿爾迪斯突然走進了行會。他似乎和密拉有著什麼過去，並想告訴冒險者什麼事。去流沙屋和阿爾迪斯對話。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1001739,
+      "name": "密拉",
+      "territoryId": 131,
+      "levelRow": 2617212,
+      "position": [
+       -94.53,
+       6.5,
+       39.811
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 4,
+      "text": "和劍術士行會的密拉對話",
+      "qty": 1,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 44,
+      "offer": false,
+      "accepted": false,
+      "reward": true,
+      "completed": true
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1001739,
+      "actorName": "密拉",
+      "trigger": "talk",
+      "headScene": 44,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 44,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "在談話時襲來的弓術士似乎也是衝著阿爾迪斯來的。回到劍術士行會，和密拉對話。"
+   }
+  ],
+  "rewards": {
+   "gil": 0,
+   "expFactor": 400,
+   "expAmount": null,
+   "items": [
+    {
+     "itemId": 1607,
+     "name": "黃銅手半劍",
+     "count": 1
+    }
+   ],
+   "optionalItems": [
+    {
+     "itemId": 3026,
+     "name": "青銅胸甲",
+     "count": 1
+    },
+    {
+     "itemId": 3544,
+     "name": "青銅手鎧",
+     "count": 1
+    },
+    {
+     "itemId": 3325,
+     "name": "內襯草布軟甲褲",
+     "count": 1
+    },
+    {
+     "itemId": 3775,
+     "name": "青銅鎧靴",
+     "count": 1
+    },
+    {
+     "itemId": 5824,
+     "name": "亞拉戈銅幣",
+     "count": 5
+    }
+   ],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": "incomplete",
+  "clientEvidenceComplete": false,
+  "routeOrder": null,
+  "questBattles": [
+   {
+    "questBattleId": 20,
+    "placementCandidate": {
+     "afterSeq": 4,
+     "label": "INFERRED",
+     "basis": "last non-report sequence; quest battles in these quests are launched from a YesNoQuestBattle scene reached before the report; not verified"
+    },
+    "evidence": {
+     "type": "client-sheet",
+     "placement": "unknown"
+    }
+   }
+  ],
+  "instances": [],
+  "capabilities": [
+   "eobj-interact",
+   "event-enemies",
+   "quest-battle"
+  ],
+  "tier": "D",
+  "sceneMapFile": "scenes/65798.json",
+  "sceneSchema": 2,
+  "gates": [
+   "quest battle 20: entry only at order-dp (owner check)",
+   "steps [2, 3, 4] are mapped by order alone (order-dp): measure in the client first"
+  ]
+ }
+}

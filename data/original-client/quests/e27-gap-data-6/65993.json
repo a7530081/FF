@@ -1,0 +1,834 @@
+{
+ "schema": "e27-gap-data-6-quest/1",
+ "questId": 65993,
+ "name": "策劃戰術的關鍵",
+ "nativeId": "ClsAcn101_00457",
+ "kind": "class",
+ "statusReason": "quest battle 50: entry only at order-dp (owner check)；steps [3, 5] have no scene mapping；steps [4] are mapped by order alone (order-dp): measure in the client first",
+ "baseDefinition": "data/original-client/quests/definitions-e25d.json",
+ "baseDefinitionSha256": "11fa59d91781d85723aa3b855fcadc2cabf31c5665167262146605acc2127ce6",
+ "closed": true,
+ "closedBecause": {
+  "capabilities": [
+   "eobj-interact",
+   "quest-battle",
+   "scene-zone-move"
+  ],
+  "remainingGates": [
+   "quest battle 50: entry only at order-dp (owner check)",
+   "steps [3, 4, 5] are mapped by order alone (order-dp): measure in the client first"
+  ]
+ },
+ "gatesRemoved": [
+  "steps [3, 5] have no scene mapping",
+  "steps [4] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "gatesAdded": [
+  "steps [3, 4, 5] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "resolutions": [
+  {
+   "gate": "steps [3, 5] have no scene mapping",
+   "status": "CANDIDATE",
+   "datum": "seq 3 克・莉霞 1005199 -> 3; seq 4 克・莉霞 1005200 -> 4 (QB 50); seq 5 克・莉霞 1005201 -> 12; finish 1005201 -> 21; dropped unnamed 1005202->12, 1005203->21",
+   "evidence": [
+    {
+     "label": "MEASURED",
+     "ref": "exd quest/004/ClsAcn101_00457 row 55 (KLYHIA_000_020) .. exd quest/004/ClsAcn101_00457 row 61 (KLYHIA_000_026) '目標商隊正在中拉諾西亞的岩鍋附近…先和我打聲招呼'"
+    },
+    {
+     "label": "MEASURED",
+     "ref": "exd quest/004/ClsAcn101_00457 row 3 (SEQ_03) / exd quest/004/ClsAcn101_00457 row 4 (SEQ_04) / exd quest/004/ClsAcn101_00457 row 5 (SEQ_05) / exd quest/004/ClsAcn101_00457 row 6 (SEQ_06) journal chain"
+    },
+    {
+     "label": "MEASURED",
+     "ref": "exd quest/004/ClsAcn101_00457 row 65 (KLYHIA_000_040) .. exd quest/004/ClsAcn101_00457 row 74 (KLYHIA_000_046) '快回行會，向代理會長圖比爾蓋姆報告'"
+    },
+    {
+     "label": "MEASURED",
+     "ref": "data/story/scenes/65993.json scene 3 (KLYHIA 020-026, WalkOut), scene 4 YesNoQuestBattle QUESTBATTLE0=50, scene 12 (KLYHIA 040-046 + Menu), scene 21 (KLYHIA 050)"
+    },
+    {
+     "label": "INFERRED",
+     "ref": "assignment by content; QB 50 entry scene 4 becomes actor-bound (1005200) but the entry is still unmeasured; EObj 2002267/2002268 heads untouched"
+    }
+   ],
+   "live": "65993 seq 3 in 巴術士行會訓練場: talk to 克・莉霞 1005199 expect scene 3; seq 5 at 岩鍋: talk 1005201 expect scene 12 with a 2-choice menu"
+  }
+ ],
+ "edits": [
+  {
+   "seq": 3,
+   "added": {
+    "actorId": 1005199,
+    "headScene": 3,
+    "scenes": [
+     3
+    ],
+    "confidence": "order-dp"
+   }
+  },
+  {
+   "seq": 4,
+   "removed": {
+    "actorId": 1005200,
+    "headScene": 3
+   },
+   "why": "replaced by e27 mapping (head 3 -> 4)"
+  },
+  {
+   "seq": 4,
+   "added": {
+    "actorId": 1005200,
+    "headScene": 4,
+    "scenes": [
+     4
+    ],
+    "confidence": "order-dp"
+   }
+  },
+  {
+   "seq": 4,
+   "removed": {
+    "actorId": 1005202,
+    "headScene": 12
+   },
+   "why": "scene 12 is 克・莉霞's seq 5 debrief (KLYHIA_000_040-047 + Menu), not an unnamed actor"
+  },
+  {
+   "seq": 4,
+   "removed": {
+    "actorId": 1005203,
+    "headScene": 21
+   },
+   "why": "scene 21 is 克・莉霞's KLYHIA_000_050 idle line, not an unnamed actor"
+  },
+  {
+   "seq": 5,
+   "added": {
+    "actorId": 1005201,
+    "headScene": 12,
+    "scenes": [
+     12
+    ],
+    "confidence": "order-dp"
+   }
+  },
+  {
+   "seq": 255,
+   "added": {
+    "actorId": 1005201,
+    "headScene": 21,
+    "scenes": [
+     21
+    ],
+    "confidence": "order-dp"
+   }
+  }
+ ],
+ "definition": {
+  "questId": 65993,
+  "name": "策劃戰術的關鍵",
+  "nativeId": "ClsAcn101_00457",
+  "level": 10,
+  "genre": "巴術士任務",
+  "groups": [
+   "class:ACN-SMN-SCH"
+  ],
+  "requirements": {
+   "categoryName": "巴術士",
+   "categoryId": 27,
+   "startClassJobId": null,
+   "previous": [
+    65990,
+    65991
+   ],
+   "previousJoin": "all",
+   "evidence": "client-sheet"
+  },
+  "issuer": {
+   "enpcBaseId": 1000909,
+   "name": "圖比爾蓋姆",
+   "territoryId": 129,
+   "levelRow": 2470123,
+   "position": [
+    -326.361,
+    12.894,
+    10.001
+   ],
+   "evidence": "client-sheet"
+  },
+  "receiver": {
+   "enpcBaseId": 1000909,
+   "name": "圖比爾蓋姆",
+   "territoryId": 129,
+   "levelRow": 2470123,
+   "position": [
+    -326.361,
+    12.894,
+    10.001
+   ],
+   "evidence": "client-sheet"
+  },
+  "steps": [
+   {
+    "seq": 0,
+    "type": "accept",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1000909,
+      "name": "圖比爾蓋姆",
+      "territoryId": 129,
+      "levelRow": 2470123,
+      "position": [
+       -326.361,
+       12.894,
+       10.001
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 0,
+      "offer": true,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     },
+     {
+      "scene": 1,
+      "offer": false,
+      "accepted": true,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1000909,
+      "actorName": "圖比爾蓋姆",
+      "trigger": "talk-issuer",
+      "headScene": 0,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 0,
+        "playAfter": null,
+        "when": null
+       },
+       {
+        "scene": 1,
+        "playAfter": 0,
+        "when": {
+         "returnIndex": 0,
+         "op": "==",
+         "value": 1,
+         "meaning": "offer accepted"
+        }
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "巴術士行會的圖比爾蓋姆，希望冒險者展示鍛鍊的成果。"
+   },
+   {
+    "seq": 1,
+    "type": "kill",
+    "targetEnpc": [],
+    "todos": [
+     {
+      "index": 0,
+      "text": "使用巴術討伐妖紅花",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 3
+     },
+     {
+      "index": 1,
+      "text": "使用巴術討伐狂野黑豺",
+      "qty": 0,
+      "counter": "UI8BH",
+      "counterMax": 3
+     }
+    ],
+    "kills": [
+     {
+      "bnpcNameId": 400,
+      "name": "妖紅花",
+      "qty": 3,
+      "qtySource": "script counter max (Lua GetTodoArgs)",
+      "todoIndex": 0,
+      "counter": "UI8AL",
+      "bnpcBaseId": 22,
+      "nameEvidence": "INFERRED",
+      "spawnTerritories": [
+       138
+      ]
+     },
+     {
+      "bnpcNameId": 399,
+      "name": "狂野黑豺",
+      "qty": 3,
+      "qtySource": "script counter max (Lua GetTodoArgs)",
+      "todoIndex": 1,
+      "counter": "UI8BH",
+      "bnpcBaseId": 138,
+      "nameEvidence": "INFERRED",
+      "spawnTerritories": [
+       134,
+       135,
+       138
+      ]
+     }
+    ],
+    "scenes": [],
+    "interactions": [],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "巴術士行會代理會長圖比爾蓋姆要求冒險者展示鍛鍊的成果。前往西拉諾西亞，使用巴術討伐妖紅花和狂野黑豺各3隻。"
+   },
+   {
+    "seq": 2,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1000909,
+      "name": "圖比爾蓋姆",
+      "territoryId": 129,
+      "levelRow": 2470123,
+      "position": [
+       -326.361,
+       12.894,
+       10.001
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 2,
+      "text": "向巴術士行會的圖比爾蓋姆報告",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 2,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 1000909,
+      "actorName": "圖比爾蓋姆",
+      "trigger": "talk",
+      "headScene": 2,
+      "confidence": "join",
+      "playPlan": [
+       {
+        "scene": 2,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "討伐了指定的魔物。向巴術士行會的圖比爾蓋姆報告。"
+   },
+   {
+    "seq": 3,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1005199,
+      "name": "克・莉霞",
+      "territoryId": 129,
+      "levelRow": 4260826,
+      "position": [
+       -348.292,
+       -2.374,
+       11.939
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 3,
+      "text": "和巴術士行會的克・莉霞對話",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1005199,
+      "actorName": "克・莉霞",
+      "trigger": "talk",
+      "headScene": 3,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 3,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true,
+      "e27": {
+       "lane": "gap-data-6",
+       "basis": "scene 3 KLYHIA_000_020-026 briefing + WalkOut = journal SEQ_03 -> SEQ_04",
+       "sceneTextKeys": [
+        "TEXT_CLSACN101_00457_KLYHIA_000_020",
+        "TEXT_CLSACN101_00457_KLYHIA_000_021",
+        "TEXT_CLSACN101_00457_KLYHIA_000_022",
+        "TEXT_CLSACN101_00457_KLYHIA_000_023",
+        "TEXT_CLSACN101_00457_KLYHIA_000_024",
+        "TEXT_CLSACN101_00457_KLYHIA_000_025",
+        "TEXT_CLSACN101_00457_KLYHIA_000_026"
+       ]
+      }
+     }
+    ],
+    "targetEobj": [],
+    "areaRows": [],
+    "journalText": "圖比爾蓋姆認可了冒險者的鍛鍊成果。聽從其指示，接下來去協助克・莉霞審查貨物。前往巴術士行會的訓練場，向克・莉霞詢問詳細情況。"
+   },
+   {
+    "seq": 4,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1005200,
+      "name": "克・莉霞",
+      "territoryId": 134,
+      "levelRow": 4260871,
+      "position": [
+       -106.779,
+       45.674,
+       -252.326
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 4,
+      "text": "和中拉諾西亞的克・莉霞對話",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 2002267,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 5,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 5,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 2002268,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 6,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 6,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1005200,
+      "actorName": "克・莉霞",
+      "trigger": "talk",
+      "headScene": 4,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 4,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": {
+       "define": "QUESTBATTLE0",
+       "questBattleId": 50,
+       "label": "client-lua-static (YesNoQuestBattle define in this scene)"
+      },
+      "completesStep": true,
+      "e27": {
+       "lane": "gap-data-6",
+       "basis": "scene 4 is the only YesNoQuestBattle (QUESTBATTLE0=50)",
+       "sceneTextKeys": []
+      }
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2002267,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     },
+     {
+      "eobjId": 2002268,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "克・莉霞告訴冒險者，如果遭受調查對象——哥布林商隊的博伊爾斯托克斯家族襲擊時，就立刻執行集中火力戰術。前往中拉諾西亞的岩鍋附近，和正在與商隊進行接觸的克・莉霞對話。"
+   },
+   {
+    "seq": 5,
+    "type": "talk",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1005201,
+      "name": "克・莉霞",
+      "territoryId": 134,
+      "levelRow": 4260872,
+      "position": [
+       -98.497,
+       47.166,
+       -262.318
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 5,
+      "text": "和克・莉霞對話",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [
+     {
+      "scene": 23,
+      "offer": false,
+      "accepted": false,
+      "reward": false,
+      "completed": false
+     }
+    ],
+    "interactions": [
+     {
+      "actorId": 2002267,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 23,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 23,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1005201,
+      "actorName": "克・莉霞",
+      "trigger": "talk",
+      "headScene": 12,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 12,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true,
+      "e27": {
+       "lane": "gap-data-6",
+       "basis": "scene 12 KLYHIA_000_040-046 debrief ('快回行會，向代理會長圖比爾蓋姆報告') = journal SEQ_05 -> SEQ_06",
+       "sceneTextKeys": [
+        "TEXT_CLSACN101_00457_KLYHIA_000_040",
+        "TEXT_CLSACN101_00457_KLYHIA_000_041",
+        "TEXT_CLSACN101_00457_KLYHIA_000_042",
+        "TEXT_CLSACN101_00457_KLYHIA_000_043",
+        "TEXT_CLSACN101_00457_Q1_000_000",
+        "TEXT_CLSACN101_00457_A1_000_001",
+        "TEXT_CLSACN101_00457_A1_000_002",
+        "TEXT_CLSACN101_00457_KLYHIA_000_044",
+        "TEXT_CLSACN101_00457_KLYHIA_000_045",
+        "TEXT_CLSACN101_00457_KLYHIA_000_046",
+        "TEXT_CLSACN101_00457_KLYHIA_000_047"
+       ]
+      }
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2002267,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "成功逮捕了哥布林商隊的博伊爾斯托克斯家族。和中拉諾西亞岩鍋附近的克・莉霞對話，聽取下一個指示。"
+   },
+   {
+    "seq": 255,
+    "type": "report",
+    "targetEnpc": [
+     {
+      "enpcBaseId": 1000909,
+      "name": "圖比爾蓋姆",
+      "territoryId": 129,
+      "levelRow": 2470123,
+      "position": [
+       -326.361,
+       12.894,
+       10.001
+      ],
+      "evidence": "client-sheet"
+     }
+    ],
+    "todos": [
+     {
+      "index": 6,
+      "text": "向巴術士行會的圖比爾蓋姆報告",
+      "qty": 0,
+      "counter": "UI8AL",
+      "counterMax": 0
+     }
+    ],
+    "kills": [],
+    "scenes": [],
+    "interactions": [
+     {
+      "actorId": 1000909,
+      "actorName": "圖比爾蓋姆",
+      "trigger": "talk",
+      "headScene": 18,
+      "confidence": "structure",
+      "playPlan": [
+       {
+        "scene": 18,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": true
+     },
+     {
+      "actorId": 2002267,
+      "actorName": null,
+      "trigger": "interact-eobj",
+      "headScene": 24,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 24,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false
+     },
+     {
+      "actorId": 1005201,
+      "actorName": "克・莉霞",
+      "trigger": "talk",
+      "headScene": 21,
+      "confidence": "order-dp",
+      "playPlan": [
+       {
+        "scene": 21,
+        "playAfter": null,
+        "when": null
+       }
+      ],
+      "hasCutscene": false,
+      "handsOverItems": false,
+      "tradeItems": [],
+      "startsQuestBattle": null,
+      "completesStep": false,
+      "e27": {
+       "lane": "gap-data-6",
+       "basis": "scene 21 KLYHIA_000_050 tactics musing after the debrief (KLYHIA_000_047 says she stays)",
+       "sceneTextKeys": [
+        "TEXT_CLSACN101_00457_KLYHIA_000_050"
+       ]
+      }
+     }
+    ],
+    "targetEobj": [
+     {
+      "eobjId": 2002267,
+      "name": null,
+      "territoryId": null,
+      "levelRow": null,
+      "position": null,
+      "radius": null,
+      "evidence": "unknown"
+     }
+    ],
+    "areaRows": [],
+    "journalText": "克・莉霞告訴冒險者，認清自己對制定戰術有著重要的意義。將成功完成審查任務一事，向巴術士行會的圖比爾蓋姆報告。"
+   }
+  ],
+  "rewards": {
+   "gil": 0,
+   "expFactor": 400,
+   "expAmount": null,
+   "items": [
+    {
+     "itemId": 2145,
+     "name": "雕花鞣革魔導書",
+     "count": 1
+    }
+   ],
+   "optionalItems": [
+    {
+     "itemId": 3015,
+     "name": "業餘厚袍",
+     "count": 1
+    },
+    {
+     "itemId": 2661,
+     "name": "業餘兜帽",
+     "count": 1
+    },
+    {
+     "itemId": 3538,
+     "name": "草布禮服手套",
+     "count": 1
+    },
+    {
+     "itemId": 3769,
+     "name": "業餘鴨嘴靴",
+     "count": 1
+    },
+    {
+     "itemId": 5824,
+     "name": "亞拉戈銅幣",
+     "count": 2
+    }
+   ],
+   "systemRewards": [],
+   "evidence": "client-sheet"
+  },
+  "sceneDispatch": "inferred",
+  "clientEvidenceComplete": false,
+  "routeOrder": null,
+  "questBattles": [
+   {
+    "questBattleId": 50,
+    "placementCandidate": {
+     "afterSeq": 5,
+     "label": "INFERRED",
+     "basis": "last non-report sequence; quest battles in these quests are launched from a YesNoQuestBattle scene reached before the report; not verified"
+    },
+    "evidence": {
+     "type": "client-sheet",
+     "placement": "unknown"
+    }
+   }
+  ],
+  "instances": [],
+  "capabilities": [
+   "eobj-interact",
+   "quest-battle",
+   "scene-zone-move"
+  ],
+  "tier": "D",
+  "sceneMapFile": "scenes/65993.json",
+  "sceneSchema": 2,
+  "gates": [
+   "quest battle 50: entry only at order-dp (owner check)",
+   "steps [3, 4, 5] are mapped by order alone (order-dp): measure in the client first"
+  ]
+ }
+}
