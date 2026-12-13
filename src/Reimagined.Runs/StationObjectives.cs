@@ -5,7 +5,7 @@ namespace Reimagined.Runs;
 public static class StationObjectives
 {
     public readonly record struct Stage(long Owner, long Attempt, int Quest, int Sequence, int Zone);
-    public enum ActionKind { Search, CollectEgg, Defeat, Rescue, PlaceOre, Recover, EnterRange, ApplyLiquid, UseOnNpc, Talk, SceneFinished }
+    public enum ActionKind { Search, CollectEgg, Defeat, Rescue, PlaceOre, Recover, EnterRange, ApplyLiquid, UseOnNpc, Talk, SceneFinished, EmoteInRange, EnterTerritory }
     // Instance is a placement id, not necessarily a Level row. Life is unique per confirmed defeat and ties its recovery to it.
     public readonly record struct Proof(Stage Context, int Ordinal, bool Confirmed, ActionKind Kind,
         int Slot, int Target, int Instance, int Name = 0, int Item = 0, long Life = 0);
@@ -135,6 +135,20 @@ public static class StationObjectives
             if (stage is not {Sequence:3,Zone:153} || log.Count!=1 ||
                 log[0]!=new Proof(stage,1,true,ActionKind.SceneFinished,4,5020000,1039)) return default;
             return new(true,true,0,0,0,1,false);
+        }
+        // A past range entry is insufficient: the host confirms the emote inside that range.
+        if (stage.Quest == 66280)
+        {
+            if (stage is not {Sequence:1,Zone:152} || log.Count!=1 ||
+                log[0]!=new Proof(stage,1,true,ActionKind.EmoteInRange,22,5010000,4323294)) return default;
+            return new(true,true,1,0,0,1,false);
+        }
+        if (stage.Quest == 66282)
+        {
+            if (stage is not {Sequence:2,Zone:212} || log.Count>2 ||
+                log[0]!=new Proof(stage,1,true,ActionKind.EnterTerritory,0,5020000,212) ||
+                (log.Count==2 && log[1]!=new Proof(stage,2,true,ActionKind.SceneFinished,3,5020000,96))) return default;
+            return new(true,log.Count==2,0,0,0,1,false);
         }
         if (stage.Quest == 69398)
         {

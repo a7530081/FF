@@ -508,6 +508,30 @@ Need((string)afterToto["type"]! =="instance-entry" && (int)listener["actorId"]! 
     (int)listener["headScene"]! ==4 && (bool)listener["hasCutscene"]!,"Toto-Rak listener");
 afterToto["type"]="station-proof";
 sylphDoc["quests"]!.AsArray().Add(totoRow);
+foreach(int quest in new[]{66280,66282})
+{
+    var row=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,$"data/original-client/quests/e27-blk-msq-missing/{quest}.json")))!;
+    var evidence=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,$"data/story/msq/quests/{quest}.json")))!;
+    var lua=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,$"data/story/scenes/{quest}.json")))!;
+    Need((int)evidence["requirements"]!["previousQuests"]![0]!["id"]! ==(quest==66280?66279:66280),"forest prerequisite");
+    var step=row["steps"]![quest==66280?1:2]!;
+    if(quest==66280)
+    {
+        var range=step["eventRange"]!;
+        Need((string)step["type"]! =="use-emote" && (int)range["territoryId"]! ==152 &&
+            (int)range["levelRow"]! ==4323294 && (int)lua["defines"]!["EVENTRANGE0"]!["value"]! ==4323294 &&
+            (int)lua["defines"]!["ITEM0"]!["value"]! ==2000596,"lookout range and letter");
+    }
+    else
+    {
+        var arrival=step["interactions"]!.AsArray().Single()!;
+        Need((string)step["type"]! =="enter-area" && (int)arrival["territoryTypeId"]! ==212 &&
+            (int)arrival["headScene"]! ==3 && (int)lua["scenes"]!.AsArray().Single(x=>(int)x!["scene"]! ==3)!
+                ["steps"]!.AsArray().Single(x=>(string?)x!["method"]=="PlayCutScene")!["cutsceneIds"]![0]! ==96,"Sands scene");
+    }
+    step["type"]="station-proof";
+    sylphDoc["quests"]!.AsArray().Add(row);
+}
 var sylphPath=Path.Combine(sandbox,"sylph.json");
 File.WriteAllText(sylphPath,sylphDoc.ToJsonString());
 var sylphTrial=QuestCatalog.LoadTrial(sylphPath,original);
@@ -639,6 +663,87 @@ void CheckSurvey(string job,string order)
     }
     Yes(s.QuestComplete(Op(),id,npc,0),"survey report");
     Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"survey reload");
+}
+
+void CheckForestReturn(string job,string order)
+{
+    var s=Fresh(job,sylphTrial,oldTable,true);
+    RunService.StationReceipt? receipt=null;
+    void Attach()=>s.AttachStationReceipts((op,qid)=>receipt,true);
+    Attach();
+    var accept=Op();
+    QuestOutcome Send(Proof p)
+    {
+        receipt=new(accept.OwnerId,accept.CharacterId,accept.Id,p);
+        return s.QuestStationReceipt(Op(),p.Context.Quest);
+    }
+    No(s.QuestAccept(Op(),66280,1000580),"gift first");
+    Yes(s.QuestAccept(Op(),66279,1000590),"gift offer");
+    No(s.QuestComplete(Op(),66279,1000576,0),"gift required");
+    Yes(s.QuestHandOver(Op(),66279,1000576),"rose oil");
+    Yes(s.QuestComplete(Op(),66279,1000576,0),"gift report");
+    const string tradeFlag="OF_QUEST_REPORT_TRADE";
+    var tradeBefore=Environment.GetEnvironmentVariable(tradeFlag);
+    try
+    {
+        Environment.SetEnvironmentVariable(tradeFlag,"0");
+        Need(s.QuestAccept(Op(),66280,1000580).Reason=="station-not-configured","disabled letter trade");
+    }
+    finally { Environment.SetEnvironmentVariable(tradeFlag,tradeBefore); }
+    Yes(s.QuestAccept(accept,66280,1000580),"Ramuh briefing");
+    var look=new Proof(new Stage(1,10,66280,1,152),1,true,ActionKind.EmoteInRange,22,5010000,4323294);
+    No(Send(look with {Kind=ActionKind.EnterRange}),"arrival alone");
+    No(Send(look with {Slot=11}),"dance is not lookout");
+    No(Send(look with {Instance=4323366}),"todo marker");
+    No(Send(look with {Target=2001957,Instance=4269047}),"not a click");
+    No(s.QuestEmote(Op(),66280,1000580,22),"not an NPC emote");
+    Yes(Send(look),"lookout at marked range");
+    No(Send(look),"duplicate lookout");
+    try
+    {
+        Environment.SetEnvironmentVariable(tradeFlag,"0");
+        No(s.QuestComplete(Op(),66280,1000168,-1),"disabled trade cannot skip letter");
+    }
+    finally { Environment.SetEnvironmentVariable(tradeFlag,tradeBefore); }
+    No(s.QuestComplete(Op(),66280,1000168,-1),"letter required");
+    No(s.QuestHandOver(Op(),66280,1000580),"wrong letter receiver");
+    Yes(s.QuestHandOver(Op(),66280,1000168),"sylph letter");
+    Yes(s.QuestComplete(Op(),66280,1000168,-1),"Ramuh report");
+    accept=Op();
+    Yes(s.QuestAccept(accept,66282,1000168),"return offer");
+    var entry=new Proof(new Stage(1,11,66282,2,212),1,true,ActionKind.EnterTerritory,0,5020000,212);
+    var film=entry with {Ordinal=2,Kind=ActionKind.SceneFinished,Slot=3,Instance=96};
+    No(Send(entry),"talk to Tataru first");
+    Yes(s.QuestTalk(Op(),66282,1003785),"Tataru");
+    No(Send(film with {Ordinal=1}),"entry required");
+    No(Send(entry with {Context=entry.Context with {Zone=140}}),"outside Sands");
+    Yes(Send(entry),"Sands entry");
+    No(s.QuestComplete(Op(),66282,1006688,-1),"need scene");
+    s=Fresh(job,sylphTrial,oldTable,true);
+    Attach();
+    No(Send(film with {Instance=240}),"wrong movie");
+    No(Send(film with {Confirmed=false}),"scene open");
+    Yes(Send(film),"Sands scene");
+    var report=s.QuestComplete(Op(),66282,1006688,-1);
+    Yes(report,"Minfilia report");
+    Need(report.Reward!.Items.Single(i=>i.ItemId==30362).Count==33,"Vesper Bay tickets");
+    No(s.QuestComplete(Op(),66282,1006688,-1),"no duplicate tickets");
+    s=Fresh(job,plain,oldTable,true);
+    Yes(s.QuestAccept(Op(),66283,1006688),"next quest available");
+    Yes(s.QuestTalk(Op(),66283,1004576),"Swift");
+    Yes(s.QuestComplete(Op(),66283,1006196,-1),"bridge report");
+    Yes(s.QuestAccept(Op(),66284,1006196),"merchant interviews");
+    int count=0;
+    foreach(char c in order)
+    {
+        int merchant=1006204+"agm".IndexOf(c);
+        var talk=s.QuestTalk(Op(),66284,merchant);
+        Yes(talk,"merchant");
+        Need(talk.Entry!.Seq==(++count==3?255:1),"all three merchants required");
+        No(s.QuestTalk(Op(),66284,merchant),"duplicate interview");
+    }
+    Yes(s.QuestComplete(Op(),66284,1006196,-1),"merchant report");
+    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(66284),"bridge persisted");
 }
 
 void CheckToto(string job)
@@ -2194,9 +2299,10 @@ try
             CheckSurvey(job,order);
             CheckPursuit(job);
             CheckToto(job);
+            CheckForestReturn(job,order);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66050:0,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66284:0,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");

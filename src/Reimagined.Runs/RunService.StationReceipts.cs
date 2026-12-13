@@ -30,6 +30,8 @@ public sealed partial class RunService
         66274 => (1,153,8),
         69398 => (2,153,2),
         66050 => (3,153,1),
+        66280 => (1,152,1),
+        66282 => (2,212,2),
         _ => null
     };
 
@@ -41,6 +43,10 @@ public sealed partial class RunService
             if(q.NextSeq(i)!=i+1 || q.Step(i)?.Type!=(q.Id==66050 && i==2?"instance-entry":"talk")) return false;
         return q.Id switch
         {
+            66280 => q.IssuerNpc==1000580 && q.ReceiverNpc==1000168 && q.Previous.SequenceEqual([66279]) &&
+                QuestRules.ReportTrades && q.Step(255)?.ReportTradeNpc==1000168 && step.EmoteIds.SequenceEqual([22]) && step.TargetEobjPlacements.SetEquals([(2001957,4269047)]),
+            66282 => q.IssuerNpc==1000168 && q.ReceiverNpc==1006688 && q.Previous.SequenceEqual([66280]) &&
+                q.Step(1)!.TargetNpcs.SequenceEqual([1003785]),
             66050 => q.IssuerNpc==1000590 && q.ReceiverNpc==1000590 && q.Previous.SequenceEqual([69398]) &&
                 q.Step(1)!.TargetNpcs.SequenceEqual([1000393]) && q.InstanceCfcIds.SequenceEqual([1]) &&
                 q.Step(2)!.DutyClearCfcId==1 && step.DutyClearCfcId==0,
@@ -98,7 +104,7 @@ public sealed partial class RunService
 
             // No item deduction or spawn inferred. Only confirmed recoveries count toward the trade.
             p.Station = journal with { History = history };
-            if (questId is not (66157 or 66255 or 69398 or 66050)) p.Counters["UI8AL"] = result.AL;
+            if (questId is not (66157 or 66255 or 69398 or 66050 or 66282)) p.Counters["UI8AL"] = result.AL;
             if (questId == 66274)
             {
                 p.Counters["UI8BH"] = result.BH;
