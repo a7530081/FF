@@ -2305,7 +2305,7 @@ void CheckUniform(string job,string order,QuestCatalog trial,IReadOnlyDictionary
     }
     if(order=="agm")
     {
-        // Isolated combat probes: stage at each arena, suppress unrelated spawns.
+        // Stage at each arena with the same encounter roster as the opt-in host.
         // No encounter order, navigation or native director completion is inferred.
         const string actor15="test-character";
         Career Fighter15()=>s.GetCharacter("test-owner",actor15).Career;
@@ -2319,14 +2319,49 @@ void CheckUniform(string job,string order,QuestCatalog trial,IReadOnlyDictionary
         var targets15=new[]{(4248226L,557,1882),(4248840L,2116,1883),(4302710L,2118,1438)};
         foreach(var (site,nameId,baseId) in targets15.Append((4249676L,2118,2027)))
             Need(spawns15.Count(x=>x.InstanceId==site && x.BNpcNameId==nameId && x.BNpcBaseId==baseId)==1,"Castrum missing "+site);
-        world15.HeldPlacements[1043]=spawns15.Select(x=>x.InstanceId).Except(targets15.Select(x=>x.Item1)).ToHashSet();
+        world15.HeldPlacements[1043]=[DutyCatalog.CastrumAlternate];
+        world15.InstanceFinalBosses[1043]=fortSession.Duty.Bosses.Where(x=>x.Role=="final").Select(x=>x.BNpcNameId).ToHashSet();
         world15.LevelSync[1043]=fortSession.Duty.LevelSync;
-        Need(world15.ArriveByClient(Fighter15(),1043,new((float)fortEntrance[0],(float)fortEntrance[1],(float)fortEntrance[2]),0,++clock15),"Castrum field arrival");
+        Need(world15.ArriveByClient(Fighter15(),1043,new((float)fortEntrance[0],(float)fortEntrance[1],(float)fortEntrance[2]),0,++clock15,deferDutyParty:true),"Castrum field arrival");
+        var allies15=string.Join(",",DutyHost.FillParty(party15,job).Where(x=>!x.Slot.Player).Select(x=>x.Job));
+        var living15=world15.LivingMonsters(actor15);
+        Need(living15.Count==spawns15.Count-1 && living15.Count>3 && living15.Count(x=>x.BNpcNameId==2118)==1,"Castrum full roster");
+        Console.WriteLine($"IC15 {job} allies={allies15} active={living15.Count}");
+        var from15=new System.Numerics.Vector3((float)fortEntrance[0],(float)fortEntrance[1],(float)fortEntrance[2]);
         Need(world15.Command(Fighter15(),Op(),"territory-companions",JsonSerializer.SerializeToElement(
-            new {enabled=true,jobs="CNJ,ARC,THM"}),clock15,out _) && world15.PartyAlive(actor15).Members==4,"Castrum party world");
+            new {enabled=true,jobs=allies15}),clock15,out _) && world15.PartyAlive(actor15).Members==4,"Castrum party world");
+        var actual15=world15.View(Fighter15(),clock15)!.Companions.Select(x=>x.JobId).Order().ToArray();
+        Need(actual15.SequenceEqual(allies15.Split(',').Order()),"Castrum party mismatch "+string.Join(",",actual15));
+        Console.WriteLine($"IC15 actual party {job} {string.Join(",",actual15)}");
         foreach(var (site,nameId,baseId) in targets15)
         {
             var mob=spawns15.Single(x=>x.InstanceId==site);
+            if(job=="GLA" && Environment.GetEnvironmentVariable("ARR_CAS_WALK")=="1")
+            {
+                var waypoints=new List<System.Numerics.Vector3>();
+                var current=from15;
+                var goals=new List<System.Numerics.Vector3>();
+                if(site==4302710)
+                {
+                    // LVD_gimmick_03_remake event object 9279677 and zone PopRange 11438283.
+                    goals.Add(new(-54.1603f,68.5802f,-18.4524f));
+                    goals.Add(manorMaps.FieldMaps[1043].Pops[11438283].Position);
+                }
+                goals.Add(mob.Home);
+                foreach(var goal in goals)
+                for(int hop=0;hop<8;hop++)
+                {
+                    world15.PrewarmWalk(actor15,current);
+                    world15.Territories[1043].Regions.WaitIdle(TimeSpan.FromSeconds(45));
+                    var route=world15.FindWalkPathToward(actor15,current,goal,waypoints);
+                    var end=waypoints.Count==0?current:waypoints[^1];
+                    Console.WriteLine($"IC15 walk {site} hop={hop} {route} via={waypoints.Count} end={end}");
+                    var moved=System.Numerics.Vector3.Distance(end,current);
+                    current=end;
+                    if(route!=Reimagined.Combat.PcbCombatGeometry.TowardResult.Partial || moved<1) break;
+                }
+                from15=mob.Home;
+            }
             world15.Relocate(actor15,mob.Home,0,++clock15);
             world15.Tick(++clock15);
             Need(world15.Command(Fighter15(),Op(),"field-engage",JsonSerializer.SerializeToElement(new {targetId=mob.Id}),clock15,out _),"Castrum engage");

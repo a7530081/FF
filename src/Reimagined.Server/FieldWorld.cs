@@ -559,7 +559,7 @@ public sealed partial class FieldWorlds
     /// The point is grounded against the pack's collision when there is one; a point with no floor is refused.
     /// Returns true when the character is now in a field world.
     /// </summary>
-    public bool ArriveByClient(Career career, int territoryId, Vector3 feet, double facing, long tick)
+    public bool ArriveByClient(Career career, int territoryId, Vector3 feet, double facing, long tick, bool deferDutyParty=false)
     {
         var characterId = career.CharacterId;
         if (!fields.TryGetValue(territoryId, out var lazy))
@@ -570,7 +570,12 @@ public sealed partial class FieldWorlds
         var floor = FieldTerritory.Stand(lazy.Value.Map.Collision, feet) ?? throw new RuleException("field-arrival-unavailable", $"{territoryId} has no standable floor near the arrival point.");
         if (sessions.TryGetValue(characterId, out var s) && s.Territory.Map.TerritoryId == territoryId) { Relocate(characterId, floor, facing, tick); return true; }
         if (sessions.ContainsKey(characterId)) Leave(characterId, "travel", tick, new TownLocation(territoryId, floor.X, floor.Y, floor.Z, facing));
-        EnterAt(runs.GetCharacter(career.OwnerId, characterId).Career, territoryId, floor, facing, tick);   // fresh Career: the first Leave cleared ActiveRunId
+        // For a duty with explicit jobs the next territory-companions command must create
+        // the roster. Starting the default companions here would silently ignore those jobs.
+        var fresh=runs.GetCharacter(career.OwnerId, characterId).Career;
+        if (deferDutyParty && lazy.Value.Map.Kind=="instance")
+            Start(fresh,lazy.Value,floor,facing,tick,null,companions:false);
+        else EnterAt(fresh,territoryId,floor,facing,tick);
         return true;
     }
 
