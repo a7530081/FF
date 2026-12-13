@@ -230,7 +230,7 @@ def apply(plans, supported, log=None, path=None):
         log('STATION switches ignored: the trial routes need OF_SCENES_NEW=1 (SceneRun path); nothing waived')
         return changed
     entries = dict(allow_list(path))
-    for qid in (*WINDMILL, 66348):
+    for qid in (*WINDMILL, 66348, 69401):
         pilot = encounter_entry(plans, qid)
         if pilot:
             entries[qid] = pilot
@@ -319,7 +319,12 @@ def level_row_placement(flow, oid):
     """E27-eobj: the allow-list placement (station-trial.json) of layout instance `oid` in this territory that carries a definition Level-row
     position (no npcs table row), as a placement-table-like entry; None otherwise."""
     terr = int(getattr(flow.table, 'territory', 0) or 0)
-    for qid, entry in sorted(allow_list().items()):
+    entries = allow_list()
+    if 69401 in flow.mirror.active:
+        egg = encounter_entry(flow.plans, 69401)
+        if egg:
+            entries = {**entries, 69401: egg}
+    for qid, entry in sorted(entries.items()):
         active = flow.mirror.active.get(qid)
         for o in entry.get('eventObjects', []):
             if active is not None and o['seq'] != active['seq']:
@@ -402,11 +407,19 @@ WINDMILL = {66345: (2002033, 4286266), 66346: (2002034, 4286899)}
 
 
 def encounter_entry(plans, qid):
-    if qid not in (*WINDMILL, 66348) or not on('eobj') or not on('event-enemies'):
+    if qid not in (*WINDMILL, 66348, 69401) or not on('eobj') or not on('event-enemies'):
         return None
     q = plans.get(qid)
     if not q or not q.get('trial'):
         return None
+    if qid == 69401:
+        objects = []
+        for st in q['steps']:
+            for e in st.get('targetEobj', []):
+                if (st['seq'], e['eobjId'], e['levelRow']) in ((1,2002646,4335236),(2,2002574,4330015)):
+                    objects.append(dict(seq=st['seq'], eobjBaseId=e['eobjId'], name=e.get('name'),
+                                        placements=[dict(territoryId=153, instanceId=e['levelRow'], position=e['position'])]))
+        return dict(questId=qid, listed=False, eventObjects=objects) if len(objects)==2 else None
     if qid == 66348:
         return dict(questId=qid, listed=False, eventObjects=[
             dict(seq=seq, eobjBaseId=obj, placements=[dict(territoryId=137, instanceId=site)])
@@ -581,6 +594,11 @@ def route_quest_eobj(flow, s, step, entry):
         return stop('unavailable instance prompt')
     if prompt and not (on('battle') and battle_quest(qid)):
         return stop('quest-battle prompt needs %s=prompt|aid-win and an allow-listed quest' % SWITCH['battle'])
+    if qid == 69401:
+        if (not encounter_entry(flow.plans, qid) or flow.table.territory != 153 or len(scenes) != 1 or
+                (seq, base, inst, scenes[0]['scene']) not in ((1,2002646,4335236,3),(2,2002574,4330015,6))):
+            return stop('inactive egg object')
+        it = dict(it, completesStep=True)
     if qid == 66348:
         if (not encounter_entry(flow.plans, qid) or flow.table.territory != 137 or len(scenes) != 1 or
                 (seq, base, inst, scenes[0]['scene']) not in ((1, 2002035, 4291559, 2), (2, 2002639, 4334884, 6))):

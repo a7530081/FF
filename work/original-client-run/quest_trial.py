@@ -66,7 +66,12 @@ def apply(plans, log=None, root=None):
         log('TRIAL %s=%s ignored: trial quests need OF_SCENES_NEW=1 (SceneRun path); nothing added' % (SWITCH, ','.join(map(str, want))))
         return added
     for qid in want:
-        if qid in (66345, 66346, 66348) and (os.environ.get('OF_QUEST_EOBJ') != '1' or
+        if qid == 69401 and (any(os.environ.get(k) != '1' for k in
+                                 ('OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_ALLOW_HANDOVER', 'OF_QUEST_VARS')) or
+                             os.environ.get('OF_QUEST_VARS_SEED') == 'off'):
+            log('TRIAL 69401 needs spawned objects, handovers and seeded quest variables')
+            continue
+        if qid in (66345, 66346, 66348, 69401) and (os.environ.get('OF_QUEST_EOBJ') != '1' or
                                       os.environ.get('OF_QUEST_EVENT_ENEMIES') != '1' or
                                       not os.path.isfile(os.path.join(root or TRIAL_DIR, '..', 'scenes', '%d.json' % qid))):
             log('TRIAL %d needs quest objects and event enemies' % qid)

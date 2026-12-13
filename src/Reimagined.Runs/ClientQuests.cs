@@ -77,6 +77,7 @@ public sealed record QuestDef(int Id, string Name, int Level, string CategoryNam
     // The original E25-D extract collapses four members to a single row. Only the corrected trials carry this route.
     public bool IsTrial { get; init; }
     public bool WindmillTrial => IsTrial && Id is 66345 or 66346;
+    public bool EggTrial => IsTrial && Id==69401;
     public bool CoastTrial => IsTrial && Id==66348;
 
     /// <summary>E25-B: ContentFinderCondition ids of the quest's instance-entry duties and its QuestBattle ids (records "instances" / "questBattles").</summary>
@@ -508,6 +509,20 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         var st = q.Step(p.Seq);
+        if (q.EggTrial)
+        {
+            if (st==null || !st.TargetEobjPlacements.Contains((eobj,instance)) || eventItem!=0 ||
+                !QuestVars.On || !QuestVars.SeedOn) return (false,"egg-site-unavailable",null);
+            if (p.Seq==1 && (eobj,instance)==(2002646,4335236) &&
+                st.Kills is [{EventLevelRow:4292977,BNpcNameId:34,Placement:{TerritoryId:153,BNpcBaseId:1888}}])
+            {
+                p.Credited ??= [];
+                if (!p.Credited.Add(eobj)) return (false,"already-searched",null);
+                return (true,null,View(q.Id,p));
+            }
+            if (p.Seq!=2 || (eobj,instance)!=(2002574,4330015)) return (false,"wrong-egg-stage",null);
+            return Credit(q,p,st,eobj,1);
+        }
         if (q.CoastTrial)
         {
             if (st==null || !st.TargetEobjPlacements.Contains((eobj,instance)) || !ReportTrades || !QuestVars.On || !QuestVars.SeedOn)
@@ -736,6 +751,7 @@ public sealed class QuestRules(QuestCatalog catalog)
     }
 
     private static bool SearchReady(QuestDef q,QuestStepDef st,QuestProgress p) =>
+        q.EggTrial ? p.Seq==1 && p.Credited?.Contains(2002646)==true :
         q.CoastTrial ? p.Seq==2 && p.Credited?.Contains(2002639)==true :
         !q.WindmillTrial || (p.Credited?.Contains(WindmillSite(q.Id).Item1)==true && WindmillGroup(q.Id,st));
 
@@ -764,7 +780,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         var member = st?.Kills.FirstOrDefault(k => k.IsEventEnemy && k.EventLevelRow == levelRow);
         if (st is null || member is null) return (false, "not-an-event-enemy", null);
         if (!SearchReady(q,st,p)) return (false,"search-first",null);
-        if ((bnpcNameId != 0 || q.WindmillTrial || q.CoastTrial) && member.BNpcNameId != bnpcNameId) return (false, "wrong-bnpcname", null);
+        if ((bnpcNameId != 0 || q.WindmillTrial || q.CoastTrial || q.EggTrial) && member.BNpcNameId != bnpcNameId) return (false, "wrong-bnpcname", null);
         p.Credited ??= [];
         if (!p.Credited.Add(levelRow)) return (false, "already-credited", null);
         if (st.TodoCounter is { } c) p.Counters[c] = Math.Min(15, st.Kills.Count(k => k.IsEventEnemy && p.Credited.Contains(k.EventLevelRow)));
@@ -827,6 +843,8 @@ public sealed class QuestRules(QuestCatalog catalog)
             QuestVars.TakeItems(row, p, npc);
             if (!QuestVars.StepDone(row, p)) return (true, null, View(q.Id, p));
         }
+        if (q.EggTrial && (p.Seq!=3 || npc!=1006279 || p.Counters.GetValueOrDefault("UI8BH")!=1))
+            return (false,"egg-required",null);
         if (q.CoastTrial && (!ReportTrades || p.Counters.GetValueOrDefault("UI8BH")!=1))
             return (false,"coast-item-required",null);
         // Reopening after a cancelled reward acknowledges the same trade without a second debit.

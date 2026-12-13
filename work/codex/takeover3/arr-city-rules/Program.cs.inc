@@ -820,6 +820,47 @@ void CheckClueOrders()
     Need(tested==120,"clue orders");
 }
 
+void CheckEgg(string job,QuestCatalog trial)
+{
+    const int id=69401,npc=1006279;
+    var s=Fresh(job,trial,oldTable,true);
+    List<StoryQuestSpawn> group=[];
+    QuestHost Host()=>new QuestHost(s,_=>Op(),_=>{},list=>group=list.Where(x=>x.QuestId==id).ToList()){StationEventEnemies=true};
+    var host=Host();
+    void Reload(){s=Fresh(job,trial,oldTable,true);host=Host();host.RefreshSpawns();}
+    int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id).Seq;
+    Yes(s.QuestAccept(Op(),id,npc),"egg offer");
+    Reload();
+    Need(group.Count==0,"no tortoise on acceptance");
+    No(s.QuestEventEnemyKill(Op(),id,4292977,34),"no premature credit");
+    No(s.QuestInteract(Op(),id,2002043,4292962),"unmarked egg");
+    No(s.QuestInteract(Op(),id,2002574,4330015),"early pickup");
+    No(s.QuestInteract(Op(),id,2002646,4330015),"wrong layer");
+    Yes(s.QuestInteract(Op(),id,2002646,4335236),"search egg");
+    Reload();
+    Need(group is [{LayoutInstanceId:4292977,TerritoryId:153,BNpcNameId:34,BNpcBaseId:1888}] && Seq()==1,"one tortoise");
+    No(s.QuestInteract(Op(),id,2002646,4335236),"already searched");
+    Need(host.OnEnemyDefeated(34,"ambient").Count==0 && Seq()==1,"ambient tortoise");
+    var key="q"+group.Single().Key+".1";
+    Need(host.OnEnemyDefeated(34,"egg",key).Count==1 && Seq()==2 && group.Count==0,"quest tortoise");
+    Reload();
+    No(s.QuestHandOver(Op(),id,npc),"no automatic egg");
+    No(s.QuestInteract(Op(),id,2002646,4335236),"stale search");
+    No(s.QuestInteract(Op(),id,2002043,4292962),"unmarked pickup");
+    No(s.QuestInteract(Op(),id,2002574,4335236),"overlapping search site");
+    Yes(s.QuestInteract(Op(),id,2002574,4330015),"collect egg");
+    Reload();
+    Need(Seq()==3 && s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==id).Counters["UI8BH"]==1,"one egg");
+    No(s.QuestInteract(Op(),id,2002574,4330015),"second egg");
+    No(s.QuestHandOver(Op(),id,1004917),"wrong egg recipient");
+    No(s.QuestComplete(Op(),id,1004917,0),"trade first");
+    Yes(s.QuestHandOver(Op(),id,npc),"egg delivery");
+    Reload();
+    Need(Seq()==255,"egg report ready");
+    Yes(s.QuestComplete(Op(),id,1004917,0),"egg report");
+    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"egg persistence");
+}
+
 void CheckCoast(string job,QuestCatalog trial)
 {
     const int id=66348,npc=1006266;
@@ -2725,7 +2766,7 @@ void CheckOre(string job,string order)
     No(restored.QuestComplete(Op(),id,issuer,3),"ore duplicate reward");
 }
 
-var flags = new[]{"OF_QUEST_EOBJ","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EMOTE","OF_QB44","OF_QB39",TradeMulti.Switch,TradeMulti.HandOverSwitch,QuestVars.Switch,
+var flags = new[]{"OF_QUEST_EOBJ_SPAWN","OF_QUEST_EOBJ","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EMOTE","OF_QB44","OF_QB39",TradeMulti.Switch,TradeMulti.HandOverSwitch,QuestVars.Switch,
     "OF_QB_PROMPT","OF_DUTY","OF_QUEST_BATTLE","OF_QB_WIRE","OF_QB_BIND","OF_SCENES_NEW","OF_QUEST_REPORT_TRADE"};
 var before = flags.ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
 int cases=0;
@@ -2750,6 +2791,12 @@ try
     Environment.SetEnvironmentVariable("OF_QUEST_EVENT_ENEMIES","0");
     Need(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"windmill-off"),[66345,66346],Console.WriteLine)==original,"search requires event enemies");
     Environment.SetEnvironmentVariable("OF_QUEST_EVENT_ENEMIES","1");
+    Environment.SetEnvironmentVariable("OF_QUEST_EOBJ_SPAWN","0");
+    Need(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"egg-off"),[69401],Console.WriteLine)==original,"egg needs level objects");
+    Environment.SetEnvironmentVariable("OF_QUEST_EOBJ_SPAWN","1");
+    var eggPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"egg"),[69401],Console.WriteLine);
+    var eggTrial=QuestCatalog.LoadTrial(eggPath,original);
+    Need(plain.Find(69401)==null && eggTrial.Find(69401)?.EggTrial==true,"opt-in egg");
     var coastPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"coast"),[66348],Console.WriteLine);
     var coastTrial=QuestCatalog.LoadTrial(coastPath,original);
     Need(plain.Find(66348)==null && coastTrial.Find(66348)?.CoastTrial==true,"opt-in coast");
@@ -2963,9 +3010,10 @@ try
             CheckForestDuty(job,true);
             CheckWindmill(job,order,windTrial);
             CheckCoast(job,coastTrial);
+            CheckEgg(job,eggTrial);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66350:0,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?69401:0,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");

@@ -369,6 +369,23 @@ def milkroot_items(qid, lua, definition, event_vars, interactions):
     return result
 
 
+def egg_items(qid, lua, event_vars, interactions):
+    if qid != 69401:
+        return {}
+    # EOBJECT1 shares the area but is not announced. The trade asks for exactly one egg.
+    trade = [x for x in interactions if x.get('sequence') == 3 and x.get('handsOverItems')]
+    rows = [s for s in lua['hooks']['getNpcTradeItemInfo']['steps'] if s['args']]
+    if (len(trade)!=1 or trade[0]['actor']['id']!=1006279 or len(rows)!=1 or
+            not rows[0]['condition'].endswith('p2 == SEQ_3 and p3 == ACTOR0') or
+            rows[0]['args'][0]['expr'] != '{1={1=ITEM0, 2=1, 3=false, 4=0, 5=0, 6=0, 7=0, 8=0}}[p1]' or
+            lua['defines']['ITEM0']['value']!=2003010):
+        raise ValueError('review adamantoise handover')
+    for seq in (2, 3):
+        if [(x['eventItemId'], x['var']) for x in event_vars[seq]] != [(2003010, 'UI8BH')]:
+            raise ValueError('review adamantoise item count')
+    return {(2, 2003010): 0, (3, 2003010): 1}
+
+
 def coast_items(qid, lua, definition, event_vars, interactions):
     """One shared slot changes meaning from bait to the recovered quest item."""
     if qid != 66348:
@@ -466,6 +483,7 @@ def build_quest(qid, srcs, trade, intro):
     seqs = sorted({r[0] for r in ann + acc if r[0] is not None} | set(ev))
     letters = envoy_letters(qid, lua, defn, ev)
     milkroot = milkroot_items(qid, lua, defn, ev, inter)
+    eggs = egg_items(qid, lua, ev, inter)
     coast = coast_items(qid, lua, defn, ev, inter)
     rocks = rock_items(qid, lua, defn, ev, inter)
     burial = burial_item(qid, lua, defn, ev)
@@ -614,6 +632,13 @@ def build_quest(qid, srcs, trade, intro):
             if (seq, x['eventItemId']) in milkroot:
                 r.update(seed=milkroot[seq, x['eventItemId']],
                          seedBasis='ITEM0 usable at seq 2, ITEM1 x1 at report only (held counts INFERRED)')
+                item_rows.append(r)
+                continue
+            if (seq, x['eventItemId']) in eggs:
+                r.update(seed=eggs[seq, x['eventItemId']],
+                         seedBasis='one EOBJECT2 pickup, getNpcTradeItemInfo ITEM0 x1 at seq 3 (held count INFERRED)')
+                if seq == 2:
+                    r['perCredit'] = 1
                 item_rows.append(r)
                 continue
             if (seq, x['eventItemId']) in coast:
