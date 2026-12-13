@@ -5662,6 +5662,31 @@ try
             Yes(woods.QuestComplete(Op(),quest,outpost,-1),"QB11 report");
             Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(quest),"QB11 saved");
             Console.WriteLine($"PASS QB11 synthetic outcomes and report {job} {order}");
+            var eggs=Fresh(job,forest,oldTable,true);
+            const int sacs=69390, recipient=1000449;
+            Yes(eggs.QuestAccept(Op(),sacs,outpost),"forest collection");
+            No(eggs.QuestHandOver(Op(),sacs,recipient),"early eggs");
+            Need(!eggs.QuestKill(Op(),44).Any(x=>x.Quest==sacs),"wrong monster");
+            for(int count=1;count<=3;count++)
+            {
+                // Exercise continuity without a seeded report quantity.
+                if(count==3 && order=="agm") Environment.SetEnvironmentVariable("OF_QUEST_VARS_SEED","off");
+                var credited=eggs.QuestKill(Op(),43).Single(x=>x.Quest==sacs);
+                Environment.SetEnvironmentVariable("OF_QUEST_VARS_SEED",null);
+                Need(credited.Seq==(count==3?255:1) && credited.Counters["UI8BH"]==count,"egg count "+count);
+                eggs=Fresh(job,forest,oldTable,true);
+                Need(eggs.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==sacs).Counters["UI8BH"]==count,"egg reload");
+            }
+            Need(!eggs.QuestKill(Op(),43).Any(x=>x.Quest==sacs),"extra egg");
+            No(eggs.QuestHandOver(Op(),sacs,outpost),"wrong egg receiver");
+            No(eggs.QuestComplete(Op(),sacs,recipient,-1),"egg trade first");
+            Yes(eggs.QuestHandOver(Op(),sacs,recipient),"egg handover");
+            eggs=Fresh(job,forest,oldTable,true);
+            var payment=eggs.QuestComplete(Op(),sacs,recipient,-1);
+            Yes(payment,"egg report");
+            Need(payment.Reward is {Gil:151,Items:[{ItemId:4552,Count:1}]},"egg reward");
+            No(Fresh(job,plain,oldTable,true).QuestComplete(Op(),sacs,recipient,-1),"duplicate egg payment");
+            Console.WriteLine($"PASS 69390 collection, handover and reward {job} {order}");
         }
         if (ul)
         {

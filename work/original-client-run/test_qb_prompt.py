@@ -1354,6 +1354,32 @@ if qops(b,'hand-over'):
     ret(b,65981,10,[1,0,0])
     check('QB11 report',[m['op'] for m in ops(b)]==['hand-over','complete'],b.logs[-5:])
 
+b=bridge(148,completed=[65737],level=5)
+check('69390 requires forest report',not available(69390))
+b=bridge(148,completed=[65737,65981],level=5)
+check('69390 unlocked by forest report',available(69390))
+talk(b,obj(1145504),69390)
+ret(b,69390,0,[1,0,0])
+if qops(b,'accept'):
+    answer(b,entry=entry(69390,1))
+if plays(b)==[0,1]:
+    ret(b,69390,1,[0,0])
+check('69390 offer and accept',69390 in b.evmirror.active and not b.evflow.open and plays(b)==[0,1] and [o['op'] for o in ops(b)]==['accept'],b.logs[-4:])
+for confirm,reward in [(0,0),(1,0),(1,1)]:
+    b=bridge(148,active=[(69390,255)],level=5)
+    eggs=entry(69390,255,counters={'UI8BH':3})
+    b.evmirror.active[69390]=eggs
+    talk(b,obj(1145816),69390)
+    ret(b,69390,2,[confirm,0,0])
+    trade=qops(b,'hand-over')
+    check('69390 trade %d/%d'%(confirm,reward),len(trade)==confirm and
+          (not trade or (trade[0]['npc']==1000449 and [x['eventItemId'] for x in trade[0].get('items',[])]==[2003025])),trade)
+    if trade:
+        answer(b,entry=eggs)
+        ret(b,69390,3,[reward,0,0])
+    check('69390 report %d/%d'%(confirm,reward),plays(b)==[2]+[3]*confirm and
+          [o['op'] for o in ops(b)]==['hand-over']*confirm+['complete']*reward,b.logs[-5:])
+
 song86 = dict(TRIAL, QUEST_TRIAL='66503', QB86='1', QUEST_EOBJ='1', QUEST_REPORT_TRADE='1')
 for key,value in [('QB86','0'),('QB_BIND','strict'),('DUTY','0'),('QB_PROMPT','0'),('QUEST_BATTLE','prompt'),
                   ('QUEST_EOBJ','0'),('QUEST_REPORT_TRADE','0'),('QUEST_VARS_SEED','off')]:

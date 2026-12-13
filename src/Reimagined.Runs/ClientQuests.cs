@@ -1147,6 +1147,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         var st = q.Step(p.Seq);
         if (st is null || st.Type is not ("deliver-item" or "report")) return (false, "not-a-hand-over-step", null);
         if (!st.TargetNpcs.Contains(npc)) return (false, "wrong-npc", null);
+        if (q.Id==69390 && ReportTrades && (p.Seq!=255 || st.ReportTradeNpc!=npc ||
+            p.Counters.GetValueOrDefault("UI8BH")!=3)) return (false,"three-egg-sacs-required",null);
         if (q.IsTrial && q.Id==66057)
         {
             if (p.Seq!=4 || npc!=1006562 || p.Counters.GetValueOrDefault("UI8BH")!=1)
@@ -1231,7 +1233,14 @@ public sealed class QuestRules(QuestCatalog catalog)
             }
             if (!changed) continue;
             var advanced = false;
-            if (KillStepDone(q, st, p) || K1Done(st, p)) { Advance(q, p); advanced = true; }
+            if (KillStepDone(q, st, p) || K1Done(st, p))
+            {
+                // 69390 uses the same nibble for collected items and the report trade.
+                var collected = qid==69390 && ReportTrades ? p.Counters.GetValueOrDefault("UI8BH") : 0;
+                Advance(q, p);
+                if (qid==69390 && ReportTrades && p.Seq==255) p.Counters["UI8BH"]=collected;
+                advanced = true;
+            }
             res.Add((qid, View(qid, p), advanced));
         }
         return res;
