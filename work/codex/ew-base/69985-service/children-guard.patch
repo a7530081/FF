@@ -1,0 +1,24 @@
+diff --git a/src/Reimagined.Runs/RunService.Quests.cs b/src/Reimagined.Runs/RunService.Quests.cs
+--- a/src/Reimagined.Runs/RunService.Quests.cs
++++ b/src/Reimagined.Runs/RunService.Quests.cs
+@@ -62,4 +62,4 @@
+     public QuestOutcome QuestAccept(Operation operation, int questId, int npc) =>
+-        birdEnabled && questId==69973 || heroEnabled && questId is 69934 or 69935
+-            ? Refuse("accept",questId,questId==69973?"bird-proof-required":"hero-proof-required")
++        childrenEnabled && questId==69985 || birdEnabled && questId==69973 || heroEnabled && questId is 69934 or 69935
++            ? Refuse("accept",questId,questId==69985?"children-proof-required":questId==69973?"bird-proof-required":"hero-proof-required")
+             : HeroCheckedAccept(operation,questId,npc);
+@@ -83,4 +83,4 @@
+     public QuestOutcome QuestTalk(Operation operation, int questId, int npc) =>
+-        birdEnabled && questId==69973 || heroEnabled && questId is 69934
+-            ? Refuse("talk",questId,questId==69973?"bird-proof-required":"hero-proof-required")
++        childrenEnabled && questId==69985 || birdEnabled && questId==69973 || heroEnabled && questId is 69934
++            ? Refuse("talk",questId,questId==69985?"children-proof-required":questId==69973?"bird-proof-required":"hero-proof-required")
+             : HeroCheckedTalk(operation,questId,npc);
+@@ -197,4 +197,5 @@
+         var rules = QRules();
++        if (childrenEnabled && questId==69985) return Refuse("complete",questId,"children-proof-required");
+         if (birdEnabled && questId==69973) return Refuse("complete",questId,"bird-proof-required");
+-        if (heroEnabled && questId==69934) return Refuse("complete",questId,questId==69973?"bird-proof-required":"hero-proof-required");
++        if (heroEnabled && questId==69934) return Refuse("complete",questId,questId==69985?"children-proof-required":questId==69973?"bird-proof-required":"hero-proof-required");
+         if (OutpostProofManaged(questId)) return Refuse("complete",questId,"outpostproof-proof-required");

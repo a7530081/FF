@@ -1,0 +1,151 @@
+diff --git a/src/Reimagined.Runs/ChildrenJourney.cs b/src/Reimagined.Runs/ChildrenJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/ChildrenJourney.cs
+@@ -0,0 +1,146 @@
++using S=Reimagined.Runs.StoryDuty;
++using P=Reimagined.Runs.PhysicalDuty;
++using E=Reimagined.Runs.DutyObjective;
++using L=Reimagined.Runs.RecordedLayout69985;
++namespace Reimagined.Runs;
++
++public sealed partial class RunService
++{
++    private bool childrenEnabled;
++    public void AttachChildrenRoute(bool enabled=false)=>childrenEnabled=enabled;
++
++    public QuestOutcome TakeChildren(Operation op,RouteKey k,OpeningVisit? start,bool eligible,bool enabled=false)
++    {
++        if(!enabled || !childrenEnabled || !eligible || k?.Quest!=69985 || !SameRoute(op,k,0) ||
++           start is not {Visit.SeqZero:0,OfferScene:0,Offered:true,Accepted:true,Prompt:null,AL:0,Flag:false} ||
++           !SeenAt(start.Visit,k,new(1040478,8957106,956,null),new(1,
++                Enumerable.Range(0,8).Select(i=>new SceneActor(1040479+i,8957107+i,956,i)).ToArray(),[],[])) ||
++           QRules().Catalog.Find(69985) is not {Level:89,IssuerNpc:1040478,IssuerTerritory:956} q ||
++           !q.Previous.SequenceEqual([69984]) || q.NextSeq(0)!=1)
++            return Refuse("accept",69985,"children-offer");
++        return HeroCheckedAccept(op,69985,1040478);
++    }
++
++    public QuestOutcome ChildrenOpen(Operation op,RouteKey k,SceneVisit? v,int? al,bool? flag,P.Open? prompt,bool enabled=false)
++    {
++        if(!enabled || !childrenEnabled || k?.Quest!=69985 || !SameRoute(op,k,1) || al!=0 || flag!=false ||
++           v?.SeqZero!=0 || !SeenAt(v,k,new(1040487,8957141,956,8),
++              new(10,[],[1036118,1036118,1036119,1026569,1026571,1026570,1032779,1036120,1015833],[])) ||
++           prompt!=new P.Open(10,"LogMessageContentOpen",81,1000))
++            return Refuse("talk",69985,"children-open");
++        return HeroCheckedTalk(op,69985,1040487);
++    }
++
++    // The second result commits the exact first return, including the admission evidence.
++    public sealed record ChildrenFight(S.Ticket Ticket,P.Entry? Door,L.Activation? Layer,L.Arrival? Layout,
++        P.Display Display,S.Result Result,E.Evidence? Objectives);
++    public sealed record ChildrenReturn(ChildrenFight Fight,S.Win Win,S.Arrival Arrival,int Level,int[] Scenes,
++        int[] Films,bool? Finished,P.Open? Next,string Id);
++    private static bool ChildrenEntry(RouteKey k,ChildrenFight? f,bool first)
++    {
++        if(f?.Ticket?.Session is not {Instance:>0} a || a!=new S.Active(k.Owner,k.Actor,69985,k.Attempt,a.Instance) ||
++           f.Ticket!=(first?new S.Ticket(a,2,786,81,978):new S.Ticket(a,4,790,20077,995)) ||
++           f.Result?.Registered!=f.Ticket || P.MatchesDisplay(a,f.Ticket.Stage,f.Display,true)!=true)return false;
++        if(first ? f.Objectives?.Verdict!=f.Result || E.Consistent(a,2,f.Objectives,true)!=true
++                 : f.Objectives!=null)return false;
++        if(f.Door!=null)return f.Layer==null && f.Layout==null && P.SameVictory(a,f.Ticket.Stage,f.Door,f.Result,true);
++        return first && L.MatchesHistory(a,2,f.Layer,f.Layout,true) &&
++               f.Result.Entered==f.Ticket && f.Result.Reported==f.Ticket;
++    }
++    private static object ChildrenResultRequest(Operation op,RouteKey key,ChildrenFight fight,ChildrenReturn? prior)=>
++        new {kind="children-result",op.CharacterId,key,fight,prior};
++    private static object ChildrenReturnRequest(Operation op,RouteKey key,ChildrenReturn back,ChildrenReturn? prior)=>
++        new {kind="children-return",op.CharacterId,key,back,prior};
++
++    private bool ChildrenHistory(SaveState state,Operation op,RouteKey key,ChildrenReturn? back,ChildrenReturn? prior)
++    {
++        if(back?.Fight?.Ticket?.Session is null || string.IsNullOrWhiteSpace(back.Id))return false;
++        var ack=AfterContactRecord<S.Ack>(state,op,back.Id,ChildrenReturnRequest(op,key,back,prior));
++        return ack is {Accepted:true,Entry.Quest:69985} && ack.Entry.Seq==(prior==null?4:6);
++    }
++
++    public S.Ack ChildrenWon(Operation op,RouteKey k,ChildrenFight f,ChildrenReturn? prior,bool enabled=false)
++    {
++        bool first=prior==null;
++        if(!enabled || !childrenEnabled || k?.Quest!=69985 || !ChildrenEntry(k,f,first) ||
++           !SameRoute(op,k,f.Ticket.Stage,f.Ticket) ||
++           (!first && prior?.Fight?.Ticket?.Session?.Instance==f.Ticket.Session.Instance))
++            return S.Refused("children-entry");
++        return store.Mutate(op,ChildrenResultRequest(op,k,f,prior),state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if((!first && !ChildrenHistory(state,op,k,prior,null)) ||
++               !LogOf(c).Active.TryGetValue(69985,out var p) || p.Seq!=f.Ticket.Stage)return S.Refused("children-prior");
++            return S.Victory(op,QRules().Catalog.Find(69985)!,p,f.Ticket.Session,f.Result,true);
++        });
++    }
++
++    public S.Ack ChildrenBack(Operation op,RouteKey k,ChildrenReturn back,ChildrenReturn? prior,bool enabled=false)
++    {
++        bool first=prior==null;
++        if(!enabled || !childrenEnabled || k?.Quest!=69985 || back?.Id!=op.Id ||
++           back is not {Win:not null,Arrival:{SeqZero:>=0 and <=255},Finished:true} ||
++           !ChildrenEntry(k,back.Fight,first) ||
++           !SameRoute(op,k,first?3:5,back.Fight.Ticket,back.Win) ||
++           (first ? back.Level!=8957166 || back.Scenes is not [28,29] || back.Films is not [2701,2702] ||
++                    back.Next!=new P.Open(29,"LogMessageContentOpen",20077,1007)
++                  : back.Level!=8957152 || back.Scenes is not [42] || back.Films is not [2703] || back.Next!=null))
++            return S.Refused("children-arrival");
++        return store.Mutate(op,ChildrenReturnRequest(op,k,back,prior),state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var ack=AfterContactRecord<S.Ack>(state,op,back.Win.ReceiptId,ChildrenResultRequest(op,k,back.Fight,prior));
++            if(ack?.Accepted!=true || ack.Checkpoint!=back.Win || !LogOf(c).Active.TryGetValue(69985,out var p))
++                return S.Refused("children-result");
++            return S.Return(op,QRules().Catalog.Find(69985)!,p,back.Fight.Ticket.Session,back.Win,back.Arrival,true);
++        });
++    }
++
++    private static object ChildrenTalkRequest(Operation op,RouteKey key,ChildrenReturn first,ChildrenReturn second,SceneVisit talk)=>
++        new {kind="children-talk",op.CharacterId,key,first,second,talk};
++
++    public QuestOutcome ChildrenTalk(Operation op,RouteKey k,ChildrenReturn first,ChildrenReturn second,
++        SceneVisit talk,int? al,bool? flag,bool enabled=false)
++    {
++        if(!enabled || !childrenEnabled || k?.Quest!=69985 || first==null || second?.Fight?.Ticket==null ||
++           !SameRoute(op,k,6,second.Fight.Ticket,second.Win,second.Id) || al!=0 || flag!=false ||
++           talk?.SeqZero!=0 || !SeenAt(talk,k,new(1040503,8957153,956,42),
++              new(43,[],[1036118,1036118,1036119,1026569,1026571,1026570,1032779,1036120,1015833,1036857],[])))
++            return Refuse("talk",69985,"children-cast");
++        return store.Mutate(op,ChildrenTalkRequest(op,k,first,second,talk),state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var rules=QRules();
++            if(!ChildrenHistory(state,op,k,second,first) || !LogOf(c).Active.TryGetValue(69985,out var p) || p.Seq!=6)
++                return Refuse("talk",69985,"children-history");
++            var (ok,why,entry)=rules.Talk(LogOf(c),rules.Catalog.Find(69985)!,1040503);
++            return ok ? new QuestOutcome("talk",69985,true,null,entry,false,false,null,[],entry!.Slot)
++                      : Refuse("talk",69985,why??"children-talk");
++        });
++    }
++
++    public QuestOutcome ChildrenReport(Operation op,RouteKey k,ChildrenReturn first,ChildrenReturn second,
++        SceneVisit talk,string talkId,SceneVisit visit,Func<RouteKey,string,SingleSlotProof?>? host,bool enabled=false)
++    {
++        var rule=SingleSlotRules[69985];
++        if(!enabled || !childrenEnabled || k?.Quest!=69985 || first==null || second?.Fight?.Ticket==null ||
++           !SameRoute(op,k,255,second.Fight.Ticket,second.Win,second.Id) ||
++           visit==null || visit.SeqZero!=null || !SeenAt(visit,k,rule.Receiver,new(53,[],[],[])) ||
++           host?.Invoke(k,op.Id) is not {DefaultHandled:true,CalledAccept:false,CalledAnnounce:false,
++             Active:true,Aborted:false,Reached:>0,Hidden:[],Positions:[],Reply:true,Choice:-1,Item:0,High:null} p ||
++           p.Key!=k || p.Operation!=op.Id || p.Target!=rule.Receiver || p.Scene!=53 ||
++           p.Reached>=p.Interacted || p.Interacted>=p.Dispatched || p.Dispatched>=p.RewardAccepted ||
++           p.RewardAccepted>=p.Completed || p.Completed>=p.Finished)return Refuse("complete",69985,"children-proof");
++        return store.Mutate(op,new {kind="children-report",op.CharacterId,k,first,second,talk,talkId,visit,p},state=>
++        {
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var row=AfterContactRecord<QuestOutcome>(state,op,talkId,ChildrenTalkRequest(op,k,first,second,talk));
++            if(row is not {Accepted:true,Entry.Seq:255})return Refuse("complete",69985,"children-talk-proof");
++            return PayCheckedDuty(c,69985,rule.Receiver.Npc,-1,rule.Rewards);
++        });
++    }
++}
