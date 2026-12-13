@@ -77,4 +77,31 @@ for k in sorted(candidates):
     placements = [r for r,v in levels.items() if v['Type']==9 and v['Object']==k]
     print('Appearance candidate only:', k, 'rank', row['Rank'], 'Level placements', placements)
     assert not placements
+# One shared replay fixture. Verify the exact evidence for every inferred join.
+fixture = read('work/codex/takeover3/arr-city-rules/70057-isolated.json')
+steps = {s['seq']:s for s in fixture['steps']}
+scenes = {s['scene']:s['steps'] for s in lua['scenes']}
+assert fixture['questId']==70057 and fixture['trial']['order']=='INFERRED'
+assert steps[2]['targetEnpc'][0]['enpcBaseId']==defines['ACTOR2']==1006633
+assert steps[2]['interactions'][0]['headScene']==3
+obj, = steps[3]['targetEobj']
+assert (obj['territoryId'],obj['levelRow'],obj['eobjId'])==(140,4301817,2002252)
+assert steps[3]['type']=='quest-battle' and steps[3]['questBattleId']==5060
+prompt, = steps[3]['interactions']
+assert prompt['actorId']==obj['eobjId'] and not prompt['completesStep']
+assert prompt['startsQuestBattle']['questBattleId']==defines['QUESTBATTLE0']
+assert prompt['headScene']==steps[3]['scenes'][0]['scene']==7
+assert [(i,t['args']) for i,seq in scenes.items() for t in seq if t['method']=='YesNoQuestBattle']==[(7,[{'define':'QUESTBATTLE0'},True])]
+assert any(t['kind']=='scene_end' and '< 49' in t.get('condition','') for t in scenes[7])
+assert any(t['kind']=='scene_end' and '== false' in t.get('condition','') for t in scenes[7])
+for i in [9,10]:
+    assert [t['speakerKey'] for t in scenes[i] if t['kind']=='talk']==['ADALBERT']
+assert steps[4]['type']=='enter-area' and steps[4]['arrivalTerritory']==140
+assert [s['scene'] for s in steps[4]['scenes']]==[11]
+for i,expected in [(8,[262]),(11,[294,264])]:
+    assert [defines[t['args'][0]['define']] for t in scenes[i] if t['kind']=='cutscene']==expected
+    for clip in expected:
+        doc=read(f'data/story/cutscenes/{clip}.json')
+        assert 70057 in doc['playedByQuests'] and doc['level']==[tt[1044 if clip==264 else 140]['Bg']]
+print('70057 isolated prompt 7, content 8, inferred return 11. Cutscene 264 background does not change the arrival territory.')
 print('OPEN: encounter scripts, actors, spawn points, timing, live scene order. SG is not a spawn.')

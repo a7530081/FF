@@ -5040,19 +5040,13 @@ try
     // TC IsAcceptDirectorResult checks SEQ_3 despite the static result listener on 4.
     // No playable registration until the battle world and encounter are bound.
     var westDoc=JsonNode.Parse(File.ReadAllBytes(uniformPath))!.AsObject();
-    var westRow=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/quests/definitions-e25d.json")))!
-        ["quests"]!.AsArray().Single(x=>(int)x!["questId"]! == 70057)!.DeepClone();
+    var westRow=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"work/codex/takeover3/arr-city-rules/70057-isolated.json")))!;
     var westSteps=westRow["steps"]!.AsArray();
     var westEntry=westSteps.Single(x=>(int)x!["seq"]! == 3)!;
     var westReturn=westSteps.Single(x=>(int)x!["seq"]! == 4)!;
     Need((int)westEntry["targetEobj"]![0]!["eobjId"]! == 2002252 &&
         (int)westEntry["targetEobj"]![0]!["levelRow"]! == 4301817,"west marker");
-    westRow["trial"]=new JsonObject{["basis"]="isolated 865 rules only"};
-    westRow["questBattles"]=new JsonArray(new JsonObject{["questBattleId"]=5060});
-    westEntry["type"]="quest-battle";
-    westEntry["questBattleId"]=5060;
-    westReturn["type"]="enter-area";
-    westReturn["arrivalTerritory"]=140;
+    Need((int)westEntry["questBattleId"]! ==5060 && (int)westReturn["arrivalTerritory"]! ==140,"west battle and return");
     westDoc["quests"]!.AsArray().Add(westRow);
     Need(plain.Find(69409)==null && !dutyData.Duties.ContainsKey(15),"Castrum closed by default");
     foreach(var flag in new[]{"OF_DUTY","OF_DUTY_COMBAT","OF_DUTY_CASTRUM_TRIAL","OF_SCENES_NEW"})

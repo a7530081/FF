@@ -1096,6 +1096,26 @@ talk(b,obj(4270118),69409)
 ret(b,69409,13,[1,0,17,19])
 check('fort report',[(o['op'],o['choice']) for o in ops(b)]==[('complete',0)],b.logs[-4:])
 
+# Isolated 70057 data only. A return must not start combat or imply a win.
+env(**TRIAL)
+west=evf.load_json(os.path.join(HERE,'..','codex','takeover3','arr-city-rules','70057-isolated.json'))
+b=bridge(1049,active=[(70057,4)],level=49)
+check('west arena has no arrival',not plays(b) and not ops(b))
+for zone,seq,status in [(147,4,0),(140,3,0),(140,4,53),(140,4,0)]:
+    b=bridge(zone,active=[(70057,seq)],level=49)
+    check('west closed by default',70057 not in b.evflow.plans.quests)
+    b.evflow.plans.quests[70057]=west
+    arrival=b.evflow._trial_arrival(70057,140,4,11)
+    if zone!=140 or seq!=4:
+        check('west no early arrival',arrival is None and not ops(b))
+        continue
+    b._events_apply(arrival)
+    check('west return once',plays(b)==[11] and b.evflow._trial_arrival(70057,140,4,11) is None and not ops(b))
+    ret(b,70057,11,[0,0],status=status)
+    check('west return status %d'%status,[(x['op'],x['questId']) for x in ops(b)]==([] if status else [('room-arrival',70057)]))
+    if not status and ops(b):
+        answer(b,entry=entry(70057,255))
+    check('west return released',not b.evflow.open)
 # Use the trial data for arrivals. Never infer a clear from a zone sync.
 final_cfg=dict(TRIAL,QUEST_TRIAL='70058',QB5061='1',DUTY_PRAETORIUM_TRIAL='1',DUTY_ULTIMA_TRIAL='1')
 env(**final_cfg)
