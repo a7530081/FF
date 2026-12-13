@@ -434,6 +434,14 @@ rescue["type"]="quest-battle";
 rescue["questBattleId"]=57;
 sylphDoc["quests"]!.AsArray().Add(claxio);
 var claxioDef=QuestBattleInstanceDef.Load(Path.Combine(root,"work/codex/takeover3/arr-city-rules/qb57-trial.json"))[66260];
+var tavern=sylphDoc["quests"]!.AsArray().Single(x=>(int)x!["questId"]! ==69395)!["steps"]![1]!;
+var drunk=tavern["targetEnpc"]!.AsArray().Single()!;
+var tavernLua=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/story/scenes/69395.json")))!;
+Need((int)drunk["territoryId"]! ==153 && (int)drunk["levelRow"]! ==3767183 &&
+    (int)tavernLua["defines"]!["ITEM0"]!["value"]! ==2003006 &&
+    tavernLua["scenes"]!.AsArray().Single(x=>(int)x!["scene"]! ==2)!["steps"]!.AsArray()
+        .Any(x=>(string?)x!["method"]=="Inventory"),"tavern item and placement");
+tavern["type"]="station-proof";
 var sylphPath=Path.Combine(sandbox,"sylph.json");
 File.WriteAllText(sylphPath,sylphDoc.ToJsonString());
 var sylphTrial=QuestCatalog.LoadTrial(sylphPath,original);
@@ -477,6 +485,64 @@ void CheckMushroomOrders()
     }
     Need(tested.Count==120,"all mixed objective orders");
     Console.WriteLine("PASS 120 mushroom action orders");
+}
+
+void CheckTavern(string job)
+{
+    const int id=69395, barkeep=1000590, trader=1006193;
+    var s=Fresh(job,sylphTrial,oldTable,true);
+    Yes(s.QuestAccept(Op(),66261,1000580),"chief");
+    No(s.QuestTalk(Op(),66261,1000734),"ranch second");
+    Yes(s.QuestTalk(Op(),66261,1000168),"Adders");
+    Yes(s.QuestTalk(Op(),66261,1000734),"ranch");
+    Yes(s.QuestComplete(Op(),66261,barkeep,-1),"chief report");
+    RunService.StationReceipt? receipt=null;
+    s.AttachStationReceipts((op,qid)=>receipt,true);
+    var accept=Op();
+    Yes(s.QuestAccept(accept,id,barkeep),"tavern offer");
+    QuestOutcome Send(Proof p)
+    {
+        receipt=new(accept.OwnerId,accept.CharacterId,accept.Id,p);
+        return s.QuestStationReceipt(Op(),id);
+    }
+    var use=new Proof(new Stage(1,7,id,1,153),1,true,ActionKind.UseOnNpc,0,1002934,3767183,Item:2003006);
+    No(s.QuestTalk(Op(),id,1002934),"opening inventory is not item use");
+    No(Send(use with {Confirmed=false}),"cancel");
+    No(Send(use with {Target=1002935}),"wrong drunk");
+    No(Send(use with {Instance=0}),"missing placement");
+    No(Send(use with {Item=2000571}),"wrong quest item");
+    No(s.QuestComplete(Op(),id,barkeep,-1),"before use");
+    var used=Send(use);
+    Yes(used,"tavern use");
+    Need(Project(use.Context,[use],true) is {AL:1,ThresholdReached:true} && used.Entry!.Seq==255 && !used.Entry.Counters.ContainsKey("UI8AL"),"tavern objective");
+    No(Send(use),"duplicate use");
+    s=Fresh(job,sylphTrial,oldTable,true);
+    Yes(s.QuestComplete(Op(),id,barkeep,-1),"tavern report");
+    s=Fresh(job,plain,oldTable,true);
+    Yes(s.QuestAccept(Op(),69396,barkeep),"keepsake");
+    Yes(s.QuestTalk(Op(),69396,1003272),"market");
+    No(s.QuestTalk(Op(),69396,1001208),"trade required");
+    Yes(s.QuestHandOver(Op(),69396,1001208),"deliver");
+    Yes(s.QuestTalk(Op(),69396,1007721),"docks");
+    Yes(s.QuestTalk(Op(),69396,1003393),"Aleport");
+    No(s.QuestComplete(Op(),69396,trader,0),"before keepsake");
+    Yes(s.QuestHandOver(Op(),69396,trader),"keepsake delivery");
+    Yes(s.QuestComplete(Op(),69396,trader,0),"keepsake report");
+    Yes(s.QuestAccept(Op(),69397,trader),"wine");
+    Need(!s.QuestKill(Op(),33).Any(x=>x.Quest==69397),"not a coeurl");
+    for(int i=1;i<=3;i++)
+    {
+        var death=Op();
+        var e=s.QuestKill(death,28).Single(x=>x.Quest==69397);
+        Need(e.Seq==(i==3?255:1) && s.QuestKill(death,28).Single().Seq==e.Seq,"coeurl count");
+    }
+    Yes(s.QuestHandOver(Op(),69397,trader),"wine ingredients");
+    Yes(s.QuestComplete(Op(),69397,trader,-1),"wine report");
+    Yes(s.QuestAccept(Op(),66273,trader),"friendship");
+    Yes(s.QuestHandOver(Op(),66273,barkeep),"friendship delivery");
+    Yes(s.QuestComplete(Op(),66273,barkeep,0),"friendship report");
+    var snapshot=Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op());
+    Need(new[]{66261,id,69396,69397,66273}.All(snapshot.Completed.Contains),"tavern reload");
 }
 
 void CheckClaxio(string job)
@@ -1836,9 +1902,10 @@ try
             CheckMushrooms(job,order);
             CheckSupply(job,order);
             CheckClaxio(job);
+            CheckTavern(job);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66260:0,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66273:0,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");

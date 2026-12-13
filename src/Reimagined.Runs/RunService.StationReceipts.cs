@@ -26,6 +26,7 @@ public sealed partial class RunService
         66157 => (2,145,4),
         66246 => (2,152,3),
         66255 => (3,152,6),
+        69395 => (1,153,1),
         _ => null
     };
 
@@ -37,6 +38,8 @@ public sealed partial class RunService
             if(q.NextSeq(i)!=i+1 || q.Step(i)?.Type!="talk") return false;
         return q.Id switch
         {
+            69395 => q.IssuerNpc==1000590 && q.ReceiverNpc==1000590 && q.Previous.SequenceEqual([66261]) &&
+                step.TargetNpcs.SequenceEqual([1002934]) && step.Qty==1 && step.TodoCounter=="UI8AL",
             66255 => q.IssuerNpc==1000580 && q.ReceiverNpc==1000580 && q.Previous.SequenceEqual([69394]) &&
                 q.Step(1)!.TargetNpcs.Order().SequenceEqual([1000277,1000545,1000553,1000585]) &&
                 QuestVars.Rule8(q,1) is {Kind:"shared", Targets.Count:4} interview &&
