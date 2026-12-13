@@ -60,10 +60,10 @@ def rel(p):
     return os.path.relpath(p, ROOT).replace('\\', '/')
 
 
-def build(*, limsa=False, captain=False, shadow=False, copper=False, ifrit=False, company=False):
-    if sum((limsa,captain,shadow,copper,ifrit,company)) > 1:
+def build(*, limsa=False, captain=False, shadow=False, copper=False, ifrit=False, company=False, sylph=False):
+    if sum((limsa,captain,shadow,copper,ifrit,company,sylph)) > 1:
         raise SystemExit('choose one trial')
-    selected = (46, 47, 48) if company else (45,) if ifrit else (44,) if copper else (38,) if shadow else (39,) if captain else (35,) if limsa else BATTLES
+    selected = (57,) if sylph else (46, 47, 48) if company else (45,) if ifrit else (44,) if copper else (38,) if shadow else (39,) if captain else (35,) if limsa else BATTLES
     tt = C.rd('TerritoryType')
     qbs = C.rd('QuestBattle')
     cfcs = C.rd('ContentFinderCondition')
@@ -78,7 +78,7 @@ def build(*, limsa=False, captain=False, shadow=False, copper=False, ifrit=False
     overlay = {(r['questBattleId'], r['levelRow'], r['param']): r for r in load(OVERLAY)['rows'] if r.get('role') == 'enemy'}
     out = []
     for qb in selected:
-        section = ('### QB%d - %d' % (qb, {46:66216, 47:66218, 48:66217}[qb])) if company else '### QB45 - 65879' if ifrit else '### QB44 - 66196' if copper else '### QB38 - 66087' if shadow else '### QB39 - 65872' if captain else '### QB35 - 66079' if limsa else PLAN_SECTION[qb]
+        section = '### QB57 - 66260' if sylph else ('### QB%d - %d' % (qb, {46:66216, 47:66218, 48:66217}[qb])) if company else '### QB45 - 65879' if ifrit else '### QB44 - 66196' if copper else '### QB38 - 66087' if shadow else '### QB39 - 65872' if captain else '### QB35 - 66079' if limsa else PLAN_SECTION[qb]
         d = files[qb]
         t = terr_of[qb]
         trow, qrow = tt[t], qbs[qb]
@@ -100,6 +100,21 @@ def build(*, limsa=False, captain=False, shadow=False, copper=False, ifrit=False
                     [s['scene'] for s in lua['scenes'] if any(a.get('method') == 'YesNoQuestBattle' and
                         a['args'] == [dict(define='QUESTBATTLE0')] for a in s['steps'])] != [5,13 if qb == 47 else 6]):
                 raise SystemExit('review company rescue quest %d' % quest_id)
+        elif sylph:
+            source = load(os.path.join(ROOT, 'data', 'original-client', 'quests', 'e27-gap-data-2', '66260.json'))
+            lua = load(os.path.join(ROOT, 'data', 'story', 'scenes', '66260.json'))
+            clue = source['questBattleEntry']
+            steps = source['definition']['steps']
+            prompt = battle = steps[3]
+            if ((quest_id,t,d['entry']['actor']['id'],d['entry']['promptScene']) != (66260,303,1000580,4) or
+                    [(s['seq'],s['type']) for s in steps] != [(0,'accept'),(1,'talk'),(2,'talk'),(3,'talk'),(255,'report')] or
+                    (clue['questBattleId'],clue['seq'],clue['actorId'],clue['scene']) != (57,3,1002998,4) or
+                    [(n['enpcBaseId'],n['levelRow'],n['territoryId']) for n in prompt['targetEnpc']] != [(1002998,3853930,152)] or
+                    int(levels[3853930]['Object']) != 1002998 or int(levels[3853930]['Territory']) != 152 or
+                    lua['defines']['QUESTBATTLE0']['value'] != 57 or
+                    not any(s['scene']==4 and any(a.get('method')=='YesNoQuestBattle' and
+                        a['args']==[dict(define='QUESTBATTLE0')] for a in s['steps']) for s in lua['scenes'])):
+                raise SystemExit('QB57: review conflicting entry evidence')
         elif ifrit:
             if (quest_id, t, cfc, d['entry']['promptScene']) != (65879, 275, 339, 8) or [
                     (s['seq'], s['type']) for s in steps] != [(0,'accept'), (1,'talk'), (2,'wait-at-location'),
@@ -133,6 +148,8 @@ def build(*, limsa=False, captain=False, shadow=False, copper=False, ifrit=False
         entry = d['entry']['actor']
         actors = [dict(kind=entry['listenerKind'], id=int(entry['id']), source='%s entry.actor (%s; confidence %s)' % (
             rel(os.path.join(QB_DIR, '%d.json' % qb)), d['entry'].get('label', ''), d['entry'].get('confidence')))]
+        if sylph:
+            actors = [dict(kind='npc', id=1002998, source='INFERRED: seq 3 Level 3853930, scene 4 has no speaker. Legacy seq 2 NPC 1000580 disputed.')]
         if shadow:
             if (quest_id, prompt['seq'], prompt['type'], battle['seq'], d['entry']['promptScene']) != (
                     66087, 2, 'wait-at-location', 3, 8) or [(o['eobjId'], o['levelRow']) for o in prompt['targetEobj']] != [(2001427,3978247)]:
@@ -147,7 +164,7 @@ def build(*, limsa=False, captain=False, shadow=False, copper=False, ifrit=False
             actors = [dict(kind='eobj', id=2001592, source='INFERRED: SEQ_02 wait location before SEQ_03 captivity. Scene 8 timing OPEN.')]
         if company:
             actors = [dict(kind='npc', id=crew['enpcBaseId'], source='INFERRED: ACTOR4 and EVENTRANGE0 are both announced at sequence 2. Prompt scene order OPEN.')]
-        for kind, aid in ([] if limsa or captain or shadow or copper or ifrit or company else PROMPT_CLUES[qb]):
+        for kind, aid in ([] if limsa or captain or shadow or copper or ifrit or company or sylph else PROMPT_CLUES[qb]):
             if not any(a['id'] == aid for a in actors):
                 actors.append(dict(kind=kind, id=aid, source='%s section 3.1 (Codex live-support STATUS / R10 route: clue tier)' % SPEC))
         enemies = []
@@ -242,8 +259,25 @@ def main():
     copper = '--copper' in sys.argv
     ifrit = '--ifrit' in sys.argv
     company = '--company' in sys.argv
-    doc = build(limsa=limsa, captain=captain, shadow=shadow, copper=copper, ifrit=ifrit, company=company)
-    if company:
+    doc = build(limsa=limsa, captain=captain, shadow=shadow, copper=copper, ifrit=ifrit, company=company, sylph='--sylph' in sys.argv)
+    if '--sylph' in sys.argv:
+        target = os.path.join(ROOT, 'work', 'codex', 'takeover3', 'arr-city-rules', 'qb57-trial.json')
+        doc['switch'] = 'Offline only. No live registration.'
+        b, = doc['battles']
+        b.update(promptScene=4, waive=False, waiveReason='OPEN: scene actor and Level 4261155 name')
+        b['sources'] += ['data/original-client/quests/e27-gap-data-2/66260.json','data/story/scenes/66260.json']
+        enemies = b['enemies']
+        unbound = [e for e in enemies if e['status'] != 'bound']
+        if (len({e['levelRow'] for e in enemies}) != len(enemies) or len(enemies)!=11 or
+                [(e['levelRow'], e['bnpcBaseId'], e['candidate']['bnpcNameId']) for e in unbound] != [(4261155,1584,68)] or
+                [e['bnpcNameId'] for e in enemies if e['bnpcBaseId']==1584 and e['status']=='bound'] != [69]*3 or
+                any(e['status']=='bound' and e['bnpcNameId']!=e['candidate']['bnpcNameId'] for e in enemies)):
+            raise SystemExit('QB57: review disputed placement')
+        e = unbound[0]
+        e['alternatives'].append(dict(**e['candidate'], source='Legacy reference, not confirmed'))
+        e.update(candidate=dict(bnpcNameId=69,name=next(r['name'] for r in enemies if r['bnpcNameId']==69),tier='INFERRED: three other Base 1584 placements'),
+                 evidenceTier='OPEN: 68 vs 69. No local placement-specific name.', nameplateCheck='OPEN')
+    elif company:
         target = os.path.join(ROOT, 'work', 'codex', 'takeover3', 'arr-city-rules', 'qb-company-trial.json')
         doc['switch'] = 'Offline only. No live registration.'
         for b in doc['battles']:

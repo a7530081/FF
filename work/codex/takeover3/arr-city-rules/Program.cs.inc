@@ -427,6 +427,13 @@ liquid["type"]="station-proof";
 liquid["kills"]=new JsonArray();
 sylphDoc["quests"]!.AsArray().Add(rootRow);
 sylphDoc["quests"]!.AsArray().Add(companyDefs.Single(x=>(int)x!["questId"]! ==66251)!.DeepClone());
+var claxio=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/quests/e27-gap-data-2/66260.json")))!["definition"]!.DeepClone();
+var rescue=claxio["steps"]![3]!;
+Need((int)rescue["interactions"]![0]!["startsQuestBattle"]!["questBattleId"]! ==57,"Claxio scene");
+rescue["type"]="quest-battle";
+rescue["questBattleId"]=57;
+sylphDoc["quests"]!.AsArray().Add(claxio);
+var claxioDef=QuestBattleInstanceDef.Load(Path.Combine(root,"work/codex/takeover3/arr-city-rules/qb57-trial.json"))[66260];
 var sylphPath=Path.Combine(sandbox,"sylph.json");
 File.WriteAllText(sylphPath,sylphDoc.ToJsonString());
 var sylphTrial=QuestCatalog.LoadTrial(sylphPath,original);
@@ -470,6 +477,53 @@ void CheckMushroomOrders()
     }
     Need(tested.Count==120,"all mixed objective orders");
     Console.WriteLine("PASS 120 mushroom action orders");
+}
+
+void CheckClaxio(string job)
+{
+    const int id=66260, npc=1002998, site=3853930, elder=1000580;
+    var s=Fresh(job,sylphTrial,oldTable,true);
+    int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==id).Seq;
+    Yes(s.QuestAccept(Op(),id,elder),"Claxio offer");
+    Yes(s.QuestTalk(Op(),id,1002937),"Claxio witness");
+    var table=new Dictionary<int,QuestBattleInstanceDef>{{id,claxioDef}};
+    QuestBattleInstanceHost Host(string tokens)=>new(table,sylphTrial,s,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(tokens))
+    {
+        DutyOn=()=>true,
+        EnterWorld=(def,story,comp)=>
+        {
+            Need(def.TerritoryTypeId==303 && def.Cfc==350 && def.HostTerritoryId==152 &&
+                 story.Enemies.Count()==11,"Claxio instance");
+            return (null,new QuestBattleSpot(152,1,2,3,0));
+        }
+    };
+    StationTrial Trial(QuestBattleInstanceHost h)=>new(StationTrial.Parse(null,"instance",""),sylphTrial,s,_=>Op(),_=>{}) {Instance=h};
+    var strict=Trial(Host(""));
+    table[id]=claxioDef with {Waive=true};
+    No(Trial(Host("names=candidate")).BattleEnter(id,57,elder,0,1146516),"no legacy seq2 entry");
+    Yes(s.QuestTalk(Op(),id,elder),"Claxio search");
+    No(s.QuestTalk(Op(),id,npc),"no dialogue bypass");
+    No(s.QuestComplete(Op(),id,elder,-1),"before rescue");
+    Need(strict.BattleCheck(id,57,npc,0,site).Reason=="quest-battle-enemies-unbound","Claxio name gate");
+    table[id]=claxioDef;
+    Need(strict.BattleCheck(id,57,npc,0,site).Reason=="quest-battle-disabled","Claxio closed");
+    table[id]=claxioDef with {Waive=true};
+    foreach(string outcome in new[]{"lost","won"})
+    {
+        var battle=Host("names=candidate");
+        var st=Trial(battle);
+        No(st.BattleEnter(id,57,elder,0,1146516),"elder is not Claxio");
+        No(st.BattleEnter(id,57,0,2002270,0),"not a web");
+        Yes(st.BattleEnter(id,57,npc,0,site),"Claxio enter");
+        Need(Seq()==3 && battle.TakePendingEnter()!=null,"Claxio pending");
+        var r=battle.Result(outcome)!.Value;
+        Need(r.Quest.Count==(outcome=="won"?1:0) && r.Quest.All(x=>x.Accepted),"Claxio result");
+        Need(battle.Result("won")==null && battle.Return()!=null,"Claxio return");
+        s=Fresh(job,sylphTrial,oldTable,true);
+        Need(Seq()==(outcome=="won"?255:3),"Claxio reload");
+    }
+    Yes(s.QuestComplete(Op(),id,elder,-1),"Claxio report");
+    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"Claxio persistence");
 }
 
 void CheckSupply(string job,string order)
@@ -1781,9 +1835,10 @@ try
             CheckSylph(job,order);
             CheckMushrooms(job,order);
             CheckSupply(job,order);
+            CheckClaxio(job);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66255:0,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66260:0,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");
