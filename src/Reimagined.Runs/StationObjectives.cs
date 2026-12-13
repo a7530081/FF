@@ -51,6 +51,28 @@ public static class StationObjectives
         return new(true, recovered == 7, recovered & 1, (recovered >> 1) & 1, recovered >> 2, recovered, false);
     }
 
+    // Trial interpretation: the range starts the encounter and the supply list needs its own receipt.
+    private static Projection SupplyList(Stage stage, IReadOnlyList<Proof> log)
+    {
+        if (stage is not {Sequence:3,Zone:152} || log.Count>6 ||
+            log[0]!=new Proof(stage,1,true,ActionKind.EnterRange,0,0,4289786)) return default;
+        ReadOnlySpan<int> placements=[4278151,4278153,4278162,4278167];
+        int seen=0;
+        var lives=new HashSet<long>();
+        for(int i=1;i<log.Count && i<=4;i++)
+        {
+            var p=log[i];
+            int slot=p.Slot;
+            if(slot is <0 or >3 || p.Life<=0 || !lives.Add(p.Life) || (seen & (1<<slot))!=0 ||
+                p!=new Proof(stage,i+1,true,ActionKind.Defeat,slot,1895+slot,placements[slot],58+slot,Life:p.Life))
+                return default;
+            seen|=1<<slot;
+        }
+        if(log.Count==6 && log[5]!=new Proof(stage,6,true,ActionKind.Recover,0,2001918,4268643,Item:2000578))
+            return default;
+        return new(true,log.Count==6,0,0,0,seen,false);
+    }
+
     private static Projection Milkroot(Stage stage, IReadOnlyList<Proof> log)
     {
         if (stage is not {Sequence:2, Zone:152} || log.Count>3) return default;
@@ -74,6 +96,7 @@ public static class StationObjectives
     {
         if (!enabled || stage.Owner <= 0 || stage.Attempt <= 0 || log is null || log.Count < 1)
             return default;
+        if (stage.Quest == 66255) return SupplyList(stage,log);
         if (stage.Quest == 66246) return Milkroot(stage,log);
         if (stage.Quest == 66039) return Malachite(stage, log);
         if (log.Count > 4)

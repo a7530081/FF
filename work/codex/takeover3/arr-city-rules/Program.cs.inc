@@ -398,6 +398,15 @@ void CheckCompanies(string job,string order)
 }
 
 var sylphDoc=JsonNode.Parse(File.ReadAllBytes(original))!.AsObject();
+var supplyRow=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/quests/e27-gap-cap-1/66255.json")))!;
+var supplyStep=supplyRow["steps"]![3]!;
+Need((string)supplyStep["type"]! == "kill" && supplyStep["kills"]!.AsArray().Select(x=>
+    ((int)x!["eventEnemy"]!["levelRow"]!,(int)x["bnpcBaseId"]!,(int)x["bnpcNameId"]!))
+    .Order().SequenceEqual([(4278151,1895,58),(4278153,1896,59),(4278162,1897,60),(4278167,1898,61)]),"supply enemies");
+Need(companyRanges.Find(66255,4289786).Single() is {Seq:3,Territory:152,ServerEffect:"none"},"supply range");
+supplyStep["type"]="station-proof";
+supplyStep["kills"]=new JsonArray();
+sylphDoc["quests"]!.AsArray().Add(supplyRow);
 var mushroomRow=companyDefs.Single(x=>(int)x!["questId"]! ==69394)!;
 sylphDoc["quests"]!.AsArray().Add(mushroomRow.DeepClone());
 var mushroomSites=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/npcs/152.json")))!
@@ -407,6 +416,8 @@ for(int i=0;i<3;i++)
     var point=mushroomSites.Single(x=>(int)x!["eobjBaseId"]! ==2001913+i)!;
     Need((int)point["instanceId"]! ==4268626+i && (string)point["layer"]! == "QST_GaiUsa104","mushroom layout");
 }
+Need(mushroomSites.Single(x=>(int)x!["instanceId"]! ==4268643)!["eobjBaseId"]!.GetValue<int>()==2001918 &&
+    mushroomSites.Single(x=>(int)x!["instanceId"]! ==4289810)!["eobjBaseId"]!.GetValue<int>()==2002280,"supply layout");
 var rootRow=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/quests/e27-gap-order-4/66246.json")))!;
 var liquid=rootRow["steps"]![2]!;
 Need((string)liquid["type"]! == "kill" && liquid["kills"]!.AsArray().Single() is { } beast &&
@@ -459,6 +470,65 @@ void CheckMushroomOrders()
     }
     Need(tested.Count==120,"all mixed objective orders");
     Console.WriteLine("PASS 120 mushroom action orders");
+}
+
+void CheckSupply(string job,string order)
+{
+    const int id=66255,npc=1000580;
+    var s=Fresh(job,sylphTrial,oldTable,true);
+    RunService.StationReceipt? receipt=null;
+    void Attach()=>s.AttachStationReceipts((op,qid)=>receipt,true);
+    Attach();
+    var accept=Op();
+    Yes(s.QuestAccept(accept,id,npc),"supply request");
+    int[] villagers=[1000585,1000277,1000553,1000545];
+    var stage=new Stage(1,6,id,3,152);
+    QuestOutcome Send(Proof proof)
+    {
+        receipt=new(accept.OwnerId,accept.CharacterId,accept.Id,proof);
+        return s.QuestStationReceipt(Op(),id);
+    }
+    var range=new Proof(stage,1,true,ActionKind.EnterRange,0,0,4289786);
+    int[] sequence=order.Select(c=>"agm".IndexOf(c)).Append(3).ToArray();
+    if(job=="PGL") Array.Reverse(sequence);
+    int n=0;
+    foreach(int i in sequence)
+    {
+        var answer=s.QuestTalk(Op(),id,villagers[i]);
+        Yes(answer,"witness");
+        Need(answer.Entry!.Seq==(++n==4?2:1),"four witnesses");
+        No(s.QuestTalk(Op(),id,villagers[i]),"repeat witness");
+    }
+    No(Send(range),"before Komuxio");
+    Yes(s.QuestTalk(Op(),id,npc),"mark site");
+    s=Fresh(job,sylphTrial,oldTable,true);
+    Attach();
+    No(Send(range with {Instance=4268643}),"box is not range");
+    No(s.QuestEventEnemyKill(Op(),id,4278151,58),"no direct kill bypass");
+    Yes(Send(range),"forest site");
+    var find=new Proof(stage,6,true,ActionKind.Recover,0,2001918,4268643,Item:2000578);
+    int[] places=[4278151,4278153,4278162,4278167];
+    n=1;
+    foreach(int i in sequence)
+    {
+        var death=new Proof(stage,++n,true,ActionKind.Defeat,i,1895+i,places[i],58+i,Life:31+i);
+        No(Send(find with {Ordinal=n}),"no early list");
+        No(Send(death with {Instance=places[(i+1)%4]}),"crossed enemy");
+        if(n>2) No(Send(death with {Life=31+sequence[0]}),"reused life");
+        Yes(Send(death),"forest enemy");
+        if(n==3){s=Fresh(job,sylphTrial,oldTable,true); Attach();}
+        No(Send(death with {Ordinal=n+1,Life=99}),"duplicate enemy");
+    }
+    No(s.QuestHandOver(Op(),id,npc),"no list from kills alone");
+    No(Send(find with {Target=2002280,Instance=4289810}),"untargetable neighbour");
+    No(Send(find with {Confirmed=false}),"no recovery");
+    var supply=Send(find);
+    Yes(supply,"supply list");
+    Need(supply.Entry!.Seq==255 && supply.Entry.Counters["UI8BH"]==1,"one supply list");
+    No(s.QuestComplete(Op(),id,npc,0),"list handover required");
+    Yes(s.QuestHandOver(Op(),id,npc),"deliver list");
+    Yes(s.QuestComplete(Op(),id,npc,0),"supply report");
+    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"supply persisted");
 }
 
 void CheckMushrooms(string job,string order)
@@ -1710,9 +1780,10 @@ try
             CheckHawthorne(job,order);
             CheckSylph(job,order);
             CheckMushrooms(job,order);
+            CheckSupply(job,order);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?69394:0,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66255:0,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");

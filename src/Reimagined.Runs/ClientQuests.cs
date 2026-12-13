@@ -573,7 +573,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         p.Seq = q.NextSeq(p.Seq) ?? 255;
         p.Credited = null;
         // Preserve the original acceptance when the briefing leads to a station.
-        if (q.Id is not (66157 or 66246) || p.Seq != 2 || q.Step(2)?.Type != "station-proof") p.Station = null;
+        if (p.Station != null && (RunService.ReceiptRoute(q.Id) is not { } route ||
+            p.Seq > route.Seq || q.Step(route.Seq)?.Type != "station-proof")) p.Station = null;
         p.ReportTradeConfirmed = 0;
         InitCounters(q, p);
         if (q.Trade is not null && TradeMulti.On) TradeMulti.Seed(q, p);   // E27-handover (off: unchanged)
@@ -717,6 +718,8 @@ public sealed class QuestRules(QuestCatalog catalog)
             if (st is null || !SpeechTargets(q,st)) return (false, "speech-targets-unavailable", null);
             return Credit(q,p,st,npc,1);
         }
+        if (q.Id==66255 && p.Seq==1 && p.Station!=null && QuestVars.Rule8(q,1) is null)
+            return (false, "interview-counters-unavailable", null);
         // E25-B: the attune-aetheryte step (冒險者入門 variants) ends with a talk; it needs an attunement first (log.Attuned non-empty: which
         // aetheryte is not in the step data, INFERRED: the city aetheryte of the quest's start area)
         if (st is { Type: "attune-aetheryte" } && st.TargetNpcs.Contains(npc) && log.Attuned.Count == 0) return (false, "attune-first", null);
