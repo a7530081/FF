@@ -1,0 +1,26 @@
+#nullable enable
+namespace Reimagined.Runs;
+// The review can flag an incomplete offer. It never authorizes payment.
+public static class RewardSlotReview
+{
+    public sealed record Gap(int Quest,bool Optional,int Slot,int Count,int Scene,int? Emote);
+    public static Gap? Review(int quest,bool enabled=false) => !enabled ? null : quest switch {
+        68612=>new(68612,false,0,1,11,183),
+        68838=>new(68838,false,0,1,23,null),
+        69601=>new(69601,true,4,2,21,null),
+        _=>null
+    };
+    public sealed record Item(int Id,int Count,bool High);
+    public sealed record Evidence(int Quest,string Operation,int Scene,int? Choice,int Gil,
+        bool? Complete,bool? Cancelled,bool? Isolated,bool? NoOtherChanges,int? Emote,bool? Learned,Item[] Added);
+    public static bool Consistent(int quest,string operation,Evidence? e,bool enabled=false)
+    {
+        if(Review(quest,enabled) is not {} gap || string.IsNullOrWhiteSpace(operation) ||
+           e is not {Complete:true,Cancelled:false,Isolated:true,NoOtherChanges:true,Added:not null} ||
+           e.Quest!=quest || e.Scene!=gap.Scene || e.Operation!=operation || e.Emote!=gap.Emote ||
+           e.Learned!=(quest==68612?true:(bool?)null))return false;
+        if(quest!=69601)return e.Choice==null && e.Gil==(quest==68612?2000:1026) && e.Added.Length==0;
+        return e.Choice is >=0 and <4 && e.Gil==0 && e.Added is [{Count:3,High:true} a] &&
+            a.Id==new[]{31904,31900,31902,31907}[e.Choice.Value];
+    }
+}
