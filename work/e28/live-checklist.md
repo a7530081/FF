@@ -372,3 +372,8 @@ OF_QUEST_TRIAL 加入 66541。OF_SCENES_NEW、OF_QB64、OF_QUEST_RANGE、OF_QUES
 ### 66057（自然到站再驗）
 
 沿用 66541，OF_QUEST_TRIAL 加入 66057，OF_QB65、OF_QUEST_EOBJ 開啟。觀察軍裝進場、敬禮、交鑰匙後位置、塔門提示、勝利抵達飛艇坪與回報。轉場及實機選項 OPEN。
+
+
+### 66058（自然到站再驗）
+
+OF_QUEST_TRIAL 加入 66058，保留 OF_SCENES_NEW=1。飛艇坪敏菲利亞接取、御道巴薩羅繆引導至兩段過場、砂之家敏菲利亞回報。順序與轉場 OPEN。

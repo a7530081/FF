@@ -108,6 +108,12 @@ public static class QuestTrial
                 say("QUEST TRIAL: 66517 requires footprint objects and scenes");
                 continue;
             }
+            if (id==66058 && (Environment.GetEnvironmentVariable("OF_SCENES_NEW")!="1" ||
+                !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66058.json"))))
+            {
+                say("QUEST TRIAL: 66058 requires council scenes");
+                continue;
+            }
             if (id==66057 && (new[]{"OF_SCENES_NEW","OF_QB65","OF_QUEST_EOBJ","OF_QUEST_EMOTE","OF_QUEST_VARS",
                     "OF_ROOM_WARP","OF_WORKSHOP_TRIAL","OF_QUEST_ALLOW_HANDOVER"}
                 .Any(k=>Environment.GetEnvironmentVariable(k)!="1") || Environment.GetEnvironmentVariable("OF_QUEST_VARS_SEED")=="off" ||

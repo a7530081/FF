@@ -1209,6 +1209,11 @@ class EventFlow:
             self._play_next(s, step)
             return
         st = self.plans.step(qid, act['seq'])
+        if (qid == 66057 and plan.get('trial') and act['seq'] in (2,3)
+                and base in (1006567,1006568,1006569,1007611)):
+            # Success lines belong to targeted salutes. A click is never evidence of a salute.
+            self._finish(s, step)
+            return
         if qid == 66057 and base == 1007537 and act['seq'] in (2,3,4,5):
             seq = act['seq']
             it = self.scene_docs.interaction(qid, seq, actor_id=base) if self.scene_docs else None

@@ -83,6 +83,10 @@ def apply(plans, log=None, root=None):
         if qid == 66517 and any(os.environ.get(k) != '1' for k in ('OF_QUEST_EOBJ','OF_SCENES_NEW')):
             log('TRIAL 66517 requires footprint objects and scenes')
             continue
+        if qid == 66058 and (os.environ.get('OF_SCENES_NEW') != '1' or
+                             not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes', '66058.json'))):
+            log('TRIAL 66058 needs council scenes')
+            continue
         if qid == 66057:
             import qb_prompt
             if (any(os.environ.get(k) != '1' for k in ('OF_SCENES_NEW','OF_QB65','OF_QUEST_EOBJ','OF_QUEST_EMOTE',

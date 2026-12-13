@@ -998,6 +998,46 @@ if ops(b):
     answer(b,entry=entry(66057,2))
     check('QB65 entry move',any(m.get('type')=='escape-move' for m in b.link.msgs),b.logs[-4:])
 
+for seq,site,npc in [(2,4273826,1006567),(2,4273827,1006568),(2,4273828,1006569),(3,4317487,1007611)]:
+    b=bridge(335,active=[(66057,seq)],level=46)
+    check('QB65 salute target %d'%site,bf.stn.emote_target(b,obj(site))==str(npc))
+    talk(b,obj(site),66057)
+    check('QB65 no talk credit %d'%site,not plays(b) and not ops(b) and not b.evflow.open,b.logs[-4:])
+b=bridge(335,active=[(66057,4)],level=46)
+b.r_quest_update(dict(type='quest-update',entry=entry(66057,4,counters={'UI8BH':1})))
+talk(b,obj(4273822),66057)
+ret(b,66057,29,[1,0,0])
+if ops(b):
+    answer(b,accepted=False,reason='wrong-key')
+check('QB65 refused key',len(ops(b))==1 and plays(b)==[29] and not b.evflow.open and
+      not any(m.get('type')=='escape-move' for m in b.link.msgs),b.logs[-4:])
+for qid,zone,site,scene in [(66057,130,4264487,41),(66058,212,4259225,6)]:
+    if qid==66058:
+        env(**dict(TRIAL,QUEST_TRIAL='66058'))
+    for choice in (0,1):
+        b=bridge(zone,active=[(qid,255)],level=46)
+        talk(b,obj(site),qid)
+        ret(b,qid,scene,[choice,0,0])
+        check('report %d/%d'%(qid,choice),plays(b)==[scene] and [x['op'] for x in ops(b)]==['complete']*choice,b.logs[-4:])
+for done in ([],[66057]):
+    b=bridge(130,completed=done,level=46)
+    check('council available '+str(done),available(66058)==bool(done),b.build_logs[-5:])
+    if done:
+        talk(b,obj(4264487),66058)
+        ret(b,66058,0,[1,0,0])
+        if ops(b):
+            answer(b,entry=entry(66058,1))
+            ret(b,66058,1,[0,0])
+        check('council offer',plays(b)==[0,1] and not b.evflow.open,b.logs[-4:])
+for cancel in (3,4,5,None):
+    b=bridge(131,active=[(66058,1)],level=46)
+    talk(b,obj(2621121),66058)
+    for scene in (3,4,5):
+        ret(b,66058,scene,[0,0],status=53 if scene==cancel else 0)
+        if scene==cancel: break
+    check('council scenes '+str(cancel),plays(b)==list(range(3,(cancel or 5)+1)) and
+          [x['op'] for x in ops(b)]==([] if cancel else ['talk']),b.logs[-5:])
+
 core64 = dict(TRIAL, QUEST_TRIAL='66541', QB64='1', ROOM_WARP='1', WORKSHOP_TRIAL='1', QUEST_EMOTE='1', QUEST_RANGE='1')
 def core_bridge(seq,done=(66540,)):
     return bridge(156,active=[(66541,seq)] if seq else [],completed=done,level=46)
