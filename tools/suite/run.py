@@ -177,6 +177,7 @@ def suites(args, rundir):
         ('tools/e28/check_enc_arr_d2.py', True),
         ('tools/e28/enc_arr_d3/check_enc_arr_d3.py', True),
         ('tools/e28/check_enc_arr_d4.py', True),
+        ('tools/quest-battles/blk_qb_enemies/check_blk_qb_enemies.py', True),
         ('tools/quest-battles/e28_arr_qb/check_e28_arr_qb.py', True),
         ('tools/e27/check_enc_x2_d1.py', False),
         ('tools/e28/enc_x2_d2/check_enc_x2_d2.py', True),
@@ -192,6 +193,10 @@ def suites(args, rundir):
         out.append(Suite(name, 'fast', [PY, '-I', '-B', '-X', 'utf8',
                          'work/codex/takeover3/' + folder + '/prepare.py', *switches],
                          timeout=900, protects='Offline candidate consistency: ' + name))
+    for key, tool in (('arr-gridania', 'arr-gridania/verify.py'),
+                      ('arr-battle-coverage', 'arr-battle-coverage/audit.py')):
+        out.append(Suite(key, 'fast', [PY, '-I', '-B', '-X', 'utf8', 'work/codex/takeover3/' + tool],
+                         protects='ARR battle placement and registration checks'))
     out.append(Suite('arr-status', 'fast', [PY, '-I', '-B', '-X', 'utf8',
                      'work/codex/takeover3/arr-status/recompute.py', '--check'],
                      protects='ARR status and three city station consistency'))

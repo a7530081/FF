@@ -1,0 +1,20 @@
+# 格里達尼亞 65737 → 65981 → 69390
+
+**OPEN。** 65737 已列入 playable。65981 在 station-trial.json 的 notListed，沒有正式登記。candidate.json 只供離線觀察，預設關閉，不能安裝。69390 的前置包含 65981。
+
+- data/original-client/quests/{playable,definitions-e25d}.json 和 tests/fixtures/e28-replay/msq-1/{65737,65981}.json 一致顯示 65737 回報場景 1 後，65981 接取場景為 0、1。同一位加爾弗里德（1000421，區域 148，Level 1145504）。65981 要求完成 65737、等級 5、職業類別 130。不能由 65737 等級 4 推定交付後必達 5 級，需確認實際等級及可接取狀態。
+- station-battle-observations.json 列兩把劍。第 1 段 2000953（3802075）場景 3 有 QB11 提示。任務定義頂層 questBattles 雖空，步驟 2 與重播動作仍明示 QB11。data/original-client/quest-battles/{11,e27-1/qb-11}.json 把結果監聽 5020000 列在第 2 段，分別以數字和文字表示。提示本身不代表成功進場。
+- QB11 的 e27-1 資料標記 closed，敵人綁定 0/13、友方 0/2。需確認出生點、參戰者及勝敗條件，並驗證取消、敗退與勝利後的實際階段。第 3 段 2001194（4202446）對場景 5 僅靠排序推定。仍缺實機確認第二把劍出現、取得含有魔力的劍 2000229、回報場景 9 → 10 與後續解鎖。未補造任何結果。
+
+## QB11 補核
+
+**15 筆位置綁定通過，正式登記仍缺。** candidate.json 保留原 e27-1 閘門快照。新結果另列 bindings-check.json。
+
+1. data/original-client/quest-battles/e27-1/qb-11.json 的 0/13 敵、0/2 友是舊版綁定統計。其 TC Level 摘錄仍可逐筆核對基底、區域和座標。
+2. data/original-client/encounters/e28-arr-qb/qb-11.json 的 6A 遭遇有 13 個敵方點及 2 名友方。名稱來源已引用 blk-qb-enemies，兩者吻合僅表示資料一致，不能算兩次獨立觀察。
+3. 新的 data/original-client/quest-battles/blk-qb-enemies/enemy-bindings.json 若尚未落地，驗證使用 work/e27/lanes/blk-qb-enemies/stage/ 下同一路徑。兩檔並存時只容許 sources.sheets 不同。以 (questBattleId, levelRow, param) 核對以上三份與 quest-battles/11.json，15 組無重複或缺漏。全部為 position bound。重算區域 233 同基底內嵌觀察最近距離 0–2.40 公尺，符合 5 公尺內及最近距離加 1 公尺內無不同名稱的條件。名稱與既有 TC 文字摘錄吻合。只核對內嵌國際版參考觀察，沒有重掃原始觀察庫或直接讀遊戲表。
+4. 15 筆 nameplateCheck 皆 OPEN。quest-battles/instance-bindings.json 內無 QB11 或 65981。資料綁定沒有啟用戰鬥，出生點、勝敗與任務銜接仍待驗證。
+
+## 離線重跑
+
+在本目錄用既有 Python 執行 `python -I -B verify.py`。加 `--write` 僅重建本目錄 candidate.json、verification.json、bindings-check.json。兩種模式均已通過。重用 work/e26/tools/station_battle_support.py，以區域 148 的記憶體副本分別驗證兩個階段的擺放與合成觀察，拒絕 28 個負例，包括關閉、跨次、重複、取消、錯位、舊劍殘留與戰鬥中放劍。兩次觀察都沒有推進、進場或勝利，playable 雜湊前後相同。沒有啟動遊戲或服務。
