@@ -28,6 +28,21 @@ SWITCH = 'OF_QUEST_TRIAL'
 MOVE_COMMAND = 'trial move '      # + quest id; rules host: QuestTrial.LiftCommand (E26-fix)
 
 
+def finale_files(exists):
+    return all(exists(p) for p in (
+        "duties/index.json",
+        "duties/cfc-16.json",
+        "duties/cfc-830.json",
+        "spawns/encounters/1044.json",
+        "spawns/encounters/1048.json",
+        "quest-battles/instance-bindings.json",
+        "quest-battles/instance-qb5061.json",
+        "npcs/1053.json",
+        "travel/zone-lines.json",
+        "quests/scenes/70058.json"
+    )) and not any(exists(p) for p in ('spawns/1044.json','spawns/1048.json'))
+
+
 def ids():
     """Quest ids named by the switch, read from the environment on every call (never cached)."""
     out = []
@@ -94,7 +109,8 @@ def apply(plans, log=None, root=None):
                     or os.environ.get('OF_QB5061') != '1' or os.environ.get('OF_DUTY_COMBAT') == '0'
                     or os.environ.get('OF_NO_TRAVEL') == '1' or not qb_prompt.quest_served(qid)
                     or (os.environ.get('OF_QB_BIND') or '').strip().lower() == 'strict'
-                    or not os.path.isfile(os.path.join(root or TRIAL_DIR,'..','scenes','70058.json'))):
+                    or 'noenemies' in {x.strip().lower() for x in os.environ.get('OF_QB_WIRE','').split(',')}
+                    or not finale_files(lambda path: os.path.isfile(os.path.join(root or TRIAL_DIR,'..','..',path)))):
                 log('TRIAL 70058 needs both duty trials, finale scenes, duty combat, travel and adapted 5061')
                 continue
         if qid == 66058 and (os.environ.get('OF_SCENES_NEW') != '1' or

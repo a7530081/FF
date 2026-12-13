@@ -234,7 +234,9 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
         var def = gateDef!;
         var actor = eobj > 0 ? ("eobj", eobj) : ("npc", npc);
         var story = Story(def, enemies, WavesOf?.Invoke(def.QuestBattleId));
-        var (refused, launch) = EnterWorld!(def, story, tokens.Contains(TokenCompanions));
+        // Keep 5061 solo even when earlier adapted battles used the companion option.
+        bool companions=tokens.Contains(TokenCompanions) && (id,questBattleId)!=(70058,5061);
+        var (refused, launch) = EnterWorld!(def, story, companions);
         if (refused is not null) return No(id, refused);
         var b = new Battle { Def = def, Npc = npc, Eobj = eobj, Instance = instance, Launch = launch, Enemies = enemies, StartedAt = Now(), Nonce = (++nonce).ToString() };
         Current = b;

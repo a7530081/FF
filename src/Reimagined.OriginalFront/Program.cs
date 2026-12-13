@@ -256,11 +256,18 @@ public sealed class Bridge : IDisposable
             !File.Exists(Path.Combine(project,"data/original-client/spawns/1041.json")) &&
             territories.RegisterInstance(1041,"s1d2","布雷福洛克斯野營地");
         if (QuestTrialIds.Contains(66368) && !brayTrial) Say("QUEST TRIAL: 66368 disabled, check duty switches, encounter and s1d2 terrain");
+        bool finaleTrial = QuestTrialIds.Contains(70058) && DutyCombat && a.SpawnDataset &&
+            new[]{"OF_DUTY","OF_DUTY_PRAETORIUM_TRIAL","OF_DUTY_ULTIMA_TRIAL","OF_QB5061","OF_SCENES_NEW"}
+                .All(k=>Environment.GetEnvironmentVariable(k)=="1") &&
+            QuestTrial.FinaleFiles(path=>File.Exists(Path.Combine(project,"data/original-client",path))) &&
+            territories.RegisterFinaleTrial();
+        if (QuestTrialIds.Contains(70058) && !finaleTrial)
+            Say("QUEST TRIAL: 70058 disabled, check both duty trials, instance datasets, staging terrain and 5061");
         bool escapeTrial = QuestTrialIds.Contains(66057) && Environment.GetEnvironmentVariable("OF_QB65")=="1" &&
             territories.RegisterEscapeStaging();
         if (QuestTrialIds.Contains(66057) && !escapeTrial) Say("QUEST TRIAL: 66057 disabled, check OF_QB65 and staging terrain");
         if (QuestTrialIds.Count > 0) questData = QuestTrial.Resolve(originalQuestData, project, a.StateDir,
-            QuestTrialIds.Where(id=>(id!=69409 || castrumTrial) && (id!=66057 || escapeTrial) && (id!=66055 || garudaTrial!=null) && (id!=66488 || vigilTrial) && (id!=66368 || brayTrial) && (id!=66393 || titanTrial!=null)).ToArray(), Console.WriteLine);   // E26-testplay (INFERRED trial quests)
+            QuestTrialIds.Where(id=>(id!=70058 || finaleTrial) && (id!=69409 || castrumTrial) && (id!=66057 || escapeTrial) && (id!=66055 || garudaTrial!=null) && (id!=66488 || vigilTrial) && (id!=66368 || brayTrial) && (id!=66393 || titanTrial!=null)).ToArray(), Console.WriteLine);   // E26-testplay (INFERRED trial quests)
         if (Environment.GetEnvironmentVariable("OF_NO_QUESTS") != "1" && File.Exists(questData))
         {
             quests = questData == originalQuestData ? QuestCatalog.Load(questData) : QuestCatalog.LoadTrial(questData, originalQuestData);
@@ -354,18 +361,9 @@ public sealed class Bridge : IDisposable
                 && File.Exists(Path.Combine(project,"data/original-client/spawns/encounters/1040.json"))
                 && !File.Exists(Path.Combine(project,"data/original-client/spawns/1040.json"))
                 && territories.RegisterInstance(1040,"f1d2","靜語莊園");
-            bool praetoriumTrial=DutyCombat && a.SpawnDataset && quests?.Find(70058)?.IsTrial==true &&
-                Environment.GetEnvironmentVariable("OF_DUTY_PRAETORIUM_TRIAL")=="1" &&
-                File.Exists(Path.Combine(dutyData,"cfc-16.json")) &&
-                File.Exists(Path.Combine(project,"data/original-client/spawns/encounters/1044.json")) &&
-                !File.Exists(Path.Combine(project,"data/original-client/spawns/1044.json")) &&
-                territories.RegisterFinaleTrial();
-            bool ultimaTrial=praetoriumTrial && Environment.GetEnvironmentVariable("OF_DUTY_ULTIMA_TRIAL")=="1" &&
-                File.Exists(Path.Combine(dutyData,"cfc-830.json")) &&
-                File.Exists(Path.Combine(project,"data/original-client/spawns/encounters/1048.json")) &&
-                !File.Exists(Path.Combine(project,"data/original-client/spawns/1048.json"));
+            bool finaleEnabled=finaleTrial && quests?.Find(70058)?.IsTrial==true;
             dutyHost = new DutyHost(DutyCatalog.Load(dutyData,manorTrial,brayTrial,titanTrial,vigilTrial,garudaTrial,
-                castrumTrial && quests?.Find(69409)?.IsTrial==true,praetoriumTrial,ultimaTrial), runs, Op, Say, DutyWho) { ClearExp = DutyHost.LoadClearExp(dutyData) };
+                castrumTrial && quests?.Find(69409)?.IsTrial==true,finaleEnabled,finaleEnabled), runs, Op, Say, DutyWho) { ClearExp = DutyHost.LoadClearExp(dutyData) };
             if (inventory is not null)
                 dutyHost.CofferGrant = (item, key) =>
                 {

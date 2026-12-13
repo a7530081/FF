@@ -2643,7 +2643,7 @@ void CheckUniform(string job,string order,QuestCatalog trial,IReadOnlyDictionary
     var trial5061=table[last] with {Enemies=[]};
     var roster5061=new Dictionary<int,QuestBattleInstanceDef>{{last,trial5061}};
     int source5061=1053;
-    var arena5061=new QuestBattleInstanceHost(roster5061,trial,s,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(""))
+    var arena5061=new QuestBattleInstanceHost(roster5061,trial,s,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(job=="GLA"?"":"companions"))
     {
         DutyOn=()=>true, SourceTerritory=()=>source5061,
         EnterWorld=(_,_,_)=>throw new InvalidOperationException("no empty finale")
@@ -5204,7 +5204,13 @@ try
         Environment.SetEnvironmentVariable(flag,"1");
     }
     Need(plain.Find(70058)==null && bindings[70058].AllBound,"finale trial only");
-    foreach(var (flag,value) in new[]{("OF_DUTY_PRAETORIUM_TRIAL","0"),("OF_DUTY_ULTIMA_TRIAL","0"),("OF_DUTY","0"),("OF_QB5061","0"),("OF_QB_BIND","strict"),("OF_DUTY_COMBAT","0"),("OF_NO_TRAVEL","1")})
+    bool OnDisk(string path)=>File.Exists(Path.Combine(root,"data/original-client",path));
+    Need(QuestTrial.FinaleFiles(OnDisk),"finale prerequisites");
+    foreach(var file in new[]{"duties/cfc-16.json","duties/cfc-830.json","spawns/encounters/1044.json",
+        "spawns/encounters/1048.json","quest-battles/instance-qb5061.json","npcs/1053.json","travel/zone-lines.json",
+        "spawns/1044.json","spawns/1048.json"})
+        Need(!QuestTrial.FinaleFiles(p=>p==file ? !OnDisk(p) : OnDisk(p)),"finale missing or shadowed "+file);
+    foreach(var (flag,value) in new[]{("OF_QB_WIRE","companions, NoEnemies"),("OF_DUTY_PRAETORIUM_TRIAL","0"),("OF_DUTY_ULTIMA_TRIAL","0"),("OF_DUTY","0"),("OF_QB5061","0"),("OF_QB_BIND","strict"),("OF_DUTY_COMBAT","0"),("OF_NO_TRAVEL","1")})
     {
         var saved=Environment.GetEnvironmentVariable(flag);
         Environment.SetEnvironmentVariable(flag,value);

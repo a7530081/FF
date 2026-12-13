@@ -1176,7 +1176,16 @@ for qid,seq,zone,site,guide,cfc in [(69409,2,147,4374399,1900559,15),
     check('guide single registration %d'%cfc,[(m.get('type'),m.get('op'),m.get('cfc')) for m in b.link.msgs]
           ==[('duty-op','register',cfc)] and not b.evflow.open,b.logs[-5:])
 
-for key,val in [('DUTY_PRAETORIUM_TRIAL','0'),('DUTY_ULTIMA_TRIAL','0'),('DUTY','0'),('QB5061','0'),('QB_BIND','strict'),('DUTY_COMBAT','0'),('NO_TRAVEL','1')]:
+def on_disk(path):
+    return os.path.isfile(os.path.join(bf.DATA,path))
+
+check('finale present',bf.qtr.finale_files(on_disk))
+for path in ('duties/cfc-16.json','duties/cfc-830.json','spawns/encounters/1044.json','spawns/encounters/1048.json',
+             'spawns/1044.json','spawns/1048.json','npcs/1053.json','quest-battles/instance-qb5061.json','travel/zone-lines.json'):
+    check('finale missing or shadowed '+path,not bf.qtr.finale_files(lambda p: not on_disk(p) if p==path else on_disk(p)))
+env(**dict(final_cfg,QB_WIRE='companions'))
+check('finale solo after companion quests',70058 in bridge(1053,active=[(70058,6)],level=50).evflow.plans.quests)
+for key,val in [('QB_WIRE','companions, NoEnemies'),('DUTY_PRAETORIUM_TRIAL','0'),('DUTY_ULTIMA_TRIAL','0'),('DUTY','0'),('QB5061','0'),('QB_BIND','strict'),('DUTY_COMBAT','0'),('NO_TRAVEL','1')]:
     env(**dict(final_cfg,**{key:val}))
     check('finale closed '+key,70058 not in bridge(1053,active=[(70058,6)],level=50).evflow.plans.quests)
 env(**final_cfg)
