@@ -12,6 +12,9 @@ for prefix, suite in [('work/codex/takeover3/arr-cities/', 'arr-status'),
                       ('work/codex/takeover3/xter-audit/', 'expansion-territories'),
                       ('data/original-client/quests/e28-xdef-hw-1/', 'expansion-definitions')]:
     assert suite in run.select_changed([prefix], every, fast)[0]
+for path in ('src/Reimagined.Runs/QuestVars.cs', 'data/original-client/quests/quest-vars.json',
+             'tests/Reimagined.QuestVars.Checks/Program.cs', 'src/Reimagined.OriginalFront/QuestTrial.cs'):
+    assert 'QuestVars' in run.select_changed([path], every, fast)[0]
 records = [dict(name=n, status='pass') for n in ('bridge-close-guard', 'py:test_bridge.py')]
 run.check_guarded_disconnect(records, {'py_test_bridge.py.log': [1]})
 assert all(r['status'] == 'pass' for r in records)

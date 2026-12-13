@@ -190,10 +190,11 @@ public sealed class Bridge : IDisposable
         Console.WriteLine($"RULES rotation mode: {(Environment.GetEnvironmentVariable("OF_SPEC_ROTATION") != "0" ? "spec rotations (data/jobs/spec-rotations)" : "E21 planner (OF_SPEC_ROTATION=0)")}");
         // events lane: quest log, aetherytes and shops. Needs the items lane (rewards and purchases use the TC inventory). OF_NO_QUESTS=1 leaves it out.
         var questData = Path.Combine(project, "data/original-client/quests/playable.json");
-        if (QuestTrialIds.Count > 0) questData = QuestTrial.Resolve(questData, project, a.StateDir, QuestTrialIds, Console.WriteLine);   // E26-testplay (INFERRED trial quests)
+        var originalQuestData = questData;
+        if (QuestTrialIds.Count > 0) questData = QuestTrial.Resolve(originalQuestData, project, a.StateDir, QuestTrialIds, Console.WriteLine);   // E26-testplay (INFERRED trial quests)
         if (Environment.GetEnvironmentVariable("OF_NO_QUESTS") != "1" && File.Exists(questData))
         {
-            quests = QuestCatalog.Load(questData);
+            quests = questData == originalQuestData ? QuestCatalog.Load(questData) : QuestCatalog.LoadTrial(questData, originalQuestData);
             runs.AttachQuests(quests, ShopCatalog.Load(Path.Combine(project, "data/original-client/items/shops.json"), Path.Combine(project, "data/original-client/items/items.json")));
             questHost = new QuestHost(runs, Op, Say, desired => fields.SetQuestSpawns(CharacterId, desired, originalClientEventEnemies: true));
             e27Shops = E27ShopsWire.Attach(project, runs, Op, Say);   // E27 wire-shops (null unless OF_SHOP_BUYBACK_VALIDATE=1)

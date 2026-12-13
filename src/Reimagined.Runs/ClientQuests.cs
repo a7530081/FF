@@ -217,14 +217,20 @@ public sealed class QuestCatalog
         return null;
     }
 
-    private static QuestCatalog LoadCore(string playableJsonPath, Action<int,string>? rejected)
+    // Trial JSON may live outside the project. Resolve companion tables from the original
+    // catalog only, never from an old trial directory or a different checkout above it.
+    public static QuestCatalog LoadTrial(string mergedPath, string originalPath) =>
+        LoadCore(mergedPath, null, Path.GetFullPath(originalPath));
+
+    private static QuestCatalog LoadCore(string playableJsonPath, Action<int,string>? rejected, string? originalPath = null)
     {
         using var doc = JsonDocument.Parse(File.ReadAllBytes(playableJsonPath));
         var root = doc.RootElement;
         var defs = new List<QuestDef>();
         bool multiTalk = Environment.GetEnvironmentVariable("OF_TALK_COUNTER_MAX") == "1";
-        var trades = TradeTable.Load(TradeTable.Discover(playableJsonPath));   // E27-handover (missing file = empty: no quest gets a row)
-        var qvars = QuestVarTable.Load(QuestVarTable.Discover(playableJsonPath));   // E28 quest-var-sync (missing file = empty)
+        var dataDir = Path.GetDirectoryName(originalPath ?? playableJsonPath) ?? ".";
+        var trades = TradeTable.Load(originalPath is null ? TradeTable.Discover(playableJsonPath) : Path.Combine(dataDir, TradeTable.FileName));   // E27-handover (missing file = empty: no quest gets a row)
+        var qvars = QuestVarTable.Load(originalPath is null ? QuestVarTable.Discover(playableJsonPath) : Path.Combine(dataDir, QuestVarTable.FileName));   // E28 quest-var-sync (missing file = empty)
         foreach (var q in root.GetProperty("quests").EnumerateArray())
         {
             if(rejected!=null && StationIssue(q) is { } issue)
@@ -305,8 +311,8 @@ public sealed class QuestCatalog
         var alias = new Dictionary<int, HashSet<int>>();
         if (root.TryGetProperty("aliases", out var a))
             foreach (var p in a.EnumerateObject()) alias[int.Parse(p.Name)] = p.Value.EnumerateArray().Select(x => x.GetInt32()).ToHashSet();
-        var cat = new QuestCatalog(defs, alias) { Battles = QuestBattlePrompt.BattleTable.Load(QuestBattlePrompt.Discover(playableJsonPath)) };   // E28 qb-entry-ct9003
-        var expPath = Path.Combine(Path.GetDirectoryName(playableJsonPath) ?? ".", "quest-exp.json");
+        var cat = new QuestCatalog(defs, alias) { Battles = QuestBattlePrompt.BattleTable.Load(QuestBattlePrompt.Discover(originalPath ?? playableJsonPath)) };   // E28 qb-entry-ct9003
+        var expPath = Path.Combine(dataDir, "quest-exp.json");
         if (File.Exists(expPath))
         {
             using var ed = JsonDocument.Parse(File.ReadAllBytes(expPath));

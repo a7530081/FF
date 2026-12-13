@@ -64,6 +64,7 @@ LANES = [  # name, tmp env var, tmp path marker the check insists on, takes <roo
     ('RoomWarp', None, None, True, {}),
     ('StationTrial', 'REIMAGINED_STATION_TMP', 'station-checks', True, {}),
     ('TradeMulti', 'REIMAGINED_TRADE_TMP', 'trade-checks', True, {}),
+    ('QuestVars', 'REIMAGINED_QUESTVARS_TMP', 'questvars-checks', True, {}),
 ]
 
 
@@ -257,6 +258,7 @@ LANE_TEXT = {
     'Items': '背包與物品：堆疊、雙手武器、裝備欄', 'Quests': '可玩任務的接取、計數器、完成與獎勵', 'Travel': '以太之光、換區線、坐騎、費用',
     'Duty': '副本報名、入場、頭目、通關、寶箱、離開', 'Store': '商城目錄品項、名稱、解鎖、套裝', 'IntroTour': '冒險者入門七個任務的表與開關',
     'QuestTrial': '試玩任務開關（預設不進正式目錄）', 'QuestRange': '任務範圍事件表與開關', 'RoomWarp': '室內房門傳送目的地在碰撞面上',
+    'QuestVars': '任務變數同步及關閉時輸出比對',
     'StationTrial': '站點試玩任務與敵人事件開關', 'TradeMulti': '多件交付任務',
 }
 PY_TEXT = {

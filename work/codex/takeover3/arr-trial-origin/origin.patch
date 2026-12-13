@@ -1,0 +1,76 @@
+diff --git a/src/Reimagined.Runs/ClientQuests.cs b/src/Reimagined.Runs/ClientQuests.cs
+--- a/src/Reimagined.Runs/ClientQuests.cs
++++ b/src/Reimagined.Runs/ClientQuests.cs
+@@ -217,14 +217,20 @@
+         return null;
+     }
+
+-    private static QuestCatalog LoadCore(string playableJsonPath, Action<int,string>? rejected)
++    // Trial JSON may live outside the project. Resolve companion tables from the original
++    // catalog only, never from an old trial directory or a different checkout above it.
++    public static QuestCatalog LoadTrial(string mergedPath, string originalPath) =>
++        LoadCore(mergedPath, null, Path.GetFullPath(originalPath));
++
++    private static QuestCatalog LoadCore(string playableJsonPath, Action<int,string>? rejected, string? originalPath = null)
+     {
+         using var doc = JsonDocument.Parse(File.ReadAllBytes(playableJsonPath));
+         var root = doc.RootElement;
+         var defs = new List<QuestDef>();
+         bool multiTalk = Environment.GetEnvironmentVariable("OF_TALK_COUNTER_MAX") == "1";
+-        var trades = TradeTable.Load(TradeTable.Discover(playableJsonPath));   // E27-handover (missing file = empty: no quest gets a row)
+-        var qvars = QuestVarTable.Load(QuestVarTable.Discover(playableJsonPath));   // E28 quest-var-sync (missing file = empty)
++        var dataDir = Path.GetDirectoryName(originalPath ?? playableJsonPath) ?? ".";
++        var trades = TradeTable.Load(originalPath is null ? TradeTable.Discover(playableJsonPath) : Path.Combine(dataDir, TradeTable.FileName));   // E27-handover (missing file = empty: no quest gets a row)
++        var qvars = QuestVarTable.Load(originalPath is null ? QuestVarTable.Discover(playableJsonPath) : Path.Combine(dataDir, QuestVarTable.FileName));   // E28 quest-var-sync (missing file = empty)
+         foreach (var q in root.GetProperty("quests").EnumerateArray())
+         {
+             if(rejected!=null && StationIssue(q) is { } issue)
+@@ -305,8 +311,8 @@
+         var alias = new Dictionary<int, HashSet<int>>();
+         if (root.TryGetProperty("aliases", out var a))
+             foreach (var p in a.EnumerateObject()) alias[int.Parse(p.Name)] = p.Value.EnumerateArray().Select(x => x.GetInt32()).ToHashSet();
+-        var cat = new QuestCatalog(defs, alias) { Battles = QuestBattlePrompt.BattleTable.Load(QuestBattlePrompt.Discover(playableJsonPath)) };   // E28 qb-entry-ct9003
+-        var expPath = Path.Combine(Path.GetDirectoryName(playableJsonPath) ?? ".", "quest-exp.json");
++        var cat = new QuestCatalog(defs, alias) { Battles = QuestBattlePrompt.BattleTable.Load(QuestBattlePrompt.Discover(originalPath ?? playableJsonPath)) };   // E28 qb-entry-ct9003
++        var expPath = Path.Combine(dataDir, "quest-exp.json");
+         if (File.Exists(expPath))
+         {
+             using var ed = JsonDocument.Parse(File.ReadAllBytes(expPath));
+diff --git a/src/Reimagined.OriginalFront/Program.cs b/src/Reimagined.OriginalFront/Program.cs
+--- a/src/Reimagined.OriginalFront/Program.cs
++++ b/src/Reimagined.OriginalFront/Program.cs
+@@ -190,10 +190,11 @@
+         Console.WriteLine($"RULES rotation mode: {(Environment.GetEnvironmentVariable("OF_SPEC_ROTATION") != "0" ? "spec rotations (data/jobs/spec-rotations)" : "E21 planner (OF_SPEC_ROTATION=0)")}");
+         // events lane: quest log, aetherytes and shops. Needs the items lane (rewards and purchases use the TC inventory). OF_NO_QUESTS=1 leaves it out.
+         var questData = Path.Combine(project, "data/original-client/quests/playable.json");
+-        if (QuestTrialIds.Count > 0) questData = QuestTrial.Resolve(questData, project, a.StateDir, QuestTrialIds, Console.WriteLine);   // E26-testplay (INFERRED trial quests)
++        var originalQuestData = questData;
++        if (QuestTrialIds.Count > 0) questData = QuestTrial.Resolve(originalQuestData, project, a.StateDir, QuestTrialIds, Console.WriteLine);   // E26-testplay (INFERRED trial quests)
+         if (Environment.GetEnvironmentVariable("OF_NO_QUESTS") != "1" && File.Exists(questData))
+         {
+-            quests = QuestCatalog.Load(questData);
++            quests = questData == originalQuestData ? QuestCatalog.Load(questData) : QuestCatalog.LoadTrial(questData, originalQuestData);
+             runs.AttachQuests(quests, ShopCatalog.Load(Path.Combine(project, "data/original-client/items/shops.json"), Path.Combine(project, "data/original-client/items/items.json")));
+             questHost = new QuestHost(runs, Op, Say, desired => fields.SetQuestSpawns(CharacterId, desired, originalClientEventEnemies: true));
+             e27Shops = E27ShopsWire.Attach(project, runs, Op, Say);   // E27 wire-shops (null unless OF_SHOP_BUYBACK_VALIDATE=1)
+diff --git a/src/Reimagined.OriginalFront/QuestTrial.cs b/src/Reimagined.OriginalFront/QuestTrial.cs
+--- a/src/Reimagined.OriginalFront/QuestTrial.cs
++++ b/src/Reimagined.OriginalFront/QuestTrial.cs
+@@ -73,7 +73,7 @@
+             probe["quests"]!.AsArray().Add(quest.DeepClone());
+             var file = Path.Combine(probeDir, "playable.json");
+             File.WriteAllText(file, probe.ToJsonString());
+-            try { QuestCatalog.Load(file); return null; }
++            try { QuestCatalog.LoadTrial(file, playablePath); return null; }
+             catch (Exception e) when (e is not OutOfMemoryException) { return $"{e.GetType().Name}: {e.Message}"; }
+         }
+         var list = root["quests"]!.AsArray();
+@@ -116,7 +116,7 @@
+         var expCopy = Path.Combine(dir, "quest-exp.json");
+         if (File.Exists(exp)) File.Copy(exp, expCopy, overwrite: true);
+         else if (File.Exists(expCopy)) File.Delete(expCopy);
+-        try { QuestCatalog.Load(merged); }        // E27-eobj: each file loaded alone; the combination is checked once more
++        try { QuestCatalog.LoadTrial(merged, playablePath); }        // E27-eobj: each file loaded alone; the combination is checked once more
+         catch (Exception e) when (e is not OutOfMemoryException)
+         {
+             say($"QUEST TRIAL: the merged trial catalog does not load ({e.GetType().Name}: {e.Message}); rules load playable.json without trial quests");

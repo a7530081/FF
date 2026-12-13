@@ -1,0 +1,29 @@
+diff --git a/tests/Reimagined.QuestTrial.Checks/Program.cs b/tests/Reimagined.QuestTrial.Checks/Program.cs
+--- a/tests/Reimagined.QuestTrial.Checks/Program.cs
++++ b/tests/Reimagined.QuestTrial.Checks/Program.cs
+@@ -103,6 +103,25 @@
+         Eq(plain.Reachable(q.Id), m.Reachable(q.Id), $"reachable {q.Id}");
+     }
+     True((plain.QuestExp is null) == (m.QuestExp is null), "quest EXP table present in both or neither");
++});
++
++Check("trial_66207_keeps_66086_battle_and_ignores_stale_companions", () =>
++{
++    var state = Dir("trial-sidecars");
++    var merged = QuestTrial.Resolve(playable, project, state, [66207], _ => { });
++    Eq(Path.Combine(state, QuestTrial.StateFolder, "playable.json"), merged, "trial not loaded");
++    True(plain.Battles.ByQuest.ContainsKey(66086), "battle in original");
++    True(!QuestCatalog.Load(merged).Battles.ByQuest.ContainsKey(66086), "control must reproduce old discovery failure");
++    // Empty companions beside the temporary catalog must not mask the installation.
++    foreach (var name in new[] { "trade-multi.json", "quest-vars.json", "quest-exp.json" })
++        File.WriteAllText(Path.Combine(Path.GetDirectoryName(merged)!, name), "{}");
++    var battleDir = Directory.CreateDirectory(Path.Combine(state, "quest-battles"));
++    File.WriteAllText(Path.Combine(battleDir.FullName, "instance-bindings.json"), "{}");
++    var m = QuestCatalog.LoadTrial(merged, playable);
++    True(m.Find(66207) is { Trade: not null, Vars: not null }, "multi-target handover and vars");
++    True(m.QuestExp != null && plain.QuestExp != null, "original experience");
++    True(m.Battles.ByQuest.OrderBy(p => p.Key).SequenceEqual(plain.Battles.ByQuest.OrderBy(p => p.Key)), "battle gates");
++    True(plain.Find(66207) == null, "trial leaked to original");
+ });
+
+ Check("trial_quest_definition_as_the_rules_see_it", () =>

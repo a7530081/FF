@@ -73,7 +73,7 @@ public static class QuestTrial
             probe["quests"]!.AsArray().Add(quest.DeepClone());
             var file = Path.Combine(probeDir, "playable.json");
             File.WriteAllText(file, probe.ToJsonString());
-            try { QuestCatalog.Load(file); return null; }
+            try { QuestCatalog.LoadTrial(file, playablePath); return null; }
             catch (Exception e) when (e is not OutOfMemoryException) { return $"{e.GetType().Name}: {e.Message}"; }
         }
         var list = root["quests"]!.AsArray();
@@ -116,7 +116,7 @@ public static class QuestTrial
         var expCopy = Path.Combine(dir, "quest-exp.json");
         if (File.Exists(exp)) File.Copy(exp, expCopy, overwrite: true);
         else if (File.Exists(expCopy)) File.Delete(expCopy);
-        try { QuestCatalog.Load(merged); }        // E27-eobj: each file loaded alone; the combination is checked once more
+        try { QuestCatalog.LoadTrial(merged, playablePath); }        // E27-eobj: each file loaded alone; the combination is checked once more
         catch (Exception e) when (e is not OutOfMemoryException)
         {
             say($"QUEST TRIAL: the merged trial catalog does not load ({e.GetType().Name}: {e.Message}); rules load playable.json without trial quests");
