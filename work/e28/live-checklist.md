@@ -44,3 +44,8 @@ Launcher: Play-Trial.cmd (sets the trial defaults). Nothing below has been obser
 
 - 保留 Q1–Q4。另測 OF_QB_PROMPT=1、OF_QB_PROMPT_WIRE=refuse=finish,retry=guard。未收到規則回覆而結束事件後，兩秒內重點同一物件，確認原計時器不會重播場景 1 或結束新事件。對照組改 retry=legacy。勿以輔助通關驗證副本。
 - 66079 在現行 instance 清單未開放，只驗不鎖住、不推進。66086 實際顯示選項、取消後重點及正式進場仍 OPEN。
+
+## E28 live3 #2、#9 登入狀態（待整合）
+
+- 先確認使用包含 build-5 的版本。主線尚未整合，單設開關無效。OF_LOGIN_UNLOCK=1、OF_DUTY=1，OF_LOGIN_CONTENT=ps 作首選，acs、both 分場記錄。記下 65781 前後 CFC 4 是否出現、搜尋器主選單能否打開，兩者分別記錄。
+- 同角色重登後換到未解鎖角色，再換回。比對副本列表、傳送點與死亡視窗返回點名稱，確認未互相沿用。OF_MOUNT_LIST=0 時再驗一次。不可將輔助解鎖計入自然進度。
