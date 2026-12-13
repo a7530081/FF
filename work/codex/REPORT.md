@@ -1761,3 +1761,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [70463、70482、70908](dt-base/fixed-meals/STATUS.md)　已驗 16 路品質與圖層實例，實收 OPEN。
 
 [70468](dt-base/70468-delta/STATUS.md)　兩答各兩品質已驗，實收 OPEN。
+
+[70493](dt-base/70493-zero/STATUS.md)　3,240 組均拒付，數量 OPEN。
