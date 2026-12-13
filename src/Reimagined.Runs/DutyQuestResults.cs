@@ -7,11 +7,12 @@ namespace Reimagined.Runs;
 public sealed class DutyQuestResults
 {
     private sealed record Contract(int Territory, int Quest, int[] Sequences);
-    private readonly Dictionary<int, Contract> contracts = [];
+    private readonly Dictionary<(int Cfc, int Quest), Contract> contracts = [];
 
-    public DutyQuestResults(string contractDirectory)
+    public DutyQuestResults(string contractDirectory, bool? multiQuest = null)
     {
-        foreach (var file in Directory.EnumerateFiles(contractDirectory, "*.json"))
+        bool enabled = multiQuest ?? Environment.GetEnvironmentVariable("OF_DUTY_MULTI_QUEST") == "1";
+        foreach (var file in Directory.EnumerateFiles(contractDirectory, "*.json").Order(StringComparer.Ordinal))
         {
             using var document = JsonDocument.Parse(File.ReadAllBytes(file));
             var row = document.RootElement;
@@ -26,7 +27,10 @@ public sealed class DutyQuestResults
             if (cfc <= 0 || territory <= 0 || quest <= 0 || !confirmed.SequenceEqual(sequences)
                 || sequences.Any(s => s is <= 0 or >= 255) || sequences.Distinct().Count() != sequences.Length)
                 throw new InvalidDataException($"Invalid native result {file}");
-            contracts.Add(cfc, new Contract(territory, quest, sequences));
+            // Keep the original numbered contract active when extension contracts are disabled.
+            if (!enabled && File.Exists(Path.Combine(contractDirectory, $"{cfc}.json"))
+                && Path.GetFileName(file) != $"{cfc}.json") continue;
+            contracts.Add((cfc, quest), new Contract(territory, quest, sequences));
         }
     }
 
@@ -34,14 +38,18 @@ public sealed class DutyQuestResults
         DutySession session, int observedTerritory)
     {
         var duty = session.Duty;
-        if (session.Phase != DutyPhase.Cleared || duty.Territory != observedTerritory
-            || !contracts.TryGetValue(duty.Cfc, out var match) || match.Territory != observedTerritory
-            || !log.Active.TryGetValue(match.Quest, out var progress) || !match.Sequences.Contains(progress.Seq)
-            || catalog.Find(match.Quest) is not { } quest || !quest.InstanceCfcIds.Contains(duty.Cfc))
-            return [];
-        var projected = quest with { Steps = quest.Steps.Select(step => step.Seq == progress.Seq
-            ? step with { Type = "instance-entry", DutyClearCfcId = duty.Cfc } : step).ToList() };
-        var isolated = new QuestCatalog([projected], new Dictionary<int, HashSet<int>>());
+        if (session.Phase != DutyPhase.Cleared || duty.Territory != observedTerritory) return [];
+        var projected = new List<QuestDef>();
+        foreach (var (id, progress) in log.Active)
+        {
+            if (!contracts.TryGetValue((duty.Cfc, id), out var match) || match.Territory != observedTerritory
+                || !match.Sequences.Contains(progress.Seq) || catalog.Find(id) is not { } quest
+                || !quest.InstanceCfcIds.Contains(duty.Cfc)) continue;
+            projected.Add(quest with { Steps = quest.Steps.Select(step => step.Seq == progress.Seq
+                ? step with { Type = "instance-entry", DutyClearCfcId = duty.Cfc } : step).ToList() });
+        }
+        if (projected.Count == 0) return [];
+        var isolated = new QuestCatalog(projected, new Dictionary<int, HashSet<int>>());
         return new QuestRules(isolated).DutyCleared(log, duty.Cfc);
     }
 }

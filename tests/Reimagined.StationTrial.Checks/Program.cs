@@ -83,6 +83,36 @@ Check("single zero-qty talk todo uses a proven distinct target count only", () =
     finally { Environment.SetEnvironmentVariable("OF_TALK_COUNTER_MAX", saved); }
 });
 
+Check("duty result contracts isolate shared CFC and quest keys", () =>
+{
+    var root = Path.Combine(tmpRoot, Guid.NewGuid().ToString("N"));
+    Directory.CreateDirectory(root);
+    const int cfc = 59, territory = 292;
+    foreach (int id in new[] { 1, 2 })
+        File.WriteAllText(Path.Combine(root, id == 1 ? "59.json" : "59-extra.json"), JsonSerializer.Serialize(new {
+            cfc, territory, quest = id, clearSequence = new[] { 1 },
+            objectives = new[] { new { seq = 1, result = 5010000, territories = new[] { territory } } }
+        }));
+    var template = plain.Find(66284)!;
+    var catalog = new QuestCatalog(new[] { 1, 2, 3 }.Select(i => template with { Id = i, InstanceCfcIds = [cfc] }),
+        new Dictionary<int, HashSet<int>>());
+    foreach (bool enabled in new[] { false, true })
+    {
+        var contracts = new DutyQuestResults(root, enabled);
+        var log = new ClientQuestLog();
+        foreach (int id in new[] { 1, 2, 3 }) log.Active.Add(id, new QuestProgress { Seq = 1 });
+        var def = new DutyDef(cfc, "fixture", territory, 8, 1, 1, 10, 0, [new DutyBoss("final", 1, "fixture")], [], null, null, 0);
+        var session = new DutySession(def, 1, [], (1,2,3,4,5));
+        session.Enter(0);
+        Eq(0, contracts.Apply(catalog, log, session, territory).Count);
+        session.BossDown(1);
+        Eq(0, contracts.Apply(catalog, log, session, territory + 1).Count);
+        Eq(enabled ? 2 : 1, contracts.Apply(catalog, log, session, territory).Count);
+        Eq(1, log.Active[3].Seq);
+        Eq(0, contracts.Apply(catalog, log, session, territory).Count);
+    }
+});
+
 var seq = 0;
 Operation Op() => new("sop-" + ++seq, "owner", "character");
 string Dir(string tag) { var d = Path.Combine(tmpRoot, tag + "-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(d); return d; }
