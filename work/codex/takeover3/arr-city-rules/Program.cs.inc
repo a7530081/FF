@@ -98,6 +98,44 @@ File.WriteAllText(stonePath,baseDoc.ToJsonString());
 var stoneTrial=QuestCatalog.LoadTrial(stonePath,original);
 Need(cookieTrial.Find(66039)==null && stoneTrial.Find(66039)?.Vars!=null,"isolated malachite catalog");
 
+var baronPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"baron"),[69389],Console.WriteLine);
+var baronTrial=QuestCatalog.LoadTrial(baronPath,original);
+Need(baronTrial.Quests.Keys.Except(plain.Quests.Keys).SequenceEqual([69389]) &&
+     baronTrial.Find(69389)?.Step(1)?.Kills is [{EventLevelRow:4142933,BNpcNameId:328}],"baron trial identity");
+
+void CheckBaron(string job)
+{
+    // Synthetic death only. Neither entering 8371791 nor touching 2001740 proves a spawn.
+    var s=Fresh(job,baronTrial,oldTable,true);
+    const int id=69389, npc=1001605;
+    Yes(s.QuestAccept(Op(),id,npc),"baron offer");
+    No(s.QuestComplete(Op(),id,npc,0),"baron not yet defeated");
+    Need(s.QuestKill(Op(),328).Count==0,"ambient kill cannot credit baron");
+    No(s.QuestEventEnemyKill(Op(),id,4164999,328),"object is not baron");
+    No(s.QuestEventEnemyKill(Op(),id,8371791,328),"range is not baron");
+    No(s.QuestEventEnemyKill(Op(),id,4142933,901),"wrong baron name");
+    s=Fresh(job,baronTrial,oldTable,true);
+    var death=Op();
+    var credit=s.QuestEventEnemyKill(death,id,4142933,328);
+    Yes(credit,"baron death");
+    Need(credit.Entry!.Seq==255,"baron report unlocked");
+    Yes(s.QuestEventEnemyKill(death,id,4142933,328),"retry same operation");
+    No(s.QuestEventEnemyKill(Op(),id,4142933,328),"no duplicate credit");
+    No(s.QuestComplete(Op(),id,npc,-1),"baron reward choice");
+    Yes(s.QuestComplete(Op(),id,npc,0),"baron report");
+    s=Fresh(job,plain,oldTable,true);
+    Yes(s.QuestAccept(Op(),65868,npc),"heirloom offer");
+    No(s.QuestComplete(Op(),65868,1002058,-1),"heirloom trade required");
+    Yes(s.QuestHandOver(Op(),65868,1002058),"deliver heirloom");
+    Yes(s.QuestComplete(Op(),65868,1002058,-1),"heirloom report");
+    Yes(s.QuestAccept(Op(),65869,1002058),"65869 offer");
+    Yes(s.QuestComplete(Op(),65869,1002066,0),"65869 report");
+    Yes(s.QuestAccept(Op(),65870,1002067),"65870 offer");
+    Yes(s.QuestComplete(Op(),65870,1002068,0),"65870 report");
+    var done=Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op());
+    Need(done.Active.Count==0 && new[]{id,65868,65869,65870}.All(done.Completed.Contains),"baron chain persisted");
+}
+
 void CheckStone(string job,string order)
 {
     const int id=66039, npc=1002061;
@@ -487,9 +525,10 @@ try
             CheckOre(job,order);
             CheckCookie(job);
             CheckStone(job,order);
+            CheckBaron(job);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?65866:0}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?65870:0,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==36,"case count");
