@@ -32,6 +32,24 @@ void Check(string name, Action body)
 void True(bool c, string what = "condition") { if (!c) throw new Exception("expected true: " + what); }
 void Eq<T>(T expected, T actual, string what = "") { if (!EqualityComparer<T>.Default.Equals(expected, actual)) throw new Exception($"{what} expected {expected} got {actual}"); }
 
+Check("weakness survives world clock reset without duration inflation", () =>
+{
+    var clock = new WeaknessClock(true);
+    var legacy = new WeaknessClock(false);
+    foreach (long elapsed in new long[] { 1848, 2935 })
+    {
+        // Tenths of a second. World restarts at zero after one second of travel.
+        long until = elapsed + 1000;
+        Eq(until, until - legacy.Now(true, 43, 0, elapsed + 10));
+        Eq(990L, until - clock.Now(true, 43, 0, elapsed + 10));
+        Eq(44, WeaknessClock.Next(clock.Now(true, 43, 0, elapsed + 10), until, 0));
+        Eq(44, WeaknessClock.Next(clock.Now(true, 44, 0, until - 1), 0, until));
+        Eq(43, WeaknessClock.Next(clock.Now(true, 44, 0, until), 0, until));
+        Eq(12L, clock.Now(false, 43, 12, until));
+        Eq(12L, clock.Now(true, 48, 12, until));
+    }
+});
+
 var seq = 0;
 Operation Op() => new("sop-" + ++seq, "owner", "character");
 string Dir(string tag) { var d = Path.Combine(tmpRoot, tag + "-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(d); return d; }

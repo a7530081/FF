@@ -3534,7 +3534,12 @@ class BridgeConn(e3.E3):
         for st in self.status_lists.get(rid, []):
             sid = int(st['statusId'])     # E19: a front-held copy (food) carries the param (ItemFood row) the rules list lacks
             param = int(st.get('param') or 0) or int(fsp.get(sid, {}).get('param') or 0)
-            out.append((sid, param, float(st.get('seconds') or 0), self.actor_id(st.get('source'))))
+            seconds = float(st.get('seconds') or 0)
+            if '_weak_deadline' in st:
+                seconds = round(st['_weak_deadline'] - time.monotonic(), 1)
+                if seconds <= 0:
+                    continue
+            out.append((sid, param, seconds, self.actor_id(st.get('source'))))
         have = {e[0] for e in out}
         sp = self.__dict__.get('sprint')       # E18: the front-held 衝刺 status of the player (rules accepted it; see _sprint_action)
         if sp and rid == self.rules_player and sp['status'] not in have and sp['until'] > time.time():
@@ -3570,7 +3575,12 @@ class BridgeConn(e3.E3):
 
     def r_status(self, m):
         rid = m['id']
-        self.status_lists[rid] = list(m.get('statuses') or [])
+        rows = list(m.get('statuses') or [])
+        if rid == self.rules_player and os.environ.get('OF_WEAKNESS_CLOCK') == '1':
+            now = time.monotonic()
+            rows = [dict(st, _weak_deadline=now + float(st.get('seconds') or 0))
+                    if int(st['statusId']) in (43, 44) else st for st in rows]
+        self.status_lists[rid] = rows
         if self.a.e3_party in ('partylist', 'both') and self.party_ids and (rid == self.rules_player or rid in self.party_ids):
             self._send_partylist(self.party_ids)       # party rows carry their own status icons
         if rid == self.rules_player:

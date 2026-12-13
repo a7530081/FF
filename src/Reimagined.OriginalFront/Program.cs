@@ -3184,13 +3184,15 @@ public sealed class Bridge : IDisposable
     private static readonly bool WeaknessOutputOn = Environment.GetEnvironmentVariable("OF_WEAKNESS_OUTPUT") != "0";
     public const double WeaknessOutput = 0.75, BrinkOutput = 0.5;
 
+    private readonly WeaknessClock weaknessClock = new(Environment.GetEnvironmentVariable("OF_WEAKNESS_CLOCK") == "1");
+
     private void ApplyWeakness(string why)
     {
         if (!fields.Present(CharacterId)) return;
-        var now = fields.WorldOf(CharacterId).Tick;
-        var weak = eventStatuses.TryGetValue(CharacterId, out var d) && (d.TryGetValue(WeaknessStatus, out var w) && w.Until > now || d.TryGetValue(BrinkStatus, out var b) && b.Until > now);
-        var id = weak ? BrinkStatus : WeaknessStatus;
-        if (weak && d is not null) d.Remove(WeaknessStatus);
+        var now = weaknessClock.Now(true, WeaknessStatus, fields.WorldOf(CharacterId).Tick, tick);
+        var d = eventStatuses.GetValueOrDefault(CharacterId);
+        var id = WeaknessClock.Next(now, d?.GetValueOrDefault(WeaknessStatus).Until ?? 0, d?.GetValueOrDefault(BrinkStatus).Until ?? 0);
+        if (id == BrinkStatus) d?.Remove(WeaknessStatus);
         AddEventStatus(CharacterId, id, now + WeaknessSeconds * CombatWorld.TicksPerSecond, CharacterId);
         Console.WriteLine($"TIMELINE death weakness status={id} {WeaknessSeconds}s ({why})");
     }
@@ -3259,7 +3261,7 @@ public sealed class Bridge : IDisposable
     private void EmitStatuses(CombatSnapshot snap)
     {
         var now = snap.Tick;
-        ApplyConditionScale(now);
+        ApplyConditionScale(weaknessClock.Now(true, WeaknessStatus, now, tick));
         if (now % 15 == 0) ApplyPlayerStats(now);
         var lists = new Dictionary<string, List<(int Status, long Until, string Source)>>(StringComparer.Ordinal);
         void Add(string target, int status, long until, string source)
@@ -3295,14 +3297,14 @@ public sealed class Bridge : IDisposable
         }
         foreach (var (target, d) in eventStatuses)
             foreach (var (status, (until, source)) in d)
-                if (until > now) Add(target, status, until, source);
+                if (until > weaknessClock.Now(target == CharacterId, status, now, tick)) Add(target, status, until, source);
         foreach (var id in shown.Keys.Append(CharacterId).Distinct().ToList())
         {
             var l = lists.GetValueOrDefault(id) ?? [];
             var key = string.Join(";", l.OrderBy(x => x.Status).Select(x => $"{x.Status}:{x.Source}:{x.Until / CombatWorld.TicksPerSecond}"));
             if (shownStatus.GetValueOrDefault(id, "") == key) continue;
             shownStatus[id] = key;
-            Emit(new { type = "status", id, statuses = l.OrderBy(x => x.Status).Select(x => new { statusId = x.Status, seconds = x.Until <= 0 ? 0 : Math.Round((x.Until - now) / (double)CombatWorld.TicksPerSecond, 1), source = x.Source }).ToArray() });
+            Emit(new { type = "status", id, statuses = l.OrderBy(x => x.Status).Select(x => new { statusId = x.Status, seconds = x.Until <= 0 ? 0 : Math.Round((x.Until - weaknessClock.Now(id == CharacterId, x.Status, now, tick)) / (double)CombatWorld.TicksPerSecond, 1), source = x.Source }).ToArray() });
         }
         foreach (var gone in eventStatuses.Keys.Where(k => !shown.ContainsKey(k) && k != CharacterId).ToList()) eventStatuses.Remove(gone);
     }

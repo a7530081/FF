@@ -262,6 +262,23 @@ b.r_sprint_result({'type': 'sprint-result', 'seq': 32, 'accepted': False, 'reaso
 check('sprint: refusal -> ACS 700 {0, type 1, action 3, 0, 0, seq} (MEASURED 0xa7b8f3 layout, same as every refused 473)',
       len(b.c.sent) == 1 and acs(b.c.sent[0][2]) == (700, 0, 1, 3, 0, 0, 32))
 
+from unittest.mock import patch
+for mode in ('0', '1'):
+    b = bridge()
+    b.rules_player = 'p'
+    b._player_status = lambda **kw: None
+    for sid in (43, 44):
+        rows = [dict(statusId=sid, seconds=99, source='p'), dict(statusId=48, seconds=300, source='p')]
+        with patch.dict(os.environ, OF_WEAKNESS_CLOCK=mode), patch.object(time, 'monotonic', return_value=10) as clock:
+            b.r_status(dict(id='p', statuses=rows))
+            clock.return_value = 30
+            check('weakness resend %s/%s' % (mode, sid),
+                  [r[2] for r in b._status_entries('p')] == [79 if mode == '1' else 99, 300])
+            clock.return_value = 109
+            check('weakness expiry %s/%s' % (mode, sid),
+                  [r[0] for r in b._status_entries('p')] == ([48] if mode == '1' else [sid, 48])
+                  and '_weak_deadline' not in rows[0])
+
 wf.clock = time.time
 print('\n%d/%d passed' % (sum(1 for _, c in res if c), len(res)))
 sys.exit(0 if all(c for _, c in res) else 1)

@@ -74,3 +74,7 @@ Launcher: Play-Trial.cmd (sets the trial defaults). Nothing below has been obser
 ## E28 live3 #9 傳送與回城 OPEN
 
 先對照主線。待 build-5 審查整合後，OF_LOGIN_UNLOCK=1，分別以 OF_LOGIN_HOME 與 OF_LOGIN_ATTUNE 同設 ps、acs、both。觀察 R37 同等資料下兩筆目的地、復活點名稱、跨區重送。分開記錄登入前收到資料及延遲到達兩種時序。
+
+## E28 live3 #10 跨區衰弱 OPEN
+
+OF_WEAKNESS_CLOCK=1。記錄復活時刻、狀態 43 秒數、換區前後秒數。確認倒數不增加、100 秒內再復活為 44、到期再復活回到 43。對照組關閉開關。
