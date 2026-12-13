@@ -648,6 +648,25 @@ for choice in (0, 1):
           len(qops(b, 'battle-check')) == choice + 1 and (choice or not b.evflow.open))
 env()
 
+for qid, site, base, prev, reward in [(66345,4286266,2002033,66052,4), (66346,4286899,2002034,66345,14)]:
+    env(**dict(TRIAL, QUEST_TRIAL=str(qid), QUEST_EOBJ='1', QUEST_EVENT_ENEMIES='0'))
+    b = bridge(135, completed=[prev], level=30)
+    check('windmill disabled %d' % qid, qid not in b.evflow.plans.quests)
+    env(**dict(TRIAL, QUEST_TRIAL=str(qid), QUEST_EOBJ='1', QUEST_EVENT_ENEMIES='1'))
+    b = bridge(135, active=[(qid, 1)], completed=[prev], level=30)
+    talk(b, obj(site), qid)
+    check('windmill search %d' % qid, plays(b) == [3] and not ops(b), b.logs[-4:])
+    ret(b, qid, 3, [0, 0])
+    check('windmill interact %d' % qid, [(m['op'],m.get('eobj'),m.get('instance')) for m in ops(b)] ==
+          [('interact',base,site)], b.logs[-5:])
+    answer(b, entry=entry(qid, 1))
+    check('windmill stays active %d' % qid, not b.evflow.open and b.evmirror.active[qid]['seq'] == 1)
+    b = bridge(135, completed=[prev], level=30)
+    check('windmill offer %d' % qid, available(qid), b.build_logs[-5:])
+    b = bridge(135, active=[(qid,255)], completed=[prev], level=30)
+    talk(b, obj(4259850), qid)
+    check('windmill reward %d' % qid, plays(b) == [reward], b.logs[-4:])
+
 # 66336 reuses the same button at three interviews and the report.
 env(**dict(TRIAL, QUEST_TRIAL='66336', QUEST_REPORT_TRADE='0'))
 b = bridge(154, completed=[66335], level=28)

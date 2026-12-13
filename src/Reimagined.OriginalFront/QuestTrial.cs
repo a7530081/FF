@@ -81,6 +81,13 @@ public static class QuestTrial
         var added = new List<int>();
         foreach (var id in ids)
         {
+            if (id is 66345 or 66346 && (new[]{"OF_SCENES_NEW","OF_QUEST_EOBJ","OF_QUEST_EVENT_ENEMIES"}
+                .Any(k=>Environment.GetEnvironmentVariable(k)!="1") ||
+                !File.Exists(Path.Combine(projectRoot,"data/original-client/quests/scenes",id+".json"))))
+            {
+                say($"QUEST TRIAL: {id} needs search objects, event enemies and new scenes");
+                continue;
+            }
             if (id==66336 && (new[]{"OF_QUEST_REPORT_TRADE","OF_QUEST_ALLOW_HANDOVER","OF_SCENES_NEW","OF_QUEST_VARS"}
                 .Any(k=>Environment.GetEnvironmentVariable(k)!="1") || Environment.GetEnvironmentVariable("OF_QUEST_VARS_SEED")=="off" ||
                 !File.Exists(Path.Combine(projectRoot,"data/original-client/quests/scenes/66336.json"))))

@@ -74,6 +74,8 @@ public sealed record QuestDef(int Id, string Name, int Level, string CategoryNam
 
     /// <summary>E24 playable.json capabilities (cutscene, attune, eobj-interact, emote, quest-battle, hand-over, guild-join, scene-zone-move).</summary>
     public IReadOnlyList<string> Capabilities { get; init; } = [];
+    // The original E25-D extract collapses four members to a single row. Only the corrected trials carry this route.
+    public bool WindmillTrial { get; init; }
 
     /// <summary>E25-B: ContentFinderCondition ids of the quest's instance-entry duties and its QuestBattle ids (records "instances" / "questBattles").</summary>
     public IReadOnlyList<int> InstanceCfcIds { get; init; } = [];
@@ -332,6 +334,8 @@ public sealed class QuestCatalog
                 new QuestRewardDef(rw.GetProperty("gil").GetInt64(), rw.GetProperty("expFactor").GetInt32(), Items("items"), Items("optionalItems")))
             {
                 ClassJobUnlock = req.TryGetProperty("classJobUnlock", out var cu) && cu.ValueKind == JsonValueKind.Number ? cu.GetInt32() : 0,
+                WindmillTrial = q.GetProperty("questId").GetInt32() is 66345 or 66346 &&
+                    q.TryGetProperty("trial",out var pilot) && pilot.ValueKind==JsonValueKind.Object,
                 Capabilities = q.TryGetProperty("capabilities", out var cp) && cp.ValueKind == JsonValueKind.Array ? cp.EnumerateArray().Select(x => x.GetString() ?? "").ToArray() : [],
                 InstanceCfcIds = QInts("instances", "cfcId"), QuestBattleIds = QInts("questBattles", "questBattleId"),
                 IssuerTerritory = NpcTerritory(q.GetProperty("issuer")), ReceiverTerritory = NpcTerritory(q.GetProperty("receiver")),
@@ -503,6 +507,15 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         var st = q.Step(p.Seq);
+        if (q.WindmillTrial && p.Seq==1)
+        {
+            var site=WindmillSite(q.Id);
+            if (st is null || (eobj,instance)!=site || !st.TargetEobjPlacements.Contains(site) || !WindmillGroup(q.Id,st))
+                return (false,"wrong-windmill-site",null);
+            p.Credited ??= [];
+            if (!p.Credited.Add(eobj)) return (false,"already-searched",null);
+            return (true,null,View(q.Id,p));
+        }
         if (q.Id == 69394 && p.Seq == 2)
         {
             if (st is null || !MushroomStage(st) || eobj is < 2001913 or > 2001915 ||
@@ -694,6 +707,20 @@ public sealed class QuestRules(QuestCatalog catalog)
     /// kills (its quests are not listed).</summary>
     public static bool IsK1Step(QuestStepDef st) => st.Kills.Any(k => k.IsEventEnemy) && st.TargetNpcs.Count == 0;
 
+    private static (int,int) WindmillSite(int id) => id==66345 ? (2002033,4286266) : (2002034,4286899);
+
+    private static bool WindmillGroup(int id, QuestStepDef st)
+    {
+        int[] rows=id==66345 ? [4291274,4291279,4291283,4291284,4291285] : [4291318];
+        return st is {Type:"kill",Seq:1} && IsK1Step(st) &&
+            st.Kills.Select(k=>k.EventLevelRow).Order().SequenceEqual(rows) &&
+            st.Kills.All(k=>k.Placement is {TerritoryId:135} site && (site.BNpcBaseId,k.BNpcNameId)==
+                (k.EventLevelRow switch {4291285=>(2240,678),4291318=>(1900,1986),_=>(2239,417)}));
+    }
+
+    private static bool SearchReady(QuestDef q,QuestStepDef st,QuestProgress p) =>
+        !q.WindmillTrial || (p.Credited?.Contains(WindmillSite(q.Id).Item1)==true && WindmillGroup(q.Id,st));
+
     private static bool K1Done(QuestStepDef st, QuestProgress p) => IsK1Step(st)
         && st.Kills.Where(k => k.IsEventEnemy).All(k => p.Credited?.Contains(k.EventLevelRow) == true)
         && st.Kills.Where(k => !k.IsEventEnemy).All(k => p.Counters.GetValueOrDefault(k.Counter) >= k.Qty);
@@ -704,6 +731,7 @@ public sealed class QuestRules(QuestCatalog catalog)
     public IReadOnlyList<QuestKillDef> EventEnemyGroup(ClientQuestLog log, QuestDef q)
     {
         if (!log.Active.TryGetValue(q.Id, out var p) || q.Step(p.Seq) is not { } st) return [];
+        if (!SearchReady(q,st,p)) return [];
         return st.Kills.Where(k => k.IsEventEnemy && p.Credited?.Contains(k.EventLevelRow) != true).ToList();
     }
 
@@ -717,7 +745,8 @@ public sealed class QuestRules(QuestCatalog catalog)
         var st = q.Step(p.Seq);
         var member = st?.Kills.FirstOrDefault(k => k.IsEventEnemy && k.EventLevelRow == levelRow);
         if (st is null || member is null) return (false, "not-an-event-enemy", null);
-        if (bnpcNameId != 0 && member.BNpcNameId != bnpcNameId) return (false, "wrong-bnpcname", null);
+        if (!SearchReady(q,st,p)) return (false,"search-first",null);
+        if ((bnpcNameId != 0 || q.WindmillTrial) && member.BNpcNameId != bnpcNameId) return (false, "wrong-bnpcname", null);
         p.Credited ??= [];
         if (!p.Credited.Add(levelRow)) return (false, "already-credited", null);
         if (st.TodoCounter is { } c) p.Counters[c] = Math.Min(15, st.Kills.Count(k => k.IsEventEnemy && p.Credited.Contains(k.EventLevelRow)));

@@ -207,3 +207,8 @@ OF_QUEST_TRIAL 清單含 66088、OF_SCENES_NEW=1。工程端查 66177 發獎與�
 ## 66336 白百合的秘密（已有進度才順路觀察）
 
 雙端 OF_QUEST_TRIAL 含 66336、OF_QUEST_REPORT_TRADE=1、OF_QUEST_ALLOW_HANDOVER=1、OF_SCENES_NEW=1、OF_QUEST_VARS=1，保留預設道具初值。正常出示白百合紐扣，工程端核對 2/3、4/5、6/7、8/9 的場景及每段 UI8BH 是否為 1。毋須特地重練或取消。
+
+
+## 66345、66346 灰艦風車群（已有進度才順帶觀察）
+
+雙端 OF_QUEST_TRIAL 含 66345、66346，OF_SCENES_NEW=1、OF_QUEST_EVENT_ENEMIES=1、OF_QUEST_EOBJ=1。正常調查巢穴及第二處目標，工程端核對場景 3、第一場四隻小鼠與鼠王、第二場單一敵人及獎勵場景 4、14。不安排額外重登。

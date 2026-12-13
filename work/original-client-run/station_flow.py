@@ -230,6 +230,10 @@ def apply(plans, supported, log=None, path=None):
         log('STATION switches ignored: the trial routes need OF_SCENES_NEW=1 (SceneRun path); nothing waived')
         return changed
     entries = dict(allow_list(path))
+    for qid in WINDMILL:
+        pilot = windmill_entry(plans, qid)
+        if pilot:
+            entries[qid] = pilot
     # Only the explicitly installed Medrod trial supports a targeted emote at report.
     medrod = plans.quests.get(69399)
     if medrod and medrod.get('trial') and on('emote') and medrod.get('capabilities') == ['emote']:
@@ -358,7 +362,7 @@ def spawn_objects(front):
         table, terr, done = flow.table, int(front.a.territory), 0
         rows = {o['instanceId']: o for o in table.doc.get('eobjs', [])}
         for qid, act in sorted(flow.mirror.active.items()):
-            entry = allow_list().get(qid)
+            entry = allow_list().get(qid) or windmill_entry(flow.plans, qid)
             if entry is None or flow.plans.get(qid) is None:
                 continue
             for o in entry.get('eventObjects', []):
@@ -394,6 +398,20 @@ def spawn_objects(front):
         return 0
 
 
+WINDMILL = {66345: (2002033, 4286266), 66346: (2002034, 4286899)}
+
+
+def windmill_entry(plans, qid):
+    if qid not in WINDMILL or not on('eobj') or not on('event-enemies'):
+        return None
+    q = plans.get(qid)
+    if not q or not q.get('trial'):
+        return None
+    base, site = WINDMILL[qid]
+    return dict(questId=qid, listed=False, eventObjects=[
+        dict(seq=1, eobjBaseId=base, placements=[dict(territoryId=135, instanceId=site)])])
+
+
 def pick_interaction(docs, qid, seq, base):
     """The scene-map interaction of event object `base` at (quest, seq): a completing one first, then the best confidence."""
     doc = docs.get(qid) if docs is not None else None
@@ -423,7 +441,7 @@ def quest_for_object(flow, base):
     if base is None or flow.scene_docs is None:
         return None
     for qid, act in sorted(flow.mirror.active.items()):
-        if qid in allow_list() and flow.plans.get(qid) is not None and pick_interaction(flow.scene_docs, qid, act['seq'], base) is not None:
+        if (qid in allow_list() or windmill_entry(flow.plans, qid)) and flow.plans.get(qid) is not None and pick_interaction(flow.scene_docs, qid, act['seq'], base) is not None:
             return qid
     return None
 
@@ -559,6 +577,12 @@ def route_quest_eobj(flow, s, step, entry):
         return stop('unavailable instance prompt')
     if prompt and not (on('battle') and battle_quest(qid)):
         return stop('quest-battle prompt needs %s=prompt|aid-win and an allow-listed quest' % SWITCH['battle'])
+    if seq == 1 and qid in WINDMILL:
+        if (not windmill_entry(flow.plans, qid) or flow.table.territory != 135 or
+                (base, inst) != WINDMILL[qid] or [p['scene'] for p in it['playPlan']] != [3]):
+            return stop('wrong windmill site')
+        # Finish the search after the scenario message. The rules keep seq 1 until the last kill.
+        it = dict(it, completesStep=True)
     s.ctx.update(quest=qid, seq=seq, eobj=base, eobjInstance=inst, base=None)
     step.notes.append('%s: seq %d, plan %s, completesStep %s%s' % (head, seq, [p['scene'] for p in it['playPlan']], bool(it.get('completesStep')),
                                                                  ', QUEST-BATTLE PROMPT (%s=%s)' % (SWITCH['battle'], battle_mode()) if prompt else ''))

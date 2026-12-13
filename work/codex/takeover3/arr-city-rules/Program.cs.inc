@@ -820,6 +820,54 @@ void CheckClueOrders()
     Need(tested==120,"clue orders");
 }
 
+void CheckWindmill(string job,string order,QuestCatalog trial)
+{
+    var s=Fresh(job,trial,oldTable,true);
+    Yes(s.QuestAccept(Op(),66052,1006688),"enemy of Limsa");
+    Yes(s.QuestTalk(Op(),66052,1003281),"Limsa briefing");
+    Yes(s.QuestComplete(Op(),66052,1006264,-1),"windmill arrival");
+    foreach(int id in new[]{66345,66346})
+    {
+        bool rats=id==66345;
+        int site=rats?4286266:4286899, obj=rats?2002033:2002034;
+        int[] rows=rats?[4291274,4291279,4291283,4291284,4291285]:[4291318];
+        List<StoryQuestSpawn> group=[];
+        QuestHost Host()=>new QuestHost(s,_=>Op(),_=>{},list=>group=list.Where(x=>x.QuestId==id).ToList()){StationEventEnemies=true};
+        var host=Host();
+        Yes(s.QuestAccept(Op(),id,1006264),"windmill offer");
+        host.RefreshSpawns();
+        Need(group.Count==0,"no ambush until search");
+        No(s.QuestEventEnemyKill(Op(),id,rows[0],rats?417:1986),"before search");
+        No(s.QuestInteract(Op(),id,obj,site+1),"wrong investigation site");
+        var result=JsonSerializer.SerializeToNode(host.Handle(new JsonObject {["type"]="quest-op",["op"]="interact",
+            ["ctx"]=0L,["questId"]=id,["eobj"]=obj,["instance"]=site}))!;
+        Need((bool)result["accepted"]! && group.All(x=>x.TerritoryId==135 && x.TodoIndex==1) &&
+            group.Select(x=>x.LayoutInstanceId).Order().SequenceEqual(rows.Select(x=>(long)x)) &&
+            group.Select(x=>(x.X,x.Z)).Distinct().Count()==rows.Length,"windmill enemy group");
+        No(s.QuestInteract(Op(),id,obj,site),"repeat search");
+        No(s.QuestEventEnemyKill(Op(),id,rows[0],0),"no unnamed kills");
+        Need(host.OnEnemyDefeated(rats?417:1986,"ambient").Count==0,"ambient kill");
+        int remaining=rows.Length;
+        foreach(var spawn in (order[0]<order[1]?group.AsEnumerable():group.AsEnumerable().Reverse()).ToArray())
+        {
+            No(s.QuestComplete(Op(),id,1006264,rats?-1:0),"all enemies required");
+            var actor="q"+spawn.Key+".1";
+            Need(host.OnEnemyDefeated(9999,actor+"wrong",actor).Count==0,"wrong name");
+            Need(host.OnEnemyDefeated(spawn.BNpcNameId,actor,actor).Count==1,"event credit");
+            Need(host.OnEnemyDefeated(spawn.BNpcNameId,actor+"repeat",actor).Count==0,"one per placement");
+            remaining--;
+            if(remaining==3){s=Fresh(job,trial,oldTable,true); host=Host(); host.RefreshSpawns();}
+            Need(group.Count==remaining && !group.Contains(spawn),"only survivors");
+        }
+        Yes(s.QuestComplete(Op(),id,1006264,rats?-1:0),"windmill reward");
+    }
+    s=Fresh(job,plain,oldTable,true);
+    Yes(s.QuestAccept(Op(),66347,1006264),"windmill keeper");
+    Yes(s.QuestTalk(Op(),66347,1006265),"keeper talk");
+    Yes(s.QuestComplete(Op(),66347,1006266,-1),"Costa del Sol");
+    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(66347),"coast reload");
+}
+
 void CheckLily(string job,QuestCatalog trial)
 {
     const int id=66336,report=1006263;
@@ -2631,7 +2679,7 @@ void CheckOre(string job,string order)
     No(restored.QuestComplete(Op(),id,issuer,3),"ore duplicate reward");
 }
 
-var flags = new[]{"OF_QUEST_EMOTE","OF_QB44","OF_QB39",TradeMulti.Switch,TradeMulti.HandOverSwitch,QuestVars.Switch,
+var flags = new[]{"OF_QUEST_EOBJ","OF_QUEST_EVENT_ENEMIES","OF_QUEST_EMOTE","OF_QB44","OF_QB39",TradeMulti.Switch,TradeMulti.HandOverSwitch,QuestVars.Switch,
     "OF_QB_PROMPT","OF_DUTY","OF_QUEST_BATTLE","OF_QB_WIRE","OF_QB_BIND","OF_SCENES_NEW","OF_QUEST_REPORT_TRADE"};
 var before = flags.ToDictionary(k=>k,k=>Environment.GetEnvironmentVariable(k));
 int cases=0;
@@ -2653,6 +2701,13 @@ try
     Environment.SetEnvironmentVariable("OF_QUEST_REPORT_TRADE","0");
     Need(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"lily-off"),[66336],Console.WriteLine)==original,"button requires final trade");
     Environment.SetEnvironmentVariable("OF_QUEST_REPORT_TRADE","1");
+    Environment.SetEnvironmentVariable("OF_QUEST_EVENT_ENEMIES","0");
+    Need(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"windmill-off"),[66345,66346],Console.WriteLine)==original,"search requires event enemies");
+    Environment.SetEnvironmentVariable("OF_QUEST_EVENT_ENEMIES","1");
+    var windPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"windmill"),[66345,66346],Console.WriteLine);
+    var windTrial=QuestCatalog.LoadTrial(windPath,original);
+    Need(plain.Find(66345)==null && plain.Find(66346)==null && windTrial.Find(66345)?.Step(1)?.Kills.Count==5 &&
+        windTrial.Find(66346)?.Step(1)?.Kills.Count==1,"windmill trials");
     var lilyPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"lily"),[66336],Console.WriteLine);
     var lilyTrial=QuestCatalog.LoadTrial(lilyPath,original);
     Need(plain.Find(66336)==null && lilyTrial.Find(66336)?.Step(255)?.ReportTradeNpc==1006263,"opt-in button");
@@ -2857,9 +2912,10 @@ try
             CheckFloating(job,order);
             CheckLily(job,lilyTrial);
             CheckForestDuty(job,true);
+            CheckWindmill(job,order,windTrial);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66337:0,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66347:0,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");
