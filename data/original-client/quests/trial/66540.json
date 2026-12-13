@@ -1,0 +1,393 @@
+{
+ "questId": 66540,
+ "name": "奪取魔導裝甲",
+ "nativeId": "GaiUsc604_01004",
+ "level": 46,
+ "genre": "新生艾奧傑亞",
+ "groups": [
+  "msq:uldah",
+  "msq:gridania",
+  "msq:limsa"
+ ],
+ "requirements": {
+  "categoryName": "所有（除設限特職）",
+  "categoryId": 130,
+  "startClassJobId": null,
+  "previous": [
+   66537,
+   69407
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1006531,
+  "name": "格拉烏蒙特",
+  "territoryId": 156,
+  "levelRow": 4264515,
+  "position": [
+   53.849,
+   25.01,
+   -697.047
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1006555,
+  "name": "希德",
+  "territoryId": 156,
+  "levelRow": 4321520,
+  "position": [
+   -2.759,
+   -158.587,
+   -1.624
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006531,
+     "name": "格拉烏蒙特",
+     "territoryId": 156,
+     "levelRow": 4264515,
+     "position": [
+      53.849,
+      25.01,
+      -697.047
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 1,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1006531,
+     "actorName": "格拉烏蒙特",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "喪靈鐘的格拉烏蒙特準備實行計畫。"
+  },
+  {
+   "seq": 1,
+   "type": "use-emote",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006709,
+     "name": "帝國軍百夫長",
+     "territoryId": 156,
+     "levelRow": 4265715,
+     "position": [
+      -428.791,
+      -6.624,
+      -528.614
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 0,
+     "text": "穿上帝國兵的裝備 對巡邏部隊做「帝國式軍禮」的情感動作",
+     "qty": 0,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 2,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1006709,
+     "actorName": "帝國軍百夫長",
+     "trigger": "talk",
+     "headScene": 2,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 2,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "格拉烏蒙特講述了奪取魔導裝甲的詳細計畫。首先向巡邏中的帝國軍小隊做情感動作「帝國式軍禮」，提醒他們加強對危險分子的警戒。",
+   "emoteIds": [
+    59
+   ]
+  },
+  {
+   "seq": 2,
+   "type": "quest-battle",
+   "targetEnpc": [],
+   "todos": [
+    {
+     "index": 1,
+     "text": "在〔…〕使用〔…〕",
+     "qty": 0,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 11,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 12,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 2002329,
+     "actorName": "指定地點",
+     "trigger": "interact-eobj",
+     "headScene": 11,
+     "confidence": "inferred",
+     "playPlan": [
+      {
+       "scene": 11,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 12,
+       "playAfter": 11,
+       "when": {
+        "returnIndex": null,
+        "op": "any",
+        "value": null,
+        "meaning": "after the previous scene returns"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": {
+      "define": "QUESTBATTLE0",
+      "questBattleId": 63,
+      "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+     },
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [
+    {
+     "eobjId": 2002329,
+     "name": "指定地點",
+     "territoryId": 156,
+     "levelRow": 4302067,
+     "position": [
+      -169.839,
+      14.135,
+      -609.446
+     ],
+     "radius": 1.0,
+     "evidence": "client-sheet"
+    }
+   ],
+   "areaRows": [
+    {
+     "todoIndex": 1,
+     "rows": [
+      {
+       "levelId": 4302067,
+       "territoryId": 156,
+       "position": [
+        -169.839,
+        14.135,
+        -609.446
+       ],
+       "radius": 1.0,
+       "levelType": 45,
+       "object": 2002329
+      }
+     ]
+    }
+   ],
+   "journalText": "將危險分子的情報告知了巡邏中的帝國軍小隊。在〔…〕使用〔…〕，將帝國軍小隊引誘出來。",
+   "questBattleId": 63
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006555,
+     "name": "希德",
+     "territoryId": 156,
+     "levelRow": 4321520,
+     "position": [
+      -2.759,
+      -158.587,
+      -1.624
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 2,
+     "text": "向希德報告",
+     "qty": 0,
+     "counter": "UI8AH",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 20,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1006555,
+     "actorName": "希德",
+     "trigger": "talk",
+     "headScene": 20,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 20,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "順利地按照計畫奪取了魔導裝甲。返回喪靈鐘，向秘密工坊的希德報告。斯拉佛伯恩可以帶路進入秘密工坊。"
+  }
+ ],
+ "rewards": {
+  "gil": 3313,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 31336,
+    "name": "武器箱（45～46級）",
+    "count": 1
+   }
+  ],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "sceneDispatch": "incomplete",
+ "clientEvidenceComplete": false,
+ "routeOrder": 159,
+ "questBattles": [
+  {
+   "questBattleId": 63
+  }
+ ],
+ "instances": [],
+ "capabilities": [
+  "quest-battle",
+  "eobj-interact",
+  "emote",
+  "quest-var-sync"
+ ],
+ "tier": "D",
+ "sceneMapFile": "data/original-client/quests/trial/scenes/66540.json",
+ "sceneSchema": 2,
+ "gates": [
+  "quest battle 63: entry only at order-dp (owner check)",
+  "steps [2] are mapped by order alone (order-dp): measure in the client first"
+ ],
+ "trial": {
+  "switch": "OF_QUEST_TRIAL + OF_QB63",
+  "source": "TC Level, EQUIP_CHECK_HEAD/BODY, IsEventItemUsable and YesNoQuestBattle",
+  "status": "TRIAL; live OPEN",
+  "unverified": [
+   "inventory return and transition 11 to 12",
+   "patrol salute and workshop access",
+   "adapted waves and victory"
+  ]
+ }
+}

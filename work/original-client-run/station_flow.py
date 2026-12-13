@@ -230,7 +230,7 @@ def apply(plans, supported, log=None, path=None):
         log('STATION switches ignored: the trial routes need OF_SCENES_NEW=1 (SceneRun path); nothing waived')
         return changed
     entries = dict(allow_list(path))
-    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66517, 66518, 66522, 66537, 66538, 69401, 69406):
+    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66540, 66517, 66518, 66522, 66537, 66538, 69401, 69406):
         pilot = encounter_entry(plans, qid)
         if pilot:
             entries[qid] = pilot
@@ -436,6 +436,12 @@ def encounter_entry(plans, qid):
         return dict(questId=qid, listed=False, eventObjects=[
             dict(seq=seq, eobjBaseId=base, placements=[dict(territoryId=zone, instanceId=site)])
             for zone, seq, base, site, _ in BANQUET[qid]])
+    if qid == 66540:
+        q = plans.get(qid)
+        if not q or not q.get('trial') or not on('eobj') or not on('emote') or qid not in instance_quests():
+            return None
+        return dict(questId=qid, listed=False, eventObjects=[
+            dict(seq=2, eobjBaseId=2002329, placements=[dict(territoryId=156, instanceId=4302067)])])
     if qid == 66503:
         q = plans.get(qid)
         if not q or not q.get('trial') or not on('eobj') or qid not in instance_quests():
@@ -696,7 +702,12 @@ def route_quest_eobj(flow, s, step, entry):
         scenes = [dict(pair[0],role='select-event-item',requiredItem=2000766),pair[1]]
         it = dict(it, completesStep=True, headScene=first, scenes=scenes, playPlan=[
             dict(scene=first,playAfter=None,when=None),dict(scene=first+1,playAfter=first,when=None)])
-    if qid == 66503:
+    if qid == 66540:
+        if (not encounter_entry(flow.plans,qid) or (flow.table.territory,seq,base,inst)!=(156,2,2002329,4302067)
+                or [sc.get('scene') for sc in scenes]!=[11,12] or not instance_prompt(qid,st,it)
+                or scenes[0].get('role')!='select-event-item' or scenes[0].get('requiredItem')!=2000771):
+            return stop('wrong patrol site or unavailable battle')
+    elif qid == 66503:
         # Only scene 9 has a YesNoQuestBattle. The instance transition consumes its fade.
         if (not encounter_entry(flow.plans,qid) or (flow.table.territory,seq,base,inst)!=(138,3,2002189,4300218)
                 or [sc.get('scene') for sc in scenes]!=[9] or not instance_prompt(qid,st,it)):

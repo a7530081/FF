@@ -31,7 +31,7 @@ def check(name, ok, info=''):
     print(('PASS ' if ok else 'FAIL ') + name + ((' :: ' + str(info)) if info and not ok else ''))
 
 
-LANE = ('OF_QUEST_RANGE', 'OF_QUEST_RANGE_FALLBACK', 'OF_QUEST_VARS_SEED', 'OF_QUEST_VARS_COMPLETE', 'OF_DUTY_TITAN_TRIAL', 'OF_SPARK_REPORT', 'OF_DUTY_GARUDA_TRIAL', 'OF_DUTY_VIGIL_TRIAL', 'OF_DUTY_BRAY_TRIAL', 'OF_DUTY_COMBAT', 'OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB35', 'OF_QB39', 'OF_QB44', 'OF_QB60', 'OF_QB61', 'OF_QB62', 'OF_QB86', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
+LANE = ('OF_QUEST_RANGE', 'OF_QUEST_RANGE_FALLBACK', 'OF_QUEST_VARS_SEED', 'OF_QUEST_VARS_COMPLETE', 'OF_DUTY_TITAN_TRIAL', 'OF_SPARK_REPORT', 'OF_DUTY_GARUDA_TRIAL', 'OF_DUTY_VIGIL_TRIAL', 'OF_DUTY_BRAY_TRIAL', 'OF_DUTY_COMBAT', 'OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB35', 'OF_QB39', 'OF_QB44', 'OF_QB60', 'OF_QB61', 'OF_QB62', 'OF_QB63', 'OF_QB86', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
         'OF_QUEST_EVENT_ENEMIES', 'OF_QUEST_EMOTE', 'OF_QUEST_TRIAL', 'OF_SCENES_NEW', 'OF_QUEST_ALLOW_HANDOVER',
         'OF_QB_PROMPT', 'OF_QB_PROMPT_WIRE', 'OF_DUTY', 'OF_QB_WIRE', 'OF_QB_BIND', 'OF_DUTY_WIRE',
         'OF_OPENING', 'OF_QUEST_INTRO', 'OF_QUEST_SCENE_FLAGS', 'OF_QUEST_VARS', 'OF_QUEST_CUTSCENE_FLAGS')
@@ -896,6 +896,41 @@ for qid,zone,site,head,item in [(69406,133,4265786,7,0),(66511,132,4265780,2,386
         ret(b,qid,head+1,[1,item,0,0])
         check('guardian report %d'%qid,plays(b)==[head,head,head+1] and ops(b)[-1]['op']=='complete'
               and ops(b)[-1].get('choice')==item,b.logs[-4:])
+
+patrol63 = dict(TRIAL, QUEST_TRIAL='66540', QB63='1', QUEST_EOBJ='1', QUEST_EMOTE='1')
+for key,value in [('QB63','0'),('QB_BIND','strict'),('DUTY','0'),('QB_PROMPT','0'),('QUEST_BATTLE','prompt'),
+                  ('QUEST_EOBJ','0'),('QUEST_EMOTE','0'),('QUEST_VARS','0'),('QUEST_VARS_SEED','off')]:
+    env(**dict(patrol63, **{key:value}))
+    b=bridge(156,completed=[66537,69407],level=46)
+    check('QB63 closed '+key,66540 not in b.evflow.plans.quests)
+env(**patrol63)
+for done in ([66537],[69407],[66537,69407]):
+    b=bridge(156,completed=done,level=46)
+    check('QB63 offer '+str(done),bool(available(66540))==(len(done)==2),b.build_logs[-4:])
+for seq,site in [(1,4302067),(2,4300142),(255,4302067)]:
+    b=bridge(156,active=[(66540,seq)],level=46)
+    talk(b,obj(site),66540)
+    check('QB63 blocked %d/%d'%(seq,site),not plays(b) and not ops(b),b.logs[-4:])
+for item,selection in (([],0),([2000766],0),([2000771],0),([2000771],1)):
+    b=bridge(156,active=[(66540,2)],level=46)
+    talk(b,obj(4302067),66540)
+    check('QB63 site',plays(b)==[11],b.logs[-4:])
+    ret(b,66540,11,item)
+    if item!=[2000771]:
+        check('QB63 missing selection',not ops(b) and not b.evflow.open,b.logs[-4:])
+        continue
+    check('QB63 prompt',plays(b)==[11,12] and not ops(b),b.logs[-4:])
+    client_ct(b,ct(slot=0,kind=10,qb=63,p4=1))
+    req=qops(b,'battle-check')
+    check('QB63 check',len(req)==1 and (req[0]['seq'],req[0]['eobj'],req[0]['instance'])==(2,2002329,4302067),b.logs[-4:])
+    if not req: continue
+    check_answer(b,True)
+    ret(b,66540,12,[selection,0,0])
+    check('QB63 choice %d'%selection,[(x['eobj'],x['instance'],x.get('eventItem')) for x in qops(b,'battle-enter')]==[(2002329,4302067,2000771)]*selection and not qops(b,'interact'),b.logs[-4:])
+b=bridge(156,active=[(66540,255)],level=46)
+talk(b,obj(4321520),66540)
+ret(b,66540,20,[1,0,0])
+check('QB63 report',[m['op'] for m in ops(b)]==['complete'],b.logs[-4:])
 
 song86 = dict(TRIAL, QUEST_TRIAL='66503', QB86='1', QUEST_EOBJ='1', QUEST_REPORT_TRADE='1')
 for key,value in [('QB86','0'),('QB_BIND','strict'),('DUTY','0'),('QB_PROMPT','0'),('QUEST_BATTLE','prompt'),

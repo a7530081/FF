@@ -4390,19 +4390,15 @@ try
     Environment.SetEnvironmentVariable("OF_QUEST_EVENT_ENEMIES","0");
     Need(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"cave-off"),[66518],Console.WriteLine)==original,"cave off");
     Environment.SetEnvironmentVariable("OF_QUEST_EVENT_ENEMIES","1");
-    var uniformPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"uniform"),[66538,69407],Console.WriteLine);
-    // Exercise the source definition in isolation until the battle host can serve the whole quest.
-    var patrolDoc=JsonNode.Parse(File.ReadAllBytes(uniformPath))!.AsObject();
-    var patrolRow=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/quests/definitions-e25d.json")))!
-        ["quests"]!.AsArray().Single(x=>(int)x!["questId"]! == 66540)!.DeepClone();
-    var baitStep=patrolRow["steps"]!.AsArray().Single(x=>(int)x!["seq"]! == 2)!;
-    baitStep["type"]="quest-battle";
-    baitStep["questBattleId"]=63;
-    patrolRow["trial"]=new JsonObject{["basis"]="isolated patrol item and instance test"};
-    patrolDoc["quests"]!.AsArray().Add(patrolRow);
-    var patrolPath=Path.Combine(sandbox,"patrol-catalog.json");
-    File.WriteAllText(patrolPath,patrolDoc.ToJsonString());
-    var uniformTrial=QuestCatalog.LoadTrial(patrolPath,original);
+    foreach(var gate63 in new[]{"OF_QUEST_EMOTE","OF_SCENES_NEW","OF_QB63","OF_QUEST_EOBJ","OF_QUEST_VARS"})
+    {
+        Environment.SetEnvironmentVariable(gate63,"0");
+        Need(QuestTrial.Resolve(original,root,Path.Combine(sandbox,"patrol-off"),[66540],Console.WriteLine)==original,"QB63 closed "+gate63);
+        Environment.SetEnvironmentVariable(gate63,"1");
+    }
+    var uniformPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"uniform"),[66538,69407,66540],Console.WriteLine);
+    var uniformTrial=QuestCatalog.LoadTrial(uniformPath,original);
+    Need(plain.Find(66540)==null && uniformTrial.Find(66540)?.IsTrial==true,"QB63 trial");
     Need(uniformTrial.Find(66538)?.IsTrial==true && uniformTrial.Find(69407)?.IsTrial==true,"uniform trials");
     var relayPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"relay"),[66537],Console.WriteLine);
     var relayTrial=QuestCatalog.LoadTrial(relayPath,original);
