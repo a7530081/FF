@@ -31,7 +31,7 @@ def check(name, ok, info=''):
     print(('PASS ' if ok else 'FAIL ') + name + ((' :: ' + str(info)) if info and not ok else ''))
 
 
-LANE = ('OF_QUEST_RANGE', 'OF_QUEST_RANGE_FALLBACK', 'OF_QUEST_VARS_SEED', 'OF_QUEST_VARS_COMPLETE', 'OF_DUTY_TITAN_TRIAL', 'OF_SPARK_REPORT', 'OF_DUTY_GARUDA_TRIAL', 'OF_DUTY_VIGIL_TRIAL', 'OF_DUTY_BRAY_TRIAL', 'OF_DUTY_COMBAT', 'OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB35', 'OF_QB39', 'OF_QB44', 'OF_QB60', 'OF_QB61', 'OF_QB86', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
+LANE = ('OF_QUEST_RANGE', 'OF_QUEST_RANGE_FALLBACK', 'OF_QUEST_VARS_SEED', 'OF_QUEST_VARS_COMPLETE', 'OF_DUTY_TITAN_TRIAL', 'OF_SPARK_REPORT', 'OF_DUTY_GARUDA_TRIAL', 'OF_DUTY_VIGIL_TRIAL', 'OF_DUTY_BRAY_TRIAL', 'OF_DUTY_COMBAT', 'OF_QUEST_REPORT_TRADE', 'OF_EVENT_ABORT', 'OF_QUEST_TRADE_MULTI', 'OF_QB35', 'OF_QB39', 'OF_QB44', 'OF_QB60', 'OF_QB61', 'OF_QB62', 'OF_QB86', 'OF_QUEST_EOBJ', 'OF_QUEST_EOBJ_CAST', 'OF_QUEST_EOBJ_SPAWN', 'OF_QUEST_EOBJ_SPAWN_HANDLER', 'OF_QUEST_EOBJ_CARRIER', 'OF_QUEST_BATTLE',
         'OF_QUEST_EVENT_ENEMIES', 'OF_QUEST_EMOTE', 'OF_QUEST_TRIAL', 'OF_SCENES_NEW', 'OF_QUEST_ALLOW_HANDOVER',
         'OF_QB_PROMPT', 'OF_QB_PROMPT_WIRE', 'OF_DUTY', 'OF_QB_WIRE', 'OF_QB_BIND', 'OF_DUTY_WIRE',
         'OF_OPENING', 'OF_QUEST_INTRO', 'OF_QUEST_SCENE_FLAGS', 'OF_QUEST_VARS', 'OF_QUEST_CUTSCENE_FLAGS')
@@ -934,6 +934,33 @@ if ops(b):
     answer(b,entry=entry(66503,255))
     ret(b,66503,18,[1,0,0])
     check('QB86 report',[m['op'] for m in ops(b)]==['hand-over','complete'],b.logs[-4:])
+
+rescue62 = dict(TRIAL, QUEST_TRIAL='66519', QB62='1')
+for key,value in [('QB62','0'),('QB_BIND','strict'),('DUTY','0'),('QB_PROMPT','0'),('QUEST_BATTLE','prompt')]:
+    env(**dict(rescue62, **{key:value}))
+    b = bridge(155,completed=[66518],level=44)
+    check('QB62 closed '+key,66519 not in b.evflow.plans.quests)
+env(**rescue62)
+b = bridge(155,completed=[66518],level=44)
+check('QB62 offer',available(66519),b.build_logs[-4:])
+b = bridge(155,active=[(66519,1)],level=44)
+talk(b,obj(4273905),66519)
+ret(b,66519,2,[0,0])
+check('QB62 Ignace',plays(b)==[2] and [m['op'] for m in ops(b)]==['talk'],b.logs[-4:])
+for selection in (0,1):
+    b = bridge(155,active=[(66519,2)],level=44)
+    talk(b,obj(4274613),66519)
+    check('QB62 prompt',plays(b)==[3],b.logs[-4:])
+    client_ct(b,ct(slot=0,kind=10,qb=62,p4=1))
+    req=qops(b,'battle-check')
+    check('QB62 check',len(req)==1 and req[0]['seq']==2 and req[0]['npc']==1006525 and not qops(b,'battle-enter'),req)
+    check_answer(b,True)
+    ret(b,66519,3,[selection])
+    check('QB62 selection %d'%selection,len(qops(b,'battle-enter'))==selection and not qops(b,'talk'),b.logs[-4:])
+b = bridge(155,active=[(66519,255)],level=44)
+talk(b,obj(4273899),66519)
+ret(b,66519,15,[1,0,0])
+check('QB62 report',[m['op'] for m in ops(b)]==['complete'],b.logs[-4:])
 
 dragon61 = dict(TRIAL, QUEST_TRIAL='66477', QB61='1')
 for key,value in [('QB61','0'),('QB_BIND','strict'),('DUTY','0'),('QB_PROMPT','0'),('QUEST_BATTLE','prompt')]:

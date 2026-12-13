@@ -109,6 +109,14 @@ public static class QuestTrial
                 say("QUEST TRIAL: 66503 needs QB86 campfire, scenes and seeded handover");
                 continue;
             }
+            if (id==66519 && (Environment.GetEnvironmentVariable("OF_SCENES_NEW")!="1"
+                || Environment.GetEnvironmentVariable("OF_QB62")!="1" || QuestBattlePrompt.StrictBind
+                || !QuestBattlePrompt.BattleTable.Load(QuestBattlePrompt.Discover(playablePath)).Served(id)
+                || !File.Exists(Path.Combine(projectRoot,TrialDirectory,"scenes","66519.json"))))
+            {
+                say("QUEST TRIAL: 66519 needs QB62 instance, data bindings and rescue scene 3");
+                continue;
+            }
             if (id==66477 && (Environment.GetEnvironmentVariable("OF_SCENES_NEW")!="1"
                 || Environment.GetEnvironmentVariable("OF_QB61")!="1" || QuestBattlePrompt.StrictBind
                 || !QuestBattlePrompt.BattleTable.Load(QuestBattlePrompt.Discover(playablePath)).Served(id)

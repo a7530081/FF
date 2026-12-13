@@ -86,6 +86,13 @@ def apply(plans, log=None, root=None):
                     or not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes', '66503.json'))):
                 log('TRIAL 66503 needs QB86 campfire, scenes and seeded handover')
                 continue
+        if qid == 66519:
+            import qb_prompt
+            if (os.environ.get('OF_SCENES_NEW') != '1' or os.environ.get('OF_QB62') != '1' or (os.environ.get('OF_QB_BIND') or '').strip().lower() == 'strict'
+                    or not qb_prompt.quest_served(qid)
+                    or not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes', '66519.json'))):
+                log('TRIAL 66519 needs QB62 instance, data bindings and rescue scene 3')
+                continue
         if qid == 66477:
             import qb_prompt
             if (os.environ.get('OF_QB61') != '1' or (os.environ.get('OF_QB_BIND') or '').strip().lower() == 'strict'
