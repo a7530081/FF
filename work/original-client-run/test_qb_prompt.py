@@ -737,6 +737,28 @@ for qid,seq,site,head,after in [(69402,255,4258062,2,255),(66381,255,4258297,3,2
     answer(b,entry=entry(qid,after))
     check('vineyard continuation %d/%d' % (qid,seq),plays(b)==[head,head+1],b.logs[-4:])
 
+env(**dict(TRIAL, QUEST_REPORT_TRADE='1'))
+b = bridge(145,completed=[66053],level=35)
+check('watch offer',available(69403),b.build_logs[-4:])
+for seq,site,scene,after in [(1,8371789,2,2),(2,4248257,4,255),(255,4100772,7,255)]:
+    b = bridge(145,active=[(69403,seq)],level=35)
+    talk(b,obj(site),69403)
+    check('watch trade scene %d' % seq,plays(b)==[scene],b.logs[-4:])
+    ret(b,69403,scene,[0,0,0])
+    check('watch trade cancelled %d' % seq,not ops(b) and not b.evflow.open,b.logs[-4:])
+    talk(b,obj(site),69403)
+    ret(b,69403,scene,[1,0,0])
+    check('watch trade once %d' % seq,[m['op'] for m in ops(b)]==['hand-over'],b.logs[-4:])
+    answer(b,entry=entry(69403,after))
+    check('watch follow-up %d' % seq,plays(b)==[scene,scene,scene+1],b.logs[-4:])
+    if seq==255:
+        ret(b,69403,8,[1,0,0])
+        check('watch complete',[m['op'] for m in ops(b)]==['hand-over','complete'],b.logs[-4:])
+        answer(b,cleared=True,completeFlag=True)
+    else:
+        ret(b,69403,scene+1,[0,0])
+    check('watch closed %d' % seq,not b.evflow.open,b.logs[-4:])
+
 env(**dict(TRIAL, QUEST_TRIAL='66053'))
 b = bridge(139,completed=[66393],level=34)
 check('Sands offer',available(66053),b.build_logs[-4:])

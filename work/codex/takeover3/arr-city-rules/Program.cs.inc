@@ -997,7 +997,30 @@ void CheckSands(string job,QuestCatalog trial)
     No(s.QuestComplete(Op(),id,1006355,-1),"investigation required");
     Yes(s.QuestTalk(Op(),id,1007467),"Sands investigation");
     Yes(s.QuestComplete(Op(),id,1006355,-1),"Sands report");
-    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(id),"Sands persisted");
+    s=Fresh(job,plain,oldTable,true);
+    Need(s.GetQuestSnapshot(Op()).Completed.Contains(id),"Sands persisted");
+    const int watch=69403,marques=1006672,smith=1033920,eline=1003958;
+    void Stock(int seq,int bh,int bl,int ch)
+    {
+        s=Fresh(job,plain,oldTable,true);
+        var current=s.GetQuestSnapshot(Op()).Active.Single(x=>x.Quest==watch);
+        Need(current.Seq==seq && current.Counters.GetValueOrDefault("UI8BH")==bh &&
+            current.Counters.GetValueOrDefault("UI8BL")==bl && current.Counters.GetValueOrDefault("UI8CH")==ch,
+            "watch inventory "+seq);
+    }
+    Yes(s.QuestAccept(Op(),watch,marques),"watch offer");
+    Stock(1,0,0,1);
+    No(s.QuestHandOver(Op(),watch,marques),"tools not bought");
+    Yes(s.QuestHandOver(Op(),watch,smith),"give pouch");
+    Stock(2,1,1,0);
+    No(s.QuestHandOver(Op(),watch,smith),"second pouch");
+    Yes(s.QuestHandOver(Op(),watch,marques),"deliver tools");
+    Stock(255,1,0,0);
+    No(s.QuestComplete(Op(),watch,eline,-1),"watch trade required");
+    Yes(s.QuestHandOver(Op(),watch,eline),"deliver watch");
+    Stock(255,1,0,0);
+    Yes(s.QuestComplete(Op(),watch,eline,-1),"watch report");
+    Need(Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed.Contains(watch),"watch persisted");
 }
 
 void CheckTitan(string job,QuestCatalog trial)
@@ -3376,7 +3399,7 @@ try
             CheckSands(job,sandsQuest);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66053:0,sandsTrial=ul,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?69403:0,watchTrades=ul,sandsTrial=ul,syntheticTitan=ul,banquetTrialsLoaded=ul,vineyardTrialsLoaded=ul,syntheticBray=ul,desertTrialsLoaded=ul,eggTrialLoaded=ul,coastTrialLoaded=ul,windmillTrialLoaded=ul,syntheticManor=ul,lilyTrialLoaded=ul,syntheticFloating=ul,medrodTrialLoaded=ul,syntheticWilred=ul,syntheticAmbushes=ul,syntheticBeacon=ul,syntheticForestReturn=ul,syntheticToto=ul,syntheticPursuit=ul,syntheticSurvey=ul,syntheticTavern=ul,syntheticClaxio=ul,syntheticSupply=ul,syntheticMilkroot=ul,companyReport=ul?branches["agm".IndexOf(order[0])].Id+3:0,syntheticCompanyRescue=ul,syntheticSpeeches=ul,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==(selectedJobs==null?36:12),"case count");

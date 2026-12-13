@@ -369,6 +369,38 @@ def milkroot_items(qid, lua, definition, event_vars, interactions):
     return result
 
 
+def watch_items(qid, lua, event_vars):
+    if qid != 69403:
+        return {}
+    # GetEventItems lists possible items, including the result of each exchange.
+    # The journal and next sequence show which of these are held on entry.
+    ids = [2003014, 2003012, 2003013, 2003015]
+    for n, item in enumerate(ids):
+        if lua['defines'][f'ITEM{n}']['value'] != item:
+            raise ValueError('review watch item definitions')
+    trades = [x for x in lua['hooks']['getNpcTradeItemInfo']['steps'] if x['args']]
+    # FINISH has a trailing ITEM2, but scene 7 calls NpcTrade with one slot.
+    calls = []
+    for scene in lua['scenes']:
+        steps = scene['steps']
+        if any(x['method']=='getNpcTradeItemInfo' for x in steps):
+            calls.extend((scene['scene'], x['args'][-1]) for x in steps if x['method']=='NpcTrade')
+    if calls != [(2,1),(4,2),(7,1)]:
+        raise ValueError('review watch trade slots')
+    for row, (seq, actor, items) in zip(trades, [('1',1,[0]), ('2',0,[1,2]), ('FINISH',2,[3,2])], strict=True):
+        if (not row['condition'].endswith(f'p2 == SEQ_{seq} and p3 == ACTOR{actor}') or
+                re.findall(r'1=ITEM(\d+), 2=1,', row['args'][0]['expr']) != [str(i) for i in items]):
+            raise ValueError('review watch trade sequence')
+    result = {}
+    for seq, slots, held in [(1,[1,2,0],[0]), (2,[1,2,3],[1,2]), (255,[3],[3])]:
+        expected = [(f'ITEM{i}', ids[i], var) for i,var in zip(slots, ('UI8BH','UI8BL','UI8CH'))]
+        if [(x['define'],x['eventItemId'],x['var']) for x in event_vars[seq]] != expected:
+            raise ValueError('review watch variable mapping')
+        for i in slots:
+            result[seq,ids[i]] = int(i in held)
+    return result
+
+
 def vineyard_items(qid, lua, event_vars):
     if qid != 66386:
         return {}
@@ -508,6 +540,7 @@ def build_quest(qid, srcs, trade, intro):
             ev.setdefault(e['sequence'], [])
             if (it['eventItemId'], it['var']) not in [(x['eventItemId'], x['var']) for x in ev[e['sequence']]]:
                 ev[e['sequence']].append(dict(it))
+    watch = watch_items(qid, lua, ev)
     vineyard = vineyard_items(qid, lua, ev)
     seqs = sorted({r[0] for r in ann + acc if r[0] is not None} | set(ev))
     letters = envoy_letters(qid, lua, defn, ev)
@@ -661,6 +694,11 @@ def build_quest(qid, srcs, trade, intro):
             if (seq, x['eventItemId']) in milkroot:
                 r.update(seed=milkroot[seq, x['eventItemId']],
                          seedBasis='ITEM0 usable at seq 2, ITEM1 x1 at report only (held counts INFERRED)')
+                item_rows.append(r)
+                continue
+            if (seq, x['eventItemId']) in watch:
+                r.update(seed=watch[seq, x['eventItemId']],
+                         seedBasis='journal and GetEventItems: pouch then tools then watch (held counts INFERRED)')
                 item_rows.append(r)
                 continue
             if (seq, x['eventItemId']) in vineyard:
