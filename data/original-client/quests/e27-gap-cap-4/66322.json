@@ -1,0 +1,514 @@
+{
+ "questId": 66322,
+ "name": "眼中的災禍之光",
+ "nativeId": "GaiUsa802_00786",
+ "level": 28,
+ "genre": "新生艾奧傑亞",
+ "groups": [
+  "msq:uldah",
+  "msq:gridania",
+  "msq:limsa"
+ ],
+ "requirements": {
+  "categoryName": "所有（除設限特職）",
+  "categoryId": 130,
+  "startClassJobId": null,
+  "previous": [
+   69400
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1006242,
+  "name": "伊沃洛",
+  "territoryId": 154,
+  "levelRow": 4256814,
+  "position": [
+   16.41,
+   -44.866,
+   264.572
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1006242,
+  "name": "伊沃洛",
+  "territoryId": 154,
+  "levelRow": 4256814,
+  "position": [
+   16.41,
+   -44.866,
+   264.572
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006242,
+     "name": "伊沃洛",
+     "territoryId": 154,
+     "levelRow": 4256814,
+     "position": [
+      16.41,
+      -44.866,
+      264.572
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 1,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1006242,
+     "actorName": "伊沃洛",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "秋瓜浮村的開山工伊沃洛有事情想要對冒險者坦白。"
+  },
+  {
+   "seq": 1,
+   "type": "kill",
+   "targetEnpc": [],
+   "todos": [
+    {
+     "index": 0,
+     "text": "調查指定地點並討伐魔物",
+     "qty": 0,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [
+    {
+     "bnpcNameId": 1985,
+     "name": "加重禍蛛蠍",
+     "qty": 0,
+     "qtySource": "script counter max (Lua GetTodoArgs)",
+     "todoIndex": 255,
+     "counter": null,
+     "eventEnemy": {
+      "levelRow": 4285321,
+      "placement": {
+       "levelId": 4285321,
+       "territoryId": 154,
+       "mapId": 7,
+       "position": [
+        -264.121,
+        -54.659,
+        316.463
+       ],
+       "yaw": 2.8398,
+       "radius": 6.0,
+       "levelType": 9,
+       "object": 1899,
+       "eventId": 0
+      },
+      "evidence": "client-sheet listener (ToDo 255) + Level row"
+     },
+     "bnpcBaseId": 1899,
+     "nameEvidence": "pack-reference",
+     "spawnTerritories": [
+      154
+     ]
+    }
+   ],
+   "scenes": [
+    {
+     "scene": 3,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 2001982,
+     "actorName": "指定地點",
+     "trigger": "interact-eobj",
+     "headScene": 3,
+     "confidence": "order-dp",
+     "playPlan": [
+      {
+       "scene": 3,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [
+    {
+     "eobjId": 2001982,
+     "name": "指定地點",
+     "territoryId": 154,
+     "levelRow": 4273283,
+     "position": [
+      -260.087,
+      -56.362,
+      307.612
+     ],
+     "radius": 1.0,
+     "evidence": "client-sheet"
+    }
+   ],
+   "areaRows": [],
+   "journalText": "開山工伊沃洛好像目擊到了眼球怪。在西部石場裡的〔…〕附近進行調查，打倒隨之出現的魔物。"
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1006242,
+     "name": "伊沃洛",
+     "territoryId": 154,
+     "levelRow": 4256814,
+     "position": [
+      16.41,
+      -44.866,
+      264.572
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 1,
+     "text": "向伊沃洛報告",
+     "qty": 0,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 4,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1006242,
+     "actorName": "伊沃洛",
+     "trigger": "talk",
+     "headScene": 4,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 4,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "出現了〔…〕，但是眼球怪並沒有出現。向秋瓜浮村的伊沃洛報告。"
+  }
+ ],
+ "rewards": {
+  "gil": 1320,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [],
+  "optionalItems": [],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "sceneDispatch": "incomplete",
+ "clientEvidenceComplete": false,
+ "routeOrder": 87,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [
+  "eobj-interact",
+  "event-enemies"
+ ],
+ "tier": "A",
+ "sceneMapFile": "scenes/66322.json",
+ "sceneSchema": 2,
+ "gates": [],
+ "schema": "e27-gap-cap-4-quest/1",
+ "status": "closed",
+ "registrable": false,
+ "missingCapabilities": [
+  "eobj-interact",
+  "event-enemies"
+ ],
+ "e27": {
+  "lane": "gap-cap-4",
+  "labels": "MEASURED = sheet row / local data file read by gc4_lib.verify; INFERRED = reasoning from those; OPEN = needs a live session. Nothing here was run in the client.",
+  "sourceDefinition": "data/original-client/quests/definitions-e25d.json",
+  "sourceSha256": "5bb5dd78852b9db3ea1ecd3e7f01b625e8db1d953affadf53cca4909b6ad25ae",
+  "capabilityTokens": {
+   "fromE25dData": [
+    "event-enemies"
+   ],
+   "derivedFromSteps": {
+    "eobj-interact": [
+     "step 1 interaction 2001982 trigger interact-eobj"
+    ],
+    "event-enemies": [
+     "step 1 kill with eventEnemy placement"
+    ]
+   },
+   "addedByLaneInferred": [
+    "eobj-interact"
+   ],
+   "served": [
+    "cutscene",
+    "event-abort-cleanup",
+    "guild-join",
+    "hand-over",
+    "quest-battle",
+    "quest-var-sync",
+    "scene-zone-move"
+   ],
+   "handOverNeedsEnv": null
+  },
+  "verification": {
+   "sheetsRead": true,
+   "quest": {
+    "name": "眼中的災禍之光",
+    "sheetName": "眼中的災禍之光",
+    "nativeId": "GaiUsa802_00786",
+    "sheetId": "GaiUsa802_00786"
+   },
+   "previous": [
+    {
+     "id": 69400,
+     "sheetName": "席茲之亂"
+    }
+   ],
+   "npcs": [
+    {
+     "role": "issuer",
+     "enpcBaseId": 1006242,
+     "name": "伊沃洛",
+     "sheetName": "伊沃洛",
+     "territory": 154,
+     "levelRow": 4256814,
+     "levelRowMatches": true,
+     "inNpcsDataset": true
+    }
+   ],
+   "interactionActors": [
+    {
+     "seq": 0,
+     "actorId": 1006242,
+     "kind": "enpc",
+     "name": "伊沃洛",
+     "sheetName": "伊沃洛",
+     "nameMatches": true,
+     "headScene": 0,
+     "confidence": "structure",
+     "trigger": "talk-issuer"
+    },
+    {
+     "seq": 1,
+     "actorId": 2001982,
+     "kind": "eobj",
+     "name": "指定地點",
+     "sheetName": "指定地點",
+     "nameMatches": true,
+     "headScene": 3,
+     "confidence": "order-dp",
+     "trigger": "interact-eobj"
+    },
+    {
+     "seq": 255,
+     "actorId": 1006242,
+     "kind": "enpc",
+     "name": "伊沃洛",
+     "sheetName": "伊沃洛",
+     "nameMatches": true,
+     "headScene": 4,
+     "confidence": "structure",
+     "trigger": "talk"
+    }
+   ],
+   "kills": [
+    {
+     "seq": 1,
+     "bnpcNameId": 1985,
+     "name": "加重禍蛛蠍",
+     "sheetName": "加重禍蛛蠍",
+     "nameMatches": true,
+     "bnpcBaseId": 1899,
+     "qty": 0,
+     "counter": null,
+     "nameEvidence": "pack-reference",
+     "spawn": [
+      {
+       "territory": 154,
+       "file": true,
+       "groups": 0,
+       "points": 0,
+       "tier": []
+      }
+     ],
+     "eventEnemy": {
+      "levelRow": 4285321,
+      "territory": 154,
+      "levelRowMatches": true
+     },
+     "loaderHazards": []
+    }
+   ],
+   "spawnGroups": [
+    {
+     "seq": 1,
+     "bnpcNameId": 1985,
+     "tcName": "加重禍蛛蠍",
+     "territory": 154,
+     "kind": "event-enemy",
+     "placements": 1,
+     "nameEvidence": "pack-reference",
+     "nameMatches": true
+    }
+   ],
+   "eobjs": [
+    {
+     "eobjId": 2001982,
+     "seqs": [
+      1
+     ],
+     "name": "指定地點",
+     "sheetName": "指定地點",
+     "nameMatches": true,
+     "levelRows": [
+      {
+       "levelRow": 4273283,
+       "territory": 154,
+       "type": 45,
+       "position": [
+        -260.087,
+        -56.362,
+        307.612
+       ]
+      }
+     ],
+     "inNpcsDataset": []
+    }
+   ],
+   "rewardItems": [],
+   "questBattles": [],
+   "instances": [],
+   "scenes": {
+    "file": true,
+    "questId": 66322,
+    "readiness": {
+     "stepsWithoutMapping": [],
+     "stepsWithOrderDpOnly": [],
+     "mappedForPlay": true,
+     "mappedButUnconfirmed": false
+    },
+    "noScene": [
+     {
+      "sequence": 1,
+      "actor": {
+       "id": 1899,
+       "define": null,
+       "name": null,
+       "listenerKind": "area"
+      },
+      "stepType": "kill",
+      "reason": "no scene aligned (kill/area listener, or ambient actor, or the numbering is ambiguous)"
+     }
+    ],
+    "confidenceCounts": {
+     "structure": 2,
+     "order-dp": 1
+    }
+   },
+   "trialFile": false
+  },
+  "liveMeasurements": [
+   {
+    "cap": "eobj-interact",
+    "step": 1,
+    "watch": "at step 1 (kill) click or stand at EObj [(2001982, '指定地點')]; log the carrier packet (Talk 766 / 953 / 994 / selection only) per work/e26/live/eobj-install.md; Level rows [[4273283]]"
+   },
+   {
+    "cap": "event-enemies",
+    "step": 1,
+    "watch": "at step 1 (調查指定地點並討伐魔物) after its trigger, check the client draws ['加重禍蛛蠍(base 1899)'] at Level rows [4285321] with the displayed name verbatim (tools/job_audit/check_enemy_names.py), kill one, then re-enter the zone; counter must not double"
+   }
+  ],
+  "shortestLiveMeasurement": {
+   "cap": "eobj-interact",
+   "step": 1,
+   "watch": "at step 1 (kill) click or stand at EObj [(2001982, '指定地點')]; log the carrier packet (Talk 766 / 953 / 994 / selection only) per work/e26/live/eobj-install.md; Level rows [[4273283]]"
+  },
+  "loaderAndGateHazards": [
+   "sceneDispatch is 'incomplete'"
+  ],
+  "verificationIssues": [],
+  "verificationNotes": []
+ }
+}

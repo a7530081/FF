@@ -1,0 +1,654 @@
+{
+ "questId": 66079,
+ "name": "海詞石窟的潛伏者",
+ "nativeId": "ManSea005_00543",
+ "level": 5,
+ "genre": "新生艾奧傑亞",
+ "groups": [
+  "msq:limsa"
+ ],
+ "requirements": {
+  "categoryName": "所有（除設限特職）",
+  "categoryId": 130,
+  "startClassJobId": null,
+  "previous": [
+   65999
+  ],
+  "previousJoin": "all",
+  "evidence": "client-sheet"
+ },
+ "issuer": {
+  "enpcBaseId": 1002626,
+  "name": "修太爾威爾恩",
+  "territoryId": 134,
+  "levelRow": 3906890,
+  "position": [
+   207.263,
+   112.84,
+   -222.431
+  ],
+  "evidence": "client-sheet"
+ },
+ "receiver": {
+  "enpcBaseId": 1002626,
+  "name": "修太爾威爾恩",
+  "territoryId": 134,
+  "levelRow": 3906890,
+  "position": [
+   207.263,
+   112.84,
+   -222.431
+  ],
+  "evidence": "client-sheet"
+ },
+ "steps": [
+  {
+   "seq": 0,
+   "type": "accept",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1002626,
+     "name": "修太爾威爾恩",
+     "territoryId": 134,
+     "levelRow": 3906890,
+     "position": [
+      207.263,
+      112.84,
+      -222.431
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 0,
+     "offer": true,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 1,
+     "offer": false,
+     "accepted": true,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1002626,
+     "actorName": "修太爾威爾恩",
+     "trigger": "talk-issuer",
+     "headScene": 0,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 0,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 1,
+       "playAfter": 0,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "offer accepted"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "盛夏農莊的修太爾威爾恩看好冒險者，有件事想要委託給冒險者。"
+  },
+  {
+   "seq": 1,
+   "type": "interact-eobj",
+   "targetEnpc": [],
+   "todos": [
+    {
+     "index": 0,
+     "text": "調查海詞石窟",
+     "qty": 0,
+     "counter": null,
+     "counterMax": null
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 3,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 2001582,
+     "actorName": "海詞石碑",
+     "trigger": "interact-eobj",
+     "headScene": 3,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 3,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": {
+      "define": "QUESTBATTLE0",
+      "questBattleId": 35,
+      "label": "client-lua-static (YesNoQuestBattle define) + client-sheet (QuestBattle row)"
+     },
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [
+    {
+     "eobjId": 2001582,
+     "name": "海詞石碑",
+     "territoryId": 134,
+     "levelRow": 4081044,
+     "position": [
+      -58.632,
+      27.154,
+      -141.768
+     ],
+     "radius": 1.0,
+     "evidence": "client-sheet"
+    }
+   ],
+   "areaRows": [
+    {
+     "todoIndex": 0,
+     "rows": [
+      {
+       "levelId": 4081044,
+       "territoryId": 134,
+       "position": [
+        -58.632,
+        27.154,
+        -141.768
+       ],
+       "radius": 1.0,
+       "levelType": 45,
+       "object": 2001582
+      }
+     ]
+    }
+   ],
+   "journalText": "據修太爾威爾恩所說，最近有一些臉上紋有藍色刺青的男子在監視著農夫們。農夫們擔心那些人就是傳聞中的誘拐犯，從而陷入不安，都沒辦法好好工作了。前往目擊到奇怪身影的海詞石窟，調查情況。"
+  },
+  {
+   "seq": 2,
+   "type": "quest-battle",
+   "targetEnpc": [],
+   "todos": [
+    {
+     "index": 1,
+     "text": "將用舊的匕首交給修太爾威爾恩",
+     "qty": 0,
+     "counter": "UI8AL",
+     "counterMax": 0
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 4,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 5020000,
+     "actorName": null,
+     "trigger": "duty-entry",
+     "headScene": 4,
+     "confidence": "order-exact",
+     "playPlan": [
+      {
+       "scene": 4,
+       "playAfter": null,
+       "when": null
+      }
+     ],
+     "hasCutscene": true,
+     "handsOverItems": false,
+     "tradeItems": [],
+     "startsQuestBattle": null,
+     "completesStep": false
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "在海詞石窟遇到了一名攜帶古怪機械的女性，和陷入恐慌狀態的古卜。",
+   "questBattleId": 35
+  },
+  {
+   "seq": 255,
+   "type": "report",
+   "targetEnpc": [
+    {
+     "enpcBaseId": 1002626,
+     "name": "修太爾威爾恩",
+     "territoryId": 134,
+     "levelRow": 3906890,
+     "position": [
+      207.263,
+      112.84,
+      -222.431
+     ],
+     "evidence": "client-sheet"
+    }
+   ],
+   "todos": [
+    {
+     "index": 2,
+     "text": "將用舊的匕首交給修太爾威爾恩",
+     "qty": 0,
+     "counter": null,
+     "counterMax": null
+    }
+   ],
+   "kills": [],
+   "scenes": [
+    {
+     "scene": 5,
+     "offer": false,
+     "accepted": false,
+     "reward": false,
+     "completed": false
+    },
+    {
+     "scene": 6,
+     "offer": false,
+     "accepted": false,
+     "reward": true,
+     "completed": true
+    }
+   ],
+   "interactions": [
+    {
+     "actorId": 1002626,
+     "actorName": "修太爾威爾恩",
+     "trigger": "talk",
+     "headScene": 5,
+     "confidence": "structure",
+     "playPlan": [
+      {
+       "scene": 5,
+       "playAfter": null,
+       "when": null
+      },
+      {
+       "scene": 6,
+       "playAfter": 5,
+       "when": {
+        "returnIndex": 0,
+        "op": "==",
+        "value": 1,
+        "meaning": "hand-over confirmed (ret#NpcTrade == 1 in the Lua)"
+       }
+      }
+     ],
+     "hasCutscene": false,
+     "handsOverItems": true,
+     "tradeItems": [
+      {
+       "define": "ITEM0",
+       "eventItemId": 2000522,
+       "name": "用舊的匕首"
+      }
+     ],
+     "startsQuestBattle": null,
+     "completesStep": true
+    }
+   ],
+   "targetEobj": [],
+   "areaRows": [],
+   "journalText": "那名女性發現被擊退的古卜的背上插著一把匕首，並說事件可能與海盜有關……讓盛夏農莊的修太爾威爾恩查看這把用舊的匕首。"
+  }
+ ],
+ "rewards": {
+  "gil": 128,
+  "expFactor": 400,
+  "expAmount": null,
+  "items": [
+   {
+    "itemId": 4565,
+    "name": "眼藥",
+    "count": 5
+   }
+  ],
+  "optionalItems": [
+   {
+    "itemId": 4551,
+    "name": "治療劑",
+    "count": 3
+   },
+   {
+    "itemId": 4555,
+    "name": "乙太藥",
+    "count": 3
+   }
+  ],
+  "systemRewards": [],
+  "evidence": "client-sheet"
+ },
+ "sceneDispatch": "incomplete",
+ "clientEvidenceComplete": false,
+ "routeOrder": 5,
+ "questBattles": [],
+ "instances": [],
+ "capabilities": [
+  "eobj-interact",
+  "quest-battle"
+ ],
+ "tier": "D",
+ "sceneMapFile": "scenes/66079.json",
+ "sceneSchema": 2,
+ "gates": [],
+ "e27": {
+  "lane": "gap-cap-2",
+  "schema": "e27-gap-cap-2-quest/1",
+  "status": "closed",
+  "registrable": false,
+  "note": "engineering data, nothing was played in the client; closed until every token in requiresCapabilities is served (event_flow.SUPPORTED_CAPABILITIES and QuestCatalog.FrontServedCapabilities)",
+  "source": "data/original-client/quests/definitions-e25d.json quest object (steps, ids, names unchanged); capabilities re-derived by this lane",
+  "requiresCapabilities": [
+   "eobj-interact",
+   "quest-battle"
+  ],
+  "capabilities": {
+   "definition": [
+    "eobj-interact",
+    "quest-battle"
+   ],
+   "derived": [
+    "eobj-interact",
+    "quest-battle"
+   ],
+   "added": [],
+   "removedFromDefinition": [],
+   "why": {
+    "eobj-interact": [
+     "definitions-e25d capabilities (kept; a definition token is never dropped)",
+     "seq 1: step type interact-eobj / targetEobj [2001582] (E24 rule: object and location steps)",
+     "seq 1: scene interaction trigger interact-eobj",
+     "Quest listener 0: EObj 2001582 spawns at seq 1 (MEASURED)"
+    ],
+    "quest-battle": [
+     "definitions-e25d capabilities (kept; a definition token is never dropped)",
+     "seq 1: step type quest-battle / interaction starts a quest battle",
+     "seq 2: step type quest-battle / interaction starts a quest battle",
+     "QuestBattle sheet rows [35] link to this quest (MEASURED)"
+    ]
+   }
+  },
+  "inPlayable": true,
+  "resolvedPlacements": [],
+  "questListeners": [
+   {
+    "index": 0,
+    "Listener": 2001582,
+    "ConditionValue": 0,
+    "Behavior": 0,
+    "ActorSpawnSeq": 1,
+    "ActorDespawnSeq": 0,
+    "QuestUInt8A": 1,
+    "ConditionType": 0
+   },
+   {
+    "index": 1,
+    "Listener": 5020000,
+    "ConditionValue": 0,
+    "Behavior": 0,
+    "ActorSpawnSeq": 2,
+    "ActorDespawnSeq": 1,
+    "QuestUInt8A": 15,
+    "ConditionType": 0
+   },
+   {
+    "index": 2,
+    "Listener": 1002626,
+    "ConditionValue": 0,
+    "Behavior": 0,
+    "ActorSpawnSeq": 255,
+    "ActorDespawnSeq": 2,
+    "QuestUInt8A": 1,
+    "ConditionType": 0
+   }
+  ],
+  "questScriptParams": [
+   {
+    "instruction": "ACTOR0",
+    "arg": 1002626
+   },
+   {
+    "instruction": "EOBJECT0",
+    "arg": 2001582
+   },
+   {
+    "instruction": "EVENT_ACTION_PROCESS_MIDDLE",
+    "arg": 16
+   },
+   {
+    "instruction": "ITEM0",
+    "arg": 2000522
+   },
+   {
+    "instruction": "TERRITORYTYPE1",
+    "arg": 134
+   },
+   {
+    "instruction": "TERRITORYTYPE0",
+    "arg": 252
+   },
+   {
+    "instruction": "QUESTBATTLE0",
+    "arg": 35
+   },
+   {
+    "instruction": "SEQ_0_ACTOR0_LQ",
+    "arg": 90
+   },
+   {
+    "instruction": "HOW_TO_QIB",
+    "arg": 79
+   },
+   {
+    "instruction": "CUT_SCENE_02",
+    "arg": 134
+   },
+   {
+    "instruction": "CUT_SCENE_03",
+    "arg": 56
+   },
+   {
+    "instruction": "CUT_SCENE_04",
+    "arg": 135
+   }
+  ],
+  "killMembers": [],
+  "rangeListeners": [],
+  "questBattleSheetRows": [
+   {
+    "questBattle": 35,
+    "evidence": "MEASURED QuestBattle[35].Quest == 66079"
+   }
+  ],
+  "questInstanceContentLinks": [],
+  "crossReferences": {
+   "spawnGroups": [],
+   "killBindings": [],
+   "dataReady": null
+  },
+  "instanceLinks": [],
+  "questInstanceContent": [],
+  "shortestMeasurement": [
+   {
+    "token": "eobj-interact",
+    "what": "quest 66079 seq 1: with the quest active walk to the EObj position(s) and click; capture the raw IPC line from the click to the next server packet and the SCENEPROBE start line (procedure work/e26/live/eobj-install.md, OF_SCENE_PROBE=1)."
+   },
+   {
+    "token": "quest-battle",
+    "what": "quest 66079 seq 1/2: reach the quest-battle prompt; watch the answer after Yes and the director packets (0x8006) (procedure work/e26/specs/wp-quest-battle.md)."
+   }
+  ],
+  "open": [
+   {
+    "id": "in-playable",
+    "text": "already in playable.json; this file is findings only, do NOT merge",
+    "measure": "n/a"
+   }
+  ],
+  "sources": [
+   "data/original-client/quests/definitions-e25d.json",
+   "data/original-client/quests/scenes/66079.json",
+   "data/original-client/quests/spawn-groups-e25d.json",
+   "data/original-client/quests/kill-bindings-e25d.json",
+   "data/original-client/quests/data-ready-e25d.json",
+   "D:/Download/FINAL FANTASY XIV TC/素材提取/named_tables/exd (Quest, Level, ENpcResident, BNpcName, EObjName, ContentFinderCondition, InstanceContent, QuestBattle)"
+  ],
+  "verification": {
+   "checks": [
+    {
+     "id": "quest-name",
+     "result": "PASS",
+     "label": "MEASURED Quest[66079].Name",
+     "detail": "'海詞石窟的潛伏者'"
+    },
+    {
+     "id": "quest-native-id",
+     "result": "PASS",
+     "label": "MEASURED Quest.Id",
+     "detail": "ManSea005_00543"
+    },
+    {
+     "id": "quest-issuer",
+     "result": "PASS",
+     "label": "MEASURED Quest.IssuerStart",
+     "detail": 1002626
+    },
+    {
+     "id": "quest-receiver",
+     "result": "PASS",
+     "label": "MEASURED Quest.TargetEnd",
+     "detail": 1002626
+    },
+    {
+     "id": "quest-previous",
+     "result": "PASS",
+     "label": "MEASURED Quest.PreviousQuest",
+     "detail": [
+      65999
+     ]
+    },
+    {
+     "id": "quest-level",
+     "result": "PASS",
+     "label": "MEASURED Quest.ClassJobLevel[0]",
+     "detail": 5
+    },
+    {
+     "id": "enpc-name:issuer",
+     "result": "PASS",
+     "label": "MEASURED ENpcResident[1002626].Singular",
+     "detail": "'修太爾威爾恩'"
+    },
+    {
+     "id": "enpc-level:issuer",
+     "result": "PASS",
+     "label": "MEASURED Level[3906890]",
+     "detail": "type 8 object 1002626 territory 134"
+    },
+    {
+     "id": "enpc-name:receiver",
+     "result": "PASS",
+     "label": "MEASURED ENpcResident[1002626].Singular",
+     "detail": "'修太爾威爾恩'"
+    },
+    {
+     "id": "enpc-level:receiver",
+     "result": "PASS",
+     "label": "MEASURED Level[3906890]",
+     "detail": "type 8 object 1002626 territory 134"
+    },
+    {
+     "id": "enpc-name:seq0.targetEnpc[0]",
+     "result": "PASS",
+     "label": "MEASURED ENpcResident[1002626].Singular",
+     "detail": "'修太爾威爾恩'"
+    },
+    {
+     "id": "enpc-level:seq0.targetEnpc[0]",
+     "result": "PASS",
+     "label": "MEASURED Level[3906890]",
+     "detail": "type 8 object 1002626 territory 134"
+    },
+    {
+     "id": "enpc-name:seq255.targetEnpc[0]",
+     "result": "PASS",
+     "label": "MEASURED ENpcResident[1002626].Singular",
+     "detail": "'修太爾威爾恩'"
+    },
+    {
+     "id": "enpc-level:seq255.targetEnpc[0]",
+     "result": "PASS",
+     "label": "MEASURED Level[3906890]",
+     "detail": "type 8 object 1002626 territory 134"
+    },
+    {
+     "id": "eobjname:seq1.eobj[0]",
+     "result": "PASS",
+     "label": "MEASURED EObjName[2001582].Singular",
+     "detail": "'海詞石碑'"
+    },
+    {
+     "id": "eobj-level:seq1.eobj[0]",
+     "result": "PASS",
+     "label": "MEASURED Level[4081044] (Type 45, Object = EObj base)",
+     "detail": "type 45 object 2001582"
+    },
+    {
+     "id": "capability-derivation",
+     "result": "PASS",
+     "label": "re-derived from steps, listeners, QuestBattle sheet",
+     "detail": "stored ['eobj-interact', 'quest-battle'] entry ['eobj-interact', 'quest-battle'] derived ['eobj-interact', 'quest-battle']"
+    },
+    {
+     "id": "qb-sheet:35",
+     "result": "PASS",
+     "label": "MEASURED QuestBattle.Quest",
+     "detail": [
+      35
+     ]
+    }
+   ],
+   "pass": 18,
+   "fail": 0
+  },
+  "verdict": "VERIFIED-DATA, CAPABILITY-CLOSED"
+ }
+}
