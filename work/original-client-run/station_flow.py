@@ -230,7 +230,7 @@ def apply(plans, supported, log=None, path=None):
         log('STATION switches ignored: the trial routes need OF_SCENES_NEW=1 (SceneRun path); nothing waived')
         return changed
     entries = dict(allow_list(path))
-    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66517, 66518, 66522, 69401, 69406):
+    for qid in (*SEARCH_SITES, *BAIT, *BANQUET, 66393, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66503, 66517, 66518, 66522, 66537, 69401, 69406):
         pilot = encounter_entry(plans, qid)
         if pilot:
             entries[qid] = pilot
@@ -416,6 +416,9 @@ BANQUET = {66391: [(137, 2, 2002598, 4331560, 27)],
            66392: [(139, 1, 2002083+i, 4293527+i, head) for i, head in enumerate((2, 3, 7))]}
 
 
+RELAY_SCENES = {2002231:2, 2002233:4, 2002230:6, 2002232:8, 2002234:10}
+
+
 FOOTPRINTS = [(1,2002196,4301694,2),(2,2002197,4301697,10),(3,2002198,4301701,16),
               (4,2002199,4301704,22),(5,2002200,4301713,28)]
 
@@ -439,11 +442,15 @@ def encounter_entry(plans, qid):
             return None
         return dict(questId=qid, listed=False, eventObjects=[
             dict(seq=3, eobjBaseId=2002189, placements=[dict(territoryId=138, instanceId=4300218)])])
-    if qid not in (*SEARCH_SITES, *BAIT, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66517, 66518, 66522, 69401, 69406) or not on('eobj') or (qid not in (66384, 66447, 66476, 66492, 66517) and not on('event-enemies')):
+    if qid not in (*SEARCH_SITES, *BAIT, 66384, 66386, 66425, 66447, 66475, 66476, 66492, 66517, 66518, 66522, 66537, 69401, 69406) or not on('eobj') or (qid not in (66384, 66447, 66476, 66492, 66517) and not on('event-enemies')):
         return None
     q = plans.get(qid)
     if not q or not q.get('trial'):
         return None
+    if qid == 66537:
+        return dict(questId=qid, listed=False, eventObjects=[
+            dict(seq=1, eobjBaseId=obj, placements=[dict(territoryId=156, instanceId=4300103+obj-2002230)])
+            for obj in RELAY_SCENES])
     if qid == 66522:
         return dict(questId=qid, listed=False, eventObjects=[
             dict(seq=seq, eobjBaseId=obj, placements=[dict(territoryId=156, instanceId=site)])
@@ -661,6 +668,18 @@ def route_quest_eobj(flow, s, step, entry):
     prompt = any(sc.get('startsQuestBattle') for sc in scenes)
     if (it.get('handsOverItems') or any(sc.get('handsOverItems') for sc in scenes)) and not evf.handover_allowed():
         return stop('hand-over interaction needs OF_QUEST_ALLOW_HANDOVER=1')
+    if qid == 66537:
+        first = RELAY_SCENES.get(base)
+        if (not first or not encounter_entry(flow.plans,qid) or
+                (flow.table.territory,seq,inst)!=(156,1,4300103+base-2002230)):
+            return stop('wrong relay site')
+        pair = [sc for row in flow.scene_docs.get(qid)['interactions']
+                if row['sequence']==1 and row['actor']['id']==base for sc in row['scenes']]
+        if [sc['scene'] for sc in pair]!=[first,first+1]:
+            return stop('missing relay selection or reaction')
+        scenes = [dict(pair[0],role='select-event-item',requiredItem=2000766),pair[1]]
+        it = dict(it, completesStep=True, headScene=first, scenes=scenes, playPlan=[
+            dict(scene=first,playAfter=None,when=None),dict(scene=first+1,playAfter=first,when=None)])
     if qid == 66503:
         # Only scene 9 has a YesNoQuestBattle. The instance transition consumes its fade.
         if (not encounter_entry(flow.plans,qid) or (flow.table.territory,seq,base,inst)!=(138,3,2002189,4300218)

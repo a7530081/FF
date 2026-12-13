@@ -1521,6 +1521,44 @@ for zone,seq,site in [(156,1,4301946),(156,2,4301936),(155,1,4301936),(155,2,430
     talk(b,obj(site),66522)
     check('marsh reject %d/%d/%d'%(zone,seq,site),not plays(b) and not ops(b),b.logs[-4:])
 
+relay = dict(TRIAL, QUEST_TRIAL='66537', QUEST_EOBJ='1', QUEST_EVENT_ENEMIES='1', QUEST_REPORT_TRADE='1')
+for off in ('QUEST_EOBJ','QUEST_EVENT_ENEMIES','SCENES_NEW','QUEST_REPORT_TRADE','QUEST_VARS','QUEST_ALLOW_HANDOVER','QUEST_VARS_SEED'):
+    env(**dict(relay, **{off:'off' if off=='QUEST_VARS_SEED' else '0'}))
+    b=bridge(156,completed=[66522],level=45)
+    check('relay closed '+off,not available(66537))
+env(**relay)
+b=bridge(156,completed=[66522],level=45)
+check('relay available',available(66537),b.build_logs[-5:])
+talk(b,obj(4277017),66537)
+ret(b,66537,0,[1,0,0])
+check('relay accept',[o['op'] for o in ops(b)]==['accept'],b.logs[-4:])
+if ops(b):
+    answer(b,entry=entry(66537,1,counters={'UI8DH':1}))
+    ret(b,66537,1,[0,0])
+    check('relay intro',plays(b)==[0,1] and not b.evflow.open,b.logs[-4:])
+for offset,head in enumerate((6,2,8,4,10)):
+    site=4300103+offset
+    b=bridge(156,active=[(66537,1)],level=45)
+    for choice in (0,1,2000765,2000766):
+        talk(b,obj(site),66537)
+        ret(b,66537,head,[choice,0,0])
+        check('relay selection %d/%d'%(offset,choice),not ops(b) and
+              (plays(b)[-2:]==[head,head+1] if choice==2000766 else not b.evflow.open),b.logs[-4:])
+    ret(b,66537,head+1,[0,0])
+    check('relay use %d'%site,[(o['op'],o.get('eobj'),o.get('instance'),o.get('eventItem')) for o in ops(b)]==
+          [('interact',2002230+offset,site,2000766)],b.logs[-5:])
+b=bridge(156,active=[(66537,255)],level=45)
+talk(b,obj(4277017),66537)
+ret(b,66537,12,[0,0])
+check('relay trade cancel',not ops(b) and not b.evflow.open)
+talk(b,obj(4277017),66537)
+ret(b,66537,12,[1,2000766,1,0,0])
+check('relay trade',[o['op'] for o in ops(b)]==['hand-over'],b.logs[-4:])
+if ops(b):
+    answer(b,entry=entry(66537,255))
+    ret(b,66537,13,[1,0,0])
+    check('relay reward',plays(b)==[12,12,13] and ops(b)[-1]['op']=='complete',b.logs[-4:])
+
 wind58 = dict(TRIAL, QUEST_TRIAL='66055', DUTY_GARUDA_TRIAL='1')
 for off in ('DUTY','DUTY_GARUDA_TRIAL','DUTY_COMBAT','SCENES_NEW'):
     env(**dict(wind58, **{off:'0'}))

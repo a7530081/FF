@@ -72,6 +72,8 @@ def apply(plans, log=None, root=None):
                 or not os.path.isfile(os.path.join(root or TRIAL_DIR, '..', 'range-triggers.json'))):
             log('TRIAL %d requires range positions, event enemies and ambush scenes' % qid)
             continue
+        if qid == 66537 and os.environ.get('OF_SCENES_NEW') != '1':
+            continue
         if qid in (66518,66522) and any(os.environ.get(k) != '1' for k in ('OF_QUEST_EOBJ','OF_QUEST_EVENT_ENEMIES','OF_SCENES_NEW')):
             log(f'TRIAL {qid} requires search objects, event enemies and scenes')
             continue
@@ -170,12 +172,12 @@ def apply(plans, log=None, root=None):
         if qid == 66054 and not os.path.isfile(os.path.join(root or TRIAL_DIR, 'scenes', '66054.json')):
             log('TRIAL 66054 needs concluding scene 7')
             continue
-        if qid in (66054, 66345, 66346, 66348, 66357, 66358, 66386, 66463, 69401, 69406) and (os.environ.get('OF_QUEST_EOBJ') != '1' or
+        if qid in (66054, 66345, 66346, 66348, 66357, 66358, 66386, 66463, 66537, 69401, 69406) and (os.environ.get('OF_QUEST_EOBJ') != '1' or
                                       os.environ.get('OF_QUEST_EVENT_ENEMIES') != '1' or
                                       not os.path.isfile(os.path.join(root or TRIAL_DIR, '..', 'scenes', '%d.json' % qid))):
             log('TRIAL %d needs quest objects and event enemies' % qid)
             continue
-        if qid in (66054, 66336, 66348, 66357, 66358, 66368, 66384, 66386, 66425, 66447, 66463, 66475, 66476, 66492, 69406) and (any(os.environ.get(k) != '1' for k in
+        if qid in (66054, 66336, 66348, 66357, 66358, 66368, 66384, 66386, 66425, 66447, 66463, 66475, 66476, 66492, 66537, 69406) and (any(os.environ.get(k) != '1' for k in
                                  ('OF_QUEST_REPORT_TRADE', 'OF_QUEST_ALLOW_HANDOVER', 'OF_QUEST_VARS')) or
                              os.environ.get('OF_QUEST_VARS_SEED') == 'off' or
                              not os.path.isfile(os.path.join(root or TRIAL_DIR, '..', 'scenes', '%d.json' % qid))):
