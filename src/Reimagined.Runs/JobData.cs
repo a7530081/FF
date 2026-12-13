@@ -22,7 +22,9 @@ public static class JobData
         var catalog = SkillCatalog.Load(Path.Combine(jobsDirectory, manifest.Files[0]),
             manifest.Files.Skip(1).Select(file => Path.Combine(jobsDirectory, file)).ToArray());
             RoleActionCatalog.Extend(catalog, jobsDirectory);
+        E28KitWar.Prepare(catalog, jobsDirectory);   // E28 kit-WAR hook
         Apply(catalog, jobsDirectory);
+        if (E28KitMnk.Enabled().Contains("MNK")) E28KitMnk.Apply(catalog, jobsDirectory, new[] { "MNK" });   // E27 kit-MNK hook
         return catalog;
     }
 
@@ -37,6 +39,7 @@ public static class JobData
             var generatedPath = Path.Combine(jobsDirectory, "generated", abbr, "actions.json");
             var curatedPath = Path.Combine(jobsDirectory, "curated", abbr + ".json");
             var kitPath = Path.Combine(jobsDirectory, "curated", abbr + ".kit.json");
+            curatedPath = E28KitWar.Override(jobsDirectory, abbr, "curated", curatedPath); kitPath = E28KitWar.Override(jobsDirectory, abbr, "kit", kitPath);   // E28 kit-WAR hook
             if (!File.Exists(generatedPath)) { errors.Add($"E-job {job.Id}: no generated actions at {generatedPath}"); continue; }
             if (!File.Exists(curatedPath)) { errors.Add($"E-curated-missing {job.Id}: {curatedPath}"); continue; }
             if (!File.Exists(kitPath)) { errors.Add($"E-curated-missing {job.Id}: {kitPath}"); continue; }
@@ -53,6 +56,7 @@ public static class JobData
             }
             var specPath = Path.Combine(jobsDirectory, "spec-rotations", abbr + ".json");
             if (Environment.GetEnvironmentVariable("OF_MRD_CLASS_SPEC") == "1" && File.Exists(Path.Combine(jobsDirectory, "spec-rotations-class", abbr + ".json"))) specPath = Path.Combine(jobsDirectory, "spec-rotations-class", abbr + ".json");   // E27 lane rotation-MRD: class spec (tools/job_audit/class_spec_mrd.py), inert unless OF_MRD_CLASS_SPEC=1
+            specPath = E28KitWar.Override(jobsDirectory, abbr, "spec", specPath);   // E28 kit-WAR hook
             if (File.Exists(specPath))
             {
                 kit.Spec = GlaSpecOverlay.Apply(StrategyConditions.ReadSpec(specPath), jobsDirectory, abbr);   // E27 lane rotation-GLA: inert unless OF_GLA_SPEC_OVERLAY=1

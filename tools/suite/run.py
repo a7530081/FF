@@ -84,6 +84,16 @@ class Suite:
         self.needs_dll = tuple(needs_dll)
 
 
+def check_guarded_disconnect(results, background):
+    for rec in results:
+        if rec['name'] != 'bridge-close-guard' or rec['status'] != 'pass':
+            continue
+        for log, lines in background.items():
+            if log in ('bridge-close-guard.log', 'bridge-close-guard.retry.log'):
+                rec.update(status='fail', first=[f'Background exception in {log} at {lines}'])
+                break
+
+
 def suites(args, rundir):
     tmp = os.path.join(rundir, 'tmp')
     out = []
@@ -181,6 +191,11 @@ def suites(args, rundir):
         out.append(Suite(name, 'fast', [PY, '-I', '-B', '-X', 'utf8',
                          'work/codex/takeover3/' + folder + '/prepare.py', *switches],
                          timeout=900, protects='Offline candidate consistency: ' + name))
+    out.append(Suite('arr-status', 'fast', [PY, '-I', '-B', '-X', 'utf8',
+                     'work/codex/takeover3/arr-status/recompute.py', '--check'],
+                     protects='ARR status and three city station consistency'))
+    dotnet('KitHooks', 'Reimagined.E28KitHooks.Checks', 'fast', 'Detached failure and combined opt-in job checks',
+           [ROOT, os.path.abspath(tmp)])
     dotnet('GeometrySynthetic', 'Reimagined.Geometry.Checks', 'fast', 'Wall-plane and flood selection checks',
            ['--synthetic'], env={'FFXIV_GEOMETRY_FULL': '1'})
     out.append(Suite('walk-arr-fake', 'fast', [PY, '-I', '-B', '-X', 'utf8', 'tools/claude/walk_arr/check_walk_arr.py'],
@@ -780,13 +795,14 @@ def main():
         wall = time.time() - t0
         order = {s.name: i for i, s in enumerate(every)}
         results.sort(key=lambda r: order.get(r['name'], 999))
+        from pathlib import Path
+        from compare_runs import background_errors
+        background = background_errors(Path(rundir) / 'result.json')
+        check_guarded_disconnect(results, background)
         real = [r for r in results if r['status'] in ('fail', 'stale', 'timeout', 'build-fail')]
         counts = {}
         for r in results:
             counts[r['status']] = counts.get(r['status'], 0) + 1
-        from pathlib import Path
-        from compare_runs import background_errors
-        background = background_errors(Path(rundir) / 'result.json')
         doc = dict(background_errors=background, tier=args.tier, started=stamp, wall_seconds=round(wall, 1), test_seconds=round(time.time() - t1, 1),
                    build=b, workers=workers, counts=counts, foreign_processes=foreign, changed_unknown=unknown, changed_reason=why,
                    isolated_timing=[s.name for s in timed],

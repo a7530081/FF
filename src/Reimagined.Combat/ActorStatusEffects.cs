@@ -102,6 +102,7 @@ public sealed partial class CombatWorld
     /// </summary>
     private void AfterAttackResolved(ActorState actor, AbilityDefinition ability, EnemyState? enemy, string instance)
     {
+        E28MonkAfterAttack(actor, ability);   // E27 kit-MNK hook
         ApplyGapCloser(actor, ability, enemy);
         var heal = Gameplay.Number(ability, "attackHealPotency");
         if (heal > 0)

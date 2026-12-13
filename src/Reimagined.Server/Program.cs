@@ -25,6 +25,8 @@ public static class Program
         var jobsDirectory = Path.Combine(project, "data/jobs");
         // Data-driven job layer: catalogs listed in data/jobs/catalog-manifest.json plus curated kits, level tables and strategies.
         var catalog = JobData.LoadManifest(jobsDirectory);
+        if (Environment.GetEnvironmentVariable("OF_E28_BLM_KIT") == "1" && !E28BlmKit.Apply(catalog, jobsDirectory)) throw new InvalidDataException("Missing BLM kit");   // E28 kit-BLM hook
+        if (Environment.GetEnvironmentVariable("OF_E28_WHM_KIT") == "1" && !E28WhmKit.Apply(catalog, jobsDirectory)) throw new InvalidDataException("Missing WHM kit");   // E28 kit-WHM hook
         var sessions = new SessionStore(Path.Combine(directory, "sessions.json"));
         var appearance = JsonSerializer.Deserialize<CharacterAppearanceOptions>(File.ReadAllText(Path.Combine(project,"config/characters/appearance.json")),JsonOptions);
         if (appearance?.Identities==null || !appearance.Supports(new CharacterAppearance()))

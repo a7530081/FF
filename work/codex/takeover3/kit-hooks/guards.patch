@@ -1,0 +1,172 @@
+diff --git a/src/Reimagined.Runs/E28BlmKit.cs b/src/Reimagined.Runs/E28BlmKit.cs
+--- a/src/Reimagined.Runs/E28BlmKit.cs
++++ b/src/Reimagined.Runs/E28BlmKit.cs
+@@ -45,7 +45,7 @@
+             else replacements.Add((i, a));
+         }
+         SpecRotationFile? merged = null;
+-        if (overlay.OverlayRange.Count != 2) errors.Add("E-e28-blm-range");
++        if (overlay.OverlayRange is not [30, 100]) errors.Add("E-e28-blm-range");
+         else
+         {
+             var (from, to) = (overlay.OverlayRange[0], overlay.OverlayRange[1]);
+@@ -59,20 +59,27 @@
+             var kept = (kit.Spec?.Brackets ?? []).Where(b => b.ToLevel < from || b.FromLevel > to).ToList();
+             if (kit.Spec?.Brackets.Any(b => b.FromLevel < from && b.ToLevel >= from || b.FromLevel <= to && b.ToLevel > to) == true)
+                 errors.Add("E-e28-blm-range splits an existing bracket");
++            // ValidateSpec stores parsed expressions. Detach retained entries before checking.
++            kept = JsonSerializer.SerializeToElement(kept, Json.Options).Deserialize<List<SpecBracket>>(Json.Options)!;
+             kept.AddRange(overlay.Brackets);
+             merged = new SpecRotationFile { SchemaVersion = 1, Job = "BLM", Rule = (kit.Spec?.Rule is { } r ? r + " + " : "") + RuleTag,
+                 Note = kit.Spec?.Note, Brackets = kept.OrderBy(b => b.FromLevel).ToList() };
+         }
+         if (errors.Count > 0) throw new JobDataException(errors);   // never half-apply
+-        var before = replacements.Select(r => catalog.Abilities[r.Index]).ToList();
++        var staged = new SkillCatalog
++        {
++            SchemaVersion = catalog.SchemaVersion,
++            Jobs = catalog.Jobs, Abilities = [.. catalog.Abilities],
++            Builds = catalog.Builds, JobQuests = catalog.JobQuests, JobQuestIndex = catalog.JobQuestIndex,
++            QuestRewards = catalog.QuestRewards, NativeItems = catalog.NativeItems
++        };
++        foreach (var (index, ability) in replacements) staged.Abilities[index] = ability;
++        try { staged.Validate(); }
++        catch (Exception e) when (e is InvalidDataException or RuleException)
++        { throw new JobDataException(["E-e28-blm-catalog " + e.Message]); }
++        errors.AddRange(StrategyConditions.ValidateSpec(staged, job, merged!).Select(e => "BLM e28: " + e));
++        if (errors.Count > 0) throw new JobDataException(errors);
+         foreach (var (index, ability) in replacements) catalog.Abilities[index] = ability;
+-        errors.AddRange(StrategyConditions.ValidateSpec(catalog, job, merged!).Select(e => "BLM e28: " + e));
+-        try { catalog.Validate(); } catch (InvalidDataException e) { errors.Add("E-e28-blm-catalog " + e.Message); }
+-        if (errors.Count > 0)
+-        {
+-            for (var k = 0; k < replacements.Count; k++) catalog.Abilities[replacements[k].Index] = before[k];
+-            throw new JobDataException(errors);
+-        }
+         kit.Spec = merged;
+         return true;
+     }
+diff --git a/src/Reimagined.Combat/E28MonkGauges.cs b/src/Reimagined.Combat/E28MonkGauges.cs
+--- a/src/Reimagined.Combat/E28MonkGauges.cs
++++ b/src/Reimagined.Combat/E28MonkGauges.cs
+@@ -29,12 +29,14 @@
+     /// <summary>State before the attack changed it (captured by the potency hook, read by the after-attack hook).</summary>
+     private readonly Dictionary<string, (string? Form, bool Formless, bool PerfectBalance)> e28MonkBefore = new(StringComparer.Ordinal);
+
+-    private JsonElement? E28Monk(ActorState actor)
+-    {
+-        if (e28MonkRules.TryGetValue(actor.JobId, out var cached)) return cached;
+-        JsonElement? rules = catalog.Kits.TryGetValue(actor.JobId, out var kit) && kit.AdditionalData is { } extra &&
++    private JsonElement? E28Monk(ActorState actor) => E28RulesFor(actor.JobId);
++
++    private JsonElement? E28RulesFor(string jobId)
++    {
++        if (e28MonkRules.TryGetValue(jobId, out var cached)) return cached;
++        JsonElement? rules = catalog.Kits.TryGetValue(jobId, out var kit) && kit.AdditionalData is { } extra &&
+             extra.TryGetValue("e28Monk", out var block) && block.ValueKind == JsonValueKind.Object ? block : null;
+-        e28MonkRules[actor.JobId] = rules;
++        e28MonkRules[jobId] = rules;
+         return rules;
+     }
+
+@@ -178,7 +180,8 @@
+     /// <summary>義結金蘭：鬥氣 on the attacker: its source MNK gains one 鬥氣 per weaponskill / spell hit (20%, the MNK itself 100% from Lv88).</summary>
+     private void E28BrotherhoodHit(ActorState actor, AbilityDefinition ability)
+     {
+-        if (IsOffGlobal(ability) || !Gameplay.IsAttack(ability)) return;
++        // A teammate may trigger Brotherhood, so test for the loaded kit, not the attacker's job.
++        if (E28RulesFor("MNK") is null || IsOffGlobal(ability) || !Gameplay.IsAttack(ability)) return;
+         foreach (var s in actor.Statuses.Values.Where(s => s.ExpiresAt > Tick && s.Stacks > 0).ToArray())
+         {
+             if (!actors.TryGetValue(s.SourceId, out var monk) || monk.Health <= 0 || E28Monk(monk) is not { } rules ||
+diff --git a/src/Reimagined.Runs/E28KitWar.cs b/src/Reimagined.Runs/E28KitWar.cs
+--- a/src/Reimagined.Runs/E28KitWar.cs
++++ b/src/Reimagined.Runs/E28KitWar.cs
+@@ -36,7 +36,10 @@
+         if (!Enabled) return;
+         var fragment = Path.Combine(Dir(jobsDirectory), "catalog.json");
+         var overlayPath = Path.Combine(Dir(jobsDirectory), "overlay.json");
+-        if (!File.Exists(fragment) || !File.Exists(overlayPath)) return;
++        foreach (var name in new[] { "catalog.json", "overlay.json", "curated/war.json", "curated/war.kit.json",
++                                     "spec-rotations/war.json", "spec-rotations/mrd.json" })
++            if (!File.Exists(Path.Combine(Dir(jobsDirectory), name)))
++                throw new JobDataException(["E28-kit WAR: missing " + name]);
+         var part = JsonSerializer.Deserialize<SkillCatalog>(File.ReadAllText(fragment), Json.Options) ?? throw new InvalidDataException("empty " + fragment);
+         if (catalog.Abilities.All(a => a.Id != part.Abilities[0].Id)) catalog.Abilities.AddRange(part.Abilities);
+         using var overlay = JsonDocument.Parse(File.ReadAllText(overlayPath));
+diff --git a/src/Reimagined.Runs/E28KitMnk.cs b/src/Reimagined.Runs/E28KitMnk.cs
+--- a/src/Reimagined.Runs/E28KitMnk.cs
++++ b/src/Reimagined.Runs/E28KitMnk.cs
+@@ -38,6 +38,8 @@
+             if (!System.IO.Directory.Exists(dir)) { errors.Add($"E28-kit {jobId}: no folder {dir}"); continue; }
+             var job = catalog.Jobs.FirstOrDefault(j => j.Id == jobId);
+             if (job is null) { errors.Add($"E28-kit {jobId}: unknown job"); continue; }
++            foreach (var name in new[] { "abilities.json", "kit.json", "spec-rotation.json" })
++                if (!File.Exists(Path.Combine(dir, name))) throw new JobDataException([$"E28-kit {jobId}: missing {name}"]);
+             var part = JsonSerializer.Deserialize<E28KitAbilities>(File.ReadAllText(Path.Combine(dir, "abilities.json")), Json.Options)
+                 ?? throw new InvalidDataException("empty " + dir);
+             if (part.Job != jobId) { errors.Add($"E28-kit {jobId}: abilities.json job {part.Job}"); continue; }
+diff --git a/src/Reimagined.OriginalFront/Program.cs b/src/Reimagined.OriginalFront/Program.cs
+--- a/src/Reimagined.OriginalFront/Program.cs
++++ b/src/Reimagined.OriginalFront/Program.cs
+@@ -148,8 +148,8 @@
+         var project = a.ProjectRoot;
+         catalog = JobData.LoadManifest(Path.Combine(project, "data/jobs"));
+         if (Environment.GetEnvironmentVariable("OF_CNJ_SPEC_OVERLAY") == "1") CnjSpecOverlay.Apply(catalog, Path.Combine(project, "data/jobs"));   // E27 rotation-CNJ lane overlay (data/jobs/spec-overlays), default off
+-        if (Environment.GetEnvironmentVariable("OF_E28_BLM_KIT") == "1") E28BlmKit.Apply(catalog, Path.Combine(project, "data/jobs"));   // E28 kit-BLM hook
+-        if (Environment.GetEnvironmentVariable("OF_E28_WHM_KIT") == "1") E28WhmKit.Apply(catalog, Path.Combine(project, "data/jobs"));   // E28 kit-WHM hook
++        if (Environment.GetEnvironmentVariable("OF_E28_BLM_KIT") == "1" && !E28BlmKit.Apply(catalog, Path.Combine(project, "data/jobs"))) throw new InvalidDataException("Missing BLM kit");   // E28 kit-BLM hook
++        if (Environment.GetEnvironmentVariable("OF_E28_WHM_KIT") == "1" && !E28WhmKit.Apply(catalog, Path.Combine(project, "data/jobs"))) throw new InvalidDataException("Missing WHM kit");   // E28 kit-WHM hook
+         T Read<T>(string relative) => JsonSerializer.Deserialize<T>(File.ReadAllText(Path.Combine(project, relative)), json)!;
+         var routes = new[] { "config/dungeons/totorak-study.json", "config/dungeons/windcut-quarry.json", "config/dungeons/eight-party-drill.json" }
+             .Select(Read<EncounterSet>).ToArray();
+diff --git a/src/Reimagined.Server/Program.cs b/src/Reimagined.Server/Program.cs
+--- a/src/Reimagined.Server/Program.cs
++++ b/src/Reimagined.Server/Program.cs
+@@ -25,8 +25,8 @@
+         var jobsDirectory = Path.Combine(project, "data/jobs");
+         // Data-driven job layer: catalogs listed in data/jobs/catalog-manifest.json plus curated kits, level tables and strategies.
+         var catalog = JobData.LoadManifest(jobsDirectory);
+-        if (Environment.GetEnvironmentVariable("OF_E28_BLM_KIT") == "1") E28BlmKit.Apply(catalog, jobsDirectory);   // E28 kit-BLM hook
+-        if (Environment.GetEnvironmentVariable("OF_E28_WHM_KIT") == "1") E28WhmKit.Apply(catalog, jobsDirectory);   // E28 kit-WHM hook
++        if (Environment.GetEnvironmentVariable("OF_E28_BLM_KIT") == "1" && !E28BlmKit.Apply(catalog, jobsDirectory)) throw new InvalidDataException("Missing BLM kit");   // E28 kit-BLM hook
++        if (Environment.GetEnvironmentVariable("OF_E28_WHM_KIT") == "1" && !E28WhmKit.Apply(catalog, jobsDirectory)) throw new InvalidDataException("Missing WHM kit");   // E28 kit-WHM hook
+         var sessions = new SessionStore(Path.Combine(directory, "sessions.json"));
+         var appearance = JsonSerializer.Deserialize<CharacterAppearanceOptions>(File.ReadAllText(Path.Combine(project,"config/characters/appearance.json")),JsonOptions);
+         if (appearance?.Identities==null || !appearance.Supports(new CharacterAppearance()))
+diff --git a/tests/Reimagined.E28KitHooks.Checks/Program.cs b/tests/Reimagined.E28KitHooks.Checks/Program.cs
+--- a/tests/Reimagined.E28KitHooks.Checks/Program.cs
++++ b/tests/Reimagined.E28KitHooks.Checks/Program.cs
+@@ -50,6 +50,32 @@
+ Fail("broken bracket", (f,s) => s["brackets"]![0]!["fromLevel"] = 31, "whm-bracket");
+ Fail("invalid catalog", (f,s) => f["abilities"]![0]!["minPermanentLevel"] = 0, "whm-catalog");
+ Fail("late spec rejection", (f,s) => s["brackets"]![0]!["st"]![0]!["do"] = "whm.no_action", "E-spec-ability");
++var blm = Path.Combine(scratch, "e28-kits", "BLM");
++Directory.CreateDirectory(blm);
++var baseBlm = catalog.Kits["BLM"].Spec!;
++var refs = baseBlm.Brackets.SelectMany(b => b.Lists()).SelectMany(t => t.Item2)
++    .Select(e => (Entry: e, Before: e.Parsed)).ToList();
++var blmSrc = Path.Combine(jobs, "e28-kits", "BLM");
++File.Copy(Path.Combine(blmSrc, "abilities.json"), Path.Combine(blm, "abilities.json"));
++var broken = JsonNode.Parse(File.ReadAllText(Path.Combine(blmSrc, "spec-rotations.json")))!;
++broken["brackets"]![0]!["st"]![0]!["do"] = "blm.no_action";
++File.WriteAllText(Path.Combine(blm, "spec-rotations.json"), broken.ToJsonString());
++try { E28BlmKit.Apply(catalog, scratch); throw new Exception("accepted invalid BLM action"); }
++catch (JobDataException ex) { Check(ex.Message.Contains("E-spec-ability"), ex.Message); }
++Check(Snapshot(catalog) == before && ReferenceEquals(baseBlm, catalog.Kits["BLM"].Spec)
++      && refs.Count > 0 && refs.All(x => ReferenceEquals(x.Before, x.Entry.Parsed)), "BLM partial validation");
++Environment.SetEnvironmentVariable("OF_E28_KIT_WAR", "1");
++try { E28KitWar.Prepare(catalog, scratch); throw new Exception("missing WAR accepted"); }
++catch (JobDataException ex) { Check(ex.Message.Contains("missing catalog.json"), ex.Message); }
++finally { Environment.SetEnvironmentVariable("OF_E28_KIT_WAR", null); }
++var mnk = Path.Combine(scratch, "e28-kits", "MNK");
++Directory.CreateDirectory(mnk);
++foreach (var file in new[] { "abilities.json", "kit.json" })
++    File.Copy(Path.Combine(jobs, "e28-kits", "MNK", file), Path.Combine(mnk, file));
++try { E28KitMnk.Apply(catalog, scratch, new[] { "MNK" }); throw new Exception("missing MNK spec accepted"); }
++catch (JobDataException ex) { Check(ex.Message.Contains("missing spec-rotation.json"), ex.Message); }
++Check(Snapshot(catalog) == before, "partial WAR or MNK change");
++Console.WriteLine("PASS BLM detached rejection and missing WAR/MNK files");
+ Check(E28WhmKit.Apply(catalog, jobs), "WHM missing");
+ Check(catalog.Abilities.Any(a => a.Id == "whm.glare4") && catalog.Kits["WHM"].Resources.Any(r => r.Id == "sacredSight")
+       && catalog.Kits["WHM"].Spec!.For(100) != null, "WHM incomplete");

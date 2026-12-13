@@ -387,6 +387,7 @@ public sealed partial class CombatWorld
     private void FinishUtility(ActorState actor, AbilityDefinition ability, string? targetId, PendingCast? cast = null)
     {
         var instance = cast?.Id ?? actor.Id + ":utility:" + ++actor.CastCounter;
+        E28MonkAfterUtility(actor, ability);   // E27 kit-MNK hook
         GaugeTransactions(actor, ability, false);
         if (Gameplay.Number(ability, "grantsHawksEyeSeconds") is var eye and > 0)
             actor.HawksEye = new("hawks-eye", actor.Id, Tick + Seconds(eye), 0, 0, 3861, Tick);
@@ -425,13 +426,15 @@ public sealed partial class CombatWorld
 
     private string? GaugeRestriction(ActorState actor, AbilityDefinition ability)
     {
+        if (E28MonkRestriction(actor, ability) is { } e28Monk) return e28Monk;   // E27 kit-MNK hook
         if (GapCloserRestriction(actor, ability) is { } gap) return gap;
+        if (actor.JobId == "WAR" && WarKitRestriction(actor, ability) is { } waived) return waived.Length == 0 ? null : waived;   // E28 kit-WAR hook
         foreach (var (id, amount) in GaugeMap(ability, "gaugeCost"))
             if (actor.Gauge(id) < amount) return "insufficient-" + id;
         foreach (var (id, amount) in GaugeMap(ability, "requiresGauge"))
             if (actor.Gauge(id) < amount) return "insufficient-" + id;
         var required = Gameplay.Text(ability, "requiresStatus");
-        if (required.Length > 0 && ActiveStatus(actor, required) is null) return "requires-" + required;
+        if (required.Length > 0 && ActiveStatus(actor, required) is null && !E28MonkFormFree(actor, ability)) return "requires-" + required;   // E27 kit-MNK hook
         if (Gameplay.Flag(ability, "requiresCombat") && !enemies.Values.Any(e => e.Attackable && e.Enmity.Count > 0)) return "requires-combat";
         return null;
     }
@@ -439,6 +442,7 @@ public sealed partial class CombatWorld
     /// <summary>Spends costs, then adds gains; combo gains only when the combo condition was met.</summary>
     private void GaugeTransactions(ActorState actor, AbilityDefinition ability, bool combo)
     {
+        if (actor.JobId == "WAR" && WarKitTransactions(actor, ability, combo)) return;   // E28 kit-WAR hook
         foreach (var (id, amount) in GaugeMap(ability, "gaugeCost")) actor.SetGauge(id, Math.Max(0, actor.Gauge(id) - amount));
         foreach (var (id, amount) in GaugeMap(ability, "gaugeGain")) AddGauge(actor, id, amount);
         GaugeGainInStatus(actor, ability);   // E27 rotation-PGL hook (PugilistGauges.cs): 雙龍腳 in 魔猿身形

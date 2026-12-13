@@ -1,0 +1,119 @@
+diff --git a/src/Reimagined.Combat/ActorStatusEffects.cs b/src/Reimagined.Combat/ActorStatusEffects.cs
+--- a/src/Reimagined.Combat/ActorStatusEffects.cs
++++ b/src/Reimagined.Combat/ActorStatusEffects.cs
+@@ -102,6 +102,7 @@
+     /// </summary>
+     private void AfterAttackResolved(ActorState actor, AbilityDefinition ability, EnemyState? enemy, string instance)
+     {
++        E28MonkAfterAttack(actor, ability);   // E27 kit-MNK hook
+         ApplyGapCloser(actor, ability, enemy);
+         var heal = Gameplay.Number(ability, "attackHealPotency");
+         if (heal > 0)
+diff --git a/src/Reimagined.Combat/Casting.cs b/src/Reimagined.Combat/Casting.cs
+--- a/src/Reimagined.Combat/Casting.cs
++++ b/src/Reimagined.Combat/Casting.cs
+@@ -283,6 +283,7 @@
+         if (enemy is not null && positional.Length > 0 && PositionalMet(actor, enemy, positional))
+             potency = Value(actor, ability, "positionalPotency", potency);
+         potency += GaugePotencyBonus(actor, ability);   // E27 rotation-PGL hook (PugilistGauges.cs): 功力 bonus, spends one point
++        potency = E28MonkPotency(actor, ability, enemy, potency);   // E27 kit-MNK hook
+         if (Gameplay.Flag(ability,"requiresHawksEye")) actor.HawksEye = null;
+         var procChance = Gameplay.Number(ability,"hawksEyeChance");
+         if (actor.PermanentLevel >= Math.Max(2, Gameplay.Number(ability,"hawksEyeFromLevel")) && procChance > 0 && Roll(actor,procChance))
+@@ -309,6 +310,7 @@
+         potency += Gameplay.Number(ability, "potencyPerRank") * (actor.Abilities.GetValueOrDefault(ability.Id, 1) - 1);
+         potency *= actor.WeaponMultiplier * damageBuff;
+         var statusBuff = OutgoingMultiplier(actor, ability);
++        if (actor.JobId == "WAR") statusBuff *= WarKitOutgoing(actor, ability);   // E28 kit-WAR hook
+         if (statusBuff != 1) potency *= statusBuff;
+         if (element == "fire" && actor.AstralFire > 0) potency *= 1 + 0.2 * actor.AstralFire + 0.2;
+         // E24 gauge audit 3 (T1 traits 296/458/459): Astral Fire lowers ice damage 10/20/30%, Umbral Ice lowers fire damage 10/20/30%
+diff --git a/src/Reimagined.Combat/Kit.cs b/src/Reimagined.Combat/Kit.cs
+--- a/src/Reimagined.Combat/Kit.cs
++++ b/src/Reimagined.Combat/Kit.cs
+@@ -387,6 +387,7 @@
+     private void FinishUtility(ActorState actor, AbilityDefinition ability, string? targetId, PendingCast? cast = null)
+     {
+         var instance = cast?.Id ?? actor.Id + ":utility:" + ++actor.CastCounter;
++        E28MonkAfterUtility(actor, ability);   // E27 kit-MNK hook
+         GaugeTransactions(actor, ability, false);
+         if (Gameplay.Number(ability, "grantsHawksEyeSeconds") is var eye and > 0)
+             actor.HawksEye = new("hawks-eye", actor.Id, Tick + Seconds(eye), 0, 0, 3861, Tick);
+@@ -425,13 +426,15 @@
+
+     private string? GaugeRestriction(ActorState actor, AbilityDefinition ability)
+     {
++        if (E28MonkRestriction(actor, ability) is { } e28Monk) return e28Monk;   // E27 kit-MNK hook
+         if (GapCloserRestriction(actor, ability) is { } gap) return gap;
++        if (actor.JobId == "WAR" && WarKitRestriction(actor, ability) is { } waived) return waived.Length == 0 ? null : waived;   // E28 kit-WAR hook
+         foreach (var (id, amount) in GaugeMap(ability, "gaugeCost"))
+             if (actor.Gauge(id) < amount) return "insufficient-" + id;
+         foreach (var (id, amount) in GaugeMap(ability, "requiresGauge"))
+             if (actor.Gauge(id) < amount) return "insufficient-" + id;
+         var required = Gameplay.Text(ability, "requiresStatus");
+-        if (required.Length > 0 && ActiveStatus(actor, required) is null) return "requires-" + required;
++        if (required.Length > 0 && ActiveStatus(actor, required) is null && !E28MonkFormFree(actor, ability)) return "requires-" + required;   // E27 kit-MNK hook
+         if (Gameplay.Flag(ability, "requiresCombat") && !enemies.Values.Any(e => e.Attackable && e.Enmity.Count > 0)) return "requires-combat";
+         return null;
+     }
+@@ -439,6 +442,7 @@
+     /// <summary>Spends costs, then adds gains; combo gains only when the combo condition was met.</summary>
+     private void GaugeTransactions(ActorState actor, AbilityDefinition ability, bool combo)
+     {
++        if (actor.JobId == "WAR" && WarKitTransactions(actor, ability, combo)) return;   // E28 kit-WAR hook
+         foreach (var (id, amount) in GaugeMap(ability, "gaugeCost")) actor.SetGauge(id, Math.Max(0, actor.Gauge(id) - amount));
+         foreach (var (id, amount) in GaugeMap(ability, "gaugeGain")) AddGauge(actor, id, amount);
+         GaugeGainInStatus(actor, ability);   // E27 rotation-PGL hook (PugilistGauges.cs): 雙龍腳 in 魔猿身形
+diff --git a/src/Reimagined.OriginalFront/Program.cs b/src/Reimagined.OriginalFront/Program.cs
+--- a/src/Reimagined.OriginalFront/Program.cs
++++ b/src/Reimagined.OriginalFront/Program.cs
+@@ -148,6 +148,8 @@
+         var project = a.ProjectRoot;
+         catalog = JobData.LoadManifest(Path.Combine(project, "data/jobs"));
+         if (Environment.GetEnvironmentVariable("OF_CNJ_SPEC_OVERLAY") == "1") CnjSpecOverlay.Apply(catalog, Path.Combine(project, "data/jobs"));   // E27 rotation-CNJ lane overlay (data/jobs/spec-overlays), default off
++        if (Environment.GetEnvironmentVariable("OF_E28_BLM_KIT") == "1") E28BlmKit.Apply(catalog, Path.Combine(project, "data/jobs"));   // E28 kit-BLM hook
++        if (Environment.GetEnvironmentVariable("OF_E28_WHM_KIT") == "1") E28WhmKit.Apply(catalog, Path.Combine(project, "data/jobs"));   // E28 kit-WHM hook
+         T Read<T>(string relative) => JsonSerializer.Deserialize<T>(File.ReadAllText(Path.Combine(project, relative)), json)!;
+         var routes = new[] { "config/dungeons/totorak-study.json", "config/dungeons/windcut-quarry.json", "config/dungeons/eight-party-drill.json" }
+             .Select(Read<EncounterSet>).ToArray();
+diff --git a/src/Reimagined.Runs/JobData.cs b/src/Reimagined.Runs/JobData.cs
+--- a/src/Reimagined.Runs/JobData.cs
++++ b/src/Reimagined.Runs/JobData.cs
+@@ -22,7 +22,9 @@
+         var catalog = SkillCatalog.Load(Path.Combine(jobsDirectory, manifest.Files[0]),
+             manifest.Files.Skip(1).Select(file => Path.Combine(jobsDirectory, file)).ToArray());
+             RoleActionCatalog.Extend(catalog, jobsDirectory);
++        E28KitWar.Prepare(catalog, jobsDirectory);   // E28 kit-WAR hook
+         Apply(catalog, jobsDirectory);
++        if (E28KitMnk.Enabled().Contains("MNK")) E28KitMnk.Apply(catalog, jobsDirectory, new[] { "MNK" });   // E27 kit-MNK hook
+         return catalog;
+     }
+
+@@ -37,6 +39,7 @@
+             var generatedPath = Path.Combine(jobsDirectory, "generated", abbr, "actions.json");
+             var curatedPath = Path.Combine(jobsDirectory, "curated", abbr + ".json");
+             var kitPath = Path.Combine(jobsDirectory, "curated", abbr + ".kit.json");
++            curatedPath = E28KitWar.Override(jobsDirectory, abbr, "curated", curatedPath); kitPath = E28KitWar.Override(jobsDirectory, abbr, "kit", kitPath);   // E28 kit-WAR hook
+             if (!File.Exists(generatedPath)) { errors.Add($"E-job {job.Id}: no generated actions at {generatedPath}"); continue; }
+             if (!File.Exists(curatedPath)) { errors.Add($"E-curated-missing {job.Id}: {curatedPath}"); continue; }
+             if (!File.Exists(kitPath)) { errors.Add($"E-curated-missing {job.Id}: {kitPath}"); continue; }
+@@ -53,6 +56,7 @@
+             }
+             var specPath = Path.Combine(jobsDirectory, "spec-rotations", abbr + ".json");
+             if (Environment.GetEnvironmentVariable("OF_MRD_CLASS_SPEC") == "1" && File.Exists(Path.Combine(jobsDirectory, "spec-rotations-class", abbr + ".json"))) specPath = Path.Combine(jobsDirectory, "spec-rotations-class", abbr + ".json");   // E27 lane rotation-MRD: class spec (tools/job_audit/class_spec_mrd.py), inert unless OF_MRD_CLASS_SPEC=1
++            specPath = E28KitWar.Override(jobsDirectory, abbr, "spec", specPath);   // E28 kit-WAR hook
+             if (File.Exists(specPath))
+             {
+                 kit.Spec = GlaSpecOverlay.Apply(StrategyConditions.ReadSpec(specPath), jobsDirectory, abbr);   // E27 lane rotation-GLA: inert unless OF_GLA_SPEC_OVERLAY=1
+diff --git a/src/Reimagined.Server/Program.cs b/src/Reimagined.Server/Program.cs
+--- a/src/Reimagined.Server/Program.cs
++++ b/src/Reimagined.Server/Program.cs
+@@ -25,6 +25,8 @@
+         var jobsDirectory = Path.Combine(project, "data/jobs");
+         // Data-driven job layer: catalogs listed in data/jobs/catalog-manifest.json plus curated kits, level tables and strategies.
+         var catalog = JobData.LoadManifest(jobsDirectory);
++        if (Environment.GetEnvironmentVariable("OF_E28_BLM_KIT") == "1") E28BlmKit.Apply(catalog, jobsDirectory);   // E28 kit-BLM hook
++        if (Environment.GetEnvironmentVariable("OF_E28_WHM_KIT") == "1") E28WhmKit.Apply(catalog, jobsDirectory);   // E28 kit-WHM hook
+         var sessions = new SessionStore(Path.Combine(directory, "sessions.json"));
+         var appearance = JsonSerializer.Deserialize<CharacterAppearanceOptions>(File.ReadAllText(Path.Combine(project,"config/characters/appearance.json")),JsonOptions);
+         if (appearance?.Identities==null || !appearance.Supports(new CharacterAppearance()))

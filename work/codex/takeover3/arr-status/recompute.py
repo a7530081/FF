@@ -1,0 +1,286 @@
+"""Recompute ARR v2 statuses without loading the game, runtime saves, or any candidate registrations."""
+import argparse
+import ast
+from collections import Counter
+from datetime import date
+import json
+from pathlib import Path
+import re
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[3]
+QUESTS = Path('data/original-client/quests')
+OLD = 'work/e27/lanes/arr-quest-status-v2.json'
+REPLAY = Path('tests/fixtures/e28-replay')
+WALK = 'work/e27/lanes/tool-walker/evidence/walk-results-compact.json'
+LIVE = 'work/e28/live3.md'
+CLIENT = 'src/Reimagined.Runs/ClientQuests.cs'
+FRONT = 'work/original-client-run/event_flow.py'
+QB = 'data/original-client/quest-battles/instance-bindings.json'
+STATES = 'arr-quest-status-v3.json'
+
+
+def text(p):
+    return (ROOT / p).read_text('utf-8-sig')
+
+
+def load(p):
+    return json.loads(text(p))
+
+
+def ensure(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def index(rows, key='questId'):
+    out = {x[key]: x for x in rows}
+    ensure(len(out) == len(rows), 'duplicate ' + key)
+    return out
+
+
+def write(path, obj, check):
+    out = obj if isinstance(obj, str) else json.dumps(obj, ensure_ascii=False, indent=1) + '\n'
+    if check:
+        ensure(text(HERE / path) == out, f'stale status: {path}')
+    else:
+        (HERE / path).write_bytes(out.encode())
+
+
+def verify_stations(rows, listed):
+    guide = text(HERE.parent / 'arr-cities/live-checklist.md')
+    lines = [line.split('|') for line in guide.splitlines() if re.match(r'^\|\d+', line)]
+    ensure(len(lines) == 30, 'expected ten stations for each city')
+    for j, fields in enumerate(lines):
+        city = ('uldah', 'gridania', 'limsa')[j // 10]
+        pos, qid, label = int(fields[1]), int(fields[2].split()[0]), fields[4]
+        ensure(pos == j % 10 + 1 and rows[qid]['cities'].get(city) == pos + 2,
+               f'{city} station {pos}: {qid} out of order')
+        trial = (ROOT / QUESTS / 'trial' / f'{qid}.json').is_file()
+        expected = 'P' if qid in listed else f'T{qid}' if trial else '未列'
+        ensure(label.startswith(expected), f'{city} {qid} expected {expected}, found {label}')
+
+
+def supported():
+    cs = text(CLIENT)
+    caps = set(re.findall(r'"([^"]+)"', next(l for l in cs.splitlines() if ' FrontServedCapabilities = ' in l)))
+    front = ast.literal_eval(next(l.split('=', 1)[1].strip() for l in text(FRONT).splitlines() if l.startswith('SUPPORTED_CAPABILITIES =')))
+    ensure(caps == front and len(caps) == 7, 'front and host capabilities changed, review gates')
+    ensure('ServedFor(q, c)' in cs and 'aliases.TryGetValue(p' in cs, 'review Reachable()')
+    profile = dict(re.findall(r'(?im)^set (OF_\w+)=(.*)$', text('Play-Trial.cmd')))
+    for key, value in {'OF_QUEST_INTRO':'1', 'OF_QUEST_VARS':'1', 'OF_QUEST_ALLOW_HANDOVER':'1',
+                       'OF_QUEST_BATTLE':'instance', 'OF_DUTY':'1', 'OF_QB_PROMPT':'1'}.items():
+        ensure(profile.get(key) == value, f'{key} profile changed')
+    ensure(not profile.get('OF_QUEST_TRIAL') and not profile.get('OF_QB_BIND') and not profile.get('OF_QB_WIRE'),
+           'verify profile changes, never grant test candidates')
+    return caps
+
+
+def served_battle(row):
+    # QuestBattlePrompt.BattleTable.Load / qb_prompt.battle_entry_served, no names=candidate.
+    enemies = (row or {}).get('enemies', [])
+    return bool(enemies) and row.get('waive') is not False and all(
+        e.get('status') == 'bound' and int(e.get('bnpcNameId') or 0) > 0 for e in enemies)
+
+
+def graph(rows, eligible, aliases):
+    """Least fixed point of all/any previous checks, with one-step aliases and a cycle guard."""
+    reached = set()
+
+    def missing(row):
+        return [q for q in row['prerequisites'] if q not in reached and not reached.intersection(aliases.get(str(q), []))]
+
+    while True:
+        added = set()
+        for q in eligible - reached:
+            r = rows[q]
+            prev = r['prerequisites']
+            ensure(r['prerequisiteJoin'] in ('all', 'any'), str(q))
+            absent = missing(r)
+            if not absent or (r['prerequisiteJoin'] == 'any' and len(absent) < len(prev)):
+                added.add(q)
+        if not added:
+            break
+        reached.update(added)
+    return reached, {i:missing(r) for i,r in rows.items()}
+
+
+def controls():
+    rows = {k:dict(prerequisites=v, prerequisiteJoin='any' if k==4 else 'all')
+            for k,v in {1:[],2:[99],3:[1,2],4:[1,2],5:[6],6:[5],7:[8],8:[]}.items()}
+    ensure(graph(rows, set(rows)-{8}, {'99':[1]})[0] == {1,2,3,4}, 'alias/all/any/external/cycle/off')
+    ensure(graph(rows, set(rows)-{8}, {})[0] == {1,4}, 'unlisted predecessor')
+    enemy = dict(status='bound', bnpcNameId=42)
+    ensure(served_battle(dict(enemies=[enemy])), 'positive QB')
+    for b in [None, {}, dict(enemies=[enemy], waive=False), dict(enemies=[enemy, {}]),
+              dict(enemies=[dict(status='candidate', candidate={'bnpcNameId':42})])]:
+        ensure(not served_battle(b), 'negative QB')
+
+
+def evidence(rows, listed):
+    replay = index(load(REPLAY / 'index.json')['quests'])
+    ensure(set(replay) == {k for k,r in rows.items() if r['kind']=='main'}, 'all 298 main quests required')
+    steps = 0
+    for q, r in replay.items():
+        path = r['file']
+        ensure(re.fullmatch(r'msq-(?:1|2|3|gap)/'+str(q)+r'\.json', path), path)
+        fixture = load(REPLAY / path)
+        ensure(fixture['questId']==q and fixture['replayStatus']=='OPEN' and
+               fixture['playableListed']==(q in listed) and len(fixture['steps'])==r['steps'], 'fixture drift '+str(q))
+        steps += len(fixture['steps'])
+    walker = {}
+    for job in load(WALK):
+        r = job['results']
+        walker[job['abbr']] = dict(
+            reached=[x['questId'] for x in r if x['reachableNormal']],
+            completed=[x['questId'] for x in r if x['completedNormal']],
+            aidedOnly=[x['questId'] for x in r if x['completedAided'] and not x['completedNormal']],
+            trialOnlyNormal=[x['questId'] for x in r if x['reachableNormal'] and x['questId'] not in listed])
+    ensure(len(walker)==8 and steps==1240, 'walker/fixture baseline changed')
+    return walker
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--check', action='store_true', help='compare both snapshots without writing')
+    check = parser.parse_args().check
+    controls()
+    v = load(OLD)
+    rows = index(v['quests'], 'id')
+    ensure(len(rows)==521, 'ARR scope')
+    old = {i:r['state'] for i,r in rows.items()}
+    data = load(QUESTS/'playable.json')
+    listed = index(data['quests'])
+    ensure(set(listed) <= rows.keys(), 'new scope outside ARR')
+    defs = index(load(QUESTS/'definitions-e25d.json')['quests'])
+    intro = index(load(QUESTS/'intro-tour.json')['quests'])
+    variables = index(load(QUESTS/'quest-vars.json')['quests'])
+    battles = {b['questId']:b for b in load(QB)['battles']}
+    caps = supported()
+    walker = evidence(rows, listed)
+    live3 = text(LIVE)
+    ensure('accept -> [1,0,0]' in live3 and 'QuestCompleteFlag '+chr(96)+'27000101' in live3 and 'Verdict 8: MEASURED-live' in live3, 'review session C')
+    full = {q for q,r in rows.items() if r['state']=='playable-live-verified'}
+    ensure(full == {66104,66105,66130}, 'review v2 live evidence')
+    full.add(65575)
+    rows[65575]['liveEvidence'] = 'E28 live3 C，work/e28/live3.md:155–158，接取、場景 5、QuestCompleteFlag、LNC Lv2。交付過場未呈現。'
+    notes = {
+        65643:'live3 C:142–148 試驗 65643 有接取、升降梯、回報及下一站提供。未列正式清單，需核對 HUD 與過場。',
+        65644:'live3 C:147 試驗前置後已接受並換區，未見本任務完整回報。',
+        66069:'live3 B:25–33 由既有進度開始，第三種怪使用定位輔助，驗到升級與回報。',
+        66131:'live3 B:62 觀察取消獎勵後再對話，未以同場接取至交付計。',
+        66003:'live3 B:43–61 前置使用 questgrant，有物件與交付證據。',
+        66207:'live3 B:64–75 試驗名單下三名守衛與回報均完成，標記未清。',
+        66079:'live3 B:77–88 舊提示模式卡住，非目前 instance 路徑實測。',
+        69389:'live3 B:89–99 試驗事件敵人生成、擊殺與回報。',
+        69393:'live3 B:105–111 計數完成，回報被阻擋。'}
+    no_switch = set()
+    for i, r in rows.items():
+        q = listed.get(i)
+        definition = q or defs.get(i)
+        if definition:
+            req = definition['requirements']
+            r['prerequisites'] = req['previous']
+            r['prerequisiteJoin'] = req.get('previousJoin') or 'all'
+        r['inPlayableJson'] = q is not None
+        if r['definitionFile'] and not (ROOT / r['definitionFile']).is_file():
+            r['definitionFile'] = None
+        if q:
+            tokens = set(q['capabilities'])
+            if tokens <= (caps - {'quest-var-sync','quest-battle','event-abort-cleanup','hand-over'}):
+                no_switch.add(i)
+            closed = tokens - caps
+            gates = []
+            if 'attune' in tokens and i in intro:
+                closed.discard('attune')
+                gates.append('OF_QUEST_INTRO=1 導覽專用路徑')
+            if 'hand-over' in tokens:
+                gates.append('OF_QUEST_ALLOW_HANDOVER=1')
+            if 'quest-var-sync' in tokens:
+                gates.append('OF_QUEST_VARS=1')
+                if i not in variables:
+                    closed.add('quest-var-sync')
+            if 'quest-battle' in tokens:
+                gates.append('OF_QB_PROMPT=1、OF_QUEST_BATTLE=instance、OF_DUTY=1')
+                if not served_battle(battles.get(i)):
+                    closed.add('quest-battle')
+                    gates.append('缺可用的本任務戰鬥綁定，未採候選名稱。')
+                else:
+                    gates.append('本任務敵人綁定通過預設資料門檻。實際提示、進場、返回仍 OPEN。')
+            ensure(i not in full or not closed, 'historically live has a new blocker')
+            r['closedTokens'] = sorted(closed)
+            r['state'] = ('waiting-capability:'+','.join(sorted(closed)) if closed else
+                          'playable-live-verified' if i in full else 'playable-untested')
+            r['remaining'] = gates + (['正式登記但仍受阻，缺 '+','.join(sorted(closed))] if closed else
+                                     ['已實機完成，現版仍待回歸。'] if i in full else ['待實機由接取走到回報。'])
+        else:
+            # Keep v2 findings that are more specific than definitions-e25d (trade, scene and target gates).
+            ensure(not old[i].startswith('playable-'), f'removed official entry {i}: review')
+            if i==65643:
+                r['state']='definition-ready-pending-integration'
+                r['remaining']=['trial/65643.json 已有試驗交付紀錄，須另審正式整合。']
+            elif old[i].startswith('waiting-capability:'):
+                r['remaining']=['未正式登記。既有資料閘門：'+', '.join(r['closedTokens'])]+[
+                    s for s in r['remaining'] if not s.startswith(('封閉能力：','主線已有的開關：'))]
+            if 'quest-battle' in r['closedTokens']:
+                if served_battle(battles.get(i)):
+                    r['closedTokens'].remove('quest-battle')
+                    if old[i].startswith('waiting-capability:'):
+                        r['state'] = ('waiting-capability:'+','.join(r['closedTokens']) if r['closedTokens']
+                                      else 'needs-live-measurement')
+                        r['remaining'][0] = '本任務戰鬥綁定符合預設檢查。尚未正式登記，入口場景與交付待驗。'
+                    if i == 66005:
+                        r['remaining'].append('QB29 的提示段落 3 與步驟段落 4 不一致。')
+                elif battles.get(i,{}).get('waive') is False:
+                    r['remaining'].append('waive=false，綁定存在仍不開放任務戰鬥。')
+                else:
+                    r['remaining'].append('能力 token 已存在，尚缺正式任務與可用的逐任務戰鬥路徑。')
+        if i in notes:
+            r['remaining'].append(notes[i])
+    eligible = {i for i,r in rows.items() if r['inPlayableJson'] and r['state'].startswith('playable-')}
+    reached, blocked = graph(rows, eligible, data['aliases'])
+    off,_ = graph(rows, no_switch, data['aliases'])
+    for i,r in rows.items():
+        r['naturallyReachable'] = i in reached
+        r['upstreamNotPlayable'] = blocked[i] if r['prerequisiteJoin']!='any' or len(blocked[i])==len(r['prerequisites']) else []
+        if i in eligible - reached:
+            r['remaining'].append('前置未通，正式圖中無法自然抵達。')
+    ensure(reached <= set(listed) and full <= reached and 65643 not in reached and 66207 not in reached, 'scope leakage')
+    v['date'] = date.fromisoformat(load(HERE / STATES)['date']).isoformat() if check else date.today().isoformat()
+    v['status'] = '沿用 v2 結構。正式名單搭配 Play-Trial.cmd 明列開關的靜態前置圖。實機依歷史記錄，不表示本版通過。'
+    v['sources'] = [OLD, 'Play-Trial.cmd', CLIENT, FRONT, QB, 'src/Reimagined.Runs/QuestBattlePrompt.cs',
+                    'work/original-client-run/qb_prompt.py', *[str(QUESTS / f).replace(chr(92), '/') for f in
+                    ['playable.json','definitions-e25d.json','intro-tour.json','quest-vars.json']],
+                    'docs/original-client-play.md', LIVE, WALK, REPLAY.as_posix()+'/index.json']
+    v['landedInMainTree'] = f'playable.json 共 {len(listed)} 筆。其餘資料夾、單獨開關、trial、候選及測試輔助不視為正式登記。未登記任務沿用 v2 的缺資料及實測分流，非重新驗證所有場景。'
+    v['servedCapabilities'] = sorted(caps)
+    v['reachabilityRule'] = '只從正式可用項開始，依 previousJoin、直接 aliases 求最小閉包。含七筆 intro 導覽例外。未模擬等級、移動、職業、物件、戰鬥或劇情。'
+    v['rules'].update({'playable-live-verified':'正式清單內歷史同場完整接取至回報，含 65575。',
+                       'playable-untested':'正式清單與能力門檻通過，但缺完整實機。可能受上游阻擋。',
+                       'definition-ready-pending-integration':'v2 指定候選或試驗完成未合入，仍需審查。',
+                       'waiting-capability':'缺服務能力、逐任務綁定或 v2 未整合門檻；靜態 token 不等於已開通。'})
+    v['countsByStateFull'] = dict(sorted(Counter(r['state'] for r in rows.values()).items()))
+    v['countsByState'] = dict(sorted(Counter(r['state'].split(':')[0] for r in rows.values()).items()))
+    v['naturallyReachableCount'] = len(reached)
+    summary = {}
+    for city in ('uldah','gridania','limsa'):
+        by_position = {}
+        for i,r in rows.items():
+            pos = r['cities'].get(city)
+            if pos and r['kind']=='main':
+                by_position.setdefault(pos,[]).append(i)
+        pos=1
+        while pos in by_position and reached.intersection(by_position[pos]):
+            pos+=1
+        summary[city] = dict(lastStation=pos-1, firstBlocked=by_position.get(pos, []))
+    report = dict(profile='Play-Trial.cmd, no trial injection or test aids', registered=len(listed), eligible=len(eligible),
+                  staticReached=len(reached), staticWithSwitchesOff=len(off), liveFull=sorted(full), cities=summary,
+                  partialOrTrial=notes, historicalWalker=walker, changes={i:[old[i],r['state']] for i,r in rows.items() if old[i]!=r['state']})
+    verify_stations(rows, listed)
+    write(STATES, v, check)
+    write('evidence.json', report, check)
+    print(v['countsByState'], {k:t for k,t in report.items() if k not in ('historicalWalker','partialOrTrial')})
+
+
+if __name__=='__main__':
+    main()

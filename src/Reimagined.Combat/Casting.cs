@@ -283,6 +283,7 @@ public sealed partial class CombatWorld
         if (enemy is not null && positional.Length > 0 && PositionalMet(actor, enemy, positional))
             potency = Value(actor, ability, "positionalPotency", potency);
         potency += GaugePotencyBonus(actor, ability);   // E27 rotation-PGL hook (PugilistGauges.cs): 功力 bonus, spends one point
+        potency = E28MonkPotency(actor, ability, enemy, potency);   // E27 kit-MNK hook
         if (Gameplay.Flag(ability,"requiresHawksEye")) actor.HawksEye = null;
         var procChance = Gameplay.Number(ability,"hawksEyeChance");
         if (actor.PermanentLevel >= Math.Max(2, Gameplay.Number(ability,"hawksEyeFromLevel")) && procChance > 0 && Roll(actor,procChance))
@@ -309,6 +310,7 @@ public sealed partial class CombatWorld
         potency += Gameplay.Number(ability, "potencyPerRank") * (actor.Abilities.GetValueOrDefault(ability.Id, 1) - 1);
         potency *= actor.WeaponMultiplier * damageBuff;
         var statusBuff = OutgoingMultiplier(actor, ability);
+        if (actor.JobId == "WAR") statusBuff *= WarKitOutgoing(actor, ability);   // E28 kit-WAR hook
         if (statusBuff != 1) potency *= statusBuff;
         if (element == "fire" && actor.AstralFire > 0) potency *= 1 + 0.2 * actor.AstralFire + 0.2;
         // E24 gauge audit 3 (T1 traits 296/458/459): Astral Fire lowers ice damage 10/20/30%, Umbral Ice lowers fire damage 10/20/30%

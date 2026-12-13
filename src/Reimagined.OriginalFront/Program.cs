@@ -148,6 +148,8 @@ public sealed class Bridge : IDisposable
         var project = a.ProjectRoot;
         catalog = JobData.LoadManifest(Path.Combine(project, "data/jobs"));
         if (Environment.GetEnvironmentVariable("OF_CNJ_SPEC_OVERLAY") == "1") CnjSpecOverlay.Apply(catalog, Path.Combine(project, "data/jobs"));   // E27 rotation-CNJ lane overlay (data/jobs/spec-overlays), default off
+        if (Environment.GetEnvironmentVariable("OF_E28_BLM_KIT") == "1" && !E28BlmKit.Apply(catalog, Path.Combine(project, "data/jobs"))) throw new InvalidDataException("Missing BLM kit");   // E28 kit-BLM hook
+        if (Environment.GetEnvironmentVariable("OF_E28_WHM_KIT") == "1" && !E28WhmKit.Apply(catalog, Path.Combine(project, "data/jobs"))) throw new InvalidDataException("Missing WHM kit");   // E28 kit-WHM hook
         T Read<T>(string relative) => JsonSerializer.Deserialize<T>(File.ReadAllText(Path.Combine(project, relative)), json)!;
         var routes = new[] { "config/dungeons/totorak-study.json", "config/dungeons/windcut-quarry.json", "config/dungeons/eight-party-drill.json" }
             .Select(Read<EncounterSet>).ToArray();

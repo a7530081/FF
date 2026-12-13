@@ -1,0 +1,886 @@
+diff --git a/src/Reimagined.Combat/BlackMageGauges.cs b/src/Reimagined.Combat/BlackMageGauges.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Combat/BlackMageGauges.cs
+@@ -0,0 +1,68 @@
++using System.Text.Json;
++
++namespace Reimagined.Combat;
++
++/// <summary>
++/// E28 kit-BLM: the THM/BLM gauge rules of the TC sheets as data (data/jobs/e28-kits/BLM/kit.json "gaugeRules"), checked against an
++/// <see cref="ActorSnapshot"/>. The engine itself keeps its own BLM fields (State.cs AstralFire/UmbralIce/UmbralHearts/Polyglot/AstralSoul/
++/// Paradox, JobResources.cs maxima, Casting.cs transitions); this class is the independent oracle the kit checks (and, optionally, a host
++/// debug assertion) use. Every number comes from the kit file, which cites its Trait / Action rows; no value is defined here.
++/// </summary>
++public sealed class BlackMageGauges
++{
++    public sealed record Rule(string Id, SortedList<int, int> MaximumByLevel, int Quest, bool OnlyInAstralFire, string Source);
++
++    public IReadOnlyDictionary<string, Rule> Rules { get; }
++    public int ManaMaximum { get; }
++
++    private BlackMageGauges(Dictionary<string, Rule> rules, int manaMaximum) { Rules = rules; ManaMaximum = manaMaximum; }
++
++    public static BlackMageGauges Load(string kitJsonPath)
++    {
++        using var doc = JsonDocument.Parse(File.ReadAllBytes(kitJsonPath));
++        var root = doc.RootElement.GetProperty("gaugeRules");
++        var rules = new Dictionary<string, Rule>(StringComparer.Ordinal);
++        var mana = 0;
++        foreach (var p in root.EnumerateObject())
++        {
++            if (p.Name == "mana") { mana = p.Value.GetProperty("maximum").GetInt32(); continue; }
++            var levels = new SortedList<int, int>();
++            if (p.Value.TryGetProperty("maximumByLevel", out var byLevel))
++                foreach (var l in byLevel.EnumerateObject()) levels[int.Parse(l.Name)] = l.Value.GetInt32();
++            var quest = p.Value.TryGetProperty("quest", out var q) && q.ValueKind == JsonValueKind.Number ? q.GetInt32() : 0;
++            var onlyFire = p.Value.TryGetProperty("onlyInAstralFire", out var f) && f.ValueKind == JsonValueKind.True;
++            var source = p.Value.TryGetProperty("source", out var s) ? s.ToString() : "";
++            rules[p.Name] = new Rule(p.Name, levels, quest, onlyFire, source);
++        }
++        if (mana <= 0) throw new InvalidDataException("gaugeRules.mana.maximum missing in " + kitJsonPath);
++        return new BlackMageGauges(rules, mana);
++    }
++
++    /// <summary>The sheet maximum of a gauge at a level with the given completed gate quests (0 = not owned yet).</summary>
++    public int Maximum(string id, int level, IReadOnlySet<int> quests)
++    {
++        if (!Rules.TryGetValue(id, out var rule)) return 0;
++        if (rule.Quest > 0 && !quests.Contains(rule.Quest)) return 0;
++        var value = 0;
++        foreach (var (from, max) in rule.MaximumByLevel) if (from <= level) value = max;
++        return value;
++    }
++
++    /// <summary>Every gauge rule the snapshot breaks (empty when legal).</summary>
++    public IEnumerable<string> Violations(ActorSnapshot s, int level, IReadOnlySet<int> quests)
++    {
++        int Max(string id) => Maximum(id, level, quests);
++        if (s.Mana < 0 || s.Mana > Math.Min(s.MaxMana, ManaMaximum)) yield return $"mana {s.Mana}/{s.MaxMana} (sheet maximum {ManaMaximum})";
++        if (s.AstralFire < 0 || s.AstralFire > Max("elements")) yield return $"astralFire {s.AstralFire} > {Max("elements")} at Lv{level}";
++        if (s.UmbralIce < 0 || s.UmbralIce > Max("elements")) yield return $"umbralIce {s.UmbralIce} > {Max("elements")} at Lv{level}";
++        if (s.AstralFire > 0 && s.UmbralIce > 0) yield return $"astralFire {s.AstralFire} and umbralIce {s.UmbralIce} both active";
++        if (s.UmbralHearts < 0 || s.UmbralHearts > Max("umbralHearts")) yield return $"umbralHearts {s.UmbralHearts} > {Max("umbralHearts")} at Lv{level}";
++        if (s.Polyglot < 0 || s.Polyglot > Max("polyglot")) yield return $"polyglot {s.Polyglot} > {Max("polyglot")} at Lv{level}";
++        if (s.AstralSoul < 0 || s.AstralSoul > Max("astralSoul")) yield return $"astralSoul {s.AstralSoul} > {Max("astralSoul")} at Lv{level}";
++        if (s.AstralSoul > 0 && Rules.TryGetValue("astralSoul", out var soul) && soul.OnlyInAstralFire && s.AstralFire == 0)
++            yield return $"astralSoul {s.AstralSoul} outside Astral Fire";
++        if (s.Paradox && Max("paradox") < 1) yield return $"paradox marker at Lv{level}";
++        if (s.Firestarter && Max("firestarter") < 1) yield return $"firestarter at Lv{level}";
++        if (s.EnochianActive && Max("enochian") < 1) yield return $"enochian active at Lv{level} without its trait/quest";
++    }
++}
+diff --git a/src/Reimagined.Combat/E28MonkGauges.cs b/src/Reimagined.Combat/E28MonkGauges.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Combat/E28MonkGauges.cs
+@@ -0,0 +1,211 @@
++using System.Text.Json;
++using Reimagined.Runs;
++
++namespace Reimagined.Combat;
++
++/// <summary>
++/// E27 lane kit-MNK: the 武僧 gauge rules the generic engine and rotation-PGL 02 (PugilistGauges.cs) do not cover, read from the
++/// <c>e28Monk</c> block of the job kit (data/jobs/e28-kits/MNK/kit.json, loaded by Reimagined.Runs.E28KitMnk when OF_E28_KITS names MNK).
++/// No ability id appears here; an actor whose kit has no e28Monk block is unchanged (every method returns at once).
++/// Rules (TC 7.3 tooltip text quoted in work/e27/lanes/kit-MNK/STATUS.md):
++/// <list type="bullet">
++/// <item>震腳 / 無相身形: a form weaponskill ignores its form requirement (Action 69「可以無視身形要求發動戰技」, 4262「…同時觸發追加效果」).
++/// 無相身形 also triggers the form's additional effects (formlessGains, opo crit) and is spent by the next form weaponskill (INFERRED).</item>
++/// <item>脈輪: from Lv60 (Trait 433, quest 67567) each form weaponskill under 震腳 adds one Beast Chakra of the pairing in Action 69; 震腳 needs
++/// none held. Masterful Blitz outcomes need 3: one kind / two kinds / three kinds / both 太陰鬥氣 and 太陽鬥氣 (Action 25764), then clear them and
++/// set the Nadi (3545 太陰, 25882 太陽, 25765 太陰 then 太陽, 3543 consumes both).</item>
++/// <item>鬥氣: 「魔猿身形」中「攻擊必定暴擊」plus Trait 160/245 (戰技暴擊時 80% / 100%) = one 鬥氣 per opo-form crit weaponskill (other crits are not
++/// modelled: no crit model). Gains cap at 5 (36940「最多可以累積5階」) and at 10 while 義結金蘭：鬥氣 is up (7396); that status gives its MNK one 鬥氣
++/// per weaponskill/spell hit of its bearer at 20% (self 100% from Lv88, Trait 432). 六合星導腳 adds 80 per 鬥氣 and clears them (16476).</item>
++/// <item>Trait statuses: 紅蓮極意 at Lv100 adds 乾坤鬥氣彈預備 (Trait 579), 疾風極意 at Lv96 adds 絕空拳預備 (Trait 578).</item>
++/// <item>gcdUtilities (演武 4262): a non-attack GCD; refused while the global recast runs, starts it when used.</item>
++/// </list>
++/// Hooks (one line each, see work/e27/lanes/kit-MNK/HOOKS.md): Kit.cs GaugeRestriction (restriction + form bypass), Casting.cs potency,
++/// ActorStatusEffects.cs AfterAttackResolved, Kit.cs FinishUtility.
++/// </summary>
++public sealed partial class CombatWorld
++{
++    private readonly Dictionary<string, JsonElement?> e28MonkRules = new(StringComparer.Ordinal);
++    /// <summary>State before the attack changed it (captured by the potency hook, read by the after-attack hook).</summary>
++    private readonly Dictionary<string, (string? Form, bool Formless, bool PerfectBalance)> e28MonkBefore = new(StringComparer.Ordinal);
++
++    private JsonElement? E28Monk(ActorState actor)
++    {
++        if (e28MonkRules.TryGetValue(actor.JobId, out var cached)) return cached;
++        JsonElement? rules = catalog.Kits.TryGetValue(actor.JobId, out var kit) && kit.AdditionalData is { } extra &&
++            extra.TryGetValue("e28Monk", out var block) && block.ValueKind == JsonValueKind.Object ? block : null;
++        e28MonkRules[actor.JobId] = rules;
++        return rules;
++    }
++
++    private static string? E28Text(JsonElement map, string key) =>
++        map.ValueKind == JsonValueKind.Object && map.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
++    private static bool E28Has(JsonElement rules, string block, string abilityId) =>
++        rules.TryGetProperty(block, out var map) && (map.ValueKind == JsonValueKind.Object ? map.TryGetProperty(abilityId, out _) :
++            map.ValueKind == JsonValueKind.Array && map.EnumerateArray().Any(x => x.ValueKind == JsonValueKind.String && x.GetString() == abilityId));
++    private static double E28AtLevel(JsonElement table, int level, double fallback)
++    {
++        var best = fallback; var threshold = -1;
++        foreach (var p in table.EnumerateObject())
++            if (int.TryParse(p.Name, out var l) && l <= level && l > threshold && p.Value.ValueKind == JsonValueKind.Number) { threshold = l; best = p.Value.GetDouble(); }
++        return best;
++    }
++
++    private string? E28FormOf(JsonElement rules, AbilityDefinition ability) =>
++        rules.TryGetProperty("formOf", out var map) ? E28Text(map, ability.Id) : null;
++
++    private string? E28CurrentForm(ActorState actor, JsonElement rules)
++    {
++        if (!rules.TryGetProperty("formStatus", out var forms)) return null;
++        foreach (var p in forms.EnumerateObject())
++            if (p.Value.ValueKind == JsonValueKind.String && ActiveStatus(actor, p.Value.GetString()!) is not null) return p.Name;
++        return null;
++    }
++
++    private bool E28Status(ActorState actor, JsonElement rules, string key) =>
++        E28Text(rules, key) is { } name && ActiveStatus(actor, name) is not null;
++
++    private int E28BeastTotal(ActorState actor, JsonElement rules) =>
++        rules.TryGetProperty("perfectBalance", out var pb) && E28Text(pb, "total") is { } total ? actor.Gauge(total) : 0;
++
++    /// <summary>Hook (Kit.cs GaugeRestriction, the requiresStatus line): 震腳 / 無相身形 lift the form requirement of a form weaponskill.</summary>
++    private bool E28MonkFormFree(ActorState actor, AbilityDefinition ability)
++    {
++        if (E28Monk(actor) is not { } rules || E28FormOf(rules, ability) is null || !rules.TryGetProperty("formFreeStatuses", out var list)) return false;
++        return list.EnumerateArray().Any(s => s.ValueKind == JsonValueKind.String && ActiveStatus(actor, s.GetString()!) is not null);
++    }
++
++    /// <summary>Hook (Kit.cs GaugeRestriction, first line): Beast Chakra / Nadi requirements, 震腳 with Beast Chakra held, busy GCD utilities.</summary>
++    private string? E28MonkRestriction(ActorState actor, AbilityDefinition ability)
++    {
++        if (E28Monk(actor) is not { } rules) return null;
++        if (E28Has(rules, "gcdUtilities", ability.Id) && (actor.Cast is not null || actor.NextCastAt > Tick)) return "actor-busy";
++        if (rules.TryGetProperty("perfectBalance", out var pb) && E28Text(pb, "requiresNoBeastChakraAbility") == ability.Id &&
++            actor.PermanentLevel >= Prop(pb, "fromLevel", 60) && E28BeastTotal(actor, rules) > 0) return "beast-chakra-held";
++        if (rules.TryGetProperty("blitz", out var blitz) && blitz.TryGetProperty(ability.Id, out var rule))
++        {
++            if (E28BeastTotal(actor, rules) < 3) return "insufficient-beastChakra";
++            var nadi = rules.GetProperty("nadi");
++            var both = actor.Gauge(E28Text(nadi, "lunar")!) > 0 && actor.Gauge(E28Text(nadi, "solar")!) > 0;
++            if (rule.TryGetProperty("bothNadi", out var b) && b.ValueKind == JsonValueKind.True) return both ? null : "requires-both-nadi";
++            if (both) return "blitz-is-tornado";
++            var kinds = pb.GetProperty("byForm").EnumerateObject().Count(p => actor.Gauge(p.Value.GetString()!) > 0);
++            return kinds == (int)Prop(rule, "distinct") ? null : "beast-chakra-kinds";
++        }
++        return null;
++    }
++
++    /// <summary>Hook (Casting.cs, after the positional / gauge bonus lines): opo-form potency, 鬥氣 per stack; records the state before the hit.</summary>
++    private double E28MonkPotency(ActorState actor, AbilityDefinition ability, EnemyState? enemy, double potency)
++    {
++        if (E28Monk(actor) is not { } rules) return potency;
++        var form = E28CurrentForm(actor, rules);
++        var formless = E28Status(actor, rules, "formlessStatus");
++        var perfect = rules.TryGetProperty("perfectBalance", out var pb) && E28Text(pb, "status") is { } pbName && ActiveStatus(actor, pbName) is not null;
++        e28MonkBefore[actor.Id] = (form, formless, perfect);
++        if (rules.TryGetProperty("opoFormPotency", out var opo) && opo.TryGetProperty(ability.Id, out var opoPotency) && (form == "opo" || formless))
++            potency = Math.Max(potency, opoPotency.GetDouble());
++        if (rules.TryGetProperty("chakraPerStack", out var per) && per.TryGetProperty(ability.Id, out var each))
++            potency += each.GetDouble() * actor.Gauge("chakra");
++        return potency;
++    }
++
++    /// <summary>Adds 鬥氣 to a monk: capped at chakraCap, or at the 義結金蘭 cap while its status is on the monk.</summary>
++    private void E28AddChakra(ActorState monk, JsonElement rules, int amount, string? abilityId)
++    {
++        var cap = (int)Prop(rules, "chakraCap", 5);
++        if (rules.TryGetProperty("brotherhood", out var bh) && E28Text(bh, "status") is { } name && ActiveStatus(monk, name) is not null)
++            cap = (int)Prop(bh, "cap", 10);
++        cap = Math.Min(cap, GaugeMaximum(monk, "chakra"));
++        var before = monk.Gauge("chakra");
++        var after = Math.Min(cap, before + amount);
++        if (after <= before) return;
++        monk.SetGauge("chakra", after);
++        Emit("resource-gained", monk.Id, null, abilityId, after - before, 0, null, "chakra");
++    }
++
++    private bool E28Chance(ActorState actor, double chance) => chance >= 1 || chance > 0 && Roll(actor, chance);
++
++    /// <summary>Hook (ActorStatusEffects.cs AfterAttackResolved, first line): every gauge change a resolved MNK attack makes.</summary>
++    private void E28MonkAfterAttack(ActorState actor, AbilityDefinition ability)
++    {
++        E28BrotherhoodHit(actor, ability);
++        if (E28Monk(actor) is not { } rules) return;
++        var (form, formless, perfect) = e28MonkBefore.GetValueOrDefault(actor.Id);
++        e28MonkBefore.Remove(actor.Id);
++        var formOf = E28FormOf(rules, ability);
++        // 無相身形 triggers the form's additional effect, then is spent by the form weaponskill (INFERRED: one weaponskill).
++        if (formless && formOf is not null)
++        {
++            if (rules.TryGetProperty("formlessGains", out var gains) && gains.TryGetProperty(ability.Id, out var gain))
++                foreach (var p in gain.EnumerateObject()) if (p.Value.ValueKind == JsonValueKind.Number) AddGauge(actor, p.Name, (int)p.Value.GetDouble());
++            if (E28Text(rules, "formlessStatus") is { } fname && ActiveStatus(actor, fname) is { } fs &&
++                fs.AbilityId != ability.Id) actor.Statuses.Remove(fs.Id);
++        }
++        // 「魔猿身形」中「攻擊必定暴擊」+ Trait 160/245 (戰技暴擊時 80% / 100%)
++        if (rules.TryGetProperty("opoCrit", out var crit) && E28Has(crit, "abilities", ability.Id) && (form == "opo" || formless))
++        {
++            var chance = E28AtLevel(crit.GetProperty("chanceByLevel"), actor.PermanentLevel, 0);
++            if (chance > 0 && E28Chance(actor, chance)) E28AddChakra(actor, rules, 1, ability.Id);
++        }
++        // 震腳 [60-100]: one Beast Chakra per form weaponskill (Trait 433, quest 67567)
++        if (perfect && formOf is not null && rules.TryGetProperty("perfectBalance", out var pb) && actor.PermanentLevel >= Prop(pb, "fromLevel", 60) &&
++            E28Text(pb, "total") is { } total && E28BeastTotal(actor, rules) < 3 && pb.GetProperty("byForm").TryGetProperty(formOf, out var kind))
++        {
++            AddGauge(actor, total, 1);
++            AddGauge(actor, kind.GetString()!, 1);
++        }
++        if (rules.TryGetProperty("blitz", out var blitz) && blitz.TryGetProperty(ability.Id, out var rule))
++        {
++            if (rules.TryGetProperty("perfectBalance", out var pb2))
++            {
++                if (E28Text(pb2, "total") is { } t) actor.SetGauge(t, 0);
++                foreach (var p in pb2.GetProperty("byForm").EnumerateObject()) actor.SetGauge(p.Value.GetString()!, 0);
++            }
++            var nadi = rules.GetProperty("nadi");
++            var lunar = E28Text(nadi, "lunar")!; var solar = E28Text(nadi, "solar")!;
++            switch (E28Text(rule, "nadi"))
++            {
++                case "lunar": AddGauge(actor, lunar, 1); break;
++                case "solar": AddGauge(actor, solar, 1); break;
++                case "lunarThenSolar": AddGauge(actor, actor.Gauge(lunar) > 0 ? solar : lunar, 1); break;
++                case "clear": actor.SetGauge(lunar, 0); actor.SetGauge(solar, 0); break;
++            }
++        }
++        if (rules.TryGetProperty("chakraPerStack", out var per) && per.TryGetProperty(ability.Id, out _)) actor.SetGauge("chakra", 0);
++    }
++
++    /// <summary>義結金蘭：鬥氣 on the attacker: its source MNK gains one 鬥氣 per weaponskill / spell hit (20%, the MNK itself 100% from Lv88).</summary>
++    private void E28BrotherhoodHit(ActorState actor, AbilityDefinition ability)
++    {
++        if (IsOffGlobal(ability) || !Gameplay.IsAttack(ability)) return;
++        foreach (var s in actor.Statuses.Values.Where(s => s.ExpiresAt > Tick && s.Stacks > 0).ToArray())
++        {
++            if (!actors.TryGetValue(s.SourceId, out var monk) || monk.Health <= 0 || E28Monk(monk) is not { } rules ||
++                !rules.TryGetProperty("brotherhood", out var bh) || PropText(s.Definition, "name") != E28Text(bh, "status")) continue;
++            var chance = monk == actor ? E28AtLevel(bh.GetProperty("selfChanceByLevel"), monk.PermanentLevel, 0.2) : Prop(bh, "partyChance", 0.2);
++            if (E28Chance(monk, chance)) E28AddChakra(monk, rules, 1, ability.Id);
++        }
++    }
++
++    /// <summary>Hook (Kit.cs FinishUtility, first line): GCD utilities start the global recast; trait-level statuses of an MNK utility.</summary>
++    private void E28MonkAfterUtility(ActorState actor, AbilityDefinition ability)
++    {
++        if (E28Monk(actor) is not { } rules) return;
++        if (E28Has(rules, "gcdUtilities", ability.Id))
++        {
++            actor.SharedRecastStartedAt = Tick;
++            actor.NextCastAt = Tick + GcdTicks(actor, ability);
++        }
++        if (!rules.TryGetProperty("traitStatuses", out var list)) return;
++        foreach (var t in list.EnumerateArray())
++        {
++            if (E28Text(t, "abilityId") != ability.Id || actor.PermanentLevel < Prop(t, "level", 101)) continue;
++            var definition = t.GetProperty("status");
++            var id = PropText(definition, "id");
++            actor.Statuses[id] = new KitStatus { Id = id, SourceId = actor.Id, AbilityId = ability.Id, Definition = definition,
++                StartedAt = Tick, ExpiresAt = Tick + (long)Math.Ceiling(Prop(definition, "seconds") * TicksPerSecond), Stacks = 1 };
++            Emit("status-applied", actor.Id, actor.Id, ability.Id, (int)Prop(definition, "seconds"), SourceAction(ability), null, id);
++        }
++    }
++}
+diff --git a/src/Reimagined.Combat/WarriorGauges.cs b/src/Reimagined.Combat/WarriorGauges.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Combat/WarriorGauges.cs
+@@ -0,0 +1,137 @@
++using System.Text.Json;
++using Reimagined.Runs;
++
++namespace Reimagined.Combat;
++
++/// <summary>
++/// E28 lane kit-WAR: the Warrior rules the generic engine cannot express with existing gameplay keys. They are read from the kit block
++/// "e28Rules" of data/jobs/e28-kits/WAR/curated/war.kit.json (ability ids are data, never code); a job without that block is unchanged.
++/// <list type="bullet">
++/// <item><c>costWaivers</c>: while the named status is active, the listed abilities cost no gauge and spend one stack of it
++/// (Status 1177 / Action 7389: 不需要消耗獸魂就可以發動裂石飛環與地毀人亡; only those two consume the stacks, not every weaponskill).</item>
++/// <item><c>damageMultipliers</c>: an outgoing multiplier on the listed abilities while the status is active (forced crit/direct hit, factor OPEN).</item>
++/// <item><c>onUse</c>: after the listed abilities resolve and from a level: grantStatus (status with a level gate, which applyStatus lacks),
++/// reduceCooldown (戰嚎 -5 s), addStack (原初的搏動 up to 3, then the next status).</item>
++/// <item><c>sharedCooldowns</c>: abilities that share one recast (動亂 / 群山隆起; 原初的直覺 / 原初的勇猛 / 原初的血氣).</item>
++/// </list>
++/// Hooks (HOOKS.md): Kit.cs GaugeRestriction, Kit.cs GaugeTransactions, Casting.cs outgoing multiplier. Each carries the marker comment of HOOKS.md.
++/// </summary>
++public sealed partial class CombatWorld
++{
++    private static readonly JsonSerializerOptions WarJson = new();
++
++    private JsonElement? WarRules(ActorState actor) =>
++        catalog.Kits.TryGetValue(actor.JobId, out var kit) && kit.AdditionalData is { } extra && extra.TryGetValue("e28Rules", out var rules) &&
++        rules.ValueKind == JsonValueKind.Object ? rules : null;
++
++    private static bool WarListed(JsonElement rule, string key, string abilityId) =>
++        rule.TryGetProperty(key, out var list) && list.ValueKind == JsonValueKind.Array && list.EnumerateArray().Any(e => e.GetString() == abilityId);
++
++    private static IEnumerable<JsonElement> WarRuleList(JsonElement rules, string key) =>
++        rules.TryGetProperty(key, out var list) && list.ValueKind == JsonValueKind.Array ? list.EnumerateArray() : [];
++
++    private JsonElement? WarWaiver(ActorState actor, AbilityDefinition ability)
++    {
++        if (WarRules(actor) is not { } rules) return null;
++        foreach (var rule in WarRuleList(rules, "costWaivers"))
++            if (WarListed(rule, "abilities", ability.Id) && rule.TryGetProperty("status", out var s) && ActiveStatus(actor, s.GetString()!) is not null) return rule;
++        return null;
++    }
++
++    /// <summary>Null = no rule applies (the normal restriction runs). "" = a waiver applies and nothing else restricts the ability. Otherwise the reason.</summary>
++    private string? WarKitRestriction(ActorState actor, AbilityDefinition ability)
++    {
++        if (WarWaiver(actor, ability) is null) return null;
++        // the waived abilities carry no requiresGauge / requiresStatus / requiresCombat (checked by the lane test)
++        return "";
++    }
++
++    private double WarKitOutgoing(ActorState actor, AbilityDefinition ability)
++    {
++        if (WarRules(actor) is not { } rules) return 1;
++        var result = 1.0;
++        foreach (var rule in WarRuleList(rules, "damageMultipliers"))
++            if (WarListed(rule, "abilities", ability.Id) && rule.TryGetProperty("status", out var s) && ActiveStatus(actor, s.GetString()!) is not null)
++                result *= rule.GetProperty("multiplier").GetDouble();
++        return result;
++    }
++
++    private void WarGrantStatus(ActorState actor, AbilityDefinition ability, JsonElement spec, int stacks = 1)
++    {
++        var id = spec.GetProperty("id").GetString()!;
++        var seconds = spec.GetProperty("seconds").GetDouble();
++        var definition = JsonSerializer.SerializeToElement(new { id, name = spec.GetProperty("name").GetString(), sourceStatusId = spec.GetProperty("sourceStatusId").GetInt32(), target = "self", seconds });
++        actor.Statuses[id] = new KitStatus { Id = id, SourceId = actor.Id, AbilityId = ability.Id, Definition = definition, StartedAt = Tick,
++            ExpiresAt = Tick + Seconds(seconds), Stacks = stacks, NextTickAt = Tick + 3 * TicksPerSecond };
++        Emit("status-applied", actor.Id, actor.Id, ability.Id, (int)seconds, SourceAction(ability), null, id);
++    }
++
++    private void WarReduceCooldown(ActorState actor, string targetId, double seconds)
++    {
++        if (!actor.Abilities.ContainsKey(targetId)) return;
++        var target = catalog.Ability(targetId);
++        var key = CooldownKey(target);
++        var full = actor.ChargesFullAt.GetValueOrDefault(key);
++        if (full <= Tick) return;
++        full = Math.Max(Tick, full - Seconds(seconds));
++        actor.ChargesFullAt[key] = full;
++        var maximum = MaxCharges(actor, target);
++        var recast = Seconds(Value(actor, target, "cooldownSeconds", 0));
++        var available = Math.Max(0, maximum - (int)Math.Ceiling((full - Tick) / (double)Math.Max(1, recast)));
++        var readyAt = available > 0 ? Tick : full - (maximum - 1) * recast;
++        foreach (var owned in Acquired(actor).Where(a => CooldownKey(a) == key))
++        {
++            if (readyAt > Tick) actor.StartCooldown(owned.Id, Tick, readyAt - Tick);
++            else { actor.Cooldowns.Remove(owned.Id); actor.CooldownStarts[owned.Id] = Tick; }
++        }
++    }
++
++    /// <summary>
++    /// Replaces GaugeTransactions for an ability the rules name (returns false for every other ability, so the normal path runs unchanged):
++    /// the normal spend / gain / combo gain / consumesStatus steps, minus the cost when a waiver applies, then the onUse effects and the shared recasts.
++    /// </summary>
++    private bool WarKitTransactions(ActorState actor, AbilityDefinition ability, bool combo)
++    {
++        if (WarRules(actor) is not { } rules) return false;
++        var waiver = WarWaiver(actor, ability);
++        var onUse = WarRuleList(rules, "onUse").Where(r => WarListed(r, "abilities", ability.Id) && actor.PermanentLevel >= (r.TryGetProperty("fromLevel", out var f) ? f.GetInt32() : 1)).ToArray();
++        var shared = WarRuleList(rules, "sharedCooldowns").Where(g => g.EnumerateArray().Any(e => e.GetString() == ability.Id)).ToArray();
++        if (waiver is null && onUse.Length == 0 && shared.Length == 0) return false;
++        if (waiver is null)
++            foreach (var (id, amount) in GaugeMap(ability, "gaugeCost")) actor.SetGauge(id, Math.Max(0, actor.Gauge(id) - amount));
++        foreach (var (id, amount) in GaugeMap(ability, "gaugeGain")) AddGauge(actor, id, amount);
++        if (combo && actor.PermanentLevel >= Gameplay.Number(ability, "comboGaugeGainFromLevel"))
++            foreach (var (id, amount) in GaugeMap(ability, "comboGaugeGain")) AddGauge(actor, id, amount);
++        var consumed = Gameplay.Text(ability, "consumesStatus");
++        if (consumed.Length > 0 && ActiveStatus(actor, consumed) is { } used) actor.Statuses.Remove(used.Id);
++        foreach (var rule in onUse)
++        {
++            if (rule.TryGetProperty("whileStatus", out var needed) && ActiveStatus(actor, needed.GetString()!) is null) continue;
++            if (rule.TryGetProperty("grantStatus", out var grant)) WarGrantStatus(actor, ability, grant);
++            if (rule.TryGetProperty("reduceCooldown", out var cut)) WarReduceCooldown(actor, cut.GetProperty("ability").GetString()!, cut.GetProperty("seconds").GetDouble());
++            if (rule.TryGetProperty("addStack", out var add))
++            {
++                var spec = add.GetProperty("status");
++                var id = spec.GetProperty("id").GetString()!;
++                var stacks = (actor.Statuses.TryGetValue(id, out var existing) && existing.ExpiresAt > Tick ? existing.Stacks : 0) + 1;
++                if (stacks >= add.GetProperty("max").GetInt32())
++                {
++                    actor.Statuses.Remove(id);
++                    var onMax = add.GetProperty("onMax");
++                    WarGrantStatus(actor, ability, onMax.GetProperty("grantStatus"));
++                }
++                else WarGrantStatus(actor, ability, spec, stacks);
++            }
++        }
++        foreach (var group in shared)
++        {
++            var seconds = Value(actor, ability, "cooldownSeconds", 0);
++            foreach (var other in group.EnumerateArray().Select(e => e.GetString()!).Where(id => id != ability.Id && actor.Abilities.ContainsKey(id)))
++                actor.StartCooldown(other, Tick, Seconds(seconds));
++        }
++        // a waiver spends one stack of its status after the onUse rules read it (the third 裂石飛環 still counts for 原初的搏動)
++        if (waiver is { } w && w.TryGetProperty("consumeStack", out var cs) && cs.ValueKind == JsonValueKind.True &&
++            ActiveStatus(actor, w.GetProperty("status").GetString()!) is { } stack && --stack.Stacks <= 0) actor.Statuses.Remove(stack.Id);
++        return true;
++    }
++}
+diff --git a/src/Reimagined.Runs/E28BlmKit.cs b/src/Reimagined.Runs/E28BlmKit.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/E28BlmKit.cs
+@@ -0,0 +1,79 @@
++using System.Text.Json;
++
++namespace Reimagined.Runs;
++
++/// <summary>
++/// E28 kit-BLM lane (inert until registered): completes the Black Mage 黑魔道士 kit on top of the loaded catalog from data/jobs/e28-kits/BLM/.
++/// (1) Re-issues the 天語 / 通曉 core passives with the Quest gate of their TC Trait rows (Trait 460 天語 Quest 67217, Trait 174 天語效果提高
++/// Quest 68128; data/jobs/generated/blm/traits.json), which the catalog left ungated; (2) replaces the BLM spec brackets of Lv30-100 by
++/// spec-rotations.json (level brackets 30-34, 35-39, 40-49, 50-51, 52-57, 58-59, 60-69, 70-71, 72-79, 80-81, 82-85, 86-89, 90-91, 92-95,
++/// 96-99, 100). Everything is validated with the existing validators (Catalog.Validate, StrategyConditions.ValidateSpec) and refused as a
++/// whole on any error. Register with one line after JobData.LoadManifest: <c>E28BlmKit.Apply(catalog, jobsDirectory);</c>
++/// </summary>
++public static class E28BlmKit
++{
++    public const string RuleTag = "e28-kit-BLM-v1";
++
++    public sealed class Fragment
++    {
++        public List<AbilityDefinition> ReplaceAbilities { get; init; } = [];
++    }
++    public sealed class SpecOverlay
++    {
++        public List<int> OverlayRange { get; init; } = [];
++        public List<SpecBracket> Brackets { get; init; } = [];
++    }
++
++    /// <summary>True when applied; false when the data folder or the BLM job is absent. Throws <see cref="JobDataException"/> on invalid data
++    /// or on a second application (the merged spec already carries <see cref="RuleTag"/>).</summary>
++    public static bool Apply(SkillCatalog catalog, string jobsDirectory)
++    {
++        var dir = Path.Combine(jobsDirectory, "e28-kits", "BLM");
++        if (!Directory.Exists(dir) || !catalog.Kits.TryGetValue("BLM", out var kit)) return false;
++        if (kit.Spec?.Rule?.Contains(RuleTag, StringComparison.Ordinal) == true) throw new JobDataException(["E-e28-blm-twice: already applied"]);
++        var fragment = JsonSerializer.Deserialize<Fragment>(File.ReadAllText(Path.Combine(dir, "abilities.json")), Json.Options)!;
++        var overlay = JsonSerializer.Deserialize<SpecOverlay>(File.ReadAllText(Path.Combine(dir, "spec-rotations.json")), Json.Options)!;
++        var errors = new List<string>();
++        var job = catalog.Job("BLM");
++        var replacements = new List<(int Index, AbilityDefinition Ability)>();
++        foreach (var a in fragment.ReplaceAbilities)
++        {
++            var i = catalog.Abilities.FindIndex(x => x.Id == a.Id);
++            if (i < 0) errors.Add("E-e28-blm-replace unknown " + a.Id);
++            else if (catalog.Abilities[i].Category != a.Category || catalog.Abilities[i].MinPermanentLevel != a.MinPermanentLevel)
++                errors.Add("E-e28-blm-replace " + a.Id + " changes category or level");
++            else replacements.Add((i, a));
++        }
++        SpecRotationFile? merged = null;
++        if (overlay.OverlayRange.Count != 2) errors.Add("E-e28-blm-range");
++        else
++        {
++            var (from, to) = (overlay.OverlayRange[0], overlay.OverlayRange[1]);
++            var expect = from;
++            foreach (var b in overlay.Brackets.OrderBy(b => b.FromLevel))
++            {
++                if (b.FromLevel != expect || b.ToLevel < b.FromLevel) errors.Add($"E-e28-blm-bracket {b.FromLevel}-{b.ToLevel} does not continue from Lv{expect}");
++                expect = b.ToLevel + 1;
++            }
++            if (expect != to + 1) errors.Add("E-e28-blm-bracket does not reach Lv" + to);
++            var kept = (kit.Spec?.Brackets ?? []).Where(b => b.ToLevel < from || b.FromLevel > to).ToList();
++            if (kit.Spec?.Brackets.Any(b => b.FromLevel < from && b.ToLevel >= from || b.FromLevel <= to && b.ToLevel > to) == true)
++                errors.Add("E-e28-blm-range splits an existing bracket");
++            kept.AddRange(overlay.Brackets);
++            merged = new SpecRotationFile { SchemaVersion = 1, Job = "BLM", Rule = (kit.Spec?.Rule is { } r ? r + " + " : "") + RuleTag,
++                Note = kit.Spec?.Note, Brackets = kept.OrderBy(b => b.FromLevel).ToList() };
++        }
++        if (errors.Count > 0) throw new JobDataException(errors);   // never half-apply
++        var before = replacements.Select(r => catalog.Abilities[r.Index]).ToList();
++        foreach (var (index, ability) in replacements) catalog.Abilities[index] = ability;
++        errors.AddRange(StrategyConditions.ValidateSpec(catalog, job, merged!).Select(e => "BLM e28: " + e));
++        try { catalog.Validate(); } catch (InvalidDataException e) { errors.Add("E-e28-blm-catalog " + e.Message); }
++        if (errors.Count > 0)
++        {
++            for (var k = 0; k < replacements.Count; k++) catalog.Abilities[replacements[k].Index] = before[k];
++            throw new JobDataException(errors);
++        }
++        kit.Spec = merged;
++        return true;
++    }
++}
+diff --git a/src/Reimagined.Runs/E28KitMnk.cs b/src/Reimagined.Runs/E28KitMnk.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/E28KitMnk.cs
+@@ -0,0 +1,98 @@
++using System.Text.Json;
++
++namespace Reimagined.Runs;
++
++/// <summary>
++/// E27 lane kit-MNK (E28 kits): optional per-job kit overlay from data/jobs/e28-kits/&lt;JOB&gt;/. Inert unless the environment variable
++/// <c>OF_E28_KITS</c> (comma list of job ids, for example "MNK") names the job, or <see cref="Apply(SkillCatalog,string,IEnumerable{string})"/>
++/// is called with it. For a named job it
++/// <list type="number">
++/// <item>adds the abilities of <c>abilities.json</c> whose id is not in the catalog yet (an id another file already defines is kept as it is)
++/// and appends <c>allowedSkillIdsAdd</c> to the job's allowed list, then re-runs the catalog validation and the quest locks
++/// (Action.UnlockLink, <see cref="JobData.ApplyQuestLocks"/>);</item>
++/// <item>replaces the job kit with <c>kit.json</c> (same schema as data/jobs/curated/&lt;job&gt;.kit.json) and its spec rotation with
++/// <c>spec-rotation.json</c>, validated by the same <see cref="JobData.Validate"/> / <see cref="StrategyConditions.ValidateSpec"/> as the
++/// curated files; the curated override file and the strategy file of the job are kept;</item>
++/// <item>rebuilds the job's level tables from the kit's level bindings and re-checks the flat catalog values against them.</item>
++/// </list>
++/// Invalid overlay data refuses to load (<see cref="JobDataException"/>), as the curated files do. Hook: one line in JobData.LoadManifest.
++/// </summary>
++public static class E28KitMnk
++{
++    public const string Directory = "e28-kits";
++    public const string Switch = "OF_E28_KITS";
++
++    /// <summary>The jobs named by OF_E28_KITS (empty when unset).</summary>
++    public static IReadOnlyList<string> Enabled() =>
++        (Environment.GetEnvironmentVariable(Switch) ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
++            .Select(j => j.ToUpperInvariant()).Distinct().ToArray();
++
++    public static void Apply(SkillCatalog catalog, string jobsDirectory) => Apply(catalog, jobsDirectory, Enabled());
++
++    public static void Apply(SkillCatalog catalog, string jobsDirectory, IEnumerable<string> jobIds)
++    {
++        var errors = new List<string>();
++        foreach (var jobId in jobIds)
++        {
++            var dir = Path.Combine(jobsDirectory, Directory, jobId);
++            if (!System.IO.Directory.Exists(dir)) { errors.Add($"E28-kit {jobId}: no folder {dir}"); continue; }
++            var job = catalog.Jobs.FirstOrDefault(j => j.Id == jobId);
++            if (job is null) { errors.Add($"E28-kit {jobId}: unknown job"); continue; }
++            var part = JsonSerializer.Deserialize<E28KitAbilities>(File.ReadAllText(Path.Combine(dir, "abilities.json")), Json.Options)
++                ?? throw new InvalidDataException("empty " + dir);
++            if (part.Job != jobId) { errors.Add($"E28-kit {jobId}: abilities.json job {part.Job}"); continue; }
++            foreach (var ability in part.Abilities)
++                if (!catalog.Abilities.Any(a => a.Id == ability.Id)) catalog.Abilities.Add(ability);
++            foreach (var id in part.AllowedSkillIdsAdd)
++                if (!job.AllowedSkillIds.Contains(id)) job.AllowedSkillIds.Add(id);
++        }
++        if (errors.Count > 0) throw new JobDataException(errors);
++        catalog.Validate();
++        errors.AddRange(JobData.ApplyQuestLocks(catalog, jobsDirectory));
++        foreach (var jobId in jobIds)
++        {
++            var job = catalog.Job(jobId);
++            var dir = Path.Combine(jobsDirectory, Directory, jobId);
++            var abbr = jobId.ToLowerInvariant();
++            if (!catalog.Kits.TryGetValue(jobId, out var previous) || previous.Curated is null || previous.Generated is null)
++            { errors.Add($"E28-kit {jobId}: the curated kit did not load"); continue; }
++            var kit = JsonSerializer.Deserialize<JobKit>(File.ReadAllText(Path.Combine(dir, "kit.json")), Json.Options)!;
++            var jobErrors = JobData.Validate(catalog, job, previous.Generated, previous.Curated, kit);
++            kit.Strategy = previous.Strategy;
++            var specPath = Path.Combine(dir, "spec-rotation.json");
++            if (File.Exists(specPath))
++            {
++                kit.Spec = StrategyConditions.ReadSpec(specPath);
++                jobErrors.AddRange(StrategyConditions.ValidateSpec(catalog, job, kit.Spec));
++            }
++            errors.AddRange(jobErrors.Select(e => $"E28-kit {jobId}: {e}"));
++            if (jobErrors.Count > 0) continue;
++            kit.Generated = previous.Generated;
++            kit.Curated = previous.Curated;
++            catalog.Kits[jobId] = kit;
++            foreach (var binding in kit.LevelBindings)
++            {
++                var table = JobData.LevelTable(previous.Generated.Actions[binding.ActionId], binding, previous.Curated);
++                foreach (var (key, levels) in table) catalog.SetLevelValues(jobId, binding.AbilityId, key, levels);
++                var ability = catalog.Ability(binding.AbilityId);
++                foreach (var (key, levels) in table)
++                {
++                    if (ability.Gameplay.ValueKind != JsonValueKind.Object || !ability.Gameplay.TryGetProperty(key, out var flat) || flat.ValueKind != JsonValueKind.Number)
++                    { errors.Add($"E28-kit {jobId}: E-value-missing {ability.Id}.{key}"); continue; }
++                    if (SkillCatalog.At(levels, ability.MinPermanentLevel) is { } value && Math.Abs(value - flat.GetDouble()) > 0.001)
++                        errors.Add($"E28-kit {jobId}: E-value {ability.Id}.{key} catalog {flat.GetDouble()} != TC {value} at grant Lv{ability.MinPermanentLevel}");
++                }
++            }
++        }
++        if (errors.Count > 0) throw new JobDataException(errors);
++    }
++}
++
++public sealed class E28KitAbilities
++{
++    public int SchemaVersion { get; init; } = 1;
++    public string Job { get; init; } = "";
++    public string? Note { get; init; }
++    public List<string> AllowedSkillIdsAdd { get; init; } = [];
++    public List<AbilityDefinition> Abilities { get; init; } = [];
++}
+diff --git a/src/Reimagined.Runs/E28KitWar.cs b/src/Reimagined.Runs/E28KitWar.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/E28KitWar.cs
+@@ -0,0 +1,50 @@
++using System.Text.Json;
++
++namespace Reimagined.Runs;
++
++/// <summary>
++/// E28 lane kit-WAR: loader side of data/jobs/e28-kits/WAR. Inert unless the environment switch OF_E28_KIT_WAR=1 is set (default off).
++/// With the switch on, JobData (HOOKS.md) loads for WAR the curated file, the kit file and the spec rotation of the overlay folder and, for MRD,
++/// the Lv1-29 spec. Prepare adds the catalog fragment (the Lv54-100 abilities) and extends WAR's job lists, because job-promotions.json
++/// is not edited by this lane.
++/// </summary>
++public static class E28KitWar
++{
++    public const string Switch = "OF_E28_KIT_WAR";
++    public static bool Enabled => Environment.GetEnvironmentVariable(Switch) == "1";
++
++    private static string Dir(string jobsDirectory) => Path.Combine(jobsDirectory, "e28-kits", "WAR");
++
++    /// <summary>The overlay file for (job abbreviation, kind: curated | kit | spec), or <paramref name="current"/> when the switch is off or the job is not covered.</summary>
++    public static string Override(string jobsDirectory, string abbr, string kind, string current)
++    {
++        if (!Enabled) return current;
++        var path = (abbr, kind) switch
++        {
++            ("war", "curated") => Path.Combine(Dir(jobsDirectory), "curated", "war.json"),
++            ("war", "kit") => Path.Combine(Dir(jobsDirectory), "curated", "war.kit.json"),
++            ("war", "spec") => Path.Combine(Dir(jobsDirectory), "spec-rotations", "war.json"),
++            ("mrd", "spec") => Path.Combine(Dir(jobsDirectory), "spec-rotations", "mrd.json"),
++            _ => null
++        };
++        return path is not null && File.Exists(path) ? path : current;
++    }
++
++    /// <summary>Adds the catalog fragment and WAR's extra allowed / required-role ability ids; call between the catalog load and JobData.Apply.</summary>
++    public static void Prepare(SkillCatalog catalog, string jobsDirectory)
++    {
++        if (!Enabled) return;
++        var fragment = Path.Combine(Dir(jobsDirectory), "catalog.json");
++        var overlayPath = Path.Combine(Dir(jobsDirectory), "overlay.json");
++        if (!File.Exists(fragment) || !File.Exists(overlayPath)) return;
++        var part = JsonSerializer.Deserialize<SkillCatalog>(File.ReadAllText(fragment), Json.Options) ?? throw new InvalidDataException("empty " + fragment);
++        if (catalog.Abilities.All(a => a.Id != part.Abilities[0].Id)) catalog.Abilities.AddRange(part.Abilities);
++        using var overlay = JsonDocument.Parse(File.ReadAllText(overlayPath));
++        var job = catalog.Job(overlay.RootElement.GetProperty("job").GetString()!);
++        foreach (var id in overlay.RootElement.GetProperty("allowedSkillIdsAdd").EnumerateArray().Select(e => e.GetString()!))
++            if (!job.AllowedSkillIds.Contains(id)) job.AllowedSkillIds.Add(id);
++        foreach (var id in overlay.RootElement.GetProperty("requiredRoleAbilityIdsAdd").EnumerateArray().Select(e => e.GetString()!))
++            if (!job.RequiredRoleAbilityIds.Contains(id)) job.RequiredRoleAbilityIds.Add(id);
++        catalog.Validate();
++    }
++}
+diff --git a/src/Reimagined.Runs/E28WhmKit.cs b/src/Reimagined.Runs/E28WhmKit.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/E28WhmKit.cs
+@@ -0,0 +1,119 @@
++using System.Text.Json;
++
++namespace Reimagined.Runs;
++
++/// <summary>
++/// E28 kit-WHM lane (inert until registered): completes the White Mage kit on top of the loaded catalog from data/jobs/e28-kits/WHM/.
++/// It (1) adds the TC abilities the curated data marks "not implemented" and that the automatic rotation needs (大巨岩, 超巨岩, 閃耀, 閃灼,
++/// 天輝, 豪聖, 閃颯), (2) replaces whm.presence by the same ability plus the 閃颯預備 gauge gain, (3) adds the 閃颯預備 kit resource,
++/// (4) fills the per-level values of the sheet, and (5) replaces the WHM spec brackets of Lv30-100 by spec-rotations.json. Everything is
++/// validated with the existing validators (Catalog.Validate, StrategyConditions.ValidateSpec). Register with one line after
++/// JobData.LoadManifest: <c>E28WhmKit.Apply(catalog, jobsDirectory);</c>
++/// </summary>
++public static class E28WhmKit
++{
++    public sealed class Fragment
++    {
++        public List<string> AllowedAdd { get; init; } = [];
++        public List<AbilityDefinition> Abilities { get; init; } = [];
++        public List<AbilityDefinition> ReplaceAbilities { get; init; } = [];
++        public List<ResourceDefinition> Resources { get; init; } = [];
++        public List<LevelValue> LevelValues { get; init; } = [];
++    }
++    public sealed class LevelValue
++    {
++        public string AbilityId { get; init; } = "";
++        public string Key { get; init; } = "";
++        public Dictionary<string, double> ByLevel { get; init; } = [];
++    }
++    public sealed class SpecOverlay
++    {
++        public List<int> OverlayRange { get; init; } = [];
++        public List<SpecBracket> Brackets { get; init; } = [];
++    }
++
++    /// <summary>True when applied; false when the data folder or the WHM kit is absent. Throws <see cref="JobDataException"/> on invalid data.</summary>
++    public static bool Apply(SkillCatalog catalog, string jobsDirectory)
++    {
++        var dir = Path.Combine(jobsDirectory, "e28-kits", "WHM");
++        if (!Directory.Exists(dir) || !catalog.Kits.TryGetValue("WHM", out var kit)) return false;
++        var fragment = JsonSerializer.Deserialize<Fragment>(File.ReadAllText(Path.Combine(dir, "abilities.json")), Json.Options)!;
++        var overlay = JsonSerializer.Deserialize<SpecOverlay>(File.ReadAllText(Path.Combine(dir, "spec-rotations.json")), Json.Options)!;
++        // Validate against an isolated job and detached brackets. ValidateSpec mutates
++        // entry.Parsed even for retained brackets; a shallow copy would leak on failure.
++        static T Copy<T>(T value) => JsonSerializer.SerializeToElement(value, Json.Options).Deserialize<T>(Json.Options)!;
++        var current = catalog.Job("WHM");
++        var job = Copy(current);
++        var staged = new SkillCatalog
++        {
++            SchemaVersion = catalog.SchemaVersion,
++            Jobs = catalog.Jobs.Select(j => j == current ? job : j).ToList(),
++            Abilities = [.. catalog.Abilities],
++            Builds = catalog.Builds, JobQuests = catalog.JobQuests, JobQuestIndex = catalog.JobQuestIndex,
++            QuestRewards = catalog.QuestRewards, NativeItems = catalog.NativeItems
++        };
++        var errors = new List<string>();
++        var used = new HashSet<string>();
++        foreach (var a in fragment.ReplaceAbilities)
++        {
++            var index = staged.Abilities.FindIndex(x => x.Id == a.Id);
++            if (index < 0 || !used.Add(a.Id) || !a.Id.StartsWith("whm.", StringComparison.Ordinal))
++                errors.Add("E-e28-whm-replace " + a.Id);
++            else staged.Abilities[index] = a;
++        }
++        foreach (var a in fragment.Abilities)
++        {
++            if (staged.Abilities.Any(x => x.Id == a.Id)) errors.Add("E-e28-whm-dup " + a.Id);
++            else staged.Abilities.Add(a);
++        }
++        if (errors.Count != 0) throw new JobDataException(errors);
++        foreach (var id in fragment.AllowedAdd)
++            if (!job.AllowedSkillIds.Contains(id)) job.AllowedSkillIds.Add(id);
++        var resources = new List<ResourceDefinition>(kit.Resources);
++        foreach (var r in fragment.Resources)
++            if (resources.All(x => x.Id != r.Id)) resources.Add(r);
++        foreach (var v in fragment.LevelValues)
++        {
++            var levels = new SortedList<int, double>();
++            foreach (var (level, value) in v.ByLevel)
++                if (!int.TryParse(level, out var n) || n is < 1 or > 100 || !double.IsFinite(value) || !levels.TryAdd(n, value))
++                    errors.Add("E-e28-whm-level " + level);
++            if (string.IsNullOrWhiteSpace(v.Key) || !staged.Abilities.Any(a => a.Id == v.AbilityId))
++                errors.Add("E-e28-whm-binding " + v.AbilityId);
++            else staged.SetLevelValues("WHM", v.AbilityId, v.Key, levels);
++        }
++        if (overlay.OverlayRange is not [30, 100]) errors.Add("E-e28-whm-range");
++        var expect = 30;
++        foreach (var b in overlay.Brackets.OrderBy(b => b.FromLevel))
++        {
++            if (b.FromLevel != expect || b.ToLevel < b.FromLevel || b.ToLevel > 100)
++                errors.Add("E-e28-whm-bracket " + b.FromLevel);
++            expect = b.ToLevel + 1;
++        }
++        if (expect != 101) errors.Add("E-e28-whm-bracket missing Lv100");
++        if (errors.Count > 0) throw new JobDataException(errors);
++        var kept = Copy((kit.Spec?.Brackets ?? []).Where(b => b.ToLevel < 30 || b.FromLevel > 100).ToList());
++        var merged = new SpecRotationFile
++        {
++            SchemaVersion = 1, Job = "WHM", Rule = (kit.Spec?.Rule is { } tag ? tag + " + " : "") + "e28-kit-WHM-v1",
++            Note = kit.Spec?.Note, Brackets = kept.Concat(overlay.Brackets).OrderBy(b => b.FromLevel).ToList()
++        };
++        try { staged.Validate(); }
++        catch (Exception e) when (e is InvalidDataException or RuleException)
++        { throw new JobDataException(["E-e28-whm-catalog " + e.Message]); }
++        errors.AddRange(StrategyConditions.ValidateSpec(staged, job, merged).Select(e => "WHM e28: " + e));
++        if (errors.Count != 0) throw new JobDataException(errors);
++
++        // Single-threaded loader. No remaining file access, parsing or validation.
++        catalog.Abilities.Clear();
++        catalog.Abilities.AddRange(staged.Abilities);
++        current.AllowedSkillIds.Clear();
++        current.AllowedSkillIds.AddRange(job.AllowedSkillIds);
++        kit.Resources.Clear();
++        kit.Resources.AddRange(resources);
++        foreach (var (k, keys) in staged.LevelValueTables)
++            foreach (var (key, levels) in keys) catalog.SetLevelValues(k.Job, k.Ability, key, levels);
++        kit.Spec = merged;
++        return true;
++    }
++}
+diff --git a/tests/Reimagined.E28KitHooks.Checks/Program.cs b/tests/Reimagined.E28KitHooks.Checks/Program.cs
+new file mode 100644
+--- /dev/null
++++ b/tests/Reimagined.E28KitHooks.Checks/Program.cs
+@@ -0,0 +1,68 @@
++using System.Text.Json;
++using System.Text.Json.Nodes;
++using Reimagined.Runs;
++
++if (args.Length != 2) throw new ArgumentException("Expected repo root and dedicated scratch directory.");
++string jobs = Path.Combine(Path.GetFullPath(args[0]), "data", "jobs");
++string scratch = Path.Combine(Path.GetFullPath(args[1]), "whm-negative-" + Guid.NewGuid().ToString("N"));
++var source = Path.Combine(jobs, "e28-kits", "WHM");
++var mutations = Path.Combine(scratch, "e28-kits", "WHM");
++Directory.CreateDirectory(mutations);
++static void Check(bool ok, string msg) { if (!ok) throw new InvalidDataException(msg); }
++static string Snapshot(SkillCatalog c) => JsonSerializer.Serialize(new
++{
++    c.Abilities, allowed = c.Job("WHM").AllowedSkillIds, c.Kits["WHM"].Resources, c.Kits["WHM"].Spec,
++    tables = c.LevelValueTables.Where(k => k.Key.Job == "WHM").Select(k => new { k.Key.Ability, k.Value }).ToList()
++});
++foreach (var variable in new[] { "OF_E28_KITS", "OF_E28_KIT_WAR", "OF_E28_BLM_KIT", "OF_E28_WHM_KIT",
++                                 "OF_MRD_CLASS_SPEC", "OF_THM_SPEC_OVERLAY", "OF_ROLE_ACTIONS" })
++    Environment.SetEnvironmentVariable(variable, null);
++var catalog = JobData.LoadManifest(jobs);
++Check(!catalog.Abilities.Any(a => a.Id is "whm.glare4" or "war.fell_cleave" or "mnk.elixir_field"), "unexpected default activation");
++Check(catalog.Kits["BLM"].Spec?.Rule?.Contains("e28-kit-BLM") != true, "BLM loaded by default");
++var before = Snapshot(catalog);
++var originalSpec = catalog.Kits["WHM"].Spec!;
++var originalEntries = originalSpec.Brackets.SelectMany(b => b.Lists()).SelectMany(t => t.Item2)
++    .Select(e => (Entry: e, Before: e.Parsed)).ToList();
++Check(originalEntries.Count > 0, "empty baseline");
++void Fail(string label, Action<JsonNode,JsonNode> change, string reason)
++{
++    var data = JsonNode.Parse(File.ReadAllText(Path.Combine(source, "abilities.json")))!;
++    var spec = JsonNode.Parse(File.ReadAllText(Path.Combine(source, "spec-rotations.json")))!;
++    change(data, spec);
++    File.WriteAllText(Path.Combine(mutations, "abilities.json"), data.ToJsonString());
++    File.WriteAllText(Path.Combine(mutations, "spec-rotations.json"), spec.ToJsonString());
++    try
++    {
++        E28WhmKit.Apply(catalog, scratch);
++        throw new Exception("accepted " + label);
++    }
++    catch (JobDataException ex) { Check(ex.Message.Contains(reason), ex.Message); }
++    Check(before == Snapshot(catalog), "partial write after " + label);
++    Check(ReferenceEquals(catalog.Kits["WHM"].Spec, originalSpec) &&
++          originalEntries.All(p => ReferenceEquals(p.Entry.Parsed, p.Before)), "mutated parsed conditions: " + label);
++    Console.WriteLine("PASS no partial write: " + label);
++}
++Fail("unknown replacement", (f,s) => f["replaceAbilities"]![0]!["id"] = "whm.invalid", "whm-replace");
++Fail("unknown binding", (f,s) => f["levelValues"]![0]!["abilityId"] = "whm.invalid", "whm-binding");
++Fail("invalid level", (f,s) => f["levelValues"]![0]!["byLevel"]!["bad"] = 3, "whm-level");
++Fail("bad range", (f,s) => s["overlayRange"]![1] = 99, "whm-range");
++Fail("broken bracket", (f,s) => s["brackets"]![0]!["fromLevel"] = 31, "whm-bracket");
++Fail("invalid catalog", (f,s) => f["abilities"]![0]!["minPermanentLevel"] = 0, "whm-catalog");
++Fail("late spec rejection", (f,s) => s["brackets"]![0]!["st"]![0]!["do"] = "whm.no_action", "E-spec-ability");
++Check(E28WhmKit.Apply(catalog, jobs), "WHM missing");
++Check(catalog.Abilities.Any(a => a.Id == "whm.glare4") && catalog.Kits["WHM"].Resources.Any(r => r.Id == "sacredSight")
++      && catalog.Kits["WHM"].Spec!.For(100) != null, "WHM incomplete");
++var applied = Snapshot(catalog);
++try { E28WhmKit.Apply(catalog, jobs); throw new Exception("duplicate WHM"); }
++catch (JobDataException ex) { Check(ex.Message.Contains("whm-dup") && applied == Snapshot(catalog), "WHM duplicate mutation"); }
++Check(E28BlmKit.Apply(catalog, jobs), "BLM missing");
++catalog.Validate();
++Console.WriteLine("PASS WHM duplicate unchanged + WHM/BLM explicit load");
++Environment.SetEnvironmentVariable("OF_E28_KIT_WAR", "1");
++Environment.SetEnvironmentVariable("OF_E28_KITS", "MNK");
++var both = JobData.LoadManifest(jobs);
++Check(both.Abilities.Any(a => a.Id == "war.fell_cleave") && both.Abilities.Any(a => a.Id == "mnk.elixir_field"), "WAR/MNK not loaded");
++Check(E28BlmKit.Apply(both, jobs) && E28WhmKit.Apply(both, jobs), "combined overlay failed");
++both.Validate();
++Console.WriteLine("PASS all four together, no host or save data used");
+diff --git a/tests/Reimagined.E28KitHooks.Checks/Reimagined.E28KitHooks.Checks.csproj b/tests/Reimagined.E28KitHooks.Checks/Reimagined.E28KitHooks.Checks.csproj
+new file mode 100644
+--- /dev/null
++++ b/tests/Reimagined.E28KitHooks.Checks/Reimagined.E28KitHooks.Checks.csproj
+@@ -0,0 +1,11 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <TargetFramework>net8.0</TargetFramework>
++    <OutputType>Exe</OutputType>
++    <ImplicitUsings>enable</ImplicitUsings>
++    <Nullable>enable</Nullable>
++  </PropertyGroup>
++  <ItemGroup>
++    <ProjectReference Include="../../src/Reimagined.Combat/Reimagined.Combat.csproj" />
++  </ItemGroup>
++</Project>

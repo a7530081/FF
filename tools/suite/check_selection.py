@@ -6,7 +6,18 @@ every = run.suites(SimpleNamespace(desktop=False), run.RESULTS)
 names = {s.name for s in every}
 assert len(names) == len(every)
 fast = {s.name for s in every if s.tier == 'fast'}
-required = {'RoleActions', 'route-rotation', 'validate-jobs', 'PglRotation', 'ArcanistRotation',
+for prefix, suite in [('work/codex/takeover3/arr-cities/', 'arr-status'),
+                      ('data/original-client/quests/playable.json', 'arr-status'),
+                      ('work/codex/takeover3/kit-hooks/', 'KitHooks'),
+                      ('work/codex/takeover3/xter-audit/', 'expansion-territories'),
+                      ('data/original-client/quests/e28-xdef-hw-1/', 'expansion-definitions')]:
+    assert suite in run.select_changed([prefix], every, fast)[0]
+records = [dict(name=n, status='pass') for n in ('bridge-close-guard', 'py:test_bridge.py')]
+run.check_guarded_disconnect(records, {'py_test_bridge.py.log': [1]})
+assert all(r['status'] == 'pass' for r in records)
+run.check_guarded_disconnect(records, {'bridge-close-guard.log': [3]})
+assert records[0]['status'] == 'fail' and records[1]['status'] == 'pass'
+required = {'KitHooks', 'job-kit-data', 'RoleActions', 'route-rotation', 'validate-jobs', 'PglRotation', 'ArcanistRotation',
             'LancerRotation', 'overlay-pacing', 'ThmRotation-enabled'}
 for path in ('data/jobs/spec-rotations/acn.json', 'data/jobs/pugilist-starter.json',
              'src/Reimagined.Combat/Casting.cs', 'src/Reimagined.Runs/JobData.cs'):

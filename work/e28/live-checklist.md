@@ -1,6 +1,10 @@
 # E28 live checklist (what to look at in game; one line per INFERRED behaviour, with the switch that selects the alternative)
 
-Launcher: Play-Trial.cmd (sets the trial defaults). Nothing below has been observed in the client yet.
+[三城逐站開關、觀察與實機證據](../codex/takeover3/arr-cities/live-checklist.md) · [521 筆狀態](../codex/takeover3/arr-status/report.md)
+
+Play-Trial.cmd 無額外變數的前置圖，從首任算起，烏爾達哈至第 3 站 66131、格里達尼亞至第 4 站 65737、利姆薩在首任前受阻。扣除首任及入門兩站即三城清單的第 1、2、0 站。這是離線上界，未證實新角連走。下一場優先確認烏城試驗 66207 的交件，再看 66086。
+
+Launcher: Play-Trial.cmd (sets the trial defaults). Earlier sessions only establish the specific steps recorded in the city checklist.
 
 ## quest-var-sync (build-1, spec work/e28/specs/quest-var-sync.md; switch OF_QUEST_VARS=1 in Play-Trial.cmd)
 
