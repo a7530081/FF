@@ -2,6 +2,10 @@
 
 **範圍 A。** Claude Code 是主程式、測試與實機的寫入者。Codex 只交 work/codex 提案，這批整合數為零。任務 25 接續點見 [PROGRESS](PROGRESS.md)。
 
+## 任務 26 範圍 A 再核，基準 12be57b8
+
+MEASURED　Claude Code 主樹最近提交 ca706a17，仍有未提交變動。Codex 整合零條。第二波 11 份、六筆入會及[三城清單](takeover2/cities/STATUS.md)重驗通過，另交[水晶位置補證](takeover2/wave2-map/STATUS.md)。波次與舊表見下方 bc6a1a4b 節。OPEN　CFC 12、八人改編與實機時間待決。下一場依三城與 E28 清單。任務 25 接回五版副本，最新進度見 [PROGRESS](PROGRESS.md)。
+
 ## 任務 25 接續至 7d795dec 與本次四項重播
 
 MEASURED　任務 26 範圍 A 已交 74cfb7fe、7d2598a5。Claude Code 仍為主樹寫入者，未整合任何提案。6cf4bdb9 的水槍獎勵驗證通過 42 項，[四件直接回報](expansion-handoff/job-direct-four/STATUS.md) 含回歸 687 項。[去重表](expansion-handoff/job-chain-audit/STATUS.md) 更新為 33 件條件式接取至回報、40 件片段、80 件待補。[下場清單](takeover2/cities/STATUS.md) 見下節。OPEN　CFC 12、八人改編及實機時間仍待決，未跑遊戲。接續 67241 等對話任務，67239 第 3 段另核。

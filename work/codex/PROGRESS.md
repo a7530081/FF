@@ -650,3 +650,4 @@
 |25 青魔副本|四件門檻，164 項含回歸。|[青魔副本](expansion-handoff/job-blue-duty/STATUS.md)|
 |25 青魔連續路線|新增 15 件，379 項含回歸。|[青魔連續路線](expansion-handoff/job-blue-chain/STATUS.md)|
 |25 物品觀察|126 項，轉段 OPEN|[用物證據](expansion-handoff/job-item-observation/STATUS.md)|
+|26 第二波水晶|已交資料補證，未整合|[11 筆擺放](takeover2/wave2-map/STATUS.md)|

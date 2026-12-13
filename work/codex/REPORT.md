@@ -1677,3 +1677,5 @@ E26-live2　核對 b6b1cf8 僅 65939 第 2 段兩個 completesStep 與移除 200
 [青魔連續路線](expansion-handoff/job-blue-chain/STATUS.md)　新增 15 件，379 項含回歸。
 
 [用物證據](expansion-handoff/job-item-observation/STATUS.md)　20 個目標、126 項核對，兩件仍缺取得與轉段證據。
+
+[第二波水晶](takeover2/wave2-map/STATUS.md)　11 筆擺放、32 個 Type 40 引用，互動 OPEN。
