@@ -77,6 +77,7 @@ public sealed record QuestDef(int Id, string Name, int Level, string CategoryNam
     // The original E25-D extract collapses four members to a single row. Only the corrected trials carry this route.
     public bool IsTrial { get; init; }
     public bool WindmillTrial => IsTrial && Id is 66345 or 66346;
+    public bool VineyardTrial => IsTrial && Id is 66384 or 66386;
     public bool EggTrial => IsTrial && Id==69401;
     public readonly record struct BaitRoute(int Seq,int Site,int Placement,int Item,int Wait,int WaitPlacement,
         int Enemy,int Name,int Territory,int Base);
@@ -517,6 +518,20 @@ public sealed class QuestRules(QuestCatalog catalog)
     {
         if (!log.Active.TryGetValue(q.Id, out var p)) return (false, "not-active", null);
         var st = q.Step(p.Seq);
+        if (q.VineyardTrial)
+        {
+            if (st==null || !st.TargetEobjPlacements.Contains((eobj,instance)) || !ReportTrades || !QuestVars.On || !QuestVars.SeedOn)
+                return (false,"vineyard-site-unavailable",null);
+            if (q.Id==66384 && p.Seq==1 && eobj is >=2002059 and <=2002061 && instance==4293291+(eobj-2002059)
+                && QuestVars.Rule8(q,1) is {Kind:"per-target",Targets.Count:3} fruit && fruit.Target(eobj)!=null)
+                return Credit(q,p,st,eobj,3);
+            if (q.Id!=66386 || p.Seq!=2 || (eobj,instance)!=(2002062,4293296) ||
+                st.Kills is not [{EventLevelRow:4293297,BNpcNameId:2002,Placement:{BNpcBaseId:1910,TerritoryId:137}}])
+                return (false,"wrong-vineyard-site",null);
+            p.Credited ??= [];
+            if (!p.Credited.Add(eobj)) return (false,"already-waited",null);
+            return (true,null,View(q.Id,p));
+        }
         if (q.EggTrial)
         {
             if (st==null || !st.TargetEobjPlacements.Contains((eobj,instance)) || eventItem!=0 ||
@@ -760,6 +775,7 @@ public sealed class QuestRules(QuestCatalog catalog)
     }
 
     private static bool SearchReady(QuestDef q,QuestStepDef st,QuestProgress p) =>
+        q.VineyardTrial ? q.Id==66386 && p.Seq==2 && p.Credited?.Contains(2002062)==true :
         q.EggTrial ? p.Seq==1 && p.Credited?.Contains(2002646)==true :
         q.Bait is { } bait ? p.Seq==bait.Seq+1 && p.Credited?.Contains(bait.Wait)==true :
         !q.WindmillTrial || (p.Credited?.Contains(WindmillSite(q.Id).Item1)==true && WindmillGroup(q.Id,st));
@@ -789,7 +805,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         var member = st?.Kills.FirstOrDefault(k => k.IsEventEnemy && k.EventLevelRow == levelRow);
         if (st is null || member is null) return (false, "not-an-event-enemy", null);
         if (!SearchReady(q,st,p)) return (false,"search-first",null);
-        if ((bnpcNameId != 0 || q.WindmillTrial || q.Bait!=null || q.EggTrial) && member.BNpcNameId != bnpcNameId) return (false, "wrong-bnpcname", null);
+        if ((bnpcNameId != 0 || q.WindmillTrial || q.Bait!=null || q.EggTrial || q.VineyardTrial) && member.BNpcNameId != bnpcNameId) return (false, "wrong-bnpcname", null);
         p.Credited ??= [];
         if (!p.Credited.Add(levelRow)) return (false, "already-credited", null);
         if (st.TodoCounter is { } c) p.Counters[c] = Math.Min(15, st.Kills.Count(k => k.IsEventEnemy && p.Credited.Contains(k.EventLevelRow)));
@@ -852,6 +868,8 @@ public sealed class QuestRules(QuestCatalog catalog)
             QuestVars.TakeItems(row, p, npc);
             if (!QuestVars.StepDone(row, p)) return (true, null, View(q.Id, p));
         }
+        if (q.VineyardTrial && (!ReportTrades || p.Counters.GetValueOrDefault("UI8BH")!=(q.Id==66384?3:1)))
+            return (false,"vineyard-item-required",null);
         if (q.EggTrial && (p.Seq!=3 || npc!=1006279 || p.Counters.GetValueOrDefault("UI8BH")!=1))
             return (false,"egg-required",null);
         if (q.Bait!=null && (!ReportTrades || p.Counters.GetValueOrDefault("UI8BH")!=1))
@@ -903,7 +921,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (st is null || st.Type != "report") return "not-ready";
         if (!st.TargetNpcs.Contains(npc)) return "wrong-npc";
         if (q.Trade is not null && TradeMulti.On) return TradeMulti.CompleteBlock(q, p);   // E27-handover: a single report trade comes first
-        if ((q.Id==66336 || q.Bait!=null || (q.Id==66368 && q.IsTrial)) && (!ReportTrades || st.ReportTradeNpc!=npc)) return "trade-not-configured";
+        if ((q.Id==66336 || q.VineyardTrial || q.Bait!=null || (q.Id==66368 && q.IsTrial)) && (!ReportTrades || st.ReportTradeNpc!=npc)) return "trade-not-configured";
         if (q.Id==69399 && !p.ReportEmoteConfirmed) return "soothe-first";
         if (q.Id is 66280 or 66292 or 66323 or 66335 && q.Step(1)?.Type=="station-proof" && !ReportTrades) return "trade-not-configured";
         if ((p.EnvoyAcceptance is not null || (ReportTrades && st.ReportTradeNpc > 0)) && p.ReportTradeConfirmed != npc) return "trade-first";

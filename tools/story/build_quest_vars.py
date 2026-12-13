@@ -369,6 +369,30 @@ def milkroot_items(qid, lua, definition, event_vars, interactions):
     return result
 
 
+def vineyard_items(qid, lua, event_vars):
+    if qid != 66386:
+        return {}
+    # The scene mapper skips the conditional ITEM1 / ITEM2 expression. On entry
+    # UI8AL is clear. The confirmed exchange goes directly to SEQ_FINISH.
+    choice = [x for x in lua['hooks']['GetEventItems']['steps'] if (x.get('condition') or '').endswith(' == SEQ_3')]
+    if len(choice)!=1 or choice[0]['args'] != [
+            {'select': {'if': 'p1:GetQuestUI8AL(p0:GetQuestId()) < 1', 'then': {'define':'ITEM1'}, 'else': {'define':'ITEM2'}}},
+            {'expr':'p1:GetQuestUI8BH(p0:GetQuestId())'}, False]:
+        raise ValueError('review vineyard item switch')
+    trades = [x for x in lua['hooks']['GetNpcTradeItemInfo']['steps'] if x['args']]
+    for row, (seq, actor, token) in zip(trades, [('1','ACTOR1','ITEM0'), ('3','ACTOR0','ITEM1'), ('FINISH','ACTOR2','ITEM2')], strict=True):
+        if (not row['condition'].endswith(f'p2 == SEQ_{seq} and p3 == {actor}') or
+                row['args'][0]['expr'] != '{1={1=%s, 2=1, 3=false, 4=0, 5=0, 6=0, 7=0, 8=0}}[p1]' % token):
+            raise ValueError('review vineyard trades')
+    event_vars.setdefault(3, [dict(define='ITEM1', var='UI8BH', eventItemId=2000658)])
+    result = {}
+    for seq, token, item, held in [(1,'ITEM0',2000946,1),(2,'ITEM1',2000658,0),(3,'ITEM1',2000658,1),(255,'ITEM2',2000659,1)]:
+        if lua['defines'][token]['value'] != item or [(x['define'],x['eventItemId'],x['var']) for x in event_vars[seq]] != [(token,item,'UI8BH')]:
+            raise ValueError('review vineyard variables')
+        result[seq,item] = held
+    return result
+
+
 def egg_items(qid, lua, event_vars, interactions):
     if qid != 69401:
         return {}
@@ -484,6 +508,7 @@ def build_quest(qid, srcs, trade, intro):
             ev.setdefault(e['sequence'], [])
             if (it['eventItemId'], it['var']) not in [(x['eventItemId'], x['var']) for x in ev[e['sequence']]]:
                 ev[e['sequence']].append(dict(it))
+    vineyard = vineyard_items(qid, lua, ev)
     seqs = sorted({r[0] for r in ann + acc if r[0] is not None} | set(ev))
     letters = envoy_letters(qid, lua, defn, ev)
     milkroot = milkroot_items(qid, lua, defn, ev, inter)
@@ -636,6 +661,11 @@ def build_quest(qid, srcs, trade, intro):
             if (seq, x['eventItemId']) in milkroot:
                 r.update(seed=milkroot[seq, x['eventItemId']],
                          seedBasis='ITEM0 usable at seq 2, ITEM1 x1 at report only (held counts INFERRED)')
+                item_rows.append(r)
+                continue
+            if (seq, x['eventItemId']) in vineyard:
+                r.update(seed=vineyard[seq, x['eventItemId']],
+                         seedBasis='GetEventItems seq 3 starts at UI8AL=0, one item per trade (held counts INFERRED)')
                 item_rows.append(r)
                 continue
             if (seq, x['eventItemId']) in eggs:

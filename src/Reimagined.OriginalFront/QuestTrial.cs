@@ -81,6 +81,12 @@ public static class QuestTrial
         var added = new List<int>();
         foreach (var id in ids)
         {
+            if (id==66384 && (Environment.GetEnvironmentVariable("OF_QUEST_EOBJ")!="1" ||
+                Environment.GetEnvironmentVariable("OF_QUEST_VARS_COMPLETE")=="first"))
+            {
+                say("QUEST TRIAL: 66384 needs three separate object credits");
+                continue;
+            }
             if (id==66368 && (Environment.GetEnvironmentVariable("OF_DUTY")!="1" ||
                 Environment.GetEnvironmentVariable("OF_DUTY_BRAY_TRIAL")!="1" || Environment.GetEnvironmentVariable("OF_DUTY_COMBAT")=="0"))
             {
@@ -93,14 +99,14 @@ public static class QuestTrial
                 say("QUEST TRIAL: 69401 needs spawned objects, handovers and seeded quest variables");
                 continue;
             }
-            if (id is 66345 or 66346 or 66348 or 66357 or 66358 or 69401 && (new[]{"OF_SCENES_NEW","OF_QUEST_EOBJ","OF_QUEST_EVENT_ENEMIES"}
+            if (id is 66345 or 66346 or 66348 or 66357 or 66358 or 66386 or 69401 && (new[]{"OF_SCENES_NEW","OF_QUEST_EOBJ","OF_QUEST_EVENT_ENEMIES"}
                 .Any(k=>Environment.GetEnvironmentVariable(k)!="1") ||
                 !File.Exists(Path.Combine(projectRoot,"data/original-client/quests/scenes",id+".json"))))
             {
                 say($"QUEST TRIAL: {id} needs search objects, event enemies and new scenes");
                 continue;
             }
-            if (id is 66336 or 66348 or 66357 or 66358 or 66368 && (new[]{"OF_QUEST_REPORT_TRADE","OF_QUEST_ALLOW_HANDOVER","OF_SCENES_NEW","OF_QUEST_VARS"}
+            if (id is 66336 or 66348 or 66357 or 66358 or 66368 or 66384 or 66386 && (new[]{"OF_QUEST_REPORT_TRADE","OF_QUEST_ALLOW_HANDOVER","OF_SCENES_NEW","OF_QUEST_VARS"}
                 .Any(k=>Environment.GetEnvironmentVariable(k)!="1") || Environment.GetEnvironmentVariable("OF_QUEST_VARS_SEED")=="off" ||
                 !File.Exists(Path.Combine(projectRoot,"data/original-client/quests/scenes",id+".json"))))
             {

@@ -667,6 +667,32 @@ for qid, site, base, prev, reward in [(66345,4286266,2002033,66052,4), (66346,42
     talk(b, obj(4259850), qid)
     check('windmill reward %d' % qid, plays(b) == [reward], b.logs[-4:])
 
+wine = dict(TRIAL, QUEST_TRIAL='66384,66386', QUEST_EOBJ='1', QUEST_EVENT_ENEMIES='1', QUEST_REPORT_TRADE='1')
+env(**dict(wine, QUEST_EOBJ='0'))
+b = bridge(137,completed=[66382],level=33)
+check('vineyard closed without objects', all(q not in b.evflow.plans.quests for q in (66384,66386)))
+env(**wine)
+for qid, prev in [(66384,66382),(66386,66384)]:
+    b = bridge(137,completed=[prev],level=33)
+    check('vineyard offer %d' % qid,available(qid),b.build_logs[-4:])
+for qid,seq,site,scene in [(66384,1,4293291,2),(66384,1,4293292,3),(66384,1,4293293,7),(66386,2,4293296,5)]:
+    b = bridge(137,active=[(qid,seq)],level=33)
+    talk(b,obj(site),qid)
+    check('vineyard scene %d' % site,plays(b)==[scene],b.logs[-4:])
+    ret(b,qid,scene,[0,0],status=0x32)
+    check('vineyard cancelled %d' % site,not ops(b) and not b.evflow.open)
+    talk(b,obj(site),qid)
+    ret(b,qid,scene,[0,0])
+    check('vineyard object %d' % site,[(m['op'],m.get('instance')) for m in ops(b)]==[('interact',site)],b.logs[-4:])
+for qid,seq,site,head,after in [(69402,255,4258062,2,255),(66381,255,4258297,3,255),(66384,255,4258062,8,255),
+                                (66386,1,4258297,2,2),(66386,3,4258062,6,255),(66386,255,4258355,8,255)]:
+    b = bridge(137,active=[(qid,seq)],level=33)
+    talk(b,obj(site),qid)
+    ret(b,qid,head,[1,0,0])
+    check('vineyard trade %d/%d' % (qid,seq),[m['op'] for m in ops(b)]==['hand-over'],b.logs[-4:])
+    answer(b,entry=entry(qid,after))
+    check('vineyard continuation %d/%d' % (qid,seq),plays(b)==[head,head+1],b.logs[-4:])
+
 bray = dict(TRIAL, QUEST_TRIAL='66368', DUTY_BRAY_TRIAL='1', QUEST_REPORT_TRADE='1')
 for off in ('DUTY','DUTY_BRAY_TRIAL','DUTY_COMBAT','QUEST_REPORT_TRADE'):
     env(**dict(bray, **{off:'0'}))
