@@ -1424,6 +1424,36 @@ for qid,zone,site,head,item,tail in [(66056,212,4326395,3,27644,4),(66514,155,42
                   and not any(m.get('type')=='travel-op' for m in b.link.msgs),b.logs[-4:])
         check('snow close %d'%qid,plays(b)==([head,tail] if tail else [head]) and not b.evflow.open,b.logs[-4:])
 
+cave = dict(TRIAL, QUEST_TRIAL='66518', QUEST_EOBJ='1', QUEST_EVENT_ENEMIES='1')
+for off in ('QUEST_EOBJ','QUEST_EVENT_ENEMIES','SCENES_NEW'):
+    env(**dict(cave, **{off:'0'}))
+    b=bridge(155,completed=[66517],level=44)
+    check('cave closed '+off,not available(66518))
+env(**cave)
+b=bridge(155,completed=[66517],level=44)
+check('cave offer',available(66518),b.build_logs[-4:])
+talk(b,obj(4273899),66518)
+ret(b,66518,0,[1,0,0])
+check('cave accept',[o['op'] for o in ops(b)]==['accept'],b.logs[-4:])
+if ops(b):
+    answer(b,entry=entry(66518,1))
+    ret(b,66518,1,[0,0])
+    check('cave intro',plays(b)==[0,1] and not b.evflow.open,b.logs[-4:])
+for seq,site,scene,op in [(1,4273900,2,'talk'),(2,4301773,4,'interact'),(255,4273899,5,'complete')]:
+    b=bridge(155,active=[(66518,seq)],level=44)
+    talk(b,obj(site),66518)
+    ret(b,66518,scene,[0,0],status=0x32)
+    check('cave cancel %d'%seq,plays(b)==[scene] and not ops(b) and not b.evflow.open,b.logs[-4:])
+    talk(b,obj(site),66518)
+    ret(b,66518,scene,[1,0,0] if seq==255 else [0,0])
+    check('cave '+op,[o['op'] for o in ops(b)]==[op],b.logs[-4:])
+    if seq==2 and ops(b):
+        check('cave exact site',(ops(b)[0]['eobj'],ops(b)[0]['instance'])==(2002265,4301773))
+for zone,seq,site in [(155,1,4301773),(155,2,4301774),(155,255,4301773),(154,2,4301773)]:
+    b=bridge(zone,active=[(66518,seq)],level=44)
+    talk(b,obj(site),66518)
+    check('cave reject %d/%d/%d'%(zone,seq,site),not plays(b) and not ops(b),b.logs[-4:])
+
 wind58 = dict(TRIAL, QUEST_TRIAL='66055', DUTY_GARUDA_TRIAL='1')
 for off in ('DUTY','DUTY_GARUDA_TRIAL','DUTY_COMBAT','SCENES_NEW'):
     env(**dict(wind58, **{off:'0'}))

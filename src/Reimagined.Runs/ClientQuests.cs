@@ -652,6 +652,14 @@ public sealed class QuestRules(QuestCatalog catalog)
             else return (false,"wrong-coast-interaction",null);
             return (true,null,View(q.Id,p));
         }
+        if (q.IsTrial && q.Id==66518)
+        {
+            if (st==null || !CaveSearch(st) || (eobj,instance)!=(2002265,4301773))
+                return (false,"wrong-cave-site",null);
+            p.Credited ??= [];
+            if (!p.Credited.Add(eobj)) return (false,"already-searched",null);
+            return (true,null,View(q.Id,p));
+        }
         if (q.IsTrial && q.Id==69406)
         {
             if (st==null || !GuardianStep(st) || (eobj,instance,eventItem)!=(2002195,4300667,2003019) ||
@@ -900,12 +908,19 @@ public sealed class QuestRules(QuestCatalog catalog)
         && st.Kills.Count==3 && Enumerable.Range(0,3).All(i=>st.Kills.Any(k=>k.IsEventEnemy && k.BNpcNameId==1989
             && k.EventLevelRow==4290078+i && k.Placement?.TerritoryId==155 && k.Placement.BNpcBaseId==724+i));
 
+    private static bool CaveSearch(QuestStepDef st) =>
+        st is {Seq:2,Type:"kill",TargetNpcs:[],TargetEobjs:[2002265]} &&
+        st.TargetEobjPlacements.Contains((2002265,4301773)) &&
+        st.Kills.Select(k=>k.EventLevelRow).Order().SequenceEqual(new[]{4301775,4301776,4301778}) &&
+        st.Kills.All(k=>k is {IsEventEnemy:true,BNpcNameId:236,Placement:{TerritoryId:155,BNpcBaseId:305}});
+
     private static bool GuardianStep(QuestStepDef st) =>
         st is {Seq:2,Type:"kill",TargetNpcs:[],Kills:[{EventLevelRow:4300668,
             BNpcNameId:1982,Placement:{TerritoryId:148,BNpcBaseId:1894}}]} &&
         st.TargetEobjPlacements.Contains((2002195,4300667));
 
     private static bool SearchReady(QuestDef q,QuestStepDef st,QuestProgress p) =>
+        q.IsTrial && q.Id==66518 ? CaveSearch(st) && p.Credited?.Contains(2002265)==true :
         q.IsTrial && q.Id==69406 ? GuardianStep(st) && p.Credited?.Contains(2002195)==true :
         q.IsTrial && q.Id==66446 ? st is {Seq:1,Type:"kill",TargetNpcs:[],Kills:[{EventLevelRow:4293113,
             BNpcNameId:1991,Placement:{TerritoryId:155,BNpcBaseId:1904}}]} :
@@ -942,7 +957,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         var member = st?.Kills.FirstOrDefault(k => k.IsEventEnemy && k.EventLevelRow == levelRow);
         if (st is null || member is null) return (false, "not-an-event-enemy", null);
         if (!SearchReady(q,st,p)) return (false,"search-first",null);
-        if ((bnpcNameId != 0 || (q.Id is 66422 or 66425 or 66446 or 66475 or 69406 && q.IsTrial) || q.SearchTrial || q.Bait!=null || q.EggTrial || q.VineyardTrial) && member.BNpcNameId != bnpcNameId) return (false, "wrong-bnpcname", null);
+        if ((bnpcNameId != 0 || (q.Id is 66422 or 66425 or 66446 or 66475 or 66518 or 69406 && q.IsTrial) || q.SearchTrial || q.Bait!=null || q.EggTrial || q.VineyardTrial) && member.BNpcNameId != bnpcNameId) return (false, "wrong-bnpcname", null);
         p.Credited ??= [];
         if (!p.Credited.Add(levelRow)) return (false, "already-credited", null);
         if (q.Id is 66425 or 66475 && q.IsTrial)

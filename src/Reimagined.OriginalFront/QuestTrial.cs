@@ -89,6 +89,12 @@ public static class QuestTrial
                 say($"QUEST TRIAL: {id} needs range positions, event enemies and ambush scenes");
                 continue;
             }
+            if (id==66518 && new[]{"OF_QUEST_EOBJ","OF_QUEST_EVENT_ENEMIES","OF_SCENES_NEW"}
+                .Any(k=>Environment.GetEnvironmentVariable(k)!="1"))
+            {
+                say("QUEST TRIAL: 66518 requires cave objects, event enemies and scenes");
+                continue;
+            }
             if (id==66517 && (Environment.GetEnvironmentVariable("OF_QUEST_EOBJ")!="1" ||
                 Environment.GetEnvironmentVariable("OF_SCENES_NEW")!="1"))
             {

@@ -72,6 +72,9 @@ def apply(plans, log=None, root=None):
                 or not os.path.isfile(os.path.join(root or TRIAL_DIR, '..', 'range-triggers.json'))):
             log('TRIAL %d requires range positions, event enemies and ambush scenes' % qid)
             continue
+        if qid == 66518 and any(os.environ.get(k) != '1' for k in ('OF_QUEST_EOBJ','OF_QUEST_EVENT_ENEMIES','OF_SCENES_NEW')):
+            log('TRIAL 66518 requires cave objects, event enemies and scenes')
+            continue
         if qid == 66517 and any(os.environ.get(k) != '1' for k in ('OF_QUEST_EOBJ','OF_SCENES_NEW')):
             log('TRIAL 66517 requires footprint objects and scenes')
             continue
