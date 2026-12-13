@@ -150,8 +150,16 @@ public sealed class QuestBattleInstanceHost(IReadOnlyDictionary<int, QuestBattle
         // spec 3.1: the actor that played the prompt must be one of the battle's candidates (entry actor or the Codex/R10 clue); logged for L-1
         var actor = eobj > 0 ? ("eobj", eobj) : ("npc", npc);
         // A battle sharing its prompt sequence has no separate entry stage to bypass the actor check.
-        if (def.PromptSeq == def.BattleSeq && (!atBattle || step.Type != "quest-battle" || npc <= 0 || eobj != 0))
-            return ("not-a-battle-prompt-step", null, "");
+        if (def.PromptSeq == def.BattleSeq)
+        {
+            if (!atBattle || step.Type != "quest-battle") return ("not-a-battle-prompt-step", null, "");
+            if (id == 65879 && questBattleId == 45)
+            {
+                if (entry.Seq != 2 || npc != 0 || eobj != 2001592 || instance != 4092602 ||
+                    !step.TargetEobjPlacements.Contains((eobj,instance))) return ("wrong-ambush-placement", null, "");
+            }
+            else if (npc <= 0 || eobj != 0) return ("not-a-battle-prompt-step", null, "");
+        }
         if ((!atBattle || def.PromptSeq == def.BattleSeq) && !def.PromptActors.Contains(actor)) return ("prompt-actor-unconfirmed", null, "");
         // E28 (E27 review S1): a prompt step the win could not pass is refused before the battle, not after it
         if (!atBattle && !PromptPassable(step, npc, eobj, instance)) return ("prompt-step-not-passable", null, "");

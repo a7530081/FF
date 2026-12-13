@@ -210,6 +210,105 @@ var dutyPath=Path.Combine(sandbox,"opening-duties.json");
 File.WriteAllText(dutyPath,dutyDoc.ToJsonString());
 var dutyTrial=QuestCatalog.LoadTrial(dutyPath,original);
 
+// The ambush and the Ifrit duty have separate completion signals. Keep the disputed trigger isolated.
+var ifritDoc=JsonNode.Parse(File.ReadAllBytes(original))!.AsObject();
+var ifritRow=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/quests/e27-gap-cap-1/65879.json")))!;
+var ifritSteps=ifritRow["steps"]!.AsArray();
+Need(ifritSteps.Select(x=>(int)x!["seq"]!).SequenceEqual([0,1,2,3,4,5,255]) &&
+    (string)ifritSteps[2]!["type"]! == "wait-at-location" && (string)ifritSteps[4]!["type"]! == "quest-battle" &&
+    (int)ifritRow["instances"]![0]!["cfcId"]! == 56,"review 65879 stages");
+ifritSteps[2]!["type"]="quest-battle";
+ifritSteps[2]!["questBattleId"]=45;
+ifritSteps[4]!["type"]="instance-entry";
+ifritSteps[4]!["dutyClearCfcId"]=56;
+ifritDoc["quests"]!.AsArray().Add(ifritRow.DeepClone());
+var ifritPath=Path.Combine(sandbox,"ifrit.json");
+File.WriteAllText(ifritPath,ifritDoc.ToJsonString());
+var ifritTrial=QuestCatalog.LoadTrial(ifritPath,original);
+var ambushBindings=QuestBattleInstanceDef.Load(Path.Combine(root,"work/codex/takeover3/arr-city-rules/qb45-trial.json"));
+Need(plain.Find(65879)==null && ambushBindings.Count==1 && dutyData.Duties[56].UnlockQuest==65879,"isolated Ifrit trial");
+
+void CheckIfrit(string job)
+{
+    const int id=65879, obj=2001592, site=4092602;
+    var s=Fresh(job,ifritTrial,oldTable,true);
+    int Seq()=>s.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==id).Seq;
+    long tick=0;
+    DutyHost Duty()=>new(dutyData,s,_=>Op(),_=>{},()=>
+    {
+        var snap=s.GetQuestSnapshot(Op());
+        return (job,job=="GLA"?"tank":"damage",snap.Level,DutyHost.UnlockQuests(snap).ToList(),(146,-63.15,-25.228,-554.62,0.0));
+    });
+    var host=Duty();
+    JsonNode Send(string name,string? answer=null)=>JsonSerializer.SerializeToNode(host.Handle(new JsonObject
+        {["type"]="duty-op",["op"]=name,["cfc"]=56,["answer"]=answer},++tick))!;
+    void Locked()=>Need((string?)Send("register")["reason"]=="duty-locked","early Ifrit registration");
+    Locked();
+    Yes(s.QuestAccept(Op(),id,1005116),"Ifrit offer");
+    Locked();
+    No(s.QuestBattleResult(Op(),id,45,true),"no ambush win during briefing");
+    Yes(s.QuestTalk(Op(),id,1004584),"Ifrit briefing");
+    Locked();
+    No(s.QuestInteract(Op(),id,obj,site),"waiting alone cannot win");
+    No(s.QuestDutyCleared(Op(),56),"trial cannot replace ambush");
+    No(s.QuestBattleResult(Op(),id,44,true),"wrong battle");
+    foreach(var outcome in new[]{"lost","won"})
+    {
+        var battle=new QuestBattleInstanceHost(ambushBindings,ifritTrial,s,_=>Op(),_=>{},QuestBattleInstanceHost.ParseTokens(""))
+        {
+            DutyOn=()=>true,
+            EnterWorld=(def,story,comp)=>
+            {
+                Need(def.TerritoryTypeId==275 && def.HostTerritoryId==145 && def.Cfc==339 &&
+                    def.PromptScene==8 && story.Enemies.Count()==22,"ambush instance");
+                return (null,new QuestBattleSpot(145,-356.6854,-10.3969,-242.5062,0));
+            }
+        };
+        var st=new StationTrial(StationTrial.Parse(null,"instance",""),ifritTrial,s,_=>Op(),_=>{}) {Instance=battle};
+        No(st.BattleCheck(id,45,1005161,0,0),"unconfirmed actor");
+        No(st.BattleCheck(id,45,0,obj,0),"missing wait site");
+        No(st.BattleEnter(id,45,0,obj,4098710),"battle start is not wait site");
+        Yes(st.BattleCheck(id,45,0,obj,site),"wait prompt");
+        Need(Seq()==2 && battle.TakePendingEnter()==null,"check only");
+        Yes(st.BattleEnter(id,45,0,obj,site),"enter ambush");
+        Need(Seq()==2 && battle.TakePendingEnter()!=null,"no early ambush credit");
+        var result=battle.Result(outcome)!.Value;
+        Need(result.Quest.Count==(outcome=="won"?1:0) && result.Quest.All(x=>x.Accepted),"ambush result");
+        Need(battle.Result("won")==null && battle.Return()!=null,"one result and return");
+        s=Fresh(job,ifritTrial,oldTable,true);
+        host=Duty();
+        Need(Seq()==(outcome=="won"?3:2),"ambush restart");
+        Locked();
+    }
+    No(s.QuestDutyCleared(Op(),56),"need captive briefing");
+    Yes(s.QuestTalk(Op(),id,1005017),"captive briefing");
+    No(s.QuestBattleResult(Op(),id,45,true),"ambush cannot replace trial");
+    No(s.QuestDutyCleared(Op(),339),"quest battle CFC cannot replace trial");
+    No(s.QuestTalk(Op(),id,1005018),"entry npc cannot substitute for clear");
+    Need(Seq()==4 && (string?)Send("register")["action"]=="ready","Ifrit unlocked");
+    Need((bool)Send("commence","withdraw")["accepted"]! && host.Active==null && Seq()==4,"withdraw Ifrit");
+    Need((string?)Send("register")["action"]=="ready","Ifrit retry");
+    var enter=Send("commence");
+    Need((string?)enter["action"]=="enter" && (int)enter["territory"]! ==1045 && enter["party"]!.AsArray().Count==4,"Ifrit entry");
+    Need(host.OnInstanceDefeat(275,1185,false,++tick)==null && host.OnInstanceDefeat(1045,1185,true,++tick)==null &&
+        host.OnInstanceDefeat(1045,992,false,++tick)==null && Seq()==4,"wrong instance, retreat or ambush boss");
+    var award=JsonSerializer.SerializeToNode(host.OnInstanceDefeat(1045,1185,false,++tick))!;
+    Need((string?)award["action"]=="award" && (int)award["cfc"]! ==56 && host.Active?.Phase==DutyPhase.Cleared,"Ifrit award");
+    var quests=new QuestHost(s,_=>Op(),_=>{});
+    JsonNode Credit()=>JsonSerializer.SerializeToNode(quests.Handle(new JsonObject
+        {["type"]="quest-op",["ctx"]=0L,["op"]="duty-cleared",["cfcId"]=(int)award["cfc"]!}))!;
+    Need((bool)Credit()["accepted"]! && !(bool)Credit()["accepted"]! && Seq()==5,"single Ifrit clear");
+    var exit=Send("leave");
+    Need((string?)exit["action"]=="return" && (int)exit["returnTerritory"]! ==146 && host.Active==null,"Ifrit return");
+    s=Fresh(job,ifritTrial,oldTable,true);
+    Need(Seq()==5,"Ifrit progress persisted");
+    No(s.QuestComplete(Op(),id,1005012,-1),"need camp report");
+    Yes(s.QuestTalk(Op(),id,1005156),"camp debrief");
+    Yes(s.QuestComplete(Op(),id,1005012,-1),"Ifrit report");
+    s=Fresh(job,plain,oldTable,true);
+    Need(s.GetQuestSnapshot(Op()).Completed.Contains(id) && Duty().Unlocked().Contains(56),"Ifrit stays unlocked");
+}
+
 void CheckDuties(string job,IReadOnlyDictionary<int,QuestBattleInstanceDef> battles)
 {
     var s=Fresh(job,dutyTrial,oldTable,true);
@@ -1174,9 +1273,10 @@ try
             CheckRescue(job,order);
             CheckDisguise(job,order);
             CheckExchange(Fresh(job,plain,oldTable,true),65808,1005116,1001425,1005116,-1);
+            CheckIfrit(job);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?65808:0,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?65879:0,syntheticIfrit=ul,syntheticDisguise=ul,syntheticRescue=ul,syntheticBurial=ul,syntheticRecovery=ul,syntheticQB44Result=ul,syntheticDutyDefeats=ul,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==36,"case count");

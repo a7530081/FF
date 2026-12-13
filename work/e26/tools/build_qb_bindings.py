@@ -60,10 +60,10 @@ def rel(p):
     return os.path.relpath(p, ROOT).replace('\\', '/')
 
 
-def build(*, limsa=False, captain=False, shadow=False, copper=False):
-    if sum((limsa,captain,shadow,copper)) > 1:
+def build(*, limsa=False, captain=False, shadow=False, copper=False, ifrit=False):
+    if sum((limsa,captain,shadow,copper,ifrit)) > 1:
         raise SystemExit('choose one trial')
-    selected = (44,) if copper else (38,) if shadow else (39,) if captain else (35,) if limsa else BATTLES
+    selected = (45,) if ifrit else (44,) if copper else (38,) if shadow else (39,) if captain else (35,) if limsa else BATTLES
     tt = C.rd('TerritoryType')
     qbs = C.rd('QuestBattle')
     cfcs = C.rd('ContentFinderCondition')
@@ -78,7 +78,7 @@ def build(*, limsa=False, captain=False, shadow=False, copper=False):
     overlay = {(r['questBattleId'], r['levelRow'], r['param']): r for r in load(OVERLAY)['rows'] if r.get('role') == 'enemy'}
     out = []
     for qb in selected:
-        section = '### QB44 - 66196' if copper else '### QB38 - 66087' if shadow else '### QB39 - 65872' if captain else '### QB35 - 66079' if limsa else PLAN_SECTION[qb]
+        section = '### QB45 - 65879' if ifrit else '### QB44 - 66196' if copper else '### QB38 - 66087' if shadow else '### QB39 - 65872' if captain else '### QB35 - 66079' if limsa else PLAN_SECTION[qb]
         d = files[qb]
         t = terr_of[qb]
         trow, qrow = tt[t], qbs[qb]
@@ -87,7 +87,21 @@ def build(*, limsa=False, captain=False, shadow=False, copper=False):
         quest_id = int(qrow['Quest'])
         q = defs[quest_id]
         steps = q['steps']
-        if captain:
+        if ifrit:
+            if (quest_id, t, cfc, d['entry']['promptScene']) != (65879, 275, 339, 8) or [
+                    (s['seq'], s['type']) for s in steps] != [(0,'accept'), (1,'talk'), (2,'wait-at-location'),
+                    (3,'talk'), (4,'quest-battle'), (5,'talk'), (255,'report')]:
+                raise SystemExit('QB45: review split stages')
+            prompt = battle = steps[2]
+            lua = load(os.path.join(ROOT, 'data', 'story', 'scenes', '65879.json'))
+            if ([(x['eobjId'], x['levelRow'], x['territoryId']) for x in prompt['targetEobj']] != [(2001592,4092602,145)] or
+                    [(x['cfcId'], x['territoryId']) for x in q['instances']] != [(56,1045)] or
+                    [(r['sequence'], r['listener']) for r in d['dutyListenerRows']] != [(4,5010000)] or
+                    [lua['defines'][k]['value'] for k in ('QUESTBATTLE0','EOBJECT0','INSTANCEDUNGEON0')] != [45,2001592,20001] or
+                    not any(s['scene'] == 8 and any(a.get('method') == 'YesNoQuestBattle' and
+                        a['args'] == [dict(define='QUESTBATTLE0')] for a in s['steps']) for s in lua['scenes'])):
+                raise SystemExit('QB45: review prompt and duty evidence')
+        elif captain:
             # No separate client sequence for QB39. The prompt and battle share seq 1.
             if quest_id != 65872 or [(s['seq'], s['type']) for s in steps] != [(0,'accept'),(1,'talk'),(255,'report')] or (
                     d['entry']['promptScene'], d['entry']['actor']['id']) != (2, 1003816):
@@ -116,7 +130,9 @@ def build(*, limsa=False, captain=False, shadow=False, copper=False):
                     66196, 4, 'talk', 5, 10) or [(n['enpcBaseId'], n['levelRow'], n['territoryId']) for n in prompt['targetEnpc']] != [(1004621,4088929,130)]:
                 raise SystemExit('QB44: review post-duty NPC')
             actors = [dict(kind='npc', id=1004621, source='INFERRED: sequence 4 ACTOR1, IsAnnounce and Level 4088929; scene 9 belongs to the earlier duty guard')]
-        for kind, aid in ([] if limsa or captain or shadow or copper else PROMPT_CLUES[qb]):
+        if ifrit:
+            actors = [dict(kind='eobj', id=2001592, source='INFERRED: SEQ_02 wait location before SEQ_03 captivity. Scene 8 timing OPEN.')]
+        for kind, aid in ([] if limsa or captain or shadow or copper or ifrit else PROMPT_CLUES[qb]):
             if not any(a['id'] == aid for a in actors):
                 actors.append(dict(kind=kind, id=aid, source='%s section 3.1 (Codex live-support STATUS / R10 route: clue tier)' % SPEC))
         enemies = []
@@ -209,7 +225,17 @@ def main():
     captain = '--captain' in sys.argv
     shadow = '--shadow' in sys.argv
     copper = '--copper' in sys.argv
-    doc = build(limsa=limsa, captain=captain, shadow=shadow, copper=copper)
+    ifrit = '--ifrit' in sys.argv
+    doc = build(limsa=limsa, captain=captain, shadow=shadow, copper=copper, ifrit=ifrit)
+    if ifrit:
+        target = os.path.join(ROOT, 'work', 'codex', 'takeover3', 'arr-city-rules', 'qb45-trial.json')
+        doc['switch'] = 'Offline only. No live registration.'
+        b, = doc['battles']
+        b.update(promptScene=8)
+        enemies = b['enemies']
+        if (b['hostTerritoryId'] != 145 or len(enemies) != 22 or len({e['levelRow'] for e in enemies}) != 22 or
+                any(e['status'] != 'bound' for e in enemies) or sum(e['boss'] for e in enemies) != 1):
+            raise SystemExit('QB45: review enemy bindings')
     if copper:
         target = os.path.join(QB_DIR, 'instance-qb44.json')
         doc['switch'] = 'OF_QB44=1 with matching duty, instance and prompt switches; entry actor INFERRED'

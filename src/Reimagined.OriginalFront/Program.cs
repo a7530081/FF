@@ -2427,7 +2427,7 @@ public sealed class Bridge : IDisposable
         try { role = catalog.Job(c.SelectedJobId).PartyRole; } catch (RuleException) { }
         var level = 1; var seen = new HashSet<int>();
         if (questHost is not null)
-            try { var q = runs.GetQuestSnapshot(Op("duty-who")); level = q.Level; seen.UnionWith(q.Completed); seen.UnionWith(q.Active.Select(a => a.Quest)); } catch (RuleException) { }
+            try { var q = runs.GetQuestSnapshot(Op("duty-who")); level = q.Level; seen.UnionWith(DutyHost.UnlockQuests(q)); } catch (RuleException) { }
         var at = fields.Present(CharacterId) && fields.View(c, tick) is { } v ? (territory, v.Self.X, v.Self.Y, v.Self.Z, 0.0)
             : (territory, c.TownLocation?.X ?? 0, c.TownLocation?.Y ?? 0, c.TownLocation?.Z ?? 0, c.TownLocation?.Facing ?? 0);
         return (c.SelectedJobId, role, level, seen, at);

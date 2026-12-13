@@ -63,6 +63,11 @@ public sealed class DutyHost(DutyCatalog catalog, RunService runs, Func<string, 
             ["kind"] = "boss-down", ["bnpcName"] = nameId }, tick);
     }
 
+    // 65879 includes a field ambush before the trial is announced at sequence 3.
+    public static IEnumerable<int> UnlockQuests(QuestSnapshot snapshot) =>
+        snapshot.Completed.Concat(snapshot.Active.Where(a => a.Quest != 65879 || a.Seq is 4 or 5 or 255)
+            .Select(a => a.Quest));
+
     public IEnumerable<int> Unlocked()
     {
         var w = who();
