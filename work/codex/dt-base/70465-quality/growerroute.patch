@@ -1,0 +1,153 @@
+diff --git a/src/Reimagined.Runs/GrowerRouteJourney.cs b/src/Reimagined.Runs/GrowerRouteJourney.cs
+new file mode 100644
+--- /dev/null
++++ b/src/Reimagined.Runs/GrowerRouteJourney.cs
+@@ -0,0 +1,148 @@
++namespace Reimagined.Runs;
++public sealed partial class RunService
++{
++    public sealed record GrowerEnemy(int Level,int Base,int Slot);
++    public sealed record GrowerGroup(int Bit,string Field,int Limit,GrowerEnemy[] Enemies);
++    public sealed record GrowerRouteStep(int Stage,string Kind,SceneActor Actor,int[] Scenes,SceneActor[] Bound,
++        int[] Made,int[] Movies,bool Has,int Menu,bool Gate,GrowerGroup? Group);
++    public sealed record GrowerRouteOption(int Id,int Count,bool Hq);
++    public sealed record GrowerRoutePath(int Id,int Level,int Factor,int[] Fixed,int[] Prior,int Gil,GrowerRouteOption[] Options,GrowerRouteStep[] Steps);
++    private static GrowerRoutePath? GrowerRoute(int n)=>n switch {
++        70465=>new(70465,97,400,[44101],[70464],1132,[],[new(0,"accept",new(1047403,10412219,1191,null),[0,1],[new(1047404,10412220,1191,0)],[],[],true,0,false,null),new(1,"talk",new(1047405,10415970,1191,1),[3],[new(1047406,10415927,1191,2),new(1047407,10415928,1191,3)],[1047302],[],true,0,false,null),new(2,"talk",new(1047408,10415950,1191,4),[6],[],[],[],true,0,false,null),new(2,"talk",new(1047409,10415951,1191,5),[8],[],[],[],true,0,false,null),new(2,"talk",new(1047410,10415952,1191,6),[10],[],[],[],true,0,false,null),new(3,"talk",new(1047411,10415953,1191,12),[18],[],[1051107,1047302,1047302],[],true,3,false,null),new(4,"unresolved",new(2013820,10415959,1191,20),[],[],[],[],true,0,false,new(1,"BH",1,[new(10415966,17701,21)])),new(4,"unresolved",new(2013821,10415968,1191,22),[],[],[],[],true,0,false,new(2,"AL",1,[new(10415969,17701,23)])),new(255,"report",new(1047406,10415927,1191,26),[36],[new(1047405,10415970,1191,27)],[1047302,1047302],[],true,0,false,null)]),
++        70467=>new(70467,97,400,[],[70466],1313,[],[new(0,"accept",new(1047438,10416144,1171,null),[0,1,2],[new(1047439,10416145,1171,0),new(1047440,10416146,1171,1),new(1047441,10416147,1171,2),new(1047442,10416148,1171,3)],[],[3352],true,0,false,null),new(1,"talk",new(1047444,10416092,1191,8),[11],[new(1047445,10416094,1191,9),new(1047446,10416096,1191,10),new(1047447,10416097,1191,11),new(1047448,10416098,1191,12),new(1047449,10416100,1191,13)],[],[],true,0,false,null),new(2,"talk",new(1047450,10416102,1191,14),[17],[],[1051089,1047302,1036997,1036119,1045158,1032779,1047302],[],true,0,false,null),new(3,"unresolved",new(2013823,10416116,1191,21),[],[],[],[],true,0,false,new(1,"AL",2,[new(10416118,17702,22),new(10416120,17702,23)])),new(4,"interact-eobj",new(2013824,10416121,1191,26),[33],[],[],[3353],true,0,false,null),new(255,"report",new(1047460,10416124,1191,29),[36],[new(1047461,10416125,1191,30),new(1047462,10416126,1191,31),new(1047463,10416127,1191,32),new(1047464,10416128,1191,33),new(1047465,10416129,1191,34)],[],[],true,0,false,null)]),
++        _=>null
++    };
++    public sealed record GrowerRouteObservation(RouteKey Key,int Stage,SceneActor Actor,bool? Eligible,bool? Success,
++        bool? Cancelled,bool? Arrived,int[] Scenes,int[] Films,int? Counter,bool? Confirmed,bool? Flag,int? Answer,int? Choice,
++        bool? Completed,bool? Reward,bool? Used,int? Instance,bool? Active,bool? ConfirmedGroup,int? Bit,string? Field,int? FinalCount,GrowerEnemy[]? Defeated,bool? AllDead,bool? BindingsConfirmed);
++    private Func<RouteKey,int,GrowerRouteObservation?>? growerrouteHost;
++    public void AttachGrowerRoute(Func<RouteKey,int,GrowerRouteObservation?> source)=>growerrouteHost=source;
++    private static bool GrowerMatch(int q,int stage,SceneActor expected,SceneActor seen)
++    {
++        if(expected==seen)return true;
++        return false;
++    }
++    private static bool GroupMatches(GrowerGroup? g,GrowerRouteObservation r)
++    {
++        if(g==null)return r is {ConfirmedGroup:null,Bit:null,Field:null,FinalCount:null,Defeated:null,AllDead:null};
++        return r.ConfirmedGroup==true && r.Bit==g.Bit && r.Field==g.Field && r.FinalCount==g.Limit &&
++            r.AllDead==(g.Enemies.Length>0?true:(bool?)null) && r.Defeated is {} a && a.All(x=>x!=null) &&
++            a.OrderBy(x=>x.Level).SequenceEqual(g.Enemies.OrderBy(x=>x.Level));
++    }
++    public QuestOutcome GrowerRouteVisit(Operation op,RouteKey k,int stage,SceneVisit? v,int? answer=null,int? choice=null,bool enabled=false)
++    {
++        if(!enabled || k==null || GrowerRoute(k.Quest) is not { } path || !SameRoute(op,k,stage) ||
++           v==null || path.Steps.SingleOrDefault(s=>s.Stage==stage && GrowerMatch(k.Quest,stage,s.Actor,v.Target)) is not { } s || v.SeqZero!=(path.Steps[0].Has?0:(int?)null) ||
++           !SeenAt(v,k,v.Target,new(s.Scenes.LastOrDefault(-1),s.Bound,s.Made,s.Movies)) ||
++           growerrouteHost?.Invoke(k,stage) is not {Eligible:true,Success:true,Cancelled:false,Arrived:true,
++             Scenes:not null,Films:not null} r ||
++           r.Key!=k || r.Stage!=stage || r.Actor!=v.Target || !r.Scenes.SequenceEqual(s.Scenes) ||
++           !r.Films.SequenceEqual(s.Movies) ||
++           (stage!=255 && (s.Has || (s.Group!=null || s.Kind=="interact-eobj")) ? r.Flag!=false || ((s.Group!=null || s.Kind=="interact-eobj" || k.Quest==70465 && stage==2)?r.Counter is null or <0:r.Counter!=0) : r is not {Counter:null,Flag:null}) ||
++           r.Confirmed!=(s.Gate?true:(bool?)null) ||
++           !GroupMatches(s.Group,r) ||
++           r.BindingsConfirmed!=(k.Quest==70467 && stage is 1 or 255?true:(bool?)null) ||
++           r.Answer!=answer || (s.Menu==0?answer!=null:answer==null || answer<1 || answer>s.Menu) ||
++           ((s.Group!=null || s.Kind=="interact-eobj") ? r.Used!=true || r.Instance!=s.Actor.Level || r.Active!=true : r is not {Used:null,Instance:null,Active:null}) ||
++           r.Choice!=choice || (stage==255 ? r is not {Reward:true,Completed:true} || choice==null ||
++              (path.Options.Length==0?choice!=-1:choice<0 || choice>=path.Options.Length)
++             : r is not {Reward:null,Completed:null,Choice:null}) ||
++           QRules().Catalog.Find(k.Quest) is not {PreviousJoin:"all"} q ||
++           q.Rewards.ExpFactor!=path.Factor || !q.Rewards.Items.SequenceEqual(path.Fixed.Select(x=>new QuestRewardItemDef(x,2))) ||
++           path.Fixed.Any(x=>ItemRules().Items.Find(x)==null) || q.Level!=path.Level || !q.Previous.SequenceEqual(path.Prior) || q.Rewards.Gil!=path.Gil ||
++           !q.Rewards.OptionalItems.SequenceEqual(path.Options.Select(x=>new QuestRewardItemDef(x.Id,x.Count))) ||
++           path.Options.Any(x=>ItemRules().Items.Find(x.Id)==null))
++            return Refuse("talk",k?.Quest??0,"unconfirmed-growerroute");
++        if(stage==0)return QuestAccept(op,k.Quest,s.Actor.Npc);
++        if(stage==255)return GrowerRoutePay(op,k,v,path,s.Actor,choice!.Value);
++        return store.Mutate(op,new {kind="growerroute-talk",op.CharacterId,k,stage,v,r.Counter,answer,r.Bit,r.FinalCount},state=>{
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            if(c.ClientQuests is not {} log || log.Completed.Contains(k.Quest) ||
++               !log.Active.TryGetValue(k.Quest,out var p) || p.Seq!=stage ||
++               q.Step(stage) is not { } st || st.Type!=s.Kind || q.NextSeq(stage)!=path.Steps.First(x=>x.Stage>stage).Stage)
++                return Refuse("talk",k.Quest,"wrong-sequence");
++            var targets=path.Steps.Where(x=>x.Stage==stage).Select(x=>x.Actor.Npc).Order().ToArray();
++            if((s.Group!=null || s.Kind=="interact-eobj")){
++                if((st.Type=="unresolved")!=(s.Group!=null) || !st.TargetEobjs.Order().SequenceEqual(targets) || (st.Qty!=0 && st.Qty!=targets.Length) ||
++                    r.Counter!=(p.Credited?.Count??0))
++                    return Refuse("interact",k.Quest,"wrong-object-count");
++                string counter=targets.Length>1?"UI8AH":"UI8AL";
++                if(st.TodoCounter!=null && st.TodoCounter!=counter ||
++                   p.Counters.GetValueOrDefault(counter)!=(p.Credited?.Count??0))
++                    return Refuse("interact",k.Quest,"counter-conflict");
++                var projected=q with {Steps=q.Steps.Select(x=>x.Seq==stage
++                    ? x with {Type="interact-eobj",Qty=targets.Length,TodoCounter=counter} : x).ToArray()};
++                var response=QRules().Interact(log,projected,s.Actor.Npc,s.Actor.Level);
++                return response.Ok?new QuestOutcome("interact",k.Quest,true,null,response.Entry,false,false,null,[],response.Entry!.Slot)
++                     :Refuse("interact",k.Quest,response.Reason??"rejected");
++            }
++            if(st.Type!="talk" || !st.TargetNpcs.Order().SequenceEqual(targets))
++                return Refuse("talk",k.Quest,"wrong-person");
++            var local=q;
++            if(k.Quest==70465 && stage==2){
++                if(st.Qty is not (0 or 3) || st.TodoCounter is not (null or "UI8AL") ||
++                   r.Counter!=(p.Credited?.Count??0) || p.Counters.GetValueOrDefault("UI8AL")!=r.Counter)
++                    return Refuse("talk",k.Quest,"wrong-grower-count");
++                local=q with { Steps=q.Steps.Select(x=>x.Seq==2 ? x with {Qty=3,TodoCounter="UI8AL"}:x).ToArray() };
++            }
++            var (ok,reason,entry)=QRules().Talk(log,local,s.Actor.Npc);
++            return ok?new QuestOutcome("talk",k.Quest,true,null,entry,false,false,null,[],entry!.Slot)
++                :Refuse("talk",k.Quest,reason??"refused");
++        });
++    }
++    private Func<RouteKey,FixedQualityReview.Observation?>? growerQuality;
++    public void AttachGrowerQuality(Func<RouteKey,FixedQualityReview.Observation?> source)=>growerQuality=source;
++    private QuestOutcome GrowerRoutePay(Operation op,RouteKey k,SceneVisit v,GrowerRoutePath p,SceneActor receiver,int choice)
++    {
++        if(p.Options.Length==0 && p.Id!=70465)return QuestComplete(op,p.Id,receiver.Npc,-1);
++        FixedQualityReview.Observation? proof=null;
++        GrowerRouteOption pick;
++        if(p.Id==70465){
++            var key=new FixedQualityReview.Context(p.Id,k.Attempt,k.Actor,op.Id,choice);
++            var seen=growerQuality?.Invoke(k);
++            proof=seen is {Changes:not null}?seen with {Changes=[..seen.Changes]}:null;
++            if(FixedQualityReview.Match(key,proof,true) is not [{Item:44101,Count:2,Quality:bool hq}] ||
++               !p.Fixed.SequenceEqual([44101]) || p.Options.Length!=0)
++                return Refuse("complete",p.Id,"missing-fixed-quality");
++            pick=new(44101,2,hq);
++        }else pick=p.Options[choice];
++        return store.Mutate(op,new {kind="growerroute-payment",op.CharacterId,k,v,choice,proof},state=>
++        {
++            if(proof!=null && (growerQuality?.Invoke(k) is not {Changes:not null} live ||
++                !live.Changes.SequenceEqual(proof.Changes) || (live with {Changes=proof.Changes})!=proof))
++                return Refuse("complete",p.Id,"expired-quality");
++            var c=Own(state,op);
++            RequireOutsideRunOrField(state,c);
++            var rules=QRules();
++            if(rules.Catalog.Find(p.Id) is not { } q || c.ClientQuests is not { } log ||
++               log.Completed.Contains(p.Id) || c.RewardedQuestIds.Contains(p.Id) ||
++               !log.Active.TryGetValue(p.Id,out var progress) || progress.Seq!=255 ||
++               rules.CompleteBlock(log,q,receiver.Npc)!=null)
++                return Refuse("complete",p.Id,"no-pending-report");
++
++            var items=ItemRules();
++            if(items.Items.Find(pick.Id) is not { } item || pick.Hq && !item.CanHq)
++                return Refuse("complete",p.Id,"quality-unknown");
++            var notes=new List<string>();
++            var inv=InventoryOf(c,items,notes).Clone();
++            var credit=items.ChangeGil(inv,p.Gil);
++            if(!credit.Accepted)return Refuse("complete",p.Id,"gil-limit");
++            var add=items.Add(inv,pick.Id,pick.Count,pick.Hq);
++            if(!add.Accepted || !add.Changed.Any(s=>s.ItemId==pick.Id && s.Hq==pick.Hq) ||
++               add.Changed.Any(s=>s.ItemId==pick.Id && s.Hq!=pick.Hq))
++                return Refuse("complete",p.Id,"reward-failed");
++            var lvl=Level(c,c.SelectedJobId);
++            var needed=CareerExperienceToNext(lvl);
++            long exp=rules.Catalog.QuestExp is { } table && Environment.GetEnvironmentVariable("OF_QUEST_EXP_V0")!="1"
++                ?table.Career(q.Rewards.ExpFactor,q.Level,lvl,needed):needed*q.Rewards.ExpFactor/1000;
++            if(exp>0)AddExperienceToTrack(c,catalog.ProgressionTrack(c.SelectedJobId),exp);
++            c.ClientInventory=inv;c.Gil=inv.Gil;
++            c.RewardedQuestIds.Add(p.Id);
++            log.Active.Remove(p.Id);log.Completed.Add(p.Id);
++            var changed=credit.Changed.Concat(add.Changed).GroupBy(s=>(s.Container,s.Slot)).Select(g=>g.Last()).ToList();
++            var reward=new QuestRewardOutcome(exp,p.Gil,[new QuestRewardItemDef(pick.Id,pick.Count)],changed,c.Gil,notes);
++            return new QuestOutcome("complete",p.Id,true,null,null,true,true,reward,[],progress.Slot);
++        });
++    }
++}
