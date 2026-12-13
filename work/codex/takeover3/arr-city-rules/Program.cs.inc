@@ -112,6 +112,37 @@ var shadowCat=QuestCatalog.LoadTrial(shadowPath,original);
 var shadowDef=QuestBattleInstanceDef.Load(Path.Combine(root,"work/codex/takeover3/arr-city-rules/qb38-open.json"))[66087];
 Need(!shadowDef.Waive && !shadowDef.AllBound && shadowDef.Enemies.Count==34 && plain.Find(66087)==null,"QB38 stays offline");
 
+void CheckBanquet(string job,QuestCatalog cat)
+{
+    const int id=66088, guard=1001821, ear=4196;
+    var s=Fresh(job,cat,oldTable,true);
+    SlotChange Earring()=>s.GetInventorySnapshot(Op()).Slots.Single(x=>x.ItemId==ear);
+    var bag=Earring();
+    Need(bag.Container!=1000 && bag.Quantity==1,"66177 pays one earring");
+    Yes(s.QuestAccept(Op(),id,1001353),"banquet offer");
+    No(s.QuestTalk(Op(),id,1004093),"recovery NPC is not the guard");
+    Need(s.QuestTalk(Op(),id,guard).Reason=="quest-earring-not-equipped","owning is not wearing");
+    No(s.QuestComplete(Op(),id,1004004,-1),"cannot report before admission");
+    void Move(int container,int slot)
+    {
+        var src=Earring();
+        var moved=s.InventoryOperate(Op(),new InventoryRequest("move",src.Container,src.Slot,
+            SrcItem:ear,DstContainer:container,DstSlot:slot));
+        Need(moved.Result.Accepted,"earring move: "+moved.Result.Reason);
+    }
+    Move(1000,8);
+    Move(bag.Container,bag.Slot);
+    No(s.QuestTalk(Op(),id,guard),"removed before admission");
+    Move(1000,8);
+    s=Fresh(job,cat,oldTable,true);
+    Need(Earring() is {Container:1000,Slot:8},"equipped after reload");
+    Yes(s.QuestTalk(Op(),id,guard),"admission");
+    No(s.QuestTalk(Op(),id,guard),"duplicate admission");
+    Yes(s.QuestComplete(Op(),id,1004004,-1),"banquet report");
+    s=Fresh(job,plain,oldTable,true);
+    Need(s.GetQuestSnapshot(Op()).Completed.Contains(id) && Earring().Container==1000,"earring retained");
+}
+
 void CheckShadow(string job)
 {
     const int id=66087, site=2001427, placement=3978247;
@@ -465,6 +496,9 @@ try
         _ => "1"
     });
     var bindings = QuestBattleInstanceDef.Load(Path.Combine(root,"data/original-client/quest-battles/instance-bindings.json"));
+    var banquetPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"banquet"),[66088],Console.WriteLine);
+    var banquetTrial=QuestCatalog.LoadTrial(banquetPath,original);
+    Need(plain.Find(66088)==null && banquetTrial.Find(66088)!=null,"opt-in banquet");
     var captainPath=QuestTrial.Resolve(original,root,Path.Combine(sandbox,"captain"),[65872],Console.WriteLine);
     var captainTrial=QuestCatalog.LoadTrial(captainPath,original);
     Need(captainTrial.Battles.Served(65872) && bindings.ContainsKey(65872),"QB39 enabled");
@@ -638,9 +672,10 @@ try
             CheckBaron(job);
             CheckCaptain(job,captainTrial,bindings);
             CheckShadow(job);
+            CheckBanquet(job,banquetTrial);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66177:0,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66088:0,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==36,"case count");

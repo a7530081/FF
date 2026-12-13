@@ -624,6 +624,27 @@ for choice in (0, 1):
           len(qops(b, 'battle-check')) == choice + 1 and (choice or not b.evflow.open))
 env()
 
+# 66088: scene 5 is a denial. Read changed inventory on every conversation.
+env(**dict(TRIAL, QUEST_TRIAL='66088'))
+b = bridge(131, active=[(66088, 1)], completed=[66177], level=14)
+b.inv_mirror = bf.flow.InventoryMirror(dict(slots=[dict(c=0, s=8, item=4196)]))
+for item in (0, 4195, 4196):
+    b.inv_mirror.apply([dict(c=1000, s=8, item=item)])
+    talk(b, obj(2621121), 66088)
+    if item != 4196:
+        check('banquet denied %d' % item, plays(b)[-1:] == [5], b.logs[-3:])
+        ret(b, 66088, 5, [0, 0])
+        check('banquet denial closes', not b.evflow.open and not ops(b))
+    else:
+        check('banquet invitation', plays(b)[-1:] == [3], b.logs[-3:])
+        ret(b, 66088, 3, [0, 0])
+        check('banquet cutscene', plays(b)[-1:] == [4] and not ops(b))
+        ret(b, 66088, 4, [0, 0])
+        check('banquet only credits after cutscene', [m['op'] for m in ops(b)] == ['talk'], b.logs[-4:])
+        answer(b, entry=entry(66088, 255))
+        check('banquet closes once', not b.evflow.open and names(b).count('EventFinish') == 3)
+env()
+
 # Isolated post-65843 candidate: the scene map and the definition must be paired.
 env(**dict(TRIAL, QUEST_TRIAL='65856', QUEST_TRADE_MULTI='1', QUEST_EOBJ='1'))
 b = bridge(141, active=[(65856, 2)], completed=[65843], level=9)

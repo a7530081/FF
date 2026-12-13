@@ -897,6 +897,9 @@ class BridgeConn(e3.E3):
         flow = evf.EventFlow(evf.NpcTable.load(path), plans, self.evmirror, shops,
                              shop_reply=os.environ.get('OF_SHOP_REPLY', 'play'), log=self.L, scene_docs=docs)
         flow.player_id = getattr(self, 'player', 0) or 0
+        # Query the current mirror on each conversation, including after an equipment update.
+        flow.equipped_item = lambda slot: (getattr(getattr(self, 'inv_mirror', None), 'slots', {})
+                                           .get((1000, slot), {}).get('item', 0))
         self.L('EVENTS flow for territory %d: %d placed NPCs, %d shops; SCENES mode %s; SceneRun %s; hand-over %s' % (
             terr, len(flow.table.npcs), len(shops), flow.plans.mode, 'on' if flow.scene_docs is not None else 'off', 'on' if evf.handover_allowed() else 'off'))
         if getattr(evf, 'sft', None) is not None and evf.sft.mode():      # E26-cutflags: per-scene flag table (OF_QUEST_SCENE_FLAGS=1/2, default off)

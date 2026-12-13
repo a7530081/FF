@@ -84,6 +84,10 @@ public sealed partial class RunService
         RequireOutsideRunOrField(state, career);
         var rules = QRules();
         if (rules.Catalog.Find(questId) is not { } q) return Refuse("talk", questId, "unknown-quest");
+        // ManWil009_00552 IsQualified: ACTOR1 at SEQ_1 requires RITEM0 equipped, not merely owned.
+        if (questId == 66088 && npc == 1001821 && LogOf(career).Active.GetValueOrDefault(questId)?.Seq == 1 &&
+            career.ClientInventory?.Get(InvContainers.Equipped, 8)?.ItemId != 4196)
+            return Refuse("talk",questId,"quest-earring-not-equipped");
         var (ok, reason, entry) = rules.Talk(LogOf(career), q, npc);
         return ok ? new QuestOutcome("talk", questId, true, null, entry, false, false, null, [], entry!.Slot) : Refuse("talk", questId, reason ?? "refused");
     });

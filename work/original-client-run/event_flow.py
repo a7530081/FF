@@ -1140,6 +1140,25 @@ class EventFlow:
             self._play_next(s, step)
             return
         st = self.plans.step(qid, act['seq'])
+        if qid == 66088 and act['seq'] == 1 and base == 1001821:
+            source = self.scene_docs.interaction(qid, 1, actor_id=base) if self.scene_docs else None
+            if source is None or source['headScene'] != 5:
+                step.notes.append('66088: guard needs the verified source scene')
+                self._finish(s, step)
+                return
+            # Scene 5 is the missing-earring reminder. Only a positive equipment match
+            # may play the invitation and banquet. The host rechecks on completion.
+            it = dict(source, completesStep=False, nextSequenceOnComplete=None)
+            if getattr(self, 'equipped_item', lambda slot: 0)(8) == 4196:
+                invitation = dict(source['scenes'][0], scene=3, talkLines=1)
+                banquet = dict(scene=4, role='cutscene', isCutscene=True, handsOverItems=False,
+                               cutscenes=[dict(id=i) for i in (144, 63, 224)])
+                it.update(headScene=3, scenes=[invitation, banquet], hasCutscene=True, completesStep=True,
+                          nextSequenceOnComplete=255, playPlan=[dict(scene=3, playAfter=None, when=None),
+                                                             dict(scene=4, playAfter=3, when=None)])
+            s.ctx.update(quest=qid, seq=1)
+            self._scene_begin(s, step, it, 'talk')
+            return
         who = {n['enpcBaseId'] for n in (st or {}).get('targetEnpc', [])}
         it = scene_interaction(self.scene_docs, qid, st, base) if self.scene_docs is not None and base in who else None
         if it is not None:

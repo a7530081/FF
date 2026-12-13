@@ -192,3 +192,8 @@ OF_E27_TELEPORT、OF_E27_CHOCOBO_COMPANION、OF_E27_GLAMOUR、OF_E27_GC 全部�
 ## 65872 銅刃之中的正義（只在已有進度時順帶觀察）
 
 OF_QUEST_TRIAL 清單含 65872，另開 OF_QB39=1、OF_QUEST_BATTLE=instance、OF_DUTY=1、OF_QB_PROMPT=1、OF_SCENES_NEW=1。嚴格名稱模式仍關閉此戰。波德溫場景 2，確認戰鬥區 273、四名敵人及回到西薩納蘭後是否能找 1002058 回報。不要求另練角色。
+
+
+## 66088 王宮的晚餐會（已有進度才順路觀察）
+
+OF_QUEST_TRIAL 清單含 66088、OF_SCENES_NEW=1。工程端查 66177 發獎與穿戴紀錄。正常戴著義士的耳飾和巴薩羅繆對話，觀察進場後是否恢復操作、能否找勞班回報。不要求刻意丟棄物品或重跑。

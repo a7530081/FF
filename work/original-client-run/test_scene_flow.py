@@ -108,6 +108,24 @@ check(plays(nx) == [5], 'reward scene follows the cutscene')
 fin = r.on_return(5, [1, 0])
 check(finishes(fin) == 1 and any(m['op'] == 'complete' for m in fin.rules), 'complete after reward')
 
+# 66088 uses a branch selected from the equipment mirror; verify that the
+# installed script still distinguishes admission and refusal before replay.
+with open(os.path.join(LANE, '..', 'story', 'scenes', '66088.json'), encoding='utf-8') as file:
+    banquet = json.load(file)
+with open(os.path.join(LANE, 'quests', 'trial', '66088.json'), encoding='utf-8') as file:
+    dinner_trial = json.load(file)
+qualification = banquet['hooks']['IsQualified']['steps'][0]
+check([banquet['defines'][k]['value'] for k in ('ACTOR1','RITEM0')] == [1001821,4196] and
+      '== SEQ_1 and p3 == ACTOR1 and p1:IsItemsEquipped(RITEM0) == false' in qualification['condition'] and
+      qualification['args'] == [False, {'define':'QUALIFICATION_EQUIP'}], 'guard requires equipped earring')
+dinner_scenes = {s['scene']:s['steps'] for s in banquet['scenes']}
+check(all(any(x.get('speakerKey') == 'BARTHOLOMEW' for x in dinner_scenes[i]) for i in (3,5)) and
+      [c for x in dinner_scenes[4] for c in x.get('cutsceneIds', [])] == [144,63,224] and
+      any(x['method'] == 'Skip' and x['args'] == [{'define':'SKIP_FINALIZE_AUTO_FADEIN'}] for x in dinner_scenes[4]),
+      'guard and banquet cutscene source')
+check(any(it['actorId'] == 1001821 and it['headScene'] == 5 and not it['completesStep']
+          for it in dinner_trial['steps'][1]['interactions']), 'denial cannot advance the trial')
+
 # QB38: the source binding is ambiguous. Exercise the candidate only in this test.
 import qb38_candidate
 with open(os.path.join(LANE, '..', 'story', 'scenes', '66087.json'), encoding='utf-8') as file:
