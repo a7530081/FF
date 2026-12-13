@@ -823,6 +823,17 @@ def build_quest(qid, srcs, trade, intro):
                 r.update(seed=None, seedBasis='refused: nibble %s also used by a counter or target gate of the seq' % x['var'])
                 item_rows.append(r)
                 continue
+            if qid==65916 and seq in (1,2,255):
+                # GetEventItems names adjacent versions too. Only the current recipient's letter is held.
+                scene = {1:1,2:2,255:3}[seq]
+                trade, = [s['args'] for s in lua_scene(lua,scene)['steps'] if s.get('method')=='NpcTrade']
+                index = x['eventItemId']-2000186
+                if (index not in range(3) or x['define']!=f'ITEM{index}' or x['var']!=('UI8BH','UI8BL','UI8CH')[index]
+                        or trade[3:]!=[{'define':f'ITEM{scene-1}'},1,False]):
+                    raise ValueError('65916 letter exchange changed')
+                r.update(seed=int(index==scene-1),seedBasis=f'Scene {scene} NpcTrade x1; one active letter at a time (INFERRED)')
+                item_rows.append(r)
+                continue
             if qid in (65711,65915) and seq == 255:
                 trade, = [s['args'] for s in lua_scene(lua,5)['steps'] if s.get('method')=='NpcTrade']
                 counts = {a['define']: n for a,n in zip(trade[3::3],trade[4::3],strict=True)}

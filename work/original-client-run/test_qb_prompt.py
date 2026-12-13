@@ -1562,6 +1562,33 @@ b=bridge(148,active=[(65915,255)],level=10)
 talk(b,obj(1317430),65915)
 check('65915 baseline unchanged',plays(b)==[94],b.logs[-4:])
 
+env(**pouch_env)
+b=bridge(148,completed=[65915],level=10)
+talk(b,obj(1317430),65916)
+ret(b,65916,0,[1,0,0])
+check('65916 accept',plays(b)==[0] and len(qops(b,'accept'))==1,b.logs[-5:])
+for stage,site,scene,slot in ((1,2299929,1,'UI8BH'),(2,1146385,2,'UI8BL'),(255,1317437,3,'UI8CH')):
+    for confirm in (0,1):
+        b=bridge(148,active=[(65916,stage)],level=10)
+        letter=entry(65916,stage,counters={slot:1})
+        b.evmirror.active[65916]=letter
+        talk(b,obj(site),65916)
+        ret(b,65916,scene,[confirm,0,0])
+        trades=qops(b,'hand-over')
+        check('65916 trade %d confirm %d'%(scene,confirm),plays(b)==[scene] and len(trades)==confirm and
+              (not trades or [(i['eventItemId'],i['count']) for i in trades[0]['items']]==[(2000185+scene,1)]),b.logs[-5:])
+        if trades:
+            answer(b,entry=letter if stage==255 else entry(65916,2 if stage==1 else 255))
+            if stage==255:
+                ret(b,65916,96,[1,0,0])
+        reward=confirm and stage==255
+        check('65916 result %d confirm %d'%(scene,confirm),plays(b)==[scene]+[96]*reward and
+              len(qops(b,'complete'))==reward,b.logs[-5:])
+env(**dict(pouch_env,QUEST_REPORT_TRADE='0'))
+b=bridge(148,active=[(65916,255)],level=10)
+talk(b,obj(1317437),65916)
+check('65916 baseline unchanged',plays(b)==[96],b.logs[-4:])
+
 song86 = dict(TRIAL, QUEST_TRIAL='66503', QB86='1', QUEST_EOBJ='1', QUEST_REPORT_TRADE='1')
 for key,value in [('QB86','0'),('QB_BIND','strict'),('DUTY','0'),('QB_PROMPT','0'),('QUEST_BATTLE','prompt'),
                   ('QUEST_EOBJ','0'),('QUEST_REPORT_TRADE','0'),('QUEST_VARS_SEED','off')]:

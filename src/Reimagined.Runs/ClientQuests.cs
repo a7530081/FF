@@ -197,6 +197,8 @@ public sealed class QuestCatalog
         if (matches.Length != 1) return 0;
         var row = matches[0];
         // The extracted report omits scene 5 (NpcTrade ITEM0 x1) before reward 94.
+        if (questId==65916 && Number(step,"seq")==255 && targets[0]==1000741 && Number(row,"headScene")==96)
+            return targets[0]; // Scene 3 trades ITEM2 before the sole reward scene.
         if (questId==65915 && Number(step,"seq")==255 && targets[0]==1000748 && Number(row,"headScene")==94)
             return targets[0];
         if (!row.TryGetProperty("handsOverItems",out var trade) || trade.ValueKind != JsonValueKind.True ||
@@ -1191,6 +1193,12 @@ public sealed class QuestRules(QuestCatalog catalog)
         var st = q.Step(p.Seq);
         if (st is null || st.Type is not ("deliver-item" or "report")) return (false, "not-a-hand-over-step", null);
         if (!st.TargetNpcs.Contains(npc)) return (false, "wrong-npc", null);
+        if (q.Id==65916 && ReportTrades && QuestVars.On && QuestVars.SeedOn)
+        {
+            var letter=(p.Seq,npc) switch { (1,1001280)=>"UI8BH", (2,1000483)=>"UI8BL",
+                (255,1000741) when st.ReportTradeNpc==npc=>"UI8CH", _=>null };
+            if (letter==null || p.Counters.GetValueOrDefault(letter)!=1) return (false,"letter-required",null);
+        }
         if (q.IsTrial && q.Id==69391 && (!ReportTrades || p.Seq!=255 || st.ReportTradeNpc!=npc ||
             p.Counters.GetValueOrDefault("UI8BH")!=1)) return (false,"egg-required",null);
         if (q.IsTrial && q.Id==65711 && (!ReportTrades || p.Seq!=255 || st.ReportTradeNpc!=npc ||

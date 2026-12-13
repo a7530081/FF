@@ -206,7 +206,7 @@ Check("structural_report_trades_require_confirmation_and_allow_reward_retry", ()
     {
         var rules = new QuestRules(plain);
         var selected = plain.Quests.Values.Where(q=>q.Step(255)?.ReportTradeNpc > 0).ToArray();
-        True(selected.Length==32, $"review structural trade coverage {selected.Length}");
+        True(selected.Length==33 && selected.Single(q=>q.Id==65916).Step(255)!.ReportTradeNpc==1000741, $"review structural trade coverage {selected.Length}");
         foreach(var q in selected)
         {
             var log=new ClientQuestLog();
@@ -220,6 +220,31 @@ Check("structural_report_trades_require_confirmation_and_allow_reward_retry", ()
                 Environment.SetEnvironmentVariable(k,"1");
             }
             True(!rules.HandOver(log,q,npc+1).Ok && rules.CompleteBlock(log,q,npc)=="trade-first",$"wrong target {q.Id}");
+            if(q.Id==69390)
+            {
+                log.Active[q.Id].Counters["UI8BH"]=2;
+                True(!rules.HandOver(log,q,npc).Ok && rules.CompleteBlock(log,q,npc)=="trade-first","missing third egg sac");
+                log.Active[q.Id].Counters["UI8BH"]=3;
+            }
+            if(q.Id==65916)
+            {
+                var vars=Environment.GetEnvironmentVariable(QuestVars.Switch);
+                var seed=Environment.GetEnvironmentVariable(QuestVars.SeedSwitch);
+                try
+                {
+                    Environment.SetEnvironmentVariable(QuestVars.Switch,"1");
+                    Environment.SetEnvironmentVariable(QuestVars.SeedSwitch,null);
+                    log.Active[q.Id].Counters["UI8BL"]=1;
+                    True(!rules.HandOver(log,q,npc).Ok && rules.CompleteBlock(log,q,npc)=="trade-first","previous letter cannot finish relay");
+                    log.Active[q.Id].Counters.Clear();
+                    log.Active[q.Id].Counters["UI8CH"]=1;
+                }
+                finally
+                {
+                    Environment.SetEnvironmentVariable(QuestVars.Switch,vars);
+                    Environment.SetEnvironmentVariable(QuestVars.SeedSwitch,seed);
+                }
+            }
             True(rules.HandOver(log,q,npc).Ok && rules.CompleteBlock(log,q,npc)==null,$"confirmed {q.Id}");
             True(rules.HandOver(log,q,npc).Ok && rules.CompleteBlock(log,q,npc)==null,$"retry {q.Id}");
         }
