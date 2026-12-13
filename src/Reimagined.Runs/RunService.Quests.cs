@@ -71,9 +71,12 @@ public sealed partial class RunService
         // E19: sibling variants (65880 join variant / 65881 start-class variant) are both listed; only one of them may ever be taken (IC-QUEST-ALIAS)
         if (rules.Catalog.Aliases.TryGetValue(questId, out var sib) && sib.Any(a => log.Active.ContainsKey(a) || log.Completed.Contains(a))) return Refuse("accept", questId, "alias-taken");
         if (rules.AcceptBlock(log, q, career.SelectedJobId, Level(career, career.SelectedJobId), OriginalClassJobId(career)) is { } why) return Refuse("accept", questId, why);
+        bool envoy = q.Steps.Any(step => step.Type == "envoy-flight");
+        if (envoy && (envoyRead is null || !EnvoyDefinition(q))) return Refuse("accept",questId,"envoy-not-configured");
         bool station = q.Step(q.NextSeq(0) ?? 255)?.Type == "station-proof";
         if (station && (stationRead is null || !IsReceiptStation(q))) return Refuse("accept",questId,"station-not-configured");
         var (p, entry) = rules.Accept(log, q, QuestCatalog.ClassJobIds.GetValueOrDefault(career.SelectedJobId, 0));
+        if (envoy) p.EnvoyAcceptance = operation.Id;
         if (station) p.Station = new StationJournal(operation.Id, []);
         return new QuestOutcome("accept", questId, true, null, entry, false, false, null, [], p.Slot);
     });

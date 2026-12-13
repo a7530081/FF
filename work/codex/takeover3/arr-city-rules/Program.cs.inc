@@ -112,6 +112,101 @@ var shadowCat=QuestCatalog.LoadTrial(shadowPath,original);
 var shadowDef=QuestBattleInstanceDef.Load(Path.Combine(root,"work/codex/takeover3/arr-city-rules/qb38-open.json"))[66087];
 Need(!shadowDef.Waive && !shadowDef.AllBound && shadowDef.Enemies.Count==34 && plain.Find(66087)==null,"QB38 stays offline");
 
+// Verify all six legs against the original ToDo placements and the next target city.
+var envoyDoc=JsonNode.Parse(File.ReadAllBytes(original))!.AsObject();
+var envoyRows=JsonNode.Parse(File.ReadAllBytes(Path.Combine(root,"data/original-client/quests/definitions-e25d.json")))!
+    ["quests"]!.AsArray().Where(x=>(int)x!["questId"]! is 66043 or 66064 or 66082).ToArray();
+Need(envoyRows.Length==3,"three envoy definitions");
+foreach(var row in envoyRows)
+{
+    var id=(int)row!["questId"]!;
+    var copy=row.DeepClone();
+    JsonNode Step(int n)=>copy["steps"]!.AsArray().Single(x=>(int)x!["seq"]! == n)!;
+    foreach(int n in new[]{3,7})
+    {
+        var leg=RunService.EnvoyLeg(id,n)!;
+        var step=Step(n);
+        var point=step["targetEobj"]!.AsArray().Single(x=>x!["levelRow"]!=null)!;
+        Need((string)step["type"]! == "wait-at-location" && (int)point["territoryId"]! == leg.From &&
+            (int)point["levelRow"]! == leg.Placement && (int)point["eobjId"]! == leg.Object &&
+            (int)Step(n-1)["targetEnpc"]![0]!["territoryId"]! == leg.From &&
+            (int)Step(n+1)["targetEnpc"]![0]!["territoryId"]! == leg.To,"leg source and destination");
+        step["targetEobj"]=new JsonArray(point.DeepClone());
+        step["type"]="envoy-flight";
+    }
+    Need((string)Step(5)["type"]! == "investigate","appraisal source");
+    Step(5)["type"]="deliver-item";
+    Step(5)["targetEobj"]=new JsonArray();
+    envoyDoc["quests"]!.AsArray().Add(copy);
+}
+var envoyPath=Path.Combine(sandbox,"envoy.json");
+File.WriteAllText(envoyPath,envoyDoc.ToJsonString());
+var envoyCat=QuestCatalog.LoadTrial(envoyPath,original);
+
+void CheckEnvoy(string job)
+{
+    const int id=66064;
+    var s=Fresh(job,envoyCat,oldTable,true);
+    RunService.EnvoyArrival? receipt=null;
+    void Attach()=>s.AttachEnvoyArrivals((op,qid)=>receipt,true);
+    No(s.QuestAccept(Op(),id,1004004),"flight host missing");
+    Attach();
+    var accept=Op();
+    Yes(s.QuestAccept(accept,id,1004004),"envoy after banquet");
+    void Fly(int n)
+    {
+        var leg=RunService.EnvoyLeg(id,n)!;
+        var flight=new RunService.EnvoyArrival(accept.OwnerId,accept.CharacterId,accept.Id,leg,true);
+        void Locate(int zone)=>s.SaveTownLocation(accept.OwnerId,accept.CharacterId,new TownLocation(zone,1,2,3,0));
+        QuestOutcome Send(RunService.EnvoyArrival a)
+        {
+            receipt=a;
+            return s.QuestEnvoyArrival(Op(),id);
+        }
+        Locate(leg.From);
+        No(s.QuestInteract(Op(),id,leg.Object,leg.Placement),"interaction alone is not arrival");
+        No(Send(flight with {Arrived=false}),"cancel");
+        No(Send(flight),"still in origin");
+        Locate(129);
+        No(Send(flight),"wrong zone");
+        Locate(leg.To);
+        No(Send(flight with {Owner="other"}),"foreign owner");
+        No(Send(flight with {Acceptance="old"}),"prior attempt");
+        No(Send(flight with {Flight=leg with {Placement=leg.Placement+1}}),"wrong gangplank");
+        No(Send(flight with {Flight=RunService.EnvoyLeg(id,10-n)!}),"wrong leg");
+        receipt=flight;
+        var arrived=Op();
+        Yes(s.QuestEnvoyArrival(arrived,id),"confirmed flight");
+        s=Fresh(job,envoyCat,oldTable,true);
+        Attach();
+        Yes(s.QuestEnvoyArrival(arrived,id),"same operation after reload");
+        No(Send(flight),"duplicate arrival");
+        var entry=s.GetQuestSnapshot(Op()).Active.Single(e=>e.Quest==id);
+        Need(entry.Seq==n+1 && entry.Counters["UI8BH"]==(n==3?1:0) && entry.Counters["UI8BL"]==1,"letters after flight");
+    }
+    Yes(s.QuestTalk(Op(),id,1001353),"envoy briefing");
+    Yes(s.QuestTalk(Op(),id,1004433),"first check-in");
+    Fly(3);
+    Yes(s.QuestTalk(Op(),id,1002693),"storm reception");
+    No(s.QuestInteract(Op(),id,2001676),"nearby object cannot appraise");
+    No(s.QuestTalk(Op(),id,1001029),"show letter first");
+    No(s.QuestHandOver(Op(),id,1000460),"wrong recipient");
+    Yes(s.QuestHandOver(Op(),id,1001029),"first appraisal");
+    No(s.QuestHandOver(Op(),id,1001029),"duplicate appraisal");
+    Yes(s.QuestTalk(Op(),id,1002695),"second check-in");
+    Fly(7);
+    Yes(s.QuestTalk(Op(),id,1002830),"serpent reception");
+    No(s.QuestComplete(Op(),id,1000460,-1),"second letter required");
+    Yes(s.QuestHandOver(Op(),id,1000460),"second appraisal");
+    s=Fresh(job,envoyCat,oldTable,true);
+    Yes(s.QuestComplete(Op(),id,1000460,-1),"envoy report");
+    s=Fresh(job,plain,oldTable,true);
+    Yes(s.QuestAccept(Op(),66209,1002829),"sea city work");
+    Yes(s.QuestComplete(Op(),66209,1000972,0),"sea city work reward");
+    var done=Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op());
+    Need(done.Active.Count==0 && done.Completed.Contains(id) && done.Completed.Contains(66209),"envoy chain persisted");
+}
+
 void CheckBanquet(string job,QuestCatalog cat)
 {
     const int id=66088, guard=1001821, ear=4196;
@@ -673,9 +768,10 @@ try
             CheckCaptain(job,captainTrial,bindings);
             CheckShadow(job);
             CheckBanquet(job,banquetTrial);
+            CheckEnvoy(job);
         }
         Console.WriteLine(JsonSerializer.Serialize(new {job,order,first,intro,firstXp,introXp,starterId,
-            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66088:0,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
+            starterXp,followId,followXp,station,next,accepted66086=ul,syntheticBattleResult=ul,syntheticKills=true,completedBeforeBattle=done,through=ul?69388:65737,isolatedOreReceipts=ul,isolatedStoneReceipts=ul,isolatedThrough=ul?66209:0,syntheticEnvoyArrivals=ul,syntheticShadowNoEnemies=ul,syntheticCaptainResult=ul,syntheticBaronDeath=ul}));
         cases++;
     }
     Need(cases==36,"case count");

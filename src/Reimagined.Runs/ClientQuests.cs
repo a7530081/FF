@@ -375,6 +375,9 @@ public sealed class QuestProgress
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public StationJournal? Station { get; set; }
 
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? EnvoyAcceptance { get; set; }
+
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public int ReportTradeConfirmed { get; set; }
 
@@ -685,7 +688,8 @@ public sealed class QuestRules(QuestCatalog catalog)
             if (!QuestVars.StepDone(row, p)) return (true, null, View(q.Id, p));
         }
         // Reopening after a cancelled reward acknowledges the same trade without a second debit.
-        if (ReportTrades && st.ReportTradeNpc == npc && npc > 0) p.ReportTradeConfirmed = npc;
+        if ((ReportTrades && st.ReportTradeNpc == npc && npc > 0) ||
+            (p.EnvoyAcceptance is not null && st.Type == "report")) p.ReportTradeConfirmed = npc;
         if (st.Type == "deliver-item") { p.Seq = q.NextSeq(p.Seq) ?? 255; p.Credited = QuestVars.On ? null : p.Credited; InitCounters(q, p); QuestVars.Seed(q, p); }
         return (true, null, View(q.Id, p));
     }
@@ -730,7 +734,7 @@ public sealed class QuestRules(QuestCatalog catalog)
         if (st is null || st.Type != "report") return "not-ready";
         if (!st.TargetNpcs.Contains(npc)) return "wrong-npc";
         if (q.Trade is not null && TradeMulti.On) return TradeMulti.CompleteBlock(q, p);   // E27-handover: a single report trade comes first
-        if (ReportTrades && st.ReportTradeNpc > 0 && p.ReportTradeConfirmed != npc) return "trade-first";
+        if ((p.EnvoyAcceptance is not null || (ReportTrades && st.ReportTradeNpc > 0)) && p.ReportTradeConfirmed != npc) return "trade-first";
         return null;
     }
 }
