@@ -79,8 +79,7 @@ void Spacing(List<(long Tick, string Id)> seq, string id, double recastSeconds)
 // Gem phase: after a summon, the next GCDs of that element are its attuned forms, as many as the attunement stacks (2 fire, 4 earth/wind).
 void Phase(List<(long Tick, string Id)> seq, string summon, string[] forms, int stacks)
 {
-    var gcds = seq.Where(x => x.Id != "acn.energy_drain" && x.Id != "acn.fester" && x.Id != "smn.painflare" && x.Id != "acn.lucid_dreaming" &&
-        x.Id != "acn.summon_carbuncle" && x.Id != "acn.aethercharge").Select(x => x.Id).ToList();
+    var gcds = seq.Where(x => x.Id != "acn.energy_drain" && x.Id != "acn.fester" && x.Id != "smn.painflare" && x.Id != "acn.lucid_dreaming").Select(x => x.Id).ToList();
     var at = gcds.IndexOf(summon);
     Require(at >= 0, $"{summon} not cast. Seq: {Show(seq)}");
     var next = gcds.Skip(at + 1).Take(stacks).ToArray();
@@ -96,6 +95,69 @@ Check("band1_15.catalog_loads_with_the_hooks", () =>
     Require(catalog.Ability("acn.summon_topaz").RequiredQuestId == 66639, "黃寶石召喚 gate 66639 (TC Action 25803 UnlockLink)");
     Require(catalog.Ability("smn.summon_ifrit").RequiredQuestId == 66627 && catalog.Ability("smn.summon_titan").RequiredQuestId == 66628 &&
             catalog.Ability("smn.summon_garuda").RequiredQuestId == 66631, "Egi gates 66627/66628/66631");
+});
+Check("band1_15.tc_25798_25800_cast_cost_and_recast_boundaries", () =>
+{
+    const string summon = "acn.summon_carbuncle", charge = "acn.aethercharge", ruin = "acn.ruin";
+    const int cast = 3 * Tps / 2, gcd = 5 * Tps / 2, personal = 60 * Tps;
+    var world = new CombatWorld(catalog, Targets(1), rules: new CombatRules(SpecRotations: true));
+    world.AddActor("acn", Kit("ACN", 10), new CombatPoint(0, 0));
+    world.SetAutoCast("acn", false);
+    ActorSnapshot Actor() => world.Snapshot().Actors.Single();
+    void Use(string id, string target)
+    {
+        var result = world.RequestAbility("acn", id, target);
+        Require(result.Accepted, $"{id} refused at {world.Tick}: {result.Reason}");
+    }
+    void Events(string id, int action, long start, long end)
+    {
+        var events = world.Snapshot().Events.Where(e => e.ActorId == "acn" && e.AbilityId == id).ToArray();
+        Require(events.Single(e => e.Kind == "cast-started" && e.SourceActionId == action).Tick == start &&
+                events.Single(e => e.Kind == "cast-completed" && e.SourceActionId == action).Tick == end &&
+                !events.Any(e => e.Kind == "utility-used"), $"{action}: expected one cast, no extra utility");
+    }
+
+    int mana = Actor().Mana;
+    Use(summon, "acn");
+    world.Advance(cast - 1);
+    Require(Actor().Cast is { SourceActionId: 25798, StartedAt: 0, CompletesAt: cast } &&
+            Actor().Mana == mana && Actor().NextCastAt == gcd, "25798 must cast 1.5s before spending MP");
+    world.Advance();
+    Require(Actor().Cast is null && Actor().Mana == mana - 400, "25798 must spend exactly 400 MP on completion");
+    Events(summon, 25798, 0, cast);
+    world.Advance(gcd - cast - 1);
+    Require(!world.RequestAbility("acn", ruin, "target").Accepted, "25798 let Ruin through before 2.5s");
+    world.Advance();
+    Use(ruin, "target"); // Establish combat for Aethercharge.
+    world.Advance(gcd - 1);
+    Require(!world.RequestAbility("acn", charge, "acn").Accepted, "25800 weaved inside Ruin's GCD");
+    world.Advance();
+    mana = Actor().Mana;
+    Use(charge, "acn");
+    Events(charge, 25800, 2 * gcd, 2 * gcd);
+    Require(Actor().Cast is null && Actor().Mana == mana && Actor().NextCastAt == 3 * gcd,
+            "25800 must be instant, cost no MP and start group 58 for 2.5s");
+    Require(Actor().AbilityCooldowns?.GetValueOrDefault(charge) == 2 * gcd + personal,
+            "25800 group 10 must last 60s independently");
+    world.Advance(gcd - 1);
+    Require(!world.RequestAbility("acn", ruin, "target").Accepted, "25800 let Ruin through before 2.5s");
+    world.Advance();
+    Use(ruin, "target");
+    world.Advance(personal - gcd - 1);
+    Require(world.RequestAbility("acn", charge, "acn").Reason == "cooldown", "25800 ready before 60s");
+    world.Advance();
+    Use(charge, "acn");
+});
+Check("band1_15.auto_25798_25800_never_weave", () =>
+{
+    var seq = Run("ACN", 10, 80, []);
+    AtLeast(seq, "Lv10", "acn.summon_carbuncle", 1);
+    AtLeast(seq, "Lv10", "acn.aethercharge", 2);
+    Spacing(seq, "acn.aethercharge", 60);
+    var gcds = seq.Where(x => x.Id is not ("acn.energy_drain" or "acn.fester")).ToArray();
+    for (var i = 1; i < gcds.Length; i++)
+        Require(gcds[i].Tick - gcds[i - 1].Tick >= 5 * Tps / 2,
+                $"Lv10 shared recast: {gcds[i - 1]} -> {gcds[i]}");
 });
 Check("band1_15.lv1_ruin_only", () =>
 {
@@ -235,6 +297,9 @@ Check("band31_50.smn40_painflare_only_on_packs", () =>
     var pack = Run("SMN", 40, 70, q, enemies: 3);
     AtLeast(pack, "SMN40 three targets", "smn.painflare", 2);
     Never(pack, "SMN40 three targets", "acn.fester");
+    var locked = Run("SMN", 40, 70, [66639, 65997, 66627, 66628], enemies: 3);
+    Never(locked, "SMN40 before 66629", "smn.painflare");
+    AtLeast(locked, "SMN40 before 66629", "acn.fester", 2);
 });
 Check("band31_50.smn45_garuda_replaces_emerald", () =>
 {

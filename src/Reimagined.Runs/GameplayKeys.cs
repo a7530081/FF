@@ -19,7 +19,7 @@ public static class GameplayKeys
         ["enmityMultiplier"] = Kind.Parameter, ["filler"] = Kind.Parameter, ["weaponskill"] = Kind.Parameter,
         ["healArea"] = Kind.Parameter, ["positional"] = Kind.Parameter, ["positionalPotency"] = Kind.Parameter,
         // Timing: GCD, oGCD, charges, shared cooldown groups, animation lock.
-        ["castSeconds"] = Kind.Parameter, ["gcdSeconds"] = Kind.Parameter, ["ogcd"] = Kind.Parameter,
+        ["castSelfUtility"] = Kind.Parameter, ["castSeconds"] = Kind.Parameter, ["gcdSeconds"] = Kind.Parameter, ["ogcd"] = Kind.Parameter,
         ["animationLockSeconds"] = Kind.Parameter, ["maxCharges"] = Kind.Parameter, ["cooldownGroup"] = Kind.Parameter,
         ["cooldownSeconds"] = Kind.Parameter, ["cooldownByPermanentLevel"] = Kind.Parameter, ["durationSeconds"] = Kind.Parameter,
         ["durationByPermanentLevel"] = Kind.Parameter, ["instantAtPermanentLevel"] = Kind.Parameter,

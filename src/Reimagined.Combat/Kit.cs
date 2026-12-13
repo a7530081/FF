@@ -383,16 +383,24 @@ public sealed partial class CombatWorld
         return new(true, "accepted");
     }
 
-    /// <summary>Shared tail of every non-GCD action: gauges, statuses, recast/charges, animation lock and the event.</summary>
-    private void FinishUtility(ActorState actor, AbilityDefinition ability, string? targetId)
+    /// <summary>Apply utility effects once. Spells already have a cast event and shared recast.</summary>
+    private void FinishUtility(ActorState actor, AbilityDefinition ability, string? targetId, PendingCast? cast = null)
     {
-        var instance = actor.Id + ":utility:" + ++actor.CastCounter;
+        var instance = cast?.Id ?? actor.Id + ":utility:" + ++actor.CastCounter;
         GaugeTransactions(actor, ability, false);
         if (Gameplay.Number(ability, "grantsHawksEyeSeconds") is var eye and > 0)
             actor.HawksEye = new("hawks-eye", actor.Id, Tick + Seconds(eye), 0, 0, 3861, Tick);
         ApplyStatuses(actor, ability, "applyStatus", targetId is not null ? enemies.GetValueOrDefault(targetId) : null,
             targetId is not null ? actors.GetValueOrDefault(targetId) : null, instance);
         ExtendStatuses(actor, ability);
+        if (cast is not null)
+        {
+            // Group 58 is already running. Only a longer personal recast needs a separate timer.
+            var personal = Value(actor, ability, "cooldownSeconds");
+            if (personal > Gameplay.Number(ability, "gcdSeconds", 2.5))
+                actor.StartCooldown(ability.Id, cast.StartedAt, (long)(personal * TicksPerSecond));
+            return;
+        }
         if (MaxCharges(actor, ability) > 1 || Gameplay.Text(ability, "cooldownGroup").Length > 0) SpendCharge(actor, ability);
         else
         {

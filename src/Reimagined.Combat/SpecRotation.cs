@@ -30,7 +30,7 @@ public sealed partial class CombatWorld
 
     /// <summary>Off the GCD: flagged oGCDs and utilities (no attack, transition, heal, raise or cast role: they never start the GCD, BeginAbility).</summary>
     private bool SpecOffGlobal(AbilityDefinition a) =>
-        IsOffGlobal(a) || !Gameplay.IsAttack(a) && !Gameplay.IsTransition(a) && !Gameplay.IsHeal(a) && !Raises(a) && !CastRole(a);
+        IsOffGlobal(a) || !Gameplay.IsAttack(a) && !Gameplay.IsTransition(a) && !Gameplay.IsHeal(a) && !Raises(a) && !CastRole(a) && !CastSelfUtility(a);
 
     private bool SpecConditionsHold(SpecEntry entry, PlanContext plan)
     {

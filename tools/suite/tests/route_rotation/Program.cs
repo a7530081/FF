@@ -15,8 +15,8 @@
 //      row (UnlockLink) is used only while that quest is not reachable on this route (the host's interim rule; no quest is completed here);
 //   R3 MP at the confirm is at least the action's MP cost (snapshot SkillManaCosts); MP, HP, element/heart/soul/polyglot counters and every
 //      generic resource stay within [0, maximum] on every tick;
-//   R4 consecutive GCD actions (sheet gcd flag) are at least the sheet recast apart (minus 1 tick); an oGCD with at most one charge is not
-//      reused before its sheet recast;
+//   R4 enforce the TC global interval (including PGL leveled traits), separately from ACN 25800's personal cooldown
+//      and single-charge oGCD recasts. Allow one tick of tolerance on each clock;
 //   R5 the confirm is never refused (an intent the rules offered must be startable) and no cast is cancelled;
 //   R6 at least one action in the window (the automatic casting acts against a dummy in reach);
 //   R7 where data/jobs/spec-rotations/<job>.json has a bracket for the level, every off-GCD damage action used is one of that bracket's
@@ -73,6 +73,68 @@ HashSet<string>? SpecSet(string jobId, int level)
     }
     return null;
 }
+
+// Read TC directly: GeneratedAction does not carry the category or both cooldown groups.
+// Keep these expectations independent from the combat kit, planner and curated overrides.
+using var pglTraits = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(jobsDir, "generated/pgl/traits.json")));
+var speed = pglTraits.RootElement.GetProperty("traits").EnumerateArray()
+    .Where(t => t.GetProperty("id").GetInt32() is 364 or 365)
+    .ToDictionary(t => t.GetProperty("id").GetInt32(), t =>
+    {
+        var row = t.GetProperty("sheet");
+        if (row.GetProperty("classJobId").GetInt32() != 2 || row.GetProperty("quest").ValueKind != JsonValueKind.Null)
+            throw new InvalidDataException("R4 PGL speed trait class/quest changed");
+        var effect = t.GetProperty("parsed").GetProperty("items").EnumerateArray().Single(x => x.GetProperty("kind").GetString() == "percentEffect");
+        return (Level: row.GetProperty("level").GetInt32(), Percent: effect.GetProperty("percent").GetInt32());
+    });
+if (speed[364] != (1, 5) || speed[365] != (20, 10))
+    throw new InvalidDataException("R4 review TC PGL traits 364/365");
+using var pglActions = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(jobsDir, "generated/pgl/actions.json")));
+var weaponskills = pglActions.RootElement.GetProperty("actions").EnumerateArray()
+    .Where(a => a.GetProperty("sheet").GetProperty("gcd").GetBoolean() &&
+                a.GetProperty("sheet").GetProperty("actionCategory").GetProperty("id").GetInt32() == 3)
+    .ToDictionary(a => a.GetProperty("id").GetInt32(), a => a.GetProperty("sheet").GetProperty("recastSeconds").GetDecimal());
+
+using var acnActions = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(jobsDir, "generated/acn/actions.json")));
+var spells = acnActions.RootElement.GetProperty("actions").EnumerateArray()
+    .Where(a => a.GetProperty("id").GetInt32() is 163 or 25798 or 25800)
+    .ToDictionary(a => a.GetProperty("id").GetInt32(), a => a.GetProperty("sheet"));
+foreach (var (id, name) in new[] { (25798, "acn.summon_carbuncle"), (25800, "acn.aethercharge") })
+    if (catalog.Ability(name).SourceActionIds.FirstOrDefault() != id)
+        throw new InvalidDataException($"R4 {name} must point to TC Action {id}");
+foreach (var id in new[] { 163, 25798, 25800 })
+{
+    var row = spells[id];
+    if (!row.GetProperty("gcd").GetBoolean() || row.GetProperty("actionCategory").GetProperty("id").GetInt32() != 2 ||
+        row.GetProperty("cooldownGroup").GetInt32() != (id == 25800 ? 10 : 58) ||
+        (id == 25800 ? row.GetProperty("additionalCooldownGroup").GetInt32() != 58 : row.GetProperty("additionalCooldownGroup").ValueKind != JsonValueKind.Null) ||
+        row.GetProperty("recastSeconds").GetDecimal() != (id == 25800 ? 60m : 2.5m) || row.GetProperty("maxCharges").GetInt32() > 1)
+        throw new InvalidDataException($"R4 review TC ACN Action {id} cooldown groups");
+}
+long Ticks(JsonElement row) => (long)Math.Round(row.GetProperty("recastSeconds").GetDecimal() * CombatWorld.TicksPerSecond);
+var acnGlobal = Ticks(spells[25798]); // group 58, cross-checked against Ruin; 25800's own recast belongs to group 10
+var acnPersonal = Ticks(spells[25800]);
+
+long GlobalTicks(string job, int level, int action, long raw)
+{
+    if (job == "ACN" && action is 25798 or 25800) return acnGlobal;
+    if (job != "PGL" || !weaponskills.TryGetValue(action, out var secondsBase)) return raw;
+    // Trait 365 replaces 364; MNK's next tier does not apply to PGL.
+    var reduction = speed.Values.Where(x => x.Level <= level).OrderBy(x => x.Level).LastOrDefault().Percent;
+    return (long)Math.Round(secondsBase * CombatWorld.TicksPerSecond * (100 - reduction) / 100m, MidpointRounding.ToEven);
+}
+
+static bool Early(long elapsed, long required) => elapsed < required - 1;
+foreach (var (lv, expected) in new[] { (19, 142), (20, 135), (40, 135) })
+{
+    var ticks = GlobalTicks("PGL", lv, 53, 150);
+    if (ticks != expected || !Early(expected - 2, ticks) || Early(expected - 1, ticks) || GlobalTicks("PGL", lv, 36940, 60) != 60)
+        throw new InvalidDataException($"R4 PGL L{lv} speed/tolerance boundary failed");
+}
+if (GlobalTicks("ACN", 10, 25798, 150) != 150 || GlobalTicks("ACN", 10, 25800, acnPersonal) != 150 ||
+    !Early(148, acnGlobal) || Early(149, acnGlobal) || acnPersonal != 3600 || !Early(3598, acnPersonal) || Early(3599, acnPersonal))
+    throw new InvalidDataException("R4 ACN shared/personal cooldown boundary failed");
+Console.WriteLine("R4 TC checks passed: PGL L19/20/40, ACN 25798/25800 shared and personal clocks, -2 rejected/-1 allowed");
 
 var starting = catalog.Jobs.Where(j => j.BaseJobId is null && j.PromotionLevel <= 1 && j.RequiredUnlocks.Count == 0)
     .Select(j => j.Id).OrderBy(x => x, StringComparer.Ordinal).ToList();
@@ -202,6 +264,8 @@ CaseResult RunCase(string jobId, int level, string tag)
         if (cost > mpBefore) r.Bad($"R3 tick {snap.Tick} {intent.AbilityId} confirmed with {mpBefore} MP below its cost {cost}");
         var actionId = ability.SourceActionIds.FirstOrDefault();
         var sheet = actionId > 0 ? Sheet(job, actionId) : null;
+        if (jobId == "ACN" && actionId is 25798 or 25800 && sheet is not { Gcd: true })
+            r.Bad($"R4 ACN Action {actionId} missing GCD row");
         if (sheet is null) { r.Info.Add($"{intent.AbilityId}: no sheet row, R2/R4 not checked"); }
         else
         {
@@ -211,9 +275,13 @@ CaseResult RunCase(string jobId, int level, string tag)
             if (sheet.Gcd)
             {
                 r.Gcds++;
-                if (lastGcd >= 0 && snap.Tick - lastGcd < lastGcdRecast - 1)
-                    r.Bad($"R4 tick {snap.Tick} GCD {intent.AbilityId} {snap.Tick - lastGcd} ticks after the previous GCD (sheet recast {lastGcdRecast} ticks)");
-                lastGcd = snap.Tick; lastGcdRecast = recast;
+                if (lastGcd >= 0 && Early(snap.Tick - lastGcd, lastGcdRecast))
+                    r.Bad($"R4 tick {snap.Tick} GCD {intent.AbilityId} {snap.Tick - lastGcd} ticks after the previous GCD (TC global interval {lastGcdRecast} ticks)");
+                lastGcd = snap.Tick;
+                lastGcdRecast = GlobalTicks(jobId, level, actionId, recast);
+                if (jobId == "ACN" && actionId == 25800 && lastUse.TryGetValue(actionId, out var previousCharge) &&
+                    Early(snap.Tick - previousCharge, acnPersonal))
+                    r.Bad($"R4 tick {snap.Tick} ACN 25800 reused after {snap.Tick - previousCharge} ticks (TC group 10 recast {acnPersonal})");
             }
             else
             {

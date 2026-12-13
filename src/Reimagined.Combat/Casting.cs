@@ -26,7 +26,7 @@ public sealed partial class CombatWorld
         if (actor.Cast is not null && actor.OriginalKit && !actor.ClientTimed && ability.Category != AbilityCategory.Limit) return new(false, "actor-busy");
         var clientIntent = autoDeciding && actor.ClientTimed && !confirmingIntent;     // E8 ClientTimed.cs
         if (clientIntent && actor.Intent is not null) return new(false, "awaiting-client-request");
-        if (!Gameplay.IsAttack(ability) && !Gameplay.IsTransition(ability) && !Gameplay.IsHeal(ability) && !Raises(ability) && !CastRole(ability))
+        if (!Gameplay.IsAttack(ability) && !Gameplay.IsTransition(ability) && !Gameplay.IsHeal(ability) && !Raises(ability) && !CastRole(ability) && !CastSelfUtility(ability))
             return clientIntent ? (ClientUtilityRestriction(actor, ability, targetId) is { } blocked ? new(false, blocked) : Intend(actor, ability, targetId ?? actor.Id))
                 : UseUtility(actor, ability, targetId, destination);
         if (actor.Cast is not null || !offGlobal && actor.NextCastAt > Tick) return new(false, "actor-busy");
@@ -55,7 +55,7 @@ public sealed partial class CombatWorld
         var haste = actor.HasteUntil > Tick ? actor.HasteMultiplier : 1;
         var instance = actor.Id + ":" + ++actor.CastCounter;
         var duration = instant ? 0 : CastDuration(actor,ability);
-        if (!Gameplay.IsHeal(ability) && !Gameplay.Flag(ability, "areaCenteredOnCaster")) actor.TargetId = target.Value.Id;
+        if (!CastSelfUtility(ability) && !Gameplay.IsHeal(ability) && !Gameplay.Flag(ability, "areaCenteredOnCaster")) actor.TargetId = target.Value.Id;
         actor.Cast = new PendingCast(instance, ability, target.Value.Id, Tick, Tick + duration,
             manaCost, consumesHeart, instant, usesInstantCharge, actor.Position, destination, manual);
         // One shared GCD cadence (per-skill length from data, 2.5 s by default); oGCD actions do not touch it.
@@ -70,6 +70,9 @@ public sealed partial class CombatWorld
         if (duration == 0) ResolveCast(actor);
         return new(true, "accepted");
     }
+
+    // Self-targeted utilities on the shared recast need the normal cast, MP and interrupt path.
+    private static bool CastSelfUtility(AbilityDefinition ability) => Gameplay.Flag(ability, "castSelfUtility");
 
     /// <summary>E10 (rule role-sleep-cast-v1, implementation_choice from the TC Action sheet): Sleep 25880 and Repose 16560 are GCD
     /// spells with a 2.5 s cast, 2.5 s recast and MP 800 / 600 in TC (CastType 1, CooldownGroup 58), not instant utilities: with
@@ -106,7 +109,7 @@ public sealed partial class CombatWorld
 
     private (string Id, CombatPoint Position)? SpellTarget(ActorState actor, AbilityDefinition ability, string? id)
     {
-        if (Gameplay.Flag(ability, "areaCenteredOnCaster")) return (actor.Id, actor.Position);
+        if (CastSelfUtility(ability) || Gameplay.Flag(ability, "areaCenteredOnCaster")) return (actor.Id, actor.Position);
         if (Raises(ability))
         {
             var fallen = id is null ? null : actors.GetValueOrDefault(id);
@@ -222,6 +225,13 @@ public sealed partial class CombatWorld
             else actor.UmbralHearts = Math.Max(0, actor.UmbralHearts - 1);
         }
         if (cast.UsesInstantCharge && actor.InstantCharges > 0) actor.InstantCharges--;
+        if (CastSelfUtility(ability))
+        {
+            FinishUtility(actor, ability, actor.Id, cast);
+            Emit("cast-completed", actor.Id, actor.Id, ability.Id, manaCost, SourceAction(ability), cast.Id,
+                castStartedAt: cast.StartedAt, resolvesAt: cast.CompletesAt);
+            return;
+        }
         if (CastRole(ability))
         {
             // role-sleep-cast-v1: the role effect lands when the cast resolves

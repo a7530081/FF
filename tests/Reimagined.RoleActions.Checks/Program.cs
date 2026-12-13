@@ -58,6 +58,7 @@ EncounterDefinition Boss(bool attacks = false) => new("ra-boss", "Checks boss",
 Check("grants_match_the_tc_sheet_for_every_loaded_job", () =>
 {
     var grants = 0;
+    var lucidJobs = new HashSet<string>();
     foreach (var grant in extension.GetProperty("grants").EnumerateArray())
     {
         var jobId = grant.GetProperty("job").GetString()!;
@@ -65,20 +66,39 @@ Check("grants_match_the_tc_sheet_for_every_loaded_job", () =>
         if (job is null) continue;
         foreach (var idElement in grant.GetProperty("abilityIds").EnumerateArray())
         {
-            var ability = catalog.Ability(idElement.GetString()!);
-            Require(job.RequiredRoleAbilityIds.Contains(ability.Id), $"{jobId} lacks {ability.Id}");
-            Require(job.CanUseClassSkill(ability), $"{jobId} cannot use {ability.Id}");
-            var rec = Generated(jobId, ability.SourceActionIds[0]) ?? throw new InvalidOperationException($"{jobId}: no generated record {ability.SourceActionIds[0]}");
-            Require(rec.GetProperty("flags").GetProperty("roleAction").GetBoolean(), $"{ability.SourceActionIds[0]} is not a role action in the sheet");
-            Require(rec.GetProperty("name").GetString() == ability.Name, $"{ability.Id} name {ability.Name} != TC {rec.GetProperty("name").GetString()}");
-            var sheet = rec.GetProperty("sheet");
-            Require(sheet.GetProperty("unlockLevel").GetInt32() == ability.MinPermanentLevel, $"{ability.Id} level {ability.MinPermanentLevel}");
-            if (ability.Gameplay.TryGetProperty("cooldownSeconds", out var cd))
-                Require(Math.Abs(sheet.GetProperty("recastSeconds").GetDouble() - cd.GetDouble()) < 0.001, $"{ability.Id} recast");
-            Require(Math.Abs(sheet.GetProperty("castSeconds").GetDouble() - (ability.Gameplay.TryGetProperty("castSeconds", out var cs) ? cs.GetDouble() : 0)) < 0.001, $"{ability.Id} cast");
+            var requested = catalog.Ability(idElement.GetString()!);
+            Require(job.CanUseClassSkill(requested), $"{jobId} cannot use {requested.Id}");
+            var action = requested.SourceActionIds[0];
+            var owners = job.CoreAbilityIds.Concat(job.RequiredRoleAbilityIds).Concat(job.AllowedSkillIds)
+                .Distinct().Select(catalog.Ability).Where(a => a.SourceActionIds.Contains(action)).ToArray();
+            Require(owners.Length == 1, $"{jobId} action {action} has {owners.Length} owners");
+            var owner = owners.Single();
+            Require(job.RequiredRoleAbilityIds.Contains(owner.Id), $"{jobId} lacks role grant {owner.Id}");
+            Require(job.CanUseClassSkill(owner), $"{jobId} cannot use {owner.Id}");
+            if (action == 7562 && jobId is "ACN" or "SMN")
+            {
+                Require(requested.Id == "caster.lucid_dreaming" && owner.Id == "acn.lucid_dreaming",
+                    $"{jobId} should retain its own 7562");
+                Require(RoleActionCatalog.LastSkipped.Contains($"{jobId}: action 7562 already owned through another ability"),
+                    $"{jobId} missing duplicate grant diagnostic");
+                Require(lucidJobs.Add(jobId), $"{jobId} duplicate 7562 grant");
+            }
+            else Require(owner.Id == requested.Id, $"{jobId} expected {requested.Id}, got {owner.Id}");
+            var rec = Generated(jobId, action) ?? throw new InvalidOperationException($"{jobId}: no generated record {action}");
+            foreach (var ability in new[] { requested, owner }.DistinctBy(a => a.Id))
+            {
+                Require(rec.GetProperty("flags").GetProperty("roleAction").GetBoolean(), $"{ability.SourceActionIds[0]} is not a role action in the sheet");
+                Require(rec.GetProperty("name").GetString() == ability.Name, $"{ability.Id} name {ability.Name} != TC {rec.GetProperty("name").GetString()}");
+                var sheet = rec.GetProperty("sheet");
+                Require(sheet.GetProperty("unlockLevel").GetInt32() == ability.MinPermanentLevel, $"{ability.Id} level {ability.MinPermanentLevel}");
+                if (ability.Gameplay.TryGetProperty("cooldownSeconds", out var cd))
+                    Require(Math.Abs(sheet.GetProperty("recastSeconds").GetDouble() - cd.GetDouble()) < 0.001, $"{ability.Id} recast");
+                Require(Math.Abs(sheet.GetProperty("castSeconds").GetDouble() - (ability.Gameplay.TryGetProperty("castSeconds", out var cs) ? cs.GetDouble() : 0)) < 0.001, $"{ability.Id} cast");
+            }
             grants++;
         }
     }
+    Require(lucidJobs.Count == 2, "expected 7562 grants for ACN and SMN");
     Require(grants >= 40, "only " + grants + " grants checked");
 });
 
@@ -265,7 +285,7 @@ Check("reprisal_for_marauder_and_caster_role_for_arcanist", () =>
     world.AddActor("m", Run("MRD", 22, "tank.reprisal"), new CombatPoint(0, 0));
     world.SetAutoCast("m", false);
     Require(world.RequestAbility("m", "tank.reprisal").Accepted, "MRD reprisal refused");
-    world.AddActor("a", Run("ACN", 18, "caster.swiftcast", "caster.lucid_dreaming"), new CombatPoint(3, 0));
+    world.AddActor("a", Run("ACN", 18, "caster.swiftcast", "acn.lucid_dreaming"), new CombatPoint(3, 0));
     world.SetAutoCast("a", false);
     Require(world.RequestAbility("a", "caster.swiftcast").Accepted, "ACN swiftcast refused");
     var quests = new HashSet<int>();
@@ -274,14 +294,23 @@ Check("reprisal_for_marauder_and_caster_role_for_arcanist", () =>
     Require(RunService.PermanentlyEligible(catalog.Job("WHM"), 48, quests, catalog.Ability("healer.rescue")), "WHM rescue");
 });
 
+RunState PugilistRotation(string id)
+{
+    var job = catalog.Job("PGL");
+    var build = catalog.Builds.First(b => b.JobIds.Contains(job.Id));
+    var run = new RunState { Id = id, CharacterId = id, JobId = job.Id, BuildId = build.Id, PermanentLevelAtEntry = 22 };
+    foreach (var a in catalog.Abilities.Where(a => (job.AllowedSkillIds.Contains(a.Id) || job.RequiredRoleAbilityIds.Contains(a.Id)) &&
+                 RunService.PermanentlyEligible(job, run.PermanentLevelAtEntry, run.AbilityQuestsAtEntry, a)))
+        run.Abilities[a.Id] = 1;
+    Require(!run.Abilities.ContainsKey("pgl.steel_peak"), "Steel Peak granted before quest 66094");
+    Require(run.Abilities.ContainsKey("melee.bloodbath") && run.Abilities.ContainsKey("melee.feint"), "missing PGL role actions");
+    return run;
+}
+
 Check("auto_rotation_uses_bloodbath_when_low_in_melee", () =>
 {
     var world = new CombatWorld(catalog, Boss());
-    var build = catalog.Builds.First(b => b.JobIds.Contains("PGL"));
-    var run = new RunState { Id = "auto", CharacterId = "auto", JobId = "PGL", BuildId = build.Id, PermanentLevelAtEntry = 22 };
-    foreach (var a in catalog.Abilities.Where(a => a.MinPermanentLevel <= 22 && catalog.Job("PGL").CanUseClassSkill(a) &&
-                 (catalog.Job("PGL").AllowedSkillIds.Contains(a.Id) || catalog.Job("PGL").RequiredRoleAbilityIds.Contains(a.Id))))
-        run.Abilities[a.Id] = 1;
+    var run = PugilistRotation("auto");
     run.Abilities.Remove("melee.second_wind");     // isolate the bloodbath rule from Second Wind (same threshold)
     world.AddActor("p", run, new CombatPoint(0, 0), autoPilot: true);
     world.AddEnmity("boss", "p", 100);
@@ -315,11 +344,7 @@ Check("overlap_with_a_later_hand_catalog_ability_is_skipped_not_fatal", () =>
 Check("auto_rotation_feints_a_telegraphed_hit", () =>
 {
     var world = new CombatWorld(catalog, Boss(attacks: true));
-    var build = catalog.Builds.First(b => b.JobIds.Contains("PGL"));
-    var run = new RunState { Id = "autof", CharacterId = "autof", JobId = "PGL", BuildId = build.Id, PermanentLevelAtEntry = 22 };
-    foreach (var a in catalog.Abilities.Where(a => a.MinPermanentLevel <= 22 && catalog.Job("PGL").CanUseClassSkill(a) &&
-                 (catalog.Job("PGL").AllowedSkillIds.Contains(a.Id) || catalog.Job("PGL").RequiredRoleAbilityIds.Contains(a.Id))))
-        run.Abilities[a.Id] = 1;
+    var run = PugilistRotation("autof");
     world.AddActor("p", run, new CombatPoint(0, 0), autoPilot: true);
     world.AddEnmity("boss", "p", 100);
     world.Advance(60 * 30);
