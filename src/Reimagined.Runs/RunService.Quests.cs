@@ -194,6 +194,11 @@ public sealed partial class RunService
         RequireOutsideRunOrField(state, career);
         var rules = QRules();
         if (rules.Catalog.Find(questId) is not { } q) return Refuse("emote", questId, "unknown-quest");
+        // 66540 seq 1: EQUIP_CHECK_HEAD and EQUIP_CHECK_BODY apply at the moment of the salute.
+        if (questId == 66540 && LogOf(career).Active.GetValueOrDefault(questId)?.Seq == 1 &&
+            (career.ClientInventory?.Get(InvContainers.Equipped, 2)?.ItemId != 6223 ||
+             career.ClientInventory.Get(InvContainers.Equipped, 3)?.ItemId != 6224))
+            return Refuse("emote", questId, "disguise-not-equipped");
         var (ok, reason, entry) = rules.Emote(LogOf(career), q, npc, emote);
         return ok ? new QuestOutcome("emote", questId, true, null, entry, false, false, null, [], entry!.Slot) : Refuse("emote", questId, reason ?? "refused");
     });
