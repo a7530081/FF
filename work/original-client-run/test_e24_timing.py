@@ -43,6 +43,20 @@ check('held HPs land after the hit delay, in order (%d sent, first after %.2f s)
 acs = [s for s in b.sent if s[0] == 'ActorControl']
 check('the fall goes out after the last held HP', acs and ups and acs[0][2] >= ups[-1][2])
 
+# Force the scheduler race without sleeps. Both timers are overdue, death wakes first.
+from unittest.mock import patch
+with patch.dict(os.environ, OF_HP_RELEASE_ORDER='1'):
+    b = bridge()
+    b.hp_q = {'m1': [(time.time() - 1, dict(id='m1', hp=700, hpMax=1000, mp=0, mpMax=0))]}
+    b.death_q = {'m1': [dict(id='m1', killer='p1')]}
+    b._death_release('m1')
+    check('overdue fall still waits for the unsent packet', not b.sent and bool(b.death_q['m1']))
+    b._hp_release('m1')
+    n = len(b.sent)
+    b._death_release('m1')
+    check('overdue release drains HP before death once', [s[0] for s in b.sent][:3] ==
+          ['UpdateHpMpTp', 'UpdateHpMpTp', 'ActorControl'] and len(b.sent) == n and b.actors['m1']['hp'] == 0)
+
 # 2. player HP held, MP sent at once with the shown HP
 b = bridge()
 b.r_hp({'id': 'p1', 'hp': 2500, 'hpMax': 3000, 'mp': 4000, 'mpMax': 10000, 'reason': 'effect'})

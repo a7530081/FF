@@ -4093,6 +4093,10 @@ class BridgeConn(e3.E3):
 
     def _death_release(self, rid):
         with self.lock:
+            if os.environ.get('OF_HP_RELEASE_ORDER') == '1' and self.__dict__.get('hp_q', {}).get(rid):
+                # A due timestamp does not guarantee the HP callback acquired the lock first.
+                # Leave the death queued for that callback even when both timers are overdue.
+                return
             if self._hp_held_until(rid) > time.time():
                 return          # _hp_release sends it after the last held HP
             for d in self.__dict__.get('death_q', {}).pop(rid, []):
