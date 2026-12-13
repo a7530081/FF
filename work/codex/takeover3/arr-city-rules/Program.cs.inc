@@ -1912,6 +1912,21 @@ void CheckUniform(string job,string order,QuestCatalog trial)
     Yes(result,"uniform report");
     Need(result.Reward!.Items.Select(x=>x.ItemId).Order().SequenceEqual([6223,6224]),"uniform reward pair");
     No(s.QuestComplete(Op(),uniform,giver,-1),"no duplicate pair");
+    void EquipUniform(int item,int slot)
+    {
+        var inventory=s.GetInventorySnapshot(Op()).Slots;
+        var src=inventory.Single(x=>x.ItemId==item);
+        Need(src.Container!=1000,"uniform should start unequipped");
+        var worn=inventory.SingleOrDefault(x=>x.Container==1000 && x.Slot==slot)?.ItemId ?? 0;
+        var move=s.InventoryOperate(Op(),new InventoryRequest(worn==0 ? "move" : "exchange",src.Container,src.Slot,
+            SrcItem:item,DstContainer:1000,DstSlot:slot,DstItem:worn));
+        Need(move.Result.Accepted,"equip uniform "+item+": "+move.Result.Reason);
+    }
+    EquipUniform(6223,2);
+    EquipUniform(6224,3);
+    s=Fresh(job,trial,oldTable,true);
+    var gear=s.GetInventorySnapshot(Op()).Slots.Where(x=>x.Container==1000).ToDictionary(x=>x.Slot,x=>x.ItemId);
+    Need(gear.GetValueOrDefault(2)==6223 && gear.GetValueOrDefault(3)==6224,"uniform persisted");
     var done=Fresh(job,plain,oldTable,true).GetQuestSnapshot(Op()).Completed;
     Need(done.Contains(66537) && done.Contains(uniform),"both branches saved");
 }
