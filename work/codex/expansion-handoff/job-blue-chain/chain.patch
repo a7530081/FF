@@ -1,0 +1,48 @@
+--- a/src/Reimagined.Runs/RunService.Quests.cs
++++ b/src/Reimagined.Runs/RunService.Quests.cs
+@@ -83,2 +83,14 @@
+     {
++        69269 => (153,18297),
++        69270 => (165,18309),
++        69271 => (174,18318),
++        69272 => (163,18307),
++        69526 => (192,23276),
++        69527 => (183,23265),
++        69528 => (193,23277),
++        69529 => (197,23281),
++        70310 => (206,34563),
++        70311 => (208,34565),
++        70312 => (209,34566),
++        70313 => (192,23276),
+         68730 => (114,11395),
+@@ -100,2 +112,3 @@
+     };
++    private static bool BlueRoute(int quest) => quest is >=68729 and <=68735 or >=69268 and <=69273 or >=69525 and <=69530 or >=70309 and <=70314;
+     public bool EnableBlueQuestProgress { get; init; }
+@@ -121,3 +134,3 @@
+         if (rules.Catalog.Aliases.TryGetValue(questId, out var sib) && sib.Any(a => log.Active.ContainsKey(a) || log.Completed.Contains(a))) return Refuse("accept", questId, "alias-taken");
+-        if (EnableBlueQuestProgress && (questId is >=68729 and <=68734 || BlueDuty(questId).Cfc!=0))
++        if (EnableBlueQuestProgress && BlueRoute(questId))
+         {
+@@ -163,2 +176,14 @@
+         if (rules.Catalog.Find(questId) is not { } q) return Refuse("talk", questId, "unknown-quest");
++        if (EnableBlueQuestProgress && questId==69527 && LogOf(career).Active.TryGetValue(questId,out var bp) &&
++            bp.Seq==2 && QuestVars.Rule8(q,2) is null)
++        {
++            if (bp.AcceptJob!=36 || !BlueSelected(career,operation,false) || npc is not (1018989 or 1018990) ||
++                q.Step(2) is not {Type:"talk"} step || !step.TargetNpcs.Order().SequenceEqual(new[]{1018989,1018990}))
++                return Refuse("talk",questId,"blue-contact");
++            bp.Credited??=[];
++            if (!bp.Credited.Add(npc)) return Refuse("talk",questId,"already-credited");
++            QuestVars.MarkTarget(q,bp,npc);
++            if (bp.Credited.Contains(1018989) && bp.Credited.Contains(1018990)) QuestRules.Advance(q,bp);
++            return new QuestOutcome("talk",questId,true,null,QuestRules.View(questId,bp),false,false,null,[],bp.Slot);
++        }
+         var (ok, reason, entry) = rules.Talk(LogOf(career), q, npc);
+@@ -268,4 +293,4 @@
+         if (rules.CompleteBlock(log, q, npc) is { } why) return Refuse("complete", questId, why);
+-        bool blueTurn=((questId is >=68729 and <=68734 || BlueDuty(questId).Cfc!=0)) && log.Active[questId].AcceptJob==36;
+-        if (((questId is >=68729 and <=68734 || BlueDuty(questId).Cfc!=0)) && (blueTurn || EnableBlueQuestProgress) &&
++        bool blueTurn=(BlueRoute(questId)) && log.Active[questId].AcceptJob==36;
++        if ((BlueRoute(questId)) && (blueTurn || EnableBlueQuestProgress) &&
+             (!blueTurn || !BlueSelected(career,operation,false)))

@@ -9,13 +9,13 @@ MEASURED　含各批次重播。執行 `py -3 -B -X utf8 work/codex/expansion-ha
 |AST|21|0|0|0|
 |SAM|13|0|0|0|
 |RDM|13|0|0|0|
-|BLU|11|0|1|14|
+|BLU|26|0|0|0|
 |GNB|7|0|0|0|
 |DNC|7|0|0|0|
 |SGE|6|0|0|0|
 |RPR|5|0|1|0|
 |VPR|6|0|0|0|
 |PCT|5|0|0|1|
-|合計|136|0|2|15|
+|合計|151|0|1|1|
 
-證據依序採用 [青魔副本](../job-blue-duty/STATUS.md)、[青魔習得](../job-blue-learning/STATUS.md)、[青魔首段](../job-blue-first/STATUS.md)、[戰前多人](../job-battle-contacts/STATUS.md)、[戰鬥前段](../job-battle-chains/STATUS.md)、[物品前置](../job-item-chains/STATUS.md)、[分支與交付](../job-branch-reports/STATUS.md)、[多人交談與救援](../job-interview-reports/STATUS.md)、[連續物品](../job-count-reports/STATUS.md)、[位置與用物](../job-site-reports/STATUS.md)、[互動回報](../job-contact-reports/STATUS.md)、[對話與動作](../job-dialogue-actions/STATUS.md)、[直接回報](../job-direct-four/STATUS.md)、unlock-eleven、native-accept、blue-reward。戰鬥段取 battle-sweep，物品段取 item-progress 的 end=255。每件保留所有命中來源，依較完整者計一次。OPEN 表示上述來源缺回報證據。統計器不執行副本。
+證據依序採用 [青魔連續路線](../job-blue-chain/STATUS.md)、[青魔副本](../job-blue-duty/STATUS.md)、[青魔習得](../job-blue-learning/STATUS.md)、[青魔首段](../job-blue-first/STATUS.md)、[戰前多人](../job-battle-contacts/STATUS.md)、[戰鬥前段](../job-battle-chains/STATUS.md)、[物品前置](../job-item-chains/STATUS.md)、[分支與交付](../job-branch-reports/STATUS.md)、[多人交談與救援](../job-interview-reports/STATUS.md)、[連續物品](../job-count-reports/STATUS.md)、[位置與用物](../job-site-reports/STATUS.md)、[互動回報](../job-contact-reports/STATUS.md)、[對話與動作](../job-dialogue-actions/STATUS.md)、[直接回報](../job-direct-four/STATUS.md)、unlock-eleven、native-accept、blue-reward。戰鬥段取 battle-sweep，物品段取 item-progress 的 end=255。每件保留所有命中來源，依較完整者計一次。OPEN 表示上述來源缺回報證據。統計器不執行副本。
