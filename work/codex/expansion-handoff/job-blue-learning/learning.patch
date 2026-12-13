@@ -1,0 +1,32 @@
+--- a/src/Reimagined.Runs/RunService.Quests.cs
++++ b/src/Reimagined.Runs/RunService.Quests.cs
+@@ -80,2 +80,12 @@
+     public sealed record BlueSelection(string Owner,string Actor,int Job,bool Equipped);
++    public Func<string,string,int,int,bool>? HasBlueReward { get; init; }
++    private static (int Link,int Spell) BlueRequirement(int quest) => quest switch
++    {
++        68730 => (114,11395),
++        68731 => (113,11394),
++        68732 => (122,11403),
++        68733 => (116,11397),
++        68734 => (123,11404),
++        _ => (0,0)
++    };
+     public bool EnableBlueQuestProgress { get; init; }
+@@ -101,5 +111,8 @@
+         if (rules.Catalog.Aliases.TryGetValue(questId, out var sib) && sib.Any(a => log.Active.ContainsKey(a) || log.Completed.Contains(a))) return Refuse("accept", questId, "alias-taken");
+-        if (EnableBlueQuestProgress && questId == 68729)
++        if (EnableBlueQuestProgress && questId is >=68729 and <=68734)
+         {
+             if (!BlueSelected(career,operation,false)) return Refuse("accept",questId,"blue-selection");
++            var requirement=BlueRequirement(questId);
++            if (requirement.Link!=0 && HasBlueReward?.Invoke(operation.OwnerId,operation.CharacterId,requirement.Link,requirement.Spell)!=true)
++                return Refuse("accept",questId,"missing-blue-reward");
+             int blueLevel=career.Progress.GetValueOrDefault("BLU")?.Level??1;
+@@ -236,4 +249,4 @@
+         if (rules.CompleteBlock(log, q, npc) is { } why) return Refuse("complete", questId, why);
+-        bool blueTurn=questId==68729 && log.Active[questId].AcceptJob==36;
+-        if (questId==68729 && (blueTurn || EnableBlueQuestProgress) &&
++        bool blueTurn=(questId is >=68729 and <=68734) && log.Active[questId].AcceptJob==36;
++        if ((questId is >=68729 and <=68734) && (blueTurn || EnableBlueQuestProgress) &&
+             (!blueTurn || !BlueSelected(career,operation,false)))
